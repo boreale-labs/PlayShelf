@@ -51,17 +51,17 @@ DevTab::DevTab()
     launch->setId("dv_launch");
     data   = reading("playshelf/tools/data"_i18n);
     data->setId("dv_data");
-    // boreale-kit's lines: the modes, the reports, the measures, the build to install; the first line
-    // of the modes and of the install open a block of their own.
+    // boreale-kit's lines: the modes, the build to install (used often, so right under the modes), the
+    // reports, the measures; the first line of the modes opens a block of its own.
     const auto apart = [this](const std::function<void()>& add) {
         const size_t first = column->getChildren().size();
         add();
         if (first < column->getChildren().size()) column->getChildren()[first]->setMarginTop(24);
     };
     apart([this]() { rows.add_modes(column); });
+    rows.add_build(column);
     rows.add_reports(column);
     rows.add_measures(column);
-    apart([this]() { rows.add_build(column); });
 
     // What only PlayShelf has.
     auto* installing = new aurore::Header();
