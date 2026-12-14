@@ -14,7 +14,7 @@ Errors:
 - library/aurore pointing at a commit that is no `vX.Y.Z` tag of Aurore (a
   release of the app follows a release of Aurore; main may follow a commit).
   Skipped, with a note, when the tags cannot be listed (no network). With
-  --allow-unreleased-aurore (CI, except on release-please's pull request, and
+  --allow-unreleased-aurore (CI, except on release-please's pull request once it is labelled `release-ready`, and
   `make check`) it is a warning;
 
 Usage: tools/check_sources.py [--allow-unreleased-aurore] [repo-root]

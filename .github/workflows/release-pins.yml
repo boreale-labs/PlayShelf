@@ -1,0 +1,39 @@
+name: release-pins
+
+# A release pull request (release-please's branch) must follow releases of its
+# libraries, not commits (main may follow a commit). Until the pull request
+# carries the `release-ready` label the check only warns, so the pull request
+# is not red while it waits for Aurore's release; the label, put on once the
+# pins are tags and just before the merge, makes it fail on any pin that is
+# not a vX.Y.Z tag. A separate workflow, so labelling rebuilds nothing else.
+on:
+  pull_request:
+    types: [ opened, reopened, synchronize, labeled, unlabeled ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-pins-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  aurore-pin:
+    if: startsWith(github.head_ref, 'release-please--')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true   # the check also reads the core files that live in boreale-link
+      - name: library/aurore is a release of Aurore
+        env:
+          READY: ${{ contains(github.event.pull_request.labels.*.name, 'release-ready') }}
+        run: |
+          if [ "$READY" = true ]; then
+            python3 tools/check_sources.py .
+          else
+            python3 tools/check_sources.py --allow-unreleased-aurore .
+            echo "::notice::Not labelled release-ready: the pins are only warned about. Label the pull request once they are tags."
+          fi
