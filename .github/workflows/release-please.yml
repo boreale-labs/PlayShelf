@@ -57,24 +57,32 @@ jobs:
       tag: ${{ needs.release-please.outputs.tag_name }}
 
   # boreale.dev shows each project's latest version: tell it once the release
-  # and its assets are out. Needs BOREALE_DISPATCH_TOKEN, a token allowed to
-  # send repository_dispatch to boreale-labs/boreale (Contents: read and write on
-  # it alone); without it, boreale.dev catches up within a day.
+  # and its assets are out. A token of the release GitHub App, limited to
+  # boreale-labs/boreale (Contents: read and write, the only permission the
+  # dispatch needs); without the app, boreale.dev catches up within a day.
   boreale:
     needs: [ release-please, assets ]
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: boreale-token
+        if: vars.RELEASE_APP_ID != ''
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID || vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: boreale-labs
+          repositories: boreale
       - name: Tell boreale.dev
         env:
-          BOREALE_DISPATCH_TOKEN: ${{ secrets.BOREALE_DISPATCH_TOKEN }}
+          BOREALE_TOKEN: ${{ steps.boreale-token.outputs.token }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
         run: |
-          if [ -z "$BOREALE_DISPATCH_TOKEN" ]; then
-            echo "No BOREALE_DISPATCH_TOKEN: boreale.dev shows $TAG at its daily build." >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$BOREALE_TOKEN" ]; then
+            echo "No release app token: boreale.dev shows $TAG at its daily build." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          GH_TOKEN="$BOREALE_DISPATCH_TOKEN" gh api repos/boreale-labs/boreale/dispatches -f event_type=release > /dev/null \
+          GH_TOKEN="$BOREALE_TOKEN" gh api repos/boreale-labs/boreale/dispatches -f event_type=release > /dev/null \
             && echo "$TAG: boreale.dev told" >> "$GITHUB_STEP_SUMMARY" \
             || echo "::warning::$TAG: boreale.dev not told (its daily build will show the release)"
