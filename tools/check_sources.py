@@ -11,13 +11,14 @@ Errors:
 - an include going up the layers: ui/, view/ and util/ (the kit's and the
   app's) never include activity/ or tab/; a flow of action/ includes only
   the screens it opens itself, listed below with why;
-- library/aurore pointing at a commit that is no `vX.Y.Z` tag of Aurore (a
-  release of the app follows a release of Aurore; main may follow a commit).
+- a submodule of library/ (every one .gitmodules lists) pointing at a commit
+  that is no `vX.Y.Z` tag of its repository (a release of the app follows the
+  releases of its libraries; main may follow a commit).
   Skipped, with a note, when the tags cannot be listed (no network). With
-  --allow-unreleased-aurore (CI, except on release-please's pull request once it is labelled `release-ready`, and
+  --allow-unreleased-pins (CI, and
   `make check`) it is a warning;
 
-Usage: tools/check_sources.py [--allow-unreleased-aurore] [repo-root]
+Usage: tools/check_sources.py [--allow-unreleased-pins] [repo-root]
 """
 import glob
 import os
@@ -26,7 +27,7 @@ import subprocess
 import sys
 
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
-ALLOW_UNRELEASED_AURORE = "--allow-unreleased-aurore" in sys.argv[1:]
+ALLOW_UNRELEASED_PINS = "--allow-unreleased-pins" in sys.argv[1:]
 ROOT = ARGS[0] if ARGS else "."
 errors = []
 
@@ -105,34 +106,45 @@ def git(*args):
     return subprocess.run(["git", "-C", ROOT, *args], capture_output=True, text=True, timeout=60)
 
 
-def check_aurore_tag():
-    pin = git("ls-tree", "HEAD", "library/aurore")
+def submodules():
+    """[(path, url)] of the submodules .gitmodules lists, in file order."""
+    listed = git("config", "-f", ".gitmodules", "--get-regexp", r"^submodule\..*\.path$")
+    found = []
+    for line in listed.stdout.splitlines():
+        name, path = line.split(None, 1)
+        url = git("config", "-f", ".gitmodules", "--get", name[:-len("path")] + "url").stdout.strip()
+        found.append((path, url))
+    return found
+
+
+def check_library_tag(path, url):
+    pin = git("ls-tree", "HEAD", path)
     fields = pin.stdout.split()
     if pin.returncode != 0 or len(fields) < 3 or fields[0] != "160000":
         return  # not a git checkout, or no such submodule
     sha = fields[2]
-    url = git("config", "-f", ".gitmodules", "--get", "submodule.library/aurore.url").stdout.strip()
     if not url:
-        errors.append(".gitmodules has no submodule.library/aurore.url")
+        errors.append(f".gitmodules has no url for {path}")
         return
     try:
         tags = subprocess.run(["git", "ls-remote", "--tags", url], capture_output=True, text=True, timeout=60)
     except subprocess.TimeoutExpired:
         tags = None
     if tags is None or tags.returncode != 0:
-        print("sources check: Aurore's tags could not be listed, library/aurore's pin not checked")
+        print(f"sources check: the tags of {url} could not be listed, {path}'s pin not checked")
         return
     release = re.compile(r"^refs/tags/v\d+\.\d+\.\d+(\^\{\})?$")
     if not any(line.split()[0] == sha for line in tags.stdout.splitlines() if release.match(line.split()[1])):
-        message = (f"library/aurore points at {sha[:12]}, which is no vX.Y.Z tag of Aurore: "
-                   "a release of the app follows a release of Aurore")
-        if ALLOW_UNRELEASED_AURORE:
+        message = (f"{path} points at {sha[:12]}, which is no vX.Y.Z tag of {url.rsplit('/', 1)[-1].removesuffix('.git')}: "
+                   "a release of the app follows the releases of its libraries")
+        if ALLOW_UNRELEASED_PINS:
             print("WARNING:", message, "(allowed here, a release pull request needs a tag)")
         else:
             errors.append(message)
 
 
-check_aurore_tag()
+for lib_path, lib_url in submodules():
+    check_library_tag(lib_path, lib_url)
 
 for e in errors:
     print("ERROR:", e)
