@@ -39,7 +39,7 @@ time each start took to <out-dir>/timings.json. The screens show one frozen
 moment (PLAYSHELF_SIM_NOW) with the focus glow still.
 
 Usage: tools/web_smoke.py <simulator-dir> <out-dir>   (needs Playwright for
-Python with Chromium; PLAYWRIGHT_CHROMIUM=<path> for a browser of its own)
+Python with Chromium; PLAYWRIGHT_CHROMIUM=<path> for a browser of its own, see chromium_path.py)
 """
 import base64
 import functools
@@ -53,6 +53,7 @@ import tempfile
 import threading
 import time
 
+import chromium_path
 from playwright.sync_api import sync_playwright
 
 SITE, OUT = sys.argv[1], sys.argv[2]
@@ -60,15 +61,18 @@ os.makedirs(OUT, exist_ok=True)
 
 # The same moment for every screen (Thursday 8 October 2026, 15:00 in Paris),
 # the focus still, the header's badge on one build, the page in English.
-FIXED = "lang=en-US&theme=light&now=1791471600&still_focus=1&version=1.0.0:1a2b3c4"
+# No network in a smoke run: the update check, the store's catalogue and the
+# builds list would ask GitHub's real API, which answers 403 once a runner has
+# used its 60 unauthenticated requests per hour.
+FIXED = "lang=en-US&theme=light&now=1791471600&still_focus=1&version=1.0.0:1a2b3c4&latest=offline&store=offline&dev_builds=offline"
 # What a start may take on a CI runner (software WebGL): the download, the
-# intro (2 s) and the start-up itself.
+# intro (0.8 s) and the start-up itself.
 START_S = 120
 # What a scenario may take at most: a start, its steps, its screens (the tour
 # plays for about a minute), with the others on the other cores.
 SCENARIO_S = 300
 # build.json for the service worker's server: a commit in the files' URLs.
-BUILD = {"repo": "JigSawFr/PlayShelf", "sha": "0000000smoke", "ref": "smoke", "title": "", "pr": None}
+BUILD = {"repo": "boreale-labs/PlayShelf", "sha": "0000000smoke", "ref": "smoke", "title": "", "pr": None}
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -216,7 +220,7 @@ def run(fn):
             while browsers:
                 browsers.pop().close()
             browser = p.chromium.launch(
-                executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM") or None,
+                executable_path=chromium_path.executable(p),
                 # WebGL 2 without a GPU: SwiftShader.
                 args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
             browsers.append(browser)

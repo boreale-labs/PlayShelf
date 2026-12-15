@@ -9,8 +9,8 @@
 // zlib).
 //
 // With them, what Home reads of Atlas about those games, made up as
-// well (insights/platforms/switch/: popular.json, games.json with each game's name, similar.json and
-// editions.json, in Atlas' schema 1 and its platforms/switch/ folder), which sim_demo_http.cpp answers in place of
+// well (insights/platforms/switch/: popular.json, games.json with each game's name and themes, similar.json,
+// editions.json, upcoming.json, reach.json and also.json, in Atlas' schema 1 and its platforms/switch/ folder), which sim_demo_http.cpp answers in place of
 // Atlas' own, and the console's first games (console/meta/: a content
 // meta record for each, empty; console/control/: its name and icon), which
 // PlayShelf puts on the simulated console at a first start with the demo
@@ -21,6 +21,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <ctime>
 #include <fstream>
 #include <map>
@@ -30,7 +32,9 @@
 
 #include <aurore/extern/nlohmann/json.hpp>
 
+#include <lantern/chunks.hpp>
 #include "install/packages.hpp"
+#include "util/sha256.hpp"
 #include "library/seen.hpp"
 #include "util/text_schema.hpp"
 
@@ -48,6 +52,7 @@ struct Game
     int         dlcs = 0;
     bool        compressed = false;   // an .nsz
     bool        on_server = true;     // false: only the title database knows it
+    bool        nup = false;          // its base game is served as a `nup` (placed on the SD card for a launcher, never installed)
     bool        installed = false;    // on the console at a first start
     bool        wished = false;       // on its wishlist at a first start
     // What Atlas would say of it: its series ("" for none), its
@@ -91,6 +96,7 @@ std::vector<Game> read_games(const std::string& path, const std::string& today)
         game.dlcs = g.value("dlcs", 0);
         game.compressed = g.value("compressed", false);
         game.on_server = g.value("on_server", true);
+        game.nup = g.value("nup", false);
         game.installed = g.value("installed", false);
         game.wished = g.value("wished", false);
         game.series = g.value("series", "");
@@ -258,9 +264,11 @@ std::string hex_id(uint64_t id)
     return b;
 }
 
-// popular.json, games.json, similar.json and editions.json of the table's
-// games, made on `day` (today: newer than the files PlayShelf ships, which
-// it takes in their place).
+// popular.json, games.json, similar.json, editions.json, upcoming.json, reach.json
+// and also.json of the table's games, made on `day` (today: newer than the files
+// PlayShelf ships, which it takes in their place). Made up like the rest: the
+// reach, the other stores and the IGDB themes follow from a game's place in the
+// table, only to give every row and line something to show.
 void write_insights(const std::string& dir, const std::vector<Game>& table, const std::string& day)
 {
     mkdir(dir.c_str(), 0755);
@@ -269,6 +277,9 @@ void write_insights(const std::string& dir, const std::vector<Game>& table, cons
     std::string games = head + "\"games\": {";
     std::string similar = head + "\"games\": {";
     std::string editions = head + "\"games\": {";
+    std::string reach = head + "\"languages\": [\"en\", \"fr\", \"de\", \"es\", \"it\", \"ja\", \"nl\", \"pt\", \"ko\", \"ru\", \"zh\"], \"games\": {";
+    std::string also = head + "\"platform\": \"switch\", \"games\": {";
+    std::string upcoming = head + "\"games\": {";
     std::vector<Traits> all;
     for (const Game& g : table) all.push_back(traits_of(g));
     const auto like = similar_of(all);
@@ -290,7 +301,36 @@ void write_insights(const std::string& dir, const std::vector<Game>& table, cons
                      ", \"negative\": " + std::to_string(g.negative) + ", \"owners\": " + std::to_string(g.positive * 20) +
                      ", \"ccu\": " + std::to_string(g.positive / 50) + "}";
         if (g.igdb) games += ", \"igdb_rating\": [" + std::to_string(g.igdb) + ", " + std::to_string(g.igdb_count) + "]";
+        // Two IGDB themes by the game's place: games sharing one read "Like X · Fantasy".
+        {
+            static const char* THEMES[] = { "Fantasy", "Survival", "Open world", "Sci-fi", "Comedy", "Stealth", "Horror", "Drama" };
+            const size_t       a = i % 8, b = (i / 3 + 3) % 8 == a ? (a + 1) % 8 : (i / 3 + 3) % 8;
+            games += ", \"themes\": [[\"" + std::to_string(a + 1) + "\", \"" + THEMES[a] + "\"], [\"" + std::to_string(b + 1) +
+                     "\", \"" + THEMES[b] + "\"]]";
+        }
         games += "}";
+        // Where the game is read (the best known ones only): French, Japanese and English shares.
+        if (g.score >= 40) {
+            const int fr = 15 + (int)((i * 13) % 50), ja = (int)((i * 7) % 30), en = std::max(0, 100 - fr - ja);
+            reach += std::string(reach.back() == '[' || reach.back() == '{' ? "" : ", ") + key + ": [" + std::to_string(en) + ", " +
+                     std::to_string(fr) + ", 0, 0, 0, " + std::to_string(ja) + ", 0, 0, 0, 0, 0]";
+        }
+        // The other stores: Steam for a game with Steam reviews, others by its place.
+        {
+            std::string stores;
+            auto        add = [&stores](const char* store, const std::string& id) {
+                stores += std::string(stores.empty() ? "" : ", ") + "\"" + store + "\": [\"" + id + "\"]";
+            };
+            if (g.positive) add("steam", std::to_string(900000 + i));
+            if (g.score >= 50 && i % 3 == 0) add("xbox", "9DEMO" + std::to_string(100000 + i));
+            if (g.score >= 60 && i % 4 == 1) add("ps", std::to_string(10900000 + i));
+            if (i % 5 == 2) add("gog", "demo_game_" + std::to_string(i));
+            if (!stores.empty()) also += std::string(also.back() == '{' ? "" : ", ") + key + ": {" + stores + "}";
+        }
+        // Still to come: with the follows IGDB would count.
+        if (g.date >= day)
+            upcoming += std::string(upcoming.back() == '{' ? "" : ", ") + key + ": [" + g.date.substr(0, 4) + g.date.substr(5, 2) +
+                        g.date.substr(8, 2) + ", " + json_text(g.name) + ", " + std::to_string(g.score * 60) + "]";
         for (size_t k = 0; k < table.size() && !g.edition_of.empty(); k++)
             if (table[k].name == g.edition_of)
                 editions += std::string(editions.back() == '{' ? "" : ", ") + key + ": " + json_text(hex_id(id_of_game(k)));
@@ -303,6 +343,9 @@ void write_insights(const std::string& dir, const std::vector<Game>& table, cons
     write(dir + "/games.json", games + "}}\n");
     write(dir + "/similar.json", similar + "}}\n");
     write(dir + "/editions.json", editions + "}}\n");
+    write(dir + "/reach.json", reach + "}}\n");
+    write(dir + "/also.json", also + "}}\n");
+    write(dir + "/upcoming.json", upcoming + "}}\n");
 }
 }   // namespace
 
@@ -315,22 +358,36 @@ int main(int argc, char** argv)
     const std::string out = argv[1];
     // The day of the build: Atlas' files made on it (newer than the
     // ones PlayShelf ships), the table's `days` counted from it.
+    // PLAYSHELF_DEMO_DAY (YYYY-MM-DD) fixes it, for screenshots to compare.
     const std::time_t now = std::time(nullptr);
     char              day[16];
     std::strftime(day, sizeof day, "%Y-%m-%d", std::gmtime(&now));
+    if (const char* fixed = std::getenv("PLAYSHELF_DEMO_DAY"); fixed && std::strlen(fixed) == 10) std::snprintf(day, sizeof day, "%s", fixed);
     const std::vector<Game> games = read_games(argv[2], day);
     mkdir(out.c_str(), 0755);
     mkdir((out + "/files").c_str(), 0755);
+    // The demo as a Lantern server's apps (SPEC.md § 6.1), one page: each
+    // package with the SHA-256 of the file as it is served.
     std::string items;
-    auto        item = [&items](const std::string& url, size_t size, uint64_t id, uint32_t version, const char* type,
-                         const std::string& name, const std::string& icon_url, const std::string& date) {
-        char line[1024];
+    auto        item = [&items, &out](const std::string& file, size_t size, uint64_t id, uint64_t title, uint32_t version, const char* type,
+                                 const std::string& name) {
+        std::string bytes;
+        {
+            std::ifstream in(out + "/" + file, std::ios::binary);
+            bytes.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        }
+        Sha256 sha;
+        sha.update(std::string_view(bytes));
+        char line[1536];
         std::snprintf(line, sizeof line,
-                      "%s\n    {\"url\": %s, \"size\": %zu, \"title_id\": \"%016llX\", \"app_version\": %u, \"app_type\": \"%s\"%s%s%s%s%s}",
-                      items.empty() ? "" : ",", json_text(url).c_str(), size, (unsigned long long)id, version, type,
-                      name.empty() ? "" : ", \"name\": ", name.empty() ? "" : json_text(name).c_str(),
-                      icon_url.empty() ? "" : ", \"icon_url\": ", icon_url.empty() ? "" : json_text(icon_url).c_str(),
-                      date.empty() ? "" : (", \"release_date\": \"" + date + "\"").c_str());
+                      "%s\n    {\"id\": \"%016llX-%u\", \"platform\": \"switch\", \"title_id\": \"%016llX\", \"app_id\": \"%016llX\", "
+                      "\"type\": \"%s\", \"version_code\": %u, \"name\": %s, \"size\": %zu, \"format\": \"%s\", "
+                      "%s\"sha256\": \"%s\", \"file\": %s}",
+                      items.empty() ? "" : ",", (unsigned long long)id, version, (unsigned long long)title, (unsigned long long)id,
+                      type, version, json_text(name).c_str(), size,
+                      file.ends_with(".nup") ? "nup" : file.ends_with(".nsz") ? "nsz" : "nsp",
+                      file.ends_with(".nup") ? "\"requires\": [\"sd-launcher\"], " : "", sha.hex().c_str(),
+                      json_text("/" + file).c_str());
         items += line;
     };
     int served = 0;
@@ -342,18 +399,32 @@ int main(int argc, char** argv)
         const char*    ext = g.compressed ? "nsz" : "nsp";
         char           file[64];
         std::snprintf(file, sizeof file, "files/%016llX.%s", (unsigned long long)base, ext);
+        if (g.nup) {
+            // A `nup`: a launcher reads it from the SD card, PlayShelf only places it, so the demo's is
+            // made-up bytes behind the format's magic (a few MiB: the transfer shows).
+            std::snprintf(file, sizeof file, "files/%016llX.nup", (unsigned long long)base);
+            std::string bytes = "NUP0";
+            uint32_t    x = (uint32_t)(base >> 8) | 1u;
+            for (size_t n = 0; n < (3u << 20); n++) {
+                x ^= x << 13;
+                x ^= x >> 17;
+                x ^= x << 5;
+                bytes.push_back((char)(x >> 11));
+            }
+            write(out + "/" + file, bytes);
+            item(file, bytes.size(), base, base, 0, "base", g.name);
+            served++;
+            continue;
+        }
         const Bytes b = package(MetaType::Application, base, 0, body, g.name, g.compressed);
         write(out + "/" + file, std::string(b.begin(), b.end()));
-        // Its icon: tools/web_demo_art.py's.
-        char icon_file[64];
-        std::snprintf(icon_file, sizeof icon_file, "icons/%016llX.jpg", (unsigned long long)base);
-        item(file, b.size(), base, 0, "BASE", g.name, icon_file, g.date);
+        item(file, b.size(), base, base, 0, "base", g.name);
         for (int u = g.updates; u >= 1; u--) {
             const uint32_t version = (uint32_t)u << 16;
             std::snprintf(file, sizeof file, "files/%016llX_v%u.nsp", (unsigned long long)(base | 0x800), version);
             const Bytes p = package(MetaType::Patch, base | 0x800, version, body / 4, g.name + " update", false);
             write(out + "/" + file, std::string(p.begin(), p.end()));
-            item(file, p.size(), base | 0x800, version, "UPDATE", "", "", "");
+            item(file, p.size(), base | 0x800, base, version, "update", g.name + " update");
         }
         for (int d = 1; d <= g.dlcs; d++) {
             const uint64_t id = base + 0x1000 + (uint64_t)d;
@@ -361,12 +432,81 @@ int main(int argc, char** argv)
             const Bytes p = package(MetaType::AddOnContent, id, 0, 12u << 10, g.name + " add-on", false);
             write(out + "/" + file, std::string(p.begin(), p.end()));
             const char* what[] = { " – Soundtrack", " – Extra stories", " – Season pass" };
-            item(file, p.size(), id, 0, "DLC", g.name + what[(d - 1) % 3], "", "");
+            item(file, p.size(), id, base, 0, "dlc", g.name + what[(d - 1) % 3]);
         }
         served++;
     }
-    write(out + "/index.json", "{\n  \"success\": \"Welcome to PlayShelf's demo shelf: made-up games, installed on a simulated console.\",\n"
-                               "  \"files\": [" + items + "\n  ]\n}\n");
+    mkdir((out + "/lantern").c_str(), 0755);
+    write(out + "/lantern/handshake.json",
+          "{\"schema\": 1, \"uid\": \"d0e0d0e0-0000-4000-8000-00000000d0e0\", \"name\": \"Demo shelf\", "
+          "\"motd\": \"Welcome to PlayShelf's demo shelf: made-up games, installed on a simulated console.\", "
+          "\"base\": \"/api/lantern\", \"versions\": [1], \"platforms\": [\"switch\"], "
+          "\"account\": {\"state\": \"active\", \"scopes\": [\"library\"]}, "
+          "\"features\": {\"library\": 1, \"titles\": 0, \"changes\": 0, \"sections\": 0, \"homebrew\": 1, \"deltas\": 1, \"saves\": 0, "
+          "\"cheats\": 0, \"requests\": 0, \"pairing\": 0}}\n");
+    write(out + "/lantern/apps.json", "{\"schema\": 1, \"items\": [" + items + "\n  ], \"next\": null}\n");
+
+    // One homebrew, for the Homebrew tab: a made-up NRO (its header is all a
+    // build needs to see) on a one-entry manifest. The server holds its
+    // version 1.3.0 with a chunk index (SPEC.md 22.1); the console's SD card
+    // starts with 1.2.0 (console/old/, console/data/homebrew.json), so
+    // updating it reads the chunks the old copy holds and asks for the rest.
+    {
+        for (const char* d : { "/console", "/console/old", "/console/data" }) mkdir((out + d).c_str(), 0755);
+        const std::string id = "org.example.lamplight", path = "/switch/" + id + "/" + id + ".nro";
+        // 320 KiB of made-up bytes; the newer one rewrites 40 KiB in the
+        // middle and adds 8 KiB at the end.
+        std::string old_nro = "NRO0";
+        uint32_t    x       = 0x2545f491u;
+        while (old_nro.size() < (320u << 10)) {
+            x ^= x << 13; x ^= x >> 17; x ^= x << 5;
+            old_nro.push_back((char)(x >> 11));
+        }
+        std::string nro = old_nro;
+        for (size_t k = 100u << 10; k < (140u << 10); k++) nro[k] = (char)(nro[k] ^ 0x5a);
+        for (size_t k = 0; k < (8u << 10); k++) nro.push_back((char)(k * 7 + 3));
+        write(out + "/console/old/" + id + ".nro", old_nro);
+        write(out + "/files/" + id + ".nro", nro);
+        const auto hex_of = [](const std::string& b) {
+            Sha256 h;
+            h.update(std::string_view(b));
+            return h.hex();
+        };
+        const std::string fh = hex_of(nro);
+        Sha256 manifest_sha;
+        const std::string canonical = "[{\"path\":\"" + path + "\",\"sha256\":\"" + fh + "\",\"size\":" + std::to_string(nro.size()) + "}]";
+        manifest_sha.update(std::string_view(canonical));
+        // The chunk index, cut by the SDK's own chunker.
+        const auto cuts = lantern::cdc_cut(std::span<const std::byte>(reinterpret_cast<const std::byte*>(nro.data()), nro.size()), 65536);
+        if (!cuts) {
+            std::fprintf(stderr, "web_demo: the homebrew could not be cut into chunks\n");
+            return 1;
+        }
+        std::string index = "{\"chunker\": {\"alg\": \"lantern-cdc-1\", \"size\": 65536}, \"chunks\": [";
+        for (size_t k = 0; k < cuts->size(); k++) {
+            const auto& c = (*cuts)[k];
+            index += std::string(k ? ", " : "") + "[" + std::to_string(c.length) + ", \"" + hex_of(nro.substr(c.offset, c.length)) + "\"]";
+        }
+        index += "], \"schema\": 1, \"sha256\": \"" + fh + "\", \"size\": " + std::to_string(nro.size()) + "}";
+        write(out + "/files/" + id + ".chunks.json", index);
+        write(out + "/lantern/homebrew.json",
+              "{\"schema\": 1, \"items\": [\n    {\"id\": \"" + id + "\", \"platform\": \"switch\", \"kind\": \"app\", "
+              "\"name\": \"Lamplight\", \"author\": \"Noor\", \"version\": \"1.3.0\", \"build\": 10300, "
+              "\"license\": \"MIT\", \"language\": \"en\", "
+              "\"icon\": {\"url\": \"/icons/" + id + ".jpg\", \"width\": 256}, "
+              "\"summary\": \"A pocket journal for long nights.\", "
+              "\"description\": \"Write a few lines each evening; Lamplight keeps them on the SD card.\", "
+              "\"updated\": \"2026-11-05T08:00:00Z\", "
+              "\"package\": {\"format\": \"nro\", \"file\": \"/files/" + id + ".nro\", \"path\": \"" + path + "\", "
+              "\"size\": " + std::to_string(nro.size()) + ", \"sha256\": \"" + fh + "\", \"manifest_sha256\": \"" + manifest_sha.hex() + "\", "
+              "\"chunks\": {\"url\": \"/files/" + id + ".chunks.json\", \"size\": " + std::to_string(index.size()) +
+              ", \"sha256\": \"" + hex_of(index) + "\"}}}\n"
+              "  ], \"next\": null}\n");
+        // What the console says it installed: 1.2.0, from this server.
+        write(out + "/console/data/homebrew.json",
+              "{\"schema\": 1, \"installed\": [{\"id\": \"" + id + "\", \"version\": \"1.2.0\", \"platform\": \"switch\", "
+              "\"server\": \"d0e0d0e0-0000-4000-8000-00000000d0e0\", \"build\": 10200, \"files\": [\"" + path + "\"]}]}\n");
+    }
 
     // Atlas' files of every game, and the console's first ones: their
     // content meta records and names (web_demo_art.py adds their icons), and

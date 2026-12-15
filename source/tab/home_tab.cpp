@@ -2,6 +2,7 @@
 #include "tab/home_tab.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <ctime>
 #include <format>
 #include <map>
@@ -12,8 +13,10 @@
 #include <aurore/cadran/ui/cadran_list.hpp>
 #include <aurore/cadran/ui/cadran_modal.hpp>
 
+#include "action/dev_build_flow.hpp"
 #include "action/download_flow.hpp"
 #include "action/game_page.hpp"
+#include "action/homebrew_flow.hpp"
 #include "action/library_icons.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
@@ -22,12 +25,15 @@
 #include "activity/search_activity.hpp"
 #include "activity/storage_activity.hpp"
 #include "activity/tabs.hpp"
+#include "library/rows.hpp"
 #include "library/seen.hpp"
 #include "library/servers.hpp"
 #include "tab/library_tab.hpp"
 #include "titledb/nlib.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
+#include "util/klog.hpp"
+#include "util/perf.hpp"
 #include "view/banner_card.hpp"
 #include "view/game_tile.hpp"
 #include "view/tool_chip.hpp"
@@ -40,13 +46,6 @@ namespace
 constexpr size_t BANNERS = 8;    // games in a row of banners
 constexpr float  CARD_W = 440, CARD_H = 220;
 
-// The tab's room: the screen less the rail and the column's sides.
-float room()
-{
-    return aurore::Application::contentWidth - aurore::Application::getStyle()["aurore/tab_frame/sidebar_width"] -
-           2 * aurore::Application::getStyle()["aurore/tab_frame/content_padding_sides"];
-}
-
 bool inside(aurore::View* view, aurore::View* parent)
 {
     for (aurore::View* v = view; v; v = v->getParent())
@@ -57,7 +56,7 @@ bool inside(aurore::View* view, aurore::View* parent)
 // Today as YYYYMMDD, `days` from it.
 uint32_t day(long days = 0)
 {
-    const std::time_t t = std::time(nullptr) + days * 86400;
+    const std::time_t t = (std::time_t)dev_build_flow::now() + days * 86400;
     std::tm           local{};
     localtime_r(&t, &local);
     return (uint32_t)((local.tm_year + 1900) * 10000 + (local.tm_mon + 1) * 100 + local.tm_mday);
@@ -66,7 +65,7 @@ uint32_t day(long days = 0)
 // The greeting of the hour.
 std::string greeting()
 {
-    const std::time_t now = std::time(nullptr);
+    const std::time_t now = (std::time_t)dev_build_flow::now();
     std::tm           local{};
     localtime_r(&now, &local);
     if (local.tm_hour >= 5 && local.tm_hour < 12) return "playshelf/home/hello_morning"_i18n;
@@ -76,8 +75,7 @@ std::string greeting()
 
 uint32_t date_of(const library::Title& t)
 {
-    const uint32_t known = nlib_flow::facts(t.id).release_date;
-    return known ? known : t.release_date;
+    return nlib_flow::facts(t.id).release_date;
 }
 
 // "12 November 2026": a day, in the language's words.
@@ -103,11 +101,13 @@ void put_away(aurore::View* view, const insights::Pick& p)
     const uint64_t    game_id = p.title().id;
     const std::string name = p.title().name;
     view->registerAction("playshelf/not_interested/action"_i18n, aurore::BUTTON_X, [game_id, name](aurore::View*) {
+        klog::info("home", "X: {:016X} put away (not interested)", game_id);
         not_interested::add(game_id, name);
         return true;
     });
 }
 
+constexpr int      COVER_SIZE = 256;    // IGDB's cover asked for a tile without an icon, a square this size
 constexpr uint32_t PLAYED_HOURS = 10;   // from which a suggestion says the hours played of the game it is like
 
 // Why a game is suggested, under its cover.
@@ -119,6 +119,8 @@ std::pair<std::string, const char*> reason_text(const library::Reason& r)
         case Kind::Like:
             if (r.hours >= PLAYED_HOURS)
                 return { aurore::getStr("playshelf/home/because_played", insights::name_of(r.because), r.hours), "cadran/teal" };
+            if (!r.traits.empty())
+                return { aurore::getStr("playshelf/home/because_like_traits", insights::name_of(r.because), r.traits), "cadran/teal" };
             return { aurore::getStr("playshelf/home/because_like", insights::name_of(r.because)), "cadran/teal" };
         case Kind::Series: return { aurore::getStr("playshelf/home/because_series", r.label), "cadran/teal" };
         case Kind::Developer: return { aurore::getStr("playshelf/home/because_developer", r.label), "cadran/teal" };
@@ -133,16 +135,20 @@ std::string key_of(const insights::Snapshot& s)
 {
     std::string key = std::format("{} {} {} {} {} {} {} {} {} {}|", s.console_games, s.server_games, s.updates, s.dlcs,
                                   s.downloads, s.space.free / 100000000, s.loading, library::load_servers().size(),
-                                  popular_flow::size(), config::get().nlib_api);
-    for (const auto* list : { &s.to_get, &s.added, &s.popular, &s.trending, &s.month, &s.newest }) {
+                                  popular_flow::size(), config::get().nlib_api) +
+                      std::to_string(homebrew_flow::updates_count()) + "|";
+    for (const auto* list : { &s.to_get, &s.added, &s.popular, &s.trending, &s.local, &s.month, &s.newest }) {
         for (const insights::Pick& p : *list) key += std::format("{:x},", p.title().id);
         key += '|';
     }
     for (const insights::Suggested& l : s.like) key += std::format("{:x}.{}.{:x}.{},", l.pick.title().id, std::to_underlying(l.reason.kind), l.reason.because, l.reason.hours);
     for (const insights::InSeries& l : s.series) key += std::format("{:x},", l.pick.title().id);
     for (const insights::Played& p : s.recent) key += std::format("{:x}.{},", p.game.game.id, p.game.last_played);
+    for (const insights::Played& p : s.together) key += std::format("{:x}.{},", p.game.game.id, p.figure);
+    for (const insights::Played& p : s.tonight) key += std::format("{:x}.{},", p.game.game.id, p.figure);
     for (const insights::Wished& w : s.wished) key += std::format("{:x}.{}{},", w.id, w.found.data != nullptr, w.installed);
     for (const insights::Coming& c : s.coming) key += std::format("{:x},", c.id);
+    for (const insights::SeriesGap& g : s.gaps) key += std::format("{:x},", g.id);
     return key;
 }
 }   // namespace
@@ -152,20 +158,25 @@ HomeTab::HomeTab()
 {
     const cadran::List margins(this);
     (void)margins;
+    klog::debug("home", "home tab built");
     // What insights made again: the rows, unless the focus is on one of
     // them and only facts came (build() keeps the focus otherwise).
     this->insights_listener = insights::listen(ui::guarded(this->alive, [this]() {
+        klog::verbose("home", "insights changed, tab shown {}", this->shown());
         if (this->shown()) this->build(false);
     }));
 }
 
 HomeTab::~HomeTab()
 {
+    klog::debug("home", "home tab deleted");
     insights::unlisten(this->insights_listener);
 }
 
 void HomeTab::refresh()
 {
+    perf::Timed timed("Home refresh");   // the diagnostic report's timings
+    klog::debug("home", "refresh asked");
     download_flow::show_pill();
     this->build(false);
     installed_flow::read(ui::guarded(this->alive, [](const std::shared_ptr<const std::vector<installed_flow::Game>>&) {
@@ -175,10 +186,17 @@ void HomeTab::refresh()
 
 void HomeTab::build(bool force)
 {
+    perf::Timed timed("Home build");   // the diagnostic report's timings
     const auto             snap = insights::now();
     const insights::Snapshot& s = *snap;
     const std::string      key = key_of(s);
-    if (!force && key == this->built_key) return;
+    if (!force && key == this->built_key) {
+        klog::verbose("home", "build skipped: nothing changed");
+        return;
+    }
+    const auto started = std::chrono::steady_clock::now();
+    klog::debug("home", "building: {} console game(s), {} on servers, {} update(s), {} DLC(s), loading {}, forced {}", s.console_games,
+                s.server_games, s.updates, s.dlcs, s.loading, force);
     this->built_key = key;
 
     aurore::View* focus = aurore::Application::getCurrentFocus();
@@ -196,10 +214,20 @@ void HomeTab::build(bool force)
     this->rows.clear();
     this->generation++;
 
-    if (!s.console_games && library::load_servers().empty()) return this->add_welcome();
+    if (!s.console_games && library::load_servers().empty()) {
+        klog::debug("home", "no game and no server: welcome shown");
+        return this->add_welcome();
+    }
     this->add_hero(s);
     this->add_tiles(s);
-    this->add_recent(s.recent);
+    this->add_played("playshelf/home/recent"_i18n, "playshelf/home/recent_line"_i18n, s.recent,
+                     [](const insights::Played& p) { return installed_flow::play_text(p.game.play_s); });
+    this->add_played("playshelf/home/tonight"_i18n, "playshelf/home/tonight_line"_i18n, s.tonight,
+                     [](const insights::Played& p) { return aurore::getStr("playshelf/game/critics_score", p.figure); });
+    this->add_played("playshelf/home/together"_i18n, "playshelf/home/together_line"_i18n, s.together, [](const insights::Played& p) {
+        return p.figure == (int)std::to_underlying(library::Together::SameScreen) ? "playshelf/filters/mode_same_screen"_i18n
+                                                                                  : "playshelf/filters/mode_coop"_i18n;
+    });
     const bool online = config::get().nlib_api;
     if (online) this->add_banners("playshelf/installed/featured"_i18n, s.to_get, true);
     // For the player, each with the reason that weighed most; then the
@@ -230,6 +258,7 @@ void HomeTab::build(bool force)
             return Detail{ it == series_of.end() ? "" : it->second, "cadran/teal" };
         }, [](GameTile* tile, const Pick& p) { put_away(tile, p); });
     }
+    this->add_gaps(s.gaps);
     this->add_wished(s.wished);
     const uint32_t today = day();
     this->add_covers("playshelf/home/added"_i18n, "playshelf/home/added_line"_i18n, s.added, [today](const Pick& p) {
@@ -243,11 +272,18 @@ void HomeTab::build(bool force)
     this->add_covers("playshelf/home/trending"_i18n, "playshelf/home/trending_line"_i18n, s.trending, [](const Pick& p) {
         return Detail{ aurore::getStr("playshelf/home/trend", popular_flow::of(p.title().id).trend), "cadran/teal" };
     }, [](GameTile* tile, const Pick& p) { put_away(tile, p); });
+    this->add_covers("playshelf/home/local"_i18n, "playshelf/home/local_line"_i18n, s.local, [](const Pick& p) {
+        return Detail{ aurore::getStr("playshelf/home/local_share", popular_flow::reach()->share(library::base_of(p.title().id),
+                                      library::language_of(aurore::Application::getLocale()))),
+                       "cadran/teal" };
+    }, [](GameTile* tile, const Pick& p) { put_away(tile, p); });
     if (online) {
         if (s.month.size() >= 3) this->add_banners("playshelf/home/month"_i18n, s.month, false);
         else this->add_banners("playshelf/home/newest"_i18n, s.newest, false);
     }
     this->add_coming(s.coming);
+    klog::debug("home", "built: {} row(s), {} cover(s), {} banner(s), {} ms", this->rows.size(), this->tiles.size(), this->cards.size(),
+                std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count());
     if (!had_focus) return;
     // Back where it was (a game put away: the next one), else the first.
     for (const auto& [title, row] : this->rows)
@@ -276,6 +312,7 @@ void HomeTab::add_welcome()
         b->setMarginLeft(8);
         b->setMarginRight(8);
         b->registerClickAction([run](aurore::View*) {
+            klog::info("home", "A: welcome button pressed");
             run();
             return true;
         });
@@ -311,6 +348,7 @@ void HomeTab::add_hero(const insights::Snapshot& s)
     auto* search = new ToolChip("eye", "playshelf/home/search"_i18n);
     search->set_value("playshelf/home/search_where"_i18n);
     search->registerClickAction([](aurore::View*) {
+        klog::info("home", "A: search");
         aurore::sync([]() { SearchActivity::ask(); });
         return true;
     });
@@ -348,7 +386,8 @@ void HomeTab::add_tiles(const insights::Snapshot& s)
         l->setSingleLine(true);
         l->setMarginTop(2);
         box->addView(l);
-        box->registerClickAction([run](aurore::View*) {
+        box->registerClickAction([run, words = tile_words](aurore::View*) {
+            klog::info("home", "A: stat tile \"{}\"", words);
             aurore::sync(run);
             return true;
         });
@@ -366,13 +405,24 @@ void HomeTab::add_tiles(const insights::Snapshot& s)
     const auto see_updates = library_with(library::Filter::State::ToUpdate);
     tile(std::to_string(s.updates), "playshelf/installed/stat_updates"_i18n, "download", s.updates ? "cadran/amber" : "cadran/text2",
          [see_updates, n = s.updates]() {
+             klog::debug("home", "updates tile: {} update(s)", n);
              if (!n) return see_updates();
              ui::pick_actions("playshelf/installed/stat_updates"_i18n,
-                              { ui::Choice("playshelf/home/update_all"_i18n, []() { insights::update_all(); }, "download"),
+                              { ui::Choice("playshelf/home/update_all"_i18n, []() {
+                                    klog::info("home", "action: update all");
+                                    insights::update_all();
+                                }, "download"),
                                 ui::Choice("playshelf/home/see_list"_i18n, see_updates, "list") });
          });
     tile(std::to_string(s.dlcs), "playshelf/installed/stat_dlcs"_i18n, "plus", s.dlcs ? "cadran/amber" : "cadran/text2",
          library_with(library::Filter::State::DlcsMissing));
+    // The server's homebrew with an update: only while there is one.
+    if (const size_t updates = homebrew_flow::updates_count())
+        tile(std::to_string(updates), "playshelf/home/stat_homebrew"_i18n, "download", "cadran/amber", []() {
+            klog::info("home", "homebrew updates tile opened");
+            LibraryTab::preset_homebrew();
+            ui::open_tab(tabs::library);
+        });
     tile(std::to_string(s.downloads), "playshelf/home/stat_downloads"_i18n, "history", s.downloads ? "cadran/teal" : "cadran/text2",
          []() { ui::open_tab(tabs::downloads); });
     if (s.space.known)
@@ -387,6 +437,7 @@ aurore::Box* HomeTab::add_row(const std::string& title, const std::string& line,
     head->setAlignItems(aurore::AlignItems::FLEX_END);
     head->setMarginTop(26);
     head->setMarginLeft(8);
+    klog::verbose("home", "row \"{}\"", title);
     head->addView(kit::display(title, 24));
     if (!line.empty()) {
         aurore::Label* under = kit::label(line, 15, "cadran/text3");
@@ -396,7 +447,7 @@ aurore::Box* HomeTab::add_row(const std::string& title, const std::string& line,
     }
     content->addView(head);
     auto* frame = new aurore::HScrollingFrame();
-    frame->setWidth(room());
+    frame->setWidth(GameTile::room());
     frame->setHeight(height);
     auto* row = new aurore::Box(aurore::Axis::ROW);
     frame->addView(row);
@@ -408,6 +459,7 @@ aurore::Box* HomeTab::add_row(const std::string& title, const std::string& line,
 void HomeTab::add_banners(const std::string& title, const std::vector<Pick>& picks, bool to_get, bool suggested)
 {
     if (picks.empty()) return;
+    klog::debug("home", "banners \"{}\": {} pick(s), showing at most {}", title, picks.size(), BANNERS);
     aurore::Box*     row = this->add_row(title, "", CARD_H + 16);
     const auto     installed = library_flow::installed();
     const uint32_t recent = day(-365);
@@ -435,6 +487,7 @@ void HomeTab::add_banners(const std::string& title, const std::vector<Pick>& pic
         const auto   data = p.data;
         const size_t index = p.index;
         card->registerClickAction([data, index](aurore::View*) {
+            klog::info("home", "A: banner {} opened", index);
             game_page::open(data, index);
             return true;
         });
@@ -451,7 +504,7 @@ void HomeTab::add_banners(const std::string& title, const std::vector<Pick>& pic
     }
 }
 
-void HomeTab::show_icon(const Pick& pick, uint64_t game_id)
+void HomeTab::show_icon(uint64_t game_id)
 {
     const int    gen = this->generation;
     const size_t at = this->tiles.size() - 1;
@@ -460,10 +513,25 @@ void HomeTab::show_icon(const Pick& pick, uint64_t game_id)
         if (pic && held && *held && gen == this->generation && at < this->tiles.size())
             this->tiles[at]->set_icon(pic->rgba.data(), pic->width, pic->height);
     };
-    if (pick.data && !pick.title().icon_url.empty())
-        library_icons::get(pick.data, library::password_of(pick.data->server), pick.title().icon_url, shown, game_id);
-    else
-        library_icons::local(game_id, shown);
+    library_icons::local(game_id, [shown, game_id, gen, weak = ui::Weak(this->alive), this](const library_icons::Picture& pic) {
+        if (pic) {
+            shown(pic);
+            return;
+        }
+        // Neither the title database nor Nlib API has an icon: IGDB's cover, by Atlas' name for it, asked of
+        // wsrv.nl (see the game page's banner: it gets the console's address and the picture's, IGDB
+        // never does). Only with config popular_online (the Atlas data) and atlas_pictures, and for a row
+        // still on screen.
+        const ui::Alive held = weak.lock();
+        if (!held || !*held || gen != this->generation) return;
+        if (!config::get().popular_online || !config::get().atlas_pictures) {
+            klog::verbose("home", "no icon for {:016X}: Atlas pictures off", game_id);
+            return;
+        }
+        const library::GameSignals* sig = popular_flow::signals()->find(library::base_of(game_id));
+        const std::string           url = sig ? library::cover_url(*sig, COVER_SIZE) : "";
+        if (!url.empty()) library_icons::picture(url, COVER_SIZE, COVER_SIZE, shown);
+    });
 }
 
 void HomeTab::add_covers(const std::string& title, const std::string& line, const std::vector<Pick>& picks,
@@ -471,6 +539,7 @@ void HomeTab::add_covers(const std::string& title, const std::string& line, cons
                          const std::function<void(GameTile*, const Pick&)>& each)
 {
     if (picks.empty()) return;
+    klog::debug("home", "covers \"{}\": {} pick(s)", title, picks.size());
     aurore::Box* row = this->add_row(title, line, GameTile::WIDTH + 64);
     for (const Pick& p : picks) {
         const library::Title& t = p.title();
@@ -482,13 +551,14 @@ void HomeTab::add_covers(const std::string& title, const std::string& line, cons
         const auto   data = p.data;
         const size_t index = p.index;
         tile->registerClickAction([data, index](aurore::View*) {
+            klog::info("home", "A: cover {} opened", index);
             game_page::open(data, index);
             return true;
         });
         if (each) each(tile, p);
         row->addView(tile);
         this->tiles.push_back(tile);
-        this->show_icon(p, t.id);
+        this->show_icon(t.id);
     }
 }
 
@@ -499,23 +569,26 @@ GameTile* HomeTab::lone_tile(uint64_t game_id, const std::string& name, const De
     tile->set_detail(detail.text);
     tile->set_detail_color(detail.ink);
     this->tiles.push_back(tile);
-    this->show_icon({}, game_id);
+    this->show_icon(game_id);
     return tile;
 }
 
-void HomeTab::add_recent(const std::vector<insights::Played>& recent)
+void HomeTab::add_played(const std::string& title, const std::string& line, const std::vector<insights::Played>& games,
+                         const std::function<std::string(const insights::Played&)>& detail)
 {
-    if (recent.empty()) return;
-    aurore::Box* row = this->add_row("playshelf/home/recent"_i18n, "playshelf/home/recent_line"_i18n, GameTile::WIDTH + 64);
+    if (games.empty()) return;
+    klog::debug("home", "played \"{}\": {} game(s)", title, games.size());
+    aurore::Box* row = this->add_row(title, line, GameTile::WIDTH + 64);
     const int  gen = this->generation;
-    for (const insights::Played& p : recent) {
+    for (const insights::Played& p : games) {
         auto* tile = new GameTile();
         tile->set_name(p.name);
-        tile->set_detail(installed_flow::play_text(p.game.play_s));
+        tile->set_detail(detail(p));
         tile->set_detail_color("cadran/teal");
         // Its page from a catalogue that has it, else the Library.
         const Pick found = p.found;
         tile->registerClickAction([found](aurore::View*) {
+            klog::info("home", "A: played game opened, on a server {}", found.data != nullptr);
             if (found.data) game_page::open(found.data, found.index);
             else ui::open_tab(tabs::library);
             return true;
@@ -542,6 +615,7 @@ void HomeTab::add_recent(const std::vector<insights::Played>& recent)
 void HomeTab::add_wished(const std::vector<insights::Wished>& wished)
 {
     if (wished.empty()) return;
+    klog::debug("home", "wishlist row: {} game(s)", wished.size());
     aurore::Box* row = this->add_row("playshelf/home/wishlist"_i18n, "playshelf/home/wishlist_line"_i18n, GameTile::WIDTH + 64);
     for (const insights::Wished& w : wished) {
         GameTile* tile = nullptr;
@@ -553,19 +627,23 @@ void HomeTab::add_wished(const std::vector<insights::Wished>& wished)
             const auto   data = w.found.data;
             const size_t index = w.found.index;
             tile->registerClickAction([data, index](aurore::View*) {
+                klog::info("home", "A: wished game opened");
                 game_page::open(data, index);
                 return true;
             });
             this->tiles.push_back(tile);
-            this->show_icon(w.found, w.id);
+            this->show_icon(w.id);
         } else {
             // On no server yet: A takes it off the list.
             tile = this->lone_tile(w.id, w.name, { "playshelf/home/wish_waiting"_i18n, "cadran/text3" });
             const uint64_t    game_id = w.id;
             const std::string name = w.name;
             tile->registerClickAction([game_id, name](aurore::View*) {
-                ui::pick_actions(name, { ui::Choice("playshelf/wishlist/remove"_i18n, [game_id, name]() { wishlist::toggle(game_id, name); },
-                                                    "trash") },
+                klog::info("home", "A: wished game {:016X} not on a server yet", game_id);
+                ui::pick_actions(name, { ui::Choice("playshelf/wishlist/remove"_i18n, [game_id, name]() {
+                                             klog::info("home", "action: {:016X} off the wishlist", game_id);
+                                             wishlist::toggle(game_id, name);
+                                         }, "trash") },
                                  "playshelf/home/wish_waiting_long"_i18n);
                 return true;
             });
@@ -577,6 +655,7 @@ void HomeTab::add_wished(const std::vector<insights::Wished>& wished)
 void HomeTab::add_coming(const std::vector<insights::Coming>& coming)
 {
     if (coming.empty()) return;
+    klog::debug("home", "coming row: {} game(s)", coming.size());
     aurore::Box* row = this->add_row("playshelf/home/coming"_i18n, "playshelf/home/coming_line"_i18n, GameTile::WIDTH + 64);
     for (const insights::Coming& c : coming) {
         GameTile* tile = this->lone_tile(c.id, c.name, { day_text(c.date), "cadran/teal" });
@@ -587,9 +666,40 @@ void HomeTab::add_coming(const std::vector<insights::Coming>& coming)
         const std::string about = c.publisher.empty() ? day_text(c.date) : c.publisher + " · " + day_text(c.date);
         tile->registerClickAction([game_id, name, about](aurore::View*) {
             const bool on = wishlist::has(game_id);
+            klog::info("home", "A: {:016X} chosen, on the wishlist {}", game_id, on);
             ui::pick_actions(name,
                              { ui::Choice(on ? "playshelf/wishlist/remove"_i18n : "playshelf/wishlist/add"_i18n,
-                                          [game_id, name]() { wishlist::toggle(game_id, name); }, "heart") },
+                                          [game_id, name]() {
+                                              klog::info("home", "action: wishlist toggled for {:016X}", game_id);
+                                              wishlist::toggle(game_id, name);
+                                          }, "heart") },
+                             about);
+            return true;
+        });
+        row->addView(tile);
+    }
+}
+
+void HomeTab::add_gaps(const std::vector<insights::SeriesGap>& gaps)
+{
+    if (gaps.empty()) return;
+    klog::debug("home", "series gaps row: {} game(s)", gaps.size());
+    aurore::Box* row = this->add_row("playshelf/home/series_gap"_i18n, "playshelf/home/series_gap_line"_i18n, GameTile::WIDTH + 64);
+    for (const insights::SeriesGap& g : gaps) {
+        GameTile* tile = this->lone_tile(g.id, g.name, { g.series, "cadran/teal" });
+        if (wishlist::has(g.id)) tile->set_badge("heart", "cadran/pink");
+        // A: on the wishlist (the bell says when a server has it), or off.
+        const uint64_t    game_id = g.id;
+        const std::string name = g.name, about = g.series;
+        tile->registerClickAction([game_id, name, about](aurore::View*) {
+            const bool on = wishlist::has(game_id);
+            klog::info("home", "A: {:016X} chosen, on the wishlist {}", game_id, on);
+            ui::pick_actions(name,
+                             { ui::Choice(on ? "playshelf/wishlist/remove"_i18n : "playshelf/wishlist/add"_i18n,
+                                          [game_id, name]() {
+                                              klog::info("home", "action: wishlist toggled for {:016X}", game_id);
+                                              wishlist::toggle(game_id, name);
+                                          }, "heart") },
                              about);
             return true;
         });

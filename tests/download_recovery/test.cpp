@@ -69,7 +69,10 @@ void test_remedies()
     CHECK(remedies(Cause::Corrupt, known) == std::vector<Remedy>{ Remedy::Retry });
     CHECK(remedies(Cause::Unsigned, known) == std::vector<Remedy>{ Remedy::InstallAnyway });
     CHECK(remedies(Cause::ServerGone, known).empty());   // only removed
-    CHECK(remedies(Cause::NoSpace, known) == std::vector<Remedy>{ Remedy::Retry });
+    CHECK((remedies(Cause::NoSpace, known) == std::vector<Remedy>{ Remedy::Retry, Remedy::InternalMemory }));
+    Situation internal = known;   // already on the internal memory: nowhere else to go
+    internal.on_sd = false;
+    CHECK((remedies(Cause::NoSpace, internal) == std::vector<Remedy>{ Remedy::Retry }));
 }
 
 void test_rebase()
@@ -100,6 +103,14 @@ void test_installed()
     CHECK(installed_already(j, have));
     have[j.title_id] = 196608;
     CHECK(installed_already(j, have));
+    // A placed `nup` is not on the console's list, whatever that holds.
+    Job placed = j;
+    placed.place = true;
+    CHECK(!installed_already(placed, have));
+    // A forced job (a repair) is never "already there": its title is, some of its files are not.
+    Job forced = j;
+    forced.force = true;
+    CHECK(!installed_already(forced, have));
     // A base game: the title at all.
     Job base;
     base.title_id = 0x0100000000010000ull;

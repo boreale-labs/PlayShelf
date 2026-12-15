@@ -17,7 +17,8 @@
 #include <string>
 #include <vector>
 
-#include "library/client.hpp"
+#include "lantern_app/session.hpp"
+#include "library/servers.hpp"
 #include "library/titles.hpp"
 #include "ui/ui.hpp"
 
@@ -27,7 +28,7 @@ namespace library_flow
 struct Loaded
 {
     library::Server              server;   // as it was fetched with
-    library::Fetch               fetch;
+    lantern_app::Fetched         fetch;
     std::vector<library::Title>  titles;
 };
 
@@ -57,6 +58,11 @@ void edit(const library::Server& server, const std::function<void(const std::str
 using Installed = std::map<uint64_t, uint32_t>;
 std::shared_ptr<const Installed> installed();
 
+// What PlayShelf placed under /Games/ for a launcher (a `nup`, placed.json): title id -> version.
+Installed placed();
+// Deletes a placed game's files and forgets it (a launcher's saves are never touched); "" or why not.
+std::string remove_placed(uint64_t title_id);
+
 // What the console has installed, read again (an install ended); `after`
 // then, on the UI thread.
 void reread_installed(const std::function<void()>& after);
@@ -66,7 +72,8 @@ void reread_installed(const std::function<void()>& after);
 // waiting or running is not added twice). Each from the best server read
 // in this run that has the same package: one on this network first, then
 // the one its downloads ran fastest from (note_speed), else `l`'s.
-size_t install(const Loaded& l, const std::vector<size_t>& items);
+// `repair`: the packages are installed though the console lists them (their damaged files were deleted).
+size_t install(const Loaded& l, const std::vector<size_t>& items, bool repair = false);
 // What a download from `server_id` runs at (bytes a second), kept for
 // install() to choose its server: an average of what it was told.
 void note_speed(const std::string& server_id, double bytes_per_second);
@@ -91,11 +98,16 @@ struct GameLines
     uint64_t                base_size = 0, updates_size = 0, dlcs_size = 0;
     uint32_t                installed_version = 0, latest_version = 0;   // 0: none
     bool                    installed = false;   // the base game is on the console
+    uint32_t                first_seen = 0;      // the day (YYYYMMDD) its server first listed it; 0: unknown
 };
 GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, const std::vector<ui::Choice>& more = {});
 
 // "734 MB", "4,2 GB" (the language's decimal mark): a package's size.
 std::string size_text(uint64_t bytes);
+
+// "214,200" or "214 200": a count (of reviews, of ratings) grouped by thousands, the other way round of the language's
+// decimal mark.
+std::string count_text(uint64_t n);
 
 // Where a game is to be had: each server whose catalogue was read in this
 // run and has it, in servers.json's order, with what it has of it ("Base

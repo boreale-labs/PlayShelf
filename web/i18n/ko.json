@@ -66,6 +66,7 @@
     "replaying": "단계 재생 중: {n} / {total}",
     "tour": "둘러보기",
     "report": "문제 신고",
+    "report_soon": "문제 신고 · 출시 예정",
     "tour_home": "홈: 본체와 서버의 상태, 내 게임에 없는 것, 서버의 새 게임과 추천 게임.",
     "tour_library": "라이브러리: 이 본체의 게임과 버전, 서버에 있는 더 새로운 것.",
     "tour_catalogue": "카탈로그: 라이브러리 서버의 게임, 여기서는 데모 선반의 가상 게임.",
@@ -125,6 +126,9 @@
     },
     "applet": {
       "label": "애플릿 모드(앨범에서 실행)"
+    },
+    "from_forwarder": {
+      "label": "Started from a forwarder's icon (the kit reads it)"
     },
     "background": {
       "label": "PlayShelf가 백그라운드에 있음"
@@ -197,6 +201,12 @@
     },
     "no_demo": {
       "label": "라이브러리 서버 없음(처음 시작)"
+    },
+    "no_atlas": {
+      "label": "Atlas에서 아무것도 가져오지 않음(이미 있는 파일)"
+    },
+    "no_shipped_atlas": {
+      "label": "PlayShelf에 포함된 Atlas 파일을 읽지 않음 (데모 파일 유지)"
     },
     "signed": {
       "label": "데모 패키지를 Nintendo 서명으로 간주",

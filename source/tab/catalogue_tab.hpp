@@ -25,7 +25,9 @@
 #include <aurore/cadran/ui/cadran_list.hpp>
 
 #include "action/library_flow.hpp"
+#include "library/facts.hpp"
 #include "library/servers.hpp"
+#include "tab/homebrew_panel.hpp"
 #include "tab/tab_base.hpp"
 
 class GameTile;
@@ -37,6 +39,9 @@ class CatalogueTab : public TabBase
     CatalogueTab();
     ~CatalogueTab() override;
     static aurore::View* create();
+    // The Catalogue opened on the games `filter` keeps (a game's sheet: more
+    // of its publisher, of its series): the search, section and order cleared.
+    static void browse(const library::Filter& filter);
 
   protected:
     void refresh() override;
@@ -63,6 +68,7 @@ class CatalogueTab : public TabBase
     void ask_facts();
     void facts_came();
     void pick_section();
+    void pick_kind();
     void search();
     void after_saved(const std::string& saved_id);
 
@@ -77,7 +83,6 @@ class CatalogueTab : public TabBase
     std::vector<GameTile*> tiles;     // the covers built
     std::vector<size_t> tile_titles;  // theirs, as indexes in shown_data->titles
     int         generation = 0;       // the covers' build: an icon arriving for an older one is freed
-    std::string password;             // the server's, for its icons
     // What the grid was built for.
     const void* built_data = nullptr;
     std::string built_key;
@@ -88,11 +93,14 @@ class CatalogueTab : public TabBase
     int nlib_listener = 0;
     AURORE_BIND(aurore::Box,        bar,         "lb_bar");
     ToolChip* server_cell = nullptr;
+    ToolChip* kind_cell = nullptr;
     ToolChip* search_cell = nullptr;
     ToolChip* sort_cell = nullptr;
     ToolChip* filter_cell = nullptr;
     ToolChip* section_cell = nullptr;
     AURORE_BIND(aurore::Label,      status,      "lb_status");
     AURORE_BIND(aurore::Box,        grid,        "lb_grid");
+    AURORE_BIND(aurore::Box,        homebrew,    "lb_homebrew");
     AURORE_BIND(aurore::Button,     more,        "lb_more");
+    std::unique_ptr<HomebrewPanel> homebrew_panel;
 };

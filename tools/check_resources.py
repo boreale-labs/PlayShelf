@@ -77,6 +77,13 @@ import unicodedata
 import xml.parsers.expat
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
+
+
+def code_glob(pattern):
+    """The app's sources and the kit's (library/boreale-kit, a submodule)."""
+    return [p for base in ("source", "library/boreale-kit/source")
+            for p in glob.glob(f"{ROOT}/{base}/**/{pattern}", recursive=True)]
+
 errors = []
 warnings = []
 # Names that read the same in every language.
@@ -210,7 +217,7 @@ def check_key(key, where):
 THEME_KEYS = ("playshelf/dial/", "playshelf/cover/")
 theme_doc = open(f"{ROOT}/docs/themes.md", encoding="utf-8").read()
 
-for path in glob.glob(f"{ROOT}/source/**/*.[ch]pp", recursive=True) + glob.glob(f"{ROOT}/source/**/*.[ch]", recursive=True):
+for path in code_glob("*.[ch]pp") + code_glob("*.[ch]"):
     text = open(path, encoding="utf-8").read()
     for m in re.finditer(r'"(playshelf/[A-Za-z0-9_/{}.-]*)"', text):
         if m.group(1).startswith(THEME_KEYS):
@@ -288,16 +295,15 @@ def numbers(n):
 DYNAMIC_KEYS = {
     # The code's lists (the days, months, languages, themes and text sizes
     # are Aurore's Cadran's, in its own cadran.json).
-    "error/": strings_of(re.sub(r"//[^\n]*", "", function_of("source/kit/action/error_hint_logic.cpp", "hint_key"))),
     "tabs/": array_of("source/util/config.hpp", "START_TABS"),
     "prefs/effects_values/": array_of(PREFS_HPP, "EFFECTS"),
-    "tools/update_via_values/": array_of("source/kit/action/update_flow.cpp", "METHODS"),
-    "library/sort_values/": array_of("source/tab/catalogue_tab.cpp", "ORDERS"),
+    "library/sort_values/": array_of("source/tab/catalogue_tab.cpp", "ORDERS") + array_of("source/tab/catalogue_tab.cpp", "HORDERS"),
+    "logs/level_values/": array_of("source/util/config.hpp", "LOG_LEVELS"),
+    "logs/detail_values/": array_of("source/util/config.hpp", "LOG_LEVELS"),
     "genres/": array_of("source/action/nlib_flow.hpp", "GENRES"),
     "installed/order_values/": array_of("source/tab/library_tab.cpp", "ORDERS"),
     "languages/": array_of("source/titledb/nlib.hpp", "NLIB_LANGUAGES"),
     "library/connection_values/": array_of("source/activity/server_activity.cpp", "CONNECTIONS"),
-    "library/format_values/": array_of("source/activity/server_activity.cpp", "FORMATS"),
     # A failed download's cause: every cause's name but those the Downloads
     # tab words otherwise (its own error, the unsigned content's line).
     "downloads/cause/": [v for v in returned_by("source/download/recovery.cpp", "cause_name") if v not in ("other", "unsigned")],
@@ -324,7 +330,7 @@ for k in sorted(en_keys):
     if k not in used_exact and not dynamic(k):
         errors.append(f"unused i18n key playshelf/{k} (remove it from every language)")
 
-code_text = {p: read(p) for p in glob.glob(f"{ROOT}/source/**/*.[ch]pp", recursive=True)}
+code_text = {p: read(p) for p in code_glob("*.[ch]pp")}
 
 
 # AURORE_BIND ids against the XML each class inflates. A class's XML is named in
@@ -336,7 +342,7 @@ code_text = {p: read(p) for p in glob.glob(f"{ROOT}/source/**/*.[ch]pp", recursi
 # the last "X::f(" a definition at the start of a line opens, whichever is
 # nearer; in the header or in its .cpp.
 xml_dir = f"{ROOT}/resources/xml"
-code_files = glob.glob(f"{ROOT}/source/**/*.[ch]pp", recursive=True)
+code_files = code_glob("*.[ch]pp")
 class_xml = {}      # class name -> the XML paths it inflates, relative to resources/xml
 class_binds = {}    # class name -> (file, [ids])
 loaded_xml = set()
@@ -351,7 +357,7 @@ def owner_at(text, pos):
 
 
 pairs = sorted({p[:-len(".hpp")] if p.endswith(".hpp") else p[:-len(".cpp")]
-                for p in glob.glob(f"{ROOT}/source/**/*.[ch]pp", recursive=True)})
+                for p in code_glob("*.[ch]pp")})
 for stem in pairs:
     for path in (stem + ".hpp", stem + ".cpp"):
         text = read(path)
@@ -385,6 +391,27 @@ for path in glob.glob(f"{xml_dir}/**/*.xml", recursive=True):
     except xml.parsers.expat.ExpatError:
         pass   # reported above
     xml_ids[path[len(xml_dir) + 1:]] = (ids, tags)
+
+# The kit's own layouts (library/boreale-kit/resources/xml, merged into the app's resources at build; the app's win).
+kit_xml_dir = f"{ROOT}/library/boreale-kit/resources/xml"
+for path in glob.glob(f"{kit_xml_dir}/**/*.xml", recursive=True):
+    res = path[len(kit_xml_dir) + 1:]
+    if res in xml_ids:
+        continue
+    ids, tags = set(), set()
+
+    def kit_start(name, attrs, ids=ids, tags=tags):
+        tags.add(name)
+        if "id" in attrs:
+            ids.add(attrs["id"])
+
+    parser = xml.parsers.expat.ParserCreate()
+    parser.StartElementHandler = kit_start
+    try:
+        parser.Parse(open(path, "rb").read(), True)
+    except xml.parsers.expat.ExpatError:
+        pass
+    xml_ids[res] = (ids, tags)
 
 
 def ids_of(res, seen):
@@ -449,7 +476,7 @@ for path in sorted(glob.glob(f"{ROOT}/resources/img/**/*", recursive=True)):
 
 
 def is_emoji(cp):
-    """The pictographs source/kit/util/changelog.cpp draws as images."""
+    """The pictographs library/boreale-kit/source/util/changelog.cpp draws as images."""
     return cp >= 0x1F000 or 0x2600 <= cp <= 0x27BF or 0x2B00 <= cp <= 0x2BFF or \
         0x231A <= cp <= 0x231B or 0x23E9 <= cp <= 0x23FA
 
@@ -510,8 +537,9 @@ for path, text in code_text.items():
     sim_read |= set(re.findall(r'(?:sim_env(?:_flag|_int)?|getenv|sim_net::value)\(\s*"(PLAYSHELF_SIM_\w+)"', text))
     # The shared code (app_id.h) names them APP_ENV "_SIM_<name>".
     sim_read |= {"PLAYSHELF_SIM_" + v for v in re.findall(r'(?:sim_env(?:_flag|_int)?|sim_net::value)\(\s*APP_ENV\s*"_SIM_(\w+)"', text)}
-for path in glob.glob(f"{ROOT}/source/**/*.[ch]", recursive=True):
+for path in code_glob("*.[ch]"):
     sim_read |= set(re.findall(r'(?:sim_env(?:_flag|_int)?|getenv)\(\s*"(PLAYSHELF_SIM_\w+)"', read(path)))
+    sim_read |= {"PLAYSHELF_SIM_" + v for v in re.findall(r'(?:sim_env(?:_flag|_int)?|getenv)\(\s*APP_ENV\s*"_SIM_(\w+)"', read(path))}
 # Aurore's Cadran reads its flags through ui::env_flag("NAME"), which
 # activity/screen_hooks.cpp answers with PLAYSHELF_SIM_NAME.
 for path in glob.glob(f"{ROOT}/library/aurore/library/lib/cadran/**/*.cpp", recursive=True):

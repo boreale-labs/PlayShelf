@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Report privately through GitHub, from the repository's **Security** tab:
-[Report a vulnerability](https://github.com/JigSawFr/PlayShelf/security/advisories/new).
+[Report a vulnerability](https://github.com/boreale-labs/PlayShelf/security/advisories/new).
 That opens a private advisory visible only to you and the maintainer. Please do not open a
 public issue: PlayShelf holds the addresses and credentials of servers people run at home.
 
@@ -11,7 +11,7 @@ Expect an acknowledgement within a few days. A confirmed report is fixed in a ne
 and the advisory is published once that release is out.
 
 Include, if you can: the firmware and Atmosphère versions, the PlayShelf version, the kind
-of server (AeroFoil, Ownfoil, a JSON index), what a person gains, and the smallest sequence
+of server (and its software), what a person gains, and the smallest sequence
 of steps that shows it.
 
 ## Supported versions

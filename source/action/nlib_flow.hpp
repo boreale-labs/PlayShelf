@@ -1,6 +1,7 @@
 // nlib_flow — what Nlib API (titledb/nlib) knows of the games, when config
 // nlib_api allows it. A game's details in the language PlayShelf speaks,
-// asked off the UI thread and kept a week in cache_dir()/nlib/ (what
+// asked off the UI thread and kept a week in cache_dir()/nlib/ (the ones past
+// their week removed at start-up, util/cache_purge; what
 // data_cleanup empties); a game it does not know is not asked again until
 // PlayShelf starts again. Its banner and screenshots come through
 // library_icons' picture().
@@ -41,6 +42,13 @@ const library::FactsBook& book();
 // What is known of a game: its facts kept, else (its publisher, its date)
 // the title database's.
 library::Facts facts(uint64_t title_id);
+
+// A server's own sheet of a game, kept as its facts when none are known yet
+// and it says something beyond the name (a game Nlib API does not know, or
+// no network); `offered()` once the sheets of a catalogue are all offered.
+// UI thread.
+void offer(uint64_t base_id, library::Facts facts);
+void offered();
 
 // The games on screen: those not known yet asked of Nlib API, one after
 // the other, in place of the ones asked before and not done.

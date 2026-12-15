@@ -1,0 +1,61 @@
+name: release-pins
+
+# A release pull request (release-please's branch) must follow releases of its
+# libraries, not commits (main may follow a commit). Until the pull request
+# carries the `release-ready` label, the commit status `release-ready` stays
+# pending (yellow, not red) and blocks the merge where it is a required check;
+# with the label, the pins must be vX.Y.Z tags, or the status fails. Any other
+# pull request gets a success. A separate workflow, so labelling rebuilds
+# nothing else.
+on:
+  pull_request:
+    types: [ opened, reopened, synchronize, labeled, unlabeled ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-pins-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  release-pins:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      RELEASE: ${{ startsWith(github.head_ref, 'release-please--') }}
+      READY: ${{ contains(github.event.pull_request.labels.*.name, 'release-ready') }}
+    steps:
+      - name: Release PR not labelled yet, or not a release PR
+        id: gate
+        run: |
+          post() {
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$1" -f context=release-ready \
+              -f description="$2" -f target_url="$RUN_URL" > /dev/null
+          }
+          if [ "$RELEASE" != true ]; then
+            post success "Not a release pull request"
+          elif [ "$READY" != true ]; then
+            post pending "Waiting for the release-ready label (pins must be tags)"
+            echo "::notice::Release PR not labelled release-ready: the merge stays blocked."
+          else
+            echo "check=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.gate.outputs.check == '1'
+        with:
+          persist-credentials: false
+          submodules: true   # the check also reads the core files that live in boreale-link
+      - name: Every library is a release
+        if: steps.gate.outputs.check == '1'
+        run: |
+          if python3 tools/check_sources.py .; then state=success desc="Pins are release tags"; else state=failure desc="A pin is not a vX.Y.Z tag"; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$state" -f context=release-ready \
+            -f description="$desc" -f target_url="$RUN_URL" > /dev/null
+          [ "$state" = success ]

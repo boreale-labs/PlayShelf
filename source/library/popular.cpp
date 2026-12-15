@@ -3,9 +3,12 @@
 #include "library/atlas.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdlib>
 
 #include <aurore/extern/nlohmann/json.hpp>
+
+#include "util/klog.hpp"
 
 namespace library
 {
@@ -39,11 +42,17 @@ bool PopularBook::from_json(const std::string& text)
 {
     this->games.clear();
     this->day.clear();
+    const auto           t0 = std::chrono::steady_clock::now();
     const nlohmann::json root = nlohmann::json::parse(text, nullptr, false);
-    if (!root.is_object() || root.value("schema", 0) != ATLAS_SCHEMA || !root.contains("games") || !root["games"].is_object())
+    if (!root.is_object() || root.value("schema", 0) != ATLAS_SCHEMA || !root.contains("games") || !root["games"].is_object()) {
+        klog::warn("insights", "popular: unreadable or of another schema ({} bytes)", text.size());
         return false;
+    }
     const auto generated = root.find("generated");
-    if (generated == root.end() || !generated->is_string() || !is_day(generated->get<std::string>())) return false;
+    if (generated == root.end() || !generated->is_string() || !is_day(generated->get<std::string>())) {
+        klog::warn("insights", "popular: no valid generation day");
+        return false;
+    }
     for (const auto& [key, value] : root["games"].items()) {
         if (this->games.size() >= MAX_GAMES) break;
         const uint64_t id = id_of(key);
@@ -52,12 +61,23 @@ bool PopularBook::from_json(const std::string& text)
         Renown r;
         r.score = std::clamp(value[0].get<int>(), 0, 100);
         r.trend = std::clamp(value[1].get<int>(), -100, 999);
-        // A third field (PlayInsights' schema 1): the critics' score.
+        // A third field (Atlas' schema 1): the critics' score.
         if (value.size() >= 3 && value[2].is_number_integer()) r.critics = std::clamp(value[2].get<int>(), 0, 100);
         if (r.score > 0) this->games[id] = r;
     }
     this->day = generated->get<std::string>();
+    klog::debug("insights", "popular read ({}): {} games, {} bytes in {} ms", this->day, this->games.size(), text.size(),
+                (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
     return true;
+}
+
+int PopularBook::share_below(int score) const
+{
+    if (this->games.empty()) return 0;
+    size_t below = 0;
+    for (const auto& g : this->games)
+        if (g.second.score < score) below++;
+    return (int)(below * 100 / this->games.size());
 }
 
 Renown PopularBook::of(uint64_t base_id) const

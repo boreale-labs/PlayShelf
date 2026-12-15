@@ -3,8 +3,8 @@
 
 Starts build-desktop/playshelf on an X display (Xvfb), opens every tab, the
 pickers of Preferences, the quick settings (−), About › Help & diagnostics
-and, with the developer mode turned on by seven presses of Y on About ›
-Version, the developer tools and the diagnostic report; it fails if the app
+and, with the developer mode turned on by seven presses of Y on About's
+header, About › Developer and the diagnostic report; it fails if the app
 dies on the way (Aurore throws on unknown XML attributes, missing views,
 …). Screenshots of each screen are written to the output folder.
 
@@ -13,7 +13,14 @@ The "loading" scenario stops the start-up on the loading screen
 other scenario waits for the first screen after it, at least 2 s later (the
 intro).
 
-Usage: tools/desktop_smoke.py <out-dir> [loading]   (needs DISPLAY, xdotool, ImageMagick)
+The "atlas" scenario lets the demo's Atlas files come (the other scenarios turn them off, PLAYSHELF_SIM_NO_ATLAS) and
+opens, in the Catalogue ordered by the best known, the game the demo's Atlas says most of: its sheet with the score, its
+series row, its Details tab with the reviews' tiles.
+
+The "nup" scenario places a game the demo serves as a NUP package: the Catalogue says it needs a launcher, Preferences
+declares one, the download puts the file in Games (no .part left, placed.json written) and the game's page says so.
+
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PLAYSHELF_SIM_*) are passed
 through; the console time is fixed (PLAYSHELF_SIM_NOW, TZ), the focus glow
 still (PLAYSHELF_SIM_STILL_FOCUS) and the header's version badge on one
@@ -25,10 +32,12 @@ import atexit
 import ctypes
 import ctypes.util
 import glob
+import hashlib
 import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -38,7 +47,10 @@ APP = os.path.join(ROOT, "build-desktop", "playshelf")
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "smoke")
 SCENARIO = sys.argv[2] if len(sys.argv) > 2 else ""
 LOADING = SCENARIO == "loading"
-if SCENARIO not in ("", "loading"):
+ATLAS = SCENARIO == "atlas"
+JOURNAL = SCENARIO == "journal"
+NUP = SCENARIO == "nup"
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -61,7 +73,31 @@ for rel, text in (
     os.makedirs(os.path.dirname(os.path.join(other_sd, rel)), exist_ok=True)
     open(os.path.join(other_sd, rel), "w").write(text)
 
+# The "journal" scenario starts in developer mode with the journal at Verbose,
+# so Preferences › Logs offers every level and the Journal screen has lines.
+if JOURNAL:
+    open(os.path.join(run_dir, "playshelf_data", "config.json"), "w").write(
+        '{"schema": 1, "dev_mode": true, "log_level": "verbose"}\n')
+
+# The Boréale agent (Preferences › Boréale agent): an older one on the SD card,
+# running, and a newer one carried in the romfs, so the screen offers the update.
+agent_tid = "4200000000504741"
+os.makedirs(os.path.join(other_sd, "atmosphere", "contents", agent_tid), exist_ok=True)
+open(os.path.join(other_sd, "atmosphere", "contents", agent_tid, "exefs.nsp"), "w").write("OLD")
+open(os.path.join(other_sd, "atmosphere", "contents", agent_tid, "version.txt"), "w").write("version=0.9.0\n")
+bundled_dir = os.path.join(run_dir, "bundled")
+os.makedirs(os.path.join(bundled_dir, "agent"), exist_ok=True)
+open(os.path.join(bundled_dir, "agent", "exefs.nsp"), "w").write("NEW")
+os.makedirs(os.path.join(other_sd, "config", "boreale"), exist_ok=True)
+open(os.path.join(other_sd, "config", "boreale", "link.conf"), "w").write(
+    "schema=1\nenabled=1\nhost=broker.example.org\nport=8883\ntls=1\nusername=console\npassword=secret\n")
+open(os.path.join(bundled_dir, "agent", "version.txt"), "w").write(
+    "version=1.0.0\ncommit=abcdef0\nsha256=" + hashlib.sha256(b"NEW").hexdigest() + "\n")
+
 env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1")
+env["PLAYSHELF_SIM_BUNDLED"] = bundled_dir
+env["PLAYSHELF_SIM_MODULES"] = "agent:running"
+env["PLAYSHELF_SIM_AGENT_RELEASE"] = "1.2.0"   # boreale-link's latest release, newer than both copies
 # ImageMagick 7 keeps the version 6 commands (import, convert, montage) as
 # aliases of `magick` that warn on every call; version 6 has no `magick`.
 IM = ["magick"] if shutil.which("magick") else []
@@ -72,6 +108,8 @@ env.setdefault("PLAYSHELF_SIM_NOW", "1791475200")
 env.setdefault("TZ", "UTC")
 # The focus highlight without its moving glow (ui/cadran_frame.cpp).
 env.setdefault("PLAYSHELF_SIM_STILL_FOCUS", "1")
+# And no Christmas decor, whatever the date of the run.
+env.setdefault("PLAYSHELF_SIM_NO_FESTIVE", "1")
 env["PLAYSHELF_SIM_FOCUS_LOG"] = "1"     # each line focused, by its words (go_to())
 # Aurore writes there, on every loop, its number and whether the screen has
 # settled (AURORE_SETTLE_FILE, a build with AURORE_DEV_TOOLS): pause() waits
@@ -84,6 +122,11 @@ env["AURORE_SETTLE_FILE"] = SETTLE
 env.setdefault("PLAYSHELF_SIM_VERSION", "1.0.0:1a2b3c4")
 # No network: the update check answers at once.
 env.setdefault("PLAYSHELF_SIM_LATEST", "offline")
+# Atlas' files are not fetched either: Home shows the demo's, not the ones of the day (the "atlas" scenario has the demo's).
+if ATLAS:
+    env.setdefault("PLAYSHELF_SIM_NO_SHIPPED_ATLAS", "1")    # the demo's files are older than the shipped ones: they would be turned away
+else:
+    env.setdefault("PLAYSHELF_SIM_NO_ATLAS", "1")
 # The demo's server at once (docs/contributing/simulator.md): every icon of
 # the Catalogue there for its screenshot.
 env.setdefault("PLAYSHELF_SIM_SPEED", "0")
@@ -101,7 +144,21 @@ def have(tool):
 cmd = (["stdbuf", "-oL", "-eL"] if have("stdbuf") else []) + [APP]
 if have("dbus-run-session"):
     cmd = ["dbus-run-session", "--"] + cmd
-proc = subprocess.Popen(cmd, cwd=run_dir, env=env, stdout=log, stderr=subprocess.STDOUT)
+# In a group of its own: stopping only dbus-run-session would leave the app
+# running, so the whole group gets the signal (stop_app()).
+proc = subprocess.Popen(cmd, cwd=run_dir, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+
+
+def stop_app(sig):
+    """Sends `sig` to the app's whole process group (dbus-run-session, the
+    app and whatever it started)."""
+    try:
+        os.killpg(proc.pid, sig)
+    except ProcessLookupError:
+        pass
+
+
+atexit.register(lambda: stop_app(signal.SIGKILL))   # whatever way the script ends
 
 
 def alive():
@@ -212,6 +269,17 @@ def log_lines():
     return open(os.path.join(OUT, "app.log"), errors="replace").read().splitlines()
 
 
+def intro_ms():
+    """The intro's length the app logged ("start-up: intro, N ms at least", from
+    LoadingActivity::INTRO_US), in ms, or None when it logged none. The checks
+    read it here, so the duration lives in one place."""
+    for l in log_lines():
+        m = re.search(r"start-up: intro, (\d+) ms at least", l)
+        if m:
+            return int(m.group(1))
+    return None
+
+
 def focused():
     """The words of the line that has the focus now (PLAYSHELF_SIM_FOCUS_LOG:
     Aurore's cadran/ui/focus_log.cpp), or None."""
@@ -254,7 +322,7 @@ def fail(msg):
     print("SMOKE FAILED:", msg)
     print("\n".join(log_lines()[-60:]))
     if alive():
-        proc.kill()
+        stop_app(signal.SIGKILL)
     sys.exit(1)
 
 
@@ -272,11 +340,12 @@ def contact_sheet():
 
 
 def finish():
-    proc.terminate()
+    stop_app(signal.SIGTERM)
     try:
         proc.wait(5)
     except subprocess.TimeoutExpired:
-        proc.kill()
+        pass
+    stop_app(signal.SIGKILL)   # whatever outlived the first signal
     contact_sheet()
     print("desktop smoke test passed:", OUT)
     sys.exit(0)
@@ -316,16 +385,160 @@ for _ in range(60):
 else:
     fail("no first screen after the loading screen in 30 s")
 time.sleep(2)
-if not logged("start-up: intro, 2000 ms at least"):
+intro = intro_ms()
+if intro is None:
     fail("no intro at start-up")
 
 if LOADING:
     shot("01_loading")
     finish()
 
+if JOURNAL:
+    time.sleep(4)                # the demo's pictures come
+    key("Down", 4)               # Preferences
+    key("Right")                 # into Preferences: the language tile
+    go_to("Level recorded", "Down", 60)
+    shot("01_logs_section")
+    key("Return")
+    shot("02_level_picker")      # Debug and Verbose offered: developer mode is on
+    key("Escape")
+    go_to("Open the app's journal", "Up", 20)
+    shot("03_logs_rotation")
+    key("Return")
+    if not logged("journal: "):
+        time.sleep(2)
+    if not logged("journal: ") or logged("journal: 0 of 0 lines"):
+        fail("the journal screen shows no line")
+    time.sleep(1)
+    shot("04_journal_verbose")   # boreale-kit's screen: this start's lines, the newest at the bottom
+    key("Right")                 # into the side panel
+    go_to("Level shown", "Down", 15)
+    key("Return")
+    shot("05_journal_level_picker")
+    key("Down", 2)
+    key("Return")                # Info
+    time.sleep(1)
+    shot("06_journal_info")
+    go_to("Module", "Down", 15)
+    key("Return")
+    shot("07_journal_module_picker")
+    key("Escape")
+    key("Escape")
+    finish()
+
+if NUP:
+    time.sleep(5)                # the demo's pictures come
+    key("Down", 2)               # the Catalogue
+    key("Right", 2)              # into it: the pills
+    key("Down")                  # the first game
+    key("Right", 2)              # Frostline Tales: the demo's one game served as a NUP
+    key("Return")
+    time.sleep(3)
+    shot("01_game_launcher_off")
+    key("Return")                # its line: no launcher declared yet, so a notice says what to turn on
+    time.sleep(1)
+    shot("02_needs_launcher")
+    key("Escape")                # back to the Catalogue
+    key("Escape")                # the rail
+    key("Down", 2)               # Preferences
+    key("Right")
+    go_to("I have a launcher for NUP packages", "Down", 60)
+    shot("03_pref_launcher_row")
+    key("Return")                # on
+    time.sleep(1)
+    shot("04_pref_launcher_on")
+    key("Left", 3)               # back to the rail
+    key("Up", 2)                 # the Catalogue
+    key("Right", 2)
+    key("Down")
+    key("Right", 2)              # Frostline Tales again
+    key("Return")
+    time.sleep(3)
+    shot("05_game_launcher_on")
+    key("Return")                # "Base game": placed in Games
+    time.sleep(1)
+    key("Escape")                # back to the Catalogue
+    key("Escape")                # the rail
+    key("Down")                  # Downloads
+    time.sleep(3)
+    shot("06_downloads_running")
+    games = os.path.join(run_dir, "playshelf_data", "sd", "Games")
+    for _ in range(60):
+        done = [f for f in os.listdir(games)] if os.path.isdir(games) else []
+        if any(f.endswith(".nup") for f in done):
+            break
+        time.sleep(1)
+    time.sleep(2)
+    shot("07_downloads_done")
+    placed = sorted(os.listdir(games)) if os.path.isdir(games) else []
+    print("Games:", placed)
+    if not any(f.startswith("Frostline Tales [") and f.endswith("][v0].nup") for f in placed):
+        fail("the NUP was not placed in Games: " + repr(placed))
+    if any(f.endswith(".part") for f in placed):
+        fail("a .part file was left in Games: " + repr(placed))
+    book = os.path.join(run_dir, "playshelf_data", "placed.json")
+    if not os.path.exists(book) or "Frostline Tales" not in open(book).read():
+        fail("placed.json does not list the placed game")
+    key("Up")                    # Catalogue
+    key("Right", 2)
+    key("Down")
+    key("Right", 2)
+    key("Return")
+    time.sleep(3)
+    shot("08_game_placed")
+    finish()
+
+if ATLAS:
+    time.sleep(6)                # the demo's Atlas files come (action/popular_flow.cpp), and the rows they change
+    key("Down", 2)               # the Catalogue
+    key("Right", 4)              # the Order pill
+    key("Return")
+    go_to("Best known", "Down")
+    key("Return")
+    time.sleep(2)
+    key("Down")                  # the first game: the one the demo's Atlas gives the best score
+    key("Return")
+    time.sleep(3)
+    shot("01_game_atlas")
+    key("Down", 3)               # down the Overview, to its series row
+    time.sleep(1)
+    shot("02_game_series")
+    key("Up", 3)
+    key("r", 3)                  # R three times: Updates, Add-ons, Details
+    time.sleep(1)
+    key("Down", 4)
+    time.sleep(1)
+    shot("03_game_details")
+    key("Down", 5)               # into its rows
+    time.sleep(1)
+    shot("04_game_details_more")
+    key("Down", 14)
+    time.sleep(1)
+    shot("05_game_details_end")
+    # The game players rate best (IGDB), with the reviews of Steam: its tiles of reviews, its size bar.
+    key("Escape")                # back to the Catalogue
+    key("Up")                    # the pills above the games: the Order pill, where the focus was left
+    key("Return")
+    go_to("Best rated by players", "Down")
+    key("Return")
+    time.sleep(2)
+    key("Down")                  # the first game
+    key("Return")
+    time.sleep(3)
+    shot("06_game_reviews")
+    key("r", 2)                  # R twice: Add-ons, then Details
+    time.sleep(1)
+    key("Down", 5)
+    time.sleep(1)
+    shot("07_game_reviews_details")
+    key("Down", 5)
+    time.sleep(1)
+    shot("08_game_reviews_more")
+    finish()
+
 ready = [l for l in log_lines() if "start-up: first screen ready after" in l]
 m = re.search(r"after (\d+) ms", ready[0]) if ready else None
-if not m or int(m.group(1)) < 2000:
+if not m or int(m.group(1)) < intro:
     fail("the first screen came before the end of the intro: " + (ready[0].strip() if ready else "no line"))
 
 # The demo's pictures come one after the other (action/library_icons.cpp),
@@ -337,8 +550,23 @@ time.sleep(4)
 shot("00_home")
 key("Down")
 shot("01_library")
+key("Right")                 # into the Library: the pill that switches games and homebrew
+key("Return")
+key("Down")                  # Homebrew
+key("Return")
+time.sleep(2)
+shot("01_library_homebrew")
+key("Escape")                # back to the rail
 key("Down")
 shot("12_catalogue")
+key("Right")                 # into the Catalogue: the server pill
+key("Right")                 # the pill that switches games and homebrew
+key("Return")
+key("Down")                  # Homebrew
+key("Return")
+time.sleep(2)
+shot("12_catalogue_homebrew")
+key("Escape")                # back to the rail
 key("Down")
 shot("11_downloads")
 key("Down")
@@ -358,26 +586,68 @@ key("Down")
 key("Return")
 key("Left", 3)
 key("Left")                  # back to the rail
+# Preferences › Boréale agent: installed and running, a newer one carried.
+key("Right")
+go_to("Boréale agent", "Down")
+key("Return")
+time.sleep(1)
+shot("15_agent")
+# Check GitHub: the latest release (simulated) is newer than the carried copy and the card's.
+go_to("Check for a newer agent", "Down")
+key("Return")
+time.sleep(1)
+shot("15_agent_release")
+key("Return")                # Cancel, which has the focus, on the offer
+pause(1)
+key("Escape")
+# Preferences › Home Assistant link: the broker's settings (link.conf), a made-up broker.
+go_to("Home Assistant link", "Down")
+key("Return")
+time.sleep(1)
+shot("16_link_conf")
+key("Escape")
+# Preferences › Time server: the region, then the server (boreale-kit's picker); the agent's agent.conf follows.
+go_to("Time server", "Up")
+shot("16a_ntp_row")
+key("Return")
+time.sleep(1)
+shot("16b_ntp_region")
+key("Return")                # the region of the current server
+time.sleep(1)
+shot("16c_ntp_server")
+key("Down")
+key("Return")
+time.sleep(2)
+shot("16d_ntp_set")
+agent_conf = os.path.join(run_dir, "playshelf_data", "sd", "config", "boreale", "agent.conf")
+if "ntp_server=" not in (open(agent_conf).read() if os.path.exists(agent_conf) else ""):
+    fail("picking a time server does not write the agent's copy")
+key("Left")                  # back to the rail, on Preferences
 key("Down")                  # About
 shot("06_about")
 # The quick settings (−): the language, the theme, the text size.
 key("minus")
 shot("07_quick_settings")
 key("Escape")
-# Seven presses of Y on About › Version turn the developer mode on.
+# Seven presses of Y on About's header (boreale-kit's card, the first thing
+# the focus reaches) turn the developer mode on.
 key("Right")
-go_to("Version", "Up")
 key("y", 7)
 if not logged("developer mode: on"):
-    fail("seven presses of Y on Version did not turn the developer mode on")
+    fail("seven presses of Y on the header did not turn the developer mode on")
 shot("08_dev_enabled")
-go_to("Help & diagnostics")
+go_to("Help & diagnostics", "Down", 40)
 key("Return")
 # The seven presses' toasts gone (each on its own timer: one still fading
 # out or not depended on a few milliseconds), the screen alone.
 pause(6)
 shot("09_help")
-go_to("Show the diagnostic report")
+key("Escape")
+go_to("Developer", "Down", 10)
+key("Return")
+time.sleep(1)
+shot("09_developer")
+go_to("Show the diagnostic report", "Down", 40)
 key("Return")
 time.sleep(1)
 shot("10_dev_report")
@@ -401,6 +671,39 @@ go_to("Boréale homebrews")
 key("Return")
 time.sleep(1)
 shot("14_boreale")
+key("Escape")
+# The Catalogue's first game's page (the Catalogue's tiles say nothing of their
+# focus to the log, so by position: the rail's Catalogue, into its pills, back to
+# the games, down to the first tile). Last, after every screen the references compare.
+key("Left")                  # back to the rail, on About
+key("Up", 3)                 # Preferences, Downloads, Catalogue
+key("Right")                 # the server pill
+key("Right")                 # the pill that switches games and homebrew: it was left on Homebrew
+key("Return")
+go_to("Games", "Up")
+key("Return")
+time.sleep(2)
+key("Down")                  # the first game
+key("Return")
+time.sleep(2)
+shot("15_game_sheet")
+key("r", 2)                  # R twice: Updates, then Details
+time.sleep(1)
+shot("16_game_details")
+key("Down", 14)              # into its rows, down the page
+time.sleep(1)
+shot("17_game_details_end")
+# A on a fact browses the Catalogue by it: its page again, its publisher.
+key("Escape")
+time.sleep(1)
+key("Return")
+time.sleep(2)
+key("r", 2)
+time.sleep(1)
+key("Down")
+key("Return")
+time.sleep(3)
+shot("18_game_browse")
 key("Escape")
 # What the other Boréale homebrews read of PlayShelf: its registry entry and
 # its bell (boreale-link), written once the main screen opened.

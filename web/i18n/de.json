@@ -66,6 +66,7 @@
     "replaying": "Schritte werden wiederholt: {n} von {total}",
     "tour": "Rundgang",
     "report": "Problem melden",
+    "report_soon": "Problem melden · bald",
     "tour_home": "Start: wo Konsole und Server stehen, was deinen Spielen fehlt, die Neuheiten der Server und Spiele für dich.",
     "tour_library": "Bibliothek: die Spiele dieser Konsole, ihre Versionen und was ein Server Neueres hat.",
     "tour_catalogue": "Katalog: die Spiele eines Bibliotheksservers, hier die erfundenen des Demo-Regals.",
@@ -125,6 +126,9 @@
     },
     "applet": {
       "label": "Applet-Modus (aus dem Album)"
+    },
+    "from_forwarder": {
+      "label": "Started from a forwarder's icon (the kit reads it)"
     },
     "background": {
       "label": "PlayShelf im Hintergrund"
@@ -197,6 +201,12 @@
     },
     "no_demo": {
       "label": "Kein Bibliotheksserver (ein erster Start)"
+    },
+    "no_atlas": {
+      "label": "Nichts von Atlas laden (die vorhandenen Dateien)"
+    },
+    "no_shipped_atlas": {
+      "label": "Die mit PlayShelf gelieferten Atlas-Dateien nicht lesen (die der Demo bleiben)"
     },
     "signed": {
       "label": "Demo-Pakete gelten als von Nintendo signiert",

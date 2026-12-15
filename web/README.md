@@ -42,8 +42,8 @@ monsters to collect, a village to live in…), of made-up series and studios,
 none of a real game's names, characters or pictures. 24 are on the server,
 4 are only coming out.
 
-- **The catalogue**, a JSON index of the server's games, some with updates
-  and add-ons, two as an NSZ, each with its icon.
+- **The catalogue**, the server's apps as a Lantern server lists them (`lantern/apps.json`), some with updates
+  and add-ons, two as an NSZ.
 - **The packages**, made by `tools/web_demo.cpp` with the install suites'
   builders (`tests/install/packages.hpp`): encrypted with the host tests'
   keys, which the simulated console takes (`source/sim/sim_install.cpp`).
@@ -71,7 +71,7 @@ none of a real game's names, characters or pictures. 24 are on the server,
 - **A title database** (NXMeta's index, `https://nx-meta.nlib.cc/index.json`,
   `titledb/`): every game's name, studio and release, the coming ones among
   them, fetched once at the first start, so Home has its games coming soon.
-- **Atlas' files** (`https://cdn.jsdelivr.net/gh/JigSawFr/Atlas@data/`,
+- **Atlas' files** (`https://cdn.jsdelivr.net/gh/boreale-labs/Atlas@data/`,
   `insights/`; the Switch's in `platforms/switch/`, as Atlas publishes them: `popular.json`, `games.json`, `similar.json` and
   `editions.json`, schema 1, a few games with an IGDB players' rating and one
   edition (*Summit Ascent: Deluxe Edition*),
@@ -146,8 +146,8 @@ simulated console as it starts, and fetches the title database
   **Pad** shows an on-screen controller (by default on a touch screen):
   under the screen in portrait, on either side of it in landscape. **Full
   screen** shows only the screen and the pad. Added to a phone's home screen,
-  it is "PlayShelf" in a window of its own; the icons come from
-  `tools/render_branding.mjs` (`images/`).
+  it is "PlayShelf" in a window of its own; the icons (`images/`) come
+  from Boréale's brand kit.
 - **Screenshot** saves the screen as it is (1280×720); **Record** saves a
   video of it (WebM) until **Stop**; **Log** shows what PlayShelf logs.
 - **Steps**: from the first screen on, the page notes each button pressed,
@@ -162,7 +162,9 @@ simulated console as it starts, and fetches the title database
   installed, the Downloads tab and the Preferences, a line above the screen
   for each, in the page's language.
 - **Report a problem** opens a new issue with the steps link, the build,
-  the browser and the end of the log (as much as a URL takes).
+  the browser and the end of the log (as much as a URL takes). Until
+  PlayShelf has a release and its issues, the button says "soon" and does
+  nothing (`REPORTS` in `simulator.js`), like the site's footer.
 - `<body data-playshelf>` says where PlayShelf is: `loading`, `running`,
   `ready` (its first screen is up, `start-up: first screen ready` in its
   log), `error`.

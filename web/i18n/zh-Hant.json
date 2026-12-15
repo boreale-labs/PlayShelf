@@ -66,6 +66,7 @@
     "replaying": "正在重播步驟：第 {n} 步，共 {total} 步",
     "tour": "導覽",
     "report": "回報問題",
+    "report_soon": "回報問題 · 即將推出",
     "tour_home": "首頁：主機和伺服器的狀態、你的遊戲缺少的內容、伺服器上的新遊戲和為你推薦的遊戲。",
     "tour_library": "遊戲庫：這台主機上的遊戲、版本，以及伺服器上較新的內容。",
     "tour_catalogue": "目錄：庫伺服器的遊戲，這裡是示範書架上虛構的遊戲。",
@@ -125,6 +126,9 @@
     },
     "applet": {
       "label": "小程式模式（從相簿啟動）"
+    },
+    "from_forwarder": {
+      "label": "Started from a forwarder's icon (the kit reads it)"
     },
     "background": {
       "label": "PlayShelf 在背景"
@@ -197,6 +201,12 @@
     },
     "no_demo": {
       "label": "沒有庫伺服器（首次啟動）"
+    },
+    "no_atlas": {
+      "label": "不從 Atlas 取得任何內容（使用現有檔案）"
+    },
+    "no_shipped_atlas": {
+      "label": "不讀取 PlayShelf 內建的 Atlas 檔案（保留示範的檔案）"
     },
     "signed": {
       "label": "將示範資料包視為已由 Nintendo 簽署",

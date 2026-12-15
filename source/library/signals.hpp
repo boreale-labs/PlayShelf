@@ -1,4 +1,4 @@
-// signals — what PlayInsights (https://github.com/JigSawFr/PlayInsights)
+// signals — what Atlas (https://github.com/boreale-labs/Atlas)
 // knows of each game beyond its popularity, for the recommendations
 // (library/recommend) and a game's page: its name (titledb's, for a game no
 // server or title database names), its traits from Wikidata (series,
@@ -23,7 +23,7 @@ namespace library
 
 struct Trait
 {
-    std::string id;      // Wikidata's ("Q123")
+    std::string id;      // Wikidata's ("Q123"), IGDB's for a theme ("17")
     std::string label;   // English, "" when Wikidata has none
 };
 
@@ -46,9 +46,31 @@ struct GameSignals
 {
     std::string        name;   // titledb's (US, else GB, else JP), "" when not told
     std::vector<Trait> series, developers, publishers, genres, modes;
+    std::vector<Trait> themes;   // IGDB's ("Survival"), once Atlas has its keys
     SteamAudience      steam;
     PlayersRating      igdb;
+    std::string        igdb_art;   // the name of IGDB's wide picture of it ("ar1abc"), "" when none
+    std::string        igdb_cover; // and of its cover
 };
+
+// Reviews or ratings below which a source's say is left out of
+// players_rating() (a handful of voices is not an opinion).
+constexpr uint64_t STEAM_TRUSTED = 50;
+constexpr uint64_t IGDB_TRUSTED = 20;
+
+// A wide picture of a game, asked of wsrv.nl (an image cache and resize service in
+// the European Union) which asks IGDB's image service: PlayShelf never contacts
+// IGDB itself. `w` × `h` at most, a JPEG; "" when the game has no art.
+std::string art_url(const GameSignals& game, int w, int h);
+
+// A game's cover, a square of `size` at most (the middle of IGDB's portrait one), asked of wsrv.nl
+// the same way; "" when the game has none.
+std::string cover_url(const GameSignals& game, int size);
+
+// How well the players rate a game, 0..100: Steam's share of positive
+// reviews and IGDB's rating, the two averaged when both are known; 0 when
+// neither is (or too few voted).
+int players_rating(const GameSignals& game);
 
 class SignalBook
 {
@@ -60,6 +82,8 @@ class SignalBook
     // From games.json; false when it is not one (the book is left empty).
     bool from_json(const std::string& text);
     const GameSignals* find(uint64_t base_id) const;
+    // Every game, to search them by a trait.
+    const std::unordered_map<uint64_t, GameSignals>& all() const { return this->games; }
     size_t size() const { return this->games.size(); }
     const std::string& generated() const { return this->day; }
 
@@ -115,6 +139,12 @@ class EditionBook
 // Whether `book` names one of these games, known only by their title id
 // (a list of them to show again once it came).
 bool names_any(const SignalBook& book, const std::vector<uint64_t>& unnamed);
+
+// The series and developers Atlas gives a game, one per line, for a search to also match ("" when none).
+std::string related_names(const GameSignals& game);
+
+// Whether two games share a series (a Wikidata id, so a name's spelling does not matter).
+bool same_series(const GameSignals& a, const GameSignals& b);
 
 // A base game's title id from 16 hex digits; 0 for anything else.
 uint64_t base_id_of(const std::string& text);

@@ -66,6 +66,7 @@
     "replaying": "Rejeu des étapes : {n} sur {total}",
     "tour": "Visite",
     "report": "Signaler un problème",
+    "report_soon": "Signaler un problème · bientôt",
     "tour_home": "Accueil : où en sont la console et ses serveurs, ce qui manque à vos jeux, les nouveautés des serveurs et des jeux pour vous.",
     "tour_library": "Bibliothèque : les jeux de cette console, leurs versions, et ce qu'un serveur a de plus récent.",
     "tour_catalogue": "Catalogue : les jeux d'un serveur de bibliothèque, ici les jeux inventés de l'étagère de démo.",
@@ -125,6 +126,9 @@
     },
     "applet": {
       "label": "Mode applet (depuis l'album)"
+    },
+    "from_forwarder": {
+      "label": "Started from a forwarder's icon (the kit reads it)"
     },
     "background": {
       "label": "PlayShelf en arrière-plan"
@@ -197,6 +201,12 @@
     },
     "no_demo": {
       "label": "Aucun serveur de bibliothèque (un premier lancement)"
+    },
+    "no_atlas": {
+      "label": "Rien téléchargé depuis Atlas (les fichiers déjà là)"
+    },
+    "no_shipped_atlas": {
+      "label": "Fichiers Atlas livrés avec PlayShelf non lus (ceux de la démo sont gardés)"
     },
     "signed": {
       "label": "Paquets de démo considérés comme signés par Nintendo",

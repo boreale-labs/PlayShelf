@@ -1,5 +1,5 @@
 // Host tests for source/util/config.cpp and the ".tmp" recovery of
-// source/kit/util/paths.cpp: every field read on its own, out-of-range values
+// library/boreale-kit/source/util/paths.cpp: every field read on its own, out-of-range values
 // put back to their defaults, round trip, recovery of a save that stopped
 // between its remove and its rename, a damaged file put aside
 // (config.json.bad) before anything saves over it, a newer schema's file
@@ -36,11 +36,16 @@ static void test_defaults()
     std::remove(paths::config_file().c_str());
     config::load();
     const auto& c = config::get();
-    CHECK(c.look.language == "system" && c.look.theme == "dark" && c.look.text_size == "auto" && c.look.effects == "auto");
-    CHECK(!c.dev_mode && !c.frame_stats && c.look.glow && c.intro && c.support_reminder);
+    CHECK(c.look.language == "system" && c.look.theme == "dark" && c.look.text_size == "auto" && c.look.effects == "full");
+    CHECK(!c.dev_mode && !c.frame_stats && c.look.glow && c.intro && c.redraw_on_demand && c.support_reminder && c.festive);
+    CHECK(c.crypto == "auto" && c.cpu_boost);
+    CHECK(c.compress_threads == 1);
+    CHECK(!c.compression && c.saves_before_update);   // compression off until turned on; the saves copied before an update
+    CHECK(!c.sd_launcher && c.nup_split);   // no launcher until the user says so; large NUPs in parts
     CHECK(c.look.theme_file.empty());   // the boards' own palette
     CHECK(c.start_tab == "home" && c.logs_keep == 20 && c.logs_keep_days == 0 && c.logs_keep_mb == 0);
-    CHECK(c.update_via.empty() && c.update_latest.empty() && !c.update_daily);   // the update method: asked the first time
+    CHECK(c.update_via.empty() && c.update_latest.empty() && !c.update_daily && c.sphaira_entry);   // the update method: asked the first time
+    CHECK(c.log_level == "info" && c.log_max_kb == 512 && c.log_keep_files == 3);   // the journal: Info, 512 KB, 3 parts
 
     CHECK(config::loaded() == config::Loaded::Missing);   // a first run: nothing to tell
     for (const char* bad : { "", "not json", "[1, 2]", "42", "{\"language\": " }) {
@@ -111,40 +116,61 @@ static void test_damaged()
     CHECK(config::loaded() == config::Loaded::Missing && save_config());
 }
 
+// The encryption setting: its three names; anything else is auto.
+static void test_crypto()
+{
+    for (const char* name : { "auto", "software", "hardware" }) {
+        write_config(std::string("{\"crypto\": \"") + name + "\"}");
+        config::load();
+        CHECK(config::get().crypto == name);
+    }
+    write_config(R"({"crypto": "quantum"})");
+    config::load();
+    CHECK(config::get().crypto == "auto");
+    write_config(R"({"crypto": 3})");
+    config::load();
+    CHECK(config::get().crypto == "auto");
+}
+
 // Each field on its own: a value of the wrong type keeps that field's
 // default, the others are still read; a value out of its range goes back to
 // its default (sanitize).
 static void test_fields()
 {
-    write_config(R"({"language": "fr", "theme": 3, "text_size": "large", "effects": "reduced", "dev_mode": "yes",
+    write_config(R"({"language": "fr", "theme": 3, "text_size": "largest", "effects": "reduced", "density": "dense", "rail": "icons", "dev_mode": "yes",
                     "frame_stats": true, "intro": false, "start_tab": "about", "logs_keep": 5, "logs_keep_days": 7,
-                    "logs_keep_mb": "20", "update_daily": true, "update_via": "sphaira", "connections": 8, "prefetch": 2})");
+                    "logs_keep_mb": "20", "update_daily": true, "sphaira_entry": false, "update_via": "sphaira", "connections": 8, "prefetch": 2, "crypto": "software"})");
     config::load();
     const auto& c = config::get();
     CHECK(config::loaded() == config::Loaded::Read);
-    CHECK(c.look.language == "fr" && c.look.theme == "dark" && c.look.text_size == "large" && c.look.effects == "reduced");
+    CHECK(c.look.language == "fr" && c.look.theme == "dark" && c.look.text_size == "largest" && c.look.effects == "reduced");
+    CHECK(c.look.density == "dense" && c.look.rail == "icons");
     CHECK(!c.dev_mode && c.frame_stats && !c.intro && c.start_tab == "about");
     CHECK(c.logs_keep == 5 && c.logs_keep_days == 7 && c.logs_keep_mb == 0);
-    CHECK(c.update_daily && c.update_via == "sphaira" && c.connections == 8 && c.prefetch == 2);
+    CHECK(c.update_daily && !c.sphaira_entry && c.update_via == "sphaira" && c.connections == 8 && c.prefetch == 2);
+    CHECK(c.crypto == "software");
     // No title_sources: CyberFoil-DB's, NXMeta's, then Ghostland's.
     CHECK(c.title_sources == (std::vector<std::string>{ config::CYBERFOIL_TITLE_SOURCE, config::NXMETA_TITLE_SOURCE,
                                                         config::GHOSTLAND_TITLE_SOURCE }));
-    CHECK(c.nlib_api && c.popular_online);
+    CHECK(c.nlib_api && c.popular_online && c.atlas_pictures);
 
     // Out of range: back to the default, one field at a time.
-    write_config(R"({"language": "xx", "theme": "blue", "text_size": "huge", "effects": "wild",
+    write_config(R"({"language": "xx", "theme": "blue", "text_size": "huge", "effects": "wild", "density": "tight", "rail": "gone",
+                    "log_level": "trace", "log_max_kb": 100, "log_keep_files": 11,
                     "start_tab": "dashboard", "logs_keep": 7, "logs_keep_days": 2, "logs_keep_mb": 3,
                     "update_via": "ftp", "dev_builds_order": "random", "library_view": "wall", "update_checked": "yesterday",
                     "update_snooze_version": "1.2.0", "update_snooze_until": "soon",
                     "support_reminded": "2026-13", "seen_version": "1234567890123456789012345678901234567890",
-                    "connections": 9, "prefetch": 3,
+                    "connections": 9, "prefetch": 3, "screen_off_minutes": 31,
                     "title_sources": ["http://a/m.json", "https://b/m.json", 4, "https://b/m.json", "https://c/m.json"]})");
     config::load();
     CHECK(c.look.language == "system" && c.look.theme == "dark" && c.look.text_size == "auto" && c.look.effects == "auto");
+    CHECK(c.look.density == "auto" && c.look.rail == "auto");
     CHECK(c.start_tab == "home" && c.logs_keep == 20 && c.logs_keep_days == 0 && c.logs_keep_mb == 0);
+    CHECK(c.log_level == "info" && c.log_max_kb == 512 && c.log_keep_files == 3);
     CHECK(c.update_via.empty() && c.dev_builds_order == "newest" && c.library_view == "grid" && c.update_checked.empty());
     CHECK(c.update_snooze_version.empty() && c.update_snooze_until.empty());
-    CHECK(c.support_reminded.empty() && c.seen_version.empty() && c.connections == 4 && c.prefetch == 0);
+    CHECK(c.support_reminded.empty() && c.seen_version.empty() && c.connections == 4 && c.prefetch == 0 && c.screen_off_minutes == 0);
     // Only HTTPS, each once, in order.
     CHECK(c.title_sources == (std::vector<std::string>{ "https://b/m.json", "https://c/m.json" }));
     // An empty list stays empty: no database.
@@ -159,6 +185,30 @@ static void test_fields()
 }
 
 // What is saved reads back the same.
+// The time server (ntp_server) and the saved ones (custom_servers): read,
+// the empty, too long and surplus entries left out, written back.
+static void test_ntp_servers()
+{
+    std::string many;
+    for (int i = 0; i < 12; i++) many += (i ? ",\"s" : "\"s") + std::to_string(i) + ".example.org\"";
+    write_config("{\"ntp_server\":\"ntp.nict.jp\",\"custom_servers\":[\"\",\"a.example.org\",3,\"" + std::string(300, 'x') + "\"," + many + "]}");
+    config::load();
+    const auto& c = config::get();
+    CHECK(c.ntp_server == "ntp.nict.jp");
+    CHECK(c.custom_servers.size() == config::MAX_CUSTOM_SERVERS);
+    CHECK(c.custom_servers.front() == "a.example.org");
+
+    write_config("{\"ntp_server\":\"" + std::string(300, 'x') + "\"}");
+    config::load();
+    CHECK(config::get().ntp_server.empty() && config::get().custom_servers.empty());
+
+    write_config("{\"ntp_server\":\"europe.pool.ntp.org\",\"custom_servers\":[\"a.example.org\"]}");
+    config::load();
+    CHECK(save_config());
+    config::load();
+    CHECK(config::get().ntp_server == "europe.pool.ntp.org" && config::get().custom_servers.size() == 1);
+}
+
 static void test_round_trip()
 {
     config::get() = config::Config{};
@@ -168,8 +218,12 @@ static void test_round_trip()
     c.look.theme_file = "builtin:ocean";
     c.look.text_size = "normal";
     c.look.effects = "full";
+    c.look.density = "compact";
+    c.look.rail = "open";
     c.dev_mode = true;
     c.frame_stats = true;
+    c.crypto = "hardware";
+    c.cpu_boost = false;
     c.look.glow = false;
     c.update_via = "inplace";
     c.update_daily = true;
@@ -182,30 +236,36 @@ static void test_round_trip()
     c.logs_keep_days = 30;
     c.logs_keep_mb = 5;
     c.intro = false;
+    c.redraw_on_demand = false;
     c.dev_builds_order = "number";
     c.library_view = "list";
     c.support_reminder = false;
+    c.festive = false;
     c.support_reminded = "2026-10-01";
     c.seen_version = "1.1.0";
     c.crash_seen = "crash_20261024_101010.txt";
     c.connections = 2;
     c.prefetch = 1;
+    c.screen_off_minutes = 15;
     c.title_sources = { "https://mine.test/m.json", config::CYBERFOIL_TITLE_SOURCE };
     c.nlib_api = false;
     c.popular_online = false;
+    c.atlas_pictures = false;
     const config::Config before = c;
     CHECK(save_config());
     c = config::Config{};
     config::load();
     CHECK(c.look.language == before.look.language && c.look.theme == before.look.theme && c.look.text_size == before.look.text_size);
+    CHECK(c.look.density == "compact" && c.look.rail == "open");
     CHECK(c.look.effects == before.look.effects && c.dev_mode && c.frame_stats && !c.look.glow);
+    CHECK(c.crypto == "hardware" && !c.cpu_boost);
     CHECK(c.look.theme_file == "builtin:ocean");
     CHECK(c.update_via == "inplace" && c.update_daily && c.update_checked == "2026-10-24");
     CHECK(c.update_latest == "1.2.0" && c.update_snooze_version == "1.2.0" && c.update_snooze_until == "2026-11-01");
     CHECK(c.start_tab == "preferences" && c.logs_keep == 50 && c.logs_keep_days == 30 && c.logs_keep_mb == 5);
-    CHECK(!c.intro && c.dev_builds_order == "number" && c.library_view == "list" && !c.support_reminder && c.support_reminded == "2026-10-01");
-    CHECK(c.seen_version == "1.1.0" && c.crash_seen == "crash_20261024_101010.txt" && c.connections == 2 && c.prefetch == 1);
-    CHECK(c.title_sources == before.title_sources && !c.nlib_api && !c.popular_online);
+    CHECK(!c.intro && !c.redraw_on_demand && c.dev_builds_order == "number" && c.library_view == "list" && !c.support_reminder && !c.festive && c.support_reminded == "2026-10-01");
+    CHECK(c.seen_version == "1.1.0" && c.crash_seen == "crash_20261024_101010.txt" && c.connections == 2 && c.prefetch == 1 && c.screen_off_minutes == 15);
+    CHECK(c.title_sources == before.title_sources && !c.nlib_api && !c.popular_online && !c.atlas_pictures);
     std::string text;
     CHECK(paths::read_file(paths::config_file(), text) && text.find("\"schema\": 1") != std::string::npos);
 }
@@ -315,6 +375,8 @@ int main()
     test_defaults();
     test_damaged();
     test_fields();
+    test_crypto();
+    test_ntp_servers();
     test_round_trip();
     test_schema();
     test_tmp_recovery();

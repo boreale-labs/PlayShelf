@@ -1,9 +1,12 @@
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #include "util/config.hpp"
+#include "util/klog.hpp"
 
 #include <aurore/extern/nlohmann/json.hpp>
 #include <algorithm>
 #include <initializer_list>
+
+#include <functional>
 
 #include "util/date.hpp"
 #include "util/json_util.hpp"
@@ -94,11 +97,21 @@ void sanitize(Config& c)
     for (const char* l : LANGUAGES) language_ok |= c.look.language == l;
     if (!language_ok) c.look.language = "system";
     one_of(c.look.theme, { "system", "light", "dark" }, "dark");
-    one_of(c.look.text_size, { "auto", "normal", "large" }, "auto");
+    one_of(c.look.text_size, { "auto", "normal", "large", "largest" }, "auto");
     one_of(c.look.effects, { "auto", "full", "reduced" }, "auto");
+    one_of(c.look.density, { "auto", "comfortable", "compact", "dense" }, "auto");
+    one_of(c.look.rail, { "auto", "open", "icons" }, "auto");
+    one_of(c.crypto, { "auto", "software", "hardware" }, "auto");
     one_of(c.update_via, { "", "inplace", "auto", "sphaira", "appstore", "manual" }, "");
     one_of(c.dev_builds_order, { "newest", "number" }, "newest");
     one_of(c.library_view, { "grid", "list" }, "grid");
+    if (c.ntp_server.size() > MAX_HOST) c.ntp_server.clear();
+    {
+        std::vector<std::string> servers;
+        for (const auto& s : c.custom_servers)
+            if (!s.empty() && s.size() <= MAX_HOST && servers.size() < MAX_CUSTOM_SERVERS) servers.push_back(s);
+        c.custom_servers = servers;
+    }
     bool tab_ok = false;
     for (const char* t : START_TABS) tab_ok |= c.start_tab == t;
     if (!tab_ok) c.start_tab = "home";
@@ -111,8 +124,17 @@ void sanitize(Config& c)
     keep_ok = false;
     for (int k : LOGS_KEEP_MB) keep_ok |= c.logs_keep_mb == k;
     if (!keep_ok) c.logs_keep_mb = 0;
+    one_of(c.log_level, { "error", "warn", "info", "debug", "verbose" }, "info");
+    keep_ok = false;
+    for (int k : LOG_MAX_KB) keep_ok |= c.log_max_kb == k;
+    if (!keep_ok) c.log_max_kb = 512;
+    keep_ok = false;
+    for (int k : LOG_KEEP_FILES) keep_ok |= c.log_keep_files == k;
+    if (!keep_ok) c.log_keep_files = 3;
     if (c.connections < 1 || c.connections > 8) c.connections = 4;
     if (c.prefetch < 0 || c.prefetch > 2) c.prefetch = 0;
+    if (c.compress_threads < 1 || c.compress_threads > 4) c.compress_threads = 1;
+    if (c.screen_off_minutes < 0 || c.screen_off_minutes > 30) c.screen_off_minutes = 0;
     std::vector<std::string> sources;
     for (const std::string& u : c.title_sources)
         if (u.starts_with("https://") && u.size() <= 512 && sources.size() < MAX_TITLE_SOURCES &&
@@ -146,6 +168,8 @@ static void damaged()
 {
     s_config = Config{};
     s_loaded = paths::put_aside(paths::config_file()) ? Loaded::PutAside : Loaded::Stuck;
+    klog::warn("config", "config.json is not readable as settings: defaults used, file {}",
+               s_loaded == Loaded::PutAside ? "put aside as .bad" : "left in place and never written (could not be moved)");
 }
 
 static void load_shared()
@@ -153,8 +177,10 @@ static void load_shared()
     std::string text;
     if (!paths::read_file(paths::config_file(), text)) {
         if (paths::exists_or_pending(paths::config_file())) damaged();   // missing: a first run, silently
+        else klog::debug("config", "no config.json: a first run, defaults used");
         return;
     }
+    klog::verbose("config", "config.json read, {} byte(s)", text.size());
     const nlohmann::json j = parse_object(text);
     if (j.is_null()) {
         damaged();
@@ -176,11 +202,16 @@ static void load_shared()
     read_string(j, "theme_file", c.look.theme_file);
     read_string(j, "text_size", c.look.text_size);
     read_string(j, "effects", c.look.effects);
+    read_string(j, "density", c.look.density);
+    read_string(j, "rail", c.look.rail);
     read_bool(j, "dev_mode", c.dev_mode);
+    read_string(j, "crypto", c.crypto);
     read_bool(j, "frame_stats", c.frame_stats);
+    read_bool(j, "cpu_boost", c.cpu_boost);
     read_bool(j, "cadran_glow", c.look.glow);
     read_string(j, "update_via", c.update_via);
     read_bool(j, "update_daily", c.update_daily);
+    read_bool(j, "sphaira_entry", c.sphaira_entry);
     read_string(j, "update_checked", c.update_checked);
     read_string(j, "update_latest", c.update_latest);
     read_string(j, "update_snooze_version", c.update_snooze_version);
@@ -189,18 +220,36 @@ static void load_shared()
     read_int(j, "logs_keep", c.logs_keep);
     read_int(j, "logs_keep_days", c.logs_keep_days);
     read_int(j, "logs_keep_mb", c.logs_keep_mb);
+    read_string(j, "log_level", c.log_level);
+    read_int(j, "log_max_kb", c.log_max_kb);
+    read_int(j, "log_keep_files", c.log_keep_files);
     read_bool(j, "intro", c.intro);
+    read_bool(j, "redraw_on_demand", c.redraw_on_demand);
     read_string(j, "dev_builds_order", c.dev_builds_order);
+    read_string(j, "ntp_server", c.ntp_server);
+    if (auto servers = j.find("custom_servers"); servers != j.end() && servers->is_array())
+        for (const auto& v : *servers)
+            if (v.is_string()) c.custom_servers.push_back(v.get<std::string>());
     read_string(j, "library_view", c.library_view);
     read_bool(j, "support_reminder", c.support_reminder);
+    read_bool(j, "festive", c.festive);
     read_bool(j, "notices_others", c.notices_others);
+    read_bool(j, "link_publish", c.link_publish);
     read_bool(j, "look_shared", c.look_shared);
     read_bool(j, "keep_awake", c.keep_awake);
+    read_bool(j, "saves_before_update", c.saves_before_update);
+    read_bool(j, "sd_launcher", c.sd_launcher);
+    read_bool(j, "nup_split", c.nup_split);
+    read_bool(j, "compression", c.compression);
+    read_bool(j, "share_files", c.share_files);
     read_int(j, "connections", c.connections);
     read_int(j, "prefetch", c.prefetch);
+    read_int(j, "compress_threads", c.compress_threads);
+    read_int(j, "screen_off_minutes", c.screen_off_minutes);
     read_strings(j, "title_sources", c.title_sources);
     read_bool(j, "nlib_api", c.nlib_api);
     read_bool(j, "popular_online", c.popular_online);
+    read_bool(j, "atlas_pictures", c.atlas_pictures);
     read_string(j, "support_reminded", c.support_reminded);
     read_string(j, "seen_version", c.seen_version);
     read_string(j, "crash_seen", c.crash_seen);
@@ -213,17 +262,25 @@ void load()
     s_file = nlohmann::json::object();
     load_shared();
     sanitize(s_config);
+    klog::debug("config", "loaded: state {}, {} key(s) kept from the file that this build does not know", (int)s_loaded,
+                s_file.size());
 }
 
 bool write(const Snapshot& snap)
 {
-    return paths::atomic_write(paths::config_file(), snap.shared);
+    const bool ok = paths::atomic_write(paths::config_file(), snap.shared);
+    if (ok) klog::debug("config", "config.json written, {} byte(s)", snap.shared.size());
+    else klog::warn("config", "config.json not written ({} byte(s)): the SD card refused", snap.shared.size());
+    return ok;
 }
 
 bool snapshot(Snapshot& snap)
 {
     // It would overwrite the unreadable file, or a newer build's.
-    if (s_loaded == Loaded::Stuck || s_loaded == Loaded::Newer) return false;
+    if (s_loaded == Loaded::Stuck || s_loaded == Loaded::Newer) {
+        klog::debug("config", "nothing saved: the file on the SD card must stay as it is (state {})", (int)s_loaded);
+        return false;
+    }
     const auto dump = [](const nlohmann::json& j) {
         return j.dump(2, ' ', false, nlohmann::json::error_handler_t::replace) + "\n";
     };
@@ -234,11 +291,16 @@ bool snapshot(Snapshot& snap)
     j["theme_file"]      = s_config.look.theme_file;
     j["text_size"]       = s_config.look.text_size;
     j["effects"]         = s_config.look.effects;
+    j["density"]         = s_config.look.density;
+    j["rail"]            = s_config.look.rail;
     j["dev_mode"]        = s_config.dev_mode;
+    j["crypto"]          = s_config.crypto;
     j["frame_stats"]     = s_config.frame_stats;
+    j["cpu_boost"]       = s_config.cpu_boost;
     j["cadran_glow"]     = s_config.look.glow;
     j["update_via"]      = s_config.update_via;
     j["update_daily"]    = s_config.update_daily;
+    j["sphaira_entry"]   = s_config.sphaira_entry;
     j["update_checked"]  = s_config.update_checked;
     j["update_latest"]   = s_config.update_latest;
     j["update_snooze_version"] = s_config.update_snooze_version;
@@ -247,18 +309,34 @@ bool snapshot(Snapshot& snap)
     j["logs_keep"]       = s_config.logs_keep;
     j["logs_keep_days"]  = s_config.logs_keep_days;
     j["logs_keep_mb"]    = s_config.logs_keep_mb;
+    j["log_level"]       = s_config.log_level;
+    j["log_max_kb"]      = s_config.log_max_kb;
+    j["log_keep_files"]  = s_config.log_keep_files;
     j["intro"]           = s_config.intro;
+    j["redraw_on_demand"] = s_config.redraw_on_demand;
     j["dev_builds_order"] = s_config.dev_builds_order;
+    j["ntp_server"]       = s_config.ntp_server;
+    j["custom_servers"]   = s_config.custom_servers;
     j["library_view"] = s_config.library_view;
     j["support_reminder"] = s_config.support_reminder;
+    j["festive"]          = s_config.festive;
     j["notices_others"]   = s_config.notices_others;
+    j["link_publish"]     = s_config.link_publish;
     j["look_shared"]      = s_config.look_shared;
     j["keep_awake"] = s_config.keep_awake;
+    j["saves_before_update"] = s_config.saves_before_update;
+    j["sd_launcher"] = s_config.sd_launcher;
+    j["nup_split"] = s_config.nup_split;
+    j["compression"] = s_config.compression;
+    j["share_files"] = s_config.share_files;
     j["connections"] = s_config.connections;
     j["prefetch"] = s_config.prefetch;
+    j["compress_threads"] = s_config.compress_threads;
+    j["screen_off_minutes"] = s_config.screen_off_minutes;
     j["title_sources"] = s_config.title_sources;
     j["nlib_api"] = s_config.nlib_api;
     j["popular_online"] = s_config.popular_online;
+    j["atlas_pictures"] = s_config.atlas_pictures;
     j["support_reminded"] = s_config.support_reminded;
     j["seen_version"]    = s_config.seen_version;
     j["crash_seen"]      = s_config.crash_seen;
@@ -267,3 +345,18 @@ bool snapshot(Snapshot& snap)
 }
 
 }   // namespace config
+
+// What the kit reads and writes of the settings (kit_settings.hpp).
+namespace kit_settings
+{
+
+Settings& get() { return config::get(); }
+
+std::function<bool()> snapshot()
+{
+    config::Snapshot snap;
+    if (!config::snapshot(snap)) return {};
+    return [snap]() { return config::write(snap); };
+}
+
+}   // namespace kit_settings

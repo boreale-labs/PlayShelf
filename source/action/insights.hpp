@@ -40,6 +40,7 @@ struct Played
     installed_flow::Game game;
     std::string          name;
     Pick                 found;
+    int                  figure = 0;   // Tonight's pick: its best score in Atlas (critics or players), 0 when none
 };
 
 // A game the title databases date in the next weeks.
@@ -48,6 +49,14 @@ struct Coming
     uint64_t    id = 0;
     std::string name, publisher;
     uint32_t    date = 0;   // YYYYMMDD
+};
+
+// A game of a series the console has games of that no server has (Atlas'
+// games.json names it).
+struct SeriesGap
+{
+    uint64_t    id = 0;
+    std::string name, series;
 };
 
 // A game of the console whose newest update (the title databases') no
@@ -94,13 +103,17 @@ struct Snapshot
 
     std::vector<Pick>    to_get;     // the console's games with something to get, the most played first
     std::vector<Played>  recent;     // played lately, the latest first
+    std::vector<Played>  together;   // the console's games several play on one console (Atlas' modes), one screen first; figure: library::Together
+    std::vector<Played>  tonight;    // well rated and hardly played, the best first (Atlas' scores)
     std::vector<Pick>    added;      // new on a server (library/seen), the latest first
     std::vector<Pick>    newest;     // the servers' newest games the console has not
     std::vector<Pick>    month;      // released in the last month, the console has not
     std::vector<Pick>    popular;    // the servers' best known games the console has not
     std::vector<Pick>    trending;   // more read lately
+    std::vector<Pick>    local;      // much read in the console's language (Atlas' reach.json)
     std::vector<Suggested> like;     // for the console's player, from every signal (library/recommend)
     std::vector<InSeries>  series;   // in the series of the console's games, the most played's first
+    std::vector<SeriesGap> gaps;     // in those series, on no server (Atlas), the most played's first
     std::vector<Coming>  coming;     // coming out soon (the title databases)
     std::vector<Missing> missing;    // updates no server has yet
     std::vector<Wished>  wished;     // the wishlist, those a server has first

@@ -59,15 +59,18 @@ class HomeTab : public TabBase
     void add_covers(const std::string& title, const std::string& line, const std::vector<Pick>& picks,
                     const std::function<Detail(const Pick&)>& detail,
                     const std::function<void(GameTile*, const Pick&)>& each = {});
-    void add_recent(const std::vector<insights::Played>& recent);
+    // A row of the console's games, each with its own detail line.
+    void add_played(const std::string& title, const std::string& line, const std::vector<insights::Played>& games,
+                    const std::function<std::string(const insights::Played&)>& detail);
     void add_wished(const std::vector<insights::Wished>& wished);
     void add_coming(const std::vector<insights::Coming>& coming);
+    void add_gaps(const std::vector<insights::SeriesGap>& gaps);
     aurore::Box* add_row(const std::string& title, const std::string& line, float height);
     // A cover for a game known by its title id alone (no catalogue has it).
     GameTile* lone_tile(uint64_t id, const std::string& name, const Detail& detail);
     // A cover's icon: its catalogue's, else the title databases' or Nlib
     // API's (`tiles`' last; a picture for an older build is dropped).
-    void show_icon(const Pick& pick, uint64_t id);
+    void show_icon(uint64_t id);
 
     std::string              built_key;
     std::vector<BannerCard*> cards;

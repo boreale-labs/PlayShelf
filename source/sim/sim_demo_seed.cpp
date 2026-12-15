@@ -11,7 +11,9 @@
 #include <sys/stat.h>
 
 #include "core/sim_env.h"
+#include "lantern_app/platform.hpp"
 #include "library/servers.hpp"
+#include "sim/sim_lantern.hpp"
 #include "sim/sim_demo.hpp"
 #include "titledb/store.hpp"
 #include "util/http.hpp"
@@ -28,11 +30,12 @@ library::Server server()
     s.id = "de0de0de0de0de00";
     s.name = "Demo shelf";
     s.wan_url = DEMO_ORIGIN;
+    s.uid = sim_lantern::DEMO_UID;   // paired already: see sim_lantern
     return s;
 }
 
 // sys-patch on the simulated SD card, as a console that installs games has
-// (source/kit/util/patches.cpp reads it).
+// (library/boreale-kit/source/util/patches.cpp reads it).
 void sys_patch()
 {
     const std::string sd = paths::sd_root(), contents = sd + "/atmosphere/contents/420000000000000B",
@@ -68,6 +71,17 @@ void seed_console()
         }
         ::closedir(d);
     }
+    // Homebrew installed already (data/homebrew.json says so): its copy on the
+    // SD card, older than the server's, so updating it reads its chunks.
+    {
+        const std::string id = "org.example.lamplight", sd = paths::sd_root(), at = "/switch/" + id;
+        std::string       bytes;
+        if (paths::read_file(dir() + "/console/old/" + id + ".nro", bytes)) {
+            ::mkdir((sd + "/switch").c_str(), 0755);
+            ::mkdir((sd + at).c_str(), 0755);
+            (void)paths::atomic_write(sd + at + "/" + id + ".nro", bytes);
+        }
+    }
     // The title database's source the demo answers (TITLEDB_URL, one of the
     // default sources), fetched as Preferences › Title database would: the
     // coming games' names and dates, from the first screen.
@@ -88,6 +102,7 @@ void seed_console()
 void start()
 {
     if (dir().empty()) return;
+    lantern_app::set_sim({ sim_lantern::transport, sim_lantern::store });
 #ifndef __EMSCRIPTEN__
     static const http::StandIn answers{ serves,  get,           post,    redirect, download, range,
                                         resource_size, request, call, peer_certificate };

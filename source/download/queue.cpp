@@ -10,6 +10,8 @@
 
 #include <aurore/extern/nlohmann/json.hpp>
 
+#include "library/catalog.hpp"
+#include "util/klog.hpp"
 #include "util/paths.hpp"
 
 namespace download
@@ -143,10 +145,16 @@ std::string queue_to_json(const std::vector<Job>& jobs, const std::string& previ
         j["title_id"] = job.title_id;
         put(j, "version", job.version.has_value(), job.version.value_or(0));
         j["size"] = job.size;
+        put(j, "sha256", !job.sha256.empty(), job.sha256);
         j["state"] = STATES[std::to_underlying(job.state)];
         put(j, "error", !job.error.empty(), job.error);
         put(j, "unsigned", job.unsigned_content, true);
+        put(j, "compressed", job.compressed_content, true);
         put(j, "accept_unsigned", job.accept_unsigned, true);
+        put(j, "force", job.force, true);
+        put(j, "internal", job.internal, true);
+        put(j, "place", job.place, true);
+        put(j, "place_split", job.place && !job.place_split, false);
         j["done"] = job.done;
         j["total"] = job.total;
         // A newer build's journal stays until this one writes its own.
@@ -166,11 +174,21 @@ std::vector<Job> queue_from_json(const std::string& text)
 {
     std::vector<Job> out;
     const json       root = json::parse(text, nullptr, false);
-    if (root.is_discarded() || !root.is_object() || schema_of(root) != QUEUE_SCHEMA) return out;
+    if (root.is_discarded() || !root.is_object() || schema_of(root) != QUEUE_SCHEMA) {
+        klog::warn("download", "queue: unreadable or of another schema ({} bytes)", text.size());
+        return out;
+    }
     const auto list = root.find("jobs");
-    if (list == root.end() || !list->is_array()) return out;
+    if (list == root.end() || !list->is_array()) {
+        klog::debug("download", "queue: no jobs list");
+        return out;
+    }
+    size_t dropped = 0, resumed = 0;
     for (const json& j : *list) {
-        if (!j.is_object() || out.size() >= MAX_JOBS) continue;
+        if (!j.is_object() || out.size() >= MAX_JOBS) {
+            dropped++;
+            continue;
+        }
         Job job;
         job.id = str(j, "id", 64);
         job.name = str(j, "name", 256);
@@ -185,14 +203,24 @@ std::vector<Job> queue_from_json(const std::string& text)
         if (const auto v = j.find("version"); v != j.end() && v->is_number_unsigned() && v->get<uint64_t>() <= UINT32_MAX)
             job.version = (uint32_t)v->get<uint64_t>();
         job.size = u64(j, "size");
+        job.sha256 = str(j, "sha256", 64);
+        if (job.sha256.size() != 64) job.sha256.clear();
         const std::string state = str(j, "state", 16);
         for (int i = 0; i < 5; i++)
             if (state == STATES[i]) job.state = (State)i;
         // Running when PlayShelf stopped: cut short, to be taken up again.
-        if (job.state == State::Running) job.state = State::Paused;
+        if (job.state == State::Running) {
+            job.state = State::Paused;
+            resumed++;
+        }
         job.error = str(j, "error", 512);
         job.unsigned_content = flag(j, "unsigned");
+        job.compressed_content = flag(j, "compressed");
         job.accept_unsigned = flag(j, "accept_unsigned");
+        job.force = flag(j, "force");
+        job.internal = flag(j, "internal");
+        job.place = flag(j, "place");
+        job.place_split = !j.contains("place_split") || flag(j, "place_split");
         job.done = u64(j, "done");
         job.total = u64(j, "total");
         const auto jn = j.find("journal");
@@ -201,14 +229,22 @@ std::vector<Job> queue_from_json(const std::string& text)
             if (job.state != State::Done) {
                 job.state = State::Failed;
                 job.error = NEWER_JOURNAL;
+                klog::warn("download", "queue: a job was started by a newer PlayShelf, marked failed");
             }
         } else if (jn != j.end())
             job.journal = journal_from_json(*jn);
         job.kept = j.dump();
         // Only an https address is ever fetched (a file edited by hand).
-        if (job.id.empty() || !job.url.starts_with("https://")) continue;
+        if (job.id.empty() || !job.url.starts_with("https://")) {
+            klog::warn("download", "queue: a job without id or https address dropped");
+            dropped++;
+            continue;
+        }
+        klog::verbose("download", "queue: job {} {:016X} state {} {}/{} bytes", out.size() + 1, job.title_id,
+                      STATES[std::to_underlying(job.state)], job.done, job.total);
         out.push_back(std::move(job));
     }
+    klog::debug("download", "queue read: {} jobs, {} dropped, {} running ones set to paused", out.size(), dropped, resumed);
     return out;
 }
 
@@ -217,7 +253,10 @@ std::string queue_file() { return paths::data_dir() + "/queue.json"; }
 std::vector<Job> load_queue()
 {
     std::string text;
-    if (!paths::read_file(queue_file(), text)) return {};
+    if (!paths::read_file(queue_file(), text)) {
+        klog::debug("download", "queue: no queue.json yet");
+        return {};
+    }
     return queue_from_json(text);
 }
 
@@ -233,13 +272,18 @@ bool save_queue(const std::vector<Job>& jobs, std::string* why)
     std::string old;
     if (paths::read_file(queue_file(), old) && queue_newer(old)) {
         if (why) *why = "queue.json is from a newer PlayShelf";
+        klog::warn("download", "queue: save refused, queue.json is from a newer PlayShelf");
         return false;
     }
     if (!paths::ensure_dir(paths::data_dir())) {
         if (why) *why = "cannot create " + paths::data_dir();
+        klog::warn("download", "queue: save failed, cannot create the data folder");
         return false;
     }
-    return paths::atomic_write(queue_file(), queue_to_json(jobs, old), why);
+    const bool ok = paths::atomic_write(queue_file(), queue_to_json(jobs, old), why);
+    if (ok) klog::verbose("download", "queue saved: {} jobs", jobs.size());
+    else klog::warn("download", "queue: write failed ({} jobs)", jobs.size());
+    return ok;
 }
 
 std::string new_job_id()
@@ -254,8 +298,23 @@ std::string new_job_id()
 
 long next_job(const std::vector<Job>& jobs)
 {
-    for (size_t i = 0; i < jobs.size(); i++)
-        if (jobs[i].state == State::Waiting) return (long)i;
+    for (size_t i = 0; i < jobs.size(); i++) {
+        if (jobs[i].state != State::Waiting) continue;
+        // An update or an add-on goes over its game: when the game waits too, it goes first, whatever
+        // order they were added in.
+        const uint64_t id = jobs[i].title_id;
+        if (id != 0 && library::kind_of(id) != library::Kind::Base) {
+            const uint64_t game = library::base_of(id);
+            for (size_t k = i + 1; k < jobs.size(); k++)
+                if (jobs[k].state == State::Waiting && jobs[k].title_id == game) {
+                    klog::debug("download", "next job: #{} goes before #{}, its game waits too", k + 1, i + 1);
+                    return (long)k;
+                }
+        }
+        klog::debug("download", "next job: #{} of {}", i + 1, jobs.size());
+        return (long)i;
+    }
+    klog::verbose("download", "next job: none waiting among {}", jobs.size());
     return -1;
 }
 
@@ -270,7 +329,7 @@ std::vector<size_t> ahead_jobs(const std::vector<Job>& jobs, const std::string& 
 {
     std::vector<size_t> out;
     for (size_t i = 0; i < jobs.size() && (int)out.size() < count; i++)
-        if (jobs[i].state == State::Waiting && jobs[i].id != running_id) out.push_back(i);
+        if (jobs[i].state == State::Waiting && jobs[i].id != running_id && !jobs[i].place) out.push_back(i);   // a placed package is written where it stays
     return out;
 }
 
@@ -278,7 +337,10 @@ bool room_ahead(uint64_t free, uint64_t left, uint64_t size, uint64_t reserve)
 {
     const uint64_t spare = 1ull << 30;
     const uint64_t need = left + size + reserve + spare;
-    return need >= left && free >= need;   // no wrap around
+    const bool     ok = need >= left && free >= need;   // no wrap around
+    klog::debug("download", "room ahead: need {} (left {} + size {} + reserve {} + spare), free {} -> {}", need, left, size,
+                reserve, free, ok ? "enough" : "not enough");
+    return ok;
 }
 
 bool queued(const std::vector<Job>& jobs, const std::string& url)
@@ -297,6 +359,7 @@ std::vector<install::ContentId> orphans(const std::vector<install::ContentId>& p
         });
         if (!kept) out.push_back(id);
     }
+    klog::debug("download", "orphans: {} of {} contents present belong to no job", out.size(), present.size());
     return out;
 }
 

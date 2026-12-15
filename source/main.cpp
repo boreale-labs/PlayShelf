@@ -5,6 +5,7 @@
 // General Public License v3 or later; it comes with NO WARRANTY. See the
 // LICENSE file or <https://www.gnu.org/licenses/gpl-3.0.html> for details.
 #include <aurore.hpp>
+#include <cxxabi.h>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -26,8 +27,16 @@
 #include <aurore/cadran/view/loading_bar.hpp>
 #include <aurore/cadran/view/scroll_view.hpp>
 
+#include "action/dev_hooks.hpp"
+#include "action/crypto_flow.hpp"
 #include "action/frame_stats_flow.hpp"
+#include "action/peer_flow.hpp"
+#include "action/screen_flow.hpp"
+#include "action/screen_name_logic.hpp"
+#include "action/caches_flow.hpp"
 #include "action/log_prune_flow.hpp"
+#include "action/log_logic.hpp"
+#include "action/log_prefs_flow.hpp"
 #include "action/notices.hpp"
 #include "action/rollback_flow.hpp"
 #include "activity/init_error_activity.hpp"
@@ -47,8 +56,13 @@
 #include "tab/home_tab.hpp"
 #include "tab/library_tab.hpp"
 #include "tab/preferences_tab.hpp"
+#include "tab/tab_base.hpp"
+#include "ui/festive_overlay.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
+#include "util/klog.hpp"
+#include "util/perf.hpp"
+#include "util/cpu_boost.hpp"
 #include "util/crash_dump.h"
 #include "util/crash_report.hpp"
 #include "util/diagnostics.hpp"
@@ -114,21 +128,34 @@ std::string backtrace_here()
     std::abort();
 }
 
+// A start-up step timed for the diagnostic report (util/startup.h), and said
+// in the journal with the time since main().
+void mark_step(StartupStep step, const char* name)
+{
+    startup_mark(step);
+    klog::debug("startup", "{}: {} ms since main()", name, startup_elapsed_ms(StartupStep_Main, step));
+}
+
 // "PlayShelf 1.2.0 (abc1234)" for the session and crash files.
 std::string build_name()
 {
     return std::format("PlayShelf {} ({})", app::version(), app::commit().empty() ? "?" : app::commit());
 }
 
-// Every line logged, also in this run's session file (util/session_log.hpp).
-void keep_log_lines()
+// The multi-word prefixes of the app's lines: a module is one word of 11
+// characters at most (log_logic::set_prefixes; the table outlives the program).
+const log_logic::Prefix LOG_PREFIXES[] = {
+    { "insights data: ", "insights" }, { "sharing files: ", "share" },  { "shared look: ", "shared" },
+    { "saves before an update: ", "saves" }, { "developer mode: ", "mode" }, { "main screen opened", "ui" },
+    { "start-up probe failed", "start-up" }, { "peers.json could not be written", "peers" },
+};
+
+// The app's multi-word log prefixes. Aurore's lines reach the journal and the
+// session file through the kit's own sink (log_settings_flow::apply), so the app
+// no longer subscribes to Logger::getLogEvent: a line would be written twice.
+void register_log_prefixes()
 {
-    aurore::Logger::getLogEvent()->subscribe([](aurore::Logger::TimePoint when, aurore::LogLevel level, std::string text) {
-        static const char LEVELS[] = "EWIDV";
-        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(when.time_since_epoch()).count() % 1000;
-        const unsigned l = (unsigned)level;
-        session_log::add(std::chrono::system_clock::to_time_t(when), (int)ms, l < 5 ? LEVELS[l] : '?', text);
-    });
+    log_logic::set_prefixes(LOG_PREFIXES, sizeof(LOG_PREFIXES) / sizeof(LOG_PREFIXES[0]));
 }
 
 // This run's session file, and a crash file for the run before it when it
@@ -183,10 +210,19 @@ std::string system_line(const SysInfo& si)
 // recovery screen).
 void show_first(aurore::Activity* first)
 {
+    perf::Timed t("first screen");   // the build and first draw of the first screen, in the report
     aurore::Application::pushActivity(first, aurore::TransitionAnimation::NONE);
+    perf::set_loading(false);   // the loading scene is over: a freeze counts again
+    crypto_flow::apply();  // Developer › Encryption: which AES and SHA-256 the installs run on
+    caches_flow::apply();  // Developer › the caches section of the report
     frame_stats_flow::apply();  // Help & diagnostics › Developer › Frame statistics, when on
+    // Drawn when something changed, and once a second for what changes without
+    // saying so (config.json: redraw_on_demand). The frame statistics count
+    // the frames drawn and skipped and say which mode ran, so they no longer
+    // switch it off.
+    aurore::Application::setRedrawOnDemand(config::get().redraw_on_demand);
     log_prune_flow::run();  // the reports and crashes past the limits of About › Help & diagnostics
-    startup_mark(StartupStep_FirstScreen);
+    mark_step(StartupStep_FirstScreen, "FirstScreen");
     rollback_flow::started();   // this build starts: nothing to go back from
     aurore::Logger::info("start-up: first screen ready after {} ms", startup_elapsed_ms(StartupStep_Main, StartupStep_FirstScreen));
 }
@@ -198,7 +234,7 @@ void after_intro(LoadingActivity* loading, aurore::Activity* first)
         aurore::sync([loading, first]() { after_intro(loading, first); });
         return;
     }
-    startup_mark(StartupStep_Intro);
+    mark_step(StartupStep_Intro, "Intro");
     show_first(first);
 }
 
@@ -211,14 +247,14 @@ aurore::Activity* choose_first()
 
 void start(LoadingActivity* loading)
 {
-    startup_mark(StartupStep_LoadingDrawn);
+    mark_step(StartupStep_LoadingDrawn, "LoadingDrawn");
     aurore::Logger::info("start-up: loading screen drawn after {} ms", startup_elapsed_ms(StartupStep_Main, StartupStep_LoadingDrawn));
     if (config::get().intro) {
         loading->startIntro();
         aurore::Logger::info("start-up: intro, {} ms at least", LoadingActivity::INTRO_US / 1000);
     }
     const bool probed = app::init();
-    startup_mark(StartupStep_Probed);
+    mark_step(StartupStep_Probed, "Probed");
     if (!probed) {
         aurore::Logger::error("start-up probe failed (0x{:08X}) — showing InitErrorActivity", app::init_result());
         show_first(new InitErrorActivity());
@@ -227,7 +263,7 @@ void start(LoadingActivity* loading)
     loading->show(LoadingActivity::Step::Settings);
     aurore::sync([loading]() {
         aurore::Activity* first = choose_first();
-        startup_mark(StartupStep_Settings);
+        mark_step(StartupStep_Settings, "Settings");
         loading->show(LoadingActivity::Step::Screen);
 #ifndef __SWITCH__
         // Desktop simulation, for a screenshot of the loading screen.
@@ -271,6 +307,7 @@ void register_views()
     aurore::Application::registerXMLView("CadranDigits",    CadranDigits::create);
 
     NoticeBell::install();   // the bell goes in the header's row at the right
+    dev_hooks::install();    // the Profiler's counters and the Inspector's panel
 }
 
 // After the main loop: the tasks and writes still running finished, the
@@ -282,9 +319,14 @@ void shut_down()
     // The SD-card writes still queued (ui::write_later) are done first.
     http::abort_all();
     ui::finish_background(std::chrono::seconds(3));
+    dev_hooks::remove();
     frame_stats_flow::stop();
+    peer_flow::shutdown();
+    screen_flow::stop();
+    cpu_boost::release_all();
     app::shutdown();
     http::cleanup();
+    klog::debug("quit", "background tasks and writes finished, services closed");
     aurore::Logger::info("quit: after {} s", session_log::uptime_s());
     session_log::end("clean exit");
 }
@@ -302,10 +344,52 @@ void close_stats()
 #endif
 }
 
+// A class name as the code spells it ("GamesActivity"), for the journal.
+std::string readable_type(const char* mangled)
+{
+    int status = 0;
+    char* name = abi::__cxa_demangle(mangled, nullptr, nullptr, &status);
+    std::string out = status == 0 && name ? name : mangled;
+    std::free(name);
+    return out;
+}
+
+// Debug: which screen is on top, logged when it changes (looked at every few
+// frames: a screen that opens and closes in between is not seen). Verbose: the
+// whole stack. Developer › Frame statistics: the screen on top by its name (the
+// main screen goes by its tab).
+void trace_screens()
+{
+    static unsigned frame = 0;
+    static aurore::Activity* last_top = nullptr;
+    static size_t last_depth = 0;
+    if (++frame % 6 != 0) return;
+    const std::vector<aurore::Activity*> stack = aurore::Application::getActivitiesStack();
+    aurore::Activity* top = stack.empty() ? nullptr : stack.back();
+    if (top == last_top && stack.size() == last_depth) return;
+    if (top)
+        aurore::Logger::debug("screen: {} {} (depth {})", stack.size() >= last_depth ? "opened" : "back to",
+                              readable_type(typeid(*top).name()), stack.size());
+    if (stack.size() > 1) {
+        std::string names;
+        for (aurore::Activity* a : stack) names += (names.empty() ? "" : " > ") + readable_type(typeid(*a).name());
+        aurore::Logger::verbose("screen: stack {}", names);
+    }
+    last_top = top;
+    last_depth = stack.size();
+    if (top) {
+        const std::string name = dynamic_cast<MainActivity*>(top)
+                                     ? TabBase::shown_screen()
+                                     : screen_name_logic::activity_screen(readable_type(typeid(*top).name()));
+        if (!name.empty()) frame_stats_flow::set_screen(name);
+    }
+}
+
 // One frame; false once PlayShelf quits.
 bool run_frame()
 {
     if (!aurore::Application::mainLoop()) return false;
+    trace_screens();
     // The lines the session file waits for, written off the UI thread
     // once they waited long enough (util/session_log.hpp).
     if (session_log::due()) ui::write_later("session log", []() { session_log::flush(); }, "session_log");
@@ -327,8 +411,8 @@ bool run_frame()
 
 int main(int argc, char* argv[])
 {
-    startup_mark(StartupStep_Main);
-    keep_log_lines();
+    mark_step(StartupStep_Main, "Main");
+    register_log_prefixes();
     std::set_terminate(on_terminate);
     app::set_self_path(argc > 0 ? argv[0] : nullptr);
     app::set_open_route(argc, argv);
@@ -344,12 +428,12 @@ int main(int argc, char* argv[])
                                                     paths::data_dir() + "/notices_read.txt");
                         } } },
                     app::version());
-    startup_mark(StartupStep_Migrations);
+    mark_step(StartupStep_Migrations, "Migrations");
 #ifndef __SWITCH__
     sim_demo::start();   // the simulators' demo: its answers, and on a first start its server and games
 #endif
     start_session();
-    startup_mark(StartupStep_Session);
+    mark_step(StartupStep_Session, "Session");
     // A way out of main() that skips the end of this function.
     std::atexit([]() { session_log::end("exit"); });
     // Before anything that could crash: the last start of a build just
@@ -359,9 +443,9 @@ int main(int argc, char* argv[])
         session_log::end("exit at start-up (the start-up screen of the previous build)");
         return EXIT_SUCCESS;
     }
-    startup_mark(StartupStep_Rollback);
+    mark_step(StartupStep_Rollback, "Rollback");
     log_system();
-    startup_mark(StartupStep_System);
+    mark_step(StartupStep_System, "System");
 
     // What the kit asks of the app's screens, before any opens.
     install_screen_hooks();
@@ -369,7 +453,17 @@ int main(int argc, char* argv[])
     // Preferences first: their language replaces the console's once Aurore
     // has read it (Aurore's Cadran, in Application::init()).
     config::load();
-    startup_mark(StartupStep_Preferences);
+    log_prefs_flow::apply();   // the journal's level and rotation (Preferences › Logs), for the app, the kit and the link
+    {
+        static const char* LOADED[] = { "missing (first start)", "read", "put aside as config.json.bad", "stuck: not written this run", "newer schema: not written this run" };
+        klog::info("config", "config.json {}", LOADED[(int)config::loaded()]);
+        const auto& c = config::get();
+        klog::debug("config", "language {}, theme {}, text size {}, start tab {}, developer mode {}, read-only {}", c.look.language, c.look.theme,
+                    c.look.text_size, c.start_tab, c.dev_mode, app::read_only());
+        klog::debug("config", "downloads: {} connection(s), prefetch {}, keep awake {}, screen off {} min; log level {} ({} KB x {} files)",
+                    c.connections, c.prefetch, c.keep_awake, c.screen_off_minutes, c.log_level, c.log_max_kb, c.log_keep_files);
+    }
+    mark_step(StartupStep_Preferences, "Preferences");
 
     // PlayShelf's own theme keys and image slot, before Aurore starts: the
     // theme file the preferences name, read then, knows them.
@@ -381,14 +475,19 @@ int main(int argc, char* argv[])
         session_log::end("exit: Aurore could not start");
         return EXIT_FAILURE;
     }
-    startup_mark(StartupStep_Borealis);
+    mark_step(StartupStep_Borealis, "Borealis");
+
+    // From 1 to 28 December: the garland and the firs over the screens, and
+    // a greeting on the 24th to 26th (boreale-kit). Not in the simulator's
+    // comparing screenshots, which must not change with the date.
+    if (!sim_env_flag("PLAYSHELF_SIM_NO_FESTIVE")) ui::festive_install();
 
     // Aurore starts Cadran itself: the preferences' language (in init()), then
     // their font and theme, the palettes after the design boards, the text
     // size, the footer's hints, the header's version badge and settings, and
     // every screen's look (in createWindow()).
     aurore::Application::createWindow("playshelf/title"_i18n);
-    startup_mark(StartupStep_Window);
+    mark_step(StartupStep_Window, "Window");
 
     // No cross-fade when a screen opens or closes: on the console's LCD the
     // two screens blended for 200 ms read as ghosting. 2 ms, not 0: Aurore
@@ -405,6 +504,7 @@ int main(int argc, char* argv[])
     // The loading screen first, with nothing slow before it, and drawn at once
     // (no fade: a frame at alpha 0 is a black one). The rest of the start-up
     // runs from the end of that first frame.
+    perf::set_loading(true);   // freezes while the loading scene shows are told, not counted
     auto* loading = new LoadingActivity();
     aurore::Application::pushActivity(loading, aurore::TransitionAnimation::NONE);
     aurore::sync([loading]() { start(loading); });

@@ -3,9 +3,12 @@
 #include "library/atlas.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 
 #include <aurore/extern/nlohmann/json.hpp>
+
+#include "util/klog.hpp"
 
 namespace library
 {
@@ -26,6 +29,27 @@ std::vector<Trait> traits_of(const nlohmann::json& j, const char* key)
         if (t.id.size() < 2 || t.id[0] != 'Q' || t.id.size() > 16) continue;
         if (t.label.size() > MAX_TEXT) t.label.resize(MAX_TEXT);
         // Control characters as spaces: a label never adds a line.
+        for (char& c : t.label)
+            if ((unsigned char)c < 0x20) c = ' ';
+        out.push_back(std::move(t));
+    }
+    return out;
+}
+
+// IGDB's traits: [id, name], the id its number as text.
+std::vector<Trait> igdb_traits_of(const nlohmann::json& j, const char* key)
+{
+    std::vector<Trait> out;
+    const auto it = j.find(key);
+    if (it == j.end() || !it->is_array()) return out;
+    for (const auto& v : *it) {
+        if (out.size() >= SignalBook::MAX_TRAITS) break;
+        if (!v.is_array() || v.size() < 2 || !v[0].is_string() || !v[1].is_string()) continue;
+        Trait t{ v[0].get<std::string>(), v[1].get<std::string>() };
+        if (t.id.empty() || t.id.size() > 10 || t.label.empty() ||
+            !std::all_of(t.id.begin(), t.id.end(), [](char c) { return c >= '0' && c <= '9'; }))
+            continue;
+        if (t.label.size() > MAX_TEXT) t.label.resize(MAX_TEXT);
         for (char& c : t.label)
             if ((unsigned char)c < 0x20) c = ' ';
         out.push_back(std::move(t));
@@ -62,14 +86,54 @@ bool is_day(const std::string& s)
     return true;
 }
 
+std::string art_url(const GameSignals& g, int w, int h)
+{
+    if (g.igdb_art.empty() || w <= 0 || h <= 0 || w > 4096 || h > 4096) return "";
+    // The name was checked when read (lower case letters and digits only): nothing to escape.
+    return "https://wsrv.nl/?url=https%3A%2F%2Fimages.igdb.com%2Figdb%2Fimage%2Fupload%2Ft_1080p%2F" + g.igdb_art +
+           ".jpg&w=" + std::to_string(w) + "&h=" + std::to_string(h) + "&fit=cover&output=jpg&q=75";
+}
+
+std::string cover_url(const GameSignals& g, int size)
+{
+    if (g.igdb_cover.empty() || size <= 0 || size > 1024) return "";
+    return "https://wsrv.nl/?url=https%3A%2F%2Fimages.igdb.com%2Figdb%2Fimage%2Fupload%2Ft_cover_big%2F" + g.igdb_cover +
+           ".jpg&w=" + std::to_string(size) + "&h=" + std::to_string(size) + "&fit=cover&output=jpg&q=75";
+}
+
+int players_rating(const GameSignals& g)
+{
+    double sum = 0;
+    int    says = 0;
+    if (g.steam.positive + g.steam.negative >= STEAM_TRUSTED)
+        sum += 100.0 * (double)g.steam.positive / (double)(g.steam.positive + g.steam.negative), says++;
+    if (g.igdb.count >= IGDB_TRUSTED) sum += g.igdb.rating, says++;
+    return says ? (int)std::lround(sum / says) : 0;
+}
+
+std::string related_names(const GameSignals& game)
+{
+    std::string out;
+    for (const Trait& t : game.series) out += t.label + "\n";
+    for (const Trait& t : game.developers) out += t.label + "\n";
+    return out;
+}
+
 bool SignalBook::from_json(const std::string& text)
 {
     this->games.clear();
     this->day.clear();
+    const auto           t0 = std::chrono::steady_clock::now();
     const nlohmann::json root = nlohmann::json::parse(text, nullptr, false);
-    if (!root.is_object() || root.value("schema", 0) != ATLAS_SCHEMA || !root.contains("games") || !root["games"].is_object()) return false;
+    if (!root.is_object() || root.value("schema", 0) != ATLAS_SCHEMA || !root.contains("games") || !root["games"].is_object()) {
+        klog::warn("insights", "signals: unreadable or of another schema ({} bytes)", text.size());
+        return false;
+    }
     const auto generated = root.find("generated");
-    if (generated == root.end() || !generated->is_string() || !is_day(generated->get<std::string>())) return false;
+    if (generated == root.end() || !generated->is_string() || !is_day(generated->get<std::string>())) {
+        klog::warn("insights", "signals: no valid generation day");
+        return false;
+    }
     for (const auto& [key, value] : root["games"].items()) {
         if (this->games.size() >= MAX_GAMES) break;
         const uint64_t id = base_id_of(key);
@@ -83,6 +147,18 @@ bool SignalBook::from_json(const std::string& text)
         g.publishers = traits_of(value, "publishers");
         g.genres = traits_of(value, "genres");
         g.modes = traits_of(value, "modes");
+        g.themes = igdb_traits_of(value, "themes");
+        // The names of IGDB's wide picture and of its cover: lower case letters and digits, 6 to 40.
+        auto plain_name = [&value](const char* field) -> std::string {
+            const auto it = value.find(field);
+            if (it == value.end() || !it->is_string()) return "";
+            const std::string& name = it->get_ref<const std::string&>();
+            const bool plain = name.size() >= 6 && name.size() <= 40 &&
+                               std::all_of(name.begin(), name.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); });
+            return plain ? name : "";
+        };
+        g.igdb_art = plain_name("igdb_art");
+        g.igdb_cover = plain_name("igdb_cover");
         const auto steam = value.find("steam");
         if (steam != value.end() && steam->is_object()) {
             g.steam.app = number_at<uint32_t>(*steam, "app");
@@ -92,7 +168,7 @@ bool SignalBook::from_json(const std::string& text)
             g.steam.ccu = number_at<uint32_t>(*steam, "ccu");
             if (!g.steam.app) g.steam = SteamAudience{};
         }
-        // [rating 0..100, count], once PlayInsights has IGDB's keys.
+        // [rating 0..100, count], once Atlas has IGDB's keys.
         const auto igdb = value.find("igdb_rating");
         if (igdb != value.end() && igdb->is_array() && igdb->size() >= 2 && (*igdb)[0].is_number() &&
             (*igdb)[1].is_number_unsigned()) {
@@ -103,6 +179,8 @@ bool SignalBook::from_json(const std::string& text)
         this->games[id] = std::move(g);
     }
     this->day = generated->get<std::string>();
+    klog::debug("insights", "signals read ({}): {} games, {} bytes in {} ms", this->day, this->games.size(), text.size(),
+                (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
     return true;
 }
 
@@ -116,10 +194,17 @@ bool SimilarBook::from_json(const std::string& text)
 {
     this->games.clear();
     this->day.clear();
+    const auto           t0 = std::chrono::steady_clock::now();
     const nlohmann::json root = nlohmann::json::parse(text, nullptr, false);
-    if (!root.is_object() || root.value("schema", 0) != ATLAS_SCHEMA || !root.contains("games") || !root["games"].is_object()) return false;
+    if (!root.is_object() || root.value("schema", 0) != ATLAS_SCHEMA || !root.contains("games") || !root["games"].is_object()) {
+        klog::warn("insights", "similar: unreadable or of another schema ({} bytes)", text.size());
+        return false;
+    }
     const auto generated = root.find("generated");
-    if (generated == root.end() || !generated->is_string() || !is_day(generated->get<std::string>())) return false;
+    if (generated == root.end() || !generated->is_string() || !is_day(generated->get<std::string>())) {
+        klog::warn("insights", "similar: no valid generation day");
+        return false;
+    }
     for (const auto& [key, value] : root["games"].items()) {
         if (this->games.size() >= MAX_GAMES) break;
         const uint64_t id = base_id_of(key);
@@ -136,6 +221,8 @@ bool SimilarBook::from_json(const std::string& text)
         if (!row.empty()) this->games[id] = std::move(row);
     }
     this->day = generated->get<std::string>();
+    klog::debug("insights", "similar read ({}): {} games, {} bytes in {} ms", this->day, this->games.size(), text.size(),
+                (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
     return true;
 }
 
@@ -160,10 +247,17 @@ bool EditionBook::from_json(const std::string& text)
     this->to_game.clear();
     this->of_game.clear();
     this->day.clear();
+    const auto           t0 = std::chrono::steady_clock::now();
     const nlohmann::json root = nlohmann::json::parse(text, nullptr, false);
-    if (!root.is_object() || root.value("schema", 0) != ATLAS_SCHEMA || !root.contains("games") || !root["games"].is_object()) return false;
+    if (!root.is_object() || root.value("schema", 0) != ATLAS_SCHEMA || !root.contains("games") || !root["games"].is_object()) {
+        klog::warn("insights", "editions: unreadable or of another schema ({} bytes)", text.size());
+        return false;
+    }
     const auto generated = root.find("generated");
-    if (generated == root.end() || !generated->is_string() || !is_day(generated->get<std::string>())) return false;
+    if (generated == root.end() || !generated->is_string() || !is_day(generated->get<std::string>())) {
+        klog::warn("insights", "editions: no valid generation day");
+        return false;
+    }
     for (const auto& [key, value] : root["games"].items()) {
         if (this->to_game.size() >= MAX_GAMES) break;
         const uint64_t edition = base_id_of(key);
@@ -181,6 +275,8 @@ bool EditionBook::from_json(const std::string& text)
         if (edition != game) this->of_game[game].push_back(edition);
     for (auto& [game, editions] : this->of_game) std::sort(editions.begin(), editions.end());
     this->day = generated->get<std::string>();
+    klog::debug("insights", "editions read ({}): {} editions of {} games, {} bytes in {} ms", this->day, this->to_game.size(),
+                this->of_game.size(), text.size(), (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
     return true;
 }
 
@@ -200,6 +296,13 @@ bool names_any(const SignalBook& book, const std::vector<uint64_t>& unnamed)
 {
     for (uint64_t id : unnamed)
         if (const GameSignals* g = book.find(id); g && !g->name.empty()) return true;
+    return false;
+}
+
+bool same_series(const GameSignals& a, const GameSignals& b)
+{
+    for (const Trait& x : a.series)
+        if (!x.id.empty() && std::ranges::any_of(b.series, [&](const Trait& y) { return y.id == x.id; })) return true;
     return false;
 }
 

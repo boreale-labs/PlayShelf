@@ -66,6 +66,7 @@
     "replaying": "正在重放步骤：第 {n} 步，共 {total} 步",
     "tour": "导览",
     "report": "报告问题",
+    "report_soon": "报告问题 · 即将推出",
     "tour_home": "主页：主机和服务器的状态、你的游戏缺少的内容、服务器上的新游戏和为你推荐的游戏。",
     "tour_library": "游戏库：这台主机上的游戏、版本，以及服务器上更新的内容。",
     "tour_catalogue": "目录：库服务器的游戏，这里是演示书架上虚构的游戏。",
@@ -125,6 +126,9 @@
     },
     "applet": {
       "label": "小程序模式（从相册启动）"
+    },
+    "from_forwarder": {
+      "label": "Started from a forwarder's icon (the kit reads it)"
     },
     "background": {
       "label": "PlayShelf 在后台"
@@ -197,6 +201,12 @@
     },
     "no_demo": {
       "label": "没有库服务器（首次启动）"
+    },
+    "no_atlas": {
+      "label": "不从 Atlas 获取任何内容（使用现有文件）"
+    },
+    "no_shipped_atlas": {
+      "label": "不读取 PlayShelf 自带的 Atlas 文件（保留演示的文件）"
     },
     "signed": {
       "label": "将演示数据包视为已由 Nintendo 签名",

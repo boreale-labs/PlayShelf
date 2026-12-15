@@ -56,7 +56,12 @@ void test_file()
     Job b = job("00000000000000b2", State::Failed, "https://shelf.example/files/b.nsz");
     b.error = "not signed by Nintendo";
     b.unsigned_content = true;
+    b.compressed_content = true;
     b.accept_unsigned = true;
+    b.force = true;
+    b.internal = true;
+    b.place = true;
+    b.place_split = false;
     std::string why;
     CHECK(save_queue({a, b}, &why));
     const std::vector<Job> back = load_queue();
@@ -67,7 +72,11 @@ void test_file()
     CHECK(back[0].journal && *back[0].journal == jn);
     CHECK(back[0].game == "Aster" && back[0].label == "Update v65536" && back[0].game_id == a.game_id &&
           back[0].icon_url == a.icon_url);
-    CHECK(back[1].state == State::Failed && back[1].error == b.error && back[1].unsigned_content && back[1].accept_unsigned);
+    CHECK(back[1].state == State::Failed && back[1].error == b.error && back[1].unsigned_content && back[1].compressed_content && back[1].accept_unsigned);
+    CHECK(back[1].force && !back[0].force);   // a repair stays one across a restart
+    CHECK(back[1].internal && !back[0].internal);   // so does a choice of the internal memory
+    CHECK(back[1].place && !back[1].place_split);   // a `nup` stays one, with its choice of parts, so a resume finds them
+    CHECK(!back[0].place && back[0].place_split);   // an older file without the keys: installed, parts kept on
     CHECK(!back[1].journal);
     // Nothing secret in it: only the server's id.
     CHECK(fs::read(queue_file()).find("password") == std::string::npos);
@@ -134,6 +143,44 @@ void test_schema()
     CHECK(fs::read(queue_file()) == newer);
 }
 
+Job titled(const char* id, uint64_t title_id, State state = State::Waiting)
+{
+    Job j = job(id, state);
+    j.title_id = title_id;
+    return j;
+}
+
+// An update or an add-on goes after its game when the game waits too, whatever order they were added in.
+void test_game_first()
+{
+    const uint64_t game = 0x0100000000010000ull, update = game | 0x800, dlc = game + 0x1000 + 1, other = 0x0100000000020000ull;
+    // The update and the add-on came first: the game goes, then the update, then the add-on.
+    std::vector<Job> jobs = {titled("u", update), titled("d", dlc), titled("g", game)};
+    CHECK(next_job(jobs) == 2);
+    jobs[2].state = State::Done;
+    CHECK(next_job(jobs) == 0);
+    jobs[0].state = State::Done;
+    CHECK(next_job(jobs) == 1);
+    jobs[1].state = State::Done;
+    CHECK(next_job(jobs) == -1);
+
+    // A game that is not waiting does not hold its update back: done, paused, failed or running.
+    for (State s : {State::Done, State::Paused, State::Failed, State::Running}) {
+        jobs = {titled("u", update), titled("g", game, s)};
+        CHECK(next_job(jobs) == 0);
+    }
+    jobs = {titled("u", update), titled("o", other)};
+    CHECK(next_job(jobs) == 0);   // another game's job is not its game
+
+    // Another game's update stays where it is, and a job of unknown title is a line of its own.
+    jobs = {titled("u", update), titled("x", other | 0x800), titled("g", game)};
+    CHECK(next_job(jobs) == 2);
+    jobs = {titled("n", 0), titled("g", game)};
+    CHECK(next_job(jobs) == 0);
+    jobs = {titled("g", game), titled("u", update)};
+    CHECK(next_job(jobs) == 0);   // in order already
+}
+
 void test_queue()
 {
     std::vector<Job> jobs = {job("1", State::Done, "https://a/1.nsp"), job("2", State::Paused, "https://a/2.nsp"),
@@ -154,6 +201,13 @@ void test_queue()
     jobs[0].journal->writing = cid(8);   // done: its placeholder is no longer of use
     const auto lost = orphans({cid(7), cid(8), cid(9)}, jobs);
     CHECK(lost == std::vector<install::ContentId>({cid(8), cid(9)}));
+
+    // A stop between create_placeholder and the first point of resume leaves
+    // a placeholder no journal names yet: it is found, and the restarted
+    // install deletes it before making its own.
+    std::vector<Job> early = {job("e", State::Running, "https://a/e.nsp")};
+    CHECK(!early[0].journal);
+    CHECK(orphans({cid(5)}, early) == std::vector<install::ContentId>({cid(5)}));
 }
 
 void test_groups()
@@ -226,6 +280,9 @@ void test_ahead()
     CHECK(ahead_jobs(q, "02", 2) == (std::vector<size_t>{ 2, 4 }));
     CHECK(ahead_jobs(q, "02", 1) == std::vector<size_t>{ 2 });
     CHECK(ahead_jobs(q, "02", 0).empty());
+    q[2].place = true;   // a `nup` is written where it stays: nothing is fetched ahead of it
+    CHECK(ahead_jobs(q, "02", 2) == (std::vector<size_t>{ 4, 5 }));
+    q[2].place = false;
     CHECK(ahead_jobs(q, "", 5) == (std::vector<size_t>{ 2, 4, 5 }));
     // The room: the rest, the package again, the reserve and 1 GiB.
     const uint64_t G = 1ull << 30;
@@ -241,6 +298,7 @@ int main()
     test_file();
     test_schema();
     test_queue();
+    test_game_first();
     test_groups();
     test_rate();
     return CHECK_DONE("download queue: its file and journals, a restart, the next job, orphan placeholders, jobs by game and their timeline, the speed, fetching ahead passed");

@@ -60,12 +60,14 @@ enum class Remedy : uint8_t
     EditServer,     // the server's profile: its credentials, its key
     FindAgain,      // the package found again in its server's catalogue
     InstallAnyway,  // the unsigned content taken
+    InternalMemory, // installed to the console's internal memory instead of the SD card (no room there)
 };
 
 struct Situation
 {
     bool server_known = false;    // the job's server is in servers.json
     bool other_address = false;   // that server has another address than the job's
+    bool on_sd = true;            // the job installs to the SD card (not to the internal memory already)
 };
 std::vector<Remedy> remedies(Cause c, const Situation& s);
 
@@ -76,6 +78,8 @@ std::string rebase(const std::string& url, const std::string& from, const std::s
 
 // The console has the job's package already: its title at that version or
 // newer (a base game: the title at all). `installed`: title id → version.
+// Never for a job that is forced (a repair: the title is there, some of its
+// files are not).
 bool installed_already(const Job& job, const std::map<uint64_t, uint32_t>& installed);
 
 // The item of a catalogue that is the job's package: the same title id at

@@ -40,11 +40,14 @@ void write_seed(const std::string& name, const Bytes& b)
 struct FakeConsole : Console
 {
     std::map<ContentId, Bytes>        held, contents;   // placeholders, contents
+    std::map<ContentId, size_t>       flushed;          // of a placeholder, the bytes on the card (the rest is in the cache)
     std::map<std::string, Bytes>      meta;   // committed
     std::map<std::string, Bytes>      meta_pending;
     std::set<std::string>             meta_removed;
     std::vector<std::pair<uint64_t, MetaKey>> app_records;
     std::vector<std::pair<Bytes, Bytes>>      tickets;
+    std::vector<std::pair<uint64_t, uint32_t>> changed;   // what the console was told: the application, its launch version
+    void application_changed(uint64_t app, uint32_t launch_version) override { changed.push_back({app, launch_version}); }
     uint64_t                          space = 1u << 30;
     uint32_t                          version = 0x0c0000;   // 12.0.0
     // A failure injected at the n-th call of `fail_at` (0: none).
@@ -74,6 +77,12 @@ struct FakeConsole : Console
         if (offset > p.size()) return fail("write out of order");
         p.resize(offset);
         p.insert(p.end(), data, data + size);
+        return {};
+    }
+    Done flush_placeholders() override
+    {
+        if (const Done r = inject("flush"); !r) return r;
+        for (const auto& [id, bytes] : held) flushed[id] = bytes.size();
         return {};
     }
     Done register_placeholder(const ContentId& id) override
@@ -183,6 +192,8 @@ void check_installed(FakeConsole& c, const Title& t)
         CHECK(*rec == cnmt_install_record(*meta, mc));
     }
     CHECK(c.app_records.size() == 1 && c.app_records[0].first == 0x0100000000010000ull);
+    // The console is told once, after the record: a game has no update version to launch at.
+    CHECK(c.changed.size() == 1 && c.changed[0].first == 0x0100000000010000ull && c.changed[0].second == 0);
     CHECK(c.tickets.size() == 1 && c.tickets[0].first.size() == 0x2c0 && c.tickets[0].second.size() == 0x700);
 }
 
@@ -214,6 +225,24 @@ void test_packages()
             CHECK(c.contents.size() == 3 && c.app_records.size() == 2);
         }
     }
+    // A game card image cut short, as the tools that trim one leave it (no
+    // empty space after the last file, nor the padding that rounds it up),
+    // installs like the whole one; so does one with the card's empty space
+    // (0xFF) after the last file.
+    {
+        const Title t = application();
+        Bytes       trimmed = xci(t), padded = xci(t);
+        while (trimmed.size() > 1 && trimmed.back() == 0) trimmed.pop_back();
+        padded.resize(padded.size() + 0x5000, 0xff);
+        CHECK(trimmed.size() < padded.size());
+        for (const Bytes& pkg : {trimmed, padded}) {
+            FakeConsole c;
+            const Run   r = install(c, pkg, {SignaturePolicy::Off, false});
+            CHECK(r.prepared && r.ok);
+            if (!r.ok) fprintf(stderr, "  %s\n", r.why.c_str());
+            check_installed(c, t);
+        }
+    }
     // The package's kind.
     const Title  t = application();
     MemorySource a(nsp(t)), b(xci(t));
@@ -234,6 +263,16 @@ void test_prepare_refuses()
     Run         r = install(c1, nsp(missing));
     CHECK(!r.prepared && r.why.find("lacks") != std::string::npos);
     CHECK(c1.contents.empty() && c1.held.empty());
+    // Made for Switch 2 (platform 1 in its cnmt): refused before anything is written; platform 0 is
+    // the Switch's and installs.
+    Title switch2 = t;
+    switch2.cnmt[0xd] = 1;
+    switch2.meta_nca = cnmt_nca(switch2.cnmt);
+    switch2.files[0].data = switch2.meta_nca;
+    FakeConsole c0;
+    r = install(c0, nsp(switch2));
+    CHECK(!r.prepared && r.why.find("Switch 2") != std::string::npos);
+    CHECK(c0.contents.empty() && c0.held.empty() && c0.app_records.empty());
     // ...unless the console has it already.
     FakeConsole c2;
     c2.contents[t.control_info.id] = t.control;
@@ -243,6 +282,25 @@ void test_prepare_refuses()
     c3.space = t.program.size();
     r = install(c3, nsp(t));
     CHECK(!r.prepared && r.why.find("space") != std::string::npos);
+    // The margin: the smallest space that installs leaves SPACE_MARGIN over.
+    {
+        uint64_t lo = 0, hi = 1ull << 40;   // lo fails, hi installs
+        while (hi - lo > 1) {
+            const uint64_t mid = lo + (hi - lo) / 2;
+            FakeConsole    c;
+            c.space = mid;
+            (install(c, nsp(t)).ok ? hi : lo) = mid;
+        }
+        FakeConsole at;
+        at.space = hi;
+        CHECK(install(at, nsp(t)).ok);
+        FakeConsole below;
+        below.space = hi - 1;
+        r = install(below, nsp(t));
+        CHECK(!r.prepared && r.why.find("not enough free space") != std::string::npos);
+        CHECK(r.why.find("1 MiB more") != std::string::npos);
+        CHECK(hi > SPACE_MARGIN && hi - SPACE_MARGIN < (1u << 20) * 64);   // the package itself is small
+    }
     // A newer system than the console's: refused, unless told to ignore it.
     const Title newer = application(false, (13u << 26));
     FakeConsole c4;
@@ -353,6 +411,47 @@ void test_undo()
 // Paused halfway through the program, then started again from the journal
 // (as after a restart): the contents registered are kept, a .nca goes on
 // where it stood, a .ncz starts again; cancelled then, every run is undone.
+// A point of resume is kept only for what the console has on the card: the placeholder is flushed first, and when
+// the console cannot say so, no point is kept (the content starts again).
+void test_flush_before_checkpoint()
+{
+    const Title t = application(false);
+    const Bytes pkg = nsp(t);
+    const std::string program = content_id_hex(t.program_info.id);
+    for (bool flush_fails : {false, true}) {
+        FakeConsole       c;
+        if (flush_fails) {
+            c.fail_at = "flush";
+            c.fail_n = 1;
+        }
+        std::atomic<bool> pause{false};
+        Journal           journal;
+        uint64_t          program_start = UINT64_MAX;
+        InstallCallbacks  cb;
+        cb.pause = &pause;
+        cb.journal = [&](const Journal& j) { journal = j; };
+        cb.progress = [&](uint64_t done, uint64_t, const std::string& content) {
+            if (content.compare(0, program.size(), program) != 0) return;
+            if (program_start == UINT64_MAX) program_start = done;
+            if (done - program_start >= 0x5000) pause = true;
+        };
+        MemorySource src(pkg, 0x1000);
+        auto         opened = package_open(src);
+        if (!CHECK(opened)) return;
+        Installer first(src, *opened, c, test_keys(), {SignaturePolicy::Off, false}, cb);
+        CHECK(first.prepare());
+        const Done ran = first.run();
+        CHECK(!ran && first.paused());
+        if (!flush_fails) {
+            // The point kept is on the card.
+            if (CHECK(journal.writing == t.program_info.id && journal.at)) CHECK(c.flushed[t.program_info.id] >= journal.at->offset);
+        } else {
+            // Not on the card: no point, no placeholder, the program is written again from its start.
+            CHECK(!journal.writing && !journal.at && c.held.empty());
+        }
+    }
+}
+
 void test_pause_resume()
 {
     for (bool compressed : {false, true}) {
@@ -504,5 +603,6 @@ int main()
     test_rebuilt();
     test_undo();
     test_pause_resume();
+    test_flush_before_checkpoint();
     CHECK_DONE("install transaction: NSP, NSZ and XCI installed; refusals before writing; every failure undone; paused, resumed, cancelled passed");
 }

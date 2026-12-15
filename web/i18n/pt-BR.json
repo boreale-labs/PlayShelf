@@ -66,6 +66,7 @@
     "replaying": "Repetindo os passos: {n} de {total}",
     "tour": "Tour",
     "report": "Relatar um problema",
+    "report_soon": "Relatar um problema · em breve",
     "tour_home": "Início: como estão o console e os servidores, o que falta aos seus jogos, as novidades dos servidores e jogos para você.",
     "tour_library": "Biblioteca: os jogos deste console, suas versões e o que um servidor tem de mais novo.",
     "tour_catalogue": "Catálogo: os jogos de um servidor de biblioteca, aqui os inventados da prateleira de demonstração.",
@@ -125,6 +126,9 @@
     },
     "applet": {
       "label": "Modo applet (a partir do álbum)"
+    },
+    "from_forwarder": {
+      "label": "Started from a forwarder's icon (the kit reads it)"
     },
     "background": {
       "label": "PlayShelf em segundo plano"
@@ -197,6 +201,12 @@
     },
     "no_demo": {
       "label": "Nenhum servidor de biblioteca (uma primeira inicialização)"
+    },
+    "no_atlas": {
+      "label": "Nada baixado do Atlas (os arquivos que já existem)"
+    },
+    "no_shipped_atlas": {
+      "label": "Não ler os arquivos Atlas incluídos no PlayShelf (ficam os da demonstração)"
     },
     "signed": {
       "label": "Pacotes de demonstração considerados assinados pela Nintendo",

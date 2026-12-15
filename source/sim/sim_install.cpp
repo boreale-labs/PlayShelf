@@ -22,8 +22,8 @@
 #include "core/install.h"
 #include "install/aes.hpp"
 #include "install/cnmt.hpp"
-#include "kit/core/sim_env.h"
-#include "kit/core/sysinfo.h"
+#include "core/sim_env.h"
+#include "core/sysinfo.h"
 #include "util/paths.hpp"
 
 namespace
@@ -108,6 +108,11 @@ Result core_placeholder_create(const u8 id[16], u64)
 {
     if (exists(placeholder(id))) return FAIL;
     return write_file(placeholder(id), "", 0) ? 0 : FAIL;
+}
+
+Result core_placeholder_flush(void)
+{
+    return 0;   // the simulated storage writes at once
 }
 
 Result core_placeholder_write(const u8 id[16], u64 offset, const void* data, size_t size)
@@ -244,6 +249,17 @@ Result core_push_application_record(u64 application_id, const CoreMetaKey* key)
     if (!f) return FAIL;
     std::fprintf(f, "%016llx %s type=0x%02x\n", (unsigned long long)application_id, meta_name(key).c_str(), key->type);
     return std::fclose(f) == 0 ? 0 : FAIL;
+}
+
+Result core_application_changed(u64, u32)
+{
+    return 0;   // the simulated console keeps no cache
+}
+
+Result core_romfs_read_all(u64, CoreReadProgress, void*, bool* opened)
+{
+    *opened = false;   // there is no file system of the console to read through
+    return 0;
 }
 
 Result core_replace_application_record(u64 application_id, const CoreMetaKey* keys, size_t count)

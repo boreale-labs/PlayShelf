@@ -40,9 +40,6 @@ void test_group()
     c.items.push_back(item("Aster DLC A", 0x0100000000011001, 0, 5));
     c.items.push_back(item("homebrew.nsp", 0, 0, 7));
     c.items.push_back(item("Comet Update [0100000000020800][v65536].nsz", 0x0100000000020800, 65536, 3));
-    c.items[1].icon_url = "https://h/aster.jpg";
-    c.items[1].release_date = 20170303;
-    c.titles[0x0100000000020000] = {"Super Comet", 65536};
 
     const std::vector<Title> titles = group_titles(c);
     CHECK(titles.size() == 3);
@@ -54,13 +51,11 @@ void test_group()
     CHECK(latest_update(*aster) == 2);
     CHECK(aster->dlcs == std::vector<size_t>({4, 3}));
     CHECK(aster->size == 1040);
-    CHECK(aster->icon_url == "https://h/aster.jpg");
-    CHECK(aster->release_date == 20170303);
     CHECK(aster->sections == std::vector<std::string>({"updates", "s"}));
 
     const Title* comet = find(titles, 0x0100000000020000);
     if (!CHECK(comet)) return;
-    CHECK(comet->name == "Super Comet");   // the titledb's
+    CHECK(comet->name == "Comet Update");   // the first item's, without the file's tags
     CHECK(comet->base == -1);
     CHECK(latest_update(*comet) == 6);
 
@@ -105,14 +100,14 @@ void test_select()
     std::vector<Title> t(4);
     t[0].name = "Bravo";
     t[0].size = 10;
-    t[0].release_date = 20200101;
+    t[0].id = 0x0100000000010000;
     t[0].sections = {"a"};
     t[1].name = "alpha";
     t[1].size = 30;
     t[1].sections = {"b"};
     t[2].name = "Écho";
     t[2].size = 20;
-    t[2].release_date = 20220101;
+    t[2].id = 0x0100000000030000;
     t[2].sections = {"a", "b"};
     t[3].name = "Delta";
     t[3].id = 0x01006F8002326000;
@@ -121,10 +116,26 @@ void test_select()
 
     CHECK(select_titles(t, "", Sort::Name) == std::vector<size_t>({1, 0, 3, 2}));
     CHECK(select_titles(t, "", Sort::Largest) == std::vector<size_t>({1, 3, 2, 0}));
-    CHECK(select_titles(t, "", Sort::Newest) == std::vector<size_t>({2, 0, 1, 3}));
+    Selection dated;
+    dated.facts = [&](uint64_t id) {
+        Facts f;
+        if (id == t[0].id) f.release_date = 20200101;
+        if (id == t[2].id) f.release_date = 20220101;
+        return f;
+    };
+    CHECK(select_titles(t, "", Sort::Newest, "", dated) == std::vector<size_t>({2, 0, 1, 3}));
     CHECK(select_titles(t, "ECHO", Sort::Name) == std::vector<size_t>({2}));
     CHECK(select_titles(t, "a", Sort::Name, "a") == std::vector<size_t>({0}));
     CHECK(select_titles(t, "", Sort::Name, "b") == std::vector<size_t>({1, 3, 2}));
+    // A search also finds a game by the names Atlas gives it (a series, a developer), from 3 letters: not "an".
+    {
+        Selection rel;
+        rel.related = [&](uint64_t id) { return id == t[2].id ? std::string("An Èxample saga\nAcme Studio\n") : std::string(); };
+        CHECK(select_titles(t, "saga", Sort::Name, "", rel) == std::vector<size_t>({ 2 }));
+        CHECK(select_titles(t, "acme stu", Sort::Name, "", rel) == std::vector<size_t>({ 2 }));
+        CHECK(select_titles(t, "ex", Sort::Name, "", rel).empty());   // 2 letters: only by the name
+        CHECK(select_titles(t, "saga", Sort::Name).empty());           // no names known
+    }
     CHECK(select_titles(t, "6f80023", Sort::Name).empty());   // too short for an id
     CHECK(select_titles(t, "01006F8002326000", Sort::Name) == std::vector<size_t>({3}));
     CHECK(select_titles(t, "zzz", Sort::Name).empty());
@@ -178,12 +189,58 @@ void test_filter()
     sel.filter = Filter();
     sel.filter.language = "fr";
     CHECK(pick() == std::vector<size_t>({ 0 }));
+    // A series and a studio count as set; with no Atlas trait known (no `traits` here) no game has them.
+    sel.filter = Filter();
+    sel.filter.series = "A saga";
+    sel.filter.studio = "A studio";
+    CHECK(pick().empty() && sel.filter.active() == 2);
+
+    // A series and a studio: by Atlas' traits, a game it does not know is left out.
+    {
+        Selection atlas;
+        atlas.traits = [&](uint64_t id, const Filter& asked) {
+            const bool saga = id == t[0].id || id == t[2].id;
+            return (asked.series.empty() || (asked.series == "A saga" && saga)) &&
+                   (asked.studio.empty() || (asked.studio == "A studio" && id == t[0].id)) &&
+                   (asked.mode.empty() || (asked.mode == "Q1" && id == t[2].id)) &&
+                   (asked.theme.empty() || (asked.theme == "Fantasy" && id == t[1].id));
+        };
+        atlas.filter.series = "A saga";
+        CHECK(select_titles(t, "", Sort::Name, "", atlas) == std::vector<size_t>({ 0, 2 }) && atlas.filter.active() == 1);
+        atlas.filter.studio = "A studio";
+        CHECK(select_titles(t, "", Sort::Name, "", atlas) == std::vector<size_t>({ 0 }) && atlas.filter.active() == 2);
+        atlas.filter.series = "";
+        CHECK(select_titles(t, "", Sort::Name, "", atlas) == std::vector<size_t>({ 0 }));
+        // A mode: by Atlas' traits too, and it counts as set.
+        atlas.filter.studio = "";
+        atlas.filter.mode = "Q1";
+        CHECK(select_titles(t, "", Sort::Name, "", atlas) == std::vector<size_t>({ 2 }) && atlas.filter.active() == 1);
+        // A theme: the same, and it counts as set.
+        atlas.filter.mode = "";
+        atlas.filter.studio = "";
+        atlas.filter.theme = "Fantasy";
+        CHECK(select_titles(t, "", Sort::Name, "", atlas) == std::vector<size_t>({ 1 }) && atlas.filter.active() == 1);
+        atlas.filter.theme = "";
+        atlas.filter.studio = "A studio";
+        atlas.traits = nullptr;   // no trait known: a game asked for by one is left out
+        CHECK(select_titles(t, "", Sort::Name, "", atlas).empty());
+        // The Best... sorts: the best score first, the games with none last, by name after that.
+        Selection scored;
+        scored.score = [&](uint64_t id, Sort sort) {
+            const int base = id == t[3].id ? 90 : id == t[1].id ? 40 : 0;
+            return sort == Sort::BestKnown ? base : sort == Sort::BestReviewed ? 100 - base : 0;
+        };
+        CHECK(select_titles(t, "", Sort::BestKnown, "", scored) == std::vector<size_t>({ 3, 1, 0, 2 }));
+        CHECK(select_titles(t, "", Sort::BestReviewed, "", scored) == std::vector<size_t>({ 0, 2, 1, 3 }));
+        CHECK(select_titles(t, "", Sort::BestRated, "", scored) == std::vector<size_t>({ 0, 1, 2, 3 }));   // all 0: by name
+        CHECK(select_titles(t, "", Sort::BestKnown) == std::vector<size_t>({ 0, 1, 2, 3 }));              // no scores known: by name
+    }
 
     // By publisher, those with none last; by date, the facts' when the
     // catalogue has none.
     sel.filter = Filter();
     CHECK(pick(Sort::Publisher) == std::vector<size_t>({ 1, 2, 0, 3 }));
-    t[1].release_date = 20250101;
+    known[t[1].id].release_date = 20250101;
     CHECK(pick(Sort::Newest) == std::vector<size_t>({ 1, 0, 2, 3 }));
 
     // What the console has: applied when the list says.
@@ -239,6 +296,13 @@ void test_state()
     set_rebuilt({});
     st = state_of(t, c, installed);
     CHECK(!st.rebuilt && st.update_available);
+
+    // A game the console no longer has leaves the list; none when what is
+    // installed is unknown (empty), nor one installed since it was read.
+    std::set<uint64_t> list = { 0x0100000000010000, 0x0100000000020000, 0x0100000000030000 };
+    CHECK(!prune_rebuilt(list, {}, {}) && list.size() == 3);
+    CHECK(prune_rebuilt(list, installed, { 0x0100000000030000 }) && list == (std::set<uint64_t>{ 0x0100000000010000, 0x0100000000030000 }));
+    CHECK(!prune_rebuilt(list, installed, { 0x0100000000030000 }));
 
     installed[0x0100000000010800] = 196608;   // newer than the server's
     st = state_of(t, c, installed);

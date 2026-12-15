@@ -28,11 +28,15 @@ void test_games()
         "0100000000030000":"nope"
     }})"));
     CHECK(b.size() == 2 && b.generated() == "2026-10-29");
+    // Every game, to search them by a trait.
+    CHECK(b.all().size() == 2 && b.all().contains(A) && b.all().at(A).series.size() == 1);
     const GameSignals* a = b.find(A);
     if (!CHECK(a)) return;
     // Malformed traits left out; a label never holds a line break.
     CHECK(a->series.size() == 1 && a->series[0].id == "Q1" && a->series[0].label == "A saga");
     CHECK(a->developers.size() == 1 && a->developers[0].label == "A studio line");
+    CHECK(library::related_names(*a) == "A saga\nA studio line\n");          // the series' and developers' names, for a search
+    CHECK(library::related_names(library::GameSignals()).empty());
     CHECK(a->steam.app == 504230 && a->steam.positive == 100 && a->steam.owners == 20000 && a->steam.ccu == 0);
     // No app: no Steam audience.
     CHECK(b.find(B) && b.find(B)->steam.app == 0 && b.find(B)->steam.positive == 0 && b.find(B)->genres.size() == 1);
@@ -52,6 +56,69 @@ void test_igdb()
     // Out of range, not a number, no count: not known.
     for (uint64_t id : { B, C, (uint64_t)0x0100000000040000 })
         if (CHECK(b.find(id))) CHECK(b.find(id)->igdb.rating == 0 && b.find(id)->igdb.count == 0);
+}
+
+// IGDB's wide picture: its name read when it is a plain one, and the address asked of wsrv.nl
+// (never IGDB itself).
+void test_art()
+{
+    SignalBook b;
+    CHECK(b.from_json(R"({"schema":1,"generated":"2026-11-11","games":{
+        "0100000000010000":{"igdb_art":"ar1abc9"},
+        "0100000000020000":{"igdb_art":"short"},
+        "0100000000030000":{"igdb_art":"../etc/passwd0"},
+        "0100000000040000":{"igdb_art":"UPPER123"},
+        "0100000000050000":{"igdb_art":42},
+        "0100000000060000":{"igdb_cover":"co1xyz9"},
+        "0100000000070000":{"igdb_cover":"BAD/../cover"}}})"));
+    const GameSignals* a = b.find(A);
+    if (!CHECK(a)) return;
+    CHECK(a->igdb_art == "ar1abc9");
+    for (uint64_t id : { B, C, (uint64_t)0x0100000000040000, (uint64_t)0x0100000000050000 })
+        if (CHECK(b.find(id))) CHECK(b.find(id)->igdb_art.empty());
+    CHECK(art_url(*a, 854, 480) == "https://wsrv.nl/?url=https%3A%2F%2Fimages.igdb.com%2Figdb%2Fimage%2Fupload%2Ft_1080p%2Far1abc9.jpg&w=854&h=480&fit=cover&output=jpg&q=75");
+    // A cover: read the same way; the address is a square asked of wsrv.nl.
+    const GameSignals* c6 = b.find(0x0100000000060000);
+    if (CHECK(c6)) {
+        CHECK(c6->igdb_cover == "co1xyz9" && c6->igdb_art.empty());
+        CHECK(cover_url(*c6, 256) == "https://wsrv.nl/?url=https%3A%2F%2Fimages.igdb.com%2Figdb%2Fimage%2Fupload%2Ft_cover_big%2Fco1xyz9.jpg&w=256&h=256&fit=cover&output=jpg&q=75");
+        CHECK(cover_url(*c6, 0).empty() && cover_url(*c6, 2000).empty());
+    }
+    if (CHECK(b.find(0x0100000000070000))) CHECK(b.find(0x0100000000070000)->igdb_cover.empty());
+    CHECK(cover_url(*a, 256).empty());   // art only: no cover
+    CHECK(art_url(*b.find(B), 854, 480).empty() && art_url(*a, 0, 480).empty() && art_url(*a, 854, 5000).empty());
+}
+
+// How the players rate a game: Steam's and IGDB's, trusted from a few
+// voices, averaged.
+void test_players_rating()
+{
+    GameSignals g;
+    CHECK(players_rating(g) == 0);
+    g.steam.positive = 90, g.steam.negative = 10;
+    CHECK(players_rating(g) == 90);
+    g.steam.positive = 30, g.steam.negative = 10;   // 40 reviews: too few
+    CHECK(players_rating(g) == 0);
+    g.igdb.rating = 80, g.igdb.count = 19;
+    CHECK(players_rating(g) == 0);
+    g.igdb.count = 20;
+    CHECK(players_rating(g) == 80);
+    g.steam.positive = 90, g.steam.negative = 10;
+    CHECK(players_rating(g) == 85);
+}
+
+// IGDB's themes: [id as text, name]; an id that is no number, a name
+// missing, and the Wikidata sort ("Q1") are left out.
+void test_themes()
+{
+    SignalBook b;
+    CHECK(b.from_json(R"({"schema":1,"generated":"2026-11-11","games":{
+        "0100000000010000":{"themes":[["1","Fantasy"],["Q5","Wikidata"],["x","Bad"],["2",""],["3"],[4,"Number"],["17","Open\nworld"]]},
+        "0100000000020000":{"themes":"nope"}}})"));
+    const GameSignals* a = b.find(A);
+    if (!CHECK(a)) return;
+    CHECK(a->themes.size() == 2 && a->themes[0].id == "1" && a->themes[0].label == "Fantasy" && a->themes[1].label == "Open world");
+    if (CHECK(b.find(B))) CHECK(b.find(B)->themes.empty());
 }
 
 // titledb's name, which Atlas' games.json gives each game: kept as told;
@@ -147,11 +214,25 @@ void test_shipped()
 }
 }   // namespace
 
+static void test_same_series()
+{
+    library::GameSignals a, b, c;
+    a.series = { { "Q1", "A saga" } };
+    b.series = { { "Q2", "Other" }, { "Q1", "" } };
+    c.series = { { "", "A saga" } };
+    CHECK(library::same_series(a, b) && library::same_series(b, a));
+    CHECK(!library::same_series(a, c) && !library::same_series(c, c) && !library::same_series(a, library::GameSignals{}));
+}
+
 int main()
 {
+    test_same_series();
     test_games();
     test_similar();
     test_igdb();
+    test_themes();
+    test_players_rating();
+    test_art();
     test_names();
     test_editions();
     test_names_any();

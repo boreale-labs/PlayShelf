@@ -27,6 +27,14 @@ constexpr uint64_t LIKE_P = 0x0100000000110000, SAME_SERIES = 0x0100000000120000
 
 void test_weight()
 {
+    // How good a game is said to be: renown 5 tenths, critics 3, players 2.
+    Renown r;
+    CHECK(quality_of(r, 0) == 0.0);
+    r.score = 80, r.critics = 90;
+    CHECK(quality_of(r, 0) > 0.66 && quality_of(r, 0) < 0.68);
+    CHECK(quality_of(r, 50) > 0.76 && quality_of(r, 50) < 0.78);
+    r.score = 100, r.critics = 100;
+    CHECK(quality_of(r, 100) > 0.999 && quality_of(r, 100) < 1.001);
     const uint64_t now = 1800000000;
     CHECK(owned_weight(0, 0, 0, now) < 0.5);
     CHECK(owned_weight(100 * 3600, 50, now - 90 * 86400, now) > owned_weight(3600, 2, now - 90 * 86400, now));
@@ -43,7 +51,8 @@ void test_recommend()
         "0100000000150000":[["0100000000140000",90]]}})"));
     SignalBook signals;
     CHECK(signals.from_json(R"({"schema":1,"generated":"2026-10-29","games":{
-        "0100000000010000":{"series":[["Q1","A saga"]]},
+        "0100000000010000":{"series":[["Q1","A saga"]],"themes":[["1","Fantasy"],["2","Survival"],["4","Horror"]]},
+        "0100000000110000":{"themes":[["3","Puzzle"],["2","Survival"],["1","Fantasy"],["4","Horror"]]},
         "0100000000120000":{"series":[["Q1","A saga"]]}}})"));
     const std::vector<Owned> owned = { { P, owned_weight(80 * 3600, 40, 0, 0), 80 }, { N, owned_weight(0, 0, 0, 0), 0 } };
     std::map<std::string, double> genres = { { "Platformer", 5.0 } };
@@ -67,6 +76,9 @@ void test_recommend()
     CHECK(got[0].id == LIKE_P && got[0].reason.kind == Reason::Kind::Like && got[0].reason.because == P);
     // The played game's hours come with its likeness.
     CHECK(got[0].reason.hours == 80);
+    // What they share: the IGDB themes of both, the game's order, two at most.
+    CHECK(got[0].reason.traits == "Survival, Fantasy");
+    CHECK(got[1].reason.traits.empty());
     CHECK(got[1].id == SAME_SERIES && got[1].reason.kind == Reason::Kind::Series && got[1].reason.label == "A saga");
     for (const Suggestion& s : got) {
         CHECK(s.id != NOTHING);

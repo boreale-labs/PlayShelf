@@ -11,20 +11,24 @@ Errors:
 - an include going up the layers: ui/, view/ and util/ (the kit's and the
   app's) never include activity/ or tab/; a flow of action/ includes only
   the screens it opens itself, listed below with why;
-- a C file of source/kit/core that needs no console service (every one but
-  the CONSOLE_ONLY ones below) missing from the desktop build's list
-  (CMakeLists.txt, which leaves source/kit/core/*.c out and adds those back
-  by hand: the simulator shares them) or from the host tests' sources
-  (Makefile); a name below that is no file any more.
+- a submodule of library/ (every one .gitmodules lists) pointing at a commit
+  that is no `vX.Y.Z` tag of its repository (a release of the app follows the
+  releases of its libraries; main may follow a commit).
+  Skipped, with a note, when the tags cannot be listed (no network). With
+  --allow-unreleased-pins (CI, and
+  `make check`) it is a warning;
 
-Usage: tools/check_sources.py [repo-root]
+Usage: tools/check_sources.py [--allow-unreleased-pins] [repo-root]
 """
 import glob
 import os
 import re
+import subprocess
 import sys
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+ALLOW_UNRELEASED_PINS = "--allow-unreleased-pins" in sys.argv[1:]
+ROOT = ARGS[0] if ARGS else "."
 errors = []
 
 INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
@@ -41,7 +45,9 @@ def sources(folder):
 # and its settings. Everything else of the app reaches the kit through
 # ui::hooks.
 APP_CONTRACT = {"app.hpp", "app_id.h", "util/config.hpp"}
-kit_files = {rel[len("source/kit/"):] for rel, _ in sources("source/kit")}
+# The kit's other half is the submodule library/boreale-kit (its own CI checks it).
+kit_files = {rel[len("source/kit/"):] for rel, _ in sources("source/kit")} | \
+            {rel[len("library/boreale-kit/source/"):] for rel, _ in sources("library/boreale-kit/source")}
 # boreale-link (library/boreale-link), the C layer the kit stands on, as on Aurore.
 link_files = set(os.listdir(os.path.join(ROOT, "library/boreale-link/source"))) \
     if os.path.isdir(os.path.join(ROOT, "library/boreale-link/source")) else set()
@@ -60,16 +66,12 @@ for rel, text in sources("source/kit"):
 
 # --------------------------------------------------------------- layers
 # Below the screens: never activity/ nor tab/.
-LOWER = ["source/kit/ui", "source/kit/view", "source/kit/util", "source/ui", "source/view", "source/util"]
+LOWER = ["source/kit/ui", "source/kit/view", "source/ui", "source/view", "source/util"]
 UPWARD = re.compile(r'^\s*#\s*include\s+"((?:activity|tab)/[^"]+)"', re.M)
 
 # A flow that opens its own screen includes it (the flow is the screen's way
 # in); nothing else of action/ includes a screen.
 ACTION_SCREENS = {
-    "source/kit/action/dev_build_flow.cpp": {"activity/dev_build_activity.hpp",     # the development builds' screens
-                                             "activity/dev_builds_activity.hpp"},
-    "source/kit/action/support_flow.cpp": {"activity/whats_new_activity.hpp"},      # What's new
-    "source/kit/action/update_flow.cpp": {"activity/update_activity.hpp"},          # the update screen
     "source/action/library_flow.cpp": {"activity/server_activity.hpp"},             # a library server's editor
     "source/action/game_page.cpp": {"activity/game_activity.hpp"},                  # a game's page
 }
@@ -79,7 +81,7 @@ for folder in LOWER:
         for inc in UPWARD.findall(text):
             errors.append(f'{rel} includes "{inc}": {folder}/ is below the screens (ask them through ui/app_hooks.hpp)')
 seen = set()
-for folder in ("source/kit/action", "source/action"):
+for folder in ("source/action",):
     for rel, text in sources(folder):
         allowed = ACTION_SCREENS.get(rel, set())
         for inc in UPWARD.findall(text):
@@ -91,23 +93,6 @@ for rel, allowed in sorted(ACTION_SCREENS.items()):
     for inc in sorted(allowed - {i for r, i in seen if r == rel}):
         errors.append(f'tools/check_sources.py: ACTION_SCREENS lists "{inc}" for {rel}, which does not include it')
 
-# ------------------------------------------------------- source/kit/core
-# The console's own: the simulator stands in for them on the desktop
-# (source/kit/sim/), or the desktop has no use for them.
-CONSOLE_ONLY = {
-    "crash_handler.c": "the console's exception handler",
-    "device_key.c": "sim_device_key.cpp",
-    "local_time.c": "sim_local_time.c",
-    "nacp.c": "a homebrew's control data, read on the console only for now",
-    "nacp_read.c": "the same",
-    "platform.c": "sim_platform.cpp",
-    "startup_hook.c": "libnx's userAppInit",
-    "sysinfo.c": "sim_sysinfo.c",
-}
-# Console-free, but neither in the desktop build nor host-tested yet.
-NOT_ON_DESKTOP = {}
-
-
 def read(path):
     try:
         return open(f"{ROOT}/{path}", encoding="utf-8").read()
@@ -116,24 +101,50 @@ def read(path):
         return ""
 
 
-cmake = set(re.findall(r"\$\{CMAKE_CURRENT_SOURCE_DIR\}/source/kit/core/(\w+\.c)\b", read("CMakeLists.txt")))
-make = set(re.findall(r"\b(?:source/kit|\$\(K\))/core/(\w+\.c)\b", read("Makefile")))
-core = {os.path.basename(p) for p in glob.glob(f"{ROOT}/source/kit/core/*.c")}
-if not cmake or not make or not core:
-    errors.append("no source/kit/core/*.c found in CMakeLists.txt, the Makefile or source/kit/core")
-for name in sorted(set(CONSOLE_ONLY) | set(NOT_ON_DESKTOP)):
-    if name not in core:
-        errors.append(f"tools/check_sources.py names source/kit/core/{name}, which is not there any more")
-for name in sorted(core - set(CONSOLE_ONLY)):
-    if name not in NOT_ON_DESKTOP and name not in cmake:
-        errors.append(f"source/kit/core/{name} needs no console service but the desktop build leaves it out: add "
-                      "it to CMakeLists.txt's console-free list (or, if the console needs it, to CONSOLE_ONLY in "
-                      "tools/check_sources.py)")
-    if name not in NOT_ON_DESKTOP and name not in make:
-        errors.append(f"source/kit/core/{name} needs no console service but no host test builds it (Makefile)")
-for name in sorted(cmake & set(CONSOLE_ONLY)):
-    errors.append(f"CMakeLists.txt adds source/kit/core/{name} to the desktop build, which "
-                  "tools/check_sources.py says needs the console (CONSOLE_ONLY)")
+# ------------------------------------------------------------ aurore's tag
+def git(*args):
+    return subprocess.run(["git", "-C", ROOT, *args], capture_output=True, text=True, timeout=60)
+
+
+def submodules():
+    """[(path, url)] of the submodules .gitmodules lists, in file order."""
+    listed = git("config", "-f", ".gitmodules", "--get-regexp", r"^submodule\..*\.path$")
+    found = []
+    for line in listed.stdout.splitlines():
+        name, path = line.split(None, 1)
+        url = git("config", "-f", ".gitmodules", "--get", name[:-len("path")] + "url").stdout.strip()
+        found.append((path, url))
+    return found
+
+
+def check_library_tag(path, url):
+    pin = git("ls-tree", "HEAD", path)
+    fields = pin.stdout.split()
+    if pin.returncode != 0 or len(fields) < 3 or fields[0] != "160000":
+        return  # not a git checkout, or no such submodule
+    sha = fields[2]
+    if not url:
+        errors.append(f".gitmodules has no url for {path}")
+        return
+    try:
+        tags = subprocess.run(["git", "ls-remote", "--tags", url], capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        tags = None
+    if tags is None or tags.returncode != 0:
+        print(f"sources check: the tags of {url} could not be listed, {path}'s pin not checked")
+        return
+    release = re.compile(r"^refs/tags/v\d+\.\d+\.\d+(\^\{\})?$")
+    if not any(line.split()[0] == sha for line in tags.stdout.splitlines() if release.match(line.split()[1])):
+        message = (f"{path} points at {sha[:12]}, which is no vX.Y.Z tag of {url.rsplit('/', 1)[-1].removesuffix('.git')}: "
+                   "a release of the app follows the releases of its libraries")
+        if ALLOW_UNRELEASED_PINS:
+            print("WARNING:", message, "(allowed here, a release pull request needs a tag)")
+        else:
+            errors.append(message)
+
+
+for lib_path, lib_url in submodules():
+    check_library_tag(lib_path, lib_url)
 
 for e in errors:
     print("ERROR:", e)

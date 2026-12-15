@@ -4,14 +4,17 @@
 #include <aurore/cadran/ui/cadran_list.hpp>
 
 #include "ui/ui.hpp"
+#include "util/klog.hpp"
 #include "util/launcher.hpp"
 #include "util/paths.hpp"
+#include "util/perf.hpp"
 
 using namespace aurore::literals;
 
 BorealeTab::BorealeTab()
     : TabBase("xml/tab/boreale.xml", true)
 {
+    klog::debug("boreale", "Boreale tab built");
     intro->setSingleLine(false);
 }
 
@@ -37,11 +40,13 @@ aurore::DetailCell* BorealeTab::cell(const boreale_apps_logic::App& app)
     cell->setDetailText(ui::opens(detail));
     const std::string name = app.name, nro = app.nro, module = app.module;
     cell->registerClickAction([name, nro, module](aurore::View*) {
+        klog::info("boreale", "A: {} chosen, launch possible {}", module, launcher::can_launch());
         if (!nro.empty() && launcher::can_launch() && launcher::launch_nro(nro)) {
             aurore::Logger::info("boreale: opens {} ({})", module, nro);
             aurore::Application::quit();   // hbloader starts it as soon as PlayShelf exits
             return true;
         }
+        klog::warn("boreale", "{} cannot be started from here: nro \"{}\"", module, nro);
         ui::info(aurore::getStr("playshelf/boreale/open_manual", name));
         return true;
     });
@@ -50,12 +55,17 @@ aurore::DetailCell* BorealeTab::cell(const boreale_apps_logic::App& app)
 
 void BorealeTab::refresh()
 {
+    perf::Timed timed("Boreale apps refresh");   // the diagnostic report's timings
     const auto apps = boreale_apps_logic::installed(paths::sd_root());
     // Built again only when it changed (each time the screen comes back,
     // after a dialog too: the focus stays where it was).
     std::string now;
     for (const auto& app : apps) now += app.module + "\n" + app.name + "\n" + app.version + "\n" + app.nro + "\n";
-    if (now == this->seen) return;
+    if (now == this->seen) {
+        klog::verbose("boreale", "refresh: {} app(s) unchanged", apps.size());
+        return;
+    }
+    klog::debug("boreale", "refresh: {} Boreale app(s) installed, list rebuilt", apps.size());
     this->seen = now;
 
     // New cells in a new box, the focus moved to it, then the old one
@@ -66,6 +76,7 @@ void BorealeTab::refresh()
     std::vector<std::string> ids;
     for (const auto& app : apps) {
         aurore::DetailCell* c = this->cell(app);
+        klog::verbose("boreale", "app {} version \"{}\" self {}", app.module, app.version, app.self);
         ids.push_back("bo_" + app.module);
         c->setId(ids.back());
         box->addView(c);

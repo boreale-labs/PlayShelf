@@ -3,7 +3,10 @@
 
 #include <algorithm>
 #include <format>
+#include <chrono>
 #include <map>
+
+#include "util/klog.hpp"
 
 namespace library
 {
@@ -79,6 +82,7 @@ long latest_update(const Title& t)
 
 std::vector<Title> group_titles(const Catalog& catalog)
 {
+    const auto                  t0 = std::chrono::steady_clock::now();
     std::vector<Title>          titles;
     std::map<uint64_t, size_t>  by_id;
     const auto& items = catalog.items;
@@ -113,28 +117,20 @@ std::vector<Title> group_titles(const Catalog& catalog)
         std::sort(t.updates.begin(), t.updates.end(),
                   [&](size_t a, size_t b) { return items[a].version > items[b].version; });
         sort_folded(t.dlcs, [&](size_t i) -> const std::string& { return items[i].name; });
-        // Its name: the titledb's, else the base game's, else its first
-        // item's, without the file's tags.
-        const auto known = t.id ? catalog.titles.find(t.id) : catalog.titles.end();
+        // Its name: the base game's, else its first item's, without the
+        // file's tags.
         const Item& first = items[t.base >= 0 ? (size_t)t.base : !t.updates.empty() ? t.updates.front() : t.dlcs.front()];
-        if (known != catalog.titles.end() && !known->second.name.empty()) t.name = known->second.name;
-        else t.name = clean_name(first.name);
-        // The base game's icon and date first, else any item's.
-        std::vector<size_t> order;
-        if (t.base >= 0) order.push_back((size_t)t.base);
-        order.insert(order.end(), t.updates.begin(), t.updates.end());
-        order.insert(order.end(), t.dlcs.begin(), t.dlcs.end());
-        for (size_t i : order) {
-            if (t.icon_url.empty()) t.icon_url = items[i].icon_url;
-            if (!t.release_date) t.release_date = items[i].release_date;
-        }
+        t.name = clean_name(first.name);
     }
+    klog::debug("library", "titles grouped: {} items -> {} titles in {} ms", items.size(), titles.size(),
+                (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
     return titles;
 }
 
 std::vector<size_t> select_titles(const std::vector<Title>& titles, const std::string& query, Sort sort,
                                   const std::string& section, const Selection& selection)
 {
+    const auto          t0 = std::chrono::steady_clock::now();
     const std::string   q = fold(query);
     // A title id is looked for by 8 hex digits at least: fewer would match
     // most games ("0100…").
@@ -143,14 +139,21 @@ std::vector<size_t> select_titles(const std::vector<Title>& titles, const std::s
     std::vector<size_t> out;
     std::vector<std::string> names(titles.size()), publishers(titles.size());
     std::vector<uint32_t>    dates(titles.size());
+    std::vector<int>         figures(titles.size(), 0);
+    const bool               best = sort == Sort::BestKnown || sort == Sort::BestReviewed || sort == Sort::BestRated;
     for (size_t i = 0; i < titles.size(); i++) {
         const Title& t = titles[i];
         if (!section.empty() && !std::ranges::contains(t.sections, section)) continue;
         names[i] = fold(t.name);
-        if (!q.empty() && !names[i].contains(q) && !(by_id && t.id && hex16(t.id).find(q) != std::string::npos))
+        if (!q.empty() && !names[i].contains(q) && !(by_id && t.id && hex16(t.id).find(q) != std::string::npos) &&
+            !(q.size() >= 3 && selection.related && t.id && fold(selection.related(t.id)).contains(q)))
             continue;
         const Facts facts = selection.facts && t.id ? selection.facts(t.id) : Facts();
         if (!matches(f, facts)) continue;
+        // A series, a studio, a mode or a theme asked: a game Atlas does not know has none.
+        if ((!f.series.empty() || !f.studio.empty() || !f.mode.empty() || !f.theme.empty()) && !(selection.traits && t.id && selection.traits(t.id, f)))
+            continue;
+        if (best && selection.score && t.id) figures[i] = selection.score(t.id, sort);
         if (f.state != Filter::State::Any && selection.state) {
             const TitleState st = selection.state(t);
             if ((f.state == Filter::State::Missing && st.base) || (f.state == Filter::State::Installed && !st.base) ||
@@ -159,13 +162,14 @@ std::vector<size_t> select_titles(const std::vector<Title>& titles, const std::s
                 continue;
         }
         publishers[i] = fold(facts.publisher);
-        dates[i] = t.release_date ? t.release_date : facts.release_date;
+        dates[i] = facts.release_date;
         out.push_back(i);
     }
     std::stable_sort(out.begin(), out.end(), [&](size_t a, size_t b) {
         const Title& x = titles[a];
         const Title& y = titles[b];
         if (sort == Sort::Newest && dates[a] != dates[b]) return dates[a] > dates[b];
+        if (best && figures[a] != figures[b]) return figures[a] > figures[b];
         if (sort == Sort::Largest && x.size != y.size) return x.size > y.size;
         if (sort == Sort::Publisher && publishers[a] != publishers[b]) {
             // Those with no publisher known last.
@@ -174,6 +178,9 @@ std::vector<size_t> select_titles(const std::vector<Title>& titles, const std::s
         }
         return names[a] < names[b];
     });
+    klog::debug("library", "titles selected: {} of {} (query {} chars, sort {}, section {}, state {}) in {} ms", out.size(),
+                titles.size(), q.size(), (int)sort, section.empty() ? "any" : "set", (int)f.state,
+                (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
     return out;
 }
 
@@ -191,7 +198,20 @@ std::set<uint64_t> s_rebuilt;
 
 void set_rebuilt(std::set<uint64_t> base_ids)
 {
+    klog::debug("library", "rebuilt titles: {} -> {}", s_rebuilt.size(), base_ids.size());
     s_rebuilt = std::move(base_ids);
+}
+
+bool prune_rebuilt(std::set<uint64_t>& rebuilt, const std::map<uint64_t, uint32_t>& installed,
+                   const std::set<uint64_t>& keep)
+{
+    if (installed.empty()) {
+        klog::verbose("library", "rebuilt prune: nothing installed, kept as is ({})", rebuilt.size());
+        return false;
+    }
+    const size_t gone = std::erase_if(rebuilt, [&](uint64_t id) { return !installed.contains(id) && !keep.contains(id); });
+    if (gone > 0) klog::debug("library", "rebuilt prune: {} no longer installed, {} left", gone, rebuilt.size());
+    return gone > 0;
 }
 
 TitleState state_of(const Title& t, const Catalog& catalog, const std::map<uint64_t, uint32_t>& installed)

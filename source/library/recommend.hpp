@@ -1,7 +1,7 @@
 // recommend — the games of the servers to suggest, from many signals at
 // once, each with the reason that weighed most:
 //
-// - like a game the console plays (PlayInsights' similar.json), the more it
+// - like a game the console plays (Atlas' similar.json), the more it
 //   was played and the more lately, the more it counts;
 // - in a series, or by a developer, of the console's games (games.json);
 // - in the genres the console's games have, weighed by their play time;
@@ -43,7 +43,7 @@ struct Candidate
     uint64_t                 id = 0;
     uint32_t                 release_date = 0;   // YYYYMMDD, 0 when unknown
     std::vector<std::string> genres;             // Nlib API's, in English
-    Renown                   renown;             // PlayInsights' popularity and critics
+    Renown                   renown;             // Atlas' popularity and critics
 };
 
 struct Reason
@@ -53,6 +53,7 @@ struct Reason
     uint64_t    because = 0;   // Like: the console's game it is like
     uint32_t    hours = 0;     // Like: that game's play time
     std::string label;         // Series, Developer: its name; Genre: Nlib API's word
+    std::string traits;        // Like: the IGDB themes both games have, at most two ("Survival, Fantasy"), "" when none
 };
 
 struct Suggestion
@@ -61,6 +62,10 @@ struct Suggestion
     double   score = 0;
     Reason   reason;
 };
+
+// How good a game is said to be, 0..1: its renown, its critics' score and the
+// players' rating (0: not known), weighed 5, 3 and 2 tenths.
+double quality_of(const Renown& renown, int players_rating);
 
 // How much a game of the console says: its play time (a log of its hours),
 // more for one played in the last month, little for one never played.

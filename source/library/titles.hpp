@@ -29,12 +29,11 @@ struct Title
     std::vector<size_t> updates;          // newest first
     std::vector<size_t> dlcs;             // by name
     uint64_t            size = 0;         // every item's
-    uint32_t            release_date = 0; // YYYYMMDD, 0 when unknown
-    std::string         icon_url;
     std::vector<std::string> sections;    // the ids of the sections its items are in
 };
 
-enum class Sort : uint8_t { Name, Newest, Largest, Publisher };
+// BestKnown, BestReviewed and BestRated: by one of Atlas' scores (`Selection::score`), the best first.
+enum class Sort : uint8_t { Name, Newest, Largest, Publisher, BestKnown, BestReviewed, BestRated };
 
 std::vector<Title> group_titles(const Catalog& catalog);
 
@@ -83,6 +82,13 @@ struct TitleState
 // Set by action/rebuilt on the UI thread; read there too.
 void set_rebuilt(std::set<uint64_t> base_ids);
 
+// The games of `rebuilt` the console no longer has: they leave the list, but
+// nothing is dropped when `installed` is empty (what is installed may not
+// have been read) nor a game of `keep` (installed since that was read).
+// True when a game left.
+bool prune_rebuilt(std::set<uint64_t>& rebuilt, const std::map<uint64_t, uint32_t>& installed,
+                   const std::set<uint64_t>& keep);
+
 TitleState state_of(const Title& t, const Catalog& catalog, const std::map<uint64_t, uint32_t>& installed);
 
 // The item installed already, at this version or a newer one.
@@ -95,13 +101,21 @@ struct Selection
     Filter                                  filter;
     std::function<Facts(uint64_t)>          facts;   // by title id; nullptr: none known
     std::function<TitleState(const Title&)> state;   // nullptr: the filter's state is not applied
+    // Atlas' scores of a game, by title id, for the Best… sorts: 0..100, 0 when not known (nullptr: none known).
+    std::function<int(uint64_t, Sort)>      score;
+    // Whether a game has the series, the studio, the mode and the theme the filter asks (Atlas' traits: "" asks for none of that kind);
+    // nullptr: none known, so a game is left out when any is asked.
+    std::function<bool(uint64_t, const Filter&)> traits;
+    // The names a search also matches, by title id (Atlas' series and developers, space-separated; nullptr: none
+    // known). A query of 3 letters at least only: fewer would match most games.
+    std::function<std::string(uint64_t)> related;
 };
 
 // The games whose name (or title id: 8 hex digits at least) holds `query` (case and the
 // Latin accents aside; "" keeps every one), that have an item in `section`
 // ("" for any) and that `selection` keeps, as indexes in `titles`, sorted by
 // `sort` (by name after that; Newest by the facts' date when the catalogue
-// has none, Publisher those with none last).
+// has none, Publisher those with none last, the Best… sorts those with no score last).
 std::vector<size_t> select_titles(const std::vector<Title>& titles, const std::string& query, Sort sort,
                                   const std::string& section = "", const Selection& selection = {});
 

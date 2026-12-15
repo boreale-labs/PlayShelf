@@ -17,243 +17,73 @@
 #include "action/popular_flow.hpp"
 #include "action/wishlist.hpp"
 #include "library/catalog.hpp"
+#include "library/servers.hpp"
+#include "tab/catalogue_tab.hpp"
 #include "ui/ui.hpp"
+#include "util/config.hpp"
+#include "util/klog.hpp"
+#include "util/patches.hpp"
+#include "util/perf.hpp"
 #include "util/title_id.hpp"
 #include "view/cover_placeholder.hpp"
+#include "view/game_parts.hpp"
 #include "view/game_tile.hpp"
 
 using namespace aurore::literals;
+using namespace game_parts;
 
 namespace
 {
 namespace kit = cadran::kit;
 
 constexpr float ICON = 112;
-constexpr int   SHOT_W = 320, SHOT_H = 180;    // a screenshot's tile
-constexpr int   SHOTS_PER_ROW = 3;
-// A screenshot shown alone: 16:9 above its counter, the picture made that
-// size (a view wider than its picture would draw its edges stretched).
-constexpr int      FULL_H = 660, FULL_W = FULL_H * 16 / 9;
+constexpr int      SHOTS_PER_ROW = 3;
 constexpr size_t   MAX_OTHERS = 12;        // games in a row of more like it
 constexpr uint64_t PLAYERS_TRUSTED = 20;   // IGDB ratings below which the players' rating is not shown
 
+// How long the console played it ("12 h played"), "" when never.
+std::string played_text(uint64_t title_id)
+{
+    if (const auto games = installed_flow::games())
+        for (const installed_flow::Game& g : *games)
+            if (g.game.id == title_id && g.play_s) return installed_flow::play_text(g.play_s);
+    return "";
+}
+
+// The one score worth a chip: the critics' when there is one, else the
+// players' (IGDB, from enough of them), else Steam's share of positive
+// reviews. 0 when none.
+int score_of(uint64_t title_id)
+{
+    if (const int critics = popular_flow::of(title_id).critics) return critics;
+    const library::GameSignals* sig = popular_flow::signals()->find(title_id);
+    if (!sig) return 0;
+    if (sig->igdb.count >= PLAYERS_TRUSTED) return (int)sig->igdb.rating;
+    const uint64_t reviews = sig->steam.positive + sig->steam.negative;
+    return reviews ? (int)(sig->steam.positive * 100 / reviews) : 0;
+}
+
 enum Tab : size_t { OVERVIEW, UPDATES, DLCS, DETAILS };
 
-constexpr float HERO_RADIUS = 16;   // the banner's corners
-
-// The banner: its picture, its lower part fading into the page for the
-// head laid over it to read on any picture.
-class Banner : public aurore::Image
-{
-  public:
-    Banner()
-    {
-        this->setHeight(360);
-        this->setCornerRadius(HERO_RADIUS);
-        this->setScalingType(aurore::ImageScalingType::FILL);
-        this->setClipsToBounds(true);
-        this->setVisibility(aurore::Visibility::GONE);
-    }
-
-    void draw(NVGcontext* vg, float x, float y, float width, float height, aurore::Style style,
-              aurore::FrameContext* ctx) override
-    {
-        aurore::Image::draw(vg, x, y, width, height, style, ctx);
-        NVGcolor solid = aurore::Application::getTheme()["aurore/background"];
-        solid.a = 0.96f * this->getAlpha();
-        NVGcolor clear = solid;
-        clear.a = 0.0f;
-        nvgBeginPath(vg);
-        nvgRoundedRect(vg, x, y, width, height, HERO_RADIUS);
-        nvgFillPaint(vg, nvgLinearGradient(vg, x, y + height * 0.2f, x, y + height * 0.85f, clear, solid));
-        nvgFill(vg);
-    }
-};
-
-// A chip: its mark and its text, on a tint of its ink.
-aurore::Box* chip(const std::string& text, const char* icon_name, const char* ink, const char* tint)
-{
-    auto* box = new aurore::Box(aurore::Axis::ROW);
-    box->setAlignItems(aurore::AlignItems::CENTER);
-    box->setHeight(32);
-    box->setPaddingLeft(12);
-    box->setPaddingRight(15);
-    box->setCornerRadius(16);
-    box->setThemeColor("backgroundColor", tint);
-    box->setMarginRight(8);
-    box->setMarginBottom(6);
-    CadranIcon* mark = kit::icon(icon_name, 16, ink);
-    mark->setMarginRight(7);
-    box->addView(mark);
-    aurore::Label* l = kit::label(text, 15, ink);
-    l->setSingleLine(true);
-    box->addView(l);
-    return box;
-}
-
-// Where the console stands on a tab's items: a mark in a round of its tint,
-// a line in the display face, a line under it.
-aurore::Box* status_card(const std::string& title, const std::string& line, const char* icon_name, const char* ink,
-                       const char* tint)
-{
-    auto* card = new aurore::Box(aurore::Axis::ROW);
-    card->setAlignItems(aurore::AlignItems::CENTER);
-    card->setPadding(16, 20, 16, 16);
-    card->setCornerRadius(16);
-    card->setThemeColor("backgroundColor", "cadran/surf");
-    card->setThemeColor("borderColor", "cadran/line");
-    card->setBorderThickness(1);
-    card->setMarginBottom(16);
-    auto* round = new aurore::Box(aurore::Axis::ROW);
-    round->setWidth(48);
-    round->setHeight(48);
-    round->setShrink(0);
-    round->setCornerRadius(24);
-    round->setThemeColor("backgroundColor", tint);
-    round->setAlignItems(aurore::AlignItems::CENTER);
-    round->setJustifyContent(aurore::JustifyContent::CENTER);
-    round->setMarginRight(16);
-    round->addView(kit::icon(icon_name, 24, ink));
-    card->addView(round);
-    auto* text = new aurore::Box(aurore::Axis::COLUMN);
-    text->setGrow(1);
-    text->setShrink(1);
-    text->addView(kit::display(title, 21, ink));
-    if (!line.empty()) {
-        aurore::Label* under = kit::label(line, 16, "cadran/text3");
-        under->setMarginTop(4);
-        text->addView(under);
-    }
-    card->addView(text);
-    return card;
-}
-
-// A game's language in the language PlayShelf speaks ("ko" -> "coréen"),
-// Nlib API's code itself for one PlayShelf has no word for.
-std::string language_name(const std::string& code)
-{
-    for (const char* known : titledb::NLIB_LANGUAGES)
-        if (code == known) return aurore::getStr("playshelf/languages/" + code);
-    return code;
-}
-
-// "3 March 2017", in the language's order.
-std::string date_text(uint32_t ymd)
-{
-    if (!ymd) return "";
-    const unsigned y = ymd / 10000, m = ymd / 100 % 100, d = ymd % 100;
-    if (m < 1 || m > 12) return std::to_string(y);
-    return aurore::getStr("playshelf/game/date", d, aurore::getStr(std::format("cadran/months/{}", m)), y, m);
-}
-
-// Its eShop page: ec.nintendo.com sends a phone to the shop of the country
-// PlayShelf's language is spoken in.
-std::string eshop_url(uint64_t nsu_id)
-{
-    static const std::pair<const char*, const char*> COUNTRIES[] = {
-        { "en-US", "US" }, { "fr", "FR" }, { "fr-CA", "CA" }, { "de", "DE" },      { "es", "ES" },      { "es-419", "MX" },
-        { "it", "IT" },    { "nl", "NL" }, { "pt", "PT" },    { "pt-BR", "BR" },   { "ru", "RU" },      { "ja", "JP" },
-        { "ko", "KR" },    { "zh-Hans", "HK" }, { "zh-Hant", "HK" },
-    };
-    const std::string locale = live_prefs::locale();
-    const char*       country = "US";
-    for (const auto& [l, c] : COUNTRIES)
-        if (locale == l) country = c;
-    return std::format("https://ec.nintendo.com/apps/{}/{}", nsu_id, country);
-}
-
-// One screenshot on the whole screen, black around it: ◀ ▶ the others, B
-// back to the page.
-class ShotActivity : public aurore::Activity
-{
-  public:
-    ShotActivity(uint64_t base_id, int shots, int first) : base(base_id), count(shots), at(first) {}
-
-    aurore::View* createContentView() override
-    {
-        auto* box = new aurore::Box(aurore::Axis::COLUMN);
-        box->setWidth(aurore::View::AUTO);
-        box->setHeight(aurore::View::AUTO);
-        box->setGrow(1);
-        box->setAlignItems(aurore::AlignItems::CENTER);
-        box->setJustifyContent(aurore::JustifyContent::CENTER);
-        box->setBackgroundColor(nvgRGB(0, 0, 0));
-        box->setFocusable(true);
-        box->setHideHighlight(true);
-        this->image = new aurore::Image();
-        this->image->setWidth(FULL_W);
-        this->image->setHeight(FULL_H);
-        this->image->setScalingType(aurore::ImageScalingType::FIT);
-        box->addView(this->image);
-        this->counter = kit::label("", 18, "cadran/text3");
-        this->counter->setMarginTop(12);
-        box->addView(this->counter);
-        box->registerAction("hints/back"_i18n, aurore::BUTTON_B, [](aurore::View*) {
-            aurore::Application::popActivity(aurore::TransitionAnimation::FADE);
-            return true;
-        });
-        auto step = [this](int by) {
-            return [this, by](aurore::View*) {
-                this->at = (this->at - 1 + by + this->count) % this->count + 1;
-                this->load();
-                return true;
-            };
-        };
-        box->registerAction("", aurore::BUTTON_LEFT, step(-1), true, true);
-        box->registerAction("", aurore::BUTTON_RIGHT, step(1), true, true);
-        box->registerAction("", aurore::BUTTON_LB, step(-1), true);
-        box->registerAction("", aurore::BUTTON_RB, step(1), true);
-        this->load();
-        return box;
-    }
-
-    ~ShotActivity() override { *this->alive = false; }
-
-  private:
-    uint64_t     base;
-    int          count, at;
-    aurore::Image* image = nullptr;
-    aurore::Label* counter = nullptr;
-    ui::Alive    alive = ui::make_alive();
-
-    void load()
-    {
-        this->counter->setText(std::format("{} / {}", this->at, this->count));
-        const int wanted = this->at;
-        ui::Weak  weak(this->alive);
-        library_icons::picture(titledb::nlib_screen_url(this->base, wanted), FULL_W, FULL_H,
-                               [this, weak, wanted](const library_icons::Picture& p) {
-                                   const ui::Alive held = weak.lock();
-                                   if (held && *held && wanted == this->at) library_icons::show(this->image, p);
-                               });
-    }
-};
-
-// A row of a card of facts: its name, its value (nothing when it has none).
-void fact(aurore::Box* card, const std::string& name, const std::string& value)
-{
-    if (value.empty()) return;
-    auto* cell = new aurore::DetailCell();
-    cell->setText(name);
-    cell->setDetailText(value);
-    card->addView(cell);
-    cadran::List::row(cell);
-    cell->detail->setMaxWidth(640);
-}
 }   // namespace
 
 void GameActivity::show(Page page)
 {
+    klog::info("game", "opening game {:016X}, installed {}, {} update(s), {} DLC(s)", page.title_id, page.lines.installed,
+               page.lines.update_count, page.lines.dlc_count);
     aurore::Application::pushActivity(new GameActivity(std::move(page)));
 }
 
 GameActivity::~GameActivity()
 {
+    klog::debug("game", "game screen closed: {:016X}", this->page.title_id);
     *this->alive = false;
 }
 
 void GameActivity::onContentAvailable()
 {
+    perf::Timed timed("Game screen open");   // the diagnostic report's timings
+    klog::debug("game", "game screen content ready: {:016X}", this->page.title_id);
     if (auto* applet = dynamic_cast<aurore::AppletFrame*>(this->getContentView())) applet->setTitle(this->page.name);
     this->banner = new Banner();
     hero->addView(this->banner, 0);
@@ -276,9 +106,11 @@ void GameActivity::onContentAvailable()
 
     // What Nlib API knows of it: asked once the page is up.
     if (this->page.title_id) {
+        klog::debug("game", "asking the Nlib details of {:016X}", this->page.title_id);
         ui::Weak weak(this->alive);
         nlib_flow::details(this->page.title_id, [this, weak](std::shared_ptr<const titledb::Details> d) {
             const ui::Alive held = weak.lock();
+            if (held && *held && !d) klog::debug("game", "no Nlib details for this game");
             if (held && *held && d) this->show_details(d);
         });
     }
@@ -318,7 +150,10 @@ void GameActivity::add_head()
     this->meta->setMarginTop(6);
     this->meta->setVisibility(aurore::Visibility::GONE);
     text->addView(this->meta);
-    aurore::Label* facts_line = kit::label(this->page.lines.facts, 16, "cadran/text3");
+    std::string    state = this->page.lines.facts;
+    if (const std::string played = played_text(this->page.title_id); !played.empty())
+        state += (state.empty() ? "" : " · ") + played;
+    aurore::Label* facts_line = kit::label(state, 16, "cadran/text3");
     facts_line->setMarginTop(4);
     text->addView(facts_line);
     if (!this->page.note.empty()) {
@@ -366,6 +201,7 @@ void GameActivity::add_tabs()
         box->addView(kit::label(label, 18, "cadran/text2"));
         const size_t index = tab;
         box->registerClickAction([this, index](aurore::View*) {
+            klog::info("game", "tab {} chosen", index);
             this->select(index, true);
             return true;
         });
@@ -382,6 +218,7 @@ void GameActivity::add_tabs()
                 at = (at + this->tabs.size() + (size_t)by) % this->tabs.size();
                 if (this->tabs[at]->getVisibility() == aurore::Visibility::VISIBLE) break;
             }
+            klog::info("game", "tab {} chosen with {}", at, by < 0 ? "L" : "R");
             this->select(at, true);
             return true;
         };
@@ -395,6 +232,7 @@ void GameActivity::add_tabs()
         const std::string name = this->page.name;
         auto hint = [game_id]() { return wishlist::has(game_id) ? "playshelf/wishlist/remove"_i18n : "playshelf/wishlist/add"_i18n; };
         this->getContentView()->registerAction(hint(), aurore::BUTTON_X, [this, game_id, name, hint](aurore::View*) {
+            klog::info("game", "X: wishlist toggled for {:016X} (was {})", game_id, wishlist::has(game_id));
             wishlist::toggle(game_id, name);
             this->getContentView()->updateActionHint(aurore::BUTTON_X, hint());
             aurore::Application::getGlobalHintsUpdateEvent()->fire();
@@ -408,6 +246,8 @@ void GameActivity::add_tabs()
     this->add_lines(lines_box, main);
     // Where it is to be had: a chip a server (Details says what each has).
     const std::vector<library_flow::Source> sources = library_flow::sources(this->page.title_id);
+    klog::debug("game", "{:016X}: {} source(s), {} main line(s), {} update line(s), {} DLC line(s)", this->page.title_id,
+                sources.size(), main.size(), l.updates.size(), l.dlcs.size());
     if (!sources.empty()) {
         auto* row = new aurore::Box(aurore::Axis::ROW);
         row->setAlignItems(aurore::AlignItems::CENTER);
@@ -421,6 +261,12 @@ void GameActivity::add_tabs()
         kit::wrap(row);
         lines_box->addView(row);
     }
+
+    // A game that is not installed yet, on a console where nothing patches signature checks: said before
+    // anyone installs it (the game installs all the same).
+    if (!l.installed && patches::status(ui::patch_report()) == patches::Status::None)
+        lines_box->addView(status_card("playshelf/game/no_sigpatches"_i18n, "playshelf/game/no_sigpatches_body"_i18n, "alert",
+                                       "cadran/amber", "cadran/amber_surf"));
 
     // Updates: the versions installed and newest, then the lines.
     if (l.update_count) {
@@ -450,6 +296,7 @@ void GameActivity::add_tabs()
 void GameActivity::select(size_t tab, bool focus)
 {
     if (tab >= this->tabs.size()) return;
+    klog::debug("game", "tab {} -> {}, focus {}", this->current, tab, focus);
     this->current = tab;
     for (size_t i = 0; i < this->tabs.size(); i++) {
         const bool on = i == tab;
@@ -465,7 +312,11 @@ void GameActivity::select(size_t tab, bool focus)
 // first.
 void GameActivity::add_lines(aurore::Box* pane, const std::vector<ui::Choice>& lines)
 {
-    if (lines.empty()) return;
+    if (lines.empty()) {
+        klog::debug("game", "no lines for this pane");
+        return;
+    }
+    klog::debug("game", "{} line(s) in a pane", lines.size());
     auto*       holder = new aurore::Box(aurore::Axis::COLUMN);
     holder->setAlignItems(aurore::AlignItems::STRETCH);
     pane->addView(holder);
@@ -490,7 +341,9 @@ void GameActivity::add_lines(aurore::Box* pane, const std::vector<ui::Choice>& l
                                        : c.tone == ui::Choice::Tone::WARN ? "cadran/amber_surf"
                                                                           : "cadran/teal_soft");
         const std::function<void()> run = c.run;
-        cell->registerClickAction([run](aurore::View*) {
+        const std::string label = c.label;
+        cell->registerClickAction([run, label](aurore::View*) {
+            klog::info("game", "A: line \"{}\" chosen", label);
             aurore::Application::popActivity(aurore::TransitionAnimation::FADE, [run]() {
                 if (run) aurore::sync(run);
             });
@@ -502,6 +355,7 @@ void GameActivity::add_lines(aurore::Box* pane, const std::vector<ui::Choice>& l
 void GameActivity::show_details(std::shared_ptr<const titledb::Details> d)
 {
     this->details = d;
+    klog::debug("game", "Nlib details in: name {} byte(s), intro {} byte(s)", d->name.size(), d->intro.size());
     const uint64_t base = library::base_of(this->page.title_id);
     // Its name, for a game known only by its title id.
     if (!d->name.empty() && this->page.name == title_id::text(this->page.title_id)) {
@@ -525,6 +379,7 @@ void GameActivity::show_details(std::shared_ptr<const titledb::Details> d)
     // The games most like it, then more of its publisher and of its first
     // genre, from the caller.
     if (this->page.editions) this->add_others("playshelf/game/editions"_i18n, this->page.editions());
+    if (this->page.series) this->add_others("playshelf/game/same_series"_i18n, this->page.series());
     if (this->page.similar) this->add_others("playshelf/game/similar"_i18n, this->page.similar());
     if (this->page.by_publisher && !d->publisher.empty())
         this->add_others(aurore::getStr("playshelf/game/more_publisher", d->publisher), this->page.by_publisher(d->publisher));
@@ -534,11 +389,27 @@ void GameActivity::show_details(std::shared_ptr<const titledb::Details> d)
 
     // Its banner, over the page once it came.
     ui::Weak weak(this->alive);
-    library_icons::picture(titledb::nlib_banner_url(base), 854, 480, [this, weak](const library_icons::Picture& p) {
+    library_icons::picture(titledb::nlib_banner_url(base), 854, 480, [this, weak, base](const library_icons::Picture& p) {
         const ui::Alive held = weak.lock();
-        if (!held || !*held || !library_icons::show(banner, p)) return;
-        banner->setVisibility(aurore::Visibility::VISIBLE);
-        this->over_banner();
+        if (!held || !*held) return;
+        if (library_icons::show(banner, p)) {
+            banner->setVisibility(aurore::Visibility::VISIBLE);
+            this->over_banner();
+            return;
+        }
+        // No banner from Nlib API: IGDB's wide art, by Atlas' name for it, asked of wsrv.nl (an
+        // image cache in the European Union: it gets the console's address and the picture's,
+        // IGDB never does). Only with config popular_online (the Atlas data) and atlas_pictures.
+        if (!config::get().popular_online || !config::get().atlas_pictures) return;
+        const library::GameSignals* sig = popular_flow::signals()->find(base);
+        const std::string           url = sig ? library::art_url(*sig, 854, 480) : "";
+        if (url.empty()) return;
+        library_icons::picture(url, 854, 480, [this, weak](const library_icons::Picture& art) {
+            const ui::Alive again = weak.lock();
+            if (!again || !*again || !library_icons::show(banner, art)) return;
+            banner->setVisibility(aurore::Visibility::VISIBLE);
+            this->over_banner();
+        });
     });
 }
 
@@ -574,94 +445,236 @@ void GameActivity::show_chips()
     const std::string own = titledb::nlib_language(live_prefs::locale());
     if (std::ranges::contains(f.languages, own))
         add("playshelf/game/language_chip"_i18n, "language", "cadran/text2", "cadran/surf2");
+    // Its score, tinted by how good it is: what one looks for before installing.
+    if (const int score = score_of(this->page.title_id)) {
+        add(aurore::getStr("playshelf/game/critics_score", score), "sparkle", score_ink(score), score_tint(score));
+    }
     if (f.demo) add("playshelf/game/demo"_i18n, "flag", "cadran/amber", "cadran/amber_surf");
     kit::wrap(this->chips);
     this->chips->setVisibility(this->chips->getChildren().empty() ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
 }
 
-// Details: its facts in a card, its eShop page as a QR code.
+// Details: its facts in titled sections (the game, what is said of it, where
+// the console stands, where it is to be had, its ids), its eShop page as a
+// QR code. A section with nothing to say is left out.
 void GameActivity::fill_details_tab()
 {
+    perf::Timed timed("Game details list");   // the diagnostic report's timings
     facts->clearViews(true);
+    klog::debug("game", "filling the details tab of {:016X}", this->page.title_id);
     const library::Facts           f = nlib_flow::facts(this->page.title_id);
     const library_flow::GameLines& l = this->page.lines;
-    auto*                          holder = new aurore::Box(aurore::Axis::COLUMN);
-    holder->setAlignItems(aurore::AlignItems::STRETCH);
-    facts->addView(holder);
-    aurore::Box* card = cadran::List::rows_in(holder);
-    if (this->page.title_id) fact(card, "playshelf/game/title_id"_i18n, title_id::text(this->page.title_id));
-    if (f.nsu_id) fact(card, "playshelf/game/eshop_id"_i18n, std::to_string(f.nsu_id));
-    fact(card, "playshelf/game/publisher"_i18n, f.publisher);
-    fact(card, "playshelf/game/developer"_i18n, f.developer);
-    fact(card, "playshelf/game/released"_i18n, date_text(f.release_date));
-    std::string genres;
-    for (const std::string& g : f.categories) genres += (genres.empty() ? "" : ", ") + nlib_flow::genre_name(g);
-    fact(card, "playshelf/game/genres"_i18n, genres);
-    if (f.players) fact(card, "playshelf/game/players"_i18n, std::to_string(f.players));
-    std::string languages;
-    for (const std::string& code : f.languages) languages += (languages.empty() ? "" : ", ") + language_name(code);
-    fact(card, "playshelf/game/languages"_i18n, languages);
-    std::string rating;
-    for (const std::string& r : f.rating) rating += (rating.empty() ? "" : ", ") + r;
-    fact(card, "playshelf/game/rating"_i18n, rating);
-    // Its series and its Steam audience (Atlas, from Wikidata and SteamSpy).
-    if (const library::GameSignals* sig = popular_flow::signals()->find(this->page.title_id)) {
-        std::string series;
-        for (const library::Trait& t : sig->series)
-            if (!t.label.empty()) series += (series.empty() ? "" : ", ") + t.label;
-        fact(card, "playshelf/game/series"_i18n, series);
-        const uint64_t reviews = sig->steam.positive + sig->steam.negative;
-        if (reviews)
-            fact(card, "playshelf/game/steam"_i18n,
-                 aurore::getStr("playshelf/game/steam_value", (int)(sig->steam.positive * 100 / reviews), reviews));
-        // IGDB's players, from enough of them.
-        if (sig->igdb.count >= PLAYERS_TRUSTED)
-            fact(card, "playshelf/game/players_rating"_i18n,
-                 aurore::getStr("playshelf/game/players_rating_value", (int)sig->igdb.rating, sig->igdb.count));
+    const library::GameSignals*    sig = popular_flow::signals()->find(this->page.title_id);
+    // A row: its name and value; what A on it browses the Catalogue by ("publisher", "genre",
+    // "series", "theme"), with the label and the filter's word of each of its values.
+    struct Row
+    {
+        std::string                                      name, value, key;
+        std::vector<std::pair<std::string, std::string>> picks;
+        Row(std::string n, std::string v, std::string k = "", std::vector<std::pair<std::string, std::string>> p = {})
+            : name(std::move(n)), value(std::move(v)), key(std::move(k)), picks(std::move(p))
+        {
+        }
+    };
+    using Rows = std::vector<Row>;
+    // The Catalogue opened on the games that share a publisher, a genre, a series, a theme.
+    const bool can_browse = !library::load_servers().empty();
+    auto       browse = [](const std::string& key, const std::string& word) {
+        library::Filter filter;
+        if (key == "publisher") filter.publisher = word;
+        else if (key == "genre") filter.genre = word;
+        else if (key == "series") filter.series = word;
+        else if (key == "theme") filter.theme = word;
+        aurore::Application::popActivity(aurore::TransitionAnimation::FADE,
+                                         [filter]() { aurore::sync([filter]() { CatalogueTab::browse(filter); }); });
+    };
+    // Two columns: the sections on the left, what is looked up elsewhere (the age rating, the
+    // eShop page as a QR code) on the right.
+    auto* columns = new aurore::Box(aurore::Axis::ROW);
+    columns->setAlignItems(aurore::AlignItems::FLEX_START);
+    facts->addView(columns);
+    auto* left = new aurore::Box(aurore::Axis::COLUMN);
+    left->setGrow(1);
+    left->setShrink(1);
+    left->setAlignItems(aurore::AlignItems::STRETCH);
+    columns->addView(left);
+    bool first = true;
+    // A section: its title, its rows in a card, then what `extra` holds (chips).
+    auto section = [&](const std::string& name_, const Rows& rows, const std::vector<aurore::Box*>& extra = {}) {
+        const bool any = std::ranges::any_of(rows, [](const Row& r) { return !r.value.empty(); });
+        if (!any && extra.empty()) return;
+        auto* header = new aurore::Header();
+        header->setTitle(name_);
+        header->setMarginTop(first ? 0 : 24);
+        header->setMarginBottom(8);
+        first = false;
+        left->addView(header);
+        cadran::List::section(header);
+        auto* box = new aurore::Box(aurore::Axis::COLUMN);
+        box->setAlignItems(aurore::AlignItems::STRETCH);
+        left->addView(box);
+        if (any) {
+            aurore::Box* card = cadran::List::rows_in(box);
+            for (const Row& r : rows) {
+                aurore::DetailCell* cell = fact(card, r.name, r.value);
+                if (!cell || !can_browse || r.picks.empty()) continue;
+                // A on it: the Catalogue by its value, or by the one picked among several.
+                cell->detail->setThemeColor("textColor", "cadran/teal");
+                const std::string key = r.key, row_name = r.name;
+                const auto        picks = r.picks;
+                cell->registerClickAction(
+                    [this, browse, key, row_name, picks](aurore::View*) {
+                        if (picks.size() == 1) {
+                            browse(key, picks[0].second);
+                            return true;
+                        }
+                        std::vector<std::string> labels;
+                        for (const auto& p : picks) labels.push_back(p.first);
+                        ui::pick(row_name, labels, 0, ui::guarded(this->alive, [browse, key, picks](int i) {
+                                     if (i >= 0 && i < (int)picks.size()) browse(key, picks[i].second);
+                                 }));
+                        return true;
+                    });
+            }
+        }
+        for (aurore::Box* e : extra) box->addView(e);
+    };
+    auto join = [](const std::vector<std::string>& items, auto&& name) {
+        std::string out;
+        for (const std::string& i : items) out += (out.empty() ? "" : ", ") + name(i);
+        return out;
+    };
+    auto traits = [](const std::vector<library::Trait>& items) {
+        std::string out;
+        for (const library::Trait& t : items)
+            if (!t.label.empty()) out += (out.empty() ? "" : ", ") + t.label;
+        return out;
+    };
+
+    // The game: who made it, when, what kind; its languages and age rating as chips.
+    Rows game;
+    game.emplace_back("playshelf/game/publisher"_i18n, f.publisher, "publisher",
+                      std::vector<std::pair<std::string, std::string>>(f.publisher.empty() ? 0 : 1, {f.publisher, f.publisher}));
+    game.emplace_back("playshelf/game/developer"_i18n, f.developer);
+    game.emplace_back("playshelf/game/released"_i18n, date_text(f.release_date));
+    game.emplace_back("playshelf/game/added"_i18n, since_day(l.first_seen));
+    std::vector<std::pair<std::string, std::string>> genre_picks;
+    for (const std::string& g : f.categories) genre_picks.emplace_back(nlib_flow::genre_name(g), g);
+    game.emplace_back("playshelf/game/genres"_i18n, join(f.categories, [](const std::string& g) { return nlib_flow::genre_name(g); }),
+                      "genre", genre_picks);
+    // Its series (Atlas, from Wikidata) and its IGDB themes, by their English names.
+    if (sig) {
+        auto picks_of = [](const std::vector<library::Trait>& items) {
+            std::vector<std::pair<std::string, std::string>> out;
+            for (const library::Trait& t : items)
+                if (!t.label.empty()) out.emplace_back(t.label, t.label);
+            return out;
+        };
+        game.emplace_back("playshelf/game/series"_i18n, traits(sig->series), "series", picks_of(sig->series));
+        game.emplace_back("playshelf/game/themes"_i18n, traits(sig->themes), "theme", picks_of(sig->themes));
     }
-    // What critics gave it (Atlas, from Wikidata: OpenCritic's mostly).
+    if (f.players) game.emplace_back("playshelf/game/players"_i18n, std::to_string(f.players));
+    // The other stores it is sold on (Atlas, from Wikidata): their names only.
+    if (const uint8_t stores = popular_flow::also()->of(library::base_of(this->page.title_id)))
+        game.emplace_back("playshelf/game/also_on"_i18n, library::store_names(stores));
+    if (f.demo) game.emplace_back("playshelf/game/demo"_i18n, "playshelf/game/yes"_i18n);
+    std::vector<aurore::Box*> pill_rows;
+    if (!f.languages.empty()) {
+        const std::string  own = titledb::nlib_language(live_prefs::locale());
+        std::vector<Pill> pills;
+        for (const std::string& code : f.languages) pills.push_back({language_name(code), code == own});
+        std::ranges::stable_partition(pills, [](const Pill& p) { return p.on; });   // the one PlayShelf speaks first
+        pill_rows.push_back(chip_block("playshelf/game/languages"_i18n, pills, "cadran/text2", "cadran/surf2"));
+    }
+    section("playshelf/game/section_game"_i18n, game, pill_rows);
+
+    // What is said of it, as tiles: critics (Atlas, from Wikidata: OpenCritic's mostly), IGDB's
+    // players from enough of them, Steam's, and where it stands among the games Atlas scores.
+    std::vector<aurore::Box*> tiles;
+    auto tile = [&](int score, const std::string& value, const std::string& caption, const std::string& sub) {
+        tiles.push_back(score_tile(value, caption, sub, score_ink(score), score_tint(score)));
+    };
     if (const int critics = popular_flow::of(this->page.title_id).critics)
-        fact(card, "playshelf/game/critics"_i18n, aurore::getStr("playshelf/game/critics_score", critics));
-    if (f.demo) fact(card, "playshelf/game/demo"_i18n, "playshelf/game/yes"_i18n);
-    if (l.base_size) fact(card, "playshelf/game/size_base"_i18n, library_flow::size_text(l.base_size));
-    if (l.updates_size) fact(card, "playshelf/game/size_updates"_i18n, library_flow::size_text(l.updates_size));
-    if (l.dlcs_size) fact(card, "playshelf/game/size_dlcs"_i18n, library_flow::size_text(l.dlcs_size));
-    if (l.installed) fact(card, "playshelf/game/installed"_i18n, aurore::getStr("playshelf/library/update", l.installed_version));
-    // How much the console played it (core/play).
+        tile(critics, aurore::getStr("playshelf/game/critics_score", critics), "playshelf/game/critics"_i18n, "");
+    if (sig && sig->igdb.count >= PLAYERS_TRUSTED)
+        tile((int)sig->igdb.rating, aurore::getStr("playshelf/game/critics_score", (int)sig->igdb.rating),
+             "playshelf/game/players_rating"_i18n, aurore::getStr("playshelf/game/tile_ratings", library_flow::count_text(sig->igdb.count)));
+    if (sig) {
+        const uint64_t votes = sig->steam.positive + sig->steam.negative;
+        if (votes) {
+            const int share = (int)(sig->steam.positive * 100 / votes);
+            tile(share, std::format("{} %", share), "playshelf/game/steam"_i18n, aurore::getStr("playshelf/game/tile_reviews", library_flow::count_text(votes)));
+        }
+    }
+    if (const library::Renown r = popular_flow::of(this->page.title_id); r.score > 0) {
+        const int below = popular_flow::share_below(r.score);
+        tiles.push_back(score_tile(std::format("{} %", below), "playshelf/game/renown_rank"_i18n, "playshelf/game/tile_renown"_i18n,
+                                   "cadran/text2", "cadran/surf2"));
+    }
+    std::vector<aurore::Box*> tile_rows;
+    if (!tiles.empty()) {
+        auto* row = new aurore::Box(aurore::Axis::ROW);
+        for (aurore::Box* t : tiles) row->addView(t);
+        kit::wrap(row);
+        tile_rows.push_back(row);
+    }
+    section("playshelf/game/section_reviews"_i18n, {}, tile_rows);
+
+
+    // The console: what it has of it, how much it played it (core/play).
+    Rows console;
+    if (l.installed) console.emplace_back("playshelf/game/installed"_i18n, aurore::getStr("playshelf/library/update", l.installed_version));
     if (const auto games = installed_flow::games())
         for (const installed_flow::Game& g : *games) {
             if (g.game.id != this->page.title_id || !g.play_s) continue;
             std::string played = installed_flow::play_text(g.play_s);
             played += " · " + (g.launches == 1 ? "playshelf/game/launches_one"_i18n : aurore::getStr("playshelf/game/launches", g.launches));
-            fact(card, "playshelf/game/play_time"_i18n, played);
-            if (g.last_played) {
-                const std::time_t when = (std::time_t)g.last_played;
-                std::tm           day{};
-                localtime_r(&when, &day);
-                fact(card, "playshelf/game/last_played"_i18n,
-                     date_text((uint32_t)((day.tm_year + 1900) * 10000 + (day.tm_mon + 1) * 100 + day.tm_mday)));
-            }
+            console.emplace_back("playshelf/game/play_time"_i18n, played);
+            console.emplace_back("playshelf/game/last_played"_i18n, since_text(g.last_played));
             break;
         }
-    // The servers that have it, each with what it has of it.
-    const std::vector<library_flow::Source> sources = library_flow::sources(this->page.title_id);
-    if (!sources.empty()) {
-        auto* header = new aurore::Header();
-        header->setTitle("playshelf/game/sources"_i18n);
-        header->setMarginTop(24);
-        header->setMarginBottom(8);
-        facts->addView(header);
-        cadran::List::section(header);
-        auto* box = new aurore::Box(aurore::Axis::COLUMN);
-        box->setAlignItems(aurore::AlignItems::STRETCH);
-        facts->addView(box);
-        aurore::Box* rows = cadran::List::rows_in(box);
-        for (const library_flow::Source& src : sources) fact(rows, src.server, src.what);
+    // The room it takes beside the room the console has (what an install would use).
+    std::vector<aurore::Box*> bars;
+    if (const uint64_t need = l.base_size + l.updates_size + l.dlcs_size) {
+        const installed_flow::Space space = installed_flow::space();
+        const bool                  over = space.known && need > space.free;
+        const std::string           caption =
+            !space.known ? aurore::getStr("playshelf/game/space_need", library_flow::size_text(need))
+            : over       ? aurore::getStr("playshelf/game/space_over", library_flow::size_text(need), library_flow::size_text(space.free))
+                         : aurore::getStr("playshelf/game/space_fits", library_flow::size_text(need), library_flow::size_text(space.free));
+        bars.push_back(size_bar({{"playshelf/game/size_base"_i18n, l.base_size, "cadran/teal"},
+                                 {"playshelf/game/size_updates"_i18n, l.updates_size, "cadran/blue"},
+                                 {"playshelf/game/size_dlcs"_i18n, l.dlcs_size, "cadran/violet"}},
+                                space.known ? space.free : 0, caption, over ? "cadran/coral" : "cadran/text3"));
     }
-    if (f.nsu_id) {
-        aurore::Box* qr = kit::qr(eshop_url(f.nsu_id), 200, "playshelf/game/eshop"_i18n, "playshelf/game/eshop_caption"_i18n);
-        qr->setMarginTop(24);
-        facts->addView(qr);
+    section("playshelf/game/section_console"_i18n, console, bars);
+
+    // The servers that have it, each with what it has of it.
+    Rows servers;
+    for (const library_flow::Source& src : library_flow::sources(this->page.title_id)) servers.emplace_back(src.server, src.what);
+    section("playshelf/game/sources"_i18n, servers);
+
+    // Its ids, last: for whoever looks it up elsewhere.
+    Rows ids;
+    if (this->page.title_id) ids.emplace_back("playshelf/game/title_id"_i18n, title_id::text(this->page.title_id));
+    if (f.nsu_id) ids.emplace_back("playshelf/game/eshop_id"_i18n, std::to_string(f.nsu_id));
+    section("playshelf/game/section_ids"_i18n, ids);
+
+    // The right column: its eShop page as a QR code, its age rating as chips (nothing, no column).
+    if (f.nsu_id || !f.rating.empty()) {
+        auto* right = new aurore::Box(aurore::Axis::COLUMN);
+        right->setWidth(280);
+        right->setShrink(0);
+        right->setMarginLeft(24);
+        right->setAlignItems(aurore::AlignItems::STRETCH);
+        columns->addView(right);
+        if (f.nsu_id)
+            right->addView(kit::qr(eshop_url(f.nsu_id), 200, "playshelf/game/eshop"_i18n, "playshelf/game/eshop_caption"_i18n));
+        if (!f.rating.empty()) {
+            std::vector<Pill> pills;
+            for (const std::string& r : f.rating) pills.push_back({r, false});
+            right->addView(chip_block("playshelf/game/rating"_i18n, pills, "cadran/amber", "cadran/amber_surf"));
+        }
     }
 }
 
@@ -669,7 +682,11 @@ void GameActivity::fill_details_tab()
 // screen; the tiles there at once, their pictures as they come.
 void GameActivity::add_screens(int count)
 {
-    if (count <= 0 || !screens_box->getChildren().empty()) return;
+    if (count <= 0 || !screens_box->getChildren().empty()) {
+        klog::debug("game", "screenshots skipped: count {}, already shown {}", count, !screens_box->getChildren().empty());
+        return;
+    }
+    klog::debug("game", "{} screenshot(s) of {:016X}", count, this->page.title_id);
     const uint64_t base = library::base_of(this->page.title_id);
     screens_header->setVisibility(aurore::Visibility::VISIBLE);
     aurore::Box* row = nullptr;
@@ -696,6 +713,7 @@ void GameActivity::add_screens(int count)
         image->setScalingType(aurore::ImageScalingType::FIT);
         tile->addView(image);
         tile->registerClickAction([base, count, n](aurore::View*) {
+            klog::info("game", "A: screenshot {}/{} opened", n, count);
             aurore::Application::pushActivity(new ShotActivity(base, count, n), aurore::TransitionAnimation::FADE);
             return true;
         });
@@ -713,6 +731,7 @@ void GameActivity::add_screens(int count)
 void GameActivity::add_others(const std::string& title_text, std::vector<Other> others)
 {
     if (others.empty()) return;
+    klog::debug("game", "\"{}\": {} similar game(s), showing at most {}", title_text, others.size(), MAX_OTHERS);
     if (others.size() > MAX_OTHERS) others.resize(MAX_OTHERS);
     auto* header = new aurore::Header();
     header->setTitle(title_text);
@@ -731,6 +750,7 @@ void GameActivity::add_others(const std::string& title_text, std::vector<Other> 
         tile->set_detail("");
         const std::function<void()> open = o.open;
         tile->registerClickAction([open](aurore::View*) {
+            klog::info("game", "A: similar game opened");
             if (open) open();
             return true;
         });

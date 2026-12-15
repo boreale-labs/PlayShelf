@@ -41,10 +41,16 @@ struct Job
     uint64_t    title_id = 0;
     std::optional<uint32_t> version;   // the package's, as the catalogue gives it
     uint64_t    size = 0;    // the package's, as the catalogue gives it (0: unknown)
+    std::string sha256;      // the file's as the server serves it, lower-case hex (64 digits)
     State       state = State::Waiting;
     std::string error;       // Failed: why
     bool        unsigned_content = false;   // Failed: on a content not signed by Nintendo
+    bool        compressed_content = false; // ... a content stored compressed: a game rebuilt for the console's own compression
     bool        accept_unsigned = false;    // the user said to install it anyway
+    bool        internal = false;           // installs to the console's internal memory, not the SD card (a choice after "not enough space")
+    bool        force = false;              // install it though the console lists its package: a repair, some of its files are to be written again
+    bool        place = false;              // a `nup`: placed under /Games/ on the SD card for a launcher, never installed (lantern_app/nup_place)
+    bool        place_split = true;         // ... in parts of 4 GiB - 1 over that size (decided when the job was made, so a resume finds its parts)
     uint64_t    done = 0, total = 0;        // the install's bytes, as last known
     std::optional<install::Journal> journal;
     // The job as queue.json held it (a JSON object): the keys this build
@@ -78,7 +84,9 @@ bool             save_queue(const std::vector<Job>& jobs, std::string* why);
 
 std::string new_job_id();
 
-// The job to start next: the first waiting one, -1 when none.
+// The job to start next: the first waiting one, -1 when none. Except that an
+// update or an add-on waits for its game when the game is waiting too (it goes
+// first): an update is made to be installed over the game it is for.
 long next_job(const std::vector<Job>& jobs);
 // The jobs not finished: waiting, running or paused.
 size_t pending(const std::vector<Job>& jobs);

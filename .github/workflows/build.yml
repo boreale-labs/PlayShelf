@@ -40,7 +40,7 @@ jobs:
   # What is being built: the version (CMakeLists.txt) and a label for the
   # artifact names, `<version>-<ref>-<commit>`: 0.1.0-pr12-1f0a059,
   # 0.1.0-main-2bd4996, 0.1.0-release-2bd4996. Development builds are found
-  # by that name (source/kit/util/dev_builds.hpp).
+  # by that name (library/boreale-kit/source/util/dev_builds.hpp).
   meta:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -80,7 +80,7 @@ jobs:
           ref: ${{ inputs.tag || github.ref }}
           submodules: true
       - name: Dependencies
-        run: dpkg -s zlib1g-dev libzstd-dev liblz4-dev > /dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y --no-install-recommends zlib1g-dev libzstd-dev liblz4-dev; }
+        run: dpkg -s zlib1g-dev libzstd-dev liblz4-dev cmake > /dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y --no-install-recommends zlib1g-dev libzstd-dev liblz4-dev cmake; }
       - name: Compiler messages as annotations
         run: echo "::add-matcher::.github/problem-matchers/gcc.json"
       - name: Host tests
@@ -91,8 +91,10 @@ jobs:
         run: |
           python3 tools/check_web_params.py .
           node --test tests/web_page/*.test.js
+      # main may follow a commit of Aurore; a release pull request (release-please's
+      # branch) must follow a vX.Y.Z tag: release-pins.yml checks that one.
       - name: Sources
-        run: python3 tools/check_sources.py .
+        run: python3 tools/check_sources.py --allow-unreleased-pins .
       - name: compat.json
         run: python3 tools/gen_compat.py . build/compat.json
       - name: Logs of the suites
@@ -151,13 +153,14 @@ jobs:
       # A push to main, a release or a manual run keep their screens as the
       # references; a pull request compares with them.
       KEEP: ${{ github.event_name != 'pull_request' && '1' || '0' }}
-      # Playwright, pinned as web.yml's, for the demo's pictures.
-      PLAYWRIGHT_VERSION: 1.64.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag || github.ref }}
           submodules: recursive
+      # Playwright's version, from Aurore's file, as web.yml's.
+      - name: Web tools' versions
+        run: grep -E '^[A-Z_]+=' library/aurore/tools/versions.env >> "$GITHUB_ENV"
       - name: Dependencies
         run: |
           sudo apt-get update
@@ -188,6 +191,15 @@ jobs:
         with:
           path: .ccache
           key: ccache-desktop-${{ github.sha }}
+      # What the draw-budget job runs, without building it again: the program,
+      # its resources and the demo it reads (a path of this workspace).
+      - name: Pack the desktop build
+        run: tar -cf desktop-build.tar build-desktop/playshelf build-desktop/resources build-desktop/demo
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-build-${{ github.run_id }}
+          path: desktop-build.tar
+          retention-days: 1
       - name: Smoke test
         run: |
           Xvfb :99 -screen 0 1280x720x24 &
@@ -195,6 +207,8 @@ jobs:
           sleep 1
           python3 tools/desktop_smoke.py smoke
           python3 tools/desktop_smoke.py smoke-loading loading
+          python3 tools/desktop_smoke.py smoke-atlas atlas
+          python3 tools/desktop_smoke.py smoke-nup nup
       # The screens the pull request announces it changes: its description's
       # `Screens:` line (tests/visual/README.md). `none` or no line: none;
       # `any`: every screen; else `scenario/name` patterns.
@@ -227,7 +241,7 @@ jobs:
           EXPECTED: ${{ steps.announced.outputs.screens }}
         run: |
           failed=""
-          for sc in smoke loading; do
+          for sc in smoke loading atlas; do
             if [ "$sc" = smoke ]; then out=smoke; else out="smoke-$sc"; fi
             echo "::group::$sc"
             if [ "$KEEP" = 1 ]; then
@@ -271,6 +285,35 @@ jobs:
             smoke*/visual_diff/*.png
           if-no-files-found: ignore
 
+  # What each tab asks of the GPU, counted: nanovg's draw calls and triangles
+  # of Home, Library, Catalogue and Downloads against tests/perf/draw_budget.json
+  # (tools/draw_budget.py). The counters depend on what a tab draws, not on
+  # the runner, so no tolerance for timing is needed. A tab that draws more
+  # (5 %, at least 3 draw calls or 60 triangles) fails the job; a change that
+  # is meant updates the file (`tools/draw_budget.py --update`).
+  draw-budget:
+    needs: desktop
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-build-${{ github.run_id }}
+      - name: The desktop build
+        run: tar -xf desktop-build.tar && rm desktop-build.tar && test -x build-desktop/playshelf
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1-mesa-dri libgl1 libglx-mesa0 \
+            libegl1 libegl-mesa0 libx11-6 libx11-xcb1 libxcursor1 libxext6 libxi6 libxinerama1 libxrandr2 libxss1 libxtst6 \
+            libxrender1 libxkbcommon0 libwayland-client0 libwayland-cursor0 libwayland-egl1 libdbus-1-3 \
+            libcurl4t64 zlib1g xvfb xauth xdotool imagemagick dbus
+      - name: Draw calls and triangles against the reference
+        run: python3 tools/draw_budget.py | tee -a "$GITHUB_STEP_SUMMARY"
+
   # The Switch build in devkitPro's image, pinned by digest so a release can
   # be rebuilt with the same toolchain (./run.sh reads the digest from this
   # line). With the DOCKERHUB_USERNAME and DOCKERHUB_TOKEN secrets the pull
@@ -292,15 +335,19 @@ jobs:
           submodules: true
       - name: Compiler messages as annotations
         run: echo "::add-matcher::.github/problem-matchers/gcc.json"
-      # libwebp for the title database's icons, when the image lacks it.
+      # libwebp for the title database's icons and mbedTLS for the Lantern
+      # client's connections, when the image lacks them.
       - name: Portlibs
-        run: dkp-pacman -Q switch-libwebp > /dev/null 2>&1 || dkp-pacman -Sy --noconfirm switch-libwebp
+        run: for p in switch-libwebp switch-mbedtls; do dkp-pacman -Q "$p" > /dev/null 2>&1 || dkp-pacman -Sy --noconfirm "$p"; done
       - name: Build .nro / .zip
         env:
           # The commit the app says it was built from (app::commit()): for a
           # pull request its head, as the artifacts API names the run.
           PLAYSHELF_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
           PLAYSHELF_PR: ${{ github.event.pull_request.number }}
+          # Built from release-please's pull request: the app says it is a
+          # release candidate (app::release_pr()), not a build of main.
+          PLAYSHELF_RELEASE_PR: ${{ startsWith(github.head_ref, 'release-please--') && '1' || '0' }}
           # A release (a vX.Y.Z tag): the header's badge shows it as stable.
           PLAYSHELF_RELEASE: ${{ inputs.tag && '1' || '0' }}
         run: |
@@ -328,7 +375,7 @@ jobs:
           if-no-files-found: error
 
   # A release: its assets attached to it, with a build provenance
-  # attestation (`gh attestation verify playshelf.nro -R JigSawFr/PlayShelf`).
+  # attestation (`gh attestation verify playshelf.nro -R boreale-labs/PlayShelf`).
   release:
     needs: [ meta, host-tests, desktop, switch ]
     if: ${{ inputs.tag }}

@@ -9,6 +9,8 @@
 
 #include <aurore/cadran/ui/prefs.hpp>
 
+#include "kit_settings.hpp"
+
 namespace config
 {
 
@@ -23,49 +25,28 @@ constexpr const char* GHOSTLAND_TITLE_SOURCE = "https://data.ghostland.at/nx/own
 constexpr const char* DEFAULT_TITLE_SOURCES[] = { CYBERFOIL_TITLE_SOURCE, NXMETA_TITLE_SOURCE, GHOSTLAND_TITLE_SOURCE };
 constexpr size_t MAX_TITLE_SOURCES = 8;
 
-struct Config
+struct Config : kit_settings::Settings
 {
-    // The look Aurore's Cadran draws (ui::use_prefs): the language, the
-    // theme and its palette (a preset or a theme file, docs/themes.md), the text size ("auto": larger while docked), the effects ("auto":
-    // lighter off the dock) and the screens' background glow (Developer ›
-    // glow).
-    ui::Prefs look;
+    // The look, the update settings, the logs kept and the support reminder: kit_settings::Settings.
     bool dev_mode = false;             // developer tools (7 presses on About > Version)
-    bool frame_stats = false;          // Developer › frame statistics (action/frame_stats_flow)
-    // How an update is installed: "" (not chosen yet: asked on the first
-    // update), "inplace" (PlayShelf downloads it and replaces itself),
-    // "auto", "sphaira", "appstore", "manual".
-    std::string update_via;
-    bool update_daily = false;         // check for updates at start-up, once a day
-    std::string update_checked;        // "YYYY-MM-DD" of the last check, any kind
-    // The latest release the last check found ("1.2.0"): a newer one than the
-    // running version is offered at each start-up (action/update_flow) until
-    // installed or postponed. update_snooze_version / _until: "Later" on that
-    // screen, for that version until that day ("YYYY-MM-DD", 30 days at most).
-    std::string update_latest;
-    std::string update_snooze_version;
-    std::string update_snooze_until;
+    bool cpu_boost = true;             // Developer › CPU boost while installing (util/cpu_boost)
     std::string start_tab = "home";   // tab shown at start-up (main.xml order: START_TABS)
-    // The saved reports and the crash files kept, each folder on its own
-    // (util/log_files.hpp; 0: no limit): the newest logs_keep, those of the
-    // last logs_keep_days days, the newest that fit in logs_keep_mb MB.
-    int  logs_keep       = 20;
-    int  logs_keep_days  = 0;
-    int  logs_keep_mb    = 0;
-    bool intro = true;                 // the loading screen stays 2 s at start-up (activity/loading_activity.hpp)
-    std::string dev_builds_order = "newest";   // Install another build's pull requests: "newest" or "number"
+    bool intro = true;                 // the loading screen stays 0.8 s at start-up (activity/loading_activity.hpp)
+    bool redraw_on_demand = true;      // the screen is drawn when something changed (and once a second), not every frame (main.cpp)
     std::string library_view = "grid";         // the Library's games: "grid" (covers) or "list" (Ⓨ switches)
 
-    // "Support PlayShelf" once a month at start-up (Preferences; off stays
-    // off, updates included), and "What's new" once after each update. See
-    // util/support.hpp. support_reminded: "YYYY-MM-DD" of the last reminder
-    // (or of when the month started); seen_version: the version whose
-    // "What's new" was handled.
-    bool        support_reminder = true;
     bool        notices_others   = true;   // the other Boréale homebrews' notices in the bell, counted on it
+    bool        link_publish     = true;   // PlayShelf's state goes out through the Boréale agent, the registry file says so (action/link_flow, action/notices)
     bool        look_shared      = true;   // the look shared with the other Boréale homebrews (action/shared_look)
+    bool        share_files = false;   // this console serves its homebrew files to the other consoles of the network (action/peer_flow)
+    bool        compression = false;   // the storage screen offers to compress a game (action/compress_flow)
+    int         compress_threads = 1;  // threads that compress a game (action/compress_flow), 1 to 4; no screen sets it yet
+    bool        saves_before_update = true;   // an update's saves are copied to the SD card before it installs (action/download_flow)
     bool        keep_awake = true;     // the console does not go to sleep while downloads run (action/download_flow)
     int         connections = 4;       // a download's connections at once (install/split_stream), 1 to 8
+    int         screen_off_minutes = 0; // Downloads › Turn the screen off after (action/screen_flow), 0 (never) to 30
+    bool        sd_launcher = false;   // the user has a launcher that runs a `nup` from the SD card: the Catalogue offers them (action/library_flow, lantern_app/nup_place)
+    bool        nup_split = true;      // a `nup` over 4 GiB - 1 is placed in parts (the card may be FAT32; the launchers read the parts)
     int         prefetch = 0;          // packages fetched ahead while one installs (action/download_flow), 0 to 2
     // The title databases' manifests (action/titledb_flow), the first that
     // knows a title naming it: HTTPS addresses, MAX_TITLE_SOURCES at most;
@@ -78,8 +59,8 @@ struct Config
     // Home's popular games: popular.json fetched again once a day (else the
     // one PlayShelf came with).
     bool popular_online = true;
-    std::string support_reminded;
-    std::string seen_version;
+    // IGDB's wide picture on a game's page, asked of wsrv.nl (only with popular_online too).
+    bool atlas_pictures = true;
     // The newest crash file (logs/crashes/) already said: a newer one means
     // PlayShelf closed unexpectedly since.
     std::string crash_seen;
@@ -88,6 +69,9 @@ struct Config
 // "schema" in config.json (none counts as 1): one more when a key changes
 // meaning. The keys this build does not know are written back as they were.
 constexpr int    SCHEMA             = 1;
+// The time server (kit_settings ntp_server) and the ones saved (custom_servers): a DNS name, ten at most.
+constexpr size_t MAX_HOST           = 253;
+constexpr size_t MAX_CUSTOM_SERVERS = 10;
 // The languages PlayShelf is translated into, after "system" (the console's
 // own): Aurore's Cadran's (ui::LANGUAGES), each with
 // resources/i18n/<code>/playshelf.json here. tools/check_resources.py
@@ -102,10 +86,16 @@ inline constexpr const auto& TEXT_SIZES = ui::TEXT_SIZES;
 inline constexpr const auto& EFFECTS = ui::EFFECTS;
 // What start_tab may be, in the sidebar's order.
 constexpr const char* START_TABS[] = { "home", "library", "catalogue", "preferences", "about" };
-// What About › Help & diagnostics offers for the reports and crash files kept.
+// What Preferences › Logs offers for the reports and crash files kept.
 constexpr int LOGS_KEEP[]      = { 0, 5, 10, 20, 50 };
 constexpr int LOGS_KEEP_DAYS[] = { 0, 7, 30, 90, 365 };
 constexpr int LOGS_KEEP_MB[]   = { 0, 1, 5, 20 };
+// What Preferences › Logs offers for the journal's rotation: the size a file
+// is cut at (KB, boreale-link's 256-2048) and the older files kept (1-10).
+// What log_level may be, weakest threshold last (Debug and Verbose with developer mode).
+constexpr const char* LOG_LEVELS[] = { "error", "warn", "info", "debug", "verbose" };
+constexpr int LOG_MAX_KB[]     = { 256, 512, 1024, 2048 };
+constexpr int LOG_KEEP_FILES[] = { 1, 2, 3, 5, 10 };
 
 // What the last load() found. A config.json that is there but cannot be read
 // or parsed (not one wrong field: those keep their default alone) is put

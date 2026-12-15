@@ -3,12 +3,16 @@
 
 #include <aurore.hpp>
 
+#include <filesystem>
 #include <string>
 
 #include <aurore/cadran/ui/hooks.hpp>
 #include <aurore/cadran/ui/prefs.hpp>
 
+#include "action/caches_flow.hpp"
 #include "action/frame_stats_flow.hpp"
+#include "action/log_prefs_flow.hpp"
+#include "bl_cache.h"
 #include "action/shared_look.hpp"
 #include "action/upload_flow.hpp"
 #include "activity/main_activity.hpp"
@@ -16,9 +20,10 @@
 #include "activity/tabs.hpp"
 #include "app.hpp"
 #include "core/sim_env.h"
-#include "tab/help_tab.hpp"
+#include "tab/dev_tab.hpp"
 #include "tab/tab_base.hpp"
 #include "action/updates_for_all.hpp"
+#include "link/agent_conf.hpp"
 #include "ui/app_hooks.hpp"
 #include "ui/ui.hpp"
 #include "util/paths.hpp"
@@ -140,14 +145,14 @@ void install_screen_hooks()
     h.is_tab = [](aurore::View* v) { return dynamic_cast<TabBase*>(v) != nullptr; };
     h.tab_position = [](const std::string& screen) { return tabs::position_of(screen); };
     h.settings_tab = []() { return tabs::preferences; };
-    h.rail_icons = []() { return std::vector<std::string>{ "home", "shelf", "server", "download", "", "settings", "info" }; };
+    h.rail_icons = []() { return std::vector<std::string>{ "home", "shelf", "server", "download", "gamepad", "", "settings", "info" }; };
 
     h.send_report = []() { upload_flow::choose(); };
 
     // PlayShelf itself, for the header: its version and commit, its logo,
     // its read-only mode, the console's clock, a tab's name.
     h.version = []() { return app::version(); };
-    h.commit = []() { return app::commit(); };
+    h.commit = []() { return app::badge_commit(); };
     h.is_release = []() { return app::is_release(); };
     h.read_only = []() { return app::read_only(); };
     h.today = []() { return ui::today_date(); };
@@ -172,8 +177,35 @@ void install_screen_hooks()
 
     // What the kit's own flows ask (ui/app_hooks.hpp).
     ui::app_hooks::Hooks& a = ui::app_hooks::get();
-    a.make_help_tab = []() -> aurore::View* { return new HelpTab(); };
-    a.mode_changed = []() { frame_stats_flow::apply(); };
+    // The hook is boreale-kit's name for "the screen of the developer switches".
+    a.make_dev_tab = []() -> aurore::View* { return new DevTab(); };
+    a.mode_changed = []() {
+        log_prefs_flow::apply();   // Debug and Verbose are developer levels
+        caches_flow::apply();
+        frame_stats_flow::apply();
+    };
+    // The icons PlayShelf keeps for the other Boréale homebrews (bl_cache), for the caches section of the report.
+    a.icon_cache_stats = [](uint64_t* files, uint64_t* bytes) {
+        // Counted, not opened: opening empties a cache of another language.
+        char probe[256];
+        if (!bl_cache_icon_path(paths::sd_root().c_str(), 0, probe, sizeof(probe))) return false;
+        std::error_code ec;
+        const std::filesystem::path dir = std::filesystem::path(probe).parent_path();
+        *files = 0;
+        *bytes = 0;
+        for (const auto& e : std::filesystem::directory_iterator(dir, ec)) {
+            if (!e.is_regular_file(ec) || e.path().extension() != ".jpg") continue;
+            (*files)++;
+            *bytes += (uint64_t)e.file_size(ec);
+        }
+        return !ec;
+    };
+
+    // The agent's time server follows the one PlayShelf is set to (ntp_pick_flow).
+    a.save_agent_ntp = [](const std::string& host, bool* changed, std::string* error) {
+        return agent_conf::save_ntp(host, changed, error);
+    };
+
     a.open_notices = []() { NoticesActivity::open(); };
     a.update_checked = [](const update::Result& r) { updates_for_all::check(r); };
 }

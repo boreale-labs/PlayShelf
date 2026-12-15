@@ -1,12 +1,14 @@
-// popular_flow — what Atlas (https://github.com/JigSawFr/Atlas)
+// popular_flow — what Atlas (https://github.com/boreale-labs/Atlas)
 // knows of the games, for Home and a game's page: how well known each is
 // (popular.json: library/popular), its name, its traits, Steam audience and IGDB
 // players' rating (games.json), the games most like it (similar.json) and
-// the game an edition is one of (editions.json: library/signals).
+// the game an edition is one of (editions.json: library/signals) and the
+// games still to come (upcoming.json: library/upcoming) and where each is read (reach.json:
+// library/reach) and the other stores it is sold on (also.json: library/also).
 // popular.json and games.json as PlayShelf came with them; each, once a day
 // when config popular_online allows it, the newest from Atlas' data branch
 // (its platforms/switch/ folder) through jsDelivr (kept in cache_dir()),
-// whichever was made last. similar.json and editions.json are only fetched:
+// whichever was made last. similar.json, editions.json, upcoming.json, reach.json and also.json are only fetched:
 // empty until they first come. Read off the UI thread at start-up; the books
 // are the UI thread's.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -16,9 +18,14 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
+#include "library/also.hpp"
 #include "library/popular.hpp"
+#include "library/reach.hpp"
 #include "library/signals.hpp"
+#include "library/upcoming.hpp"
 
 namespace popular_flow
 {
@@ -32,6 +39,8 @@ void refresh();
 
 // A game's, by its base game's title id (UI thread); a score of 0 when unknown.
 library::Renown of(uint64_t base_id);
+// How many of the games known a score of `score` is better known than, in percent (0 before the file is read).
+int share_below(int score);
 // The games known (0 before the file is read).
 size_t size();
 // A game's name as Atlas' games.json tells it (titledb's), "" when unknown:
@@ -44,6 +53,20 @@ std::string name_of(uint64_t base_id);
 std::shared_ptr<const library::SignalBook>  signals();
 std::shared_ptr<const library::SimilarBook> similar();
 std::shared_ptr<const library::EditionBook> editions();
+// upcoming.json's: the games still to come and how many follow each, empty
+// until the first fetch.
+std::shared_ptr<const library::UpcomingBook> upcoming();
+// reach.json's: where each of the best known games is read, by language,
+// empty until the first fetch.
+std::shared_ptr<const library::ReachBook> reach();
+// also.json's: the other stores each game is sold on, empty until the first fetch.
+std::shared_ptr<const library::AlsoBook> also();
+
+// Each file and the day it was made ("2026-11-10"), "" while none was read
+// (the fetched-only ones before their first fetch), for Preferences.
+std::vector<std::pair<std::string, std::string>> status();
+// A fetch is going on.
+bool fetching();
 
 // Told when a book was read or replaced, on the UI thread.
 int  listen(std::function<void()> changed);

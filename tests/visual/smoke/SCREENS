@@ -1,4 +1,6 @@
+00_home
 01_library
+01_library_homebrew
 02_preferences
 03_language_picker
 04_theme_picker
@@ -8,4 +10,8 @@
 09_help
 11_downloads
 12_catalogue
+12_catalogue_homebrew
 14_boreale
+15_agent
+16_link_conf
+15_agent_release

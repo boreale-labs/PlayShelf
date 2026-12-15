@@ -1,6 +1,6 @@
 // popular — how well known each game is, whether it is talked about more
 // these days and what critics gave it, from popular.json (made every week by
-// PlayInsights, https://github.com/JigSawFr/PlayInsights, from Wikidata and
+// Atlas, https://github.com/boreale-labs/Atlas, from Wikidata and
 // Wikipedia's pageviews): Home's "Popular on your servers" and "Trending"
 // rows, a game page's critics' score. A score from 0 to 100, the change of its
 // readers last month in percent, and the critics' score (0 to 100).
@@ -34,6 +34,9 @@ class PopularBook
     // A game's, by its base game's title id; a score of 0 when unknown.
     Renown of(uint64_t base_id) const;
     size_t size() const { return this->games.size(); }
+    // How many of the games known are less well known than `score` (1 to 100), in percent of them: 0
+    // for none or no game known.
+    int share_below(int score) const;
     // The day it was made ("2026-10-27"), to keep the newer of two.
     const std::string& generated() const { return this->day; }
 
