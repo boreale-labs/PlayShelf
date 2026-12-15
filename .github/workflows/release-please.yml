@@ -8,6 +8,7 @@ name: release-please
 on:
   push:
     branches: [ main ]
+  # Re-run by hand, e.g. after a failed release.
   workflow_dispatch:
 
 permissions:
@@ -18,22 +19,41 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 10
     outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
+      release_created: ${{ steps.release.outputs.release_created || steps.retry.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name || steps.retry.outputs.tag_name }}
     steps:
-      # A token of the release GitHub App, not GITHUB_TOKEN: its pushes to the
-      # release PR trigger the other workflows, so the required checks report
-      # on it, and it can create the vX.Y.Z tag. Without the app (not set up
-      # yet), nothing is released.
+      # A token of the "Boréale Release" GitHub App, not GITHUB_TOKEN: the app
+      # is on the tag ruleset's bypass list (GITHUB_TOKEN cannot create the
+      # vX.Y.Z tag), and its pushes to the release PR trigger the other
+      # workflows, so the required checks report on it.
+      # This token keeps the app's whole installation grant on purpose:
+      # listing what release-please needs by permission-* inputs risks a
+      # missing one stopping a release.
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
-        if: vars.RELEASE_APP_ID != ''
         with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID || vars.RELEASE_APP_ID }}
+          # The app's client ID (organisation variable RELEASE_APP_CLIENT_ID);
+          # "app-id" is deprecated.
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      # GitHub's GraphQL API now and then answers "Something went wrong while
+      # executing your query": one more try a minute later rather than a red
+      # main until the next push. release-please reads its state from GitHub
+      # (the release pull request's label, the releases made), so the second
+      # try starts from where the first stopped.
       - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         id: release
-        if: vars.RELEASE_APP_ID != ''
+        continue-on-error: true
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      - name: Wait before trying again
+        if: steps.release.outcome == 'failure'
+        run: sleep 60
+      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        id: retry
+        if: steps.release.outcome == 'failure'
         with:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
@@ -59,7 +79,7 @@ jobs:
   # boreale.dev shows each project's latest version: tell it once the release
   # and its assets are out. A token of the release GitHub App, limited to
   # boreale-labs/boreale (Contents: read and write, the only permission the
-  # dispatch needs); without the app, boreale.dev catches up within a day.
+  # dispatch needs); if it fails, boreale.dev catches up within a day.
   boreale:
     needs: [ release-please, assets ]
     if: needs.release-please.outputs.release_created == 'true'
@@ -68,9 +88,8 @@ jobs:
     steps:
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: boreale-token
-        if: vars.RELEASE_APP_ID != ''
         with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID || vars.RELEASE_APP_ID }}
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           owner: boreale-labs
           repositories: boreale
