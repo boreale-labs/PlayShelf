@@ -20,6 +20,9 @@ series row, its Details tab with the reviews' tiles.
 The "nup" scenario places a game the demo serves as a NUP package: the Catalogue says it needs a launcher, Preferences
 declares one, the download puts the file in Games (no .part left, placed.json written) and the game's page says so.
 
+The run fails when the app's freeze watch counted a freeze of the UI thread (250 ms or more, the
+loading scene apart); the last lines of the log name where.
+
 Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PLAYSHELF_SIM_*) are passed
 through; the console time is fixed (PLAYSHELF_SIM_NOW, TZ), the focus glow
@@ -110,6 +113,7 @@ env.setdefault("TZ", "UTC")
 env.setdefault("PLAYSHELF_SIM_STILL_FOCUS", "1")
 # And no Christmas decor, whatever the date of the run.
 env.setdefault("PLAYSHELF_SIM_NO_FESTIVE", "1")
+env["PLAYSHELF_SIM_FREEZE_WATCH"] = "1"   # the kit's freeze watch in every scenario, developer mode or not
 env["PLAYSHELF_SIM_FOCUS_LOG"] = "1"     # each line focused, by its words (go_to())
 # Aurore writes there, on every loop, its number and whether the screen has
 # settled (AURORE_SETTLE_FILE, a build with AURORE_DEV_TOOLS): pause() waits
@@ -245,6 +249,23 @@ class _Keys:
         self.xtst.XTestFakeKeyEvent(self.display, code, 0, round(hold * 1000))
         self.x11.XSync(self.display, 0)   # back once the server has released it
 
+    def close_window(self, window):
+        """Asks the window to close (WM_DELETE_WINDOW, what a window manager's
+        close button sends) so the app leaves through its own quit path and
+        writes the end of its journal; a SIGTERM would not."""
+        class Msg(ctypes.Structure):
+            _fields_ = [("type", ctypes.c_int), ("serial", ctypes.c_ulong), ("send_event", ctypes.c_int),
+                        ("display", ctypes.c_void_p), ("window", ctypes.c_ulong), ("message_type", ctypes.c_ulong),
+                        ("format", ctypes.c_int), ("data", ctypes.c_long * 5)]
+        x = self.x11
+        x.XInternAtom.restype = ctypes.c_ulong
+        x.XInternAtom.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+        x.XSendEvent.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_long, ctypes.c_void_p]
+        msg = Msg(33, 0, 1, self.display, window, x.XInternAtom(self.display, b"WM_PROTOCOLS", 0), 32)   # ClientMessage
+        msg.data[0] = x.XInternAtom(self.display, b"WM_DELETE_WINDOW", 0)
+        x.XSendEvent(self.display, window, 0, 0, ctypes.byref(msg))
+        x.XSync(self.display, 0)
+
 
 _keys = None
 
@@ -339,7 +360,85 @@ def contact_sheet():
                    env=env, capture_output=True)
 
 
+# The app's freeze watch (kit perf::start_watch, developer mode, which the smoke
+# turns on) logs "perf: frozen for N ms and counting [counted]" for a UI-thread
+# freeze of 250 ms or more, "[loading]" while the loading scene shows (told, not
+# counted). The kit's perf::freeze_summary() counts the first kind: so does this.
+FREEZE_LIMIT_MS = 250
+FROZEN = re.compile(r"frozen for (\d+) ms and counting \[counted\], in: (.*)")
+
+
+def freezes():
+    """The counted freezes of the run so far: [(ms, scope stack), ...]."""
+    return [(int(m.group(1)), m.group(2).strip()) for m in map(FROZEN.search, log_lines()) if m]
+
+
+def check_freezes():
+    """Fails the run on a counted freeze; the summary line is the kit's format."""
+    found = freezes()
+    print("freezes: {} longest_ms: {} limit_ms: {}".format(len(found), max((ms for ms, _ in found), default=0), FREEZE_LIMIT_MS))
+    if found:
+        fail("{} freeze(s) of the UI thread, {} ms or more, outside the loading scene: {}".format(
+            len(found), FREEZE_LIMIT_MS, "; ".join(f"{ms} ms in {stack}" for ms, stack in found[:5])))
+
+
+def quit_app():
+    """Closes the window and waits for the app to leave by itself (its journal
+    then ends with the cost line), SIGTERM after 10 s."""
+    global _keys
+    if _keys is None:
+        _keys = _Keys()
+    found = subprocess.run(["xdotool", "search", "--name", "PlayShelf"], env=env, capture_output=True, text=True)
+    ids = found.stdout.split()
+    if ids:
+        _keys.close_window(int(ids[-1]))
+    try:
+        proc.wait(10)
+    except subprocess.TimeoutExpired:
+        print("the app did not leave after its window was closed")
+
+
+# What a scenario's journal may cost (measured 2026-12-16 on a run of this build,
+# about a third higher allowed). The kit's last Debug line "journal cost: N lines
+# …, B bytes in W writes (… M over 16 ms)" only exists when the file takes Debug,
+# which only the journal scenario asks (its other settings would change the
+# screens: the level shows in Preferences); the others, at Info, are held to the
+# lines and bytes of the file itself, which are the lines the file took.
+# scenario: (lines, bytes, writes, writes over 16 ms); None where unknown.
+JOURNAL_BUDGET = {
+    "": (300, 16000, None, None),
+    "loading": (50, 3000, None, None),
+    "atlas": (180, 10000, None, None),
+    "nup": (180, 12000, None, None),
+    "journal": (2200, 150000, 60, 2),
+}
+
+
+def check_journal_cost():
+    sessions = sorted(glob.glob(os.path.join(run_dir, "playshelf_data", "logs", "sessions", "*.txt")))
+    if not sessions:
+        fail("no session journal written")
+    text = open(sessions[-1], errors="replace").read()
+    max_lines, max_bytes, max_writes, max_slow = JOURNAL_BUDGET[SCENARIO]
+    lines, size, writes, slow = len(text.splitlines()), len(text.encode()), None, None
+    m = re.search(r"journal cost: (\d+) lines .*?, (\d+) bytes in (\d+) writes .*?, (\d+) over 16 ms", text)
+    if m:
+        lines, size, writes, slow = (int(g) for g in m.groups())
+    elif "=== end: clean exit ===" not in text:
+        fail("the app did not leave cleanly: its journal has no end line")
+    print(f"journal: {lines} lines (max {max_lines}), {size} bytes (max {max_bytes})"
+          + (f", {writes} writes (max {max_writes}), {slow} over 16 ms (max {max_slow})" if m else ""))
+    over = [f"{what} {got} > {cap}" for what, got, cap in
+            (("lines", lines, max_lines), ("bytes", size, max_bytes), ("writes", writes, max_writes),
+             ("writes over 16 ms", slow, max_slow)) if cap is not None and got is not None and got > cap]
+    if over:
+        fail("the journal costs more than its budget (JOURNAL_BUDGET): " + ", ".join(over))
+
+
 def finish():
+    quit_app()
+    check_freezes()
+    check_journal_cost()
     stop_app(signal.SIGTERM)
     try:
         proc.wait(5)
