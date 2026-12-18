@@ -59,7 +59,7 @@ for rel, text in sources("source/kit"):
         # A relative include ("../core/x.h", "sim_state.h") inside the kit.
         if os.path.normpath(os.path.join(here, inc)) in kit_files:
             continue
-        if inc.startswith(("Aurore", "nanovg", "yoga", "fmt/")) or inc in ("qrcodegen.hpp", "check.h"):
+        if inc.startswith(("Aurore", "nanovg", "yoga", "fmt/")) or inc == "check.h":
             continue
         errors.append(f'{rel} includes "{inc}", which is the app\'s: the kit includes only itself, '
                       f'{" and ".join(sorted(APP_CONTRACT))} (ask the app through ui/app_hooks.hpp)')

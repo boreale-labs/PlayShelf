@@ -226,9 +226,6 @@ list(APPEND PLAYSHELF_SRC ${BOREALE_LINK}/bl_kv.c ${BOREALE_LINK}/bl_app.c ${BOR
                           ${BOREALE_LINK}/bl_log.c ${BOREALE_LINK}/bl_trace.c
                           ${BOREALE_LINK}/bl_agent_conf.c)
 
-# QR codes (sign-in with GitHub, funding links in About) (MIT, vendored: extern/qrcodegen).
-list(APPEND PLAYSHELF_SRC ${CMAKE_CURRENT_SOURCE_DIR}/extern/qrcodegen/qrcodegen.cpp)
-
 if (PLATFORM_SWITCH)
     # The console's CPU has the ARMv8 crypto extensions (util/crypto_hw): that one file asks for them, whatever the toolchain's default.
     set_source_files_properties(${BOREALE_KIT}/util/crypto_hw.cpp PROPERTIES COMPILE_OPTIONS "-march=armv8-a+crc+crypto")
@@ -237,11 +234,11 @@ endif ()
 program_target(${PROJECT_NAME} "${PLAYSHELF_SRC}")
 set_target_properties(${PROJECT_NAME} PROPERTIES CXX_STANDARD 23)
 
-target_include_directories(${PROJECT_NAME} PRIVATE source source/kit library/boreale-kit/source extern/qrcodegen library/boreale-link/source ${PLAYSHELF_INCLUDES})
+target_include_directories(${PROJECT_NAME} PRIVATE source source/kit library/boreale-kit/source library/boreale-link/source ${PLAYSHELF_INCLUDES})
 # -ffunction-sections / -fdata-sections come from Aurore (PUBLIC) and
 # --gc-sections from libnx's switch.specs.
 # Warnings on PlayShelf's own sources (not Aurore, not the vendored
-# qrcodegen and stb); CI turns them into errors with -DPLAYSHELF_WERROR=ON.
+# stb); CI turns them into errors with -DPLAYSHELF_WERROR=ON.
 option(PLAYSHELF_WERROR "Treat PlayShelf's compiler warnings as errors" OFF)
 # Also a switch case falling into the next unmarked, a class with virtual
 # functions whose destructor is not virtual (C++ only), and a name that hides
@@ -251,7 +248,6 @@ if (PLAYSHELF_WERROR)
     list(APPEND PLAYSHELF_WARNINGS -Werror)
 endif ()
 target_compile_options(${PROJECT_NAME} PRIVATE ${PLAYSHELF_WARNINGS})
-set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/extern/qrcodegen/qrcodegen.cpp PROPERTIES COMPILE_OPTIONS "-w")
 # The commit built (at configure time): development builds are told apart by
 # it (util/dev_builds.hpp). PLAYSHELF_COMMIT (CI: a pull request's head)
 # wins over the checkout's. Empty outside a git checkout.
@@ -299,7 +295,6 @@ target_link_libraries(${PROJECT_NAME} PRIVATE Aurore::aurore ${PLAYSHELF_LIBS})
 # about half the time. The Switch and the web keep compiling as before (their
 # toolchains, and the release's reproducibility check, are left alone); a
 # file that forgets an #include the header gives the desktop fails there.
-# qrcodegen is not ours (-w).
 if (PLATFORM_DESKTOP AND NOT CMAKE_VERSION VERSION_LESS 3.16)
     target_precompile_headers(${PROJECT_NAME} PRIVATE
         "$<$<COMPILE_LANGUAGE:CXX>:<aurore.hpp$<ANGLE-R>>"
@@ -310,8 +305,6 @@ if (PLATFORM_DESKTOP AND NOT CMAKE_VERSION VERSION_LESS 3.16)
         "$<$<COMPILE_LANGUAGE:CXX>:<memory$<ANGLE-R>>"
         "$<$<COMPILE_LANGUAGE:CXX>:<string$<ANGLE-R>>"
         "$<$<COMPILE_LANGUAGE:CXX>:<vector$<ANGLE-R>>")
-    set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/extern/qrcodegen/qrcodegen.cpp
-                                PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 endif ()
 # Aurore's headers as system headers: their warnings are not PlayShelf's.
 get_target_property(AURORE_INCLUDES Aurore::aurore INTERFACE_INCLUDE_DIRECTORIES)
