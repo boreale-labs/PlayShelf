@@ -10,8 +10,10 @@
 #include <list>
 #include <memory>
 #include <mutex>
+#include <cstdint>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 namespace icon_cache
 {
@@ -93,5 +95,13 @@ class Lru
 // recently modified first, until they weigh `max_bytes` or less; how many
 // went. A missing folder: 0.
 size_t prune_dir(const std::string& dir, size_t max_bytes);
+
+// `rgba` (width × height) reduced to at most `max_w` × `max_h`, its
+// proportions kept, each pixel of the result the mean of those it covers
+// (a picture already within the bounds, or a bound of 0 or less: unchanged).
+// The pixels go to `out`, the new size to `out_w` and `out_h`; false when
+// nothing was reduced (`out` untouched).
+bool reduce(const uint8_t* rgba, int width, int height, int max_w, int max_h, std::vector<uint8_t>& out, int& out_w,
+            int& out_h);
 
 }   // namespace icon_cache

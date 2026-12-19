@@ -1,6 +1,7 @@
 // util/icon_cache: the LRU of decoded pictures (entry and byte bounds, the
 // least recently used goes first, a read renews, a value too heavy is not
-// kept) and the size bound of the icon folder (the oldest files go first,
+// kept), reduce() (bounds, proportions, mean of the covered pixels, nothing
+// to do) and the size bound of the icon folder (the oldest files go first,
 // nothing under the bound, a missing folder).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <chrono>
@@ -8,6 +9,7 @@
 #include <fstream>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "check.h"
 #include "util/icon_cache.hpp"
@@ -74,6 +76,32 @@ void test_prune()
     CHECK(!fs::exists(dir / "mid") && fs::exists(dir / "new") && fs::exists(dir / "sub" / "kept"));
     fs::remove_all(dir);
 }
+void test_reduce()
+{
+    std::vector<uint8_t> out;
+    int                  ow = 0, oh = 0;
+    // 4 × 2 → at most 2 × 2: halved (2 × 1), each pixel the mean of two.
+    const uint8_t src[4 * 2 * 4] = { 0,  0,  0,  255, 100, 100, 100, 255, 200, 0,   0,   255, 200, 200, 0,   255,
+                                     40, 40, 40, 255, 60,  60,  60,  255, 0,   100, 0,   255, 0,   0,   200, 255 };
+    CHECK(icon_cache::reduce(src, 4, 2, 2, 2, out, ow, oh));
+    CHECK(ow == 2 && oh == 1 && out.size() == 2 * 1 * 4);
+    CHECK(out[0] == 50 && out[1] == 50 && out[2] == 50 && out[3] == 255);   // (0+100+40+60)/4
+    CHECK(out[4] == 100 && out[5] == 75 && out[6] == 50);                   // (200+200+0+0)/4 ...
+    // Proportions kept, the bounds a limit and not a target.
+    std::vector<uint8_t> big(400 * 100 * 4, 7);
+    CHECK(icon_cache::reduce(big.data(), 400, 100, 100, 100, out, ow, oh));
+    CHECK(ow == 100 && oh == 25);
+    // Nothing to do: it fits, no bound, no pixels.
+    out.assign(3, 9);
+    CHECK(!icon_cache::reduce(big.data(), 400, 100, 400, 100, out, ow, oh));
+    CHECK(!icon_cache::reduce(big.data(), 400, 100, 0, 0, out, ow, oh));
+    CHECK(!icon_cache::reduce(nullptr, 400, 100, 10, 10, out, ow, oh));
+    CHECK(out.size() == 3);   // untouched
+    // Never empty: a very thin picture keeps one pixel a side.
+    std::vector<uint8_t> thin(1000 * 2 * 4, 1);
+    CHECK(icon_cache::reduce(thin.data(), 1000, 2, 10, 10, out, ow, oh));
+    CHECK(ow == 10 && oh == 1);
+}
 }   // namespace
 
 int main()
@@ -81,5 +109,6 @@ int main()
     test_entries();
     test_bytes();
     test_prune();
+    test_reduce();
     CHECK_DONE("icon_cache");
 }

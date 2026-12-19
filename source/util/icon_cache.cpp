@@ -12,6 +12,29 @@
 namespace icon_cache
 {
 
+bool reduce(const uint8_t* px, int w, int h, int max_w, int max_h, std::vector<uint8_t>& out, int& ow, int& oh)
+{
+    if (!px || w <= 0 || h <= 0 || max_w <= 0 || max_h <= 0) return false;
+    const double scale = std::min({ 1.0, (double)max_w / w, (double)max_h / h });
+    ow = std::max(1, (int)(w * scale));
+    oh = std::max(1, (int)(h * scale));
+    if (ow == w && oh == h) return false;
+    out.assign((size_t)ow * (size_t)oh * 4, 0);
+    for (int y = 0; y < oh; y++) {
+        const int y0 = y * h / oh, y1 = std::max(y0 + 1, (y + 1) * h / oh);
+        for (int x = 0; x < ow; x++) {
+            const int x0 = x * w / ow, x1 = std::max(x0 + 1, (x + 1) * w / ow);
+            uint32_t  sum[4] = { 0, 0, 0, 0 };
+            for (int sy = y0; sy < y1; sy++)
+                for (int sx = x0; sx < x1; sx++)
+                    for (int k = 0; k < 4; k++) sum[k] += px[((size_t)sy * w + sx) * 4 + k];
+            const uint32_t count = (uint32_t)((y1 - y0) * (x1 - x0));
+            for (int k = 0; k < 4; k++) out[((size_t)y * ow + x) * 4 + k] = (uint8_t)(sum[k] / count);
+        }
+    }
+    return true;
+}
+
 size_t prune_dir(const std::string& dir, size_t max_bytes)
 {
     namespace fs = std::filesystem;

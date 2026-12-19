@@ -512,7 +512,7 @@ GameTile* CatalogueTab::make_tile(size_t index)
             this->tiles[at]->set_icon(p->rgba.data(), p->width, p->height);
     };
     // The server's icon, else the title database's, else Nlib API's.
-    library_icons::local(t.id, shown);
+    library_icons::local(t.id, shown, GameTile::COVER_PX, GameTile::COVER_PX);
     return tile;
 }
 

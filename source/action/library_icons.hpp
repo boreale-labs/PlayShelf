@@ -43,7 +43,7 @@ bool show(aurore::Image* image, const Picture& picture);
 // `done(picture)` on the UI thread, with a title's icon from the title
 // database (titledb_flow), else from Nlib API (`done(nullptr)`: neither has
 // one, or the icon was dropped before it was fetched).
-void local(uint64_t title_id, Done done);
+void local(uint64_t title_id, Done done, int max_w = 0, int max_h = 0);
 
 // A picture at `url` (Nlib API's banner, a screenshot: no credentials, no
 // pin), from the cache or fetched and kept there like an icon, made at most
@@ -52,11 +52,14 @@ void picture(const std::string& url, int max_w, int max_h, Done done);
 
 // An icon from the cache only (one a cover showed before), as get() gives
 // it; `done(nullptr)` when it is not there.
-void cached(const std::string& url, const Done& done);
+void cached(const std::string& url, const Done& done, int max_w = 0, int max_h = 0);
 
 // A JPEG or PNG already at hand (a game's icon from the console) decoded on
 // aurore::async's queue, `done` on the UI thread (nullptr: not an image).
-void decode(std::shared_ptr<const std::vector<uint8_t>> bytes, Done done);
+// local(), cached() and decode() take the bounds of the view that shows the
+// cover (see `max_w`, `max_h` of picture()): the picture kept is made at
+// most that large; 0, the default: as the source has it.
+void decode(std::shared_ptr<const std::vector<uint8_t>> bytes, Done done, int max_w = 0, int max_h = 0);
 
 // The icons asked and not fetched yet are not wanted any more (the covers
 // were built again); the pictures stay.
