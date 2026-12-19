@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <climits>
 #include <chrono>
 #include <cstdio>
 #include <cstring>
@@ -118,6 +119,19 @@ File create(const std::string& path)
     FILE*     f = fd >= 0 ? ::fdopen(fd, "wb") : nullptr;
     if (!f && fd >= 0) ::close(fd);
     return File(f);
+}
+
+// Whether `path`, once its folder is resolved (links followed), still lies under
+// `root`: an entry name is already checked (safe_name), this also stops a folder
+// of the target that is a link leading out of it.
+bool inside(const std::string& root, const std::string& path)
+{
+    const size_t slash = path.find_last_of('/');
+    const std::string folder = slash == std::string::npos ? "." : path.substr(0, slash == 0 ? 1 : slash);
+    char real_root[PATH_MAX], real_folder[PATH_MAX];
+    if (!::realpath(root.empty() ? "." : root.c_str(), real_root) || !::realpath(folder.c_str(), real_folder)) return false;
+    const std::string r = real_root, f = real_folder;
+    return f == r || (f.size() > r.size() && f.compare(0, r.size(), r) == 0 && (r == "/" || f[r.size()] == '/'));
 }
 
 bool write_all(FILE* f, const std::string& data)
@@ -444,6 +458,7 @@ bool unzip_to(const std::string& zip_path, const std::string& dir, const std::fu
         const size_t slash = path.find_last_of('/');
         if (slash != std::string::npos && slash + 1 > root.size() && !make_dirs(path.substr(0, slash)))
             return fail(why, "cannot make the folder of " + en.name);
+        if (!inside(root, path)) return fail(why, "the archive would write outside the folder: " + en.name.substr(0, 64));
         File out(create(path));
         if (!out) return fail(why, "cannot write " + en.name);
         uLong    crc = crc32(0, nullptr, 0);

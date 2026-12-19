@@ -5,10 +5,11 @@
 // download one. And what is refused: a wrong hash, a size other than the
 // content meta's, data cut short or past the end, broken NCZ headers and
 // blocks, a header the caller refuses.
-// With PLAYSHELF_WRITE_SEEDS=<dir>, the inputs are written there as the
-// fuzzer's seeds (tests/fuzz/install_stream/corpus).
+// With PLAYSHELF_WRITE_SEEDS=1, the inputs are written to
+// build/seeds/ as the fuzzer's seeds (tests/fuzz/install_stream/corpus).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <zstd.h>
 
@@ -30,9 +31,9 @@ const uint64_t CTR0 = 0x0000000700000000ull, CTR1 = 0x0000000800000000ull;
 
 void write_seed(const char* name, const Bytes& b)
 {
-    const char* dir = std::getenv("PLAYSHELF_WRITE_SEEDS");
-    if (!dir) return;
-    std::ofstream(std::string(dir) + "/" + name, std::ios::binary).write((const char*)b.data(), (long)b.size());
+    if (!std::getenv("PLAYSHELF_WRITE_SEEDS")) return;
+    std::filesystem::create_directories("build/seeds");
+    std::ofstream(std::string("build/seeds/") + name, std::ios::binary).write((const char*)b.data(), (long)b.size());
 }
 
 std::array<uint8_t, 32> sha(const Bytes& b)

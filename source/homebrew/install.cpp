@@ -6,6 +6,7 @@
 #include <cerrno>
 #include <cstdio>
 #include <set>
+#include <fcntl.h>
 #include <unistd.h>
 
 #include <aurore/extern/nlohmann/json.hpp>
@@ -56,7 +57,10 @@ bool copy_file(const std::string& from, const std::string& to)
         klog::warn("homebrew", "copy: source cannot be opened (errno {})", errno);
         return false;
     }
-    FILE* out = std::fopen(to.c_str(), "wb");
+    // Owner-writable only (fopen would ask for 0666).
+    const int out_fd = ::open(to.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    FILE*     out = out_fd >= 0 ? ::fdopen(out_fd, "wb") : nullptr;
+    if (!out && out_fd >= 0) ::close(out_fd);
     if (!out) {
         klog::warn("homebrew", "copy: target cannot be opened (errno {})", errno);
         std::fclose(in);
