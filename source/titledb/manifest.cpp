@@ -115,4 +115,21 @@ bool parse_manifest(const std::string& text, const std::string& manifest_url, Ma
     return true;
 }
 
+int version_age_days(const std::string& version, int64_t now)
+{
+    if (version.size() != 8) return -1;
+    for (char c : version)
+        if (c < '0' || c > '9') return -1;
+    const int y = std::stoi(version.substr(0, 4)), m = std::stoi(version.substr(4, 2)), d = std::stoi(version.substr(6, 2));
+    if (y < 2017 || m < 1 || m > 12 || d < 1 || d > 31) return -1;
+    // Days since 1970-01-01 of a civil date (Howard Hinnant's algorithm).
+    const int     yy  = m <= 2 ? y - 1 : y;
+    const int     era = yy / 400;
+    const int     yoe = yy - era * 400;
+    const int     doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    const int64_t day = (int64_t)era * 146097 + (yoe * 365 + yoe / 4 - yoe / 100 + doy) - 719468;
+    const int64_t age = now / 86400 - day;
+    return age < 0 ? 0 : (int)age;
+}
+
 }   // namespace titledb

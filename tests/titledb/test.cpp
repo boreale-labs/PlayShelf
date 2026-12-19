@@ -237,6 +237,18 @@ void test_nlib()
     CHECK(parse_nlib_details("{\"id\":\"0100000000010000\",\"description\":\"" + long_text + "\"}", 0x0100000000010000, &d));
     CHECK(d.description.size() == 8192);
 }
+void test_version_age()
+{
+    const int64_t now = 1797646570;   // 2026-12-19
+    CHECK(version_age_days("20261219", now) == 0);
+    CHECK(version_age_days("20261013", now) == 67);
+    CHECK(version_age_days("20250101", now) == 717);
+    CHECK(version_age_days("20270101", now) == 0);          // in the future
+    CHECK(version_age_days("1.2.3", now) == -1);            // not a date
+    CHECK(version_age_days("2026101x", now) == -1);
+    CHECK(version_age_days("20261340", now) == -1);
+    CHECK(version_age_days("", now) == -1);
+}
 }   // namespace
 
 int main()
@@ -247,5 +259,6 @@ int main()
     test_manifest();
     test_list();
     test_nlib();
+    test_version_age();
     return CHECK_DONE("title database: packs read, broken ones refused, safe text, manifests and their aliases, title lists, Nlib API's addresses and details passed");
 }

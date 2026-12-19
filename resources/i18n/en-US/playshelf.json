@@ -529,6 +529,7 @@
         "sources": "Sources",
         "info": "The names and icons of the games the console and the servers do not name, kept on the SD card. Each pack is checked by its SHA-256 before it is used.",
         "source_line": "{} · version {} · {} titles",
+        "source_stale": "not updated for {} days",
         "failed": "The last update failed: {}",
         "cyberfoil": "CyberFoil-DB",
         "no_sources": "No source",

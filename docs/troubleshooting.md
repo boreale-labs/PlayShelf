@@ -33,7 +33,7 @@ The package says why, with what to do: see [When a download stops](downloads.md#
 
 ## Names or icons are missing
 
-A game known only by its file name takes its name and icon from the title database: *Preferences › Title database › Download*, then **Update now** from time to time. A source that fails says so under *Sources*, with the reason. An icon still missing comes from Nlib API when the console is online and *Icons and game pages from Nlib API* is on; a game it does not know is asked again only once PlayShelf restarts.
+A game known only by its file name takes its name and icon from the title database: *Preferences › Title database › Download*, then **Update now** from time to time. A source that fails says so under *Sources*, with the reason. An icon still missing comes from Nlib API when the console is online and *Icons and game pages from Nlib API* is on; a game it does not know is asked again only once PlayShelf restarts. A source whose version is a date more than 45 days old says *not updated for N days* on its line: it has stopped publishing, so games released since are missing its names (update does not help; Nlib API or the server's own names fill in).
 
 ## Sending a report
 

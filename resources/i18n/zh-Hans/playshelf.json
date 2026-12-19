@@ -529,6 +529,7 @@
         "sources": "来源",
         "info": "主机和服务器没有提供名称的游戏的名称和图标，保存在 SD 卡上。每个数据包在使用前都会校验其 SHA-256。",
         "source_line": "{} · 版本 {} · {} 个游戏",
+        "source_stale": "已 {} 天未更新",
         "failed": "上次更新失败：{}",
         "cyberfoil": "CyberFoil-DB",
         "no_sources": "没有来源",

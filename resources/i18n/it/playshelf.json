@@ -529,6 +529,7 @@
         "sources": "Fonti",
         "info": "I nomi e le icone dei giochi che la console e i server non nominano, salvati sulla scheda SD. Ogni pacchetto viene verificato tramite il suo SHA-256 prima dell'uso.",
         "source_line": "{} · versione {} · {} titoli",
+        "source_stale": "non aggiornato da {} giorni",
         "failed": "L'ultimo aggiornamento non è riuscito: {}",
         "cyberfoil": "CyberFoil-DB",
         "no_sources": "Nessuna fonte",
