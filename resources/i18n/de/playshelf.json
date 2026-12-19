@@ -529,6 +529,7 @@
         "sources": "Quellen",
         "info": "Die Namen und Symbole der Spiele, die Konsole und Server nicht benennen, auf der SD-Karte gespeichert. Jedes Paket wird vor der Verwendung anhand seines SHA-256 geprüft.",
         "source_line": "{} · Version {} · {} Titel",
+        "source_stale": "nicht aktualisiert seit {} Tagen",
         "failed": "Die letzte Aktualisierung ist fehlgeschlagen: {}",
         "cyberfoil": "CyberFoil-DB",
         "no_sources": "Keine Quelle",

@@ -2,6 +2,7 @@
 #include "tab/preferences_tab.hpp"
 
 #include <algorithm>
+#include <ctime>
 #include <format>
 #include <vector>
 
@@ -114,7 +115,11 @@ std::string state_line(const titledb::State& st)
 {
     // A title list has no version of its own, and no SHA-256 to check.
     if (st.list) return aurore::getStr("playshelf/titledb/source_line_list", source_name(st.url), st.count);
-    return aurore::getStr("playshelf/titledb/source_line", source_name(st.url), st.version, st.count);
+    std::string line = aurore::getStr("playshelf/titledb/source_line", source_name(st.url), st.version, st.count);
+    // A version that is a date, long past: the source has stopped (blawar/titledb's last commit is of 2026-10-16).
+    const int age = titledb::version_age_days(st.version, (int64_t)std::time(nullptr));
+    if (age > titledb::STALE_DAYS) line += " · " + aurore::getStr("playshelf/titledb/source_stale", age);
+    return line;
 }
 
 size_t titles_known()

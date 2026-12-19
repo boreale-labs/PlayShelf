@@ -35,4 +35,13 @@ struct Manifest
 // under base's folder ("/x": base's origin).
 std::string resolve(const std::string& base, const std::string& url);
 
+// How many days before `now` (Unix seconds, UTC) a manifest's version was,
+// when the version is a date (YYYYMMDD, as CyberFoil-DB's is); -1 for any
+// other version (nothing to say), 0 for one in the future.
+int version_age_days(const std::string& version, int64_t now);
+
+// A source whose version is older than this is said to be stale (blawar/titledb,
+// which the default sources are made from, has had no commit since 2026-10-16).
+constexpr int STALE_DAYS = 45;
+
 }   // namespace titledb

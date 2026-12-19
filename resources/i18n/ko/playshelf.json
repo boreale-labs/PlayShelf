@@ -529,6 +529,7 @@
         "sources": "소스",
         "info": "본체와 서버가 이름을 알려주지 않는 게임의 이름과 아이콘으로, SD 카드에 보관됩니다. 각 팩은 사용 전에 SHA-256으로 확인합니다.",
         "source_line": "{} · 버전 {} · {}개 타이틀",
+        "source_stale": "{}일 동안 업데이트되지 않음",
         "failed": "마지막 업데이트 실패: {}",
         "cyberfoil": "CyberFoil-DB",
         "no_sources": "소스 없음",

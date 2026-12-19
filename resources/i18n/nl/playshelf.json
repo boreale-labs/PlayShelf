@@ -529,6 +529,7 @@
         "sources": "Bronnen",
         "info": "De namen en pictogrammen van de games die de console en de servers niet benoemen, bewaard op de SD-kaart. Elk pakket wordt vóór gebruik gecontroleerd aan de hand van zijn SHA-256.",
         "source_line": "{} · versie {} · {} titels",
+        "source_stale": "al {} dagen niet bijgewerkt",
         "failed": "De laatste update is mislukt: {}",
         "cyberfoil": "CyberFoil-DB",
         "no_sources": "Geen bron",

@@ -34,7 +34,7 @@ Le paquet dit pourquoi, et quoi faire : voir [Quand un téléchargement s'arrêt
 
 ## Des noms ou des icônes manquent
 
-Un jeu connu seulement par son nom de fichier prend son nom et son icône dans la base de titres : *Préférences › Base de titres › Télécharger*, puis **Mettre à jour** de temps en temps. Une source en échec le dit sous *Sources*, avec la raison. Une icône toujours absente vient de Nlib API quand la console est en ligne et que *Icônes et fiches de jeu depuis Nlib API* est activé ; un jeu qu'elle ne connaît pas n'est redemandé qu'au prochain lancement de PlayShelf.
+Un jeu connu seulement par son nom de fichier prend son nom et son icône dans la base de titres : *Préférences › Base de titres › Télécharger*, puis **Mettre à jour** de temps en temps. Une source en échec le dit sous *Sources*, avec la raison. Une icône toujours absente vient de Nlib API quand la console est en ligne et que *Icônes et fiches de jeu depuis Nlib API* est activé ; un jeu qu'elle ne connaît pas n'est redemandé qu'au prochain lancement de PlayShelf. Une source dont la version est une date de plus de 45 jours affiche *pas mis à jour depuis N jours* sur sa ligne : elle ne publie plus, les jeux sortis depuis manquent à ses noms (la mise à jour n'y change rien ; Nlib API ou les noms du serveur prennent le relais).
 
 ## Envoyer un rapport
 
