@@ -339,6 +339,18 @@ jobs:
       # client's connections, when the image lacks them.
       - name: Portlibs
         run: for p in switch-libwebp switch-mbedtls; do dkp-pacman -Q "$p" > /dev/null 2>&1 || dkp-pacman -Sy --noconfirm "$p"; done
+      # The toolchain in the log, and libnx no older than 4.12.0: 4.11.0 and
+      # 4.11.1 break recursive mutexes (newlib's stdio and malloc locks),
+      # fixed in 4.12.0. As PlayGuard's build.
+      - name: Toolchain
+        run: |
+          dkp-pacman -Q devkitA64 libnx deko3d switch-tools > toolchain.txt
+          cat toolchain.txt
+          libnx=$(sed -n 's/^libnx //p' toolchain.txt)
+          if [ "$(printf '%s\n' 4.12.0 "${libnx%-*}" | sort -V | head -n 1)" != 4.12.0 ]; then
+            echo "::error title=Toolchain::libnx $libnx is older than 4.12.0"
+            exit 1
+          fi
       - name: Build .nro / .zip
         env:
           # The commit the app says it was built from (app::commit()): for a
