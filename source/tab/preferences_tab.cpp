@@ -19,6 +19,7 @@
 #include "action/ntp_pick_flow.hpp"
 #include "action/notices.hpp"
 #include "action/titledb_flow.hpp"
+#include "titledb/manifest.hpp"
 #include "action/peer_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/screen_flow.hpp"
