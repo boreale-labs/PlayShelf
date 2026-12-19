@@ -16,6 +16,8 @@ class GameTile : public aurore::Box
     // Its width, margins included: the grid fits as many a row as its width
     // takes.
     static constexpr float WIDTH = 176;
+    // The side, in pixels, a cover is kept at: its 144 on screen, 1.5 times for the docked 1080p.
+    static constexpr int COVER_PX = 216;
     // The tab's room (the screen less the rail and the column's sides) and
     // how many tiles a row of it takes.
     static float room();

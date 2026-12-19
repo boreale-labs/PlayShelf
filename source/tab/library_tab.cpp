@@ -473,9 +473,10 @@ void LibraryTab::add_page()
             const ui::Alive held = weak.lock();
             if (held && *held && gen == this->generation && at < this->icons.size()) this->icons[at](p);
         };
-        if (e.game->icon) library_icons::decode(e.game->icon, shown);
+        const int px = list ? GameCell::ICON_PX : GameTile::COVER_PX;   // what the view shows, not the file's size
+        if (e.game->icon) library_icons::decode(e.game->icon, shown, px, px);
         else
-            library_icons::local(e.game->game.id, shown);
+            library_icons::local(e.game->game.id, shown, px, px);
     }
     ui::set_visible(more, this->built < this->entries.size());
     klog::debug("library", "page added: {} of {} cover(s) built", this->built, this->entries.size());

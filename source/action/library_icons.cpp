@@ -32,6 +32,7 @@ constexpr int    MAX_SIDE = 4096;   // a JPEG or PNG larger than this is not dec
 
 struct Job
 {
+    int                                         fit_w = 0, fit_h = 0;   // a cover (local()): its bounds, 0 for the picture as it is
     std::string                                 url;
     Done                                        done;
     uint64_t                                    title_id = 0;   // the game's: the title database's icon, then Nlib API's
@@ -71,35 +72,27 @@ Picture decoded(const std::string& bytes)
     return decoded((const uint8_t*)bytes.data(), bytes.size());
 }
 
-// A JPEG or PNG decoded and made at most max_w × max_h, each pixel of the
-// result the mean of those it covers; nullptr when it does not decode.
+// `full` made at most max_w × max_h (proportions kept); itself when it
+// already fits or no bound is given. The pixels held for a cover are the ones
+// its view shows, not the file's: a 1024-pixel icon in a 144-pixel tile
+// weighs 4 MB for nothing.
+Picture fitted(Picture full, int max_w, int max_h)
+{
+    if (!full || max_w <= 0 || max_h <= 0) return full;
+    auto out = std::make_shared<Pixels>();
+    if (!icon_cache::reduce(full->rgba.data(), full->width, full->height, max_w, max_h, out->rgba, out->width,
+                            out->height))
+        return full;
+    klog::verbose("icons", "scaled {}x{} -> {}x{} (bounds {}x{})", full->width, full->height, out->width, out->height,
+                  max_w, max_h);
+    return out;
+}
+
+// A JPEG or PNG decoded and made at most max_w × max_h; nullptr when it does
+// not decode.
 Picture scaled(const std::string& bytes, int max_w, int max_h)
 {
-    const Picture full = decoded(bytes);
-    if (!full) return nullptr;
-    const int    w = full->width, h = full->height;
-    const double scale = std::min({ 1.0, (double)max_w / w, (double)max_h / h });
-    const int    ow = std::max(1, (int)(w * scale)), oh = std::max(1, (int)(h * scale));
-    klog::verbose("icons", "scaled {}x{} -> {}x{} (bounds {}x{})", w, h, ow, oh, max_w, max_h);
-    if (ow == w && oh == h) return full;
-    const uint8_t* px = full->rgba.data();
-    auto           out = std::make_shared<Pixels>();
-    out->rgba.resize((size_t)ow * (size_t)oh * 4);
-    for (int y = 0; y < oh; y++) {
-        const int y0 = y * h / oh, y1 = std::max(y0 + 1, (y + 1) * h / oh);
-        for (int x = 0; x < ow; x++) {
-            const int x0 = x * w / ow, x1 = std::max(x0 + 1, (x + 1) * w / ow);
-            uint32_t  sum[4] = { 0, 0, 0, 0 };
-            for (int sy = y0; sy < y1; sy++)
-                for (int sx = x0; sx < x1; sx++)
-                    for (int k = 0; k < 4; k++) sum[k] += px[((size_t)sy * w + sx) * 4 + k];
-            const uint32_t count = (uint32_t)((y1 - y0) * (x1 - x0));
-            for (int k = 0; k < 4; k++) out->rgba[((size_t)y * ow + x) * 4 + k] = (uint8_t)(sum[k] / count);
-        }
-    }
-    out->width = ow;
-    out->height = oh;
-    return out;
+    return fitted(decoded(bytes), max_w, max_h);
 }
 
 // Decoded pictures kept (about 4 MB of pixels, 32 pictures at most): a cover
@@ -178,7 +171,7 @@ std::string fetched(const std::string& url, const http::Headers& headers, const 
 
 // On the worker: the game's icon from the title database, else from Nlib
 // API (a game it did not know left alone).
-Picture local_picture_uncached(const Job& job)
+Picture local_picture_uncached(const Job& job)   // the picture as the source has it
 {
     std::vector<uint8_t> bytes;
     std::string          ext;
@@ -214,9 +207,9 @@ Picture local_picture_uncached(const Job& job)
 // title database may have it later, and s_unknown already spares Nlib API).
 Picture local_picture(const Job& job)
 {
-    const std::string key = std::format("title:{:016X}:{}", job.title_id, job.online ? 1 : 0);
+    const std::string key = std::format("title:{:016X}:{}:{}x{}", job.title_id, job.online ? 1 : 0, job.fit_w, job.fit_h);
     if (Picture hit = remembered(key)) return hit;
-    return remember(key, local_picture_uncached(job));
+    return remember(key, fitted(local_picture_uncached(job), job.fit_w, job.fit_h));
 }
 
 void drain()
@@ -274,13 +267,15 @@ bool show(aurore::Image* image, const Picture& picture)
     return true;
 }
 
-void local(uint64_t title_id, Done done)
+void local(uint64_t title_id, Done done, int max_w, int max_h)
 {
     if (!title_id) return;
     klog::verbose("icons", "local icon asked: {:016X}", title_id);
     Job job;
     job.title_id = title_id;
     job.online = config::get().nlib_api;
+    job.fit_w = max_w;
+    job.fit_h = max_h;
     job.done = std::move(done);
     queue(std::move(job));
 }
@@ -300,7 +295,7 @@ void picture(const std::string& url, int max_w, int max_h, Done done)
     queue(std::move(job));
 }
 
-void cached(const std::string& url, const Done& done)
+void cached(const std::string& url, const Done& done, int max_w, int max_h)
 {
     if (url.empty()) {
         klog::verbose("icons", "cached: empty url");
@@ -308,8 +303,8 @@ void cached(const std::string& url, const Done& done)
         return;
     }
     const std::string file = file_of(url);
-    const std::string key = key_of(url, 0, 0);
-    ui::in_background("cached icon", [file, key, done]() {
+    const std::string key = key_of(url, max_w, max_h);
+    ui::in_background("cached icon", [file, key, done, max_w, max_h]() {
         Picture picture = remembered(key);
         if (!picture) {
             std::string data;
@@ -317,21 +312,21 @@ void cached(const std::string& url, const Done& done)
                 klog::verbose("icons", "cached: no file on disk");
                 data.clear();
             }
-            picture = remember(key, decoded(data));
+            picture = remember(key, fitted(decoded(data), max_w, max_h));
         }
         aurore::sync([picture, done]() { done(picture); });
     });
 }
 
-void decode(std::shared_ptr<const std::vector<uint8_t>> bytes, Done done)
+void decode(std::shared_ptr<const std::vector<uint8_t>> bytes, Done done, int max_w, int max_h)
 {
     if (!bytes) {
         klog::verbose("icons", "decode: no bytes");
         done(nullptr);
         return;
     }
-    aurore::async([bytes = std::move(bytes), done = std::move(done)]() {
-        aurore::sync([picture = decoded(bytes->data(), bytes->size()), done]() { done(picture); });
+    aurore::async([bytes = std::move(bytes), done = std::move(done), max_w, max_h]() {
+        aurore::sync([picture = fitted(decoded(bytes->data(), bytes->size()), max_w, max_h), done]() { done(picture); });
     });
 }
 

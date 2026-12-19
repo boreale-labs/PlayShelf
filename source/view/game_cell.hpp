@@ -12,6 +12,9 @@ class GameCell : public aurore::DetailCell
   public:
     GameCell();
 
+    // The side, in pixels, an icon is kept at: its 44 on screen, 1.5 times for the docked 1080p.
+    static constexpr int ICON_PX = 66;
+
     // Its icon (width × height RGBA pixels) in place of the gamepad.
     void set_icon(const uint8_t* rgba, int width, int height);
 

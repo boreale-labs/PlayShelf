@@ -531,7 +531,7 @@ void HomeTab::show_icon(uint64_t game_id)
         const library::GameSignals* sig = popular_flow::signals()->find(library::base_of(game_id));
         const std::string           url = sig ? library::cover_url(*sig, COVER_SIZE) : "";
         if (!url.empty()) library_icons::picture(url, COVER_SIZE, COVER_SIZE, shown);
-    });
+    }, GameTile::COVER_PX, GameTile::COVER_PX);
 }
 
 void HomeTab::add_covers(const std::string& title, const std::string& line, const std::vector<Pick>& picks,
@@ -603,12 +603,15 @@ void HomeTab::add_played(const std::string& title, const std::string& line, cons
         };
         // The console's own icon, else the title database's or Nlib API's.
         const uint64_t game_id = p.game.game.id;
-        if (!p.game.icon) library_icons::local(game_id, shown);
+        if (!p.game.icon) library_icons::local(game_id, shown, GameTile::COVER_PX, GameTile::COVER_PX);
         else
-            library_icons::decode(p.game.icon, [shown, game_id](const library_icons::Picture& pic) {
-                if (pic) shown(pic);
-                else library_icons::local(game_id, shown);
-            });
+            library_icons::decode(
+                p.game.icon,
+                [shown, game_id](const library_icons::Picture& pic) {
+                    if (pic) shown(pic);
+                    else library_icons::local(game_id, shown, GameTile::COVER_PX, GameTile::COVER_PX);
+                },
+                GameTile::COVER_PX, GameTile::COVER_PX);
     }
 }
 
