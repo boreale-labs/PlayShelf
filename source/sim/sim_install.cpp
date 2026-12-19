@@ -14,9 +14,11 @@
 #include <cstdlib>
 #include <cstring>
 #include <dirent.h>
+#include <fcntl.h>
 #include <map>
 #include <string>
 #include <sys/stat.h>
+#include <unistd.h>
 #include <vector>
 
 #include "core/install.h"
@@ -77,7 +79,10 @@ bool read_file(const std::string& p, std::vector<uint8_t>* out)
 
 bool write_file(const std::string& p, const void* data, size_t size)
 {
-    FILE* f = std::fopen(p.c_str(), "wb");
+    // Owner-writable only (fopen would ask for 0666).
+    const int fd = ::open(p.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    FILE*     f = fd >= 0 ? ::fdopen(fd, "wb") : nullptr;
+    if (!f && fd >= 0) ::close(fd);
     if (!f) return false;
     const bool ok = std::fwrite(data, 1, size, f) == size;
     return std::fclose(f) == 0 && ok;

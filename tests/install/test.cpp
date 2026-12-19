@@ -1,11 +1,12 @@
 // The install formats (source/install/): the crypto against known answers of
 // another implementation (vectors.hpp, make_vectors.py), the archive, content
 // meta and NCA parsers on archives built here, well-formed and broken.
-// With PLAYSHELF_WRITE_SEEDS=<dir>, the well-formed inputs are also written
-// there, as the fuzzers' seeds (tests/fuzz/install_*/corpus).
+// With PLAYSHELF_WRITE_SEEDS=1, the well-formed inputs are also written
+// in build/seeds/, as the fuzzers' seeds (tests/fuzz/install_*/corpus).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -35,9 +36,9 @@ std::string sha_hex(const Bytes& b)
 
 void write_seed(const char* name, const Bytes& b)
 {
-    const char* dir = std::getenv("PLAYSHELF_WRITE_SEEDS");
-    if (!dir) return;
-    std::ofstream(std::string(dir) + "/" + name, std::ios::binary).write((const char*)b.data(), (long)b.size());
+    if (!std::getenv("PLAYSHELF_WRITE_SEEDS")) return;
+    std::filesystem::create_directories("build/seeds");
+    std::ofstream(std::string("build/seeds/") + name, std::ios::binary).write((const char*)b.data(), (long)b.size());
 }
 
 // ---------------------------------------------------------------- crypto

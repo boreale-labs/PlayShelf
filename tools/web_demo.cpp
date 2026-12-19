@@ -78,7 +78,9 @@ std::string day_after(const std::string& day, int days)
     t.tm_hour = 12;
     const std::time_t when = timegm(&t);
     char              out[16];
-    std::strftime(out, sizeof out, "%Y-%m-%d", std::gmtime(&when));
+    std::tm           utc{};
+    gmtime_r(&when, &utc);
+    std::strftime(out, sizeof out, "%Y-%m-%d", &utc);
     return out;
 }
 
@@ -361,7 +363,9 @@ int main(int argc, char** argv)
     // PLAYSHELF_DEMO_DAY (YYYY-MM-DD) fixes it, for screenshots to compare.
     const std::time_t now = std::time(nullptr);
     char              day[16];
-    std::strftime(day, sizeof day, "%Y-%m-%d", std::gmtime(&now));
+    std::tm           now_utc{};
+    gmtime_r(&now, &now_utc);
+    std::strftime(day, sizeof day, "%Y-%m-%d", &now_utc);
     if (const char* fixed = std::getenv("PLAYSHELF_DEMO_DAY"); fixed && std::strlen(fixed) == 10) std::snprintf(day, sizeof day, "%s", fixed);
     const std::vector<Game> games = read_games(argv[2], day);
     mkdir(out.c_str(), 0755);

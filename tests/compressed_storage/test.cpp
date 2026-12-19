@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <random>
 
@@ -133,19 +134,19 @@ void roundtrip(size_t size, uint32_t bs, size_t piece, uint32_t seed)
         }
 }
 
-// With PLAYSHELF_WRITE_SEEDS=<dir>, a small table is written there as the
-// fuzzer's seed (tests/fuzz/compressed_storage/corpus): entry count, data
+// With PLAYSHELF_WRITE_SEEDS=1, a small table is written to
+// build/seeds/ as the fuzzer's seed (tests/fuzz/compressed_storage/corpus): entry count, data
 // size, table.
 void write_seed()
 {
-    const char* dir = std::getenv("PLAYSHELF_WRITE_SEEDS");
-    if (!dir) return;
+    if (!std::getenv("PLAYSHELF_WRITE_SEEDS")) return;
+    std::filesystem::create_directories("build/seeds");
     Made m = build(image(120'000, 31), 4096, 4096);
     Bytes seed(8);
     put_le32(seed.data(), m.entries);
     put_le32(seed.data() + 4, (uint32_t)m.data.size());
     seed.insert(seed.end(), m.table.begin(), m.table.end());
-    std::ofstream(std::string(dir) + "/table", std::ios::binary).write((const char*)seed.data(), (long)seed.size());
+    std::ofstream(std::string("build/seeds/table"), std::ios::binary).write((const char*)seed.data(), (long)seed.size());
 }
 
 void test_roundtrips()
