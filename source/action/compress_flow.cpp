@@ -368,7 +368,7 @@ void recover_at_start()
                     name,
                     [id, name]() {
                         ui::in_background("compress-keep", [id, name]() {
-                            critical_section::Guard critical("compress-keep");   // HOME blocked and the exit held back while this writes
+                            critical_section::Guard critical_inner("compress-keep");   // HOME blocked and the exit held back while this writes
                             CoreConsole sd(CoreStorage_Sd);
                             SdJournal   store;
                             const Done  d = sd.ok() ? TitleCompressor::keep_left(sd, store) : fail(sd.error());
@@ -382,7 +382,7 @@ void recover_at_start()
                     },
                     [name]() {
                         ui::in_background("compress-revert", [name]() {
-                            critical_section::Guard critical("compress-revert");   // HOME blocked and the exit held back while this writes
+                            critical_section::Guard critical_inner("compress-revert");   // HOME blocked and the exit held back while this writes
                             CoreConsole sd(CoreStorage_Sd);
                             SdJournal   store;
                             const Done  d = sd.ok() ? TitleCompressor::revert_left(sd, store) : fail(sd.error());
