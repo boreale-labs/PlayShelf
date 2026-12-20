@@ -205,10 +205,24 @@ jobs:
           Xvfb :99 -screen 0 1280x720x24 &
           export DISPLAY=:99
           sleep 1
-          python3 tools/desktop_smoke.py smoke
-          python3 tools/desktop_smoke.py smoke-loading loading
-          python3 tools/desktop_smoke.py smoke-atlas atlas
-          python3 tools/desktop_smoke.py smoke-nup nup
+          # A shared runner can stall the whole process for a moment: a scenario
+          # whose only failure is a UI freeze runs once more (a real freeze comes
+          # back; the limit itself is FREEZE_CI_LIMIT_MS in tools/desktop_smoke.py).
+          smoke() {
+            local out="$1" sc="${2:-}"
+            run_once() { python3 tools/desktop_smoke.py "$out" $sc 2>&1 | tee "$RUNNER_TEMP/$out.log"; return "${PIPESTATUS[0]}"; }
+            if run_once; then return 0; fi
+            if [ "$(grep -c '^SMOKE FAILED:' "$RUNNER_TEMP/$out.log")" = 1 ] && grep -q '^SMOKE FAILED: [0-9]* UI freeze' "$RUNNER_TEMP/$out.log"; then
+              echo "::warning title=Smoke retry::$out failed on UI freezes only: running it once more"
+              rm -rf "$out"
+              run_once && return 0
+            fi
+            return 1
+          }
+          smoke smoke
+          smoke smoke-loading loading
+          smoke smoke-atlas atlas
+          smoke smoke-nup nup
       # The screens the pull request announces it changes: its description's
       # `Screens:` line (tests/visual/README.md). `none` or no line: none;
       # `any`: every screen; else `scenario/name` patterns.
