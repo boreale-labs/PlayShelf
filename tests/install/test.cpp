@@ -147,6 +147,19 @@ void test_pfs()
     CHECK(p->ending_with(".tik").size() == 1);
     CHECK(!p->find("missing.nca"));
 
+    // The string table's padding is the writer's: nsz 5.0.0 aligns the header to 16 bytes, others
+    // to 0x20 or 0x200, a bare writer not at all. Every one reads the same entries.
+    for (const size_t pad : {(size_t)1, (size_t)0x10, (size_t)0x20, (size_t)0x200}) {
+        const Bytes padded = archive(PfsKind::Pfs0, files, pad);
+        const auto  pp = pfs_parse(padded, padded.size());
+        if (!CHECK(pp)) continue;
+        CHECK(pp->entries.size() == 3);
+        const PfsEntry* tik = pp->find("01000000000100000000000000000000.tik");
+        if (!CHECK(tik)) continue;
+        CHECK(Bytes(padded.begin() + (long)tik->offset, padded.begin() + (long)(tik->offset + tik->size)) ==
+              files[2].data);
+    }
+
     // The header alone parses (the data is someone else's to read).
     CHECK(pfs_parse({nsp.data(), (size_t)hs->size}));
     // Cut short; past the archive's size.
