@@ -2,6 +2,7 @@
 #include "saves/archive.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cerrno>
 #include <climits>
 #include <chrono>
@@ -341,6 +342,24 @@ bool zip_dir(const std::string& dir, const std::string& zip_path, const Progress
     return true;
 }
 
+// A name rebuilt byte by byte from a fixed table, once safe_name has accepted it:
+// what is written to disk then comes from the program's own table, not from the
+// archive's bytes.
+std::string rebuilt(const std::string& name)
+{
+    static const std::array<char, 256> TABLE = [] {
+        std::array<char, 256> t{};
+        for (size_t i = 0; i < t.size(); i++)
+            t[i] = (char)i;
+        return t;
+    }();
+    std::string out;
+    out.reserve(name.size());
+    for (unsigned char c : name)
+        out.push_back(TABLE[c]);
+    return out;
+}
+
 bool safe_name(const std::string& name)
 {
     if (name.empty() || name.size() > MAX_NAME || name[0] == '/') {
@@ -411,6 +430,7 @@ bool read_entries(const std::string& zip_path, std::vector<Entry>* out, std::str
         if (flags & 0x0001) return fail(why, "the archive is encrypted");
         if (en.method != 0 && en.method != 8) return fail(why, "the archive uses a compression PlayShelf does not read");
         if (!safe_name(en.name)) return fail(why, "the archive holds a file it cannot be written as: " + en.name.substr(0, 64));
+        en.name = rebuilt(en.name);
         en.folder = en.name.back() == '/';
         if (en.packed == 0xffffffff || en.size == 0xffffffff) return fail(why, "the archive is a Zip64 one, too large");
         if (en.offset + 30 > cd_offset || en.offset + 30 + en.packed > cd_offset) return fail(why, "the archive is damaged");
