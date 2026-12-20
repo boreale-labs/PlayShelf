@@ -42,7 +42,7 @@ Un servidor puede ofrecer un juego como paquete **NUP**, el formato que leen los
 
 Bajo la cola, y en [`config.json`](../config.md):
 
-- **Evitar la suspensión durante las descargas**: la consola no entra en suspensión por sí sola mientras hay descargas en curso (activado de forma predeterminada).
+- La consola nunca entra en suspensión por sí sola mientras hay descargas (no hay nada que ajustar). *Preferencias › Mantener la consola activa* la mantiene despierta mientras PlayShelf está abierto. Con *Luz del mando* activada, la luz HOME de un Joy-Con derecho o de un Pro Controller pulsa durante una descarga y parpadea si una falló, hasta que abras esta pantalla; con *Respuesta háptica*, el mando vibra cuando una descarga termina o falla.
 - **Compartir homebrews con la red** (desactivado de forma predeterminada): vea [Servidores › Homebrew](servers.md#homebrew).
 - **Conexiones por descarga**, de 1 a 8 (4 de forma predeterminada): cuántas solicitudes hace a la vez *Instalar desde una URL* (*Información › Ayuda y diagnóstico*), cada una para un fragmento de 4 MB del paquete. Los paquetes de un servidor de biblioteca se descargan por una sola conexión, reanudada donde se detuvo.
 - **Descargar por adelantado**: mientras un paquete se instala, el siguiente o los dos siguientes se descargan en la tarjeta SD, cuando tiene espacio para ellos y su instalación; su instalación comienza entonces desde el archivo. Cada uno ocupa su tamaño dos veces en la tarjeta SD hasta que se instala (desactivado de forma predeterminada).

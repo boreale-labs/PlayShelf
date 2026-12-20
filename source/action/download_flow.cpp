@@ -20,7 +20,9 @@
 #include "action/safety_logic.hpp"
 #include "action/safety_probe.hpp"
 #include "action/screen_flow.hpp"
-#include "core/awake.h"
+#include "util/keep_awake.hpp"
+#include "core/led.h"
+#include "ui/haptics.hpp"
 #include "core/sim_env.h"
 #include "download/recovery.hpp"
 #include "install/console_core.hpp"
@@ -131,11 +133,17 @@ void save()
     }, download::queue_file());
 }
 
+// The downloads hold the console awake (the kit counts the holds, so the
+// "keep the console awake" preference and this do not undo each other).
+std::unique_ptr<keep_awake::Guard> s_awake_guard;
+
 void awake(bool on)
 {
-    klog::debug("download", "awake {} (keep_awake setting {})", on, config::get().keep_awake);
-    core_keep_awake(on && config::get().keep_awake);
-    screen_flow::active(on && config::get().keep_awake);
+    klog::debug("download", "awake {} (hold {}, always-awake preference {})", on, s_awake_guard ? "taken" : "free",
+                config::get().keep_awake);
+    if (on && !s_awake_guard) s_awake_guard = std::make_unique<keep_awake::Guard>("download");
+    else if (!on) s_awake_guard.reset();
+    screen_flow::active(on);
 }
 
 // The job's server, when it is still there.
@@ -321,6 +329,8 @@ void finished(const std::string& id, const Outcome& o)
     s_control.reset();
     s_live = Live{};
     s_rate.reset();
+    // The controller's HOME light: the job's pulse stops; a failure (not a pause or a cancel) blinks until seen.
+    led_work_end(o.ok || o.cancelled || o.paused);
     download::Job* j = find(id);
     // What was fetched ahead of it: of no use once it is installed or given
     // up (a content that failed may be the file's fault); kept while it may
@@ -340,6 +350,7 @@ void finished(const std::string& id, const Outcome& o)
         j->attempts = 0;
         ui::notify(aurore::getStr(j->place ? "playshelf/downloads/placed_toast" : "playshelf/downloads/done_toast", j->name),
                    ui::Toast::Done);
+        ui::haptic(haptics::Event::DONE);
     } else if (j && o.paused) {
         klog::info("download", "job {} paused", id);
         j->state = download::State::Paused;
@@ -348,6 +359,7 @@ void finished(const std::string& id, const Outcome& o)
         klog::error("download", "job {} failed: {} (unsigned {}, attempt {})", id, o.why, o.unsigned_content,
                     j->attempts);
         j->state = download::State::Failed;
+        ui::haptic(haptics::Event::ERROR);
         j->error = o.why;
         j->unsigned_content = o.unsigned_content;
         j->compressed_content = o.compressed_content;
@@ -379,6 +391,7 @@ void run(download::Job& job)
     job.unsigned_content = false;
     job.compressed_content = false;
     s_running = job.id;
+    led_work_begin();
     s_control = std::make_shared<Control>();
     s_live = Live{};
     s_live.id = job.id;
@@ -933,12 +946,6 @@ void prefetch_changed()
     }
     for (auto& kv : s_ahead) kv.second.failed = false;
     fetch_ahead();
-}
-
-void keep_awake_changed()
-{
-    klog::info("download", "keep awake setting changed: {}", config::get().keep_awake);
-    awake(!s_running.empty());
 }
 
 int listen(std::function<void()> on_change)

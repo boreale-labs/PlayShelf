@@ -232,14 +232,8 @@ PreferencesTab::PreferencesTab()
         aurore::Application::pushActivity(new LinkConfActivity());
         return true;
     });
-    // How downloads run: the console stays awake, the connections of one,
+    // How downloads run: the connections of one,
     // the packages fetched ahead, the screen turned off.
-    keep_awake->init("playshelf/downloads/keep_awake"_i18n, config::get().keep_awake, [](bool on) {
-        klog::info("prefs", "keep_awake: {} -> {}", config::get().keep_awake, on);
-        config::get().keep_awake = on;
-        ui::save_config();
-        download_flow::keep_awake_changed();
-    });
     // On: an update's saves are copied to the SD card first (action/download_flow).
     saves_before_update->init("playshelf/downloads/saves_before_update"_i18n, config::get().saves_before_update, [](bool on) {
         klog::info("prefs", "saves_before_update: {} -> {}", config::get().saves_before_update, on);
@@ -424,7 +418,7 @@ PreferencesTab::PreferencesTab()
     lines.insert(lines.end(), {
         { "pf_tab_library", "shelf" }, { "pf_tab_catalogue", "server" }, { "pf_tab_downloads", "download" }, { "pf_tab_about", "info" },
         { "pf_notices_others", "bell" }, { "pf_link_publish", "upload" }, { "pf_agent", "server" }, { "pf_agent_ntp", "globe" }, { "pf_link_conf", "globe" },
-        { "pf_keep_awake", "bolt" }, { "pf_saves_before_update", "save" }, { "pf_sd_launcher", "folder" }, { "pf_nup_split", "list" }, { "pf_share_files", "upload" }, { "pf_compression", "save" }, { "pf_connections", "server" },
+        { "pf_saves_before_update", "save" }, { "pf_sd_launcher", "folder" }, { "pf_nup_split", "list" }, { "pf_share_files", "upload" }, { "pf_compression", "save" }, { "pf_connections", "server" },
         { "pf_prefetch", "folder" }, { "pf_screen_off", "eye" },
         { "pf_titledb", "shelf" }, { "pf_title_sources", "list" }, { "pf_nlib_api", "globe" },
         { "pf_popular_online", "bolt" }, { "pf_atlas_pictures", "globe" }, { "pf_atlas_data", "calendar" }, { "pf_not_interested", "eye" },
@@ -618,7 +612,6 @@ void PreferencesTab::refresh()
     this->show_agent();
     this->show_agent_ntp();
     this->show_link_conf();
-    keep_awake->setOn(cfg.keep_awake, false);
     saves_before_update->setOn(cfg.saves_before_update, false);
     sd_launcher->setOn(cfg.sd_launcher, false);
     nup_split->setOn(cfg.nup_split, false);

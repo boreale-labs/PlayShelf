@@ -441,7 +441,6 @@
         "pause_all": "Metti tutto in pausa",
         "resume_all": "Riprendi tutto",
         "clear": "Rimuovi gli installati",
-        "keep_awake": "Evita la modalità riposo durante i download",
         "share_files": "Condividi gli homebrew con la rete",
         "share_none": "Nothing to share yet",
         "share_held": "{} files shared",

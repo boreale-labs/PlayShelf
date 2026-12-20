@@ -441,7 +441,6 @@
         "pause_all": "全部暂停",
         "resume_all": "全部继续",
         "clear": "清除已安装",
-        "keep_awake": "下载时不进入睡眠模式",
         "share_files": "与网络共享自制软件",
         "share_none": "Nothing to share yet",
         "share_held": "{} files shared",

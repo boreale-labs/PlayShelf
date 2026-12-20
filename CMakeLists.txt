@@ -211,7 +211,8 @@ else ()
     endif ()
     # The console-free parts are shared with the simulator: one implementation.
     list(APPEND PLAYSHELF_SRC ${BOREALE_KIT}/core/calendar.c
-                              ${BOREALE_KIT}/core/write_guard.c)
+                              ${BOREALE_KIT}/core/write_guard.c
+                              ${BOREALE_KIT}/core/led.c)
 endif ()
 
 # What the Boréale homebrews share (boreale-labs/boreale-link, a submodule in

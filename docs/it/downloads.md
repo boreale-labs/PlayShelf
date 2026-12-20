@@ -42,7 +42,7 @@ Un server può offrire un gioco come pacchetto **NUP**, il formato letto dai lau
 
 Sotto la coda, e in [`config.json`](../config.md):
 
-- **Evita la modalità riposo durante i download**: la console non va in sospensione da sola mentre i download sono in corso (attivo in modo predefinito).
+- La console non va mai in sospensione da sola durante i download (nulla da impostare). *Preferenze › Mantieni la console attiva* la tiene sveglia finché PlayShelf è in esecuzione. Con *Luce del controller*, la luce HOME di un Joy-Con destro o di un Pro Controller pulsa durante un download e lampeggia se è fallito, finché non apri questa schermata; con *Feedback aptico*, il controller vibra quando un download finisce o fallisce.
 - **Condividi gli homebrew con la rete** (disattivato in modo predefinito): vedi [Server › Homebrew](servers.md#homebrew).
 - **Connessioni per download**, da 1 a 8 (4 in modo predefinito): quante richieste fa contemporaneamente *Installa da un URL* (*Informazioni › Aiuto e diagnostica*), ciascuna per un blocco di 4 MB del pacchetto. I pacchetti di un server della libreria sono scaricati con una sola connessione, ripresa da dove si era fermata.
 - **Scarica in anticipo**: mentre un pacchetto si installa, il successivo o i due successivi vengono scaricati sulla scheda SD, quando c'è spazio per loro e per la loro installazione; la loro installazione parte poi dal file. Ognuno occupa il doppio della sua dimensione sulla scheda SD finché non è installato (disattivato in modo predefinito).

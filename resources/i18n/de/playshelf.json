@@ -441,7 +441,6 @@
         "pause_all": "Alle pausieren",
         "resume_all": "Alle fortsetzen",
         "clear": "Installierte entfernen",
-        "keep_awake": "Kein Standby während Downloads",
         "share_files": "Homebrews im Netzwerk teilen",
         "share_none": "Nothing to share yet",
         "share_held": "{} files shared",

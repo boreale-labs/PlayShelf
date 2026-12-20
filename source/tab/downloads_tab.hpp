@@ -11,7 +11,7 @@
 // install one refused for a content not signed by Nintendo anyway, remove
 // it, what it installed so far deleted), and the game's own pause, resume
 // and remove. Ⓧ pauses or resumes them all, Ⓨ clears the
-// installed ones. Its settings (awake, connections, fetched ahead, the
+// installed ones. Its settings (connections, fetched ahead, the
 // screen) are in Preferences. Updated as the queue changes, the running
 // job's line twice a second.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -36,6 +36,8 @@ class DownloadsTab : public TabBase
 
   protected:
     void refresh() override;
+    // The tab is shown: a failure blinking on the controller's HOME light has been seen.
+    void willAppear(bool resetState = false) override;
 
   private:
     struct Row

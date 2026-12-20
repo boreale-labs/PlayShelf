@@ -42,7 +42,7 @@ Un serveur peut proposer un jeu en paquet **NUP**, le format que lisent les laun
 
 Sous la file, et dans [`config.json`](../config.md) :
 
-- **Rester éveillé pendant les téléchargements** : la console ne se met pas en veille d'elle-même pendant les téléchargements (activé par défaut).
+- La console ne se met jamais en veille d'elle-même pendant les téléchargements (rien à régler). *Préférences › Garder la console éveillée* la garde éveillée tant que PlayShelf tourne. Avec *Lumière des manettes*, la lumière HOME d'un Joy-Con droit ou d'une manette Pro pulse pendant un téléchargement et clignote quand il a échoué, jusqu'à ce que vous ouvriez cet écran ; avec *Retour haptique*, la manette vibre quand un téléchargement se termine ou échoue.
 - **Partager les homebrews avec le réseau** (désactivé par défaut) : voir [Serveurs › Homebrews](servers.md#homebrews).
 - **Connexions par téléchargement**, de 1 à 8 (4 par défaut) : combien de requêtes fait à la fois *Installer depuis une URL* (*À propos › Développeur*), chacune pour un morceau de 4 Mo du paquet. Les paquets d'un serveur de bibliothèque arrivent par une seule connexion, reprise là où elle s'était arrêtée.
 - **Télécharger à l'avance** : pendant qu'un paquet s'installe, le suivant ou les deux suivants sont récupérés sur la carte SD, quand elle a la place pour eux et pour leur installation ; leur installation part alors du fichier. Chacun occupe deux fois sa taille sur la carte SD jusqu'à son installation (désactivé par défaut).
