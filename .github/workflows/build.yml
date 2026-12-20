@@ -128,11 +128,34 @@ jobs:
           ref: ${{ inputs.tag || github.ref }}
           submodules: true
       - name: Dependencies
-        run: dpkg -s zlib1g-dev libzstd-dev liblz4-dev cmake > /dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y --no-install-recommends zlib1g-dev libzstd-dev liblz4-dev cmake; }
+        run: dpkg -s zlib1g-dev libzstd-dev liblz4-dev cmake ccache > /dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y --no-install-recommends zlib1g-dev libzstd-dev liblz4-dev cmake ccache; }
       - name: Compiler messages as annotations
         run: echo "::add-matcher::.github/problem-matchers/gcc.json"
+      # main's objects, read by every run (a pull request never saves its own).
+      # The suites are compiled one source at a time through ccache (CCACHE= in
+      # the Makefile): a warm run only links.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ccache-host-gcc-${{ github.sha }}
+          restore-keys: ccache-host-gcc-
       - name: Host tests
-        run: make test
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+          CCACHE_BASEDIR: ${{ github.workspace }}
+          CCACHE_COMPRESS: "1"
+          CCACHE_MAXSIZE: 300M
+        run: |
+          start=$(date +%s)
+          make test CCACHE=ccache
+          ccache --show-stats
+          # Only what this run used goes back to the cache (a hit refreshes an object's date).
+          ccache --evict-older-than "$(( $(date +%s) - start + 60 ))s"
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.tag == ''
+        with:
+          path: .ccache
+          key: ccache-host-gcc-${{ github.sha }}
       - name: Resources
         run: python3 tools/check_resources.py .
       - name: The web simulator's settings and page logic
@@ -167,9 +190,30 @@ jobs:
       - name: Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang libclang-rt-dev zlib1g-dev libzstd-dev liblz4-dev
+          sudo apt-get install -y --no-install-recommends clang libclang-rt-dev zlib1g-dev libzstd-dev liblz4-dev ccache
+      # main's clang objects (the fuzz targets are not cached: they link
+      # libFuzzer and run for 30 s each anyway).
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ccache-host-clang-${{ github.sha }}
+          restore-keys: ccache-host-clang-
       - name: Host tests (clang)
-        run: make test CC=clang CXX=clang++
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+          CCACHE_BASEDIR: ${{ github.workspace }}
+          CCACHE_COMPRESS: "1"
+          CCACHE_MAXSIZE: 300M
+        run: |
+          start=$(date +%s)
+          make test CC=clang CXX=clang++ CCACHE=ccache
+          ccache --show-stats
+          ccache --evict-older-than "$(( $(date +%s) - start + 60 ))s"
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.tag == ''
+        with:
+          path: .ccache
+          key: ccache-host-clang-${{ github.sha }}
       - name: Fuzz
         run: make fuzz FUZZ_SECONDS=30
       - name: What the fuzzers found
@@ -235,9 +279,16 @@ jobs:
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
           CCACHE_DIR: ${{ github.workspace }}/.ccache
           CCACHE_MAXSIZE: 400M
-        run: make desktop ART_PYTHON="$RUNNER_TEMP/playwright/bin/python" CMAKE_ARGS=-DPLAYSHELF_WERROR=ON
+          CCACHE_BASEDIR: ${{ github.workspace }}
+          CCACHE_COMPRESS: "1"
+        run: |
+          start=$(date +%s)
+          make desktop ART_PYTHON="$RUNNER_TEMP/playwright/bin/python" CMAKE_ARGS=-DPLAYSHELF_WERROR=ON
+          ccache --show-stats
+          # Only what this build used goes back to the cache.
+          ccache --evict-older-than "$(( $(date +%s) - start + 60 ))s"
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.tag == ''
         with:
           path: .ccache
           key: ccache-desktop-${{ github.sha }}
@@ -392,14 +443,28 @@ jobs:
       image: devkitpro/devkita64@sha256:1fc388c3a0d34bd2045a6dadcb1020e069d5f876a187fd705de14b4440c00282
       credentials: ${{ (secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '') && fromJSON(format('{{"username":{0},"password":{1}}}', toJSON(secrets.DOCKERHUB_USERNAME), toJSON(secrets.DOCKERHUB_TOKEN))) || fromJSON('{}') }}
     env:
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CCACHE_COMPRESS: "1"
+      CCACHE_MAXSIZE: 400M
       LABEL: ${{ needs.meta.outputs.label }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag || github.ref }}
           submodules: true
+      - name: ccache
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends ccache ca-certificates
       - name: Compiler messages as annotations
         run: echo "::add-matcher::.github/problem-matchers/gcc.json"
+      # main's objects, read by every run except a release's (it builds
+      # without any cache); only a push to main writes them.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !inputs.tag }}
+        with:
+          path: .ccache
+          key: ccache-switch-${{ github.sha }}
+          restore-keys: ccache-switch-
       # libwebp for the title database's icons and mbedTLS for the Lantern
       # client's connections, when the image lacks them.
       - name: Portlibs
@@ -429,11 +494,24 @@ jobs:
           PLAYSHELF_RELEASE: ${{ inputs.tag && '1' || '0' }}
         run: |
           git config --global --add safe.directory '*'
+          # CCACHE_BASEDIR makes the debug info's paths relative, which the
+          # .nro's build ID hashes. A release builds without any cache.
+          export CCACHE_DIR="$GITHUB_WORKSPACE/.ccache" CCACHE_BASEDIR="$GITHUB_WORKSPACE"
+          if [ "$PLAYSHELF_RELEASE" = 1 ]; then export CCACHE_DISABLE=1; fi
+          start=$(date +%s)
           make dist CMAKE_ARGS=-DPLAYSHELF_WERROR=ON
+          ccache --show-stats
+          # Only what this build used goes back to the cache.
+          ccache --evict-older-than "$(( $(date +%s) - start + 60 ))s"
           python3 tools/check_nro.py --romfs playshelf.nro
           python3 tools/gen_compat.py . compat.json
           sha256sum playshelf.nro playshelf.zip compat.json compat-1.json > SHA256SUMS.txt
           cat SHA256SUMS.txt
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !inputs.tag && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        with:
+          path: .ccache
+          key: ccache-switch-${{ github.sha }}
       - name: The .nro
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

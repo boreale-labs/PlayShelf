@@ -36,6 +36,8 @@ TESTOUT := $(BUILD)/host-tests
 JOBS    ?= $(shell nproc 2>/dev/null || echo 4)
 SAN     ?= -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined
 COV     ?=
+# `ccache` in front of each compilation of the host tests (CI), empty otherwise.
+CCACHE  ?=
 # -Wshadow as the app is built (CMakeLists.txt); -Itests: tests/check.h, the
 # CHECK() every suite uses. _GLIBCXX_ASSERTIONS: libstdc++ checks what the
 # sanitizers cannot see, an index within a vector's capacity but past its
@@ -449,9 +451,17 @@ test_csrc   = $(or $($1_CSRC),$(if $(filter $(KIT)/util/date.cpp,$($1_SRC)),$(CA
 test_cflags = $(if $($1_CSRC),$($1_CFLAGS),$(CALENDAR_CFLAGS))
 test_cobj   = $(TESTOUT)/$1.$(basename $(notdir $2)).o
 test_cobjs  = $(foreach c,$(call test_csrc,$1),$(call test_cobj,$1,$c))
+# Each source of a suite is compiled to its own object, then the objects are
+# linked: ccache (CCACHE=ccache, as CI sets it) can only take a compilation of
+# one file, not a compile-and-link. The driver is the suite's, as when the
+# sources were compiled in one command (g++ reads a .c as C++).
+test_cc     = $(if $(filter %.cpp,$($1_SRC)),$(CXX),$(CC))
+test_sobj   = $(TESTOUT)/$1.d/$(subst /,_,$2).o
 $(TEST_PROGRAMS): $(TESTOUT)/%: $$($$*_SRC) $$(call test_csrc,$$*) $(TEST_HEADERS) $(TEST_FLAGS_FILE) | $(TESTOUT)
-	$(foreach c,$(call test_csrc,$*),$(CC) $(call test_cflags,$*) $(CWARN) -c $c -o $(call test_cobj,$*,$c) &&) true
-	$(if $(filter %.cpp,$($*_SRC)),$(CXX),$(CC)) $(call test_flags,$*) $(CWARN) $($*_SRC) $(call test_cobjs,$*) $($*_LIBS) -o $@
+	$(foreach c,$(call test_csrc,$*),$(CCACHE) $(CC) $(call test_cflags,$*) $(CWARN) -c $c -o $(call test_cobj,$*,$c) &&) true
+	@mkdir -p $(TESTOUT)/$*.d
+	$(foreach s,$($*_SRC),$(CCACHE) $(call test_cc,$*) $(call test_flags,$*) $(CWARN) -c $s -o $(call test_sobj,$*,$s) &&) true
+	$(call test_cc,$*) $(call test_flags,$*) $(CWARN) $(foreach s,$($*_SRC),$(call test_sobj,$*,$s)) $(call test_cobjs,$*) $($*_LIBS) -o $@
 
 # Running it: the output goes to <name>.log and the terminal; <name>.ok only
 # when it passed.
