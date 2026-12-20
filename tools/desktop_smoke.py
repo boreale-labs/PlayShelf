@@ -20,8 +20,8 @@ series row, its Details tab with the reviews' tiles.
 The "nup" scenario places a game the demo serves as a NUP package: the Catalogue says it needs a launcher, Preferences
 declares one, the download puts the file in Games (no .part left, placed.json written) and the game's page says so.
 
-The run fails when the app's freeze watch counted a freeze of the UI thread (250 ms or more, the
-loading scene apart); the last lines of the log name where.
+The run fails when the app's freeze watch counted a freeze of the UI thread (250 ms or more locally,
+600 ms or more on a GitHub runner, the loading scene apart); the last lines of the log name where.
 
 The "hiddentabs" scenario starts with Library and About hidden (Start on: Library, so Home opens): the rail without them,
 the arrows skipping them, then Preferences › Tabs in the sidebar showing Library again and hiding Catalogue at once, each
@@ -375,7 +375,22 @@ def contact_sheet():
 # freeze of 250 ms or more, "[loading]" while the loading scene shows (told, not
 # counted). The kit's perf::freeze_summary() counts the first kind: so does this.
 FREEZE_LIMIT_MS = 250
+# A shared CI runner can stall a whole process for a few hundred ms (CPU taken
+# by neighbours), in screens that have nothing to do with the diff. There the
+# smoke fails from FREEZE_CI_LIMIT_MS: a real freeze (a blocking read, a long
+# layout) is far longer, and the workflow runs a scenario once more before it
+# counts a freeze-only failure. Locally the kit's 250 ms stays the limit.
+# PLAYSHELF_SMOKE_FREEZE_MS overrides both.
+FREEZE_CI_LIMIT_MS = 600
 FROZEN = re.compile(r"frozen for (\d+) ms and counting \[counted\], in: (.*)")
+
+
+def freeze_fail_ms():
+    """The freeze (ms) from which the run fails: below it, a freeze passes."""
+    env = os.environ.get("PLAYSHELF_SMOKE_FREEZE_MS")
+    if env and env.isdigit():
+        return max(int(env), FREEZE_LIMIT_MS)
+    return FREEZE_CI_LIMIT_MS if os.environ.get("GITHUB_ACTIONS") else FREEZE_LIMIT_MS
 
 
 def freezes():
@@ -386,10 +401,14 @@ def freezes():
 def check_freezes():
     """Fails the run on a counted freeze; the summary line is the kit's format."""
     found = freezes()
-    print("freezes: {} longest_ms: {} limit_ms: {}".format(len(found), max((ms for ms, _ in found), default=0), FREEZE_LIMIT_MS))
-    if found:
+    limit = freeze_fail_ms()
+    longest = max((ms for ms, _ in found), default=0)
+    print("freezes: {} longest_ms: {} limit_ms: {}".format(len(found), longest, limit))
+    if found and longest < limit:
+        print(f"freeze check: longest {longest} ms is under this run's limit of {limit} ms (shared runner): not a failure")
+    elif found:
         fail("{} freeze(s) of the UI thread, {} ms or more, outside the loading scene: {}".format(
-            len(found), FREEZE_LIMIT_MS, "; ".join(f"{ms} ms in {stack}" for ms, stack in found[:5])))
+            len(found), limit, "; ".join(f"{ms} ms in {stack}" for ms, stack in found[:5])))
 
 
 def quit_app():
