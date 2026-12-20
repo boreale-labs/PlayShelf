@@ -31,6 +31,7 @@ struct Config : kit_settings::Settings
     bool dev_mode = false;             // developer tools (7 presses on About > Version)
     bool cpu_boost = true;             // Developer › CPU boost while installing (util/cpu_boost)
     std::string start_tab = "home";   // tab shown at start-up (main.xml order: START_TABS)
+    std::vector<std::string> hidden_tabs;   // sidebar tabs the user hid (Preferences › Tabs in the sidebar): ids of HIDEABLE_TABS
     bool intro = true;                 // the loading screen stays 0.8 s at start-up (activity/loading_activity.hpp)
     bool redraw_on_demand = true;      // the screen is drawn when something changed (and once a second), not every frame (main.cpp)
     std::string library_view = "grid";         // the Library's games: "grid" (covers) or "list" (Ⓨ switches)
@@ -86,6 +87,9 @@ inline constexpr const auto& TEXT_SIZES = ui::TEXT_SIZES;
 inline constexpr const auto& EFFECTS = ui::EFFECTS;
 // What start_tab may be, in the sidebar's order.
 constexpr const char* START_TABS[] = { "home", "library", "catalogue", "preferences", "about" };
+// The tabs the sidebar may hide: all but Home (where the app opens) and
+// Preferences (where they come back).
+constexpr const char* HIDEABLE_TABS[] = { "library", "catalogue", "downloads", "about" };
 // What Preferences › Logs offers for the reports and crash files kept.
 constexpr int LOGS_KEEP[]      = { 0, 5, 10, 20, 50 };
 constexpr int LOGS_KEEP_DAYS[] = { 0, 7, 30, 90, 365 };

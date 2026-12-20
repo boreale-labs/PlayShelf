@@ -43,7 +43,7 @@ static void test_defaults()
     CHECK(!c.compression && c.saves_before_update);   // compression off until turned on; the saves copied before an update
     CHECK(!c.sd_launcher && c.nup_split);   // no launcher until the user says so; large NUPs in parts
     CHECK(c.look.theme_file.empty());   // the boards' own palette
-    CHECK(c.start_tab == "home" && c.logs_keep == 20 && c.logs_keep_days == 0 && c.logs_keep_mb == 0);
+    CHECK(c.start_tab == "home" && c.logs_keep == 20 && c.logs_keep_days == 0 && c.logs_keep_mb == 0 && c.hidden_tabs.empty());
     CHECK(c.update_via.empty() && c.update_latest.empty() && !c.update_daily && c.sphaira_entry);   // the update method: asked the first time
     CHECK(c.log_level == "info" && c.log_max_kb == 512 && c.log_keep_files == 3);   // the journal: Info, 512 KB, 3 parts
 
@@ -173,6 +173,14 @@ static void test_fields()
     CHECK(c.support_reminded.empty() && c.seen_version.empty() && c.connections == 4 && c.prefetch == 0 && c.screen_off_minutes == 0);
     // Only HTTPS, each once, in order.
     CHECK(c.title_sources == (std::vector<std::string>{ "https://b/m.json", "https://c/m.json" }));
+
+    // Hidden tabs: only the ones that can be, once each, in the sidebar's order; Home and Preferences stay.
+    write_config(R"({"hidden_tabs": ["about", "home", "catalogue", "catalogue", "preferences", "nowhere", 7]})");
+    config::load();
+    CHECK(config::get().hidden_tabs == std::vector<std::string>({ "catalogue", "about" }));
+    write_config(R"({"hidden_tabs": "about"})");
+    config::load();
+    CHECK(config::get().hidden_tabs.empty());   // not a list: none hidden
     // An empty list stays empty: no database.
     write_config(R"({"title_sources": []})");
     config::load();

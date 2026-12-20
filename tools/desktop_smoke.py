@@ -23,7 +23,11 @@ declares one, the download puts the file in Games (no .part left, placed.json wr
 The run fails when the app's freeze watch counted a freeze of the UI thread (250 ms or more, the
 loading scene apart); the last lines of the log name where.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup]   (needs DISPLAY, xdotool, ImageMagick)
+The "hiddentabs" scenario starts with Library and About hidden (Start on: Library, so Home opens): the rail without them,
+the arrows skipping them, then Preferences › Tabs in the sidebar showing Library again and hiding Catalogue at once, each
+change in the journal.
+
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PLAYSHELF_SIM_*) are passed
 through; the console time is fixed (PLAYSHELF_SIM_NOW, TZ), the focus glow
 still (PLAYSHELF_SIM_STILL_FOCUS) and the header's version badge on one
@@ -53,7 +57,8 @@ LOADING = SCENARIO == "loading"
 ATLAS = SCENARIO == "atlas"
 JOURNAL = SCENARIO == "journal"
 NUP = SCENARIO == "nup"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup"):
+HIDDENTABS = SCENARIO == "hiddentabs"
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -81,6 +86,11 @@ for rel, text in (
 if JOURNAL:
     open(os.path.join(run_dir, "playshelf_data", "config.json"), "w").write(
         '{"schema": 1, "dev_mode": true, "log_level": "verbose"}\n')
+
+# The "hiddentabs" scenario: Library and About hidden, and Library chosen to start on (Home opens instead).
+if HIDDENTABS:
+    open(os.path.join(run_dir, "playshelf_data", "config.json"), "w").write(
+        '{"schema": 1, "hidden_tabs": ["library", "about"], "start_tab": "library"}\n')
 
 # The Boréale agent (Preferences › Boréale agent): an older one on the SD card,
 # running, and a newer one carried in the romfs, so the screen offers the update.
@@ -410,6 +420,7 @@ JOURNAL_BUDGET = {
     "loading": (50, 3000, None, None),
     "atlas": (180, 10000, None, None),
     "nup": (180, 12000, None, None),
+    "hiddentabs": (300, 16000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -523,6 +534,28 @@ if JOURNAL:
     shot("07_journal_module_picker")
     key("Escape")
     key("Escape")
+    finish()
+
+if HIDDENTABS:
+    time.sleep(3)                # the demo's pictures come
+    shot("01_home")              # Home opened, not the hidden Library the start tab names
+    key("Down")                  # Catalogue: Library is skipped
+    key("Down", 2)               # Downloads, then Preferences: the separator and About are gone
+    key("Right")
+    go_to("Library", "Down", 80)
+    shot("02_tabs_section")
+    key("Return")                # Library shown again: it joins the rail at once
+    time.sleep(1)
+    shot("03_library_shown")
+    go_to("Catalogue", "Down", 5)
+    key("Return")                # Catalogue hidden
+    time.sleep(1)
+    shot("04_catalogue_hidden")
+    sessions = glob.glob(os.path.join(run_dir, "playshelf_data", "logs", "sessions", "session_*.txt"))
+    journal = open(max(sessions), errors="replace").read() if sessions else ""
+    for needle in ("sidebar tab 'library' shown", "sidebar tab 'catalogue' hidden"):
+        if needle not in journal:
+            fail(f"the journal has no line for: {needle}")
     finish()
 
 if NUP:

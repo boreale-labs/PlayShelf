@@ -115,6 +115,13 @@ void sanitize(Config& c)
     bool tab_ok = false;
     for (const char* t : START_TABS) tab_ok |= c.start_tab == t;
     if (!tab_ok) c.start_tab = "home";
+    // Only tabs that can be hidden, once each, in the sidebar's order.
+    {
+        std::vector<std::string> hidden;
+        for (const char* t : HIDEABLE_TABS)
+            if (std::find(c.hidden_tabs.begin(), c.hidden_tabs.end(), t) != c.hidden_tabs.end()) hidden.push_back(t);
+        c.hidden_tabs = hidden;
+    }
     bool keep_ok = false;
     for (int k : LOGS_KEEP) keep_ok |= c.logs_keep == k;
     if (!keep_ok) c.logs_keep = 20;
@@ -217,6 +224,9 @@ static void load_shared()
     read_string(j, "update_snooze_version", c.update_snooze_version);
     read_string(j, "update_snooze_until", c.update_snooze_until);
     read_string(j, "start_tab", c.start_tab);
+    if (auto hidden = j.find("hidden_tabs"); hidden != j.end() && hidden->is_array())
+        for (const auto& v : *hidden)
+            if (v.is_string()) c.hidden_tabs.push_back(v.get<std::string>());   // sanitize() keeps the ones that can be hidden
     read_int(j, "logs_keep", c.logs_keep);
     read_int(j, "logs_keep_days", c.logs_keep_days);
     read_int(j, "logs_keep_mb", c.logs_keep_mb);
@@ -306,6 +316,7 @@ bool snapshot(Snapshot& snap)
     j["update_snooze_version"] = s_config.update_snooze_version;
     j["update_snooze_until"]   = s_config.update_snooze_until;
     j["start_tab"]       = s_config.start_tab;
+    j["hidden_tabs"]     = s_config.hidden_tabs;
     j["logs_keep"]       = s_config.logs_keep;
     j["logs_keep_days"]  = s_config.logs_keep_days;
     j["logs_keep_mb"]    = s_config.logs_keep_mb;

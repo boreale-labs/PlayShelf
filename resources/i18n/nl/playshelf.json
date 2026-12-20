@@ -315,6 +315,8 @@
         "boreale": "Boréale-homebrews"
     },
     "prefs": {
+        "section_tabs": "Tabbladen in de zijbalk",
+        "tabs_note": "Start en Voorkeuren blijven altijd staan. Een verborgen tabblad behoudt zijn instellingen en een melding die het opent, toont het tot de volgende start.",
         "notices_others": "Meldingen van de andere Boréale-homebrews",
         "link_publish": "Publish PlayShelf's state (Boréale agent)",
         "agent_ntp": "Tijdserver",

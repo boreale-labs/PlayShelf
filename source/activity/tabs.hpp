@@ -24,6 +24,13 @@ constexpr int of(int n)
     return n >= 0 && n < (int)std::size(positions) ? positions[n] : library;
 }
 
+// The n-th entry of config::HIDEABLE_TABS as a sidebar position.
+constexpr int hideable(int n)
+{
+    constexpr int positions[] = { library, catalogue, downloads, about };
+    return n >= 0 && n < (int)std::size(positions) ? positions[n] : -1;
+}
+
 // The position of the tab named `screen` ("tab/about"), -1 for none.
 inline int position_of(const std::string& screen)
 {

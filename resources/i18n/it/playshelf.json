@@ -315,6 +315,8 @@
         "boreale": "Homebrew Boréale"
     },
     "prefs": {
+        "section_tabs": "Schede della barra laterale",
+        "tabs_note": "Home e Preferenze restano sempre. Una scheda nascosta mantiene le sue impostazioni, e una notifica che la apre la mostra fino al prossimo avvio.",
         "notices_others": "Le notifiche degli altri homebrew Boréale",
         "link_publish": "Publish PlayShelf's state (Boréale agent)",
         "agent_ntp": "Server orario",
