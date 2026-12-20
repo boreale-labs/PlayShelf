@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "util/critical_section.hpp"
 #include "action/install_flow.hpp"
 #include "kit_text.hpp"
 
@@ -181,6 +182,7 @@ void run(const Package& package, install::SignaturePolicy policy)
     download_flow::show_pill();
     ui::notify(aurore::getStr("playshelf/install/started", package.name), ui::Toast::Done);
     ui::in_background("install", [package, policy, active]() {
+        critical_section::Guard critical("install");   // HOME blocked and the exit held back while this writes
         const Outcome o = install_one(package, policy, active);
         if (o.ok) aurore::Logger::info("install: {} installed ({} bytes)", package.name, o.written);
         aurore::sync([package, o, active]() {

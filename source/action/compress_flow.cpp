@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "util/critical_section.hpp"
 #include "action/compress_flow.hpp"
 
 #include <lz4.h>
@@ -134,6 +135,7 @@ void keep_session(const std::shared_ptr<Session>& s)
 {
     klog::debug("compress", "keep: {:016X}", s->game);
     ui::in_background("compress-keep", [s]() {
+        critical_section::Guard critical("compress-keep");   // HOME blocked and the exit held back while this writes
         const Done d = s->engine->keep();
         aurore::sync([s, d]() {
             if (d) {
@@ -152,6 +154,7 @@ void revert_session(const std::shared_ptr<Session>& s)
 {
     klog::debug("compress", "revert: {:016X}", s->game);
     ui::in_background("compress-revert", [s]() {
+        critical_section::Guard critical("compress-revert");   // HOME blocked and the exit held back while this writes
         const Done d = s->engine->revert();
         aurore::sync([s, d]() {
             if (d) klog::info("compress", "{:016X} reverted", s->game);
@@ -178,6 +181,7 @@ void run_session(const std::shared_ptr<Session>& s)
     klog::info("compress", "{:016X}: compression starts, {} thread(s)", s->game, config::get().compress_threads);
     s->dialog = std::make_shared<Progress>("playshelf/compress/compressing"_i18n, s->name, &s->cancel);
     ui::in_background("compress-run", [s]() {
+        critical_section::Guard critical("compress-run");   // HOME blocked and the exit held back while this writes
         cpu_boost::Guard boost(config::get().cpu_boost);
         const auto t_start = std::chrono::steady_clock::now();
         const Done d = s->engine->run();
@@ -337,6 +341,7 @@ void recover_at_start()
     }
     klog::info("compress", "recover: a journal was left, reading it");
     ui::in_background("compress-recover", []() {
+        critical_section::Guard critical("compress-recover");   // HOME blocked and the exit held back while this writes
         CoreConsole console(CoreStorage_Sd);
         SdJournal   journal;
         if (!console.ok()) {
@@ -363,6 +368,7 @@ void recover_at_start()
                     name,
                     [id, name]() {
                         ui::in_background("compress-keep", [id, name]() {
+                            critical_section::Guard critical("compress-keep");   // HOME blocked and the exit held back while this writes
                             CoreConsole sd(CoreStorage_Sd);
                             SdJournal   store;
                             const Done  d = sd.ok() ? TitleCompressor::keep_left(sd, store) : fail(sd.error());
@@ -376,6 +382,7 @@ void recover_at_start()
                     },
                     [name]() {
                         ui::in_background("compress-revert", [name]() {
+                            critical_section::Guard critical("compress-revert");   // HOME blocked and the exit held back while this writes
                             CoreConsole sd(CoreStorage_Sd);
                             SdJournal   store;
                             const Done  d = sd.ok() ? TitleCompressor::revert_left(sd, store) : fail(sd.error());

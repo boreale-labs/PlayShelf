@@ -59,6 +59,7 @@
 #include "tab/tab_base.hpp"
 #include "ui/festive_overlay.hpp"
 #include "action/led_flow.hpp"
+#include "action/critical_section_flow.hpp"
 #include "util/keep_awake.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
@@ -486,6 +487,7 @@ int main(int argc, char* argv[])
         session_log::end("exit: Aurore could not start");
         return EXIT_FAILURE;
     }
+    critical_section_flow::install();   // a close request is held back while the SD card is being written
     mark_step(StartupStep_Borealis, "Borealis");
 
     // From 1 to 28 December: the garland and the firs over the screens, and

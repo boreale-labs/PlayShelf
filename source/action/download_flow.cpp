@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "util/critical_section.hpp"
 #include "action/download_flow.hpp"
 #include "action/install_flow.hpp"
 
@@ -606,6 +607,7 @@ void start_next()
             s_asking = true;
             const std::string name = job.game.empty() ? job.name : job.game;
             ui::in_background("saves before update", [game, name]() {
+                critical_section::Guard critical("saves before update");   // HOME blocked and the exit held back while this writes
                 const local_saves_flow::Outcome o = local_saves_flow::back_up_game(game);
                 aurore::sync([o, name]() {
                     if (o.copies > 0) ui::notify(aurore::getStr("playshelf/saves_local/auto_done", name, o.copies));
@@ -644,6 +646,7 @@ void undo_stopped(const download::Job& job)
     klog::info("download", "undoing a stopped job: {} content(s) registered, writing {}", jn.registered.size(),
                jn.writing.has_value());
     ui::in_background("download undo", [jn, internal]() {
+        critical_section::Guard critical("download undo");   // HOME blocked and the exit held back while this writes
         install::CoreConsole console(internal ? CoreStorage_Nand : CoreStorage_Sd);
         if (!console.ok()) {
             klog::warn("download", "undo: console storage not available: {}", console.error());
