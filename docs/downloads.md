@@ -27,6 +27,10 @@ A connection lost or a server that cannot answer for now: PlayShelf tries again 
 
 A content that is not signed by Nintendo stops its package: it may have been changed or damaged. **Install anyway** goes on, at your own risk.
 
+## Install from a URL
+
+*About › Developer › Install from a URL* installs a package from an HTTPS address in the background: no dialog blocks the screen, the pill in the header shows *Installing name · 34 %* with the downloads' summary, and a toast tells when it is done or failed. Choose the same entry again to cancel it (nothing of it is left on the console). One install at a time: the downloads' queue waits for it, and it is refused while a download installs.
+
 ## NUP packages
 
 A server can offer a game as a **NUP** package, the format the Switch 2 launchers read. PlayShelf never installs one: it **downloads it to the `/Games/` folder of the SD card**, and the launcher you installed (N Launcher, NX2 BreRun…) runs it.

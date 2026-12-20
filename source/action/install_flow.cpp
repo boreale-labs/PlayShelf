@@ -10,6 +10,8 @@
 #include <map>
 #include <memory>
 
+#include "action/download_flow.hpp"
+
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/cadran_modal.hpp>
 
@@ -31,6 +33,15 @@ namespace
 {
 std::string s_last_url = "https://";
 
+// A package to install: its name as shown, its address, the headers sent
+// with each request and the pin of its server's key ("" for the CA store).
+struct Package
+{
+    std::string              name, url;
+    std::vector<std::string> headers;
+    std::string              pin;
+};
+
 std::string mb_text(uint64_t bytes)
 {
     std::string text = std::format("{:.1f}", (double)bytes / (1024.0 * 1024.0));
@@ -39,99 +50,32 @@ std::string mb_text(uint64_t bytes)
     return text;
 }
 
-// The dialog of an install: what is under way, the package, a bar and
-// "3,2 of 4,7 MB", and Cancel (B too), updated from the install's thread
-// at most once a percent (through aurore::sync). Cancel sets the flag the
-// install checks between pieces and closes the dialog at once; nothing
-// touches it after it closed.
-class Progress
+// What an install under way shows: no dialog, the header's pill (with the
+// downloads', through download_flow::show_pill) says what is written and how
+// far. The install's thread sets `percent` and `cancelled` is read by it between
+// pieces; everything else is touched on the UI thread only.
+struct Active
 {
-  public:
-    explicit Progress(const std::string& name)
-    {
-        this->body = cadran::progress_body("playshelf/install/preparing"_i18n, name);
-        this->button = new aurore::Button();
-        this->button->setText("hints/cancel"_i18n);
-        cadran::style_button(this->button);
-        this->button->setWidth(260);
-        this->button->setMarginTop(28);
-        this->button->setAlignSelf(aurore::AlignSelf::CENTER);
-        this->button->registerClickAction([this](aurore::View*) {
-            this->cancel();
-            return true;
-        });
-        this->body.box->addView(this->button);
-        this->dialog = new aurore::Dialog(this->body.box);
-        this->dialog->setCancelable(false);
-        this->dialog->getAppletFrame()->registerAction(
-            "hints/cancel"_i18n, aurore::BUTTON_B, [this](aurore::View*) {
-                this->cancel();
-                return true;
-            },
-            false, false, aurore::SOUND_BACK);
-        this->body.show(0.0f, "");
-        this->dialog->open();
-    }
-
-    // From the install's thread.
-    void written(uint64_t done, uint64_t total)
-    {
-        const int now = total ? (int)std::min<uint64_t>(100, done * 100 / total) : 0;
-        if (now == this->percent.exchange(now)) return;
-        klog::verbose("install", "progress {}% ({} / {} byte(s))", now, done, total);
-        aurore::sync([this, done, total]() { this->show(done, total); });
-    }
-
-    // The next package: its name, and "2 of 3" before it (empty: one only).
-    void package(const std::string& name, const std::string& count)
-    {
-        if (!this->dialog) return;
-        this->step = count;
-        this->body.heading->setText(this->with_step("playshelf/install/preparing"_i18n));
-        this->body.title->setText(name);
-        this->body.show(0.0f, "");
-    }
-    // From the install's thread, before each package: its percent from 0.
-    void restart() { this->percent = -1; }
-
-    const std::atomic<bool>* cancel_flag() const { return &this->cancelled; }
-    bool                     was_cancelled() const { return this->cancelled.load(); }
-
-    void close()
-    {
-        if (this->dialog) this->dialog->close();
-        this->dialog = nullptr;
-    }
-
-  private:
+    std::string       name;
     std::atomic<int>  percent{-1};
     std::atomic<bool> cancelled{false};
-    aurore::Dialog*     dialog = nullptr;
-    aurore::Button*     button = nullptr;
-    cadran::Progress  body;
-    std::string       step;
-
-    std::string with_step(const std::string& heading) const
-    {
-        return this->step.empty() ? heading : heading + " · " + this->step;
-    }
-
-    void cancel()
-    {
-        if (!this->dialog) return;
-        klog::info("install", "cancel asked from the dialog");
-        this->cancelled = true;
-        this->close();
-    }
-
-    void show(uint64_t done, uint64_t total)
-    {
-        if (!this->dialog) return;
-        this->body.heading->setText(this->with_step("playshelf/install/installing"_i18n));
-        const float part = total ? std::min(1.0f, (float)done / (float)total) : 1.0f;
-        this->body.show(part, kit_text::str("dev_build/downloaded_mb", mb_text(done), mb_text(total)));
-    }
+    int               shown = 0;   // the percent the pill shows (UI thread)
+    bool              writing = false;   // the package is read: the pill shows its percent
 };
+std::shared_ptr<Active> s_active;
+
+// From the install's thread: at most one change a percent reaches the pill.
+void written(const std::shared_ptr<Active>& a, uint64_t done, uint64_t total)
+{
+    const int now = total ? (int)std::min<uint64_t>(100, done * 100 / total) : 0;
+    if (now == a->percent.exchange(now)) return;
+    klog::verbose("install", "progress {}% ({} / {} byte(s))", now, done, total);
+    aurore::sync([a, now]() {
+        a->shown = now;
+        a->writing = true;
+        if (s_active == a) download_flow::show_pill();
+    });
+}
 
 // The package's name, from its address: what follows the last "/".
 std::string name_of(const std::string& url)
@@ -154,7 +98,7 @@ struct Outcome
     uint64_t    written = 0;
 };
 
-Outcome install_one(const Package& p, install::SignaturePolicy policy, Progress& progress)
+Outcome install_one(const Package& p, install::SignaturePolicy policy, const std::shared_ptr<Active>& active)
 {
     using namespace install;
     Outcome    out;
@@ -162,7 +106,7 @@ Outcome install_one(const Package& p, install::SignaturePolicy policy, Progress&
     klog::debug("install", "install_one: {}, {} header(s), pinned {}, policy {}", klog::url_label(p.url),
                 p.headers.size(),
                 !p.pin.empty(), policy == SignaturePolicy::Require ? "require" : "off");
-    HttpSource src(p.url, p.headers, progress.cancel_flag(), p.pin);
+    HttpSource src(p.url, p.headers, &active->cancelled, p.pin);
     if (const Done opened = src.open(); !opened) {
         klog::warn("install", "source not opened: {}", opened.error());
         out.why = opened.error();
@@ -188,8 +132,8 @@ Outcome install_one(const Package& p, install::SignaturePolicy policy, Progress&
         return out;
     }
     InstallCallbacks cb;
-    cb.cancel = progress.cancel_flag();
-    cb.progress = [&progress](uint64_t done, uint64_t total, const std::string&) { progress.written(done, total); };
+    cb.cancel = &active->cancelled;
+    cb.progress = [&active](uint64_t done, uint64_t total, const std::string&) { written(active, done, total); };
     Installer inst(src, *pkg, console, *keys, InstallOptions{policy, false}, cb);
     if (const Done prepared = inst.prepare(); !prepared) {
         klog::warn("install", "install not prepared: {}", prepared.error());
@@ -200,7 +144,7 @@ Outcome install_one(const Package& p, install::SignaturePolicy policy, Progress&
         out.titles += (out.titles.empty() ? "" : ", ") + title_id::text(t.meta.title_id);
     klog::debug("install", "plan: {} title(s) [{}], {} byte(s) to write", inst.plan().size(), out.titles,
                 inst.bytes_to_write());
-    progress.written(0, inst.bytes_to_write());
+    written(active, 0, inst.bytes_to_write());
     cpu_boost::Guard boost(config::get().cpu_boost);
     const Done ran = inst.run();
     out.ok = ran.has_value();
@@ -216,62 +160,54 @@ Outcome install_one(const Package& p, install::SignaturePolicy policy, Progress&
     return out;
 }
 
-// packages[first…] in one dialog, `policy` for each.
-void run(const std::vector<Package>& packages, size_t first, install::SignaturePolicy policy, const std::function<void()>& after)
+// `package` in the background, `policy` for it: the pill follows it, a toast ends it.
+void run(const Package& package, install::SignaturePolicy policy)
 {
-    if (first >= packages.size()) {
-        klog::debug("install", "run: nothing to install (first {} of {})", first, packages.size());
+    if (s_active) {
+        klog::info("install", "run: an install is already under way ({})", s_active->name);
+        ui::notify("playshelf/install/busy_install"_i18n, ui::Toast::Refused);
         return;
     }
-    const size_t count = packages.size();
-    klog::info("install", "installing {} package(s), from {}, policy {}", count - first, first + 1,
+    if (!download_flow::live().id.empty()) {
+        klog::info("install", "run: refused, a download is installing");
+        ui::notify("playshelf/install/busy_downloads"_i18n, ui::Toast::Refused);
+        return;
+    }
+    klog::info("install", "installing {}, policy {}", package.name,
                policy == install::SignaturePolicy::Require ? "require" : "off");
-    auto         progress = std::make_shared<Progress>(packages[first].name);
-    ui::in_background("install", [packages, first, count, policy, progress, after]() {
-        size_t   i = first;
-        Outcome  o;
-        uint64_t written = 0;
-        std::map<uint64_t, bool> programs;
-        for (; i < count; i++) {
-            const std::string name = packages[i].name;
-            klog::info("install", "package {}/{} starts", i + 1, count);
-            const std::string step = count > 1 ? aurore::getStr("playshelf/install/step", i + 1, count) : "";
-            aurore::sync([progress, name, step]() { progress->package(name, step); });
-            progress->restart();
-            o = install_one(packages[i], policy, *progress);
-            if (!o.ok) break;
-            written += o.written;
-            klog::debug("install", "package {}/{} done: {} byte(s), {} program(s)", i + 1, count, o.written,
-                        o.programs.size());
-            programs.insert(o.programs.begin(), o.programs.end());
-            aurore::Logger::info("install: {} installed ({} bytes)", name, o.written);
-        }
-        aurore::sync([packages, first, i, count, o, written, programs, progress, after]() {
-            const bool cancelled = progress->was_cancelled();
-            progress->close();
-            klog::debug("install", "batch ended at {}/{}: cancelled {}, ok {}", i, count, cancelled, o.ok);
-            if (i >= count) {
-                klog::info("install", "all {} package(s) installed, {} byte(s)", count - first, written);
-                rebuilt::note(programs);
-                if (count == 1) ui::info(aurore::getStr("playshelf/install/done", packages[0].name, o.titles, mb_text(written)));
-                else ui::info(aurore::getStr("playshelf/install/done_many", count, mb_text(written)));
+    auto active = std::make_shared<Active>();
+    active->name = package.name;
+    s_active = active;
+    download_flow::show_pill();
+    ui::notify(aurore::getStr("playshelf/install/started", package.name), ui::Toast::Done);
+    ui::in_background("install", [package, policy, active]() {
+        const Outcome o = install_one(package, policy, active);
+        if (o.ok) aurore::Logger::info("install: {} installed ({} bytes)", package.name, o.written);
+        aurore::sync([package, o, active]() {
+            const bool cancelled = active->cancelled.load();
+            s_active.reset();
+            klog::debug("install", "install ended: cancelled {}, ok {}", cancelled, o.ok);
+            if (o.ok) {
+                klog::info("install", "{} installed, {} byte(s)", package.name, o.written);
+                rebuilt::note(o.programs);
+                ui::notify(aurore::getStr("playshelf/install/done_toast", package.name, mb_text(o.written)), ui::Toast::Done);
             } else if (cancelled) {
-                klog::info("install", "install cancelled at package {}/{}", i + 1, count);
+                klog::info("install", "install cancelled");
                 ui::notify("playshelf/install/cancelled"_i18n);
             } else if (o.unsigned_content) {
-                klog::info("install", "package {}/{}: asking to go on without a Nintendo signature", i + 1, count);
+                klog::info("install", "asking to go on without a Nintendo signature");
                 // A content stored compressed and not signed by Nintendo is a game rebuilt
                 // for the console's own compression: the body says what that costs.
                 ui::confirm(o.compressed_content ? aurore::getStr("playshelf/install/rebuilt_body", o.why)
                                                  : aurore::getStr("playshelf/install/unsigned_body", o.why),
                             "playshelf/install/unsigned_confirm"_i18n,
-                            [packages, i, after]() { run(packages, i, install::SignaturePolicy::Off, after); });
+                            [package]() { run(package, install::SignaturePolicy::Off); });
             } else {
-                klog::error("install", "package {}/{} failed: {}", i + 1, count, o.why);
-                aurore::Logger::warning("install: {} failed: {}", packages[i].name, o.why);
-                ui::error(aurore::getStr("playshelf/install/failed", packages[i].name), o.why);
+                klog::error("install", "{} failed: {}", package.name, o.why);
+                aurore::Logger::warning("install: {} failed: {}", package.name, o.why);
+                ui::error(aurore::getStr("playshelf/install/failed", package.name), o.why);
             }
-            if (i > first && after) after();   // one installed at least
+            download_flow::kick();   // the pill, and the queue waiting for the install
         });
     });
 }
@@ -284,6 +220,11 @@ void from_url()
         klog::info("install", "from_url refused: read-only mode");
         return;
     }
+    if (s_active) {
+        klog::debug("install", "from_url: an install is under way, asking to cancel it");
+        cancel_ask();
+        return;
+    }
     ui::prompt_text("playshelf/install/url_header"_i18n, s_last_url, 1024, [](const std::string& url) {
         if (!url.starts_with("https://") || url.size() <= 8) {
             klog::warn("install", "address refused: not https ({} char(s))", url.size());
@@ -292,18 +233,32 @@ void from_url()
         }
         s_last_url = url;
         klog::info("install", "install from an address: {}", klog::url_label(url));
-        run({ Package{ name_of(url), url, {}, "" } }, 0, install::SignaturePolicy::Require, nullptr);
+        run(Package{ name_of(url), url, {}, "" }, install::SignaturePolicy::Require);
     });
 }
 
-void install(const std::vector<Package>& packages, const std::function<void()>& after)
+bool busy()
 {
-    klog::debug("install", "install asked: {} package(s)", packages.size());
-    if (ui::refuse_read_only()) {
-        klog::info("install", "install refused: read-only mode");
-        return;
-    }
-    run(packages, 0, install::SignaturePolicy::Require, after);
+    return s_active != nullptr;
+}
+
+std::string summary()
+{
+    if (!s_active) return "";
+    if (!s_active->writing) return aurore::getStr("playshelf/install/pill_preparing", s_active->name);
+    return aurore::getStr("playshelf/install/pill", s_active->name, s_active->shown);
+}
+
+void cancel_ask()
+{
+    if (!s_active) return;
+    const std::shared_ptr<Active> active = s_active;
+    ui::confirm(aurore::getStr("playshelf/install/cancel_body", active->name), "playshelf/install/cancel_confirm"_i18n,
+                [active]() {
+                    if (s_active != active) return;   // it ended meanwhile
+                    klog::info("install", "cancel asked");
+                    active->cancelled = true;
+                });
 }
 
 }   // namespace install_flow

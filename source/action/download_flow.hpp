@@ -102,5 +102,7 @@ std::string summary();
 // job failed or waits paused, or the running one stands still); none when
 // the queue is empty.
 void show_pill();
+// An install from an address ended: the pill redrawn, the queue started if it waited for it.
+void kick();
 
 }   // namespace download_flow

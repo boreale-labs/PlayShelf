@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "action/download_flow.hpp"
+#include "action/install_flow.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -453,8 +454,9 @@ void run(download::Job& job)
 
 void start_next()
 {
-    if (!s_running.empty() || s_asking) {
-        klog::verbose("download", "start_next: busy (running {}, asking {})", !s_running.empty(), s_asking);
+    if (!s_running.empty() || s_asking || install_flow::busy()) {
+        klog::verbose("download", "start_next: busy (running {}, asking {}, install from an address {})", !s_running.empty(),
+                      s_asking, install_flow::busy());
         return;
     }
     const long i = download::next_job(s_jobs);
@@ -967,6 +969,13 @@ std::string summary()
     return aurore::getStr(waiting ? "playshelf/downloads/summary_waiting" : "playshelf/downloads/summary_paused", left);
 }
 
+void kick()
+{
+    klog::debug("download", "kick: an install from an address ended");
+    changed();
+    start_next();
+}
+
 void show_pill()
 {
     const bool stuck = std::any_of(s_jobs.begin(), s_jobs.end(), [](const download::Job& j) {
@@ -975,7 +984,9 @@ void show_pill()
     // A job standing still is amber too.
     const bool quiet = !s_running.empty() && now_seconds() - s_last_byte >= download::QUIET_SHOWN;
     klog::verbose("download", "pill: {} job(s), stuck {}, quiet {}", s_jobs.size(), stuck, quiet);
-    cadran::set_pill(summary(), "download", (stuck && s_running.empty()) || quiet ? cadran::Tone::WARN : cadran::Tone::OK);
+    std::string text = summary();
+    if (const std::string install = install_flow::summary(); !install.empty()) text = text.empty() ? install : install + " · " + text;
+    cadran::set_pill(text, "download", (stuck && s_running.empty()) || quiet ? cadran::Tone::WARN : cadran::Tone::OK);
 }
 
 }   // namespace download_flow
