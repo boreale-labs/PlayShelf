@@ -315,6 +315,8 @@
         "boreale": "Boréale homebrews"
     },
     "prefs": {
+        "section_tabs": "Tabs in the sidebar",
+        "tabs_note": "Home and Preferences always stay. A hidden tab keeps its settings, and a notification that opens one shows it until the next start.",
         "notices_others": "The other Boréale homebrews' notifications",
         "link_publish": "Publish PlayShelf's state (Boréale agent)",
         "agent_ntp": "Time server",

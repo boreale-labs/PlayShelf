@@ -18,6 +18,8 @@
 #include "action/not_interested.hpp"
 #include "action/ntp_pick_flow.hpp"
 #include "action/notices.hpp"
+#include "action/sidebar_logic.hpp"
+#include "activity/main_activity.hpp"
 #include "action/titledb_flow.hpp"
 #include "titledb/manifest.hpp"
 #include "action/peer_flow.hpp"
@@ -135,6 +137,20 @@ void save_sources()
     ui::save_config();
     titledb_flow::sources_changed();
 }
+
+// A sidebar tab's switch (config hidden_tabs): on, the tab is shown; the change shows at once.
+// The tabs keep their data, and the bell still counts what they hold.
+void init_tab_toggle(aurore::BooleanCell* cell, const char* tab)
+{
+    const std::string name = tab;
+    cell->init(tab_name(name), !sidebar_logic::is_hidden(config::get().hidden_tabs, name), [name](bool shown) {
+        klog::info("prefs", "sidebar tab '{}' {}", name, shown ? "shown" : "hidden");
+        config::get().hidden_tabs = sidebar_logic::set_hidden(config::get().hidden_tabs, name, !shown);
+        klog::debug("prefs", "{} tab(s) hidden", config::get().hidden_tabs.size());
+        ui::save_config();
+        MainActivity::apply_hidden_tabs();
+    });
+}
 }   // namespace
 
 PreferencesTab::PreferencesTab()
@@ -174,6 +190,15 @@ PreferencesTab::PreferencesTab()
         });
         return true;
     });
+
+    // The sidebar's tabs, each shown or hidden (Home and Preferences stay).
+    static_assert(sizeof(config::HIDEABLE_TABS) / sizeof(config::HIDEABLE_TABS[0]) == 4, "a switch for each tab that can be hidden");
+    init_tab_toggle(tab_library, "library");
+    init_tab_toggle(tab_catalogue, "catalogue");
+    init_tab_toggle(tab_downloads, "downloads");
+    init_tab_toggle(tab_about, "about");
+    tabs_note->setSingleLine(false);
+    tabs_note->setText("playshelf/prefs/tabs_note"_i18n);
 
     // The other Boréale homebrews' notices in the bell (action/notices).
     notices_others->init("playshelf/prefs/notices_others"_i18n, config::get().notices_others, [](bool on) {
@@ -397,6 +422,7 @@ PreferencesTab::PreferencesTab()
     for (const auto& i : prefs_rows::ICONS) lines.emplace_back(i.id, i.icon);
     this->list.tiles(tiles, false);
     lines.insert(lines.end(), {
+        { "pf_tab_library", "shelf" }, { "pf_tab_catalogue", "server" }, { "pf_tab_downloads", "download" }, { "pf_tab_about", "info" },
         { "pf_notices_others", "bell" }, { "pf_link_publish", "upload" }, { "pf_agent", "server" }, { "pf_agent_ntp", "globe" }, { "pf_link_conf", "globe" },
         { "pf_keep_awake", "bolt" }, { "pf_saves_before_update", "save" }, { "pf_sd_launcher", "folder" }, { "pf_nup_split", "list" }, { "pf_share_files", "upload" }, { "pf_compression", "save" }, { "pf_connections", "server" },
         { "pf_prefetch", "folder" }, { "pf_screen_off", "eye" },
@@ -585,6 +611,8 @@ void PreferencesTab::refresh()
     const auto& cfg = config::get();
     look.refresh();
     start_tab->setDetailText(tab_name(config::START_TABS[index_of(config::START_TABS, cfg.start_tab)]));
+    for (auto [cell, tab] : { std::pair{ tab_library, "library" }, { tab_catalogue, "catalogue" }, { tab_downloads, "downloads" }, { tab_about, "about" } })
+        cell->setOn(!sidebar_logic::is_hidden(cfg.hidden_tabs, tab), false);
     notices_others->setOn(cfg.notices_others, false);
     link_publish->setOn(cfg.link_publish, false);
     this->show_agent();

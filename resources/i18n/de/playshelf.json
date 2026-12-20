@@ -315,6 +315,8 @@
         "boreale": "Boréale-Homebrews"
     },
     "prefs": {
+        "section_tabs": "Tabs in der Seitenleiste",
+        "tabs_note": "Start und Optionen bleiben immer sichtbar. Ein ausgeblendeter Tab behält seine Einstellungen, und eine Benachrichtigung, die ihn öffnet, zeigt ihn bis zum nächsten Start.",
         "notices_others": "Benachrichtigungen der anderen Boréale-Homebrews",
         "link_publish": "Publish PlayShelf's state (Boréale agent)",
         "agent_ntp": "Zeitserver",

@@ -315,6 +315,8 @@
         "boreale": "Boréale 自制软件"
     },
     "prefs": {
+        "section_tabs": "侧边栏标签页",
+        "tabs_note": "“主页”和“偏好设置”始终显示。隐藏的标签页会保留其设置；通知打开它时，会显示到下次启动为止。",
         "notices_others": "其他 Boréale homebrew 的通知",
         "link_publish": "Publish PlayShelf's state (Boréale agent)",
         "agent_ntp": "时间服务器",

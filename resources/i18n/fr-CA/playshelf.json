@@ -315,6 +315,8 @@
         "boreale": "Homebrews Boréale"
     },
     "prefs": {
+        "section_tabs": "Onglets de la barre latérale",
+        "tabs_note": "Accueil et Préférences restent toujours. Un onglet masqué garde ses réglages, et une notification qui en ouvre un l'affiche jusqu'au prochain démarrage.",
         "notices_others": "Les notifications des autres homebrews Boréale",
         "link_publish": "Publier l'état de PlayShelf (agent Boréale)",
         "agent_ntp": "Serveur de temps",

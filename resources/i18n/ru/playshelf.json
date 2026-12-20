@@ -315,6 +315,8 @@
         "boreale": "Хоумбрю Boréale"
     },
     "prefs": {
+        "section_tabs": "Вкладки боковой панели",
+        "tabs_note": "«Главная» и «Настройки» остаются всегда. Скрытая вкладка сохраняет свои настройки, а уведомление, которое её открывает, показывает её до следующего запуска.",
         "notices_others": "Уведомления других homebrew Boréale",
         "link_publish": "Publish PlayShelf's state (Boréale agent)",
         "agent_ntp": "Сервер времени",
