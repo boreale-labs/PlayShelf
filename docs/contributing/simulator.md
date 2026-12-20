@@ -46,7 +46,6 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PLAYSHELF_SIM_NO_FESTIVE=1` | Not the console: no Christmas decor (the kit draws a garland and firs from 1 to 28 December), so screenshots that compare do not change with the date |
 | `PLAYSHELF_SIM_AMS_GIT=1a2b3c4d` | Not the console: the revision of the running Atmosphère build, as the kit reads it (the restart notice and the report compare it with the one on the card); none by default |
 | `PLAYSHELF_SIM_BATTERY_LOW=1` | Not the console: the controllers' battery is low, so the HOME light (Preferences › Controller light) holds back from lighting up |
-| `PLAYSHELF_SIM_KAIHEN=1` | Not the console: a Switch 2 under kaiHEN, no Atmosphère (the kit's platform detection) |
 | `PLAYSHELF_SIM_KEEP_AWAKE_FAIL=1` | Not the console: the system refuses to turn the automatic sleep off (a system older than 5.0.0), to see the journal say so once |
 | `PLAYSHELF_SIM_FREEZE_WATCH=1` | Not the console: the kit's freeze watch runs without the developer mode (a freeze of the UI thread of 250 ms or more is logged `[counted]`, or `[loading]` during the loading scene); the desktop smoke sets it and fails on a counted freeze |
 | `PLAYSHELF_SIM_VERSION=1.0.0:1a2b3c4` | Not the console: the version and commit the header's badge shows (`1.0.0:` for a release), not the build's own, for screenshots that compare |
