@@ -44,6 +44,11 @@ class PreferencesTab : public TabBase
     AURORE_BIND(aurore::Box,         reminders_box, "pf_reminders_box");
     AURORE_BIND(aurore::DetailCell,  start_tab,     "pf_start_tab");
     AURORE_BIND(aurore::BooleanCell, notices_others, "pf_notices_others");
+    AURORE_BIND(aurore::BooleanCell, tab_library,    "pf_tab_library");
+    AURORE_BIND(aurore::BooleanCell, tab_catalogue,  "pf_tab_catalogue");
+    AURORE_BIND(aurore::BooleanCell, tab_downloads,  "pf_tab_downloads");
+    AURORE_BIND(aurore::BooleanCell, tab_about,      "pf_tab_about");
+    AURORE_BIND(aurore::Label,       tabs_note,      "pf_tabs_note");
     AURORE_BIND(aurore::BooleanCell, keep_awake,     "pf_keep_awake");
     AURORE_BIND(aurore::BooleanCell, saves_before_update, "pf_saves_before_update");
     AURORE_BIND(aurore::BooleanCell, sd_launcher,    "pf_sd_launcher");

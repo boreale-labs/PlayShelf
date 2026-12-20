@@ -315,6 +315,8 @@
         "boreale": "Boréale 홈브류"
     },
     "prefs": {
+        "section_tabs": "사이드바 탭",
+        "tabs_note": "홈과 환경 설정은 항상 표시됩니다. 숨긴 탭도 설정은 유지되며, 알림으로 열면 다음 시작 때까지 표시됩니다.",
         "notices_others": "다른 Boréale 홈브루의 알림",
         "link_publish": "Publish PlayShelf's state (Boréale agent)",
         "agent_ntp": "시간 서버",
