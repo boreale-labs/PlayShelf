@@ -21,3 +21,7 @@ CC=clang CXX=clang++ cmake -B build-tidy -S . -DAURORE_PLATFORM=DESKTOP \
   -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON
 run-clang-tidy -p build-tidy -quiet "$PWD/source/"
 ```
+
+## What a pull request runs
+
+`build.yml` starts with a `changes` job that lists the pull request's files. A pull request that only touches documents, plans or templates skips the builds; one that touches the parsers (`source/install/`, `source/library/`, `source/lantern_app/`…), the build or the workflows, or that carries the `ci-full` label, also runs the clang suites and the fuzzers. A push to `main` skips the clang suites (the pull request proved the same tree), and the whole build runs every night and on a release. The only required check of the build is `ci-ok`: it passes when every job passed or was skipped, and fails if one failed or was cancelled.

@@ -9,6 +9,8 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+    # Documents alone cannot introduce a finding.
+    paths-ignore: [ 'docs/**', 'plans/**', '**.md' ]
   # A required check must report in the merge queue too (pr-title.yml).
   merge_group:
   schedule:
