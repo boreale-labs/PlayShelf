@@ -254,6 +254,42 @@ void test_packages()
     CHECK(!package_open(junk));
 }
 
+// A title whose content meta lists more control NCAs than programs (a second
+// and a third control beside the one program). Goldleaf once crashed on such a
+// package; here every content is written and registered like any other.
+void test_several_controls()
+{
+    Title t = application();
+    std::vector<ContentInfo> infos = {t.program_info, t.control_info};
+    size_t extras = 0;
+    for (uint8_t i = 0; i < 2; i++) {
+        const Bytes extra = content_nca(2, 0x600 + 0x100u * i, i ? "control-c" : "control-b");
+        extras += extra.size();
+        infos.push_back(info_of(extra, ContentType::Control, (uint8_t)(0x23 + i)));
+        t.files.push_back({content_id_hex(infos.back().id) + ".nca", extra});
+    }
+    t.cnmt = packaged_cnmt(MetaType::Application, 0x0100000000010000ull, 0, infos);
+    put_le32(t.cnmt.data() + 0x20 + 8, 0x0c000000);
+    t.meta_nca = cnmt_nca(t.cnmt);
+    t.files[0] = {content_id_hex(t.meta_id) + ".cnmt.nca", t.meta_nca};
+    for (const Bytes& pkg : {nsp(t), xci(t)}) {
+        FakeConsole c;
+        uint64_t    last = 0, total = 0;
+        InstallCallbacks cb;
+        cb.progress = [&](uint64_t done, uint64_t all, const std::string&) { last = done; total = all; };
+        const Run r = install(c, pkg, {SignaturePolicy::Off, false}, cb);
+        CHECK(r.prepared && r.ok);
+        if (!r.ok) fprintf(stderr, "  %s\n", r.why.c_str());
+        CHECK(c.contents.size() == 5);   // the meta, the program, three controls
+        for (const ContentInfo& i : infos) CHECK(c.contents.count(i.id) == 1);
+        CHECK(c.held.empty() && c.app_records.size() == 1 && c.tickets.size() == 1);
+        CHECK(total == last && total == t.meta_nca.size() + t.program.size() + t.control.size() + extras);
+        // Again: nothing to write, the record set anew.
+        const Run again = install(c, pkg);
+        CHECK(again.ok && c.contents.size() == 5);
+    }
+}
+
 void test_prepare_refuses()
 {
     const Title t = application();
@@ -599,6 +635,7 @@ void test_pause_resume()
 int main()
 {
     test_packages();
+    test_several_controls();
     test_prepare_refuses();
     test_signatures();
     test_rebuilt();
