@@ -28,6 +28,10 @@ Une connexion perdue ou un serveur qui ne peut pas répondre pour le moment : Pl
 
 Un contenu qui n'est pas signé par Nintendo arrête son paquet : il a peut-être été modifié ou endommagé. **Installer quand même** continue, à vos risques.
 
+## Installer depuis une URL
+
+*À propos › Développeur › Installer depuis une URL* installe un paquet depuis une adresse HTTPS en arrière-plan : aucune fenêtre ne bloque l'écran, la pastille de l'en-tête affiche *Installation de nom · 34 %* avec le résumé des téléchargements, et une notification dit quand c'est fini ou en échec. Rouvrir la même entrée l'annule (rien n'en reste sur la console). Une seule installation à la fois : la file de téléchargements l'attend, et l'entrée est refusée tant qu'un téléchargement s'installe.
+
 ## Les paquets NUP
 
 Un serveur peut proposer un jeu en paquet **NUP**, le format que lisent les launchers de la Switch 2. PlayShelf n'en installe jamais : il le **télécharge dans le dossier `/Games/` de la carte SD**, et le launcher que vous avez installé (N Launcher, NX2 BreRun…) le lance.

@@ -27,6 +27,7 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PLAYSHELF_SIM_LATEST_OF=owner/name=1.2.0;…` | Not the console: the newest release of other Boréale homebrews, by their repository, for the update check made for all (`config/boreale/updates.conf`) |
 | `PLAYSHELF_SIM_NOW=<POSIX seconds>` | A frozen console time (with `TZ=` for its time zone) |
 | `PLAYSHELF_SIM_NO_CFW=1` | No Atmosphère |
+| `PLAYSHELF_SIM_KAIHEN=1` | A Switch 2 under kaiHEN (no Atmosphère; the kit reads it, PlayShelf does not use it) |
 | `PLAYSHELF_SIM_MODULES=agent:running` | Sysmodules running at start (`name:running`, comma-separated; `agent`, or a program id in hex): a module starts only when its `exefs.nsp` is on the simulated SD card (boreale-kit's `sim_sysmodule.c`) |
 | `PLAYSHELF_SIM_AGENT_RELEASE=1.2.0` | boreale-link's latest agent release, as *Boréale agent › Check for a newer agent* sees it: a version number (a release of that version, with the exefs's SHA-256 in its manifest), `none` (no release published) or `offline` |
 | `PLAYSHELF_SIM_BUNDLED=<folder>` | The folder holding the sysmodules PlayShelf carries (`agent/exefs.nsp` and `version.txt`), in place of the romfs's: the *Boréale agent* screen then offers an update; the desktop smoke makes one |
