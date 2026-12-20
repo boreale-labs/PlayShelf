@@ -106,6 +106,9 @@
     "no_cfw": {
       "label": "Без Atmosphère"
     },
+    "kaihen": {
+      "label": "Switch 2 под kaiHEN"
+    },
     "emummc": {
       "label": "emuMMC"
     },
