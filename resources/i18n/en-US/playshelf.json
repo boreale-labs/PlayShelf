@@ -444,7 +444,6 @@
         "pause_all": "Pause all",
         "resume_all": "Resume all",
         "clear": "Clear installed",
-        "keep_awake": "Stay awake while downloading",
         "share_files": "Share homebrew with the network",
         "share_none": "Nothing to share yet",
         "share_held": "{} files shared",

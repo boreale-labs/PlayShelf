@@ -49,7 +49,11 @@
   {"name": "no_festive", "group": "capture", "type": "bool", "panel": false},
   {"name": "freeze_watch", "group": "capture", "type": "bool", "panel": false},
   {"name": "cut_text", "group": "capture", "type": "text", "panel": false},
-  {"name": "focus_log", "group": "capture", "type": "bool", "panel": false}
+  {"name": "focus_log", "group": "capture", "type": "bool", "panel": false},
+  {"name": "ams_git", "group": "capture", "type": "text", "panel": false},
+  {"name": "battery_low", "group": "capture", "type": "bool", "panel": false},
+  {"name": "keep_awake_fail", "group": "capture", "type": "bool", "panel": false},
+  {"name": "home_block_fail", "group": "capture", "type": "bool", "panel": false}
  ],
  "presets": [
   {"id": "default", "params": {}},

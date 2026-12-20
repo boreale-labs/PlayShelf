@@ -42,7 +42,7 @@ Ein Server kann ein Spiel als **NUP**-Paket anbieten, das Format, das die Launch
 
 Unter der Warteschlange und in [`config.json`](config.md):
 
-- **Kein Standby während Downloads**: Die Konsole geht nicht von selbst in den Ruhemodus, solange Downloads laufen (standardmäßig an).
+- Die Konsole geht während Downloads nie von selbst in den Ruhemodus (nichts einzustellen). *Einstellungen › Konsole wach halten* hält sie wach, solange PlayShelf läuft. Mit *Controller-Licht* pulsiert die HOME-Leuchte eines rechten Joy-Con oder Pro Controllers während eines Downloads und blinkt bei einem Fehler, bis du diesen Bildschirm öffnest; mit *Haptisches Feedback* vibriert der Controller, wenn ein Download fertig ist oder scheitert.
 - **Homebrews im Netzwerk teilen** (standardmäßig aus): siehe [Server › Homebrew](servers.md#homebrew).
 - **Verbindungen pro Download**, 1 bis 8 (standardmäßig 4): wie viele Anfragen *Von einer URL installieren* (*Info › Hilfe & Diagnose*) gleichzeitig stellt, jede für ein 4-MB-Stück des Pakets. Die Pakete eines Bibliotheksservers werden über eine Verbindung geholt und dort fortgesetzt, wo sie stehen blieben.
 - **Im Voraus laden**: Während ein Paket installiert wird, werden das nächste oder die nächsten zwei auf die SD-Karte geholt, wenn sie Platz für sie und ihre Installation hat; ihre Installation startet dann aus der Datei. Jedes braucht bis zu seiner Installation seine Größe doppelt auf der SD-Karte (standardmäßig aus).

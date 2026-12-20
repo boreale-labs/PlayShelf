@@ -246,7 +246,14 @@ static void load_shared()
     read_bool(j, "notices_others", c.notices_others);
     read_bool(j, "link_publish", c.link_publish);
     read_bool(j, "look_shared", c.look_shared);
-    read_bool(j, "keep_awake", c.keep_awake);
+    read_bool(j, "keep_awake_always", c.keep_awake);
+    read_bool(j, "controller_led", c.controller_led);
+    read_bool(j, "haptics", c.haptics);
+    // Migration (2026-12-20): "keep_awake" used to mean "awake while downloads run";
+    // downloads now always hold the console awake (kit keep_awake::Guard) and the
+    // key is retired for "keep_awake_always". Dropped from the kept keys so it
+    // does not stay in the file; remove this line once the release after this one ships.
+    s_file.erase("keep_awake");
     read_bool(j, "saves_before_update", c.saves_before_update);
     read_bool(j, "sd_launcher", c.sd_launcher);
     read_bool(j, "nup_split", c.nup_split);
@@ -334,7 +341,9 @@ bool snapshot(Snapshot& snap)
     j["notices_others"]   = s_config.notices_others;
     j["link_publish"]     = s_config.link_publish;
     j["look_shared"]      = s_config.look_shared;
-    j["keep_awake"] = s_config.keep_awake;
+    j["keep_awake_always"] = s_config.keep_awake;
+    j["controller_led"] = s_config.controller_led;
+    j["haptics"] = s_config.haptics;
     j["saves_before_update"] = s_config.saves_before_update;
     j["sd_launcher"] = s_config.sd_launcher;
     j["nup_split"] = s_config.nup_split;

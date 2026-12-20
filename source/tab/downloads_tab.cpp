@@ -1,6 +1,8 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "tab/downloads_tab.hpp"
 
+#include "core/led.h"
+
 #include <algorithm>
 #include <format>
 
@@ -131,6 +133,12 @@ DownloadsTab::~DownloadsTab()
 {
     klog::debug("downloads", "downloads tab deleted");
     download_flow::unlisten(this->listener);
+}
+
+void DownloadsTab::willAppear(bool resetState)
+{
+    TabBase::willAppear(resetState);
+    led_ack();
 }
 
 void DownloadsTab::refresh()

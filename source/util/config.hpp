@@ -43,7 +43,6 @@ struct Config : kit_settings::Settings
     bool        compression = false;   // the storage screen offers to compress a game (action/compress_flow)
     int         compress_threads = 1;  // threads that compress a game (action/compress_flow), 1 to 4; no screen sets it yet
     bool        saves_before_update = true;   // an update's saves are copied to the SD card before it installs (action/download_flow)
-    bool        keep_awake = true;     // the console does not go to sleep while downloads run (action/download_flow)
     int         connections = 4;       // a download's connections at once (install/split_stream), 1 to 8
     int         screen_off_minutes = 0; // Downloads › Turn the screen off after (action/screen_flow), 0 (never) to 30
     bool        sd_launcher = false;   // the user has a launcher that runs a `nup` from the SD card: the Catalogue offers them (action/library_flow, lantern_app/nup_place)

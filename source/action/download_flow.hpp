@@ -18,8 +18,7 @@
 // Before the first job of a run: whether the console patches signature
 // checks (util/patches; asked to go on when nothing is found). Before each
 // job: the placeholders no job keeps are deleted. While jobs run, the
-// console does not go to sleep by itself (Downloads › Stay awake while
-// downloading, core/awake).
+// console does not go to sleep by itself (the kit's keep_awake::Guard).
 //
 // Everything here runs on the UI thread; listeners are told of every
 // change (a job's state, its progress at most twice a second).
@@ -88,8 +87,6 @@ void find_again(const std::string& id);
 std::optional<std::pair<uint64_t, uint64_t>> ahead_of(const std::string& id);
 void prefetch_changed();
 
-// The setting changed: the console kept awake or not, while a job runs.
-void keep_awake_changed();
 
 // Told of every change, on the UI thread; returns an id for unlisten().
 int  listen(std::function<void()> changed);

@@ -45,7 +45,7 @@ A server can offer a game as a **NUP** package, the format the Switch 2 launcher
 
 Under the queue, and in [`config.json`](config.md):
 
-- **Stay awake while downloading**: the console does not go to sleep by itself while downloads run (on by default).
+- The console never goes to sleep by itself while downloads run (nothing to set). *Preferences › Keep the console awake* keeps it awake for as long as PlayShelf runs. With *Preferences › Controller light* on, the HOME light of a right Joy-Con or a Pro Controller pulses while a download runs and blinks when one failed, until you open this screen; with *Haptic feedback* on, the controller vibrates when a download is done or fails.
 - **Share homebrew with the network** (off by default): see [Servers › Homebrew](servers.md#homebrew).
 - **Connections per download**, 1 to 8 (4 by default): how many requests *Install from a URL* (*About › Developer*) makes at once, each for a 4 MB piece of the package. A library server's packages are fetched by one connection, resumed where it stopped.
 - **Fetch ahead**: while a package installs, the next one or two are fetched to the SD card, when it has room for them and their install; their install then starts from the file. Each takes its size twice on the SD card until it is installed (off by default).

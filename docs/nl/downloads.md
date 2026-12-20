@@ -42,7 +42,7 @@ Een server kan een spel aanbieden als **NUP**-pakket, het formaat dat de launche
 
 Onder de wachtrij, en in [`config.json`](config.md):
 
-- **Geen slaapstand tijdens downloads**: de console gaat niet uit zichzelf in de slaapstand zolang er downloads lopen (standaard aan).
+- De console gaat tijdens downloads nooit uit zichzelf in de slaapstand (niets in te stellen). *Voorkeuren › Console wakker houden* houdt hem wakker zolang PlayShelf draait. Met *Controllerlicht* pulseert het HOME-lampje van een rechter Joy-Con of Pro Controller tijdens een download en knippert het bij een mislukte download, tot je dit scherm opent; met *Haptische feedback* trilt de controller als een download klaar is of mislukt.
 - **Homebrews delen met het netwerk** (standaard uit): zie [Servers › Homebrew](servers.md#homebrew).
 - **Verbindingen per download**, 1 tot 8 (standaard 4): hoeveel verzoeken *Installeren vanaf een URL* (*Info › Hulp en diagnose*) tegelijk doet, elk voor een stuk van 4 MB van het pakket. De pakketten van een bibliotheekserver worden met één verbinding opgehaald, hervat waar het stopte.
 - **Vooraf downloaden**: terwijl een pakket wordt geïnstalleerd, worden het volgende of de twee volgende naar de SD-kaart opgehaald, als er ruimte is voor ze en hun installatie; hun installatie start dan vanuit het bestand. Elk neemt zijn grootte tweemaal in op de SD-kaart tot het is geïnstalleerd (standaard uit).

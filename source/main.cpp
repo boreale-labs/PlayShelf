@@ -58,6 +58,9 @@
 #include "tab/preferences_tab.hpp"
 #include "tab/tab_base.hpp"
 #include "ui/festive_overlay.hpp"
+#include "action/led_flow.hpp"
+#include "action/critical_section_flow.hpp"
+#include "util/keep_awake.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
 #include "util/klog.hpp"
@@ -323,6 +326,8 @@ void shut_down()
     frame_stats_flow::stop();
     peer_flow::shutdown();
     screen_flow::stop();
+    led_flow::shutdown();   // every light out, the restart one stays
+    keep_awake::set_always(false);
     cpu_boost::release_all();
     app::shutdown();
     http::cleanup();
@@ -389,6 +394,7 @@ void trace_screens()
 bool run_frame()
 {
     if (!aurore::Application::mainLoop()) return false;
+    led_flow::tick();   // the HOME light, looked at twice a second at most
     trace_screens();
     // The lines the session file waits for, written off the UI thread
     // once they waited long enough (util/session_log.hpp).
@@ -460,9 +466,15 @@ int main(int argc, char* argv[])
         const auto& c = config::get();
         klog::debug("config", "language {}, theme {}, text size {}, start tab {}, developer mode {}, read-only {}", c.look.language, c.look.theme,
                     c.look.text_size, c.start_tab, c.dev_mode, app::read_only());
-        klog::debug("config", "downloads: {} connection(s), prefetch {}, keep awake {}, screen off {} min; log level {} ({} KB x {} files)",
-                    c.connections, c.prefetch, c.keep_awake, c.screen_off_minutes, c.log_level, c.log_max_kb, c.log_keep_files);
+        klog::debug("config", "downloads: {} connection(s), prefetch {}, screen off {} min; log level {} ({} KB x {} files)",
+                    c.connections, c.prefetch, c.screen_off_minutes, c.log_level, c.log_max_kb, c.log_keep_files);
+        klog::debug("config", "controller: light {}, haptics {}; console kept awake while running {}", c.controller_led, c.haptics,
+                    c.keep_awake);
     }
+    // The kit's controller light (Preferences › Controller light) reads its setting here;
+    // "keep the console awake" holds the sleep off for as long as the app runs when on.
+    led_flow::install();
+    keep_awake::set_always(config::get().keep_awake);
     mark_step(StartupStep_Preferences, "Preferences");
 
     // PlayShelf's own theme keys and image slot, before Aurore starts: the
@@ -475,6 +487,7 @@ int main(int argc, char* argv[])
         session_log::end("exit: Aurore could not start");
         return EXIT_FAILURE;
     }
+    critical_section_flow::install();   // a close request is held back while the SD card is being written
     mark_step(StartupStep_Borealis, "Borealis");
 
     // From 1 to 28 December: the garland and the firs over the screens, and

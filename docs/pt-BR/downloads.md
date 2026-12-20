@@ -42,7 +42,7 @@ Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launcher
 
 Sob a fila, e em [`config.json`](config.md):
 
-- **Não suspender durante os downloads**: o console não entra em repouso sozinho enquanto há downloads em andamento (ativado por padrão).
+- O console nunca entra em repouso sozinho durante os downloads (nada a ajustar). *Preferências › Manter o console ativo* o mantém acordado enquanto o PlayShelf estiver aberto. Com *Luz do controle*, a luz HOME de um Joy-Con direito ou de um Pro Controller pulsa durante um download e pisca quando um falhou, até você abrir esta tela; com *Resposta háptica*, o controle vibra quando um download termina ou falha.
 - **Partilhar homebrews com a rede** (desativado por padrão): veja [Servidores › Homebrew](servers.md#homebrew).
 - **Conexões por download**, de 1 a 8 (4 por padrão): quantas requisições *Instalar a partir de uma URL* (*Sobre › Ajuda e diagnóstico*) faz ao mesmo tempo, cada uma para um pedaço de 4 MB do pacote. Os pacotes de um servidor de biblioteca são baixados por uma conexão, retomada de onde parou.
 - **Baixar antecipadamente**: enquanto um pacote é instalado, o próximo ou os dois próximos são baixados para o cartão SD, quando ele tem espaço para eles e para a instalação deles; a instalação deles começa então a partir do arquivo. Cada um ocupa o dobro do seu tamanho no cartão SD até ser instalado (desativado por padrão).

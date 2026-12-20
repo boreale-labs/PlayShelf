@@ -444,7 +444,6 @@
         "pause_all": "Приостановить все",
         "resume_all": "Продолжить все",
         "clear": "Убрать установленные",
-        "keep_awake": "Не засыпать во время загрузок",
         "share_files": "Делиться homebrew с сетью",
         "share_none": "Nothing to share yet",
         "share_held": "{} files shared",

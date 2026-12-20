@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "util/critical_section.hpp"
 #include "action/local_saves_flow.hpp"
 
 #include <algorithm>
@@ -168,6 +169,7 @@ void restore_picked(uint64_t title_id, const std::string& name, const CoreSaveUs
     const std::string kept = dir + "/" + local_backups::safety_name(ui::today_date(), ui::now_hms());
     klog::info("saves", "restore of {:016X} from {} starts", title_id, copy.name);
     ui::in_background("local saves restore", [title_id, name, user, zip, kept]() {
+        critical_section::Guard critical("local saves restore");   // HOME blocked and the exit held back while this writes
         const auto  t_start = std::chrono::steady_clock::now();
         bool        put_back = false;
         std::string why;

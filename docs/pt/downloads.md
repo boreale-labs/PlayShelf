@@ -42,7 +42,7 @@ Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launcher
 
 Sob a fila, e em [`config.json`](config.md):
 
-- **Evitar o modo de descanso durante as transferências**: a consola não entra em suspensão sozinha enquanto as transferências decorrem (ativado por predefinição).
+- A consola nunca entra em suspensão sozinha durante as transferências (nada a definir). *Preferências › Manter a consola ativa* mantém-na acordada enquanto o PlayShelf estiver aberto. Com *Luz do comando*, a luz HOME de um Joy-Con direito ou de um Pro Controller pulsa durante uma transferência e pisca quando uma falhou, até abrir este ecrã; com *Resposta háptica*, o comando vibra quando uma transferência termina ou falha.
 - **Partilhar homebrews com a rede** (desativado por predefinição): veja [Servidores › Homebrew](servers.md#homebrew).
 - **Ligações por transferência**, de 1 a 8 (4 por predefinição): quantos pedidos *Instalar a partir de um URL* (*Sobre › Ajuda e diagnóstico*) faz ao mesmo tempo, cada um para um bloco de 4 MB do pacote. Os pacotes de um servidor de biblioteca são obtidos por uma só ligação, retomada onde parou.
 - **Transferir antecipadamente**: enquanto um pacote é instalado, o seguinte ou os dois seguintes são obtidos para o cartão SD, quando este tem espaço para eles e para a sua instalação; a sua instalação começa então a partir do ficheiro. Cada um ocupa o dobro do seu tamanho no cartão SD até ser instalado (desativado por predefinição).

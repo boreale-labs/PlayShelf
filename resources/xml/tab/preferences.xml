@@ -5,7 +5,7 @@
      tiles and lines, then PlayShelf's start tab, then the intro, decor and
      support switches), the other homebrews' notices and the agent, the
      sidebar's tabs (each one shown or hidden), how
-     downloads run (awake, connections, fetched ahead, the screen) and whether
+     downloads run (connections, fetched ahead, the screen) and whether
      homebrew files are shared with the network, the title database (the
      names and icons every tab falls back on) and the logs (the journal's
      level and rotation, what is kept of the reports, the journal screen).
@@ -48,7 +48,6 @@
             <aurore:BooleanCell id="pf_tab_about"/>
             <aurore:Label id="pf_tabs_note" text="" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3"/>
             <aurore:Header title="@i18n/playshelf/tabs/downloads" marginTop="24" marginBottom="8"/>
-            <aurore:BooleanCell id="pf_keep_awake"/>
             <aurore:BooleanCell id="pf_saves_before_update"/>
             <aurore:BooleanCell id="pf_sd_launcher"/>
             <aurore:BooleanCell id="pf_nup_split"/>

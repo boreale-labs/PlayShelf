@@ -49,7 +49,6 @@ class PreferencesTab : public TabBase
     AURORE_BIND(aurore::BooleanCell, tab_downloads,  "pf_tab_downloads");
     AURORE_BIND(aurore::BooleanCell, tab_about,      "pf_tab_about");
     AURORE_BIND(aurore::Label,       tabs_note,      "pf_tabs_note");
-    AURORE_BIND(aurore::BooleanCell, keep_awake,     "pf_keep_awake");
     AURORE_BIND(aurore::BooleanCell, saves_before_update, "pf_saves_before_update");
     AURORE_BIND(aurore::BooleanCell, sd_launcher,    "pf_sd_launcher");
     AURORE_BIND(aurore::BooleanCell, nup_split,      "pf_nup_split");
