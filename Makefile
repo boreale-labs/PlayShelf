@@ -239,6 +239,9 @@ nup_place_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 nup_place_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/nup_place: $(LANTERN_LIB)
 
+# A launcher found on the card, and SeedSwap's dump_dirs completed with the deposit folder.
+launchers_SRC   := source/lantern_app/launchers.cpp $(KIT)/util/paths.cpp tests/launchers/test.cpp
+
 # An app's whole life: read, installed, updated by a delta from the SD card's copy, removed.
 homebrew_cycle_SRC   := source/lantern_app/delta.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp source/homebrew/install.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_cycle/test.cpp
 homebrew_cycle_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
