@@ -341,6 +341,17 @@ void test_deposit_folder()
     CHECK(deposit() == "/nx2-flow/games/");
     set_deposit(DEFAULT_DEPOSIT);
     CHECK(deposit() == DEFAULT_DEPOSIT);
+
+    // Nothing chosen: the platform's own folder (a platform that cannot install uses /games/); a choice wins, a bad one falls back.
+    CHECK(resolve_deposit("", true) == "/Games/" && resolve_deposit("", false) == "/games/");
+    CHECK(resolve_deposit("/nx2-flow/games", false) == "/nx2-flow/games/" && resolve_deposit("/Games/", false) == "/Games/");
+    CHECK(resolve_deposit("/a/../b/", true) == "/Games/" && resolve_deposit("games", false) == "/games/");
+    CHECK(deposit_choices(false) == std::vector<std::string>({ "/games/", "/nx2-flow/games/" }));
+    CHECK(deposit_choices(true) == std::vector<std::string>({ "/Games/", "/nx2-flow/games/" }));
+    set_deposit(resolve_deposit("", false));
+    const auto launcher = nup_plan("Some Game", "0100000000001000", 0, 1000, false);
+    CHECK(launcher.size() == 1 && launcher[0].path == "/games/" + plain[0].path.substr(std::string("/Games/").size()));
+    set_deposit(DEFAULT_DEPOSIT);
 }
 }   // namespace
 
