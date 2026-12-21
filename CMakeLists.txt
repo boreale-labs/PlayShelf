@@ -194,7 +194,7 @@ list(APPEND PLAYSHELF_LIBS playshelf_lz4)
 
 # Sources: UI (C++) + service layer. The real service layer (source/core/*.c)
 # talks to libnx and is Switch-only; the desktop build swaps in the simulated
-# backend from source/kit/sim/ so the UI can be run and screenshotted on a PC.
+# backend (source/sim/ and the kit's sim/) so the UI can be run and screenshotted on a PC.
 # The kit (boreale-labs/boreale-kit, a submodule in library/boreale-kit) is built from
 # its sources with PlayShelf's toolchain and flags, as the sources of source/kit are.
 set(BOREALE_KIT ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-kit/source)

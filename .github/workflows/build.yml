@@ -615,11 +615,33 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: gh release upload "$TAG" playshelf.nro playshelf.zip compat.json compat-1.json SHA256SUMS.txt --clobber
 
+  # A pull request may carry its before/after pictures in .pr-captures/ while
+  # it is reviewed; they must be gone before the merge. No other job waits for
+  # this one: they all report while the pictures are there, `ci-ok` stays red.
+  pr-captures:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+          sparse-checkout: .pr-captures
+          sparse-checkout-cone-mode: false
+      - name: No PR screenshot left in the tree
+        run: |
+          left=$(git ls-files .pr-captures)
+          if [ -n "$left" ]; then
+            echo "::error::.pr-captures/ is still in the tree: remove it before the merge"
+            echo "$left"
+            exit 1
+          fi
+
   # The one check the branch ruleset requires: it reports whatever was
   # skipped, and fails if a job failed or was cancelled.
   ci-ok:
     if: always()
-    needs: [ changes, meta, host-tests, host-tests-clang, desktop, draw-budget, switch ]
+    needs: [ pr-captures, changes, meta, host-tests, host-tests-clang, desktop, draw-budget, switch ]
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
