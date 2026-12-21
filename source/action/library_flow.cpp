@@ -566,11 +566,21 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
                                  size_text(items[(size_t)latest].size));
     for (size_t i : t.updates) {
         // Its number (the version's high half) before the version itself.
-        line(out.updates, i, "refresh", aurore::getStr("playshelf/game/update_line", items[i].version >> 16, items[i].version));
+        std::string label = aurore::getStr("playshelf/game/update_line", items[i].version >> 16, items[i].version);
+        if (!items[i].version_name.empty()) label += " · " + items[i].version_name;
+        line(out.updates, i, "refresh", label);
         out.updates_size += items[i].size;
     }
     out.update_count = t.updates.size();
-    if (latest >= 0) out.latest_version = items[(size_t)latest].version;
+    if (latest >= 0) {
+        out.latest_version = items[(size_t)latest].version;
+        out.latest_version_name = items[(size_t)latest].version_name;
+    }
+    if (const auto sheet = data->fetch.catalog.sheets.find(t.id); sheet != data->fetch.catalog.sheets.end()) {
+        out.banner_url = sheet->second.banner_url;
+        out.summary    = sheet->second.summary;
+    }
+    if (t.base >= 0) out.installed_size = items[(size_t)t.base].installed_size;
 
     // Its add-ons: the missing ones at once, when there are several.
     if (dlcs_missing.size() > 1)
@@ -611,6 +621,8 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
         out.facts += " · " + size_text(t.size);
     } else {
         out.facts = size_text(t.size);
+        // What it takes once installed, when the server knows (the package is smaller when compressed).
+        if (out.installed_size > t.size) out.facts += " · " + aurore::getStr("playshelf/game/installed_size", size_text(out.installed_size));
     }
     // Installed from a package rebuilt for the console's own compression: Nintendo's updates do not go over it.
     if (st.rebuilt) out.facts += " · " + aurore::getStr("playshelf/game/rebuilt");

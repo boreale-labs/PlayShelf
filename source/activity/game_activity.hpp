@@ -77,6 +77,7 @@ class GameActivity : public aurore::Activity
   private:
     Page                     page;
     ui::Alive                alive = ui::make_alive();
+    bool                     server_banner = false;   // its server's wide picture is shown
     aurore::Image*             icon = nullptr;
     aurore::Label*             title = nullptr;
     aurore::Label*             meta = nullptr;

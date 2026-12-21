@@ -623,6 +623,7 @@
         "eshop": "La sua pagina sull'eShop",
         "eshop_caption": "Scansiona il codice con un telefono",
         "update_line": "Aggiornamento {} · v{}",
+        "installed_size": "{} a installazione finita",
         "sources": "Disponibile su",
         "source_base": "Gioco base",
         "source_update_one": "1 aggiornamento (v{})",

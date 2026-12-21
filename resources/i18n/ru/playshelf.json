@@ -623,6 +623,7 @@
         "eshop": "Страница в eShop",
         "eshop_caption": "Отсканируйте код телефоном",
         "update_line": "Обновление {} · v{}",
+        "installed_size": "{} после установки",
         "sources": "Доступно на",
         "source_base": "Основная игра",
         "source_update_one": "1 обновление (v{})",

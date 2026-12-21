@@ -27,9 +27,12 @@ int main()
 {
     library::Catalog catalog;
     AppIndex index;
+    lantern::App named = app("a2", "0100ABCD00010800", "update", 65536, "https://cdn.example.org/a2.nsp");
+    named.version_name = "1.0.3";
+    named.installed_size = 5000;
     const std::vector<lantern::App> apps = {
         app("a1", "0100ABCD00010000", "base", 0, "/files/a1.nsp"),
-        app("a2", "0100ABCD00010800", "update", 65536, "https://cdn.example.org/a2.nsp"),
+        named,
         app("a3", "0100ABCD00011001", "dlc", 0, "/files/a3.nsp"),
         app("a4", "not-a-title-id", "base", 0, "/files/a4.nsp"),
         app("a5", "0100ABCD00020000", "base", 0, "http://shelf.example.org/a5.nsp"),
@@ -42,6 +45,8 @@ int main()
     CHECK(catalog.items[0].title_id == 0x0100ABCD00010000ULL && catalog.items[0].kind == library::Kind::Base);
     CHECK(catalog.items[1].url == "https://cdn.example.org/a2.nsp" && catalog.items[1].version == 65536
           && catalog.items[1].has_version && catalog.items[1].kind == library::Kind::Update);
+    CHECK(catalog.items[1].version_name == "1.0.3" && catalog.items[1].installed_size == 5000);
+    CHECK(catalog.items[0].version_name.empty() && catalog.items[0].installed_size == 0);
     CHECK(catalog.items[2].kind == library::Kind::Dlc);
     CHECK(catalog.items[3].kind == library::Kind::Base);   // an unknown type: told by its title id
     CHECK(index.at("a2") == 1 && !index.contains("a4"));
@@ -90,6 +95,14 @@ int main()
     lantern::Image icon;
     icon.url = "/icons/runner.jpg";
     t.icon = icon;
+    lantern::Image banner;
+    banner.url = "/banners/runner.jpg";
+    t.banner = banner;
+    t.summary = "A sailing\nadventure.";
+    lantern::Rating pegi;
+    pegi.system = "PEGI";
+    pegi.rating = "7";
+    t.ratings.push_back(pegi);
     lantern::Title bad;
     bad.title_id = "nope";
     lantern::Title plain;   // an icon on http:// is not kept
@@ -106,6 +119,12 @@ int main()
     // The game's base, update and add-on items all carry the icon.
     CHECK(catalog.items[0].icon_url == "https://shelf.example.org/icons/runner.jpg" && catalog.items[1].icon_url == catalog.items[0].icon_url);
     CHECK(catalog.items[3].icon_url.empty());
+    // Its banner and short text once for the game (control characters made spaces), its age rating among the facts.
+    const auto sheet = catalog.sheets.find(0x0100ABCD00010000ULL);
+    CHECK(sheet != catalog.sheets.end() && sheet->second.banner_url == "https://shelf.example.org/banners/runner.jpg");
+    CHECK(sheet->second.summary == "A sailing adventure.");
+    CHECK(out[0].facts.rating == std::vector<std::string>({ "PEGI 7" }));
+    CHECK(catalog.sheets.at(0x0100ABCD00020000ULL).banner_url.empty());
 
     CHECK_DONE("lantern catalogue: kinds, absolute https addresses, sections by app id passed");
 }

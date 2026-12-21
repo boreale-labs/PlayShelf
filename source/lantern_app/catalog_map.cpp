@@ -72,6 +72,8 @@ void add_apps(library::Catalog& catalog, AppIndex& index, std::span<const lanter
         item.sha256      = std::string(lantern::to_hex(app.sha256).data(), 64);
         item.kind        = kind_of(std::string(app.type), item.title_id);
         item.format      = std::string(app.format);
+        item.version_name    = library::display_text(std::string(app.version_name), 32);
+        item.installed_size  = app.installed_size.value_or(0);
         index[std::string(app.id)] = catalog.items.size();
         catalog.items.push_back(std::move(item));
     }
@@ -128,7 +130,16 @@ void add_titles(library::Catalog& catalog, std::vector<ServerTitle>& out, std::s
         if (!icon.empty())
             for (library::Item& item : catalog.items)
                 if (library::base_of(item.title_id) == s.base) item.icon_url = icon;
-        klog::verbose("library", "sheet {:016X}: icon={}", id, !icon.empty());
+        // Its wide picture and its short text, kept once for the game's page.
+        library::Sheet& sheet = catalog.sheets[s.base];
+        if (t.banner) sheet.banner_url = library::resolve(origin, std::string(t.banner->url));
+        sheet.summary = library::display_text(std::string(t.summary.empty() ? t.description : t.summary), 600);
+        // Its age ratings ("ESRB E10+"), as the descriptors the details show.
+        for (const lantern::Rating& r : t.ratings)
+            if (f.rating.size() < 8 && !r.rating.empty())
+                f.rating.push_back(library::display_text(std::string(r.system) + (r.system.empty() ? "" : " ") + std::string(r.rating), 48));
+        klog::verbose("library", "sheet {:016X}: icon={} banner={} summary={}B ratings={}", id, !icon.empty(),
+                      !sheet.banner_url.empty(), sheet.summary.size(), f.rating.size());
         out.push_back(std::move(s));
     }
     klog::debug("library", "sheets mapped: {} of {}, {} with a bad id", titles.size() - bad, titles.size(), bad);

@@ -623,6 +623,7 @@
         "eshop": "eShop 頁面",
         "eshop_caption": "用手機掃描 QR 碼",
         "update_line": "更新 {} · v{}",
+        "installed_size": "安裝後 {}",
         "sources": "可用伺服器",
         "source_base": "本體",
         "source_update_one": "1 個更新（v{}）",

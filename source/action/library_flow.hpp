@@ -99,6 +99,10 @@ struct GameLines
     uint32_t                installed_version = 0, latest_version = 0;   // 0: none
     bool                    installed = false;   // the base game is on the console
     uint32_t                first_seen = 0;      // the day (YYYYMMDD) its server first listed it; 0: unknown
+    // What its server's sheet adds (Lantern title sheet, bridge metadata): a wide picture and a short text for the page,
+    // the newest version as the game names it ("1.0.3"), what the base game takes once installed (0: not said).
+    std::string             banner_url, summary, latest_version_name;
+    uint64_t                installed_size = 0;
 };
 GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, const std::vector<ui::Choice>& more = {});
 

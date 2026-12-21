@@ -623,6 +623,7 @@
         "eshop": "eShop 页面",
         "eshop_caption": "用手机扫描二维码",
         "update_line": "更新 {} · v{}",
+        "installed_size": "安装后 {}",
         "sources": "可用服务器",
         "source_base": "本体",
         "source_update_one": "1 个更新（v{}）",

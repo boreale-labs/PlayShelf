@@ -623,6 +623,7 @@
         "eshop": "Zijn eShop-pagina",
         "eshop_caption": "Scan de code met een telefoon",
         "update_line": "Update {} · v{}",
+        "installed_size": "{} na installatie",
         "sources": "Beschikbaar op",
         "source_base": "Basisgame",
         "source_update_one": "1 update (v{})",
