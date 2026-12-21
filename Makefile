@@ -149,9 +149,9 @@ desktop: $(if $(DESKTOP_DEMO),$(DESKTOP)/demo/lantern/apps.json)
 # suite's output is in build/host-tests/<name>.log, and <name>.ok marks a
 # passed one (CI reads both for the job summary).
 
-# C: the kit's console-free C (source/kit/core, source/kit/util).
+# C: the kit's console-free C ($(KIT)/core, $(KIT)/util).
 
-# C++: the UI-free helpers and flow logic (source/kit/util, source/kit/action,
+# C++: the UI-free helpers and flow logic ($(KIT)/util, $(KIT)/action,
 # source/util), by default with TEST_CXXFLAGS (a <name>_FLAGS only where a
 # suite differs). Aurore's headers (nlohmann/json) as system headers: their
 # warnings are not PlayShelf's (clang 22 deprecates json.hpp's literal

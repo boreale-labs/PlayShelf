@@ -7,7 +7,7 @@
 
 Photos need `pip install zxing-cpp pillow`; unpacking needs Python 3.14 or
 `pip install zstandard`. A piece is "PS1.<id>.<index>.<count>.<crc>:<base64>"
-("PG" for PlayGuard): see source/kit/util/report_qr.hpp. Pieces of a newer
+("PG" for PlayGuard): see library/boreale-kit/source/util/report_qr.hpp. Pieces of a newer
 schema are skipped, a damaged one is named and left out; the report of each
 complete set is written to report_<id>.txt (or to --out).
 """
