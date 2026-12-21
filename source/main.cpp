@@ -46,6 +46,7 @@
 #include "activity/main_activity.hpp"
 #include "activity/screen_hooks.hpp"
 #include "app.hpp"
+#include "core/capabilities.h"
 #include "core/platform.h"
 #include "core/sim_env.h"
 #ifndef __SWITCH__
