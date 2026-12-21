@@ -28,6 +28,7 @@
 #include <aurore/cadran/view/scroll_view.hpp>
 
 #include "action/dev_hooks.hpp"
+#include "action/appearance_flow.hpp"
 #include "action/crypto_flow.hpp"
 #include "action/frame_stats_flow.hpp"
 #include "action/peer_flow.hpp"
@@ -489,6 +490,8 @@ int main(int argc, char* argv[])
     // theme file the preferences name, read then, knows them.
     LoadingDial::addColors();
     CoverPlaceholder::declare();
+
+    appearance_flow::apply(false);   // the saved Appearance choice, handed to Aurore as the user's profile
 
     if (!aurore::Application::init()) {
         aurore::Logger::error("Unable to init Aurore Application");

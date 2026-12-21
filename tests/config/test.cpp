@@ -249,6 +249,7 @@ static void test_round_trip()
     c.library_view = "list";
     c.support_reminder = false;
     c.festive = false;
+    c.appearance = "native";
     c.support_reminded = "2026-10-01";
     c.seen_version = "1.1.0";
     c.crash_seen = "crash_20261024_101010.txt";
@@ -272,6 +273,7 @@ static void test_round_trip()
     CHECK(c.update_latest == "1.2.0" && c.update_snooze_version == "1.2.0" && c.update_snooze_until == "2026-11-01");
     CHECK(c.start_tab == "preferences" && c.logs_keep == 50 && c.logs_keep_days == 30 && c.logs_keep_mb == 5);
     CHECK(!c.intro && !c.redraw_on_demand && c.dev_builds_order == "number" && c.library_view == "list" && !c.support_reminder && !c.festive && c.support_reminded == "2026-10-01");
+    CHECK(c.appearance == "native");
     CHECK(c.seen_version == "1.1.0" && c.crash_seen == "crash_20261024_101010.txt" && c.connections == 2 && c.prefetch == 1 && c.screen_off_minutes == 15);
     CHECK(c.title_sources == before.title_sources && !c.nlib_api && !c.popular_online && !c.atlas_pictures);
     std::string text;
