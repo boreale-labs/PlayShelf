@@ -50,6 +50,7 @@
 #include "sim/sim_demo.hpp"
 #endif
 #include "core/sysinfo.h"
+#include "bl_hosver.h"
 #include "tab/about_tab.hpp"
 #include "tab/catalogue_tab.hpp"
 #include "tab/downloads_tab.hpp"
@@ -417,6 +418,9 @@ bool run_frame()
 
 int main(int argc, char* argv[])
 {
+    // Before the first service command: an NRO on a Switch 2 is told 20.0.0
+    // by its loader, which would refuse the play timer (boreale-link's bl_hosver.h).
+    bl_hosver_sync();
     mark_step(StartupStep_Main, "Main");
     register_log_prefixes();
     std::set_terminate(on_terminate);

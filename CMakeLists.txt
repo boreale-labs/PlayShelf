@@ -225,7 +225,7 @@ list(APPEND PLAYSHELF_SRC ${BOREALE_LINK}/bl_kv.c ${BOREALE_LINK}/bl_app.c ${BOR
                           ${BOREALE_LINK}/bl_cache.c ${BOREALE_LINK}/bl_prefs.c
                           ${BOREALE_LINK}/bl_relay.c ${BOREALE_LINK}/bl_relay_nx.c ${BOREALE_LINK}/bl_link_conf.c
                           ${BOREALE_LINK}/bl_log.c ${BOREALE_LINK}/bl_trace.c
-                          ${BOREALE_LINK}/bl_agent_conf.c)
+                          ${BOREALE_LINK}/bl_agent_conf.c ${BOREALE_LINK}/bl_hosver.c)
 
 if (PLATFORM_SWITCH)
     # The console's CPU has the ARMv8 crypto extensions (util/crypto_hw): that one file asks for them, whatever the toolchain's default.
