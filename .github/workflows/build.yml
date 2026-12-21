@@ -468,7 +468,10 @@ jobs:
       # libwebp for the title database's icons and mbedTLS for the Lantern
       # client's connections, when the image lacks them.
       - name: Portlibs
-        run: for p in switch-libwebp switch-mbedtls; do dkp-pacman -Q "$p" > /dev/null 2>&1 || dkp-pacman -Sy --noconfirm "$p"; done
+        uses: boreale-labs/.github/.github/actions/dkp-pacman@553245f97980e899a59a4188e2b1d23d1abd3969 # main
+        with:
+          packages: switch-libwebp switch-mbedtls
+          key: switch
       # The toolchain in the log, and libnx no older than 4.12.0: 4.11.0 and
       # 4.11.1 break recursive mutexes (newlib's stdio and malloc locks),
       # fixed in 4.12.0. As PlayGuard's build.
