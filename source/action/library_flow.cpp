@@ -12,6 +12,7 @@
 #include "action/download_flow.hpp"
 #include "action/download_job.hpp"
 #include "action/nlib_flow.hpp"
+#include "action/open_in_flow.hpp"
 #include "action/pairing_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/rebuilt.hpp"
@@ -29,6 +30,7 @@
 #include "util/paths.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
+#include "util/launcher.hpp"
 
 using namespace aurore::literals;
 
@@ -579,6 +581,8 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
     if (const auto done = placed(); done.contains(t.id)) {
         const uint64_t id = t.id;
         const std::string name = t.name;
+        if (launcher::can_launch())
+            out.more.emplace_back("playshelf/library/open_in"_i18n, [name]() { open_in_flow::open(name); }, "bolt");
         out.more.emplace_back("playshelf/library/remove_placed"_i18n, [id, name]() {
             if (ui::refuse_read_only()) return;
             ui::confirm_danger(aurore::getStr("playshelf/library/remove_placed_body", name), "playshelf/library/remove_placed_yes"_i18n,
