@@ -46,6 +46,7 @@
 #include "activity/main_activity.hpp"
 #include "activity/screen_hooks.hpp"
 #include "app.hpp"
+#include "core/capabilities.h"
 #include "core/platform.h"
 #include "core/sim_env.h"
 #ifndef __SWITCH__
@@ -467,7 +468,7 @@ int main(int argc, char* argv[])
     config::load();
     log_prefs_flow::apply();   // the journal's level and rotation (Preferences › Logs), for the app, the kit and the link
     platform_report::log_startup();   // the system, model and firmware, and what this platform lets the app do (kit core/capabilities)
-    lantern_app::set_deposit(config::get().deposit_dir);   // where a `nup` is placed (Preferences › Downloads)
+    lantern_app::set_deposit(lantern_app::resolve_deposit(config::get().deposit_dir, sys_capable(SysCap_Installer)));   // where a `nup` is placed (Preferences › Downloads)
     {
         static const char* LOADED[] = { "missing (first start)", "read", "put aside as config.json.bad", "stuck: not written this run", "newer schema: not written this run" };
         klog::info("config", "config.json {}", LOADED[(int)config::loaded()]);

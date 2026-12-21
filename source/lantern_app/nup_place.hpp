@@ -26,6 +26,17 @@ namespace lantern_app
 // another (Preferences, `deposit_dir`), always between slashes, from the root.
 inline const std::string DEFAULT_DEPOSIT = "/Games/";
 
+// The folder of a platform that cannot install (kit core/capabilities): the launchers read the card's
+// "/games/" there. The card's file system ignores the case, so it is the same folder as "/Games/".
+inline const std::string LAUNCHER_DEPOSIT = "/games/";
+
+// The folder to place in: the setting when it holds one ("" means none chosen yet), else the console's own
+// default: LAUNCHER_DEPOSIT where the app cannot install, DEFAULT_DEPOSIT elsewhere.
+std::string resolve_deposit(std::string_view configured, bool can_install);
+
+// The folders the preferences offer, the console's default first, then the launcher's own folder.
+std::vector<std::string> deposit_choices(bool can_install);
+
 // `folder` as the setting keeps it, or "" when it is not a folder to write to:
 // from the card's root, not the root itself, no "..", "." or empty part, no
 // control character, backslash or colon, 200 characters at most.

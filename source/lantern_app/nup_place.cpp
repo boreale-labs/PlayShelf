@@ -50,11 +50,12 @@ std::string parent_of(const std::string& path)
 std::string s_deposit = DEFAULT_DEPOSIT;
 
 // A path the placement may write or delete: under the deposit folder (or the
-// default one, where an earlier setting may have placed files), no `..`, no
+// default ones, /Games/ and /games/, where an earlier setting may have placed files), no `..`, no
 // control character. What placed.json says is read from a card anyone can edit.
 bool safe_path(const std::string& path)
 {
-    if (!(path.starts_with(s_deposit) || path.starts_with(DEFAULT_DEPOSIT)) || path.size() > 1024) return false;
+    if (!(path.starts_with(s_deposit) || path.starts_with(DEFAULT_DEPOSIT) || path.starts_with(LAUNCHER_DEPOSIT)) || path.size() > 1024)
+        return false;
     for (const unsigned char c : path)
         if (c < 0x20 || c == 0x7f) return false;
     size_t at = 0;
@@ -192,6 +193,20 @@ std::string normalize_deposit(std::string_view folder)
         at = end + 1;
     }
     return out;
+}
+
+std::string resolve_deposit(std::string_view configured, bool can_install)
+{
+    if (const std::string chosen = normalize_deposit(configured); !chosen.empty()) return chosen;
+    if (!configured.empty()) klog::warn("place", "deposit folder \"{}\" refused, the console's default used", configured);
+    const std::string& def = can_install ? DEFAULT_DEPOSIT : LAUNCHER_DEPOSIT;
+    klog::debug("place", "no deposit folder chosen: {} ({})", def, can_install ? "installing platform" : "launcher-only platform");
+    return def;
+}
+
+std::vector<std::string> deposit_choices(bool can_install)
+{
+    return { can_install ? DEFAULT_DEPOSIT : LAUNCHER_DEPOSIT, "/nx2-flow/games/" };
 }
 
 void set_deposit(std::string_view folder)

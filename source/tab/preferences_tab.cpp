@@ -250,13 +250,13 @@ PreferencesTab::PreferencesTab()
     });
     // The folder of the card a `nup` is placed in: /Games/, or the one a launcher reads (lantern_app/nup_place).
     deposit->registerClickAction([this](aurore::View*) {
-        std::vector<std::string> values = { "/Games/", "/nx2-flow/games/" };
-        const std::string&       now = config::get().deposit_dir;
+        std::vector<std::string> values = lantern_app::deposit_choices(sys_capable(SysCap_Installer));
+        const std::string        now = lantern_app::resolve_deposit(config::get().deposit_dir, sys_capable(SysCap_Installer));
         // A folder set by hand in config.json stays in the list, as the third choice.
         if (std::ranges::find(values, now) == values.end()) values.push_back(now);
         const int at = (int)(std::ranges::find(values, now) - values.begin());
-        ui::pick("playshelf/downloads/deposit"_i18n, values, at, ui::guarded(this->alive, [this, values](int i) {
-            klog::info("prefs", "deposit_dir: {} -> {}", config::get().deposit_dir, values[(size_t)i]);
+        ui::pick("playshelf/downloads/deposit"_i18n, values, at, ui::guarded(this->alive, [this, values, now](int i) {
+            klog::info("prefs", "deposit_dir: {} -> {}", now, values[(size_t)i]);
             config::get().deposit_dir = values[(size_t)i];
             lantern_app::set_deposit(values[(size_t)i]);
             ui::save_config();
@@ -632,7 +632,7 @@ void PreferencesTab::refresh()
     this->show_link_conf();
     saves_before_update->setOn(cfg.saves_before_update, false);
     sd_launcher->setOn(cfg.sd_launcher, false);
-    deposit->setDetailText(cfg.deposit_dir);
+    deposit->setDetailText(lantern_app::resolve_deposit(cfg.deposit_dir, sys_capable(SysCap_Installer)));
     nup_split->setOn(cfg.nup_split, false);
     // A platform that cannot install (kit core/capabilities) places files for a launcher whatever the
     // setting says, and has no compression: those two rows would only mislead.
