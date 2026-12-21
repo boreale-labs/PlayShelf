@@ -41,7 +41,7 @@ static void test_defaults()
     CHECK(c.crypto == "auto" && c.cpu_boost);
     CHECK(c.compress_threads == 1);
     CHECK(!c.compression && c.saves_before_update);   // compression off until turned on; the saves copied before an update
-    CHECK(!c.sd_launcher && c.nup_split && c.deposit_dir.empty());   // no launcher until the user says so; large NUPs in parts
+    CHECK(!c.sd_launcher && c.nup_split == "auto" && c.deposit_dir.empty());   // no launcher until the user says so; large NUPs in parts unless the card is exFAT
     CHECK(c.look.theme_file.empty());   // the boards' own palette
     CHECK(c.start_tab == "home" && c.logs_keep == 20 && c.logs_keep_days == 0 && c.logs_keep_mb == 0 && c.hidden_tabs.empty());
     CHECK(c.update_via.empty() && c.update_latest.empty() && !c.update_daily && c.sphaira_entry);   // the update method: asked the first time
@@ -378,6 +378,29 @@ static void test_tmp_recovery()
     CHECK(paths::read_file(file, text) && text == R"({"theme": "system"})" && !exists(file + ".tmp"));
 }
 
+// `nup_split`: auto / always / never; the old boolean (true: auto, false: never) is read once and saved back as the new key.
+static void test_nup_split()
+{
+    for (auto [text, want] : { std::pair<const char*, const char*>{ R"({"nup_split_mode": "always"})", "always" },
+                               { R"({"nup_split_mode": "never"})", "never" },
+                               { R"({"nup_split": true})", "auto" },
+                               { R"({"nup_split": false})", "never" },
+                               { R"({"nup_split": false, "nup_split_mode": "always"})", "always" },
+                               { R"({"nup_split_mode": "sometimes"})", "auto" },
+                               { R"({"nup_split_mode": 3})", "auto" },
+                               { R"({})", "auto" } }) {
+        write_config(text);
+        config::load();
+        CHECK(config::get().nup_split == want);
+    }
+    write_config(R"({"nup_split": false})");
+    config::load();
+    CHECK(save_config());
+    std::string text;
+    CHECK(paths::read_file(paths::config_file(), text) && text.find("\"nup_split_mode\": \"never\"") != std::string::npos
+          && text.find("\"nup_split\"") == std::string::npos);
+}
+
 int main()
 {
     TempDir tmp("config", TempDir::Enter);   // paths::data_dir() is ./playshelf_data on the host
@@ -387,6 +410,7 @@ int main()
     test_fields();
     test_crypto();
     test_ntp_servers();
+    test_nup_split();
     test_round_trip();
     test_schema();
     test_tmp_recovery();

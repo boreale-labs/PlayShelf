@@ -239,6 +239,9 @@ nup_place_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 nup_place_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/nup_place: $(LANTERN_LIB)
 
+# The SD card's file system (FAT32 or exFAT), probed with a 4 GiB file, and what the split setting makes of it.
+sd_fs_SRC := source/lantern_app/sd_fs.cpp $(KIT)/util/paths.cpp tests/sd_fs/test.cpp
+
 # A launcher found on the card, and SeedSwap's dump_dirs completed with the deposit folder.
 launchers_SRC   := source/lantern_app/launchers.cpp $(KIT)/util/paths.cpp tests/launchers/test.cpp
 
