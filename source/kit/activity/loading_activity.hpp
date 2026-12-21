@@ -16,8 +16,7 @@
 #include <aurore.hpp>
 
 #include <aurore/cadran/view/loading_bar.hpp>
-
-#include "view/loading_dial.hpp"
+#include <aurore/cadran/view/loading_dial.hpp>
 
 class LoadingActivity : public aurore::Activity
 {
