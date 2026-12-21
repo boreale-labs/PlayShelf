@@ -186,19 +186,25 @@ def main():
         # The pictures: the banner the key art, bare (PlayShelf writes the
         # name over it), the icon its middle with the name, the screenshots
         # other moments of it with their game's head-up display.
-        banner = render.shot(page(g, 0, "banner", 1280, 720, font), 1280, 720)
-        save(banner, f"{out}/nlib/{gid}/banner.jpg", (854, 480))
+        known = g.get("nlib", True)   # False: Nlib API knows nothing of the game
+        if known:
+            banner = render.shot(page(g, 0, "banner", 1280, 720, font), 1280, 720)
+            save(banner, f"{out}/nlib/{gid}/banner.jpg", (854, 480))
+        # The server's own wide picture of it (its title sheet's banner), another moment of the same scene.
+        if g.get("on_server", True):
+            sheet = render.shot(page(g, 4, "banner", 1280, 720, font), 1280, 720)
+            save(sheet, f"{out}/banners/{gid}.jpg", (854, 480))
         icon = render.shot(page(g, 0, "icon", 512, 512, font), 512, 512)
         save(icon, f"{out}/icons/{gid}.jpg", (256, 256))
         save(icon, f"{out}/nlib/{gid}/icon.jpg", (256, 256))
         if g.get("installed"):
             save(icon, f"{out}/console/control/{gid.lower()}.jpg", (256, 256))
         screens = SCREENS if g.get("on_server", True) else 2
-        for v in range(1, screens + 1):
+        for v in range(1, screens + 1 if known else 1):
             shot = render.shot(page(g, v, "screen", 1280, 720, font), 1280, 720)
             save(shot, f"{out}/nlib/{gid}/screen{v}.jpg", (1280, 720))
         # Nlib API's details, in English and French.
-        for lang in ("en", "fr"):
+        for lang in ("en", "fr") if known else ():
             details = {
                 "id": gid, "name": g["name"], "publisher": g["studio"], "developer": g["studio"],
                 "releaseDate": release, "category": g["categories"],

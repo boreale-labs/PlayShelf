@@ -66,6 +66,8 @@ struct Game
     int                      positive = 0, negative = 0;
     int                      igdb = 0, igdb_count = 0;
     std::string              edition_of;
+    int                      players = 0;   // how many can play at once, as the title sheet says (0: it does not)
+    std::string              intro;   // its short text, as the server's title sheet gives it (English)
 };
 
 // `day` (YYYY-MM-DD) and `days` after it.
@@ -81,6 +83,43 @@ std::string day_after(const std::string& day, int days)
     std::tm           utc{};
     gmtime_r(&when, &utc);
     std::strftime(out, sizeof out, "%Y-%m-%d", &utc);
+    return out;
+}
+
+uint64_t    id_of_game(size_t index);
+std::string hex_id(uint64_t id);
+std::string json_text(const std::string& s);
+
+// What the server's title sheets say of a game's age rating, from its genres
+// (made up, like the rest: a quiet game is for everyone, the others a notch up).
+std::vector<std::pair<std::string, std::string>> ratings_of(const Game& g, size_t index)
+{
+    bool quiet = false;
+    for (const std::string& genre : g.genres)
+        if (genre.find("simulation") != std::string::npos || genre == "racing" || genre == "puzzle" || genre == "party") quiet = true;
+    if (quiet) return { { "ESRB", "E" }, { "PEGI", "3" } };
+    if (index % 3 == 0) return { { "ESRB", "T" }, { "PEGI", "12" } };
+    return { { "ESRB", "E10+" }, { "PEGI", "7" } };
+}
+
+// A game's title sheet (SPEC.md § 7.1), as one object.
+std::string title_sheet(const Game& g, size_t index)
+{
+    const std::string id = hex_id(id_of_game(index));
+    std::string       out = "{\"platform\": \"switch\", \"title_id\": " + json_text(id) + ", \"name\": " + json_text(g.name) +
+                      ", \"publisher\": " + json_text(g.studio) + ", \"developer\": " + json_text(g.studio) +
+                      ", \"release\": " + json_text(g.date) + ", \"genres\": [";
+    for (size_t k = 0; k < g.genres.size(); k++) out += std::string(k ? ", " : "") + json_text(g.genres[k]);
+    out += "], \"ratings\": [";
+    const auto ratings = ratings_of(g, index);
+    for (size_t k = 0; k < ratings.size(); k++)
+        out += std::string(k ? ", " : "") + "{\"system\": " + json_text(ratings[k].first) + ", \"rating\": " + json_text(ratings[k].second) + "}";
+    out += "]";
+    if (g.players > 0) out += ", \"players\": {\"max\": " + std::to_string(g.players) + "}";
+    out += ", \"languages\": [\"en\", \"fr\", \"de\", \"es\", \"it\", \"ja\"]";
+    if (!g.intro.empty()) out += ", \"summary\": " + json_text(g.intro);
+    out += ", \"icon\": {\"url\": \"/icons/" + id + ".jpg\", \"width\": 256, \"height\": 256}";
+    out += ", \"banner\": {\"url\": \"/banners/" + id + ".jpg\", \"width\": 854, \"height\": 480}}";
     return out;
 }
 
@@ -116,6 +155,8 @@ std::vector<Game> read_games(const std::string& path, const std::string& today)
             game.igdb_count = g["igdb"].at(1).get<int>();
         }
         game.edition_of = g.value("edition_of", "");
+        game.players = g.value("players", 0);
+        if (g.contains("intro")) game.intro = g["intro"].value("en", "");
         out.push_back(std::move(game));
     }
     return out;
@@ -374,7 +415,7 @@ int main(int argc, char** argv)
     // package with the SHA-256 of the file as it is served.
     std::string items;
     auto        item = [&items, &out](const std::string& file, size_t size, uint64_t id, uint64_t title, uint32_t version, const char* type,
-                                 const std::string& name) {
+                                 const std::string& name, const std::string& extra = "") {
         std::string bytes;
         {
             std::ifstream in(out + "/" + file, std::ios::binary);
@@ -386,13 +427,18 @@ int main(int argc, char** argv)
         std::snprintf(line, sizeof line,
                       "%s\n    {\"id\": \"%016llX-%u\", \"platform\": \"switch\", \"title_id\": \"%016llX\", \"app_id\": \"%016llX\", "
                       "\"type\": \"%s\", \"version_code\": %u, \"name\": %s, \"size\": %zu, \"format\": \"%s\", "
-                      "%s\"sha256\": \"%s\", \"file\": %s}",
+                      "%s%s\"sha256\": \"%s\", \"file\": %s}",
                       items.empty() ? "" : ",", (unsigned long long)id, version, (unsigned long long)title, (unsigned long long)id,
                       type, version, json_text(name).c_str(), size,
                       file.ends_with(".nup") ? "nup" : file.ends_with(".nsz") ? "nsz" : "nsp",
-                      file.ends_with(".nup") ? "\"requires\": [\"sd-launcher\"], " : "", sha.hex().c_str(),
+                      file.ends_with(".nup") ? "\"requires\": [\"sd-launcher\"], " : "", extra.c_str(), sha.hex().c_str(),
                       json_text("/" + file).c_str());
         items += line;
+    };
+    // A game's version as the game shows it, and the room it takes once installed.
+    auto base_extra = [](size_t k) {
+        const uint64_t room = (900ull + (k * 373) % 5200) << 20;
+        return "\"version_name\": \"1.0.0\", \"installed_size\": " + std::to_string(room) + ", ";
     };
     int served = 0;
     for (size_t k = 0; k < games.size(); k++) {
@@ -416,19 +462,20 @@ int main(int argc, char** argv)
                 bytes.push_back((char)(x >> 11));
             }
             write(out + "/" + file, bytes);
-            item(file, bytes.size(), base, base, 0, "base", g.name);
+            item(file, bytes.size(), base, base, 0, "base", g.name, base_extra(k));
             served++;
             continue;
         }
         const Bytes b = package(MetaType::Application, base, 0, body, g.name, g.compressed);
         write(out + "/" + file, std::string(b.begin(), b.end()));
-        item(file, b.size(), base, base, 0, "base", g.name);
+        item(file, b.size(), base, base, 0, "base", g.name, base_extra(k));
         for (int u = g.updates; u >= 1; u--) {
             const uint32_t version = (uint32_t)u << 16;
             std::snprintf(file, sizeof file, "files/%016llX_v%u.nsp", (unsigned long long)(base | 0x800), version);
             const Bytes p = package(MetaType::Patch, base | 0x800, version, body / 4, g.name + " update", false);
             write(out + "/" + file, std::string(p.begin(), p.end()));
-            item(file, p.size(), base | 0x800, base, version, "update", g.name + " update");
+            item(file, p.size(), base | 0x800, base, version, "update", g.name + " update",
+                 "\"version_name\": \"1." + std::to_string(u) + ".0\", ");
         }
         for (int d = 1; d <= g.dlcs; d++) {
             const uint64_t id = base + 0x1000 + (uint64_t)d;
@@ -446,8 +493,12 @@ int main(int argc, char** argv)
           "\"motd\": \"Welcome to PlayShelf's demo shelf: made-up games, installed on a simulated console.\", "
           "\"base\": \"/api/lantern\", \"versions\": [1], \"platforms\": [\"switch\"], "
           "\"account\": {\"state\": \"active\", \"scopes\": [\"library\"]}, "
-          "\"features\": {\"library\": 1, \"titles\": 0, \"changes\": 0, \"sections\": 0, \"homebrew\": 1, \"deltas\": 1, \"saves\": 0, "
+          "\"features\": {\"library\": 1, \"titles\": 1, \"changes\": 0, \"sections\": 0, \"homebrew\": 1, \"deltas\": 1, \"saves\": 0, "
           "\"cheats\": 0, \"requests\": 0, \"pairing\": 0}}\n");
+    // Each served game's title sheet (the demo server answers /titles?ids= from these).
+    mkdir((out + "/lantern/titles").c_str(), 0755);
+    for (size_t k = 0; k < games.size(); k++)
+        if (games[k].on_server) write(out + "/lantern/titles/" + hex_id(id_of_game(k)) + ".json", title_sheet(games[k], k));
     write(out + "/lantern/apps.json", "{\"schema\": 1, \"items\": [" + items + "\n  ], \"next\": null}\n");
 
     // One homebrew, for the Homebrew tab: a made-up NRO (its header is all a
