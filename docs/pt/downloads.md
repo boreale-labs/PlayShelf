@@ -34,7 +34,7 @@ Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launcher
 
 - Ative **I have a launcher for NUP packages** em *Preferências › Transferências*. Até lá, um NUP aparece no Catálogo como *Needs a launcher* e nada é descarregado. Um jogo que o servidor oferece como NUP e como pacote instalável aparece uma só vez, como instalável.
 - O ficheiro é escrito como `/Games/<jogo> [<id>][v<versão>].nup.part` e só é renomeado depois de o seu SHA-256 coincidir com o do servidor: uma transferência interrompida não deixa nada que um launcher tome por um jogo completo e continua de onde parou.
-- Um cartão FAT32 não aceita ficheiros de 4 GiB ou mais: com **Split large NUP packages in parts** ativo (predefinição), um pacote maior é escrito em partes `….nup.001`, `….nup.002`… que os launchers leem em conjunto. A consola não diz que sistema de ficheiros o cartão tem: desative para um cartão exFAT e obter um só ficheiro.
+- Um cartão FAT32 não aceita ficheiros de 4 GiB ou mais. **Split large NUP packages** está em **Automático** por predefinição: o PlayShelf consulta o cartão uma vez (fixa brevemente um ficheiro temporário em 4 GiB e remove-o) e escreve um pacote maior em partes `….nup.001`, `….nup.002`… num cartão FAT32, e num só ficheiro num exFAT. Se não for possível saber (menos de cerca de 4 GiB livres), usam-se partes. Escolha **Sempre em partes** ou **Nunca (um só ficheiro)** para forçar.
 - Uma versão mais recente do mesmo jogo só substitui os ficheiros antigos depois de estar completa e verificada. **Remove from Games** (na página do jogo) apaga os ficheiros, nunca os jogos guardados do launcher.
 - A lista do que foi depositado é `sd:/config/playshelf/placed.json`. Nada é instalado: o jogo não está na lista da consola.
 

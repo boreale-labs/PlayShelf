@@ -21,6 +21,7 @@
 #include "install/console_core.hpp"
 #include "lantern_app/discovery.hpp"
 #include "lantern_app/platform.hpp"
+#include "lantern_app/sd_fs.hpp"
 #include "lantern_app/system.hpp"
 #include "library/digits.hpp"
 #include "library/installed.hpp"
@@ -454,7 +455,12 @@ size_t install(const Loaded& from, const std::vector<size_t>& items, bool repair
         j.force = repair;
         // A `nup` is placed under /Games/ for the user's launcher, never installed (SPEC.md Annex A.1).
         j.place = it.placed();
-        j.place_split = config::get().nup_split;
+        // Decided now and kept in the job, so a resume finds the parts it wrote. The card is asked (once per
+        // run) only for a package placed under "auto" that is large enough to matter.
+        const std::string& split = config::get().nup_split;
+        j.place_split = j.place && j.size >= lantern_app::FAT32_FILE_LIMIT - 1 && split == "auto"
+                          ? lantern_app::nup_split_wanted(split, lantern_app::sd_fs())
+                          : lantern_app::nup_split_wanted(split, lantern_app::SdFs::Unknown);
         jobs.push_back(std::move(j));
     }
     const size_t queued = jobs.size();

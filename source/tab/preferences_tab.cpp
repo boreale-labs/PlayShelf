@@ -32,6 +32,7 @@
 #include "util/klog.hpp"
 #include "core/capabilities.h"
 #include "lantern_app/nup_place.hpp"
+#include "lantern_app/sd_fs.hpp"
 #include "util/config.hpp"
 #include "util/paths.hpp"
 #include "util/perf.hpp"
@@ -47,6 +48,19 @@ int index_of(const char* const (&list)[N], const std::string& value)
     for (size_t i = 0; i < N; i++)
         if (value == list[i]) return (int)i;
     return 0;
+}
+
+// A choice of the split setting as the list and the row name it; "auto" says what the card turned out to be
+// once a package has asked (lantern_app/sd_fs), and nothing before.
+std::string nup_split_label(const std::string& mode)
+{
+    if (mode == "always") return "playshelf/downloads/nup_split_always"_i18n;
+    if (mode == "never") return "playshelf/downloads/nup_split_never"_i18n;
+    switch (lantern_app::sd_fs_known()) {
+    case lantern_app::SdFs::Fat32: return "playshelf/downloads/nup_split_auto_fat32"_i18n;
+    case lantern_app::SdFs::Exfat: return "playshelf/downloads/nup_split_auto_exfat"_i18n;
+    default:                       return "playshelf/downloads/nup_split_auto"_i18n;
+    }
 }
 
 std::string prefetch_text(int n)
@@ -264,11 +278,18 @@ PreferencesTab::PreferencesTab()
         }));
         return true;
     });
-    // On: a `nup` over 4 GiB - 1 is written in parts, as a FAT32 card needs (lantern_app/nup_place).
-    nup_split->init("playshelf/downloads/nup_split"_i18n, config::get().nup_split, [](bool on) {
-        klog::info("prefs", "nup_split: {} -> {}", config::get().nup_split, on);
-        config::get().nup_split = on;
-        ui::save_config();
+    // A `nup` over 4 GiB - 1 is written in parts when the card is FAT32 (auto: the card is asked, lantern_app/sd_fs),
+    // always, or never.
+    nup_split->registerClickAction([this](aurore::View*) {
+        const std::vector<std::string> values = { nup_split_label("auto"), nup_split_label("always"), nup_split_label("never") };
+        const std::string              now    = config::get().nup_split;
+        ui::pick("playshelf/downloads/nup_split"_i18n, values, index_of(lantern_app::NUP_SPLITS, now), ui::guarded(this->alive, [this, now](int i) {
+            klog::info("prefs", "nup_split: {} -> {}", now, lantern_app::NUP_SPLITS[i]);
+            config::get().nup_split = lantern_app::NUP_SPLITS[i];
+            ui::save_config();
+            this->refresh();
+        }));
+        return true;
     });
     // Off until turned on: this console then gives the homebrew files it
     // holds to the other consoles of the network (SPEC.md 19.4).
@@ -633,7 +654,7 @@ void PreferencesTab::refresh()
     saves_before_update->setOn(cfg.saves_before_update, false);
     sd_launcher->setOn(cfg.sd_launcher, false);
     deposit->setDetailText(lantern_app::resolve_deposit(cfg.deposit_dir, sys_capable(SysCap_Installer)));
-    nup_split->setOn(cfg.nup_split, false);
+    nup_split->setDetailText(nup_split_label(cfg.nup_split));
     // A platform that cannot install (kit core/capabilities) places files for a launcher whatever the
     // setting says, and has no compression: those two rows would only mislead.
     sd_launcher->setVisibility(sys_capable(SysCap_Installer) ? aurore::Visibility::VISIBLE : aurore::Visibility::GONE);

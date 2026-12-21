@@ -105,6 +105,7 @@ void sanitize(Config& c)
     one_of(c.update_via, { "", "inplace", "auto", "sphaira", "appstore", "manual" }, "");
     one_of(c.dev_builds_order, { "newest", "number" }, "newest");
     one_of(c.library_view, { "grid", "list" }, "grid");
+    one_of(c.nup_split, { "auto", "always", "never" }, "auto");
     if (c.ntp_server.size() > MAX_HOST) c.ntp_server.clear();
     {
         std::vector<std::string> servers;
@@ -257,7 +258,14 @@ static void load_shared()
     s_file.erase("keep_awake");
     read_bool(j, "saves_before_update", c.saves_before_update);
     read_bool(j, "sd_launcher", c.sd_launcher);
-    read_bool(j, "nup_split", c.nup_split);
+    // Migration (2026-12-21): the boolean "nup_split" (true: in parts, the default) became the choice
+    // "nup_split_mode" ("auto", "always", "never"). An old true is "auto" (it was the default, and auto still
+    // splits on FAT32), an old false is "never"; the old key is dropped so it does not stay in the file.
+    // Remove this block once the release after this one ships.
+    if (auto it = j.find("nup_split"); it != j.end() && it->is_boolean() && j.find("nup_split_mode") == j.end())
+        c.nup_split = it->get<bool>() ? "auto" : "never";
+    s_file.erase("nup_split");
+    read_string(j, "nup_split_mode", c.nup_split);
     read_string(j, "deposit_dir", c.deposit_dir);
     read_bool(j, "compression", c.compression);
     read_bool(j, "share_files", c.share_files);
@@ -349,7 +357,7 @@ bool snapshot(Snapshot& snap)
     j["haptics"] = s_config.haptics;
     j["saves_before_update"] = s_config.saves_before_update;
     j["sd_launcher"] = s_config.sd_launcher;
-    j["nup_split"] = s_config.nup_split;
+    j["nup_split_mode"] = s_config.nup_split;
     j["deposit_dir"] = s_config.deposit_dir;
     j["compression"] = s_config.compression;
     j["share_files"] = s_config.share_files;
