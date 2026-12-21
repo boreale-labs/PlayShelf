@@ -534,9 +534,9 @@ jobs:
 
   # The Switch 2 (compile only: the build has never run on a console, and the
   # release does not ship it). Aurore's Switch 2 image holds ounce-devkit (libounce,
-  # a libnx fork), drako3d and uam2; it is built here from Aurore's own Dockerfile
-  # (library/aurore/switch2/scripts) and kept by GitHub's cache while that folder
-  # stays the same. Not required: it fails without stopping anything.
+  # a libnx fork), drako3d and uam2; it is pulled from ghcr.io (built by Aurore's
+  # toolchain-images workflow, pinned by digest: update it with the Aurore pin).
+  # Not required: it fails without stopping anything.
   switch2:
     needs: [ meta, changes ]
     if: ${{ needs.changes.outputs.code == 'true' }}
@@ -549,16 +549,12 @@ jobs:
         with:
           persist-credentials: false
           submodules: true
-      - name: Set up Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Toolchain image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: library/aurore/switch2/scripts
-          tags: playshelf-switch2
-          load: true
-          cache-from: type=gha,scope=switch2
-          cache-to: type=gha,scope=switch2,mode=max
+        env:
+          IMAGE: ghcr.io/boreale-labs/ounce-devkit-drako3d@sha256:1f61a042c8079ef47bc67b4f375266f967c987cf1b286f335c8884ce92c294ee # recipe 3c83268c1c97
+        run: |
+          docker pull --quiet "$IMAGE"
+          docker tag "$IMAGE" playshelf-switch2
       - name: Toolchain versions
         run: docker run --rm playshelf-switch2 sh -c 'dkp-pacman -Q libounce ouncevk libkaihen devkitA64; uam2 --version'
       - name: Build playshelf-switch2.nro
@@ -569,7 +565,10 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src -e PLAYSHELF_COMMIT playshelf-switch2 sh -c '
             git config --global --add safe.directory "*" 2> /dev/null
             # The portlibs of the Switch build that run on libounce unchanged (C library and libnx only)
-            for p in switch-libwebp switch-mbedtls switch-zstd; do dkp-pacman -Q "$p" > /dev/null 2>&1 || dkp-pacman -Sy --noconfirm "$p"; done
+            for p in switch-libwebp switch-mbedtls switch-zstd; do
+              dkp-pacman -Q "$p" > /dev/null 2>&1 && continue
+              for try in 1 2 3; do dkp-pacman -Sy --noconfirm "$p" && break; sleep $((try * 20)); done
+            done
             make switch2 JOBS="$(nproc)" CMAKE_ARGS=-DPLAYSHELF_WERROR=ON'
           # The container wrote as root
           sudo chown -R "$(id -u):$(id -g)" build-switch2 playshelf-switch2.nro
