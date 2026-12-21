@@ -3,6 +3,7 @@
 #include "lantern_app/sd_fs.hpp"
 
 #include <cstdio>
+#include <fcntl.h>
 #include <sys/statvfs.h>
 #include <unistd.h>
 
@@ -46,10 +47,10 @@ SdProbe real_probe()
         return (uint64_t)fs.f_bavail * (uint64_t)fs.f_frsize;
     };
     p.grow = [](const std::string& path, uint64_t size) -> bool {
-        std::FILE* f = std::fopen(path.c_str(), "wb");
-        if (!f) return false;
-        const bool ok = ::ftruncate(::fileno(f), (off_t)size) == 0;
-        std::fclose(f);
+        const int fd = ::open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);
+        if (fd < 0) return false;
+        const bool ok = ::ftruncate(fd, (off_t)size) == 0;
+        ::close(fd);
         return ok;
     };
     p.remove = [](const std::string& path) { std::remove(path.c_str()); };
