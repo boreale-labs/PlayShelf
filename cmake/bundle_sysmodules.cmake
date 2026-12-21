@@ -5,6 +5,11 @@
 # and web builds, a checkout without devkitPro) is left out: the screens then
 # say so.
 #   cmake -DSOURCE_DIR=… -DDEST=… -DAPP_VERSION=… -DAPP_COMMIT=… -P bundle_sysmodules.cmake
+# A Switch 2 build carries none: the agent is a sysmodule of the Switch's, built by `make agent` with libnx.
+if (SKIP_AGENT)
+    message(STATUS "romfs: no agent for a Switch 2")
+    return()
+endif ()
 set(src "${SOURCE_DIR}/library/boreale-link/agent/out/boreale-link.nsp")
 if (EXISTS "${src}")
     file(MAKE_DIRECTORY "${DEST}/agent")

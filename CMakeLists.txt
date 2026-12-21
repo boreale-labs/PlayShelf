@@ -8,7 +8,7 @@ set(AURORE_LIBRARY ${CMAKE_CURRENT_SOURCE_DIR}/library/aurore/library)
 # OpenGL: mesa (libEGL + libglapi) was ~5 MB of the 9.4 MB .nro and most of
 # the start-up time. -DAURORE_GRAPHICS=GL3 (make GL=1) builds the OpenGL
 # variant. Set before Aurore's options so this default wins.
-if (AURORE_PLATFORM STREQUAL "SWITCH" AND NOT AURORE_GRAPHICS)
+if (AURORE_PLATFORM MATCHES "^SWITCH2?$" AND NOT AURORE_GRAPHICS)   # a Switch 2 is drawn with drako3d, deko3d's API: DEKO3D too
     set(AURORE_GRAPHICS DEKO3D CACHE STRING "" FORCE)
 endif ()
 
@@ -43,7 +43,7 @@ endif ()
 # variables they set.
 include(${AURORE_LIBRARY}/cmake/commonOption.cmake)
 
-# Sets up the devkitPro cross-toolchain when AURORE_PLATFORM=SWITCH.
+# Sets up the devkitPro cross-toolchain when AURORE_PLATFORM=SWITCH (SWITCH2: ounce-devkit's, `make switch2`).
 include(${AURORE_LIBRARY}/cmake/toolchain.cmake)
 
 project(playshelf LANGUAGES CXX C)
@@ -212,7 +212,9 @@ else ()
     # The console-free parts are shared with the simulator: one implementation.
     list(APPEND PLAYSHELF_SRC ${BOREALE_KIT}/core/calendar.c
                               ${BOREALE_KIT}/core/write_guard.c
-                              ${BOREALE_KIT}/core/led.c)
+                              ${BOREALE_KIT}/core/led.c
+                              ${BOREALE_KIT}/core/sys_platform.c
+                              ${BOREALE_KIT}/core/capabilities.c)
 endif ()
 
 # What the Boréale homebrews share (boreale-labs/boreale-link, a submodule in
@@ -382,7 +384,7 @@ set(ASSEMBLE_RESOURCES
     COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/images/icon-512.png ${MERGED_RESOURCES}/img/app_icon.png
     # The shared agent, when built (make agent): the kit's agent screens install it from here.
     COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR} -DDEST=${MERGED_RESOURCES}/sysmodules
-            -DAPP_VERSION=${APP_VERSION} -DAPP_COMMIT=${APP_COMMIT}
+            -DAPP_VERSION=${APP_VERSION} -DAPP_COMMIT=${APP_COMMIT} -DSKIP_AGENT=${PLATFORM_SWITCH2}
             -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/bundle_sysmodules.cmake)
 
 # The web simulator: Japanese, Korean and Chinese drawn with the characters

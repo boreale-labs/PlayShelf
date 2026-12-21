@@ -30,6 +30,8 @@
 #include "ui/ui.hpp"
 #include "kit_text.hpp"
 #include "util/klog.hpp"
+#include "core/capabilities.h"
+#include "lantern_app/nup_place.hpp"
 #include "util/config.hpp"
 #include "util/paths.hpp"
 #include "util/perf.hpp"
@@ -246,6 +248,22 @@ PreferencesTab::PreferencesTab()
         config::get().sd_launcher = on;
         ui::save_config();
     });
+    // The folder of the card a `nup` is placed in: /Games/, or the one a launcher reads (lantern_app/nup_place).
+    deposit->registerClickAction([this](aurore::View*) {
+        std::vector<std::string> values = { "/Games/", "/nx2-flow/games/" };
+        const std::string&       now = config::get().deposit_dir;
+        // A folder set by hand in config.json stays in the list, as the third choice.
+        if (std::ranges::find(values, now) == values.end()) values.push_back(now);
+        const int at = (int)(std::ranges::find(values, now) - values.begin());
+        ui::pick("playshelf/downloads/deposit"_i18n, values, at, ui::guarded(this->alive, [this, values](int i) {
+            klog::info("prefs", "deposit_dir: {} -> {}", config::get().deposit_dir, values[(size_t)i]);
+            config::get().deposit_dir = values[(size_t)i];
+            lantern_app::set_deposit(values[(size_t)i]);
+            ui::save_config();
+            this->refresh();
+        }));
+        return true;
+    });
     // On: a `nup` over 4 GiB - 1 is written in parts, as a FAT32 card needs (lantern_app/nup_place).
     nup_split->init("playshelf/downloads/nup_split"_i18n, config::get().nup_split, [](bool on) {
         klog::info("prefs", "nup_split: {} -> {}", config::get().nup_split, on);
@@ -418,7 +436,7 @@ PreferencesTab::PreferencesTab()
     lines.insert(lines.end(), {
         { "pf_tab_library", "shelf" }, { "pf_tab_catalogue", "server" }, { "pf_tab_downloads", "download" }, { "pf_tab_about", "info" },
         { "pf_notices_others", "bell" }, { "pf_link_publish", "upload" }, { "pf_agent", "server" }, { "pf_agent_ntp", "globe" }, { "pf_link_conf", "globe" },
-        { "pf_saves_before_update", "save" }, { "pf_sd_launcher", "folder" }, { "pf_nup_split", "list" }, { "pf_share_files", "upload" }, { "pf_compression", "save" }, { "pf_connections", "server" },
+        { "pf_saves_before_update", "save" }, { "pf_sd_launcher", "folder" }, { "pf_deposit", "folder" }, { "pf_nup_split", "list" }, { "pf_share_files", "upload" }, { "pf_compression", "save" }, { "pf_connections", "server" },
         { "pf_prefetch", "folder" }, { "pf_screen_off", "eye" },
         { "pf_titledb", "shelf" }, { "pf_title_sources", "list" }, { "pf_nlib_api", "globe" },
         { "pf_popular_online", "bolt" }, { "pf_atlas_pictures", "globe" }, { "pf_atlas_data", "calendar" }, { "pf_not_interested", "eye" },
@@ -614,7 +632,12 @@ void PreferencesTab::refresh()
     this->show_link_conf();
     saves_before_update->setOn(cfg.saves_before_update, false);
     sd_launcher->setOn(cfg.sd_launcher, false);
+    deposit->setDetailText(cfg.deposit_dir);
     nup_split->setOn(cfg.nup_split, false);
+    // A platform that cannot install (kit core/capabilities) places files for a launcher whatever the
+    // setting says, and has no compression: those two rows would only mislead.
+    sd_launcher->setVisibility(sys_capable(SysCap_Installer) ? aurore::Visibility::VISIBLE : aurore::Visibility::GONE);
+    compression->setVisibility(sys_capable(SysCap_Installer) && sys_capable(SysCap_Compression) ? aurore::Visibility::VISIBLE : aurore::Visibility::GONE);
     share_files->setOn(cfg.share_files, false);
     compression->setOn(cfg.compression, false);
     this->show_share();

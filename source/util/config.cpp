@@ -257,6 +257,7 @@ static void load_shared()
     read_bool(j, "saves_before_update", c.saves_before_update);
     read_bool(j, "sd_launcher", c.sd_launcher);
     read_bool(j, "nup_split", c.nup_split);
+    read_string(j, "deposit_dir", c.deposit_dir);
     read_bool(j, "compression", c.compression);
     read_bool(j, "share_files", c.share_files);
     read_int(j, "connections", c.connections);
@@ -347,6 +348,7 @@ bool snapshot(Snapshot& snap)
     j["saves_before_update"] = s_config.saves_before_update;
     j["sd_launcher"] = s_config.sd_launcher;
     j["nup_split"] = s_config.nup_split;
+    j["deposit_dir"] = s_config.deposit_dir;
     j["compression"] = s_config.compression;
     j["share_files"] = s_config.share_files;
     j["connections"] = s_config.connections;

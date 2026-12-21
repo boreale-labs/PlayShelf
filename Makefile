@@ -2,6 +2,7 @@
 #
 #   make              -> ./playshelf.nro            (needs devkitPro, DEVKITPRO set)
 #   make dist         -> ./playshelf.zip            (unzip onto the SD card root)
+#   make switch2      -> ./playshelf-switch2.nro    (compiles for a Switch 2: needs ounce-devkit, drako3d and uam2; it never ran on a console)
 #   make agent        -> library/boreale-link/agent/out/boreale-link.nsp (the shared agent; `make` builds it first and bundles it)
 #   make desktop      -> ./build-desktop/playshelf  (UI with a simulated backend and the demo; SDL3, built with it,
 #                        and Playwright for the demo's pictures: DESKTOP_DEMO= builds it without)
@@ -52,7 +53,7 @@ ZIP_TREE = find . -exec touch -h -d @$(SOURCE_DATE_EPOCH) {} + && find . -mindep
 CMAKE_ARGS ?=
 JSON_HPP := library/aurore/library/include/aurore/extern/nlohmann/json.hpp
 
-.PHONY: all clean dist nxlink desktop web web-serve site test fuzz check atlas-contract agent FORCE
+.PHONY: all switch2 clean dist nxlink desktop web web-serve site test fuzz check atlas-contract agent FORCE
 
 RENDERER := $(if $(GL),-DAURORE_GRAPHICS=GL3,-DAURORE_GRAPHICS=DEKO3D)
 
@@ -70,6 +71,15 @@ all: agent
 	@cmake --build $(BUILD) --target $(TARGET).nro -j $(JOBS)
 	@cp $(BUILD)/$(TARGET).nro  $(TARGET).nro
 	@cp $(BUILD)/$(TARGET).nacp $(TARGET).nacp
+
+# A Switch 2 (libounce, a libnx fork, drawn with drako3d): the same code, built with ounce-devkit's toolchain
+# (docs/contributing/build.md). It compiles only: no agent (a sysmodule the Switch 2 cannot run), no installer,
+# and the build has never run on a console. The result is playshelf-switch2.nro.
+SWITCH2_BUILD := build-switch2
+switch2:
+	@. "$$DEVKITPRO/switch2vars.sh" && aarch64-none-elf-cmake -B $(SWITCH2_BUILD) -S . -DAURORE_PLATFORM=SWITCH2 \
+	    -DAURORE_GRAPHICS=DEKO3D $(CMAKE_ARGS) && cmake --build $(SWITCH2_BUILD) --target $(TARGET).nro -j $(JOBS)
+	@cp $(SWITCH2_BUILD)/$(TARGET).nro $(TARGET)-switch2.nro
 
 # Layout on the SD card: one folder per app (hbmenu / hb-appstore / sphaira
 # convention) + the sphaira GitHub-updater entry. The GPL text travels with
@@ -403,7 +413,7 @@ $(I18N_COPY)/i18n.cpp: $(I18N_STAMP) | $(TESTOUT)
 	@# in this copy only: Aurore itself is built as it is.
 	@sed 's/operator"" _i18n/operator""_i18n/' $(I18N_COPY)/library/lib/core/i18n.cpp > $@
 # With its string and file helpers (core/util.cpp), and the logger and hooks they log through, as they are.
-i18n_threads_SRC   := $(I18N_COPY)/i18n.cpp library/aurore/library/lib/core/util.cpp library/aurore/library/lib/core/inflate.cpp library/aurore/library/lib/core/logger.cpp library/aurore/library/lib/core/hooks.cpp tests/i18n_threads/test.cpp
+i18n_threads_SRC   := $(I18N_COPY)/i18n.cpp library/aurore/library/lib/core/util.cpp library/aurore/library/lib/core/inflate.cpp library/aurore/library/lib/core/logger.cpp library/aurore/library/lib/core/hooks.cpp library/aurore/library/lib/core/profile.cpp tests/i18n_threads/test.cpp
 i18n_threads_FLAGS := -std=c++23 -isystem $(I18N_COPY)/library/include -isystem library/aurore/library/include \
                       $(addprefix -isystem library/aurore/library/,include/aurore/extern include/aurore/extern/nanovg \
                         include/aurore/extern/tinyxml2 lib/extern/tweeny/include lib/extern/yoga) \

@@ -17,6 +17,7 @@
 #include "action/library_flow.hpp"
 #include "action/local_saves_flow.hpp"
 #include "ui/ui.hpp"
+#include "core/capabilities.h"
 #include "util/config.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
@@ -121,7 +122,7 @@ aurore::DetailCell* StorageActivity::game_cell(const insights::Played& p)
             klog::info("storage", "action: check {:016X}", id);
             check_flow::open(id, name, found.data, found.index);
         }, "check");
-        if (config::get().compression)
+        if (config::get().compression && sys_capable(SysCap_Compression))
             lines.emplace_back("playshelf/compress/action"_i18n, [id]() {
                 klog::info("storage", "action: compress {:016X}", id);
                 compress_flow::open_game(id);

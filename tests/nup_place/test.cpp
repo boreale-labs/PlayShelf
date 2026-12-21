@@ -318,6 +318,30 @@ void test_remove_stays_under_games()
     PlacedBook b;
     CHECK(b.load(path) && b.all().empty());
 }
+
+// The deposit folder: a launcher's own, refused when it is not a folder to write to, and the plan follows it.
+void test_deposit_folder()
+{
+    using namespace lantern_app;
+    CHECK(normalize_deposit("/Games/") == "/Games/");
+    CHECK(normalize_deposit("/nx2-flow/games") == "/nx2-flow/games/");   // the slash at the end is added
+    CHECK(normalize_deposit("").empty() && normalize_deposit("/").empty() && normalize_deposit("Games/").empty());
+    CHECK(normalize_deposit("/a/../b/").empty() && normalize_deposit("/a//b/").empty() && normalize_deposit("/./a/").empty());
+    CHECK(normalize_deposit("/a\\b/").empty() && normalize_deposit("/sd:/a/").empty() && normalize_deposit("/a\nb/").empty());
+    CHECK(normalize_deposit("/" + std::string(201, 'x')).empty());
+
+    CHECK(deposit() == DEFAULT_DEPOSIT);
+    const auto plain = nup_plan("Some Game", "0100000000001000", 0, 1000, false);
+    CHECK(plain.size() == 1 && plain[0].path.starts_with("/Games/"));
+    set_deposit("/nx2-flow/games/");
+    CHECK(deposit() == "/nx2-flow/games/");
+    const auto moved = nup_plan("Some Game", "0100000000001000", 0, 1000, false);
+    CHECK(moved.size() == 1 && moved[0].path == "/nx2-flow/games/" + plain[0].path.substr(std::string("/Games/").size()));
+    set_deposit("/../etc/");   // refused: the last folder stays
+    CHECK(deposit() == "/nx2-flow/games/");
+    set_deposit(DEFAULT_DEPOSIT);
+    CHECK(deposit() == DEFAULT_DEPOSIT);
+}
 }   // namespace
 
 int main()
@@ -335,5 +359,6 @@ int main()
     test_book_keeps_unknown_keys();
     test_commit_replaces_older_version_only_after();
     test_remove_stays_under_games();
+    test_deposit_folder();
     CHECK_DONE("nup place: placement through .part files, parts, resume, the book passed");
 }

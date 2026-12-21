@@ -37,6 +37,8 @@
 #include "action/log_prune_flow.hpp"
 #include "action/log_logic.hpp"
 #include "action/log_prefs_flow.hpp"
+#include "action/platform_report.hpp"
+#include "lantern_app/nup_place.hpp"
 #include "action/notices.hpp"
 #include "action/rollback_flow.hpp"
 #include "activity/init_error_activity.hpp"
@@ -464,6 +466,8 @@ int main(int argc, char* argv[])
     // has read it (Aurore's Cadran, in Application::init()).
     config::load();
     log_prefs_flow::apply();   // the journal's level and rotation (Preferences › Logs), for the app, the kit and the link
+    platform_report::log_startup();   // the system, model and firmware, and what this platform lets the app do (kit core/capabilities)
+    lantern_app::set_deposit(config::get().deposit_dir);   // where a `nup` is placed (Preferences › Downloads)
     {
         static const char* LOADED[] = { "missing (first start)", "read", "put aside as config.json.bad", "stuck: not written this run", "newer schema: not written this run" };
         klog::info("config", "config.json {}", LOADED[(int)config::loaded()]);

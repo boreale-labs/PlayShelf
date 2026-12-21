@@ -50,6 +50,7 @@
             <aurore:Header title="@i18n/playshelf/tabs/downloads" marginTop="24" marginBottom="8"/>
             <aurore:BooleanCell id="pf_saves_before_update"/>
             <aurore:BooleanCell id="pf_sd_launcher"/>
+            <aurore:DetailCell id="pf_deposit" title="@i18n/playshelf/downloads/deposit"/>
             <aurore:BooleanCell id="pf_nup_split"/>
             <aurore:BooleanCell id="pf_share_files"/>
             <aurore:BooleanCell id="pf_compression"/>
