@@ -243,6 +243,7 @@ static void load_shared()
     read_string(j, "library_view", c.library_view);
     read_bool(j, "support_reminder", c.support_reminder);
     read_bool(j, "festive", c.festive);
+    read_string(j, "appearance", c.appearance);   // Preferences › Appearance (kit util/appearance normalises it)
     read_bool(j, "notices_others", c.notices_others);
     read_bool(j, "link_publish", c.link_publish);
     read_bool(j, "look_shared", c.look_shared);
@@ -339,6 +340,7 @@ bool snapshot(Snapshot& snap)
     j["library_view"] = s_config.library_view;
     j["support_reminder"] = s_config.support_reminder;
     j["festive"]          = s_config.festive;
+    j["appearance"]       = s_config.appearance;
     j["notices_others"]   = s_config.notices_others;
     j["link_publish"]     = s_config.link_publish;
     j["look_shared"]      = s_config.look_shared;
