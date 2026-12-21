@@ -47,11 +47,14 @@ std::string parent_of(const std::string& path)
     return slash == std::string::npos ? "" : path.substr(0, slash);
 }
 
-// A path the placement may write or delete: under /Games/, no `..`, no
+std::string s_deposit = DEFAULT_DEPOSIT;
+
+// A path the placement may write or delete: under the deposit folder (or the
+// default one, where an earlier setting may have placed files), no `..`, no
 // control character. What placed.json says is read from a card anyone can edit.
 bool safe_path(const std::string& path)
 {
-    if (!path.starts_with("/Games/") || path.size() > 1024) return false;
+    if (!(path.starts_with(s_deposit) || path.starts_with(DEFAULT_DEPOSIT)) || path.size() > 1024) return false;
     for (const unsigned char c : path)
         if (c < 0x20 || c == 0x7f) return false;
     size_t at = 0;
@@ -173,12 +176,49 @@ bool hash_prefix(const std::vector<PlaceFile>& plan, const std::string& root, ui
 }
 }   // namespace
 
+std::string normalize_deposit(std::string_view folder)
+{
+    std::string out(folder);
+    if (out.empty() || out.size() > 200 || out.front() != '/') return "";
+    if (out.back() != '/') out += '/';
+    if (out == "/") return "";
+    for (const unsigned char c : out)
+        if (c < 0x20 || c == 0x7f || c == '\\' || c == ':') return "";
+    size_t at = 1;
+    while (at < out.size()) {
+        const size_t end = out.find('/', at);
+        const std::string_view part(out.data() + at, end - at);
+        if (part.empty() || part == "." || part == "..") return "";
+        at = end + 1;
+    }
+    return out;
+}
+
+void set_deposit(std::string_view folder)
+{
+    std::string next = normalize_deposit(folder);
+    if (next.empty()) {
+        klog::warn("place", "deposit folder \"{}\" refused, {} kept", folder, s_deposit);
+        return;
+    }
+    if (next != s_deposit) klog::info("place", "deposit folder: {} -> {}", s_deposit, next);
+    s_deposit = std::move(next);
+}
+
+const std::string& deposit() { return s_deposit; }
+
 std::vector<PlaceFile> nup_plan(const std::string& title, const std::string& app_id, int64_t version_code, uint64_t size,
                                 bool split)
 {
     std::vector<PlaceFile> out;
     const auto             files = lantern::nup_files(title, app_id, version_code, size, split);
-    for (const auto& f : files) out.push_back({ std::string(f.path), (uint64_t)f.size });
+    for (const auto& f : files) {
+        std::string path(f.path);
+        // The library names its files under /Games/; the setting moves them to another folder of the card.
+        if (s_deposit != DEFAULT_DEPOSIT && path.starts_with(DEFAULT_DEPOSIT)) path = s_deposit + path.substr(DEFAULT_DEPOSIT.size());
+        out.push_back({ std::move(path), (uint64_t)f.size });
+    }
+    klog::verbose("place", "plan: {} file(s) under {}", out.size(), s_deposit);
     return out;
 }
 
@@ -240,11 +280,11 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
     for (const PlaceFile& p : plan)
         if (!safe_path(p.path)) {
             out.why = "this package's name cannot be placed";
-            klog::warn("place", "refused a path outside /Games/");
+            klog::warn("place", "refused a path outside {}", s_deposit);
             return out;
         }
     if (!paths::ensure_dir(absolute(sd_root, parent_of(plan.front().path)))) {
-        out.why = "the Games folder could not be made on the SD card";
+        out.why = "the deposit folder could not be made on the SD card";
         klog::warn("place", "{}", out.why);
         return out;
     }
@@ -423,7 +463,7 @@ std::vector<std::string> delete_files(const std::vector<std::string>& files, con
     for (const std::string& f : files) {
         if (keep.count(f)) continue;
         if (!safe_path(f)) {
-            klog::warn("place", "a path of the book is outside /Games/: not touched");
+            klog::warn("place", "a path of the book is outside {}: not touched", s_deposit);
             continue;
         }
         const std::string abs = absolute(sd_root, f);

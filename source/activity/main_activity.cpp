@@ -2,6 +2,7 @@
 #include "activity/main_activity.hpp"
 
 #include "action/changes_flow.hpp"
+#include "core/capabilities.h"
 #include "action/download_flow.hpp"
 #include "action/agent_setup.hpp"
 #include "action/link_flow.hpp"
@@ -127,7 +128,7 @@ void MainActivity::onContentAvailable()
     wishlist::start();
     not_interested::start();
     rebuilt::start();
-    compress_flow::recover_at_start();
+    if (sys_capable(SysCap_Compression)) compress_flow::recover_at_start();
     download_flow::init();
     agent_setup::install();   // boreale-kit's agent screen: where the agent is carried, the link's hand-over
     link_flow::start();   // the state to Home Assistant, through the agent when one runs

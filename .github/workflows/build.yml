@@ -529,6 +529,54 @@ jobs:
             SHA256SUMS.txt
           if-no-files-found: error
 
+  # The Switch 2 (compile only: the build has never run on a console, and the
+  # release does not ship it). Aurore's Switch 2 image holds ounce-devkit (libounce,
+  # a libnx fork), drako3d and uam2; it is built here from Aurore's own Dockerfile
+  # (library/aurore/switch2/scripts) and kept by GitHub's cache while that folder
+  # stays the same. Not required: it fails without stopping anything.
+  switch2:
+    needs: [ meta, changes ]
+    if: ${{ needs.changes.outputs.code == 'true' }}
+    name: switch 2 (compile only)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Toolchain image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: library/aurore/switch2/scripts
+          tags: playshelf-switch2
+          load: true
+          cache-from: type=gha,scope=switch2
+          cache-to: type=gha,scope=switch2,mode=max
+      - name: Toolchain versions
+        run: docker run --rm playshelf-switch2 sh -c 'dkp-pacman -Q libounce ouncevk libkaihen devkitA64; uam2 --version'
+      - name: Build playshelf-switch2.nro
+        env:
+          PLAYSHELF_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          LABEL: ${{ needs.meta.outputs.label }}
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src -e PLAYSHELF_COMMIT playshelf-switch2 sh -c '
+            git config --global --add safe.directory "*" 2> /dev/null
+            # The portlibs of the Switch build that run on libounce unchanged (C library and libnx only)
+            for p in switch-libwebp switch-mbedtls switch-zstd; do dkp-pacman -Q "$p" > /dev/null 2>&1 || dkp-pacman -Sy --noconfirm "$p"; done
+            make switch2 JOBS="$(nproc)" CMAKE_ARGS=-DPLAYSHELF_WERROR=ON'
+          # The container wrote as root
+          sudo chown -R "$(id -u):$(id -g)" build-switch2 playshelf-switch2.nro
+      - name: The .nro
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playshelf-${{ needs.meta.outputs.label }}-switch2-nro
+          path: playshelf-switch2.nro
+          if-no-files-found: error
+
   # A release: its assets attached to it, with a build provenance
   # attestation (`gh attestation verify playshelf.nro -R boreale-labs/PlayShelf`).
   release:

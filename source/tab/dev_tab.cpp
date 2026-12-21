@@ -6,6 +6,7 @@
 #include "action/compress_flow.hpp"
 #include "action/install_flow.hpp"
 #include "app.hpp"
+#include "core/capabilities.h"
 #include "core/sysinfo.h"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
@@ -78,24 +79,33 @@ DevTab::DevTab()
         ui::save_config();
     });
     column->addView(cpu_boost);
-    auto* install = new aurore::DetailCell();
-    install->setId("dv_install");
-    install->setText("playshelf/install/from_url"_i18n);
-    install->registerClickAction([](aurore::View*) {
-        klog::info("dev", "A: install from a URL");
-        install_flow::from_url();
-        return true;
-    });
-    column->addView(install);
-    auto* compress = new aurore::DetailCell();
-    compress->setId("dv_compress");
-    compress->setText("playshelf/compress/title"_i18n);
-    compress->registerClickAction([](aurore::View*) {
-        klog::info("dev", "A: compress an installed game");
-        compress_flow::open();
-        return true;
-    });
-    column->addView(compress);
+    // Left out where the platform cannot do it (kit core/capabilities: a Switch 2 has no installer).
+    if (sys_capable(SysCap_Installer)) {
+        auto* install = new aurore::DetailCell();
+        install->setId("dv_install");
+        install->setText("playshelf/install/from_url"_i18n);
+        install->registerClickAction([](aurore::View*) {
+            klog::info("dev", "A: install from a URL");
+            install_flow::from_url();
+            return true;
+        });
+        column->addView(install);
+    } else {
+        klog::debug("dev", "install from a URL left out: this console cannot install");
+    }
+    if (sys_capable(SysCap_Installer) && sys_capable(SysCap_Compression)) {
+        auto* compress = new aurore::DetailCell();
+        compress->setId("dv_compress");
+        compress->setText("playshelf/compress/title"_i18n);
+        compress->registerClickAction([](aurore::View*) {
+            klog::info("dev", "A: compress an installed game");
+            compress_flow::open();
+            return true;
+        });
+        column->addView(compress);
+    } else {
+        klog::debug("dev", "compression left out: this console cannot compress or install");
+    }
 
     cadran::List list(this, true);
     // What the console runs and where PlayShelf keeps its files, as readings

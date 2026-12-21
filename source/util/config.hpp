@@ -46,6 +46,7 @@ struct Config : kit_settings::Settings
     int         connections = 4;       // a download's connections at once (install/split_stream), 1 to 8
     int         screen_off_minutes = 0; // Downloads › Turn the screen off after (action/screen_flow), 0 (never) to 30
     bool        sd_launcher = false;   // the user has a launcher that runs a `nup` from the SD card: the Catalogue offers them (action/library_flow, lantern_app/nup_place)
+    std::string deposit_dir = "/Games/";   // the SD-card folder a `nup` is placed in (Preferences › Downloads, lantern_app/nup_place): "/Games/", a launcher's own, from the card's root, between slashes
     bool        nup_split = true;      // a `nup` over 4 GiB - 1 is placed in parts (the card may be FAT32; the launchers read the parts)
     int         prefetch = 0;          // packages fetched ahead while one installs (action/download_flow), 0 to 2
     // The title databases' manifests (action/titledb_flow), the first that

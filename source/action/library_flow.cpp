@@ -24,6 +24,7 @@
 #include "library/digits.hpp"
 #include "library/installed.hpp"
 #include "library/servers.hpp"
+#include "core/capabilities.h"
 #include "util/config.hpp"
 #include "util/paths.hpp"
 #include "ui/ui.hpp"
@@ -344,6 +345,19 @@ void note_speed(const std::string& server_id, double bytes_per_second)
 
 namespace
 {
+// A console that cannot install (a Switch 2, kit core/capabilities) only places a `nup` for its launcher:
+// the launcher is taken as declared, and nothing else is offered.
+bool launcher_declared()
+{
+    return config::get().sd_launcher || !sys_capable(SysCap_Installer);
+}
+
+const char* install_missing_reason()
+{
+    SysPlatformFacts facts;
+    sys_platform_facts(&facts);
+    return sys_cap_missing_reason(&facts, SysCap_Installer);
+}
 // How good a server is to get a package from: one on this network first,
 // then the fastest its downloads ran (an unknown one as a slow one).
 double rank_of(const Loaded& l)
@@ -401,7 +415,12 @@ size_t install(const Loaded& from, const std::vector<size_t>& items, bool repair
         if (&l != &from)
             aurore::Logger::info("library: {} from {} rather than {}", l.fetch.catalog.items[i].name, l.server.name, from.server.name);
         const library::Item& it = l.fetch.catalog.items[i];
-        if (it.placed() && !config::get().sd_launcher) {
+        if (!it.placed() && !sys_capable(SysCap_Installer)) {
+            klog::info("library", "install: item {} left out, this console cannot install ({})", i,
+                       install_missing_reason());
+            continue;
+        }
+        if (it.placed() && !launcher_declared()) {
             klog::info("library", "install: item {} is a nup and no launcher is declared in Preferences: left out", i);
             continue;
         }
@@ -484,13 +503,14 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
         v = std::max(v, version);
     }
     const std::shared_ptr<const Installed> have = merged;
-    const bool launcher = config::get().sd_launcher;
+    const bool launcher = launcher_declared();
     auto       add = [data, launcher](const std::vector<size_t>& chosen) {
         return [data, chosen, launcher]() {
             klog::info("library", "action chosen: install {} item(s)", chosen.size());
             const size_t nups = std::ranges::count_if(chosen, [&](size_t i) { return data->fetch.catalog.items[i].placed(); });
             const size_t added = install(*data, chosen);
             if (added) ui::notify(aurore::getStr("playshelf/downloads/added", added));
+            else if (!sys_capable(SysCap_Installer) && nups < chosen.size()) ui::notify("playshelf/library/install_unavailable"_i18n);
             else if (nups && !launcher) ui::notify("playshelf/library/nup_needs_launcher"_i18n);
             else if (!chosen.empty()) ui::notify("playshelf/downloads/already"_i18n);
         };

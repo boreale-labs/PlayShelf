@@ -1,6 +1,6 @@
 // A `nup` package placed on the SD card for a launcher to run (SPEC.md
 // Annex A.1, L-A.1-1 to L-A.1-5): fetched into `<path>.part` files under
-// /Games/, in parts of 4 GiB - 1 at most when the card is FAT32, renamed
+// the deposit folder (/Games/ by default), in parts of 4 GiB - 1 at most when the card is FAT32, renamed
 // once the SHA-256 of the whole file matched, an older version of the same
 // game removed only after that. Never installed: the launcher of the user's
 // choice runs it. What was placed is kept in placed.json (schema 1).
@@ -12,6 +12,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <lantern/lantern.hpp>
@@ -20,6 +21,19 @@
 
 namespace lantern_app
 {
+
+// The folder of the card a package goes to: "/Games/" unless the user chose
+// another (Preferences, `deposit_dir`), always between slashes, from the root.
+inline const std::string DEFAULT_DEPOSIT = "/Games/";
+
+// `folder` as the setting keeps it, or "" when it is not a folder to write to:
+// from the card's root, not the root itself, no "..", "." or empty part, no
+// control character, backslash or colon, 200 characters at most.
+std::string normalize_deposit(std::string_view folder);
+
+// Sets the folder the next placements use (a folder refused leaves the last one).
+void set_deposit(std::string_view folder);
+const std::string& deposit();
 
 // A file the placement writes: a path from the SD card's root, and its size.
 struct PlaceFile
