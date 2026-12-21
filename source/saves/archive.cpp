@@ -342,9 +342,9 @@ bool zip_dir(const std::string& dir, const std::string& zip_path, const Progress
     return true;
 }
 
-// A name rebuilt byte by byte from a fixed table, once safe_name has accepted it:
-// what is written to disk then comes from the program's own table, not from the
-// archive's bytes.
+// A name rebuilt byte by byte from the program's own constants, once safe_name
+// has accepted it: each output byte is a table entry picked by comparison, never
+// a copy of an archive byte, so what is written to disk is the program's data.
 std::string rebuilt(const std::string& name)
 {
     static const std::array<char, 256> TABLE = [] {
@@ -356,7 +356,11 @@ std::string rebuilt(const std::string& name)
     std::string out;
     out.reserve(name.size());
     for (unsigned char c : name)
-        out.push_back(TABLE[c]);
+        for (size_t i = 0; i < TABLE.size(); i++)
+            if ((unsigned char)TABLE[i] == c) {
+                out.push_back(TABLE[i]);
+                break;
+            }
     return out;
 }
 
