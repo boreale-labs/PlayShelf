@@ -255,7 +255,7 @@ PreferencesTab::PreferencesTab()
         // A folder set by hand in config.json stays in the list, as the third choice.
         if (std::ranges::find(values, now) == values.end()) values.push_back(now);
         const int at = (int)(std::ranges::find(values, now) - values.begin());
-        ui::pick("playshelf/downloads/deposit"_i18n, values, at, ui::guarded(this->alive, [this, values](int i) {
+        ui::pick("playshelf/downloads/deposit"_i18n, values, at, ui::guarded(this->alive, [this, values, now](int i) {
             klog::info("prefs", "deposit_dir: {} -> {}", now, values[(size_t)i]);
             config::get().deposit_dir = values[(size_t)i];
             lantern_app::set_deposit(values[(size_t)i]);
