@@ -468,7 +468,7 @@ jobs:
       # libwebp for the title database's icons and mbedTLS for the Lantern
       # client's connections, when the image lacks them.
       - name: Portlibs
-        uses: boreale-labs/.github/.github/actions/dkp-pacman@553245f97980e899a59a4188e2b1d23d1abd3969 # main
+        uses: boreale-labs/.github/.github/actions/dkp-pacman@3e29b2a25bb96b623d90904dcd2fc6379137cd44 # main
         with:
           packages: switch-libwebp switch-mbedtls
           key: switch
