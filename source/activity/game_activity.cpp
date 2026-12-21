@@ -104,6 +104,25 @@ void GameActivity::onContentAvailable()
             });
     }
 
+    // What its server's sheet says of it, before Nlib API answers (or when it knows nothing): the short
+    // text as the game's introduction, the wide picture as its banner (the server's own, no third party).
+    if (!this->page.lines.summary.empty()) {
+        intro->setText(this->page.lines.summary);
+        intro->setVisibility(aurore::Visibility::VISIBLE);
+        klog::debug("game", "server summary shown: {} byte(s)", this->page.lines.summary.size());
+    }
+    if (const std::string& url = this->page.lines.banner_url; !url.empty()) {
+        klog::debug("game", "server banner asked");
+        ui::Weak weak(this->alive);
+        library_icons::picture(url, 854, 480, [this, weak](const library_icons::Picture& p) {
+            const ui::Alive held = weak.lock();
+            if (!held || !*held || !library_icons::show(banner, p)) return;
+            banner->setVisibility(aurore::Visibility::VISIBLE);
+            this->over_banner();
+            this->server_banner = true;
+        });
+    }
+
     // What Nlib API knows of it: asked once the page is up.
     if (this->page.title_id) {
         klog::debug("game", "asking the Nlib details of {:016X}", this->page.title_id);
@@ -272,7 +291,8 @@ void GameActivity::add_tabs()
     if (l.update_count) {
         std::string line = l.installed ? aurore::getStr("playshelf/game/version_installed", l.installed_version) : "";
         if (l.latest_version)
-            line += (line.empty() ? "" : " · ") + aurore::getStr("playshelf/game/version_latest", l.latest_version);
+            line += (line.empty() ? "" : " · ") + aurore::getStr("playshelf/game/version_latest", l.latest_version) +
+                    (l.latest_version_name.empty() ? "" : " (" + l.latest_version_name + ")");
         const bool behind = l.installed && l.installed_version < l.latest_version;
         if (!l.installed) updates->addView(status_card("playshelf/game/not_installed"_i18n, line, "gamepad", "cadran/text2", "cadran/surf2"));
         else if (behind)
@@ -362,7 +382,7 @@ void GameActivity::show_details(std::shared_ptr<const titledb::Details> d)
         this->title->setText(d->name);
         if (auto* applet = dynamic_cast<aurore::AppletFrame*>(this->getContentView())) applet->setTitle(d->name);
     }
-    if (!d->intro.empty()) {
+    if (!d->intro.empty()) {   // Nlib API's introduction replaces the server's short text
         intro->setText(d->intro);
         intro->setVisibility(aurore::Visibility::VISIBLE);
     }
@@ -389,9 +409,10 @@ void GameActivity::show_details(std::shared_ptr<const titledb::Details> d)
 
     // Its banner, over the page once it came.
     ui::Weak weak(this->alive);
+    if (this->server_banner) return;   // its server's picture came first: kept
     library_icons::picture(titledb::nlib_banner_url(base), 854, 480, [this, weak, base](const library_icons::Picture& p) {
         const ui::Alive held = weak.lock();
-        if (!held || !*held) return;
+        if (!held || !*held || this->server_banner) return;
         if (library_icons::show(banner, p)) {
             banner->setVisibility(aurore::Visibility::VISIBLE);
             this->over_banner();

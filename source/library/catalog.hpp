@@ -10,6 +10,7 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -31,6 +32,8 @@ struct Item
     std::string sha256;            // lower-case hex of the file as the server serves it ("" when unknown)
     std::string icon_url;          // the game's icon, https:// ("" for none: the server did not say)
     std::string format;            // the package's: "nsp", "nsz", "xci", "nup"... ("" when the server did not say)
+    std::string version_name;      // the version as the game shows it ("1.0.3"; "" when the server did not say)
+    uint64_t    installed_size = 0;   // what it takes on the console once installed (0: the server did not say)
 
     // A `nup` is placed on the SD card for a launcher, never installed (SPEC.md Annex A.1).
     bool placed() const { return format == "nup"; }
@@ -42,8 +45,18 @@ struct Section
     std::vector<size_t> items;   // indexes in Catalog::items
 };
 
+// What a server's sheet for a game adds beyond its facts: a wide picture and a
+// short text, for the game's page. Kept once per game (by its base title id),
+// not on each of its items.
+struct Sheet
+{
+    std::string banner_url;   // https:// ("" for none)
+    std::string summary;      // bounded, one text ("" for none)
+};
+
 struct Catalog
 {
+    std::map<uint64_t, Sheet>      sheets;
     std::vector<Item>              items;
     std::vector<Section>           sections;
     std::string                    motd;

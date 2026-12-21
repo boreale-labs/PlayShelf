@@ -623,6 +623,7 @@
         "eshop": "eShop 페이지",
         "eshop_caption": "휴대폰으로 코드를 스캔하세요",
         "update_line": "업데이트 {} · v{}",
+        "installed_size": "설치 후 {}",
         "sources": "이용 가능한 서버",
         "source_base": "본편",
         "source_update_one": "업데이트 1개 (v{})",

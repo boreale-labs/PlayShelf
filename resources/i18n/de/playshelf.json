@@ -623,6 +623,7 @@
         "eshop": "Seine eShop-Seite",
         "eshop_caption": "Scanne den Code mit einem Handy",
         "update_line": "Update {} · v{}",
+        "installed_size": "{} nach der Installation",
         "sources": "Verfügbar auf",
         "source_base": "Hauptspiel",
         "source_update_one": "1 Update (v{})",

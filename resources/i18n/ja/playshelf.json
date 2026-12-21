@@ -623,6 +623,7 @@
         "eshop": "ニンテンドーeショップのページ",
         "eshop_caption": "スマートフォンでコードを読み取ってください",
         "update_line": "更新データ {} · v{}",
+        "installed_size": "インストール後 {}",
         "sources": "入手先",
         "source_base": "本編",
         "source_update_one": "更新データ 1件（v{}）",
