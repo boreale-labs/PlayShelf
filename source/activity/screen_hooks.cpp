@@ -17,7 +17,6 @@
 #include "action/shared_look.hpp"
 #include "action/upload_flow.hpp"
 #include "activity/main_activity.hpp"
-#include "activity/notices_activity.hpp"
 #include "activity/tabs.hpp"
 #include "app.hpp"
 #include "core/sim_env.h"
@@ -206,6 +205,4 @@ void install_screen_hooks()
     a.save_agent_ntp = [](const std::string& host, bool* changed, std::string* error) {
         return agent_conf::save_ntp(host, changed, error);
     };
-
-    a.open_notices = []() { NoticesActivity::open(); };
 }

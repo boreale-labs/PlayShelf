@@ -32,7 +32,6 @@ class MainActivity : public aurore::Activity
     // The notification bell: Y opens its list, the footer says how many
     // entries are to do.
     int  notice_listener = 0;
-    void update_notice_hint();
     // Home's badge and the bell's entries, from action/insights.
     int  insights_listener = 0;
     void update_insights();

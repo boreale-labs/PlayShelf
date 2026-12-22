@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #include "util/config.hpp"
+#include "action/notice_logic.hpp"
 #include "util/klog.hpp"
 
 #include <aurore/extern/nlohmann/json.hpp>
@@ -105,6 +106,7 @@ void sanitize(Config& c)
     one_of(c.update_via, { "", "inplace", "auto", "sphaira", "appstore", "manual" }, "");
     one_of(c.dev_builds_order, { "newest", "number" }, "newest");
     if (c.export_format < 0 || c.export_format > 3) c.export_format = 0;
+    notice_logic::tidy(c.notices_read, c.notices_acked);
     one_of(c.library_view, { "grid", "list" }, "grid");
     one_of(c.nup_split, { "auto", "always", "never" }, "auto");
     if (c.ntp_server.size() > MAX_HOST) c.ntp_server.clear();
@@ -248,6 +250,9 @@ static void load_shared()
     read_bool(j, "festive", c.festive);
     read_string(j, "appearance", c.appearance);   // Preferences › Appearance (kit util/appearance normalises it)
     read_bool(j, "notices_others", c.notices_others);
+    read_bool(j, "notices_ack_remind", c.notices_ack_remind);
+    read_strings(j, "notices_read", c.notices_read);
+    read_strings(j, "notices_acked", c.notices_acked);
     read_bool(j, "link_publish", c.link_publish);
     read_bool(j, "look_shared", c.look_shared);
     read_bool(j, "keep_awake_always", c.keep_awake);
@@ -353,6 +358,9 @@ bool snapshot(Snapshot& snap)
     j["festive"]          = s_config.festive;
     j["appearance"]       = s_config.appearance;
     j["notices_others"]   = s_config.notices_others;
+    j["notices_ack_remind"] = s_config.notices_ack_remind;
+    j["notices_read"]     = s_config.notices_read;
+    j["notices_acked"]    = s_config.notices_acked;
     j["link_publish"]     = s_config.link_publish;
     j["look_shared"]      = s_config.look_shared;
     j["keep_awake_always"] = s_config.keep_awake;

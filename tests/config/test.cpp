@@ -248,6 +248,10 @@ static void test_round_trip()
     c.dev_builds_order = "number";
     c.export_format = 3;
     c.library_view = "list";
+    c.notices_read = { "new_games:0123abcd", "" };   // an empty key is dropped
+    c.notices_acked = { "storage::2026-10-20" };
+    c.notices_ack_remind = false;
+    c.notices_others = false;
     c.support_reminder = false;
     c.festive = false;
     c.appearance = "native";
@@ -275,6 +279,8 @@ static void test_round_trip()
     CHECK(c.start_tab == "preferences" && c.logs_keep == 50 && c.logs_keep_days == 30 && c.logs_keep_mb == 5);
     CHECK(!c.intro && !c.redraw_on_demand && c.dev_builds_order == "number" && c.export_format == 3 && c.library_view == "list" && !c.support_reminder && !c.festive && c.support_reminded == "2026-10-01");
     CHECK(c.appearance == "native");
+    CHECK(c.notices_read.size() == 1 && c.notices_read[0] == "new_games:0123abcd" && c.notices_acked == before.notices_acked);
+    CHECK(!c.notices_ack_remind && !c.notices_others);
     CHECK(c.seen_version == "1.1.0" && c.crash_seen == "crash_20261024_101010.txt" && c.connections == 2 && c.prefetch == 1 && c.screen_off_minutes == 15);
     CHECK(c.title_sources == before.title_sources && !c.nlib_api && !c.popular_online && !c.atlas_pictures);
     std::string text;

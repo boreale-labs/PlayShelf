@@ -113,6 +113,11 @@ if JOURNAL:
     os.makedirs(old_exports, exist_ok=True)
     open(os.path.join(old_exports, OLD_EXPORT), "w").write("10:15:00 I app: an earlier export\n")
 
+# And what the bell had read, as an earlier build kept it.
+old_read = os.path.join(run_dir, "playshelf_data", "notices_read.txt")
+if JOURNAL:
+    open(old_read, "w").write("schema=1\nkit.update:0123abcd\n")
+
 # The "journal" scenario starts in developer mode with the journal at Verbose,
 # so Preferences › Logs offers every level and the Journal screen has lines.
 if JOURNAL:
@@ -395,8 +400,21 @@ def shot(name):
         fail(f"app exited while showing {name}")
 
 
-def logged(text):
-    return any(text in l for l in log_lines())
+def journal_text():
+    """This start's session journal, where the kit's own lines are (they are not all on the standard output)."""
+    sessions = glob.glob(os.path.join(run_dir, "playshelf_data", "logs", "sessions", "session_*.txt"))
+    return open(max(sessions), errors="replace").read() if sessions else ""
+
+
+def logged(text, wait=0):
+    """Whether the app logged `text`; the journal is written now and then: up to `wait` seconds for it."""
+    end = time.time() + wait
+    while True:
+        if any(text in l for l in log_lines()) or text in journal_text():
+            return True
+        if time.time() >= end:
+            return False
+        time.sleep(0.25)
 
 
 def fail(msg):
@@ -629,6 +647,9 @@ if JOURNAL:
     exports = os.path.join(run_dir, "playshelf_data", "exports")
     if os.listdir(exports) != [OLD_EXPORT] or os.path.exists(old_exports):
         fail("the journal exported by an earlier build was not moved to exports/")
+    settings = json.load(open(os.path.join(run_dir, "playshelf_data", "config.json")))
+    if os.path.exists(old_read) or settings.get("notices_read") != ["update:0123abcd"]:
+        fail("what the bell had read was not carried over to config.json")
     go_to("Export what is shown", "Down", 15)
     key("Return")
     shot("08_journal_export_formats")   # CSV, JSON, XLSX, PDF: the kit's export
@@ -1156,7 +1177,7 @@ key("Escape")
 key("Left")
 key("y")
 time.sleep(1)
-if not logged("1 other homebrews"):
+if not logged("1 other homebrews", wait=5):
     fail("the bell's list does not read the other homebrew's notices")
 key("Down", 20)
 time.sleep(1)

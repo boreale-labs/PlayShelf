@@ -3,7 +3,8 @@
 <!-- Preferences: only what sets PlayShelf itself up — the app (boreale-kit's
      lines: language, theme, palette, text size, effects and shared look as
      tiles and lines, then PlayShelf's start tab, then the intro, decor and
-     support switches), the other homebrews' notices and the agent, the
+     support switches, the ignored warnings' reminder and the other
+     homebrews' notices), the agent, the
      sidebar's tabs (each one shown or hidden), how
      downloads run (connections, fetched ahead, the screen) and whether
      homebrew files are shared with the network, the title database (the
@@ -31,12 +32,12 @@
             paddingBottom="@style/aurore/tab_frame/content_padding_top_bottom">
 
             <!-- The "App" lines (language, theme, palette, text size, effects, shared look) and the
-                 intro, decor and support switches are boreale-kit's (view/prefs_rows), added by PreferencesTab
+                 intro, decor, support and notification switches are boreale-kit's (view/prefs_rows), added by PreferencesTab
                  into these boxes; the start tab, PlayShelf's own, sits between them. -->
             <aurore:Box id="pf_look_box" width="auto" height="auto" axis="column" alignItems="stretch"/>
             <aurore:DetailCell id="pf_start_tab" title="@i18n/playshelf/tiles/start_tab"/>
             <aurore:Box id="pf_reminders_box" width="auto" height="auto" axis="column" alignItems="stretch"/>
-            <aurore:BooleanCell id="pf_notices_others"/>
+            <aurore:Box id="pf_notices_box" width="auto" height="auto" axis="column" alignItems="stretch"/>
             <aurore:BooleanCell id="pf_link_publish"/>
             <aurore:DetailCell id="pf_agent" title="@i18n/kit/agent/title" opens="true"/>
             <aurore:DetailCell id="pf_agent_ntp" title="@i18n/playshelf/prefs/agent_ntp"/>

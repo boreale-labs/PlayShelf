@@ -318,7 +318,6 @@
     "prefs": {
         "section_tabs": "Tabbladen in de zijbalk",
         "tabs_note": "Start en Voorkeuren blijven altijd staan. Een verborgen tabblad behoudt zijn instellingen en een melding die het opent, toont het tot de volgende start.",
-        "notices_others": "Meldingen van de andere Boréale-homebrews",
         "link_publish": "Status van PlayShelf publiceren (Boréale-agent)",
         "agent_ntp": "Tijdserver",
         "effects_values": {
@@ -349,14 +348,6 @@
     "notices": {
         "newer_files": "Bestanden van een nieuwere PlayShelf",
         "newer_files_detail": "Ongewijzigd gelaten en niet gelezen: {}. Werk PlayShelf bij om ze te gebruiken.",
-        "title": "Meldingen",
-        "none": "Niets vraagt je aandacht.",
-        "read_all": "Alles als gelezen markeren",
-        "seen": "Markeren als gelezen",
-        "section_todo": "Te doen",
-        "section_info": "Ter informatie",
-        "hint": "Meldingen",
-        "hint_count": "Meldingen ({})",
         "see": "Bekijken",
         "updates_one": "1 update te halen",
         "updates": "{} updates te halen",
@@ -382,10 +373,7 @@
         "trend": "{} is populair",
         "trend_detail": "{}% meer gelezen dan normaal op Wikipedia",
         "trend_series": "Uit de reeks {0} · {1}% meer gelezen dan normaal op Wikipedia",
-        "day": "{0} {1}",
-        "open_in": "Openen in {}",
-        "open_manual": "Open {} via het homebrewmenu om dit af te handelen.",
-        "update_available": "{} {} is beschikbaar"
+        "day": "{0} {1}"
     },
     "cadran": {
         "about": {

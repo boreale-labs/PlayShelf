@@ -3,19 +3,16 @@
 
 #include <filesystem>
 #include <system_error>
-#include <vector>
 
 #include <aurore/extern/nlohmann/json.hpp>
 
-#include "action/notice_logic.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
 
 namespace no_prices
 {
 
-size_t clean(const std::string& config_file, int config_schema, const std::string& cache_dir,
-             const std::string& read_keys_file)
+size_t clean(const std::string& config_file, int config_schema, const std::string& cache_dir)
 {
     size_t gone = 0;
     klog::info("config", "prices: removing cached prices, the country setting and price notices");
@@ -46,14 +43,6 @@ size_t clean(const std::string& config_file, int config_schema, const std::strin
         }
     }
 
-    // The bell's sale and lowest-price entries put away.
-    text.clear();
-    if (paths::read_file(read_keys_file, text) && !notice_logic::keys_newer(text)) {
-        std::vector<std::string> keys = notice_logic::keys_of(text);
-        const size_t             n = std::erase_if(keys, [](const std::string& k) { return k.starts_with("sale.") || k.starts_with("lowest."); });
-        if (n && paths::atomic_write(read_keys_file, notice_logic::keys_text(keys))) gone += n;
-        klog::debug("config", "prices: {} price notice keys put away", n);
-    }
     klog::info("config", "prices: {} items removed", gone);
     return gone;
 }

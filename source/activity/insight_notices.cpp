@@ -230,14 +230,16 @@ void publish(const insights::Snapshot& s)
     } else
         notices::clear("missing_updates");
 
-    // The SD card nearly full.
+    // The SD card nearly full: ignored or not, over once there is room again.
     if (insights::nearly_full(s.space)) {
         klog::warn("notices", "SD card nearly full: {} free of {} byte(s)", s.space.free, s.space.total);
         notices::set("storage", notices::Level::Action, "playshelf/notices/storage"_i18n,
                      aurore::getStr("playshelf/storage/free_of", library_flow::size_text(s.space.free),
                                   library_flow::size_text(s.space.total)),
                      "playshelf/notices/make_room"_i18n, []() { StorageActivity::open(); });
-    } else
+    } else if (s.space.known)
+        notices::resolved("storage");
+    else
         notices::clear("storage");
 
     // The downloads: installed (until the list is cleared), failed.
@@ -253,7 +255,7 @@ void publish(const insights::Snapshot& s)
                      count_text(done, "playshelf/notices/downloads_done_one", "playshelf/notices/downloads_done"), "", see,
                      downloads);
     else
-        notices::clear("downloads_done");
+        notices::resolved("downloads_done");   // the next ones are told, be they as many
     if (failed)
         notices::set("downloads_failed", notices::Level::Action,
                      count_text(failed, "playshelf/notices/downloads_failed_one", "playshelf/notices/downloads_failed"), "",

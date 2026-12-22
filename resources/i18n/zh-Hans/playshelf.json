@@ -318,7 +318,6 @@
     "prefs": {
         "section_tabs": "侧边栏标签页",
         "tabs_note": "“主页”和“偏好设置”始终显示。隐藏的标签页会保留其设置；通知打开它时，会显示到下次启动为止。",
-        "notices_others": "其他 Boréale homebrew 的通知",
         "link_publish": "发布 PlayShelf 的状态（Boréale 代理）",
         "agent_ntp": "时间服务器",
         "effects_values": {
@@ -349,14 +348,6 @@
     "notices": {
         "newer_files": "较新版本 PlayShelf 的文件",
         "newer_files_detail": "保持原样，未读取：{}。请更新 PlayShelf 以使用它们。",
-        "title": "通知",
-        "none": "没有需要处理的事项。",
-        "read_all": "全部标为已读",
-        "seen": "标为已读",
-        "section_todo": "待处理",
-        "section_info": "供参考",
-        "hint": "通知",
-        "hint_count": "通知（{}）",
         "see": "查看",
         "updates_one": "有 1 个更新可获取",
         "updates": "有 {} 个更新可获取",
@@ -382,10 +373,7 @@
         "trend": "{}正受关注",
         "trend_detail": "维基百科阅读量比平时多 {}%",
         "trend_series": "{0}系列 · 维基百科阅读量比平时多 {1}%",
-        "day": "{1}{0}日",
-        "open_in": "在 {} 中打开",
-        "open_manual": "从 homebrew 菜单打开 {} 进行处理。",
-        "update_available": "{} {} 可用"
+        "day": "{1}{0}日"
     },
     "cadran": {
         "about": {

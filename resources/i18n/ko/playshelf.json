@@ -318,7 +318,6 @@
     "prefs": {
         "section_tabs": "사이드바 탭",
         "tabs_note": "홈과 환경 설정은 항상 표시됩니다. 숨긴 탭도 설정은 유지되며, 알림으로 열면 다음 시작 때까지 표시됩니다.",
-        "notices_others": "다른 Boréale 홈브루의 알림",
         "link_publish": "PlayShelf 상태 게시(Boréale 에이전트)",
         "agent_ntp": "시간 서버",
         "effects_values": {
@@ -349,14 +348,6 @@
     "notices": {
         "newer_files": "더 새로운 PlayShelf의 파일",
         "newer_files_detail": "그대로 두고 읽지 않았습니다: {}. 사용하려면 PlayShelf를 업데이트하세요.",
-        "title": "알림",
-        "none": "확인이 필요한 항목이 없습니다.",
-        "read_all": "모두 읽음으로 표시",
-        "seen": "읽음으로 표시",
-        "section_todo": "할 일",
-        "section_info": "참고",
-        "hint": "알림",
-        "hint_count": "알림 ({})",
         "see": "보기",
         "updates_one": "받을 업데이트 1개",
         "updates": "받을 업데이트 {}개",
@@ -382,10 +373,7 @@
         "trend": "{}이(가) 화제입니다",
         "trend_detail": "위키백과에서 평소보다 {}% 더 읽혔습니다",
         "trend_series": "{0} 시리즈 · 위키백과에서 평소보다 {1}% 더 읽혔습니다",
-        "day": "{1} {0}일",
-        "open_in": "{}에서 열기",
-        "open_manual": "홈브루 메뉴에서 {}을(를) 열어 처리하세요.",
-        "update_available": "{} {} 사용 가능"
+        "day": "{1} {0}일"
     },
     "cadran": {
         "about": {

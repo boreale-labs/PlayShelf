@@ -318,7 +318,6 @@
     "prefs": {
         "section_tabs": "サイドバーのタブ",
         "tabs_note": "「ホーム」と「オプション」は常に表示されます。非表示のタブも設定は保持され、通知から開いた場合は次回の起動まで表示されます。",
-        "notices_others": "ほかの Boréale homebrew の通知",
         "link_publish": "PlayShelfの状態を公開（Boréaleエージェント）",
         "agent_ntp": "時刻サーバー",
         "effects_values": {
@@ -349,14 +348,6 @@
     "notices": {
         "newer_files": "より新しいPlayShelfのファイル",
         "newer_files_detail": "そのまま残し、読み込みませんでした：{}。使うにはPlayShelfを更新してください。",
-        "title": "お知らせ",
-        "none": "対応が必要なことはありません。",
-        "read_all": "すべて既読にする",
-        "seen": "既読にする",
-        "section_todo": "対応が必要",
-        "section_info": "お知らせ",
-        "hint": "お知らせ",
-        "hint_count": "お知らせ（{}）",
         "see": "見る",
         "updates_one": "更新データが 1 件あります",
         "updates": "更新データが {} 件あります",
@@ -382,10 +373,7 @@
         "trend": "{}が話題です",
         "trend_detail": "Wikipediaで普段より{}%多く読まれています",
         "trend_series": "{0}シリーズ · Wikipediaで普段より{1}%多く読まれています",
-        "day": "{1}{0}日",
-        "open_in": "{}で開く",
-        "open_manual": "homebrewメニューから{}を開いて対応してください。",
-        "update_available": "{} {} が利用可能です"
+        "day": "{1}{0}日"
     },
     "cadran": {
         "about": {

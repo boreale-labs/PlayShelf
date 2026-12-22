@@ -346,8 +346,9 @@ verify_title_SRC := $(INSTALL_FORMATS) source/install/recompress_meta.cpp source
 library_repair_SRC := source/library/repair_plan.cpp tests/library_repair/test.cpp
 # A game's local save copies: their names and which to delete.
 local_backups_SRC := source/saves/local_backups.cpp tests/local_backups/test.cpp
-# What the notification bell holds: its entries, those put away.
-notice_logic_SRC := source/action/notice_logic.cpp tests/notice_logic/test.cpp
+# What PlayShelf says of the entries of the notification bell: order, tab, which can be ignored.
+NOTICE_RULES := $(KIT)/util/date.cpp $(KIT)/action/notice_logic.cpp source/action/notice_rules.cpp
+notice_rules_SRC := $(NOTICE_RULES) tests/notice_rules/test.cpp
 # What must hold before a game is compressed in place (loader and FS patched).
 compress_logic_SRC := $(KIT)/util/paths.cpp $(KIT)/util/patches.cpp source/action/compress_logic.cpp tests/compress_logic/test.cpp
 # How well known the games are, their trend and critics (popular.json, Atlas).
@@ -420,7 +421,7 @@ agent_conf_SRC    := source/link/agent_conf.cpp $(KIT)/util/paths.cpp tests/agen
 agent_conf_CSRC   := library/boreale-link/source/bl_agent_conf.c library/boreale-link/source/bl_kv.c library/boreale-link/source/bl_log.c
 agent_conf_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
 # The header-only helpers: utf8, emoji, text, json_util.
-config_SRC   := $(KIT)/util/paths.cpp $(KIT)/util/date.cpp source/util/config.cpp tests/config/test.cpp
+config_SRC   := $(KIT)/util/paths.cpp $(KIT)/util/date.cpp $(KIT)/action/notice_logic.cpp source/util/config.cpp tests/config/test.cpp
 # The download and its resume: without PLAYSHELF_SIM_DEV_BUILDS the desktop
 # build takes the console's path, here against a fake http::download and
 # http::redirect in the test (-D__SWITCH__ would reach date.cpp's switch.h).
@@ -453,11 +454,12 @@ i18n_threads_LIBS  := -pthread
 # The callbacks a store tells of its changes (header only).
 # A whole text read as a number (header only).
 # What the eShop prices left in the data folder, removed (a migration step).
-no_prices_SRC := $(KIT)/util/paths.cpp source/action/notice_logic.cpp source/util/no_prices.cpp tests/no_prices/test.cpp
+no_prices_SRC := $(KIT)/util/paths.cpp source/util/no_prices.cpp tests/no_prices/test.cpp
 # A cache folder's files past their life, removed.
 cache_purge_SRC := source/util/cache_purge.cpp tests/cache_purge/test.cpp
 
-# The journals exported before exports/ was theirs, moved there (a migration step).
+# What the bell had read, carried to config.json; the journals exported before exports/, moved there (migration steps).
+notices_read_SRC := $(KIT)/util/paths.cpp $(NOTICE_RULES) source/util/notices_read.cpp tests/notices_read/test.cpp
 journal_exports_SRC := $(KIT)/util/paths.cpp source/util/journal_exports.cpp tests/journal_exports/test.cpp
 
 TESTS := $(sort $(patsubst %_SRC,%,$(filter %_SRC,$(.VARIABLES))))

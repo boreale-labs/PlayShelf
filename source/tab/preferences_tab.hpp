@@ -45,8 +45,8 @@ class PreferencesTab : public TabBase
     void         show_atlas();
     AURORE_BIND(aurore::Box,         look_box,      "pf_look_box");
     AURORE_BIND(aurore::Box,         reminders_box, "pf_reminders_box");
+    AURORE_BIND(aurore::Box,         notices_box, "pf_notices_box");
     AURORE_BIND(aurore::DetailCell,  start_tab,     "pf_start_tab");
-    AURORE_BIND(aurore::BooleanCell, notices_others, "pf_notices_others");
     AURORE_BIND(aurore::BooleanCell, tab_library,    "pf_tab_library");
     AURORE_BIND(aurore::BooleanCell, tab_catalogue,  "pf_tab_catalogue");
     AURORE_BIND(aurore::BooleanCell, tab_downloads,  "pf_tab_downloads");
