@@ -342,6 +342,7 @@ jobs:
           smoke smoke-parental parental
           smoke smoke-console console
           smoke smoke-signin signin
+          smoke smoke-account account
       # The screens the pull request announces it changes: its description's
       # `Screens:` line (tests/visual/README.md). `none` or no line: none;
       # `any`: every screen; else `scenario/name` patterns.

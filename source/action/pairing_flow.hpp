@@ -12,14 +12,17 @@
 namespace pairing_flow
 {
 
+// The bell's entry that offers to sign in again, by the server's id
+// (activity/insight_notices sets it).
+constexpr const char* ACCOUNT_NOTICE = "account.";
+
 // `server` is in servers.json already. `done(true)` once signed in and the
 // screen closed; `done(false)` when it was left, refused or failed (the
 // person was told).
 void start(const library::Server& server, std::function<void(bool paired)> done);
 
-// Forgets this console's credentials for `server` and its uid in
-// servers.json, so it signs in again. The server is not told: it lists the
-// access until someone removes it there.
-void unpair(const library::Server& server);
+// `server` in servers.json as never signed in to: once its credentials are
+// erased (action/account_flow signs out and tells the server).
+void forget(const library::Server& server);
 
 }   // namespace pairing_flow

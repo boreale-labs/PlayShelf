@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 88c184732839 -->
+<!-- translated from docs/servers.md, sha256 9603ed66c04b -->
 # Bibliotheekservers
 
 Pulka installeert vanaf een bibliotheekserver die je zelf draait, op een computer of een NAS, en die [Lantern](https://lantern.boreale.dev) spreekt: het leest de catalogus van de server en downloadt er dan de pakketten van, elk gecontroleerd aan de hand van de grootte en de SHA-256 die de server heeft opgegeven. Je kunt tot 16 servers bewaren, elk met een eigen adres.
@@ -30,9 +30,15 @@ Een server laat een console binnen zodra iemand dat aan de kant van de server he
 
 **Ik heb een uitnodigingscode** werkt zonder telefoon: voer de code in die je kreeg van de persoon die de server beheert. Heeft de server een eigen certificaat, vergelijk dan eerst de getoonde sleutel met de zijne: de uitnodiging gaat alleen naar de server die die sleutel heeft.
 
-Het token en de sleutel worden bewaard in `sd:/config/pulka/lantern.json`, verzegeld voor deze console (versleuteld en geauthenticeerd met sleutels die van die van de console zelf zijn afgeleid): een kopie van de SD-kaart opent elders niets. *Uitloggen*, in het profiel van de server, of het verwijderen van de server, wist ze; de eigen lijst met apparaten van de server ruim je zelf op aan zijn kant.
+Het token en de sleutel worden bewaard in `sd:/config/pulka/lantern.json`, verzegeld voor deze console (versleuteld en geauthenticeerd met sleutels die van die van de console zelf zijn afgeleid): een kopie van de SD-kaart opent elders niets. *Afmelden*, in *Mijn account*, vraagt de server de toegang van deze console in te trekken en wist ze daarna, wat hij ook antwoordt; de server verwijderen of zijn adres wijzigen doet hetzelfde. Is de server niet bereikbaar, dan zegt Pulka dat: deze console blijft in zijn lijst met apparaten staan tot je hem daar verwijdert.
 
 **Sessie gesloten.** Als de server deze console niet meer accepteert (omdat hij daar bijvoorbeeld uit de lijst met apparaten is gehaald), zegt Pulka dat je sessie is gesloten en biedt het aan opnieuw in te loggen. De naam, adressen en instellingen van de server blijven staan.
+
+## Je account op de server
+
+**Mijn account**, onder de knop **Server** van de *Catalogus* als de server accounts heeft, of **Deze console** in het profiel van de server, toont wat de server over je zegt: je naam daar en wat je mag, je apparaten en je recente activiteit, die je kunt wissen. De accountpagina van de server opent op je telefoon met een QR-code, en ook **Afmelden** staat er. **Over deze server**, onder dezelfde knop, toont het adres van de server, zijn software, zijn sleutel en wat hij over zichzelf zegt.
+
+**Eerder aangemeld.** Bij het aanmelden vraagt Pulka de server om de catalogus, de cheats, de opgeslagen spellen, de verzoeken, het account en de berichten (die hebben nog geen scherm in Pulka); de server geeft wat hij heeft en waarmee je instemt. Een toegang krijgt er later geen rechten bij. Een console die zich aanmeldde voordat Pulka om het account vroeg, blijft werken als voorheen, en de bel biedt **Opnieuw aanmelden** aan om het te zien; doe je dat niet, dan verandert er verder niets. Na het opnieuw aanmelden wordt de oude toegang op de server ingetrokken.
 
 ## Wat een server aanbiedt
 
@@ -66,7 +72,7 @@ Elke verbinding is HTTPS met een geverifieerd certificaat; geen enkele instellin
 
 - Een server met een certificaat van een bekende autoriteit (Let's Encrypt, bijvoorbeeld) wordt vertrouwd zoals hij is.
 - Een server **op je netwerk** met een eigen certificaat: de koppeling toont de vingerafdruk van zijn sleutel, naast de code. Vergelijk hem met die de server toont; eenmaal gekoppeld wordt de server alleen met die sleutel vertrouwd (gepind).
-- Opnieuw geïnstalleerd, of van een nieuw certificaat voorzien, toont de server een andere sleutel: Pulka weigert hem. Kies *Uitloggen* in het profiel van de server en log opnieuw in, na vergelijking van de nieuwe sleutel.
+- Opnieuw geïnstalleerd, of van een nieuw certificaat voorzien, toont de server een andere sleutel: Pulka weigert hem. Kies *Deze console › Afmelden* in het profiel van de server en log opnieuw in, na vergelijking van de nieuwe sleutel.
 
 ## Waar de servers worden bewaard
 

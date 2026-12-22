@@ -83,4 +83,7 @@ uint64_t base_of(uint64_t title_id);
 // UTF-8 sequence, control characters made spaces.
 std::string display_text(const std::string& s, size_t max);
 
+// "2026-11-06T10:20:30Z" as POSIX time, 0 when it is not that.
+int64_t posix_time(const std::string& iso);
+
 }   // namespace library

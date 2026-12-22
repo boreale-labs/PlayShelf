@@ -1,0 +1,35 @@
+// account_flow — a Lantern server's page and the person's account on it, on
+// the kit's screens (activity/server_info_activity, server_account_activity),
+// and signing out, which the server is told of (lantern_app/account). A
+// console that signed in before Pulka asked for the account keeps its access
+// as it is: its account's screen, and the bell (activity/insight_notices),
+// offer to sign in again. UI thread only.
+// Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#pragma once
+
+#include <functional>
+
+#include "library/servers.hpp"
+
+namespace account_flow
+{
+
+// The server's access changed: signed in again, or out. Its catalogue read
+// before is forgotten already.
+using Changed = std::function<void(bool signed_in)>;
+
+// "My account" on `server`, with what it lets this console see.
+void open(const library::Server& server, Changed changed = nullptr);
+// "Server": who runs it, its address and key, the way to the account.
+void open_server(const library::Server& server, Changed changed = nullptr);
+
+// The sign-in screen, for more than the access kept now gives: that one stays
+// until the new one is kept, so leaving the screen changes nothing.
+void sign_in_again(const library::Server& server, Changed changed = nullptr);
+
+// Before `server` is deleted or given another address: signed out behind a
+// dialog, then `after`, in servers.json too. At once when it is not signed in;
+// never when the credentials could not be erased, which is said.
+void leave(const library::Server& server, std::function<void()> after);
+
+}   // namespace account_flow

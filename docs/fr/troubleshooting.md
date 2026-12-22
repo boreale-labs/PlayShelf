@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 fce5fefe897d -->
+<!-- translated from docs/troubleshooting.md, sha256 7ab944a35d03 -->
 # Dépannage
 
 Que faire quand un catalogue ne peut pas être lu, qu'un serveur n'est pas trouvé, qu'un téléchargement échoue ou qu'un jeu installé ne démarre pas, et comment envoyer un rapport.
@@ -9,7 +9,7 @@ Que faire quand un catalogue ne peut pas être lu, qu'un serveur n'est pas trouv
 
 - **Non connectée** : connectez-vous à la question que pose Pulka ou dans le profil du serveur. Voir [L'appairage](servers.md#lappairage).
 - **votre session a été fermée** : le serveur n'accepte plus cette console, parce qu'elle y a été retirée ou que son accès a pris fin. Reconnectez-vous quand Pulka le propose.
-- **refusé (la clé du serveur n'est pas celle épinglée)** : le serveur a été réinstallé ou a reçu un autre certificat. Choisissez *Se déconnecter* dans le profil du serveur, puis reconnectez-vous après avoir comparé la nouvelle clé. Voir [Certificats](servers.md#certificats).
+- **refusé (la clé du serveur n'est pas celle épinglée)** : le serveur a été réinstallé ou a reçu un autre certificat. Choisissez *Cette console › Se déconnecter* dans le profil du serveur, puis reconnectez-vous après avoir comparé la nouvelle clé. Voir [Certificats](servers.md#certificats).
 - **un autre serveur que celui qui a été appairé** : l'adresse répond maintenant avec un autre serveur ; vérifiez-la, ou appairez de nouveau.
 - **le serveur ne parle pas Lantern** : l'adresse n'est pas celle d'un serveur Lantern. Un serveur d'un autre genre a besoin d'un [pont](https://github.com/boreale-labs/lantern-bridge).
 

@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 88c184732839 -->
+<!-- translated from docs/servers.md, sha256 9603ed66c04b -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você mesmo mantém, em um computador ou um NAS, e que fale [Lantern](https://lantern.boreale.dev): ele lê o catálogo do servidor e depois baixa os pacotes dele, cada um conferido com o tamanho e o SHA-256 que o servidor anunciou. Até 16 servidores podem ser guardados, cada um com o seu endereço.
@@ -30,9 +30,15 @@ Um servidor deixa um console entrar depois que uma pessoa concorda do lado do se
 
 **Tenho um código de convite** dispensa o celular: digite o código que você recebeu da pessoa que cuida do servidor. Quando o servidor tem um certificado próprio, compare antes a chave mostrada com a dele: o convite só é enviado ao servidor que tem essa chave.
 
-O token e a chave ficam em `sd:/config/pulka/lantern.json`, selados para este console (criptografados e autenticados com chaves derivadas das do próprio console): uma cópia do cartão SD não abre nada em outro lugar. *Sair*, no perfil do servidor, ou excluir o servidor, os apaga; a lista de dispositivos do próprio servidor cabe a você arrumar do lado dele.
+O token e a chave ficam em `sd:/config/pulka/lantern.json`, selados para este console (criptografados e autenticados com chaves derivadas das do próprio console): uma cópia do cartão SD não abre nada em outro lugar. *Sair*, em *Minha conta*, pede ao servidor que retire o acesso deste console e depois os apaga, seja qual for a resposta; excluir o servidor ou mudar o endereço dele faz o mesmo. Quando não dá para alcançar o servidor, o Pulka avisa: este console continua na lista de dispositivos dele até você removê-lo de lá.
 
 **Sessão encerrada.** Quando o servidor deixa de aceitar este console (porque ele foi retirado da lista de dispositivos, por exemplo), o Pulka diz que sua sessão foi encerrada e oferece entrar de novo. O nome, os endereços e as configurações do servidor continuam.
+
+## Sua conta no servidor
+
+**Minha conta**, no botão **Servidor** do *Catálogo* quando o servidor tem contas, ou **Este console** no perfil do servidor, mostra o que o servidor diz de você: seu nome lá e o que você pode fazer, seus dispositivos e sua atividade recente, que você pode apagar. A página de conta do servidor abre no seu celular com um código QR, e **Sair** também fica lá. **Sobre este servidor**, no mesmo botão, mostra o endereço do servidor, o software, a chave e o que ele diz de si mesmo.
+
+**Sessão iniciada antes.** Ao entrar, o Pulka pede ao servidor o catálogo, os cheats, os saves, os pedidos, a conta e as mensagens (elas ainda não têm tela no Pulka); o servidor concede o que tem e o que você aceita. Um acesso não ganha direitos depois. Um console que entrou antes de o Pulka pedir a conta continua funcionando como antes, e o sino oferece **Entrar de novo** para vê-la; se você não fizer isso, nada mais muda. Depois de entrar de novo, o acesso antigo é retirado do servidor.
 
 ## O que um servidor oferece
 
@@ -66,7 +72,7 @@ Toda conexão é HTTPS com o certificado verificado; nenhuma configuração desa
 
 - Um servidor com um certificado de uma autoridade conhecida (Let's Encrypt, por exemplo) é aceito como está.
 - Um servidor **na sua rede** com um certificado próprio: o pareamento mostra a impressão digital da chave dele, ao lado do código. Compare-a com a que o servidor mostra; depois de pareado, o servidor só é aceito com essa chave (fixada).
-- Reinstalado, ou com um certificado novo, o servidor mostra outra chave: o Pulka a recusa. Escolha *Sair* no perfil do servidor e entre de novo, depois de comparar a nova chave.
+- Reinstalado, ou com um certificado novo, o servidor mostra outra chave: o Pulka a recusa. Escolha *Este console › Sair* no perfil do servidor e entre de novo, depois de comparar a nova chave.
 
 ## Onde os servidores ficam guardados
 

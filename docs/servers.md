@@ -29,9 +29,15 @@ A server lets a console in once a person has agreed on the server's side:
 
 **I have an invitation code** does without the phone: enter the code given to you by the person who runs the server. When the server has a certificate of its own, compare the key shown with theirs first: the invitation is sent only to the server that has that key.
 
-The token and the key are kept in `sd:/config/pulka/lantern.json`, sealed for this console (encrypted and authenticated with keys derived from the console's own): a copy of the SD card opens nothing elsewhere. *Sign out*, in the server's profile, or deleting the server, erases them; the server's own list of devices is yours to tidy on its side.
+The token and the key are kept in `sd:/config/pulka/lantern.json`, sealed for this console (encrypted and authenticated with keys derived from the console's own): a copy of the SD card opens nothing elsewhere. *Sign out*, in *My account*, asks the server to withdraw this console's access, then erases them whatever it answers; deleting the server or changing its address does the same. When the server cannot be reached, Pulka says so: this console stays in its list of devices until you remove it there.
 
 **Session closed.** When the server no longer accepts this console (it was removed from the list of devices there, for example), Pulka says that your session was closed and offers to sign in again. Your server's name, addresses and settings stay.
+
+## Your account on the server
+
+**My account**, on the *Catalogue*'s **Server** pill when the server has accounts, or **This console** in the server's profile, shows what the server says of you: your name there and what you may do, your devices and your recent activity, which you can clear. The server's own account page opens on your phone with a QR code, and **Sign out** is there too. **About this server**, on the same pill, shows the server's address, its software, its key and what it says of itself.
+
+**Signed in before.** At sign-in, Pulka asks the server for the catalogue, the cheats, the saves, the requests, the account and the messages (they have no screen in Pulka yet); the server gives what it has and what you agree to. An access gains no right afterwards. A console that signed in before Pulka asked for the account keeps working as before, and the bell offers **Sign in again** to see the account; if you leave it, nothing else changes. Once it has signed in again, its old access is withdrawn from the server.
 
 ## What a server offers
 
@@ -65,7 +71,7 @@ Every connection is HTTPS with its certificate verified; no setting turns the ch
 
 - A server with a certificate from a known authority (Let's Encrypt, say) is trusted as it is.
 - A server **on your network** with a certificate of its own: pairing shows the fingerprint of its key, next to the code. Compare it with the one the server shows; once paired, the server is trusted with that key alone (pinned).
-- Reinstalled, or given a new certificate, the server shows another key: Pulka refuses it. Choose *Sign out* in the server's profile, then sign in again after comparing the new key.
+- Reinstalled, or given a new certificate, the server shows another key: Pulka refuses it. Choose *This console › Sign out* in the server's profile, then sign in again after comparing the new key.
 
 ## Where the servers are kept
 

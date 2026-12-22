@@ -5,8 +5,8 @@
 
 #include <aurore/cadran/ui/cadran_list.hpp>
 
+#include "action/account_flow.hpp"
 #include "action/pairing_flow.hpp"
-#include "lantern_app/credential_store.hpp"
 #include "library/servers.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -87,19 +87,11 @@ void ServerActivity::onContentAvailable()
         if (this->server.uid.empty()) {
             pairing_flow::start(this->server, [this](bool paired) {
                 klog::info("library", "pairing from the server screen: {}", paired ? "paired" : "not paired");
-                if (!paired) return;
-                for (const library::Server& s : library::load_servers())
-                    if (s.id == this->server.id) this->server = s;
-                this->show();
+                if (paired) this->read_access();
             });
             return true;
         }
-        ui::confirm("pulka/pairing/forget_body"_i18n, "pulka/pairing/forget"_i18n, [this]() {
-            klog::info("library", "pairing forgotten from the server screen");
-            pairing_flow::unpair(this->server);
-            this->server.uid.clear();
-            this->show();
-        });
+        this->show_account();
         return true;
     });
     save_cell->registerClickAction([this](aurore::View*) {
@@ -118,6 +110,26 @@ void ServerActivity::onContentAvailable()
                  { "sv_pairing", "key" },
                  { "sv_save", "save" }, { "sv_delete", "trash" } });
     ui::set_visible(delete_cell, !this->is_new);
+    this->show();
+}
+
+void ServerActivity::show_account()
+{
+    account_flow::open(this->server, ui::guarded(this->alive, [this](bool signed_in) {
+                           klog::info("library", "from the account: {}", signed_in ? "signed in again" : "signed out");
+                           this->read_access();
+                       }));
+}
+
+void ServerActivity::read_access()
+{
+    // What signing in or out wrote, and nothing of what is being edited here.
+    const auto all = library::load_servers();
+    if (const library::Server* s = library::find_server(all, this->server.id)) {
+        this->server.uid   = s->uid;
+        this->server.asked = s->asked;
+        if (this->server.name.empty()) this->server.name = s->name;
+    }
     this->show();
 }
 
@@ -144,14 +156,17 @@ void ServerActivity::ask_url(std::string* url)
             ui::error("pulka/library/https_only"_i18n);
             return;
         }
-        // Another server at this address: the pairing was with the other.
-        if (value != *url && !this->server.uid.empty()) {
-            klog::info("library", "address changed: pairing dropped");
-            pairing_flow::unpair(this->server);
-            this->server.uid.clear();
-        }
-        *url = value;
-        this->show();
+        const auto set = [this, url, value]() {
+            *url = value;
+            this->show();
+        };
+        if (value == *url || this->server.uid.empty()) return set();
+        // Another server at this address: signed out of the one it was.
+        klog::info("library", "address changed: signing out");
+        account_flow::leave(this->server, ui::guarded(this->alive, [this, set]() {
+                                this->read_access();
+                                set();
+                            }));
     });
 }
 
@@ -210,21 +225,22 @@ void ServerActivity::remove()
     ui::confirm_danger(aurore::getStr("pulka/library/delete_body", this->server.name), "pulka/library/delete"_i18n,
                        [this]() {
                            klog::debug("library", "removing a server");
-                           pairing_flow::unpair(this->server);
-                           std::vector<library::Server> all = library::load_servers();
-                           std::vector<library::Server> kept;
-                           for (const library::Server& s : all)
-                               if (s.id != this->server.id) kept.push_back(s);
-                           std::string why;
-                           if (!library::save_servers(kept, &why)) {
-                               klog::error("library", "servers not saved after a removal: {}", why);
-                               ui::error("pulka/library/save_failed"_i18n, why);
-                               return;
-                           }
-                           klog::info("library", "server removed: {} server(s) left", kept.size());
-                           auto done = this->saved;
-                           aurore::Application::popActivity(aurore::TransitionAnimation::FADE, [done]() {
-                               if (done) done("");
-                           });
+                           account_flow::leave(this->server, ui::guarded(this->alive, [this]() { this->removed(); }));
                        });
+}
+
+void ServerActivity::removed()
+{
+    std::vector<library::Server> kept = library::load_servers();
+    std::erase_if(kept, [this](const library::Server& s) { return s.id == this->server.id; });
+    std::string why;
+    if (!library::save_servers(kept, &why)) {
+        klog::error("library", "servers not saved after a removal: {}", why);
+        ui::error("pulka/library/save_failed"_i18n, why);
+        return;
+    }
+    klog::info("library", "server removed: {} server(s) left", kept.size());
+    aurore::Application::popActivity(aurore::TransitionAnimation::FADE, [done = this->saved]() {
+        if (done) done("");
+    });
 }

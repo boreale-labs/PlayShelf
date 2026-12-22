@@ -82,6 +82,22 @@ std::string plain(const lantern::Error& e)
     return out;
 }
 
+bool has_scope(std::span<const lantern::String> scopes, std::string_view scope)
+{
+    return std::ranges::any_of(scopes, [&](const lantern::String& s) { return std::string_view(s) == scope; });
+}
+
+bool may_gain_account(const library::Server& server, const lantern::Client& client)
+{
+    return client.offers(lantern::Family::account) > 0 && !has_scope(client.server()->account.scopes, "account")
+           && std::ranges::find(server.asked, "account") == server.asked.end();
+}
+
+bool unreachable(const lantern::Error& e)
+{
+    return e.category() == lantern::Category::transport || (e.status() >= 502 && e.status() <= 504);
+}
+
 std::string choose(const library::Server& server, Env& env, lantern::CredentialStore& store)
 {
     const library::Endpoints e{server.lan_url, server.wan_url, server.connection};
@@ -135,7 +151,7 @@ Status sign_in(lantern::Client& client, lantern::CredentialStore& store, std::st
     return Status::Ok;
 }
 
-Connected connect(const library::Server& server, Env& env, lantern::CredentialStore& store)
+Connected reach(const library::Server& server, Env& env, lantern::CredentialStore& store)
 {
     Connected c;
     const auto t0 = std::chrono::steady_clock::now();
@@ -178,6 +194,7 @@ Connected connect(const library::Server& server, Env& env, lantern::CredentialSt
     }
     if (!shake) {
         c.why = describe(shake.error());
+        c.unreachable = unreachable(shake.error());
         klog::warn("lantern", "connect: handshake failed: {} ({} ms)", c.why, ms_since(t0));
         // A server of this network with a certificate of its own, never signed
         // in to: signing in is what shows its key and keeps it.
@@ -200,7 +217,16 @@ Connected connect(const library::Server& server, Env& env, lantern::CredentialSt
         c.client.reset();
         return c;
     }
-    klog::verbose("lantern", "connect: handshake lan={}", c.on_lan);
+    klog::verbose("lantern", "connect: handshake lan={} in {} ms", c.on_lan, ms_since(t0));
+    c.status = Status::Ok;
+    return c;
+}
+
+Connected connect(const library::Server& server, Env& env, lantern::CredentialStore& store)
+{
+    const auto t0 = std::chrono::steady_clock::now();
+    Connected  c = reach(server, env, store);
+    if (c.status != Status::Ok) return c;
     c.status = sign_in(*c.client, store, &c.why);
     if (c.status != Status::Ok) {
         klog::warn("lantern", "connect: not signed in: {}", c.why);
@@ -244,7 +270,10 @@ Fetched fetch(const library::Server& server, Env& env, lantern::CredentialStore&
     f.cheats   = client.offers(lantern::Family::cheats) > 0;
     f.saves    = client.offers(lantern::Family::saves) > 0;
     f.requests = client.offers(lantern::Family::requests) > 0;
-    klog::debug("lantern", "fetch: offers cheats={} saves={} requests={}", f.cheats, f.saves, f.requests);
+    f.account  = client.offers(lantern::Family::account) > 0;
+    f.account_again = may_gain_account(server, client);
+    klog::debug("lantern", "fetch: offers cheats={} saves={} requests={} account={} (to sign in again for: {})", f.cheats, f.saves,
+                f.requests, f.account, f.account_again);
 
     AppIndex index;
     lantern::AppsQuery query;
@@ -344,11 +373,16 @@ lantern::Result<Pairing> begin_pairing(const std::string& endpoint, bool on_lan,
     p.uid  = std::string((*shake)->uid);
     p.name = library::display_text(std::string((*shake)->name), 128);
 
-    const std::string_view scopes[] = {"library", "saves", "cheats", "requests"};
+    // "Pulka/1.2.0": the app beside the console's name in the server's lists.
+    lantern::ClientApp app;
+    const size_t       slash = env.user_agent.find('/');
+    app.name.assign(env.user_agent.substr(0, slash));
+    if (slash != std::string::npos) app.version.assign(env.user_agent.substr(slash + 1));
     lantern::PairingOptions opt;
     opt.device = ask.device;
     opt.invitation = ask.invitation;
-    opt.scopes = scopes;
+    opt.scopes = SCOPES;
+    opt.app    = &app;
     auto started = p.client->start_pairing(opt);
     if (!started) {
         klog::warn("lantern", "pairing: start refused: {}", plain(started.error()));

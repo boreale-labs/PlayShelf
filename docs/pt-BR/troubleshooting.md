@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 fce5fefe897d -->
+<!-- translated from docs/troubleshooting.md, sha256 7ab944a35d03 -->
 # Solução de problemas
 
 O que fazer quando um catálogo não pode ser lido, um servidor não é encontrado, um download falha ou um jogo instalado não inicia, e como enviar um relatório.
@@ -9,7 +9,7 @@ O que fazer quando um catálogo não pode ser lido, um servidor não é encontra
 
 - **Não conectado**: entre pela pergunta que o Pulka faz ou pelo perfil do servidor. Veja [Pareamento](servers.md#pareamento).
 - **sua sessão foi encerrada**: o servidor não aceita mais este console, porque ele foi retirado lá ou o acesso dele expirou. Entre de novo quando o Pulka oferecer.
-- **recusado (a chave do servidor não é a fixada)**: o servidor foi reinstalado ou recebeu outro certificado. Escolha *Sair* no perfil do servidor e entre de novo, depois de comparar a nova chave. Veja [Certificados](servers.md#certificados).
+- **recusado (a chave do servidor não é a fixada)**: o servidor foi reinstalado ou recebeu outro certificado. Escolha *Este console › Sair* no perfil do servidor e entre de novo, depois de comparar a nova chave. Veja [Certificados](servers.md#certificados).
 - **outro servidor que não o que foi pareado**: o endereço agora responde com outro servidor; confira-o, ou pareie de novo.
 - **o servidor não fala Lantern**: o endereço não é o de um servidor Lantern. Um servidor de outro tipo precisa de uma [ponte](https://github.com/boreale-labs/lantern-bridge).
 

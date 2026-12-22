@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 fce5fefe897d -->
+<!-- translated from docs/troubleshooting.md, sha256 7ab944a35d03 -->
 # Fehlerbehebung
 
 Was zu tun ist, wenn ein Katalog nicht gelesen werden kann, ein Server nicht gefunden wird, ein Download fehlschlägt oder ein installiertes Spiel nicht startet, und wie Sie einen Bericht senden.
@@ -9,7 +9,7 @@ Was zu tun ist, wenn ein Katalog nicht gelesen werden kann, ein Server nicht gef
 
 - **Nicht angemeldet**: Melden Sie sich an, über die Frage, die Pulka stellt, oder das Profil des Servers. Siehe [Kopplung](servers.md#kopplung).
 - **Ihre Sitzung wurde geschlossen**: Der Server nimmt diese Konsole nicht mehr an, weil sie dort entfernt wurde oder ihr Zugang abgelaufen ist. Melden Sie sich erneut an, wenn Pulka es anbietet.
-- **abgelehnt (der Schlüssel des Servers ist nicht der gepinnte)**: Der Server wurde neu installiert oder hat ein anderes Zertifikat bekommen. Wählen Sie *Abmelden* im Profil des Servers und melden Sie sich erneut an, nachdem Sie den neuen Schlüssel verglichen haben. Siehe [Zertifikate](servers.md#zertifikate).
+- **abgelehnt (der Schlüssel des Servers ist nicht der gepinnte)**: Der Server wurde neu installiert oder hat ein anderes Zertifikat bekommen. Wählen Sie *Diese Konsole › Abmelden* im Profil des Servers und melden Sie sich erneut an, nachdem Sie den neuen Schlüssel verglichen haben. Siehe [Zertifikate](servers.md#zertifikate).
 - **ein anderer Server als der gekoppelte**: Die Adresse antwortet jetzt mit einem anderen Server; prüfen Sie sie oder koppeln Sie neu.
 - **der Server spricht kein Lantern**: Die Adresse gehört nicht zu einem Lantern-Server. Ein Server anderer Art braucht eine [Bridge](https://github.com/boreale-labs/lantern-bridge).
 

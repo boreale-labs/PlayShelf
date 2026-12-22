@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 88c184732839 -->
+<!-- translated from docs/servers.md, sha256 9603ed66c04b -->
 # Server della libreria
 
 Pulka installa da un server della libreria che gestisci tu, su un computer o un NAS, e che parla [Lantern](https://lantern.boreale.dev): legge il catalogo del server, poi ne scarica i pacchetti, ciascuno verificato rispetto alla dimensione e allo SHA-256 che il server ha annunciato. Si possono conservare fino a 16 server, ciascuno con il proprio indirizzo.
@@ -30,9 +30,15 @@ Un server fa entrare una console una volta che una persona ha dato il suo consen
 
 **Ho un codice d'invito** fa a meno del telefono: inserisci il codice che ti ha dato la persona che gestisce il server. Quando il server ha un certificato proprio, confronta prima la chiave mostrata con la sua: l'invito viene inviato solo al server che ha quella chiave.
 
-Il token e la chiave sono conservati in `sd:/config/pulka/lantern.json`, sigillati per questa console (cifrati e autenticati con chiavi derivate da quelle della console stessa): una copia della scheda SD non apre nulla altrove. *Esci*, nel profilo del server, o l'eliminazione del server, li cancella; la lista dei dispositivi del server stesso spetta a te riordinarla dal suo lato.
+Il token e la chiave sono conservati in `sd:/config/pulka/lantern.json`, sigillati per questa console (cifrati e autenticati con chiavi derivate da quelle della console stessa): una copia della scheda SD non apre nulla altrove. *Disconnetti*, in *Il mio account*, chiede al server di ritirare l'accesso di questa console, poi li cancella qualunque sia la risposta; eliminare il server o cambiarne l'indirizzo fa lo stesso. Se il server non è raggiungibile, Pulka lo dice: questa console resta nella sua lista dei dispositivi finché non la togli da lì.
 
 **Sessione chiusa.** Quando il server non accetta più questa console (per esempio perché è stata tolta dalla sua lista dei dispositivi), Pulka dice che la tua sessione è stata chiusa e propone di accedere di nuovo. Nome, indirizzi e impostazioni del server restano.
+
+## Il tuo account sul server
+
+**Il mio account**, nel pulsante **Server** del *Catalogo* quando il server ha gli account, o **Questa console** nel profilo del server, mostra ciò che il server dice di te: il tuo nome lì e cosa puoi fare, i tuoi dispositivi e la tua attività recente, che puoi cancellare. La pagina dell'account del server si apre sul telefono con un codice QR, e anche **Disconnetti** è lì. **Informazioni su questo server**, nello stesso pulsante, mostra l'indirizzo del server, il suo software, la sua chiave e ciò che dice di sé.
+
+**Accesso fatto prima.** All'accesso, Pulka chiede al server il catalogo, i cheat, i salvataggi, le richieste, l'account e i messaggi (non hanno ancora una schermata in Pulka); il server concede ciò che ha e ciò che accetti. Un accesso non guadagna diritti in seguito. Una console che ha fatto l'accesso prima che Pulka chiedesse l'account continua a funzionare come prima, e la campanella propone **Accedi di nuovo** per vederlo; se lasci stare, non cambia altro. Fatto di nuovo l'accesso, quello vecchio viene ritirato dal server.
 
 ## Cosa offre un server
 
@@ -66,7 +72,7 @@ Ogni connessione è HTTPS con il certificato verificato; nessuna impostazione di
 
 - Un server con un certificato di un'autorità nota (Let's Encrypt, per esempio) è considerato attendibile così com'è.
 - Un server **sulla tua rete** con un certificato proprio: l'abbinamento mostra l'impronta della sua chiave, accanto al codice. Confrontala con quella che mostra il server; una volta abbinato, il server è considerato attendibile con quella sola chiave (fissata).
-- Se reinstallato, o se riceve un nuovo certificato, il server mostra un'altra chiave: Pulka la rifiuta. Scegli *Esci* nel profilo del server e accedi di nuovo, dopo aver confrontato la nuova chiave.
+- Se reinstallato, o se riceve un nuovo certificato, il server mostra un'altra chiave: Pulka la rifiuta. Scegli *Questa console › Disconnetti* nel profilo del server e accedi di nuovo, dopo aver confrontato la nuova chiave.
 
 ## Dove sono conservati i server
 

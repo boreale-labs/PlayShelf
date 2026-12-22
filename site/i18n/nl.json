@@ -42,7 +42,7 @@
   "f_lan_title": "Gevonden op je netwerk",
   "f_lan_text": "‘{{app:library/discover}}’ toont de Lantern-servers op je netwerk; een server kan een adres thuis hebben en een via internet.",
   "f_services_title": "Meer van een Lantern-server",
-  "f_services_text": "Zijn cheats geïnstalleerd waar Atmosphère ze leest, je opgeslagen spellen erop geback-upt en teruggezet, en de games die je hem vraagt.",
+  "f_services_text": "Zijn cheats geïnstalleerd waar Atmosphère ze leest, je opgeslagen spellen erop geback-upt en teruggezet, en de games die je hem vraagt. Ook je account daar: je apparaten en je recente activiteit.",
   "f_titles_title": "Namen en pictogrammen offline",
   "f_titles_text": "Een titeldatabase op de SD-kaart, uit CyberFoil-DB, NXMeta en Ghostland of uit je eigen bronnen, elk pakket gecontroleerd met zijn SHA-256.",
   "f_library_title": "Je geïnstalleerde games",

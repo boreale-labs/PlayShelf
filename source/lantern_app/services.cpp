@@ -61,21 +61,6 @@ bool parse_id(const std::string& text, uint64_t* out)
     return true;
 }
 
-// "2026-11-06T10:20:30Z" as POSIX time, 0 when it is not that.
-int64_t posix_time(const std::string& iso)
-{
-    int y, mo, d, h, mi, s;
-    if (std::sscanf(iso.c_str(), "%4d-%2d-%2dT%2d:%2d:%2d", &y, &mo, &d, &h, &mi, &s) != 6 || mo < 1 || mo > 12 || d < 1 || d > 31)
-        return 0;
-    // Days since 1970-01-01 of the proleptic Gregorian date (Hinnant's algorithm).
-    y -= mo <= 2;
-    const int64_t era = (y >= 0 ? y : y - 399) / 400;
-    const int64_t yoe = y - era * 400;
-    const int64_t doy = (153 * (mo + (mo > 2 ? -3 : 9)) + 2) / 5 + d - 1;
-    const int64_t doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    return ((era * 146097 + doe - 719468) * 24 + h) * 3600 + mi * 60 + s;
-}
-
 std::string hex_of(const lantern::Digest& d)
 {
     const auto h = lantern::to_hex(d);
@@ -95,7 +80,7 @@ library::SaveBackup backup_of(const lantern::Save& s)
     b.save_id    = std::string(s.save_id);
     b.note       = library::display_text(std::string(s.note), library::MAX_NOTE);
     b.created_at = std::string(s.created);
-    b.created    = posix_time(b.created_at);
+    b.created    = library::posix_time(b.created_at);
     b.size       = s.size;
     b.sha256     = hex_of(s.sha256);
     if (s.game_version_code) b.game_version = *s.game_version_code;
@@ -316,7 +301,7 @@ bool list_requests(const library::Server& server, std::vector<library::TitleRequ
         parse_id(std::string(r.title_id), &t.title_id);
         t.title_name = library::display_text(std::string(r.name), 128);
         t.status     = library::display_text(std::string(r.status), 32);
-        t.created    = posix_time(std::string(r.created));
+        t.created    = library::posix_time(std::string(r.created));
         out->push_back(std::move(t));
         if (out->size() >= 20000) break;
     }

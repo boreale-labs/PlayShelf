@@ -42,7 +42,7 @@
   "f_lan_title": "Trovato sulla tua rete",
   "f_lan_text": "«{{app:library/discover}}» elenca i server Lantern della tua rete; un server può avere un indirizzo per casa e uno via Internet.",
   "f_services_title": "Di più da un server Lantern",
-  "f_services_text": "I suoi cheat installati dove Atmosphère li legge, i tuoi salvataggi copiati sul server e ripristinati, e i giochi che gli chiedi.",
+  "f_services_text": "I suoi cheat installati dove Atmosphère li legge, i tuoi salvataggi copiati sul server e ripristinati, e i giochi che gli chiedi. Anche il tuo account sul server: i tuoi dispositivi e la tua attività recente.",
   "f_titles_title": "Nomi e icone offline",
   "f_titles_text": "Un database dei titoli sulla scheda SD, da CyberFoil-DB, NXMeta e Ghostland o dalle tue fonti, ogni pacchetto verificato con il suo SHA-256.",
   "f_library_title": "I tuoi giochi installati",

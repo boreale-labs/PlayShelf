@@ -71,6 +71,7 @@ class CatalogueTab : public TabBase
     void pick_kind();
     void search();
     void after_saved(const std::string& saved_id);
+    void access_changed(const std::string& server_id, bool signed_in);
 
     cadran::List list;
     std::vector<library::Server> servers;
