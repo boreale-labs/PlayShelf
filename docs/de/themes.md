@@ -1,4 +1,4 @@
-<!-- translated from docs/themes.md, sha256 3ac05abb637c -->
+<!-- translated from docs/themes.md, sha256 35a194f5636a -->
 # Designs
 
 PlayShelf holt jede Farbe aus seinem Design: dem hellen oder dunklen Design, dann einer **Palette** darüber. Die Palette kann die von PlayShelf sein, eine der mitgelieferten Paletten oder ein eigenes Design: eine Datei mit Farben oder ein Ordner, der auch Bilder mitbringt (einen Hintergrund, ein Logo, das Bild eines Spiels ohne Cover, Dekorationen). Eine Änderung zeigt sich sofort auf jedem Bildschirm, ohne Neustart.
@@ -20,22 +20,22 @@ PlayShelf holt jede Farbe aus seinem Design: dem hellen oder dunklen Design, dan
   | Winter, Valentinstag, Mondneujahr, Frühling, Sommer, Herbst, Halloween, Weihnachten, Silvester | hell und dunkel | Eine für jede Jahreszeit und jedes Fest: Frost und Silber, Rosé, roter Lack und Gold, Kirschblüten, Meer und Sonnenuntergang, Ahorn, Kürbis in einer violetten Nacht, Tanne und Gold, Mitternacht und Champagner |
   | Saisonal | hell und dunkel | Die des Tages, nach dem Kalender: Halloween ab dem 17. Oktober, Weihnachten im Dezember und so weiter. Sie wechselt von allein: An dem Tag, an dem eine Jahreszeit oder ein Fest beginnt, übernehmen die Bildschirme ihre Palette um Mitternacht oder sobald die Konsole aufwacht. Die Jahreszeiten sind die der Nordhalbkugel; die [Design-Anleitung](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#the-seasons) von Aurore nennt die genauen Tage |
 
-- Deine eigenen Designs (unten), unter ihrem Namen.
+- Ihre eigenen Designs (unten), unter ihrem Namen.
 
 Jede Zeile zeigt ein Farbmuster der Palette, ihren Hintergrund mit ihrer Fläche als Ring und ihrem Motiv im Akzent (eine Schneeflocke für Winter, ein Kürbis für Halloween, eine Welle für Ocean …) oder die eigene Vorschau des Designs, wenn es eine hat.
 
 Die Jahreszeiten und die Feste haben außerdem einige Partikel, die sanft hinter den Bildschirmen treiben: Schnee für Winter und Weihnachten, Blütenblätter für Frühling, Blätter für Herbst, Glut für Halloween, Konfetti für Silvester, Herzen für Valentinstag, goldene Funken für Mondneujahr (keine im Sommer). Sie bewegen sich nur, solange Bewegung erlaubt ist: Mit *Optionen › Visuelle Effekte* auf *Weniger Bewegung* oder auf *Automatisch* mit der Konsole in der Hand zeigt sich die Palette ohne sie. Nach einer Minute ohne Tastendruck blenden sie aus und halten an und kommen mit dem nächsten Tastendruck zurück.
 
-Dieselbe Liste steht am Ende von *Optionen › Design* und der Design-Schaltfläche in der Kopfzeile (oder **−**, dann *Design*). Eine Palette, die nur für ein Design gemacht ist (Ocean, Sand, die mit hohem Kontrast), schaltet PlayShelf auch auf dieses Design um; eine für beide folgt *Optionen › Design*. Wählst du dann das andere Design, ändert sich auch die Palette: auf ihre andere Hälfte, wenn sie eine hat (Hoher Kontrast hell und Hoher Kontrast dunkel), sonst zurück auf Standard; die Designauswahl zeigt vorher, welche. Die Wahl wird in [`config.json`](config.md) gespeichert (`theme_file`).
+Dieselbe Liste steht am Ende von *Optionen › Design* und der Design-Schaltfläche in der Kopfzeile (oder **−**, dann *Design*). Eine Palette, die nur für ein Design gemacht ist (Ocean, Sand, die mit hohem Kontrast), schaltet PlayShelf auch auf dieses Design um; eine für beide folgt *Optionen › Design*. Wählen Sie dann das andere Design, ändert sich auch die Palette: auf ihre andere Hälfte, wenn sie eine hat (Hoher Kontrast hell und Hoher Kontrast dunkel), sonst zurück auf Standard; die Designauswahl zeigt vorher, welche. Die Wahl wird in [`config.json`](../config.md) gespeichert (`theme_file`).
 
 ## Eigene Designs
 
-Ein Design ist eine kleine Textdatei, deren Name auf `.theme` endet, oder, wenn es Bilder hat, ein Ordner mit seiner Datei namens `theme.theme` und seinen Bildern ([unten](#designordner-und-bilder)). Lege es in den Ordner `themes` im Datenordner von PlayShelf:
+Ein Design ist eine kleine Textdatei, deren Name auf `.theme` endet, oder, wenn es Bilder hat, ein Ordner mit seiner Datei namens `theme.theme` und seinen Bildern ([unten](#designordner-und-bilder)). Legen Sie es in den Ordner `themes` im Datenordner von PlayShelf:
 
-- auf der Konsole: `sd:/config/playshelf/themes/` (leg den Ordner an: PlayShelf tut es nicht);
+- auf der Konsole: `sd:/config/playshelf/themes/` (legen Sie den Ordner an: PlayShelf tut es nicht);
 - im Desktop-Simulator: `playshelf_data/themes/`, neben `config.json`.
 
-Öffne dann *Optionen › Palette* erneut: Das Design wird unter seinem `name` aufgelistet. Eine Datei, die PlayShelf gar nicht lesen kann, wird aus der Liste ausgelassen; eine Zeile, die es nicht lesen kann, wird übersprungen. In beiden Fällen wird, was falsch war (die Datei und die Zeile), in das Log der Sitzung (`logs/sessions/` im Datenordner) geschrieben, mit einer Warnung, wenn ein Text auf seinem Hintergrund schwer lesbar wäre.
+Öffnen Sie dann *Optionen › Palette* erneut: Das Design wird unter seinem `name` aufgelistet. Eine Datei, die PlayShelf gar nicht lesen kann, wird aus der Liste ausgelassen; eine Zeile, die es nicht lesen kann, wird übersprungen. In beiden Fällen wird, was falsch war (die Datei und die Zeile), in das Log der Sitzung (`logs/sessions/` im Datenordner) geschrieben, mit einer Warnung, wenn ein Text auf seinem Hintergrund schwer lesbar wäre.
 
 ### Das Kürzeste
 
@@ -74,7 +74,7 @@ danger = #ff6b6b
 - `counterpart = other.theme` (oder eine Palette, `builtin:ocean`), in einer Datei, die nur für ein Design gemacht ist: die Datei mit dem anderen Design, derselbe Look in Hell oder Dunkel. Das andere Design zu wählen schaltet darauf um.
 - `icon = moon` ist das Motiv, das seine Zeile in der Palettenliste zeigt: `snowflake`, `heart`, `lantern`, `blossom`, `sun`, `wave`, `leaf`, `pumpkin`, `tree`, `firework`, `gem`, `dune`, `contrast`, `moon`, `bolt`, `sparkle` (der Standard) oder jedes andere der [Icons von Aurore](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#the-format).
 - `background_image = picture.jpg` legt ein Bild hinter jeden Bildschirm; Bilder und die Schlüssel, die sie nutzen, stehen [unten](#designordner-und-bilder).
-- `@include other.inc` liest die Zeilen einer anderen Datei des Ordners an dieser Stelle (nenne sie `.inc`, damit sie nicht aufgelistet wird).
+- `@include other.inc` liest die Zeilen einer anderen Datei des Ordners an dieser Stelle (nennen Sie sie `.inc`, damit sie nicht aufgelistet wird).
 - Zeilen, die mit `#` beginnen, sind Kommentare; eine spätere Zeile gewinnt gegen eine frühere.
 
 ### Die eigenen Farben von PlayShelf
@@ -151,7 +151,7 @@ Ein unruhiges oder helles Bild braucht einen stärkeren Schleier (0.5 bis 0.7). 
 
 | Schlüssel | Was |
 |---|---|
-| `backdrop.header`, `backdrop.sidebar`, `backdrop.dialog` | Ein Bild über der Kopfzeile, der Seitenleiste oder dem Panel der Dialoge und Blätter, unter ihrem Text: Halte es blass |
+| `backdrop.header`, `backdrop.sidebar`, `backdrop.dialog` | Ein Bild über der Kopfzeile, der Seitenleiste oder dem Panel der Dialoge und Blätter, unter ihrem Text: Halten Sie es blass |
 | `decor.top`, `decor.bottom` | Ein Streifen am oberen oder unteren Rand des Bildschirms, hinter den Bildschirmen (Eiszapfen, eine Girlande, eine Schneewehe): ein PNG mit Transparenz, innerhalb der ersten 30 Einheiten der Kopfzeile oder der letzten 20 der Fußzeile |
 | `<key>_fit`, `<key>_opacity`, `decor.top_height`, `decor.bottom_height` | Wie jedes seine Fläche füllt (wie `background_fit`), seine Deckkraft, die Höhe eines Streifens |
 | `particles` | `snow`, `leaves`, `petals`, `embers`, `confetti`, `sparkles`, `hearts`, `bubbles` oder `none` |
@@ -231,13 +231,13 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-Zum Installieren: Kopiere den ganzen Ordner `nightfall` nach `config/playshelf/themes/` auf der SD-Karte (`sd:/config/playshelf/themes/nightfall/theme.theme`) und wähle dann *Nightfall* in *Optionen › Palette*. Es hat beide Designs: *Optionen › Design* wählt die Nacht oder den Morgen. Um ein eigenes Design zu beginnen, kopiere es unter einem anderen Ordnernamen, ändere seinen `name` und ersetze die Bilder.
+Zum Installieren: Kopieren Sie den ganzen Ordner `nightfall` nach `config/playshelf/themes/` auf der SD-Karte (`sd:/config/playshelf/themes/nightfall/theme.theme`) und wählen Sie dann *Nightfall* in *Optionen › Palette*. Es hat beide Designs: *Optionen › Design* wählt die Nacht oder den Morgen. Um ein eigenes Design zu beginnen, kopieren Sie es unter einem anderen Ordnernamen, ändern Sie seinen `name` und ersetzen Sie die Bilder.
 
 ## Wenn etwas nicht stimmt
 
-- Die Palette wird nicht aufgelistet: Prüfe, dass die Datei auf `.theme` endet und in `config/playshelf/themes/` auf der SD-Karte liegt, und sieh im Log der Sitzung nach, was PlayShelf nicht lesen konnte.
+- Die Palette wird nicht aufgelistet: Prüfen Sie, dass die Datei auf `.theme` endet und in `config/playshelf/themes/` auf der SD-Karte liegt, und sehen Sie im Log der Sitzung nach, was PlayShelf nicht lesen konnte.
 - Ein Designordner wird nicht aufgelistet: Seine Datei muss `theme.theme` heißen, direkt im Ordner; ein Bild, das sie nennt und das nicht da ist, lässt ihn ebenfalls weg (das Log sagt, welches).
 - Ein Bild wird nicht angezeigt: Es muss ein PNG oder ein JPEG sein (kein WebP), im Ordner des Designs, und so benannt, wie es geschrieben steht (Groß- und Kleinschreibung eingeschlossen).
 - Keine Partikel: Sie bewegen sich nur mit *Optionen › Visuelle Effekte* auf *Immer vollständig* oder auf *Automatisch* am Fernseher und pausieren nach einer Minute ohne Tastendruck.
-- Ein Text ist schwer lesbar: Das Log sagt, welche Farbe auf welchem Hintergrund und um wie viel; ändere eine der beiden.
+- Ein Text ist schwer lesbar: Das Log sagt, welche Farbe auf welchem Hintergrund und um wie viel; ändern Sie eine der beiden.
 - Um zu den eigenen Farben von PlayShelf zurückzukehren: *Optionen › Palette › Standard*.

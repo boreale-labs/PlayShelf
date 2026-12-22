@@ -50,7 +50,7 @@ Under the queue, and in [`config.json`](config.md):
 - **Share homebrew with the network** (off by default): see [Servers › Homebrew](servers.md#homebrew).
 - **Connections per download**, 1 to 8 (4 by default): how many requests *Install from a URL* (*About › Developer*) makes at once, each for a 4 MB piece of the package. A library server's packages are fetched by one connection, resumed where it stopped.
 - **Fetch ahead**: while a package installs, the next one or two are fetched to the SD card, when it has room for them and their install; their install then starts from the file. Each takes its size twice on the SD card until it is installed (off by default).
-- **I have a launcher for NUP packages** (off by default) and **Split large NUP packages in parts** (on by default): see *NUP packages* below.
+- **I have a launcher for NUP packages** (off by default) and **Split large NUP packages in parts** (Automatic by default): see *NUP packages* below.
 
 ## Before the first install
 

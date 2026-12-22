@@ -1,4 +1,4 @@
-<!-- translated from docs/downloads.md, sha256 1874ac2b9451 -->
+<!-- translated from docs/downloads.md, sha256 779064e67a31 -->
 # Downloads
 
 Die Seite eines Spiels im *Katalog* fügt seine Pakete den **Downloads** hinzu: sein Basisspiel, seine Updates und seine Zusatzinhalte, jedes ein Paket. Sie werden eines nach dem anderen installiert. Jedes Paket wird installiert, während es ankommt, vom Server über signierte Bereiche gelesen (die `Range`-Anfragen des Lantern-Clients): Nichts wird zuerst auf die SD-Karte geschrieben, sodass es über seine Installation hinaus keinen Platz braucht. Ein im Voraus geladenes Paket (siehe unten) wird aus seiner Datei auf der SD-Karte gelesen, die der Client beim Schreiben gegen Größe und SHA-256 des Servers geprüft hat und die gelöscht wird, sobald das Paket installiert ist.
@@ -22,11 +22,15 @@ Eine verlorene Verbindung oder ein Server, der vorerst nicht antworten kann: Pla
 | Verbindung verloren, Server nicht verfügbar | **Erneut versuchen**, sobald der Server wieder da ist. Ein Server mit zwei Adressen: **Andere Adresse des Servers verwenden**. |
 | Zugriff verweigert | Der Benutzername oder das Passwort: **Server bearbeiten**. |
 | nicht mehr auf dem Server | Das Paket wurde umbenannt oder verschoben: **Im Katalog suchen** findet es wieder. |
-| Serverschlüssel nicht vertraut | Der Server zeigt einen anderen Schlüssel: Vergiss den alten in seinem Profil und vertraue dann erneut. Siehe [Zertifikate](servers.md#zertifikate). |
-| nicht genug freier Speicher | Schaffe Platz auf der SD-Karte, dann **Erneut versuchen**. |
+| Serverschlüssel nicht vertraut | Der Server zeigt einen anderen Schlüssel: Vergessen Sie den alten in seinem Profil und vertrauen Sie dann erneut. Siehe [Zertifikate](servers.md#zertifikate). |
+| nicht genug freier Speicher | Schaffen Sie Platz auf der SD-Karte, dann **Erneut versuchen**. |
 | beschädigtes Paket | Ein Inhalt des Pakets ist nicht, wie er sein sollte: Die Datei auf dem Server könnte beschädigt sein. |
 
 Ein Inhalt, der nicht von Nintendo signiert ist, stoppt sein Paket: Er könnte verändert oder beschädigt worden sein. **Trotzdem installieren** macht weiter, auf eigenes Risiko.
+
+## Von einer URL installieren
+
+*Info › Entwickler › Von einer URL installieren* installiert ein Paket von einer HTTPS-Adresse im Hintergrund: Kein Dialog blockiert den Bildschirm, die Pille in der Kopfzeile zeigt *Name wird installiert · 34 %* mit der Zusammenfassung der Downloads, und eine Kurzmeldung sagt, wann die Installation fertig oder fehlgeschlagen ist. Wählen Sie denselben Eintrag erneut, um sie abzubrechen (nichts davon bleibt auf der Konsole). Es läuft immer nur eine Installation: Die Warteschlange der Downloads wartet auf sie, und sie wird abgelehnt, während ein Download installiert wird.
 
 ## NUP-Pakete
 
@@ -35,18 +39,19 @@ Ein Server kann ein Spiel als **NUP**-Paket anbieten, das Format, das die Launch
 - Aktivieren Sie **Ich habe einen Launcher für NUP-Pakete** unter *Optionen › Downloads*. Bis dahin steht ein NUP im Katalog als *Braucht einen Launcher* und nichts wird heruntergeladen. Ein Spiel, das der Server als NUP und als installierbares Paket anbietet, erscheint nur einmal, als installierbares.
 - Die Datei wird als `/Games/<Spiel> [<id>][v<Version>].nup.part` geschrieben und erst umbenannt, wenn ihr SHA-256 dem des Servers entspricht: ein abgebrochener Download hinterlässt nichts, was ein Launcher für ein vollständiges Spiel hält, und läuft dort weiter, wo er stand.
 - Eine FAT32-Karte fasst keine Datei ab 4 GiB. **Große NUP-Pakete in Teile aufteilen** steht standardmäßig auf **Automatisch**: PlayShelf fragt die Karte einmal ab (es setzt kurz eine temporäre Datei auf 4 GiB und löscht sie wieder) und schreibt ein größeres Paket auf einer FAT32-Karte in Teilen `….nup.001`, `….nup.002`…, auf einer exFAT-Karte als eine Datei. Lässt sich die Karte nicht bestimmen (weniger als etwa 4 GiB frei), werden Teile verwendet. Mit **Immer in Teilen** oder **Nie (eine Datei)** erzwingen Sie die Wahl.
+- **Öffnen in …** (auf der Seite eines abgelegten Spiels, wenn PlayShelf aus dem Homebrew-Menü gestartet wurde) listet die auf der Karte gefundenen Launcher auf (`/switch/seedswap.nro`, `/switch/nx2-flow/nx2-flow.nro`, `/switch/n-launcher/n-launcher.nro`, `/switch/nx2-brerun/nx2-brerun.nro`), schließt PlayShelf und startet den, den Sie wählen. NX2 BreRun liest `/Games/` und `/nx2-flow/games/` von selbst, nx2-flow liest `/nx2-flow/games/`; für einen anderen Ordner oder für N Launcher sagt PlayShelf Ihnen, welchen Ordner Sie in den eigenen Einstellungen des Launchers wählen müssen (es schreibt sie nicht). Bei SeedSwap bietet PlayShelf an, den Ablageordner zu `dump_dirs` in `config/seedswap/config.ini` hinzuzufügen, wenn SeedSwap ihn nicht liest: Die anderen Zeilen bleiben, wie sie sind, eine Kopie wird als `config.ini.playshelf.bak` aufbewahrt, und nichts wird geschrieben, wenn die Datei größer ist als die 4.096 Bytes, die SeedSwap liest. SeedSwap liest `.nup`-Dateien direkt in einem Ordner, keine Teile (`.nup.001`) oder Unterordner.
 - Eine neuere Version desselben Spiels ersetzt die älteren Dateien erst, wenn sie vollständig und geprüft ist. **Aus Games entfernen** (auf der Seite des Spiels) löscht die Dateien, nie die Spielstände des Launchers.
 - Die Liste des Abgelegten ist `sd:/config/playshelf/placed.json`. Nichts wird installiert: das Spiel steht nicht in der Liste der Konsole.
 
 ## Einstellungen
 
-Unter der Warteschlange und in [`config.json`](config.md):
+Unter der Warteschlange und in [`config.json`](../config.md):
 
-- Die Konsole geht während Downloads nie von selbst in den Ruhemodus (nichts einzustellen). *Optionen › Konsole wach halten* hält sie wach, solange PlayShelf läuft. Mit *Controller-Licht* pulsiert die HOME-Leuchte eines rechten Joy-Con oder Pro Controllers während eines Downloads und blinkt bei einem Fehler, bis du diesen Bildschirm öffnest; mit *Haptisches Feedback* vibriert der Controller, wenn ein Download fertig ist oder scheitert.
+- Die Konsole geht während Downloads nie von selbst in den Ruhemodus (nichts einzustellen). *Optionen › Konsole wach halten* hält sie wach, solange PlayShelf läuft. Mit *Controller-Licht* pulsiert die HOME-Leuchte eines rechten Joy-Con oder Pro Controllers während eines Downloads und blinkt bei einem Fehler, bis Sie diesen Bildschirm öffnen; mit *Haptisches Feedback* vibriert der Controller, wenn ein Download fertig ist oder scheitert.
 - **Homebrews im Netzwerk teilen** (standardmäßig aus): siehe [Server › Homebrew](servers.md#homebrew).
-- **Verbindungen pro Download**, 1 bis 8 (standardmäßig 4): wie viele Anfragen *Von einer URL installieren* (*Info › Hilfe & Diagnose*) gleichzeitig stellt, jede für ein 4-MB-Stück des Pakets. Die Pakete eines Bibliotheksservers werden über eine Verbindung geholt und dort fortgesetzt, wo sie stehen blieben.
+- **Verbindungen pro Download**, 1 bis 8 (standardmäßig 4): wie viele Anfragen *Von einer URL installieren* (*Info › Entwickler*) gleichzeitig stellt, jede für ein 4-MB-Stück des Pakets. Die Pakete eines Bibliotheksservers werden über eine Verbindung geholt und dort fortgesetzt, wo sie stehen blieben.
 - **Im Voraus laden**: Während ein Paket installiert wird, werden das nächste oder die nächsten zwei auf die SD-Karte geholt, wenn sie Platz für sie und ihre Installation hat; ihre Installation startet dann aus der Datei. Jedes braucht bis zu seiner Installation seine Größe doppelt auf der SD-Karte (standardmäßig aus).
-- **Ich habe einen Launcher für NUP-Pakete** (standardmäßig aus) und **Große NUP-Pakete in Teile aufteilen** (standardmäßig an): siehe *NUP-Pakete* oben.
+- **Ich habe einen Launcher für NUP-Pakete** (standardmäßig aus) und **Große NUP-Pakete in Teile aufteilen** (standardmäßig Automatisch): siehe *NUP-Pakete* oben.
 
 ## Vor der ersten Installation
 

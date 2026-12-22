@@ -1,4 +1,4 @@
-<!-- translated from docs/downloads.md, sha256 1874ac2b9451 -->
+<!-- translated from docs/downloads.md, sha256 779064e67a31 -->
 # Downloads
 
 De pagina van een game in de *Catalogus* voegt zijn pakketten toe aan de **Downloads**: zijn basisgame, zijn updates en zijn extra content, elk een pakket. Ze worden na elkaar geïnstalleerd. Elk pakket wordt geïnstalleerd terwijl het binnenkomt, van de server gelezen via ondertekende bereiken (de `Range`-verzoeken van de Lantern-client): er wordt niets eerst naar de SD-kaart geschreven, dus het kost geen ruimte buiten zijn installatie. Een vooraf opgehaald pakket (zie hieronder) wordt gelezen uit zijn bestand op de SD-kaart, dat de client tijdens het schrijven aan de grootte en de SHA-256 van de server heeft getoetst, en dat wordt verwijderd zodra het pakket is geïnstalleerd.
@@ -28,6 +28,10 @@ Een verloren verbinding of een server die even niet kan antwoorden: PlayShelf pr
 
 Een inhoud die niet door Nintendo is ondertekend, stopt zijn pakket: hij kan zijn veranderd of beschadigd. **Toch installeren** gaat door, op eigen risico.
 
+## Installeren vanaf een URL
+
+*Info › Ontwikkelaar › Installeren vanaf een URL* installeert een pakket vanaf een HTTPS-adres op de achtergrond: geen dialoogvenster blokkeert het scherm, de pil in de kop toont *naam installeren · 34 %* bij de samenvatting van de downloads, en een melding zegt wanneer het klaar is of mislukt. Kies hetzelfde item opnieuw om het te annuleren (er blijft niets van over op de console). Eén installatie tegelijk: de wachtrij van de downloads wacht erop, en het wordt geweigerd terwijl een download wordt geïnstalleerd.
+
 ## NUP-pakketten
 
 Een server kan een spel aanbieden als **NUP**-pakket, het formaat dat de launchers van de Switch 2 lezen. PlayShelf installeert er nooit een: het **downloadt het naar de map `/Games/` van de SD-kaart**, en de launcher die je hebt geïnstalleerd (N Launcher, NX2 BreRun…) start het.
@@ -35,18 +39,19 @@ Een server kan een spel aanbieden als **NUP**-pakket, het formaat dat de launche
 - Zet **Ik heb een launcher voor NUP-pakketten** aan in *Voorkeuren › Downloads*. Tot dan staat een NUP in de Catalogus als *Vereist een launcher* en wordt niets gedownload. Een spel dat de server zowel als NUP als als installeerbaar pakket aanbiedt, staat er één keer, als installeerbaar.
 - Het bestand wordt geschreven als `/Games/<spel> [<id>][v<versie>].nup.part` en pas hernoemd als de SHA-256 overeenkomt met die van de server: een onderbroken download laat niets achter wat een launcher voor een compleet spel aanziet en gaat verder waar hij bleef.
 - Een FAT32-kaart bevat geen bestanden van 4 GiB of meer. **Grote NUP-pakketten in delen splitsen** staat standaard op **Automatisch**: PlayShelf vraagt de kaart één keer (het zet kort een tijdelijk bestand op 4 GiB en verwijdert het weer) en schrijft een groter pakket op een FAT32-kaart in delen `….nup.001`, `….nup.002`…, op een exFAT-kaart als één bestand. Kan de kaart niet worden bepaald (minder dan ongeveer 4 GiB vrij), dan worden delen gebruikt. Kies **Altijd in delen** of **Nooit (één bestand)** om het af te dwingen.
+- **Openen in…** (op de pagina van een geplaatst spel, als PlayShelf vanuit het homebrewmenu is gestart) toont de launchers die op de kaart zijn gevonden (`/switch/seedswap.nro`, `/switch/nx2-flow/nx2-flow.nro`, `/switch/n-launcher/n-launcher.nro`, `/switch/nx2-brerun/nx2-brerun.nro`), sluit PlayShelf en start de launcher die je kiest. NX2 BreRun leest zelf `/Games/` en `/nx2-flow/games/`, nx2-flow leest `/nx2-flow/games/`; voor een andere map, of voor N Launcher, zegt PlayShelf welke map je in de eigen instellingen van de launcher moet kiezen (het schrijft die niet). Voor SeedSwap biedt PlayShelf aan de map met de bestanden toe te voegen aan `dump_dirs` in `config/seedswap/config.ini` als SeedSwap die niet leest: de andere regels blijven zoals ze zijn, een kopie wordt bewaard als `config.ini.playshelf.bak`, en er wordt niets geschreven als het bestand groter is dan de 4.096 bytes die SeedSwap leest. SeedSwap leest `.nup`-bestanden direct in een map, geen delen (`.nup.001`) of submappen.
 - Een nieuwere versie van hetzelfde spel vervangt de oudere bestanden pas als ze compleet en gecontroleerd is. **Uit Games verwijderen** (op de pagina van het spel) verwijdert de bestanden, nooit de saves van de launcher.
 - De lijst van wat is geplaatst is `sd:/config/playshelf/placed.json`. Er wordt niets geïnstalleerd: het spel staat niet in de lijst van de console.
 
 ## Instellingen
 
-Onder de wachtrij, en in [`config.json`](config.md):
+Onder de wachtrij, en in [`config.json`](../config.md):
 
-- De console gaat tijdens downloads nooit uit zichzelf in de slaapstand (niets in te stellen). *Voorkeuren › Console wakker houden* houdt hem wakker zolang PlayShelf draait. Met *Controllerlicht* pulseert het HOME-lampje van een rechter Joy-Con of Pro Controller tijdens een download en knippert het bij een mislukte download, tot je dit scherm opent; met *Haptische feedback* trilt de controller als een download klaar is of mislukt.
+- De console gaat tijdens downloads nooit uit zichzelf in de slaapstand (niets in te stellen). *Voorkeuren › Console wakker houden* houdt hem wakker zolang PlayShelf draait. Met *Voorkeuren › Controllerlampje* pulseert het HOME-lampje van een rechter Joy-Con of Pro Controller tijdens een download en knippert het bij een mislukte download, tot je dit scherm opent; met *Haptische feedback* trilt de controller als een download klaar is of mislukt.
 - **Homebrews delen met het netwerk** (standaard uit): zie [Servers › Homebrew](servers.md#homebrew).
-- **Verbindingen per download**, 1 tot 8 (standaard 4): hoeveel verzoeken *Installeren vanaf een URL* (*Info › Hulp en diagnose*) tegelijk doet, elk voor een stuk van 4 MB van het pakket. De pakketten van een bibliotheekserver worden met één verbinding opgehaald, hervat waar het stopte.
+- **Verbindingen per download**, 1 tot 8 (standaard 4): hoeveel verzoeken *Installeren vanaf een URL* (*Info › Ontwikkelaar*) tegelijk doet, elk voor een stuk van 4 MB van het pakket. De pakketten van een bibliotheekserver worden met één verbinding opgehaald, hervat waar het stopte.
 - **Vooraf downloaden**: terwijl een pakket wordt geïnstalleerd, worden het volgende of de twee volgende naar de SD-kaart opgehaald, als er ruimte is voor ze en hun installatie; hun installatie start dan vanuit het bestand. Elk neemt zijn grootte tweemaal in op de SD-kaart tot het is geïnstalleerd (standaard uit).
-- **Ik heb een launcher voor NUP-pakketten** (standaard uit) en **Grote NUP-pakketten in delen splitsen** (standaard aan): zie *NUP-pakketten* hierboven.
+- **Ik heb een launcher voor NUP-pakketten** (standaard uit) en **Grote NUP-pakketten in delen splitsen** (standaard Automatisch): zie *NUP-pakketten* hierboven.
 
 ## Vóór de eerste installatie
 

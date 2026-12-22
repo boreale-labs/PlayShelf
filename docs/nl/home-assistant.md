@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 27be09dda2a3 -->
+<!-- translated from docs/home-assistant.md, sha256 169fa7d79baa -->
 # Home Assistant en de Boréale-agent
 
 PlayShelf kan [Home Assistant](https://www.home-assistant.io/) laten weten wat het doet: de resterende downloads, de lopende download, de vrije ruimte op de SD-kaart. Het doet dat via de **Boréale-agent**, een klein programma dat op de achtergrond op de console draait en één verbinding met je MQTT-broker onderhoudt voor elke Boréale-homebrew (vandaag PlayGuard en PlayShelf). Elke homebrew voegt er zijn eigen informatie en opdrachten aan toe; de agent publiceert zelf die van de console.

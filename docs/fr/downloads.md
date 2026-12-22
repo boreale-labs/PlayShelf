@@ -1,4 +1,4 @@
-<!-- translated from docs/downloads.md, sha256 1874ac2b9451 -->
+<!-- translated from docs/downloads.md, sha256 779064e67a31 -->
 # Téléchargements
 
 La fiche d'un jeu dans le *Catalogue* ajoute ses paquets aux **Téléchargements** : son jeu de base, ses mises à jour et ses contenus additionnels, chacun étant un paquet. Ils sont installés l'un après l'autre. Chaque paquet est installé à mesure qu'il arrive, lu sur le serveur par plages signées (les requêtes `Range` du client Lantern) : rien n'est écrit d'abord sur la carte SD, il ne prend donc pas de place en plus de son installation. Un paquet récupéré à l'avance (voir plus bas) est lu depuis son fichier sur la carte SD, que le client a vérifié d'après la taille et le SHA-256 du serveur à mesure qu'il s'écrivait, et qui est supprimé une fois le paquet installé.
@@ -47,11 +47,11 @@ Un serveur peut proposer un jeu en paquet **NUP**, le format que lisent les laun
 
 Sous la file, et dans [`config.json`](../config.md) :
 
-- La console ne se met jamais en veille d'elle-même pendant les téléchargements (rien à régler). *Préférences › Garder la console éveillée* la garde éveillée tant que PlayShelf tourne. Avec *Lumière des manettes*, la lumière HOME d'un Joy-Con droit ou d'une manette Pro pulse pendant un téléchargement et clignote quand il a échoué, jusqu'à ce que vous ouvriez cet écran ; avec *Retour haptique*, la manette vibre quand un téléchargement se termine ou échoue.
+- La console ne se met jamais en veille d'elle-même pendant les téléchargements (rien à régler). *Préférences › Garder la console éveillée* la garde éveillée tant que PlayShelf tourne. Avec *Préférences › Lumière des manettes*, la lumière HOME d'un Joy-Con droit ou d'une manette Pro pulse pendant un téléchargement et clignote quand il a échoué, jusqu'à ce que vous ouvriez cet écran ; avec *Retour haptique*, la manette vibre quand un téléchargement se termine ou échoue.
 - **Partager les homebrews avec le réseau** (désactivé par défaut) : voir [Serveurs › Homebrews](servers.md#homebrews).
 - **Connexions par téléchargement**, de 1 à 8 (4 par défaut) : combien de requêtes fait à la fois *Installer depuis une URL* (*À propos › Développeur*), chacune pour un morceau de 4 Mo du paquet. Les paquets d'un serveur de bibliothèque arrivent par une seule connexion, reprise là où elle s'était arrêtée.
 - **Télécharger à l'avance** : pendant qu'un paquet s'installe, le suivant ou les deux suivants sont récupérés sur la carte SD, quand elle a la place pour eux et pour leur installation ; leur installation part alors du fichier. Chacun occupe deux fois sa taille sur la carte SD jusqu'à son installation (désactivé par défaut).
-- **J'ai un launcher pour les paquets NUP** (désactivé par défaut) et **Découper les gros paquets NUP en parties** (activé par défaut) : voir *Les paquets NUP* plus haut.
+- **J'ai un launcher pour les paquets NUP** (désactivé par défaut) et **Découper les gros paquets NUP en parties** (Automatique par défaut) : voir *Les paquets NUP* plus haut.
 
 ## Avant la première installation
 

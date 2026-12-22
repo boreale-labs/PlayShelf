@@ -1,4 +1,4 @@
-<!-- translated from docs/themes.md, sha256 3ac05abb637c -->
+<!-- translated from docs/themes.md, sha256 35a194f5636a -->
 # Thema's
 
 PlayShelf haalt elke kleur uit zijn thema: het lichte of donkere thema, en daarover een **palet**. Het palet kan dat van PlayShelf zelf zijn, een van de paletten die erbij zitten, of een eigen thema: een bestand met kleuren, of een map die ook afbeeldingen meebrengt (een achtergrond, een logo, de afbeelding van een game zonder cover, versieringen). Een wijziging is meteen zichtbaar, op elk scherm, zonder opnieuw te starten.
@@ -26,7 +26,7 @@ Elke regel toont een staal van de kleuren van het palet, zijn achtergrond met zi
 
 De seizoenen en de feesten hebben ook een paar deeltjes die zachtjes achter de schermen zweven: sneeuw voor Winter en Kerstmis, bloemblaadjes voor Lente, bladeren voor Herfst, gloeiende sintels voor Halloween, confetti voor Oudejaarsavond, hartjes voor Valentijnsdag, gouden vonkjes voor Chinees nieuwjaar (geen in Zomer). Ze bewegen alleen zolang beweging is toegestaan: met *Voorkeuren › Visuele effecten* op *Minder beweging*, of op *Automatisch* met de console in de hand, toont het palet zich zonder. Na een minuut zonder knopdruk vervagen ze en stoppen ze, en ze komen terug bij de volgende druk.
 
-Dezelfde lijst staat aan het eind van *Voorkeuren › Thema* en van de themaknop in de kop (of **−**, dan *Thema*). Een palet dat voor één thema is gemaakt (Oceaan, Zand, de hoogcontrastpaletten) zet PlayShelf ook op dat thema; een palet voor beide volgt *Voorkeuren › Thema*. Het andere thema kiezen verandert dan ook het palet: naar zijn andere helft als het die heeft (Hoog contrast licht en Hoog contrast donker), anders terug naar Standaard; de themakiezer toont vooraf welke. De keuze wordt bewaard in [`config.json`](config.md) (`theme_file`).
+Dezelfde lijst staat aan het eind van *Voorkeuren › Thema* en van de themaknop in de kop (of **−**, dan *Thema*). Een palet dat voor één thema is gemaakt (Oceaan, Zand, de hoogcontrastpaletten) zet PlayShelf ook op dat thema; een palet voor beide volgt *Voorkeuren › Thema*. Het andere thema kiezen verandert dan ook het palet: naar zijn andere helft als het die heeft (Hoog contrast licht en Hoog contrast donker), anders terug naar Standaard; de themakiezer toont vooraf welke. De keuze wordt bewaard in [`config.json`](../config.md) (`theme_file`).
 
 ## Je eigen thema's
 

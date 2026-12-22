@@ -1,7 +1,7 @@
-<!-- translated from docs/downloads.md, sha256 1874ac2b9451 -->
+<!-- translated from docs/downloads.md, sha256 779064e67a31 -->
 # Descargas
 
-La página de un juego en el *Catálogo* agrega sus paquetes a las **Descargas**: su juego base, sus actualizaciones y su contenido adicional, cada uno un paquete. Se instalan uno tras otro. Cada paquete se instala a medida que llega, leído desde el servidor por rangos firmados (las solicitudes `Range` del cliente Lantern): no se escribe nada antes en la tarjeta SD, así que no ocupa más espacio que su instalación. Un paquete descargado por adelantado (vea abajo) se lee desde su archivo en la tarjeta SD, que el cliente verificó con el tamaño y el SHA-256 del servidor al escribirlo, y que se elimina una vez instalado el paquete.
+La página de un juego en el *Catálogo* agrega sus paquetes a las **Descargas**: su juego base, sus actualizaciones y su contenido adicional, cada uno un paquete. Se instalan uno tras otro. Cada paquete se instala a medida que llega, leído desde el servidor por rangos firmados (las solicitudes `Range` del cliente Lantern): no se escribe nada antes en la tarjeta SD, así que no ocupa más espacio que su instalación. Un paquete descargado por adelantado (ve abajo) se lee desde su archivo en la tarjeta SD, que el cliente verificó con el tamaño y el SHA-256 del servidor al escribirlo, y que se elimina una vez instalado el paquete.
 
 ## La cola
 
@@ -22,19 +22,24 @@ Una conexión perdida o un servidor que no puede responder por ahora: PlayShelf 
 | conexión perdida, servidor no disponible | **Reintentar** cuando el servidor vuelva. Un servidor con dos direcciones: **Usar la otra dirección del servidor**. |
 | acceso rechazado | El nombre de usuario o la contraseña: **Editar el servidor**. |
 | ya no está en el servidor | El paquete cambió de nombre o de lugar: **Buscarlo en el catálogo** lo encuentra de nuevo. |
-| clave del servidor no aceptada | El servidor muestra otra clave: olvide la anterior en su perfil y vuelva a confiar en él. Vea [Certificados](servers.md#certificados). |
-| no hay suficiente espacio libre | Libere espacio en la tarjeta SD y luego **Reintentar**. |
+| clave del servidor no aceptada | El servidor muestra otra clave: olvida la anterior en su perfil y vuelve a confiar en él. Ve [Certificados](servers.md#certificados). |
+| no hay suficiente espacio libre | Libera espacio en la tarjeta SD y luego **Reintentar**. |
 | paquete dañado | Un contenido del paquete no es el que debería ser: el archivo en el servidor puede estar dañado. |
 
-Un contenido que no está firmado por Nintendo detiene su paquete: puede haber sido modificado o dañado. **Instalar de todas formas** continúa, bajo su propio riesgo.
+Un contenido que no está firmado por Nintendo detiene su paquete: puede haber sido modificado o dañado. **Instalar de todas formas** continúa, bajo tu propio riesgo.
+
+## Instalar desde una URL
+
+*Información › Desarrollador › Instalar desde una URL* instala un paquete desde una dirección HTTPS en segundo plano: ningún diálogo bloquea la pantalla, la píldora del encabezado muestra *Instalando nombre · 34 %* con el resumen de las descargas, y un aviso indica cuándo termina o falla. Vuelve a elegir la misma entrada para cancelar (no queda nada de ella en la consola). Una instalación cada vez: la cola de descargas la espera, y se rechaza mientras se instala una descarga.
 
 ## Paquetes NUP
 
-Un servidor puede ofrecer un juego como paquete **NUP**, el formato que leen los launchers de la Switch 2. PlayShelf nunca lo instala: lo **descarga en la carpeta `/Games/` de la tarjeta SD**, y el launcher que usted instaló (N Launcher, NX2 BreRun…) lo ejecuta.
+Un servidor puede ofrecer un juego como paquete **NUP**, el formato que leen los launchers de la Switch 2. PlayShelf nunca lo instala: lo **descarga en la carpeta `/Games/` de la tarjeta SD**, y el launcher que instalaste (N Launcher, NX2 BreRun…) lo ejecuta.
 
-- Active **Tengo un launcher para los paquetes NUP** en *Preferencias › Descargas*. Hasta entonces un NUP aparece en el Catálogo como *Necesita un launcher* y no se descarga nada. Un juego que el servidor ofrece como NUP y como paquete instalable aparece una sola vez, como instalable.
+- Activa **Tengo un launcher para los paquetes NUP** en *Preferencias › Descargas*. Hasta entonces un NUP aparece en el Catálogo como *Necesita un launcher* y no se descarga nada. Un juego que el servidor ofrece como NUP y como paquete instalable aparece una sola vez, como instalable.
 - El archivo se escribe como `/Games/<juego> [<id>][v<versión>].nup.part` y se renombra cuando su SHA-256 coincide con el del servidor: una descarga interrumpida no deja nada que un launcher tome por un juego completo, y continúa donde se quedó.
-- Una tarjeta FAT32 no admite archivos de 4 GiB o más. **Dividir los paquetes NUP grandes en partes** está en **Automático** por defecto: PlayShelf consulta la tarjeta una vez (fija brevemente un archivo temporal a 4 GiB y lo borra) y escribe un paquete mayor en partes `….nup.001`, `….nup.002`… en una tarjeta FAT32, y en un solo archivo en una exFAT. Si no se puede saber (menos de unos 4 GiB libres), se usan partes. Elija **Siempre en partes** o **Nunca (un solo archivo)** para forzarlo.
+- Una tarjeta FAT32 no admite archivos de 4 GiB o más. **Dividir los paquetes NUP grandes en partes** está en **Automático** por defecto: PlayShelf consulta la tarjeta una vez (fija brevemente un archivo temporal a 4 GiB y lo borra) y escribe un paquete mayor en partes `….nup.001`, `….nup.002`… en una tarjeta FAT32, y en un solo archivo en una exFAT. Si no se puede saber (menos de unos 4 GiB libres), se usan partes. Elige **Siempre en partes** o **Nunca (un solo archivo)** para forzarlo.
+- **Abrir en…** (en la página de un juego dejado, cuando PlayShelf se inició desde el menú de homebrew) lista los launchers encontrados en la tarjeta (`/switch/seedswap.nro`, `/switch/nx2-flow/nx2-flow.nro`, `/switch/n-launcher/n-launcher.nro`, `/switch/nx2-brerun/nx2-brerun.nro`), cierra PlayShelf e inicia el que elijas. NX2 BreRun lee `/Games/` y `/nx2-flow/games/` por sí solo, y nx2-flow lee `/nx2-flow/games/`; para otra carpeta, o para N Launcher, PlayShelf te dice qué carpeta elegir en los ajustes del propio launcher (no los escribe). Para SeedSwap, PlayShelf ofrece agregar la carpeta de depósito a `dump_dirs` en `config/seedswap/config.ini` cuando SeedSwap no la lee: las demás líneas quedan como están, se guarda una copia como `config.ini.playshelf.bak`, y no se escribe nada cuando el archivo supera los 4096 bytes que lee SeedSwap. SeedSwap lee los archivos `.nup` que están directamente en una carpeta, no las partes (`.nup.001`) ni las subcarpetas.
 - Una versión más reciente del mismo juego sustituye a los archivos antiguos solo cuando está completa y verificada. **Quitar de Games** (en la página del juego) borra los archivos, nunca las partidas guardadas del launcher.
 - La lista de lo depositado es `sd:/config/playshelf/placed.json`. No se instala nada: el juego no figura en la lista de la consola.
 
@@ -42,14 +47,14 @@ Un servidor puede ofrecer un juego como paquete **NUP**, el formato que leen los
 
 Bajo la cola, y en [`config.json`](../config.md):
 
-- La consola nunca entra en suspensión por sí sola mientras hay descargas (no hay nada que ajustar). *Preferencias › Mantener la consola activa* la mantiene despierta mientras PlayShelf está abierto. Con *Luz del mando* activada, la luz HOME de un Joy-Con derecho o de un Pro Controller pulsa durante una descarga y parpadea si una falló, hasta que abras esta pantalla; con *Respuesta háptica*, el mando vibra cuando una descarga termina o falla.
-- **Compartir homebrews con la red** (desactivado de forma predeterminada): vea [Servidores › Homebrew](servers.md#homebrew).
-- **Conexiones por descarga**, de 1 a 8 (4 de forma predeterminada): cuántas solicitudes hace a la vez *Instalar desde una URL* (*Información › Ayuda y diagnóstico*), cada una para un fragmento de 4 MB del paquete. Los paquetes de un servidor de biblioteca se descargan por una sola conexión, reanudada donde se detuvo.
+- La consola nunca entra en suspensión por sí sola mientras hay descargas (no hay nada que ajustar). *Preferencias › Mantener la consola despierta* la mantiene despierta mientras PlayShelf está abierto. Con *Luz de los controles* activada, la luz HOME de un Joy-Con derecho o de un Pro Controller pulsa durante una descarga y parpadea si una falló, hasta que abras esta pantalla; con *Respuesta háptica*, el control vibra cuando una descarga termina o falla.
+- **Compartir homebrews con la red** (desactivado de forma predeterminada): consulta [Servidores › Homebrew](servers.md#homebrew).
+- **Conexiones por descarga**, de 1 a 8 (4 de forma predeterminada): cuántas solicitudes hace a la vez *Instalar desde una URL* (*Información › Desarrollador*), cada una para un fragmento de 4 MB del paquete. Los paquetes de un servidor de biblioteca se descargan por una sola conexión, reanudada donde se detuvo.
 - **Descargar por adelantado**: mientras un paquete se instala, el siguiente o los dos siguientes se descargan en la tarjeta SD, cuando tiene espacio para ellos y su instalación; su instalación comienza entonces desde el archivo. Cada uno ocupa su tamaño dos veces en la tarjeta SD hasta que se instala (desactivado de forma predeterminada).
-- **Tengo un launcher para los paquetes NUP** (desactivado por defecto) y **Dividir los paquetes NUP grandes en partes** (activado por defecto): véase *Paquetes NUP* más arriba.
+- **Tengo un launcher para los paquetes NUP** (desactivado por defecto) y **Dividir los paquetes NUP grandes en partes** (Automático por defecto): consulta *Paquetes NUP* más arriba.
 
 ## Antes de la primera instalación
 
-Los juegos instalados así necesitan sys-patch o sigpatches para arrancar. Cuando PlayShelf no encuentra ninguno en la consola, lo dice antes de instalar y pregunta si desea continuar.
+Los juegos instalados así necesitan sys-patch o sigpatches para arrancar. Cuando PlayShelf no encuentra ninguno en la consola, lo dice antes de instalar y pregunta si quieres continuar.
 
 Volver al [README](../../README.md).

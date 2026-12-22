@@ -1,4 +1,4 @@
-<!-- translated from docs/themes.md, sha256 3ac05abb637c -->
+<!-- translated from docs/themes.md, sha256 35a194f5636a -->
 # Temas
 
 PlayShelf toma cada color de su tema: el tema claro u oscuro, y encima una **paleta**. La paleta puede ser la propia de PlayShelf, una de las paletas que lo acompañan, o un tema propio: un archivo de colores, o una carpeta que además trae imágenes (un fondo, un logo, la imagen de un juego sin portada, decoraciones). Un cambio se ve de inmediato, en todas las pantallas, sin reiniciar.
@@ -20,7 +20,7 @@ PlayShelf toma cada color de su tema: el tema claro u oscuro, y encima una **pal
   | Invierno, Día de San Valentín, Año Nuevo lunar, Primavera, Verano, Otoño, Halloween, Navidad, Nochevieja | claro y oscuro | Una por cada estación y festividad: escarcha y plata, rosa, laca roja y oro, flores de cerezo, mar y atardecer, arce, calabaza en una noche violeta, pino y oro, medianoche y champán |
   | Según la estación | claro y oscuro | La del día, según el calendario: Halloween desde el 17 de octubre, Navidad en diciembre, y así sucesivamente. Cambia sola: el día en que empieza una estación o una festividad, las pantallas toman su paleta a medianoche, o en cuanto la consola se reactiva. Las estaciones son las del hemisferio norte; la [guía de temas](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#the-seasons) de Aurore tiene los días exactos |
 
-- Sus propios temas (más abajo), por sus nombres.
+- Tus propios temas (más abajo), por sus nombres.
 
 Cada fila muestra una muestra de los colores de la paleta, su fondo con su superficie como un anillo y su motivo en su acento (un copo de nieve para Invierno, una calabaza para Halloween, una ola para Océano…), o la miniatura propia del tema cuando la tiene.
 
@@ -28,14 +28,14 @@ Las estaciones y las festividades también tienen unas pocas partículas que flo
 
 La misma lista está al final de *Preferencias › Tema* y del botón de tema del encabezado (o **−**, y luego *Tema*). Una paleta hecha para un solo tema (Océano, Arena, las de alto contraste) también cambia PlayShelf a ese tema; una hecha para ambos sigue a *Preferencias › Tema*. Elegir entonces el otro tema también cambia la paleta: a su otra mitad cuando la tiene (Alto contraste claro y Alto contraste oscuro), y si no, de vuelta a Predeterminada; el selector de tema indica cuál de las dos de antemano. La elección se guarda en [`config.json`](../config.md) (`theme_file`).
 
-## Sus propios temas
+## Tus propios temas
 
-Un tema es un pequeño archivo de texto cuyo nombre termina en `.theme`, o, cuando tiene imágenes, una carpeta que contiene su archivo, llamado `theme.theme`, y sus imágenes ([más abajo](#carpetas-de-tema-e-imágenes)). Póngalo en la carpeta `themes` de la carpeta de datos de PlayShelf:
+Un tema es un pequeño archivo de texto cuyo nombre termina en `.theme`, o, cuando tiene imágenes, una carpeta que contiene su archivo, llamado `theme.theme`, y sus imágenes ([más abajo](#carpetas-de-tema-e-imágenes)). Ponlo en la carpeta `themes` de la carpeta de datos de PlayShelf:
 
-- en la consola: `sd:/config/playshelf/themes/` (cree la carpeta: PlayShelf no lo hace);
+- en la consola: `sd:/config/playshelf/themes/` (crea la carpeta: PlayShelf no lo hace);
 - en el simulador de escritorio: `playshelf_data/themes/`, junto a `config.json`.
 
-Luego abra de nuevo *Preferencias › Paleta*: el tema aparece listado por su `name`. Un archivo que PlayShelf no puede leer en absoluto se deja fuera de la lista; una línea que no puede leer se omite. En ambos casos, lo que estaba mal (el archivo y la línea) se escribe en el registro de la sesión (`logs/sessions/` en la carpeta de datos), con una advertencia cuando un texto sería difícil de leer sobre su fondo.
+Luego abre de nuevo *Preferencias › Paleta*: el tema aparece listado por su `name`. Un archivo que PlayShelf no puede leer en absoluto se deja fuera de la lista; una línea que no puede leer se omite. En ambos casos, lo que estaba mal (el archivo y la línea) se escribe en el registro de la sesión (`logs/sessions/` en la carpeta de datos), con una advertencia cuando un texto sería difícil de leer sobre su fondo.
 
 ### El más corto
 
@@ -151,7 +151,7 @@ Una imagen cargada o brillante pide un velo más fuerte (0.5 a 0.7). El registro
 
 | Clave | Qué |
 |---|---|
-| `backdrop.header`, `backdrop.sidebar`, `backdrop.dialog` | Una imagen sobre el encabezado, la barra lateral, o el panel de los diálogos y las fichas, bajo su texto: manténgala tenue |
+| `backdrop.header`, `backdrop.sidebar`, `backdrop.dialog` | Una imagen sobre el encabezado, la barra lateral, o el panel de los diálogos y las fichas, bajo su texto: mantenla tenue |
 | `decor.top`, `decor.bottom` | Una franja a lo largo del borde superior o inferior de la pantalla, detrás de las pantallas (carámbanos, una guirnalda, un banco de nieve): un PNG con transparencia, dentro de las primeras 30 unidades del encabezado o las últimas 20 del pie |
 | `<key>_fit`, `<key>_opacity`, `decor.top_height`, `decor.bottom_height` | Cómo llena cada una su área (como `background_fit`), su opacidad, la altura de una franja |
 | `particles` | `snow`, `leaves`, `petals`, `embers`, `confetti`, `sparkles`, `hearts`, `bubbles`, o `none` |
@@ -231,13 +231,13 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-Para instalarlo: copie toda la carpeta `nightfall` en `config/playshelf/themes/` de la tarjeta SD (`sd:/config/playshelf/themes/nightfall/theme.theme`), y luego elija *Nightfall* en *Preferencias › Paleta*. Tiene ambos temas: *Preferencias › Tema* elige la noche o el amanecer. Para empezar un tema propio, cópielo con otro nombre de carpeta, cambie su `name` y reemplace las imágenes.
+Para instalarlo: copia toda la carpeta `nightfall` en `config/playshelf/themes/` de la tarjeta SD (`sd:/config/playshelf/themes/nightfall/theme.theme`), y luego elige *Nightfall* en *Preferencias › Paleta*. Tiene ambos temas: *Preferencias › Tema* elige la noche o el amanecer. Para empezar un tema propio, cópialo con otro nombre de carpeta, cambia su `name` y reemplaza las imágenes.
 
 ## Si algo se ve mal
 
-- La paleta no aparece en la lista: compruebe que el archivo termina en `.theme`, está en `config/playshelf/themes/` de la tarjeta SD, y consulte el registro de la sesión para ver qué no pudo leer PlayShelf.
+- La paleta no aparece en la lista: comprueba que el archivo termina en `.theme`, está en `config/playshelf/themes/` de la tarjeta SD, y consulta el registro de la sesión para ver qué no pudo leer PlayShelf.
 - Una carpeta de tema no aparece en la lista: su archivo debe llamarse `theme.theme`, justo dentro de la carpeta; una imagen que nombra y que no está allí también la deja fuera (el registro dice cuál).
 - Una imagen no se muestra: debe ser un PNG o un JPEG (no WebP) dentro de la carpeta del tema, nombrada tal como está escrita (mayúsculas y minúsculas incluidas).
 - Sin partículas: solo se mueven con *Preferencias › Efectos visuales* en *Siempre completos*, o en *Automático* en la TV, y se detienen tras un minuto sin presionar ningún botón.
-- Un texto es difícil de leer: el registro dice qué color sobre qué fondo, y por cuánto; cambie uno de los dos.
+- Un texto es difícil de leer: el registro dice qué color sobre qué fondo, y por cuánto; cambia uno de los dos.
 - Para volver a los colores propios de PlayShelf: *Preferencias › Paleta › Predeterminada*.

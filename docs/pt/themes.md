@@ -1,4 +1,4 @@
-<!-- translated from docs/themes.md, sha256 3ac05abb637c -->
+<!-- translated from docs/themes.md, sha256 35a194f5636a -->
 # Temas
 
 O PlayShelf tira todas as cores do seu tema: o tema claro ou escuro e, por cima, uma **paleta**. A paleta pode ser a do próprio PlayShelf, uma das paletas que vêm com ele, ou um tema seu: um ficheiro de cores, ou uma pasta que traz também imagens (um fundo, um logótipo, a imagem de um jogo sem capa, decorações). Uma alteração vê-se de imediato, em todos os ecrãs, sem reiniciar.
@@ -26,7 +26,7 @@ Cada linha mostra uma amostra das cores da paleta, o seu fundo com a sua superf�
 
 As estações e as festividades têm também algumas partículas que flutuam suavemente atrás dos ecrãs: neve para o Inverno e o Natal, pétalas para a Primavera, folhas para o Outono, brasas para o Halloween, confetes para a Passagem de ano, corações para o Dia dos Namorados, faíscas douradas para o Ano Novo Lunar (nenhuma no Verão). Só se movem enquanto o movimento é permitido: com *Preferências › Efeitos visuais* em *Menos movimento*, ou em *Automático* com a consola na mão, a paleta aparece sem elas. Passado um minuto sem premir um botão, desvanecem-se e param, e voltam com a pressão seguinte.
 
-A mesma lista está no fim de *Preferências › Tema* e do botão de tema no cabeçalho (ou **−** e depois *Tema*). Uma paleta feita para um só tema (Oceano, Areia, as de alto contraste) também muda o PlayShelf para esse tema; uma feita para ambos segue *Preferências › Tema*. Escolher o outro tema muda então também a paleta: para a sua outra metade quando a tem (Alto contraste claro e Alto contraste escuro), senão de volta para Predefinida; o seletor de tema mostra qual antes. A escolha é guardada em [`config.json`](config.md) (`theme_file`).
+A mesma lista está no fim de *Preferências › Tema* e do botão de tema no cabeçalho (ou **−** e depois *Tema*). Uma paleta feita para um só tema (Oceano, Areia, as de alto contraste) também muda o PlayShelf para esse tema; uma feita para ambos segue *Preferências › Tema*. Escolher o outro tema muda então também a paleta: para a sua outra metade quando a tem (Alto contraste claro e Alto contraste escuro), senão de volta para Predefinida; o seletor de tema mostra qual antes. A escolha é guardada em [`config.json`](../config.md) (`theme_file`).
 
 ## Os seus próprios temas
 

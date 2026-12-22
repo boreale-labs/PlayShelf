@@ -1,4 +1,4 @@
-<!-- translated from docs/themes.md, sha256 3ac05abb637c -->
+<!-- translated from docs/themes.md, sha256 35a194f5636a -->
 # Temi
 
 PlayShelf trae ogni colore dal suo tema: il tema chiaro o scuro, poi una **palette** sopra di esso. La palette può essere quella propria di PlayShelf, una di quelle che lo accompagnano, o un tema tuo: un file di colori, o una cartella che porta anche delle immagini (uno sfondo, un logo, l'immagine di un gioco senza copertina, delle decorazioni). Una modifica si vede subito, su ogni schermata, senza riavviare.
