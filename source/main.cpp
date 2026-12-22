@@ -265,7 +265,7 @@ void start(LoadingActivity* loading)
     mark_step(StartupStep_Probed, "Probed");
     if (!probed) {
         aurore::Logger::error("start-up probe failed (0x{:08X}) — showing InitErrorActivity", app::init_result());
-        show_first(new InitErrorActivity());
+        show_first(new InitErrorActivity(app::init_result()));
         return;
     }
     loading->show(LoadingActivity::Step::Settings);
@@ -325,6 +325,7 @@ void shut_down()
     // Network tasks still running (an update check, a sign-in waiting for its
     // code): stopped, and waited for a moment, before what they use goes away.
     // The SD-card writes still queued (ui::write_later) are done first.
+    perf::stop_watch();   // nothing left to stop when the exit event did it
     http::abort_all();
     ui::finish_background(std::chrono::seconds(3));
     dev_hooks::remove();
@@ -523,6 +524,11 @@ int main(int argc, char* argv[])
     // We own the quit path (B on the sidebar / error screen).
     aurore::Application::setGlobalQuit(false);
 
+    // The freeze watch (developer mode) goes with the loop it watches: left
+    // running, it told Aurore's closing as a freeze, and its thread, never
+    // joined, ended every run in std::terminate.
+    aurore::Application::getExitEvent()->subscribe([]() { perf::stop_watch(); });
+
     register_views();
     notices::start();   // what was put away at an earlier start, the kit's news
 
@@ -530,7 +536,7 @@ int main(int argc, char* argv[])
     // (no fade: a frame at alpha 0 is a black one). The rest of the start-up
     // runs from the end of that first frame.
     perf::set_loading(true);   // freezes while the loading scene shows are told, not counted
-    auto* loading = new LoadingActivity();
+    auto* loading = new LoadingActivity(LoadingActivity::Mode::Start, config::get().intro);
     aurore::Application::pushActivity(loading, aurore::TransitionAnimation::NONE);
     aurore::sync([loading]() { start(loading); });
 

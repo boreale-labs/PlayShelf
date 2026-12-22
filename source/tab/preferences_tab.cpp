@@ -20,6 +20,7 @@
 #include "action/notices.hpp"
 #include "action/sidebar_logic.hpp"
 #include "activity/main_activity.hpp"
+#include "activity/tabs.hpp"
 #include "action/titledb_flow.hpp"
 #include "titledb/manifest.hpp"
 #include "action/peer_flow.hpp"
@@ -173,7 +174,7 @@ void init_tab_toggle(aurore::BooleanCell* cell, const char* tab)
     const std::string name = tab;
     cell->init(tab_name(name), !sidebar_logic::is_hidden(config::get().hidden_tabs, name), [name](bool shown) {
         klog::info("prefs", "sidebar tab '{}' {}", name, shown ? "shown" : "hidden");
-        config::get().hidden_tabs = sidebar_logic::set_hidden(config::get().hidden_tabs, name, !shown);
+        config::get().hidden_tabs = sidebar_logic::set_hidden(tabs::SIDEBAR, config::get().hidden_tabs, name, !shown);
         klog::debug("prefs", "{} tab(s) hidden", config::get().hidden_tabs.size());
         ui::save_config();
         MainActivity::apply_hidden_tabs();
