@@ -130,7 +130,7 @@ void MainActivity::onContentAvailable()
     rebuilt::start();
     if (sys_capable(SysCap_Compression)) compress_flow::recover_at_start();
     download_flow::init();
-    agent_setup::install();   // boreale-kit's agent screen: where the agent is carried, the link's hand-over
+    agent_setup::install();   // boreale-kit's Components screen: the agent and where it is carried, the probe
     link_flow::start();   // the state to Home Assistant, through the agent when one runs
     peer_flow::apply();   // serves the homebrew files to the network when its user turned that on
     this->update_title();

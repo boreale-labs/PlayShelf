@@ -118,11 +118,13 @@ if HIDDENTABS:
         '{"schema": 1, "hidden_tabs": ["library", "about"], "start_tab": "library"}\n')
 
 # The Boréale agent (Preferences › Boréale agent): an older one on the SD card,
-# running, and a newer one carried in the romfs, so the screen offers the update.
+# running, one built from a commit carried in the romfs, and made-up releases:
+# the latest needs a newer PlayShelf, so the one before it is offered.
 agent_tid = "4200000000504741"
 os.makedirs(os.path.join(other_sd, "atmosphere", "contents", agent_tid), exist_ok=True)
 open(os.path.join(other_sd, "atmosphere", "contents", agent_tid, "exefs.nsp"), "w").write("OLD")
-open(os.path.join(other_sd, "atmosphere", "contents", agent_tid, "version.txt"), "w").write("version=0.9.0\n")
+open(os.path.join(other_sd, "atmosphere", "contents", agent_tid, "version.txt"), "w").write(
+    "version=0.9.0\nsha256=" + hashlib.sha256(b"OLD").hexdigest() + "\nsource=boreale-link\nchannel=release\n")
 bundled_dir = os.path.join(run_dir, "bundled")
 os.makedirs(os.path.join(bundled_dir, "agent"), exist_ok=True)
 open(os.path.join(bundled_dir, "agent", "exefs.nsp"), "w").write("NEW")
@@ -130,12 +132,17 @@ os.makedirs(os.path.join(other_sd, "config", "boreale"), exist_ok=True)
 open(os.path.join(other_sd, "config", "boreale", "link.conf"), "w").write(
     "schema=1\nenabled=1\nhost=broker.example.org\nport=8883\ntls=1\nusername=console\npassword=secret\n")
 open(os.path.join(bundled_dir, "agent", "version.txt"), "w").write(
-    "version=1.0.0\ncommit=abcdef0\nsha256=" + hashlib.sha256(b"NEW").hexdigest() + "\n")
+    "version=1.0.0\ncommit=abcdef0\nsha256=" + hashlib.sha256(b"NEW").hexdigest() + "\nsource=boreale-link\nchannel=main\n")
+agent_compat = os.path.join(run_dir, "agent_compat.json")
+with open(agent_compat, "w") as f:
+    json.dump({"schema": 1, "tried": [], "apps": {"playshelf": [{"version": "3.0.0", "library": "2.0.0", "protocols": {"relay": 2}}]},
+               "agents": [{"version": v, "protocols": {"relay": relay, "ipc": 3}, "apps": {"playshelf": app}}
+                          for v, relay, app in (("2.0.0", 2, "3.0.0"), ("1.2.0", 1, "0.1.0"), ("0.9.0", 1, "0.1.0"))]}, f)
 
 env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1")
 env["PLAYSHELF_SIM_BUNDLED"] = bundled_dir
 env["PLAYSHELF_SIM_MODULES"] = "agent:running"
-env["PLAYSHELF_SIM_AGENT_RELEASE"] = "1.2.0"   # boreale-link's latest release, newer than both copies
+env["PLAYSHELF_SIM_AGENT_RELEASE"] = agent_compat
 # ImageMagick 7 keeps the version 6 commands (import, convert, montage) as
 # aliases of `magick` that warn on every call; version 6 has no `magick`.
 IM = ["magick"] if shutil.which("magick") else []
@@ -1053,19 +1060,20 @@ key("Down")
 key("Return")
 key("Left", 3)
 key("Left")                  # back to the rail
-# Preferences › Boréale agent: installed and running, a newer one carried.
+# Preferences › Boréale agent: the Components screen, then the agent's page.
 key("Right")
 go_to("Boréale agent", "Down")
 key("Return")
 time.sleep(1)
+go_to("Check now", "Down")
+key("Return")
+time.sleep(6)                # what it found is said, then gone
+go_to("Boréale agent", "Up")
 shot("15_agent")
-# Check GitHub: the latest release (simulated) is newer than the carried copy and the card's.
-go_to("Check for a newer agent", "Down")
 key("Return")
 time.sleep(1)
 shot("15_agent_release")
-key("Return")                # Cancel, which has the focus, on the offer
-pause(1)
+key("Escape")
 key("Escape")
 # Preferences › Home Assistant link: the broker's settings (link.conf), a made-up broker.
 go_to("Home Assistant link", "Down")

@@ -407,9 +407,9 @@ set(ASSEMBLE_RESOURCES
     # Inside the app, the icon without the name (icon.jpg carries it for the
     # HOME menu; the screens say it): the brand kit's images/icon-512.png.
     COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/images/icon-512.png ${MERGED_RESOURCES}/img/app_icon.png
-    # The shared agent, when built (make agent): the kit's agent screens install it from here.
-    COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR} -DDEST=${MERGED_RESOURCES}/sysmodules
-            -DAPP_VERSION=${APP_VERSION} -DAPP_COMMIT=${APP_COMMIT} -DSKIP_AGENT=${PLATFORM_SWITCH2}
+    # The shared agent, when prepared (make agent): the kit's Components screen installs it from here.
+    COMMAND ${CMAKE_COMMAND} -DAGENT=${CMAKE_CURRENT_SOURCE_DIR}/build-agent -DDEST=${MERGED_RESOURCES}/sysmodules
+            -DSKIP_AGENT=${PLATFORM_SWITCH2}
             -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/bundle_sysmodules.cmake)
 
 # The web simulator: Japanese, Korean and Chinese drawn with the characters

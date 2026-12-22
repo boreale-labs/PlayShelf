@@ -1,20 +1,15 @@
-# Copies the shared agent built beside the app (library/boreale-link/agent/out/
-# boreale-link.nsp) into the romfs, as sysmodules/agent/exefs.nsp with a
-# version.txt (app version, commit, SHA-256): what the kit's agent screens
-# install from (boreale-kit's util/sysmodule). An agent not built (the desktop
-# and web builds, a checkout without devkitPro) is left out: the screens then
-# say so.
-#   cmake -DSOURCE_DIR=… -DDEST=… -DAPP_VERSION=… -DAPP_COMMIT=… -P bundle_sysmodules.cmake
+# Copies the shared agent `make agent` prepared (tools/carry_agent.py:
+# exefs.nsp and its version.txt, which says which boreale-link it is) into the
+# romfs, as sysmodules/agent/: what the kit's Components screen installs from
+# (boreale-kit's util/sysmodule). An agent not prepared (the desktop and web
+# builds, a checkout without devkitPro) is left out: the screen then says so.
+#   cmake -DAGENT=<its folder> -DDEST=… -P bundle_sysmodules.cmake
 # A Switch 2 build carries none: the agent is a sysmodule of the Switch's, built by `make agent` with libnx.
 if (SKIP_AGENT)
     message(STATUS "romfs: no agent for a Switch 2")
     return()
 endif ()
-set(src "${SOURCE_DIR}/library/boreale-link/agent/out/boreale-link.nsp")
-if (EXISTS "${src}")
-    file(MAKE_DIRECTORY "${DEST}/agent")
-    configure_file("${src}" "${DEST}/agent/exefs.nsp" COPYONLY)
-    file(SHA256 "${src}" hash)
-    file(WRITE "${DEST}/agent/version.txt" "version=${APP_VERSION}\ncommit=${APP_COMMIT}\nsha256=${hash}\n")
-    message(STATUS "romfs: sysmodule agent ${hash}")
+if (EXISTS "${AGENT}/exefs.nsp" AND EXISTS "${AGENT}/version.txt")
+    file(COPY "${AGENT}/exefs.nsp" "${AGENT}/version.txt" DESTINATION "${DEST}/agent")
+    message(STATUS "romfs: sysmodule agent")
 endif ()

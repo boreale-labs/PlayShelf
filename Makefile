@@ -3,7 +3,7 @@
 #   make              -> ./playshelf.nro            (needs devkitPro, DEVKITPRO set)
 #   make dist         -> ./playshelf.zip            (unzip onto the SD card root)
 #   make switch2      -> ./playshelf-switch2.nro    (compiles for a Switch 2: needs ounce-devkit, drako3d and uam2; it never ran on a console)
-#   make agent        -> library/boreale-link/agent/out/boreale-link.nsp (the shared agent; `make` builds it first and bundles it)
+#   make agent        -> build-agent/             (the shared agent, exefs.nsp and version.txt; `make` prepares it first and bundles it)
 #   make desktop      -> ./build-desktop/playshelf  (UI with a simulated backend and the demo; SDL3, built with it,
 #                        and Playwright for the demo's pictures: DESKTOP_DEMO= builds it without)
 #   make web          -> ./build-web/simulator/     (the web simulator; needs Emscripten's emcmake)
@@ -59,17 +59,15 @@ JSON_HPP := library/aurore/library/include/aurore/extern/nlohmann/json.hpp
 RENDERER := $(if $(GL),-DAURORE_GRAPHICS=GL3,-DAURORE_GRAPHICS=DEKO3D)
 
 # The shared agent (library/boreale-link/agent/, the sysmodule that holds the
-# console's one broker connection), built from here as PlayGuard does: it takes
-# boreale-kit's console helpers from the sibling submodule, and the app carries
-# the .nsp in its romfs (cmake/bundle_sysmodules.cmake). Needs devkitPro.
+# console's one broker connection), carried in the app's romfs
+# (cmake/bundle_sysmodules.cmake). It follows the submodule: a release's
+# published file on a vX.Y.Z tag, else compiled from the commit, which takes
+# boreale-kit's console helpers from the sibling submodule and needs devkitPro.
+# Either way it says what it is (tools/carry_agent.py).
 AGENT_DIR := library/boreale-link/agent
-AGENT_VERSION ?= $(shell sed -n 's/^set(VERSION_\(MAJOR\|MINOR\|ALTER\) "\([0-9]*\)").*/\2/p' CMakeLists.txt | paste -sd.)
-# What the agent publishes about itself (library/boreale-link/agent/README.md):
-# its version is PlayShelf's, and the kind of build is the one CI says it is
-# (build.yml's variables); a build made by hand is a "commit".
-AGENT_CHANNEL ?= $(if $(filter 1,$(PLAYSHELF_RELEASE)),release,$(if $(PLAYSHELF_PR),pr,$(if $(filter refs/heads/main,$(GITHUB_REF)),main,commit)))
+CARRIED   := build-agent
 agent:
-	@$(MAKE) --no-print-directory -C $(AGENT_DIR) AGENT_VERSION=$(AGENT_VERSION) AGENT_SOURCE=playshelf AGENT_CHANNEL=$(AGENT_CHANNEL)
+	@MAKE="$(MAKE)" CARRY_RELEASE_ONLY="$(PLAYSHELF_RELEASE)" python3 tools/carry_agent.py $(CARRIED)
 
 all: agent
 	@cmake -B $(BUILD) -S . -DAURORE_PLATFORM=SWITCH $(RENDERER) $(CMAKE_ARGS)
@@ -601,13 +599,14 @@ check: test
 	python3 tools/check_sources.py --allow-unreleased-pins .
 	python3 tools/test_pack_catalogs.py
 	python3 tools/test_boreale_shot.py
+	python3 tools/test_carry_agent.py
 	python3 tools/gen_compat.py . $(BUILD)/compat.json
 	REPORT_QR_FIXTURE=$(BUILD)/report_qr.fixture $(BUILD)/host-tests/report_qr >/dev/null
 	python3 tests/decode_report/test.py $(BUILD)/report_qr.fixture
 
 clean:
 	@echo clean ...
-	@rm -rf $(BUILD) $(DESKTOP) out $(TARGET).zip $(TARGET).nro $(TARGET).nacp $(TARGET).elf
+	@rm -rf $(BUILD) $(DESKTOP) $(CARRIED) out $(TARGET).zip $(TARGET).nro $(TARGET).nacp $(TARGET).elf
 	@$(MAKE) --no-print-directory -C $(AGENT_DIR) clean 2>/dev/null || true
 
 nxlink: all

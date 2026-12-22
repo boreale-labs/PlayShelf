@@ -41,6 +41,7 @@ class PreferencesTab : public TabBase
     prefs_rows::Rows look;   // boreale-kit's lines: the app's look, the intro, the decor, the reminder
     int          titledb_listener = 0;
     int          atlas_listener = 0;
+    int          component_listener = 0;
     void         show_atlas();
     AURORE_BIND(aurore::Box,         look_box,      "pf_look_box");
     AURORE_BIND(aurore::Box,         reminders_box, "pf_reminders_box");

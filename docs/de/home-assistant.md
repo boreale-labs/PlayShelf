@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 169fa7d79baa -->
+<!-- translated from docs/home-assistant.md, sha256 abf774118960 -->
 # Home Assistant und der Boréale-Agent
 
 PlayShelf kann [Home Assistant](https://www.home-assistant.io/) sagen, was es gerade tut: die verbleibenden Downloads, den laufenden, den freien Platz der SD-Karte. Es tut das über den **Boréale-Agent**, ein kleines Programm, das im Hintergrund der Konsole läuft und für alle Boréale-Homebrews eine Verbindung zu Ihrem MQTT-Broker hält (heute PlayGuard und PlayShelf). Jedes Homebrew steuert seine eigenen Informationen und Befehle bei; der Agent veröffentlicht die der Konsole selbst von allein.
@@ -14,10 +14,16 @@ Sie brauchen einen MQTT-Broker (die Mosquitto-App von Home Assistant genügt), d
 ## Von PlayShelf aus einrichten
 
 1. **Optionen › Home-Assistant-Verbindung**: Schalten Sie *Mit dem Broker verbinden* ein und geben Sie die Adresse und den Port des Brokers an, *Sichere Verbindung (TLS)*, wenn er eine nutzt, und den Benutzer und das Passwort, die er erwartet. Diese Einstellungen sind geteilt: PlayGuard und der Agent lesen dieselbe Datei (`sd:/config/boreale/link.conf`), sodass Sie sie nur einmal festlegen.
-2. **Optionen › Boréale-Agent**: Wählen Sie **Installieren**. PlayShelf bringt eine Kopie des Agenten mit, legt sie auf die SD-Karte, startet sie und prüft, dass sie antwortet; antwortet der neue nicht, wird der vorherige wieder eingesetzt. **Mit der Konsole starten** hält ihn nach einem Neustart am Laufen.
+2. **Optionen › Boréale-Agent**, dann noch einmal **Boréale-Agent**: Wählen Sie **Installieren**. PlayShelf bringt eine Kopie des Agenten mit, legt sie auf die SD-Karte, startet sie und prüft, dass sie antwortet; antwortet der neue nicht, wird der vorherige wieder eingesetzt. **Mit der Konsole starten** hält ihn nach einem Neustart am Laufen.
 3. Fügen Sie in Home Assistant die Boréale-Integration hinzu: Sie findet die Konsole von allein auf dem Broker.
 
-Derselbe Bildschirm bietet später **Aktualisieren** an, wenn PlayShelf einen neueren Agenten mitbringt, **Jetzt stoppen** oder **Jetzt starten** und **Entfernen**. Beim Stoppen oder Aktualisieren verlässt der Agent den Broker sauber, sodass Home Assistant die Konsole offline gehen sieht, statt auf ein Timeout zu warten.
+Dieselbe Seite bietet später **Aktualisieren** an, wenn ein neuerer Agent erschienen ist, **Jetzt anhalten** oder **Jetzt starten**, **Zurück zur vorherigen Version** und **Entfernen**. Beim Stoppen oder Aktualisieren verlässt der Agent den Broker sauber, sodass Home Assistant die Konsole offline gehen sieht, statt auf ein Timeout zu warten.
+
+## Welche Version des Agenten
+
+Der Agent hat eigene Versionsnummern, unabhängig von denen von PlayShelf. **Jetzt prüfen** und **Jeden Tag prüfen** auf dem Bildschirm davor fragen GitHub nach seinen Releases; ohne Sie wird nichts installiert. PlayShelf bietet nur einen Agenten an, mit dem es sprechen kann. **Versionen und Kompatibilität** zeigt die letzten und sagt, wann zuerst PlayShelf aktualisiert werden muss.
+
+Der Agent, der mit einem Entwicklungs-Build von PlayShelf kommt, kann aus einem Commit statt aus einem Release stammen: Er wird dann als `main` mit diesem Commit angezeigt. Er wird nicht von selbst aktualisiert; sobald ein neueres Release erschienen ist, installiert **Zurück zu den Releases** es.
 
 ## Den Status von PlayShelf veröffentlichen
 
