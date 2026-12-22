@@ -854,6 +854,8 @@
         "install_failed": "{} をインストールできませんでした",
         "origin_peer": "Taken from {} on your network.",
         "origin_delta": "{} downloaded instead of {}.",
+        "comm_restricted": "別の本体には問い合わせていません：みまもり設定で他の人とのコミュニケーションが制限されています。",
+        "comm_unreadable": "別の本体には問い合わせていません：みまもり設定を読み取れませんでした。",
         "installed_ok": "{} をインストールしました。",
         "update_all": "Update all",
         "updating": "Updating {} ({}/{})…",
@@ -934,6 +936,11 @@
         "since": "固定した日：{}",
         "forget": "この本体の信頼を取り消す",
         "forget_body": "{} の信頼を取り消しますか？\n\n次にファイルを受け取る前に、PlayShelfがもう一度確認します。",
-        "forget_failed": "信頼を取り消せませんでした。SDカードに書き込めません。"
+        "forget_failed": "信頼を取り消せませんでした。SDカードに書き込めません。",
+        "exchange": "別の本体とのやり取り",
+        "paused_restricted": "みまもり設定により停止中",
+        "paused_unreadable": "停止中：みまもり設定を読み取れません",
+        "comm_restricted": "この本体のみまもり設定で、他の人とのコミュニケーションが制限されています。PlayShelfは別の本体にファイルを渡さず、別の本体からも受け取りません。\n\n暗証番号で制限を一時解除するか、この制限をオフにすると、共有は自動的に再開します。ご自分のサーバーには影響しません。",
+        "comm_unreadable": "この本体のみまもり設定を読み取れませんでした。安全のため、PlayShelfは別の本体にファイルを渡さず、別の本体からも受け取りません。\n\nご自分のサーバーには影響しません。"
     }
 }

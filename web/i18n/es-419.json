@@ -243,6 +243,15 @@
         "plain": "Sin cifrado",
         "anonymous": "No dice quién es"
       }
+    },
+    "comm": {
+      "label": "Control parental: comunicación con otros usuarios",
+      "options": {
+        "": "Sin restringir",
+        "restricted": "Restringida",
+        "lifted": "Restringida, levantada con el PIN",
+        "unreadable": "Ilegible"
+      }
     }
   },
   "presets": {

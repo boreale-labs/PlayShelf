@@ -243,6 +243,15 @@
         "plain": "Unverschlüsselt",
         "anonymous": "Sagt nicht, wer sie ist"
       }
+    },
+    "comm": {
+      "label": "Altersbeschränkungen: Kommunikation mit anderen Nutzern",
+      "options": {
+        "": "Nicht gesperrt",
+        "restricted": "Gesperrt",
+        "lifted": "Gesperrt, mit der PIN aufgehoben",
+        "unreadable": "Nicht lesbar"
+      }
     }
   },
   "presets": {

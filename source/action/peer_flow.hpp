@@ -5,7 +5,9 @@
 // it holds whole; while the setting is on, it runs lantern_app::PeerServer
 // over them, and while it is off nothing listens. The other way round, it
 // asks the user which consoles this one may take a file from (SPEC.md 19.6),
-// and keeps in the same book those they pinned.
+// and keeps in the same book those they pinned. Neither way goes through while
+// the console's parental controls refuse it (util/free_comm): the server then
+// answers nobody, and starts answering again by itself once they allow it.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 

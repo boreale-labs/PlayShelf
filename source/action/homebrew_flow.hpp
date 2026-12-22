@@ -47,6 +47,9 @@ void on_change(std::function<void()> fn);
 // on your network.", "1.2 MB downloaded instead of 14 MB."), empty when it
 // was read whole from the server: for the line that says it was installed.
 const std::string& origin();
+// Why no other console was asked for it: the parental controls refuse the
+// exchange, or could not be read. "" when they allow it.
+std::string exchange_note();
 
 // What is installed.
 const homebrew::Book& book();

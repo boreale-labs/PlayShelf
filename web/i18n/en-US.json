@@ -243,6 +243,15 @@
         "plain": "Not encrypted",
         "anonymous": "Does not say who it is"
       }
+    },
+    "comm": {
+      "label": "Parental controls: communicating with others",
+      "options": {
+        "": "Not restricted",
+        "restricted": "Restricted",
+        "lifted": "Restricted, lifted with the PIN",
+        "unreadable": "Cannot be read"
+      }
     }
   },
   "presets": {

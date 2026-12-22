@@ -243,6 +243,15 @@
         "plain": "Sans chiffrement",
         "anonymous": "Ne dit pas qui elle est"
       }
+    },
+    "comm": {
+      "label": "Contrôle parental : communication avec d'autres joueurs",
+      "options": {
+        "": "Non restreinte",
+        "restricted": "Restreinte",
+        "lifted": "Restreinte, levée avec le NIP",
+        "unreadable": "Illisible"
+      }
     }
   },
   "presets": {

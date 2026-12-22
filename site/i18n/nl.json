@@ -36,7 +36,7 @@
   "f_downloads_title": "Downloads die doorzetten",
   "f_downloads_text": "Een wachtrij die pakket na pakket installeert, pauzeert en hervat, en vanzelf opnieuw begint waar hij stopte; tot 8 verbindingen per download, en de volgende pakketten worden alvast opgehaald. Een NUP-pakket, voor een launcher, wordt naar de map Games van de SD-kaart gedownload, gecontroleerd en nooit geïnstalleerd.",
   "f_security_title": "Standaard veilig",
-  "f_security_text": "Alleen HTTPS, certificaten altijd gecontroleerd; een server op je netwerk met een eigen certificaat wordt vertrouwd zodra je de sleutel hebt vergeleken; wachtwoorden verzegeld voor de console; niets van een andere console in je netwerk voordat je die vertrouwt.",
+  "f_security_text": "Alleen HTTPS, certificaten altijd gecontroleerd; een server op je netwerk met een eigen certificaat wordt vertrouwd zodra je de sleutel hebt vergeleken; wachtwoorden verzegeld voor de console; niets van een andere console in je netwerk voordat je die vertrouwt, en geen uitwisseling zolang het ouderlijk toezicht communicatie met anderen beperkt.",
   "f_home_title": "Hoe je games ervoor staan",
   "f_home_text": "‘{{app:tabs/home}}’: de updates die je servers hebben voor de games van de console, de games die je onlangs speelde, suggesties elk met hun reden, populaire games en trends, een verlanglijst, de ruimte op de SD-kaart en een bel voor wat er te doen is.",
   "f_lan_title": "Gevonden op je netwerk",

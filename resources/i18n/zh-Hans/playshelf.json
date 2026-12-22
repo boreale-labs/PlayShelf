@@ -854,6 +854,8 @@
         "install_failed": "无法安装 {}",
         "origin_peer": "Taken from {} on your network.",
         "origin_delta": "{} downloaded instead of {}.",
+        "comm_restricted": "未询问其他主机：家长控制限制了与他人交流。",
+        "comm_unreadable": "未询问其他主机：无法读取家长控制。",
         "installed_ok": "{} 已安装。",
         "update_all": "Update all",
         "updating": "Updating {} ({}/{})…",
@@ -934,6 +936,11 @@
         "since": "固定于 {}",
         "forget": "忘记此主机",
         "forget_body": "要忘记 {} 吗？\n\nPlayShelf 下次从它获取文件前会再次询问。",
-        "forget_failed": "无法忘记此主机：无法写入 SD 卡。"
+        "forget_failed": "无法忘记此主机：无法写入 SD 卡。",
+        "exchange": "与其他主机交换",
+        "paused_restricted": "已被家长控制暂停",
+        "paused_unreadable": "已暂停：无法读取家长控制",
+        "comm_restricted": "此主机的家长控制限制了与他人交流：PlayShelf 不会向其他主机提供文件，也不会从它们获取文件。\n\n使用 PIN 码暂时解除限制或关闭此项限制后，共享会自动恢复。您的服务器不受影响。",
+        "comm_unreadable": "无法读取此主机的家长控制。为安全起见，PlayShelf 不会向其他主机提供文件，也不会从它们获取文件。\n\n您的服务器不受影响。"
     }
 }

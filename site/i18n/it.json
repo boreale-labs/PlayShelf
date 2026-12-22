@@ -36,7 +36,7 @@
   "f_downloads_title": "Download che non si arrendono",
   "f_downloads_text": "Una coda installata un pacchetto dopo l'altro, messa in pausa e ripresa, ritentata da sola da dove si era fermata; fino a 8 connessioni per download, e i pacchetti successivi scaricati in anticipo. Un pacchetto NUP, per un launcher, viene scaricato nella cartella Games della scheda SD, verificato e mai installato.",
   "f_security_title": "Sicuro per impostazione predefinita",
-  "f_security_text": "Solo HTTPS, certificati sempre verificati; un server della tua rete con un certificato proprio diventa attendibile dopo che ne hai confrontato la chiave; le password sono sigillate per la console; nulla viene preso da un'altra console della tua rete finché non ti fidi di lei.",
+  "f_security_text": "Solo HTTPS, certificati sempre verificati; un server della tua rete con un certificato proprio diventa attendibile dopo che ne hai confrontato la chiave; le password sono sigillate per la console; nulla viene preso da un'altra console della tua rete finché non ti fidi di lei, e nulla viene scambiato con lei quando il filtro famiglia limita la comunicazione con altri utenti.",
   "f_home_title": "A che punto sono i tuoi giochi",
   "f_home_text": "«{{app:tabs/home}}»: gli aggiornamenti che i tuoi server hanno per i giochi della console, i giochi giocati di recente, suggerimenti ciascuno con il suo motivo, giochi popolari e tendenze, una lista dei desideri, lo spazio sulla scheda SD e una campanella per ciò che resta da fare.",
   "f_lan_title": "Trovato sulla tua rete",

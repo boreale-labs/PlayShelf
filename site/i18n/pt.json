@@ -36,7 +36,7 @@
   "f_downloads_title": "Transferências que não desistem",
   "f_downloads_text": "Uma fila instalada pacote a pacote, pausada e retomada, que volta a tentar sozinha a partir de onde parou; até 8 ligações por transferência, e os pacotes seguintes obtidos com antecedência. Um pacote NUP, para um launcher, é descarregado para a pasta Games do cartão SD, verificado e nunca instalado.",
   "f_security_title": "Seguro por predefinição",
-  "f_security_text": "Apenas HTTPS, certificados sempre verificados; um servidor da tua rede com certificado próprio passa a ser de confiança depois de comparares a chave; palavras-passe seladas para a consola; nada é obtido de outra consola da sua rede até confiar nela.",
+  "f_security_text": "Apenas HTTPS, certificados sempre verificados; um servidor da tua rede com certificado próprio passa a ser de confiança depois de comparares a chave; palavras-passe seladas para a consola; nada é obtido de outra consola da sua rede até confiar nela, nem trocado com ela enquanto o controlo parental restringe a comunicação com outros.",
   "f_home_title": "Como estão os teus jogos",
   "f_home_text": "«{{app:tabs/home}}»: as atualizações que os teus servidores têm para os jogos da consola, os jogos jogados recentemente, sugestões cada uma com a sua razão, jogos populares e tendências, uma lista de desejos, o espaço do cartão SD e um sino para o que há a fazer.",
   "f_lan_title": "Encontrado na tua rede",

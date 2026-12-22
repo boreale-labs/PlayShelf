@@ -36,7 +36,7 @@
   "f_downloads_title": "Des téléchargements qui tiennent bon",
   "f_downloads_text": "Une file installée paquet après paquet, mise en pause et reprise, relancée d'elle-même là où elle s'était arrêtée ; jusqu'à 8 connexions par téléchargement, et les paquets suivants récupérés à l'avance. Un paquet NUP, pour un launcher, est déposé dans le dossier Games de la carte SD, vérifié, jamais installé.",
   "f_security_title": "Sûr par défaut",
-  "f_security_text": "HTTPS uniquement, certificats toujours vérifiés ; un serveur de votre réseau avec son propre certificat est approuvé une fois sa clé comparée ; les mots de passe sont scellés pour la console ; rien n'est pris sur une autre console de votre réseau tant que vous ne lui faites pas confiance.",
+  "f_security_text": "HTTPS uniquement, certificats toujours vérifiés ; un serveur de votre réseau avec son propre certificat est approuvé une fois sa clé comparée ; les mots de passe sont scellés pour la console ; rien n'est pris sur une autre console de votre réseau tant que vous ne lui faites pas confiance, et rien n'est échangé avec elle quand le contrôle parental restreint la communication avec d'autres joueurs.",
   "f_home_title": "Où en sont vos jeux",
   "f_home_text": "« {{app:tabs/home}} » : les mises à jour que vos serveurs ont pour les jeux de la console, les jeux joués récemment, des suggestions chacune avec sa raison, les jeux populaires et les tendances, une liste de souhaits, la place sur la carte SD, et une cloche pour ce qui est à faire.",
   "f_lan_title": "Trouvé sur votre réseau",
