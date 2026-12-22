@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 9603ed66c04b -->
+<!-- translated from docs/servers.md, sha256 d62348ddfa46 -->
 # Bibliotheekservers
 
 Pulka installeert vanaf een bibliotheekserver die je zelf draait, op een computer of een NAS, en die [Lantern](https://lantern.boreale.dev) spreekt: het leest de catalogus van de server en downloadt er dan de pakketten van, elk gecontroleerd aan de hand van de grootte en de SHA-256 die de server heeft opgegeven. Je kunt tot 16 servers bewaren, elk met een eigen adres.
@@ -38,7 +38,9 @@ Het token en de sleutel worden bewaard in `sd:/config/pulka/lantern.json`, verze
 
 **Mijn account**, onder de knop **Server** van de *Catalogus* als de server accounts heeft, of **Deze console** in het profiel van de server, toont wat de server over je zegt: je naam daar en wat je mag, je apparaten en je recente activiteit, die je kunt wissen. De accountpagina van de server opent op je telefoon met een QR-code, en ook **Afmelden** staat er. **Over deze server**, onder dezelfde knop, toont het adres van de server, zijn software, zijn sleutel en wat hij over zichzelf zegt.
 
-**Eerder aangemeld.** Bij het aanmelden vraagt Pulka de server om de catalogus, de cheats, de opgeslagen spellen, de verzoeken, het account en de berichten (die hebben nog geen scherm in Pulka); de server geeft wat hij heeft en waarmee je instemt. Een toegang krijgt er later geen rechten bij. Een console die zich aanmeldde voordat Pulka om het account vroeg, blijft werken als voorheen, en de bel biedt **Opnieuw aanmelden** aan om het te zien; doe je dat niet, dan verandert er verder niets. Na het opnieuw aanmelden wordt de oude toegang op de server ingetrokken.
+**Berichten**, onder dezelfde knop als de server ze aanneemt: hier schrijf je naar de beheerders van de server en lees je hun antwoorden en aankondigingen. De bel meldt wanneer er ongelezen zijn, en zolang het scherm open is, zoekt het elke 45 seconden naar nieuwe. Het is platte tekst: niets erin opent of installeert iets. Een bericht dat niet kon worden verzonden, blijft met de reden op het scherm staan, om opnieuw te verzenden of te wijzigen; verwijder je er een, dan verdwijnt het alleen uit jouw overzicht. Mag deze console ze nog niet lezen, dan bieden de bel en het scherm **Opnieuw aanmelden** aan. *Mijn account* staat na het aanmelden ook in de *Voorkeuren*.
+
+**Eerder aangemeld.** Bij het aanmelden vraagt Pulka de server om de catalogus, de cheats, de opgeslagen spellen, de verzoeken, het account en de berichten; de server geeft wat hij heeft en waarmee je instemt. Een toegang krijgt er later geen rechten bij. Een console die zich aanmeldde voordat Pulka om het account vroeg, blijft werken als voorheen, en de bel biedt **Opnieuw aanmelden** aan om het te zien; doe je dat niet, dan verandert er verder niets. Na het opnieuw aanmelden wordt de oude toegang op de server ingetrokken.
 
 ## Wat een server aanbiedt
 

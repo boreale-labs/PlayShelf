@@ -14,6 +14,7 @@ notice_logic::Rules table()
         { .id = "downloads_failed", .tab = "downloads" },
         { .id = "storage", .tab = "home", .ignorable = true },   // a card kept nearly full on purpose
         // For information.
+        { .id = "messages.", .tab = "catalogue" },
         { .id = "new_games", .tab = "catalogue" },
         { .id = "out.", .tab = "catalogue" },
         { .id = "atlas_new.", .tab = "catalogue" },

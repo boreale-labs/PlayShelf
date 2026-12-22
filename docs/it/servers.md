@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 9603ed66c04b -->
+<!-- translated from docs/servers.md, sha256 d62348ddfa46 -->
 # Server della libreria
 
 Pulka installa da un server della libreria che gestisci tu, su un computer o un NAS, e che parla [Lantern](https://lantern.boreale.dev): legge il catalogo del server, poi ne scarica i pacchetti, ciascuno verificato rispetto alla dimensione e allo SHA-256 che il server ha annunciato. Si possono conservare fino a 16 server, ciascuno con il proprio indirizzo.
@@ -38,7 +38,9 @@ Il token e la chiave sono conservati in `sd:/config/pulka/lantern.json`, sigilla
 
 **Il mio account**, nel pulsante **Server** del *Catalogo* quando il server ha gli account, o **Questa console** nel profilo del server, mostra ciò che il server dice di te: il tuo nome lì e cosa puoi fare, i tuoi dispositivi e la tua attività recente, che puoi cancellare. La pagina dell'account del server si apre sul telefono con un codice QR, e anche **Disconnetti** è lì. **Informazioni su questo server**, nello stesso pulsante, mostra l'indirizzo del server, il suo software, la sua chiave e ciò che dice di sé.
 
-**Accesso fatto prima.** All'accesso, Pulka chiede al server il catalogo, i cheat, i salvataggi, le richieste, l'account e i messaggi (non hanno ancora una schermata in Pulka); il server concede ciò che ha e ciò che accetti. Un accesso non guadagna diritti in seguito. Una console che ha fatto l'accesso prima che Pulka chiedesse l'account continua a funzionare come prima, e la campanella propone **Accedi di nuovo** per vederlo; se lasci stare, non cambia altro. Fatto di nuovo l'accesso, quello vecchio viene ritirato dal server.
+**Messaggi**, nello stesso pulsante quando il server li accetta, serve a scrivere a chi lo gestisce e a leggerne le risposte e gli annunci. La campanella avvisa quando ce ne sono da leggere, e la schermata ne cerca di nuovi ogni 45 secondi finché è aperta. Sono testo semplice: niente di ciò che contengono apre o installa qualcosa. Un messaggio che non è partito resta sulla schermata con il motivo, da inviare di nuovo o modificare; rimuoverne uno lo toglie solo dalla tua vista. Se questa console non può ancora leggerli, la campanella e la schermata propongono **Accedi di nuovo**. *Il mio account* è anche nelle *Preferenze*, una volta fatto l'accesso.
+
+**Accesso fatto prima.** All'accesso, Pulka chiede al server il catalogo, i cheat, i salvataggi, le richieste, l'account e i messaggi; il server concede ciò che ha e ciò che accetti. Un accesso non guadagna diritti in seguito. Una console che ha fatto l'accesso prima che Pulka chiedesse l'account continua a funzionare come prima, e la campanella propone **Accedi di nuovo** per vederlo; se lasci stare, non cambia altro. Fatto di nuovo l'accesso, quello vecchio viene ritirato dal server.
 
 ## Cosa offre un server
 

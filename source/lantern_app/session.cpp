@@ -93,6 +93,18 @@ bool may_gain_account(const library::Server& server, const lantern::Client& clie
            && std::ranges::find(server.asked, "account") == server.asked.end();
 }
 
+bool may_gain_messages(const library::Server& server, lantern::Client& client)
+{
+    const auto& mine = client.server()->account.scopes;
+    if (client.offers(lantern::Family::messages) == 0 || has_scope(mine, "messages")) return false;
+    if (std::ranges::find(server.asked, "messages") == server.asked.end()) return true;
+    // Asked for and refused, unless the account was given it since.
+    if (client.offers(lantern::Family::account) == 0 || !has_scope(mine, "account")) return false;
+    const auto account = client.account();
+    if (!account) klog::debug("lantern", "messages: the account's rights not read: {}", plain(account.error()));
+    return account && *account && has_scope((**account).scopes, "messages");
+}
+
 bool unreachable(const lantern::Error& e)
 {
     return e.category() == lantern::Category::transport || (e.status() >= 502 && e.status() <= 504);
@@ -336,6 +348,23 @@ Fetched fetch(const library::Server& server, Env& env, lantern::CredentialStore&
                           batch.size());
         }
         klog::debug("lantern", "fetch: sheets asked for {} games", ids.size());
+    }
+    // How many messages wait: a failure only leaves them out.
+    if (client.offers(lantern::Family::messages) > 0) {
+        f.messages_again = may_gain_messages(server, client);
+        f.messages       = f.messages_again || has_scope(client.server()->account.scopes, "messages");
+        if (f.messages && !f.messages_again) {
+            lantern::PageQuery newest;
+            newest.page_size = 1;
+            const auto page = client.messages(newest);
+            if (page && *page) {
+                f.unread = (int)std::min<uint64_t>((*page)->unread, 9999);
+                if (!(*page)->items.empty()) f.newest_message = std::string((*page)->items.front().id);
+            } else {
+                klog::warn("lantern", "fetch: messages left out: {}", page ? "a newer version" : plain(page.error()));
+            }
+        }
+        klog::debug("lantern", "fetch: messages={} (to sign in again for: {}), {} unread", f.messages, f.messages_again, f.unread);
     }
     f.status = Status::Ok;
     klog::info("lantern", "catalogue fetched: {} items, {} ms", f.catalog.items.size(), ms_since(t0));

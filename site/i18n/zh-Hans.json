@@ -42,7 +42,7 @@
   "f_lan_title": "在你的网络中发现",
   "f_lan_text": "“{{app:library/discover}}”会列出你网络中的 Lantern 服务器；一台服务器可以同时有家中地址和互联网地址。",
   "f_services_title": "Lantern 服务器的更多功能",
-  "f_services_text": "把金手指安装到 Atmosphère 读取的位置，把存档备份到服务器并恢复，还能向服务器请求想要的游戏。还能查看你在服务器上的账户：你的设备和最近活动。",
+  "f_services_text": "把金手指安装到 Atmosphère 读取的位置，把存档备份到服务器并恢复，还能向服务器请求想要的游戏。还能查看你在服务器上的账户：你的设备和最近活动。还能与服务器管理者互发消息。",
   "f_titles_title": "离线显示名称和图标",
   "f_titles_text": "SD 卡上的游戏信息数据库，来自 CyberFoil-DB、NXMeta 和 Ghostland 或你自己的来源，每个数据包都用 SHA-256 校验。",
   "f_library_title": "已安装的游戏",

@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "sim/sim_lantern.hpp"
 
+#include <algorithm>
 #include <cctype>
 #include <chrono>
 #include <cstdio>
@@ -202,7 +203,7 @@ Account& account()
 
 nlohmann::json device(const char* id, const std::string& name, const char* app, std::time_t used)
 {
-    return { { "id", id }, { "device", name }, { "app", { { "name", app }, { "version", "1.0.0" } } }, { "scopes", { "library", "account" } },
+    return { { "id", id }, { "device", name }, { "app", { { "name", app }, { "version", "1.0.0" } } }, { "scopes", { "library", "account", "messages" } },
              { "bound", true }, { "created", "2026-10-30T18:00:00Z" }, { "last_used", utc(used) } };
 }
 
@@ -213,6 +214,8 @@ nlohmann::json activity(const char* id, const char* kind, std::time_t when, cons
     if (*name) j["name"] = name;
     return j;
 }
+
+size_t messages_unread();   // with the messages, below
 
 // `path` past "/account", "" for a route there is none of.
 std::string account_answer(const std::string& path, bool early)
@@ -227,7 +230,8 @@ std::string account_answer(const std::string& path, bool early)
         nlohmann::json doc{ { "schema", 1 }, { "name", "Noor" }, { "state", "active" }, { "created", "2026-10-30T18:00:00Z" },
                             { "device", mine }, { "totals", nlohmann::json::object() } };
         if (!early) {
-            doc["scopes"]            = { "library", "account" };
+            doc["scopes"]            = { "library", "account", "messages" };
+            doc["totals"]["unread"]  = messages_unread();
             doc["totals"]["devices"] = 2;
         }
         return doc.dump();
@@ -242,6 +246,127 @@ std::string account_answer(const std::string& path, bool early)
         items = { activity("a_3", "download", now - 40 * 60, "0100DE0000010000", "Starlight Garden"),
                   activity("a_2", "save", now - 3 * 3600, "0100DE0000020000", "Copper Canyon Rally"), activity("a_1", "signed_in", now - 4 * 24 * 3600) };
     return nlohmann::json{ { "schema", 1 }, { "total", items.size() }, { "next", nullptr }, { "items", items } }.dump();
+}
+
+// ---- the demo's messages (§ 5.9, PULKA_SIM_MESSAGES)
+
+std::string messages_mode()
+{
+    const char* mode = sim_env("PULKA_SIM_MESSAGES");
+    return mode ? mode : "";
+}
+
+// The conversation, the oldest first, and what was read of it.
+struct Mailbox
+{
+    std::mutex                  lock;
+    bool                        started = false;
+    std::vector<nlohmann::json> messages;
+    size_t                      read = 0;   // how many of the oldest ones
+    int                         written = 0;
+};
+
+std::time_t console_now()
+{
+    u64 clock = 0;
+    time_local_now(&clock, nullptr);
+    return (std::time_t)clock;
+}
+
+Mailbox& mailbox()
+{
+    static Mailbox m;
+    const std::lock_guard hold(m.lock);
+    if (m.started) return m;
+    m.started = true;
+    if (messages_mode() == "empty") return m;
+    const std::time_t now = console_now();
+    // Enough of them for a second page.
+    for (int i = 0; i < 56; i++)
+        m.messages.push_back({ { "id", "m_old_" + std::to_string(i) }, { "from", i % 2 ? "server" : "account" }, { "created", utc(now - (90 - i) * 24 * 3600) },
+                               { "body", i % 2 ? "Done, it is on the shelf." : "Could you add one more puzzle game?" } });
+    m.messages.push_back({ { "id", "m_1" }, { "from", "server" }, { "announcement", true }, { "level", "important" }, { "author", "Camille" },
+                           { "created", utc(now - 26 * 3600) },
+                           { "body", "The shelf moves to a new disk on Saturday, from 10:00 to noon.\nDownloads stop meanwhile and go on by themselves afterwards." } });
+    m.messages.push_back({ { "id", "m_2" }, { "from", "account" }, { "device", "Living room Switch" }, { "created", utc(now - 3 * 3600) },
+                           { "body", "The last update of this one stops at 80 %. Is the file whole?" },
+                           { "subject", { { "kind", "title" }, { "platform", "switch" }, { "title_id", "0100DE0000010000" } } } });
+    m.messages.push_back({ { "id", "m_3" }, { "from", "server" }, { "author", "Camille" }, { "reply_to", "m_2" }, { "created", utc(now - 40 * 60) },
+                           { "body", "It was not, thank you! I put it back: try again, it should go through now." } });
+    m.read = m.messages.size() - (messages_mode() == "new" ? 1 : 0);
+    return m;
+}
+
+size_t messages_unread()
+{
+    Mailbox&              box = mailbox();
+    const std::lock_guard hold(box.lock);
+    size_t                n = 0;
+    for (size_t i = box.read; i < box.messages.size(); i++) n += box.messages[i]["from"] == "server";
+    return n;
+}
+
+struct Answer
+{
+    uint16_t    status = 200;
+    std::string body;
+};
+
+Answer problem(uint16_t status, const char* code) { return { status, nlohmann::json{ { "status", status }, { "code", code } }.dump() }; }
+
+// `path` past "/messages".
+Answer messages_answer(const lantern::Request& r, const std::string& path, const std::string& query)
+{
+    const std::string mode = messages_mode();
+    if (mode == "off") return problem(404, "not_found");
+    if (mode == "refused") return problem(403, "forbidden");
+    Mailbox&              box = mailbox();
+    const std::lock_guard hold(box.lock);
+    const auto            asked = nlohmann::json::parse(std::string(reinterpret_cast<const char*>(r.body.data()), r.body.size()), nullptr, false);
+    const auto            place = [&box](const std::string& id) {
+        size_t i = 0;
+        while (i < box.messages.size() && box.messages[i]["id"] != id) i++;
+        return i;
+    };
+    if (r.method == lantern::Method::delete_) {
+        const size_t at = place(path.empty() ? "" : path.substr(1));
+        if (at == box.messages.size()) return problem(404, "not_found");
+        box.messages.erase(box.messages.begin() + (std::ptrdiff_t)at);
+        if (box.read > at) box.read--;
+        return { 204, "" };
+    }
+    if (r.method == lantern::Method::post && path == "/read") {
+        const size_t at = asked.is_object() ? place(asked.value("up_to", std::string())) : box.messages.size();
+        if (at == box.messages.size()) return problem(404, "not_found");
+        box.read = std::max(box.read, at + 1);
+        return { 204, "" };
+    }
+    if (r.method == lantern::Method::post) {
+        if (mode == "busy") return problem(429, "slow_down");
+        if (!asked.is_object()) return problem(400, "invalid");
+        nlohmann::json m{ { "schema", 1 }, { "id", "m_new_" + std::to_string(++box.written) }, { "from", "account" }, { "device", "Living room Switch" },
+                          { "created", utc(console_now()) }, { "body", asked.value("body", std::string()) } };
+        box.messages.push_back(m);
+        return { 200, m.dump() };
+    }
+    // The newest first, `size` of them from `skip`, which is the cursor.
+    size_t size = 50, skip = 0;
+    if (const size_t at = query.find("page_size="); at != std::string::npos) size = std::strtoul(query.c_str() + at + 10, nullptr, 10);
+    if (const size_t at = query.find("cursor="); at != std::string::npos) skip = std::strtoul(query.c_str() + at + 7, nullptr, 10);
+    nlohmann::json items = nlohmann::json::array();
+    size_t         unread = 0;
+    for (size_t i = box.read; i < box.messages.size(); i++) unread += box.messages[i]["from"] == "server";
+    for (size_t n = skip; n < box.messages.size() && items.size() < size; n++) {
+        const size_t   i = box.messages.size() - 1 - n;
+        nlohmann::json m = box.messages[i];
+        if (m["from"] == "server") m["read"] = i < box.read;
+        items.push_back(m);
+    }
+    const size_t   end = skip + items.size();
+    nlohmann::json doc{ { "schema", 1 }, { "total", box.messages.size() }, { "unread", unread }, { "items", items } };
+    if (end < box.messages.size()) doc["next"] = std::to_string(end);
+    else doc["next"] = nullptr;
+    return { 200, doc.dump() };
 }
 
 class DemoTransport final : public lantern::Transport
@@ -282,6 +407,14 @@ class DemoTransport final : public lantern::Transport
             if (early && !rest.empty()) return answer(h, 403, "{\"status\": 403, \"code\": \"forbidden\"}", "application/problem+json");
             body = account_answer(rest, early);
             return body.empty() ? answer(h, 404, "{\"status\": 404}", "application/problem+json") : answer(h, 200, body, "application/json");
+        }
+        if (constexpr std::string_view messages = "/api/lantern/v1/messages"; path.starts_with(messages)) {
+            const Answer a = early ? problem(403, "forbidden") : messages_answer(r, path.substr(messages.size()), query);
+            if (a.status == 429 && h.on_status(429) && h.on_header("Retry-After", "120") && h.on_header("Content-Type", "application/problem+json")) {
+                (void)h.on_body({ reinterpret_cast<const std::byte*>(a.body.data()), a.body.size() });
+                return {};
+            }
+            return answer(h, a.status, a.body, a.status < 400 ? "application/json" : "application/problem+json");
         }
         if (path == "/.well-known/lantern") {
             if (!read_file(dir + "/lantern/handshake.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
@@ -340,7 +473,7 @@ class DemoTransport final : public lantern::Transport
             if (mode == "pending" || mode == "expired" || s.approved || s.asked < 2) return answer(h, 202, "", "application/json");
             s.approved = true;
         }
-        return answer(h, 200, std::string("{\"schema\": 1, \"token\": \"") + TOKEN + "\", \"scopes\": [\"library\", \"account\"], \"bound\": true}",
+        return answer(h, 200, std::string("{\"schema\": 1, \"token\": \"") + TOKEN + "\", \"scopes\": [\"library\", \"account\", \"messages\"], \"bound\": true}",
                       "application/json");
     }
 

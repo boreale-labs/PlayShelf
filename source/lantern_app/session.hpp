@@ -59,6 +59,10 @@ struct Fetched
     bool            cheats = false, saves = false, requests = false;   // what the server offers besides packages
     bool            account = false;         // the server has an account to show (§ 5.8)
     bool            account_again = false;   // signing in again would let this console read it (may_gain_account)
+    bool            messages = false;        // its messages can be read here (§ 5.9), or could after signing in again
+    bool            messages_again = false;  // they could (may_gain_messages)
+    int             unread = 0;              // the messages not read
+    std::string     newest_message;          // the id of the last one, "" for none
     std::vector<ServerTitle> titles;   // its sheets for the games of the catalogue (the first MAX_SHEETS)
 };
 
@@ -76,6 +80,10 @@ std::string plain(const lantern::Error& e);
 // earlier Pulka: a token never gains a scope). Not when it asked and was
 // refused: asking again would give the same.
 bool may_gain_account(const library::Server& server, const lantern::Client& client);
+// The same for its messages; and when the account was given that right after
+// this console signed in, which takes a question to a server that lets it read
+// the account. Blocks.
+bool may_gain_messages(const library::Server& server, lantern::Client& client);
 bool has_scope(std::span<const lantern::String> scopes, std::string_view scope);
 
 // An error that means no answer: no connection, or a proxy whose server is away.
