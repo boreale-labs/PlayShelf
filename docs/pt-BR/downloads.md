@@ -1,4 +1,4 @@
-<!-- translated from docs/downloads.md, sha256 e6cd261db3dd -->
+<!-- translated from docs/downloads.md, sha256 e237f62e0449 -->
 # Downloads
 
 A página de um jogo no *Catálogo* adiciona os pacotes dele aos **Downloads**: o jogo base, as atualizações e os conteúdos adicionais, cada um um pacote. Eles são instalados um depois do outro. Cada pacote é instalado à medida que chega, lido do servidor por intervalos assinados (as requisições `Range` do cliente Lantern): nada é gravado antes no cartão SD, então ele não ocupa espaço além da própria instalação. Um pacote baixado antecipadamente (veja abaixo) é lido do arquivo dele no cartão SD, que o cliente conferiu com o tamanho e o SHA-256 do servidor ao gravá-lo, e que é excluído quando o pacote termina de ser instalado.
@@ -49,7 +49,7 @@ Sob a fila, e em [`config.json`](../config.md):
 
 - O console nunca entra em repouso sozinho durante os downloads (nada a ajustar). *Preferências › Manter o console acordado* o mantém acordado enquanto o Pulka estiver aberto. Com *Luz dos controles*, a luz HOME de um Joy-Con direito ou de um Pro Controller pulsa durante um download e pisca quando um falhou, até você abrir esta tela; com *Resposta tátil*, o controle vibra quando um download termina ou falha.
 - **Partilhar homebrews com a rede** (desativado por padrão): veja [Servidores › Homebrew](servers.md#homebrew).
-- **Conexões por download**, de 1 a 8 (4 por padrão): quantos pedaços de um pacote (de 2 MB cada) são baixados ao mesmo tempo de um servidor de biblioteca. Eles são instalados em ordem, à medida que chegam, e um pedaço interrompido continua de onde parou. Quando a rede ou o servidor não acompanham, o Pulka abre menos conexões e depois volta à sua configuração. Iniciado pelo álbum, abre no máximo duas. Uma instalação a partir de uma URL abre a mesma quantidade e continua com uma só quando uma solicitação falha.
+- **Conexões por download**, de 1 a 8 (4 por padrão): quantos pedaços de um pacote (de 2 MB cada) são baixados ao mesmo tempo de um servidor de biblioteca. Eles são instalados em ordem, à medida que chegam, e um pedaço interrompido continua de onde parou. Quando a rede ou o servidor não acompanham, o Pulka abre menos conexões e depois volta à sua configuração. Iniciado pelo álbum, abre no máximo duas. Uma instalação a partir de uma URL e o download de um pacote NUP abrem a mesma quantidade e continuam com uma só quando uma solicitação falha.
 - **Baixar antecipadamente**: enquanto um pacote é instalado, o próximo ou os dois próximos são baixados para o cartão SD, quando ele tem espaço para eles e para a instalação deles; a instalação deles começa então a partir do arquivo. Cada um ocupa o dobro do seu tamanho no cartão SD até ser instalado (desativado por padrão).
 - **Tenho um launcher para pacotes NUP** (desativado por padrão) e **Dividir pacotes NUP grandes em partes** (Automático por padrão): veja *Pacotes NUP* acima.
 

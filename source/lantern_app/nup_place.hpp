@@ -17,6 +17,7 @@
 
 #include <lantern/lantern.hpp>
 
+#include "install/package.hpp"
 #include "lantern_app/package.hpp"
 
 namespace lantern_app
@@ -71,16 +72,18 @@ uint64_t resumable(const std::vector<PlaceFile>& plan, const std::string& sd_roo
 // Fetches `request` into the plan's `.part` files under `sd_root` (resuming
 // what they hold), checks the SHA-256 of the whole, then renames each part to
 // its final name. On a failed check the parts are deleted; on `stop` they
-// are kept.
+// are kept. `ranges`: the same package read over several connections
+// (range_source.hpp), asked first; what it does not bring, `client` asks for
+// in one request.
 PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, const std::vector<PlaceFile>& plan,
                       const std::string& sd_root, const std::atomic<bool>* stop,
-                      const std::function<void(uint64_t)>& progress);
+                      const std::function<void(uint64_t)>& progress, install::Source* ranges = nullptr);
 
-// The same over the server's own link (open_client); false `ok` and `why` when
-// there is none.
+// The same over the server's own link (open_link), `connections` of them at
+// most; false `ok` and `why` when there is none.
 PlaceResult place_package(Platform& platform, const library::Server& server, const PackageRequest& request,
-                          const std::vector<PlaceFile>& plan, const std::string& sd_root, const std::atomic<bool>* stop,
-                          const std::function<void(uint64_t)>& progress);
+                          const std::vector<PlaceFile>& plan, const std::string& sd_root, int connections,
+                          const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress);
 
 // Deletes the plan's `.part` files (a placement given up).
 void drop_parts(const std::vector<PlaceFile>& plan, const std::string& sd_root);

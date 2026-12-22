@@ -131,16 +131,8 @@ Outcome run(const download::Job& job, const library::Server& server, const std::
             o.why = why;
             return ctl->stop ? stopped() : o;
         }
-        lantern_app::RangeSource::Options options;
-        options.connections = connections_here();
-        options.open = [&platform, &server, &job](std::string* no) {
-            return lantern_app::open_link(platform, server, job.url, true, no);
-        };
-        options.cut = [&platform]() { platform.close_idle(); };
-        options.stop = &ctl->stop;
-        klog::debug("download", "range source ready for {}, up to {} connection(s)", klog::url_label(job.url), options.connections);
-        remote = std::make_unique<lantern_app::RangeSource>(std::move(link), lantern_app::PackageRequest{job.url, job.size, job.sha256, {}},
-                                                            std::move(options));
+        remote = lantern_app::open_ranges(platform, server, lantern_app::PackageRequest{job.url, job.size, job.sha256, {}},
+                                          std::move(link), connections_here(), &ctl->stop);
     }
     LocalOnly    local(job.size);
     PrefixSource prefixed(path, have, remote ? static_cast<install::Source&>(*remote) : local);
@@ -295,7 +287,7 @@ Outcome run_place(const download::Job& job, const library::Server& server, const
     lantern_app::Platform platform;
     lantern_app::PackageRequest request{ job.url, job.size, job.sha256, {} };
     auto last = std::chrono::steady_clock::now();
-    const auto got = lantern_app::place_package(platform, server, request, plan, root, &ctl->stop, [&](uint64_t n) {
+    const auto got = lantern_app::place_package(platform, server, request, plan, root, connections_here(), &ctl->stop, [&](uint64_t n) {
         const auto t = std::chrono::steady_clock::now();
         if (t - last < std::chrono::milliseconds(500) && n < job.size) return;
         last = t;

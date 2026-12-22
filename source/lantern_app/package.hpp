@@ -55,6 +55,13 @@ struct RangeLink;
 std::unique_ptr<RangeLink> open_link(Platform& platform, const library::Server& server, const std::string& url,
                                      bool another, std::string* why);
 
+// `request` read over `first` and, when it takes more, other links of the same
+// kind, `connections` at most; given up at once when `stop` is set. Must not
+// outlive `platform`.
+class RangeSource;
+std::unique_ptr<RangeSource> open_ranges(Platform& platform, const library::Server& server, const PackageRequest& request,
+                                         std::unique_ptr<RangeLink> first, int connections, const std::atomic<bool>* stop);
+
 // Fetches `request` from `server` into `path` (created, or taken up where it
 // stands: its bytes are hashed again first). `progress(bytes)` is told as the
 // file grows; `stop` ends the transfer. On success the file is exactly the
