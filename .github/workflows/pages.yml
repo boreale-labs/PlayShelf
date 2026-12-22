@@ -48,7 +48,7 @@ jobs:
       pull-requests: write   # the link on the pull request
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy_1.outputs.page_url || steps.deploy_2.outputs.page_url || steps.deploy_3.outputs.page_url }}
     steps:
       - name: main's site, and each open pull request's in pr-<number>/
         id: gather
@@ -103,8 +103,30 @@ jobs:
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
-      - id: deploy
+      # deploy-pages sometimes does not find the artifact uploaded a second
+      # earlier ("Found 0 artifact(s)", actions/deploy-pages#451). Only the
+      # deployment is tried again, three times in all: a re-run of the job
+      # would upload a second `github-pages` artifact, which it refuses.
+      - id: deploy_1
+        continue-on-error: true
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - if: steps.deploy_1.outcome == 'failure'
+        run: |
+          echo "::warning::Publication failed (attempt 1 of 3), trying again in 15 s."
+          sleep 15
+      - id: deploy_2
+        if: steps.deploy_1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - if: steps.deploy_2.outcome == 'failure'
+        run: |
+          echo "::warning::Publication failed (attempt 2 of 3), trying again in 45 s."
+          sleep 45
+      - id: deploy_3
+        if: steps.deploy_2.outcome == 'failure'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - if: failure() && steps.deploy_3.outcome == 'failure'
+        run: echo "::error::The site was not published after 3 attempts, see the errors above. The next publication includes everything again (Actions › pages › Run workflow)."
       # The pull request whose build started this run: its comment points to
       # its preview (one comment, edited at each push), when it is this build's.
       - name: Link on the pull request
@@ -117,7 +139,7 @@ jobs:
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           SHA: ${{ github.event.workflow_run.head_sha }}
           RUN: ${{ github.event.workflow_run.id }}
-          SITE: ${{ steps.deploy.outputs.page_url }}
+          SITE: ${{ steps.deploy_1.outputs.page_url || steps.deploy_2.outputs.page_url || steps.deploy_3.outputs.page_url }}
           PREVIEWS: ${{ steps.gather.outputs.previews }}
         run: |
           set -euo pipefail
