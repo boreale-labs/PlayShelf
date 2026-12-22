@@ -51,7 +51,7 @@ Ein Absturz wird als Absturzdatei gespeichert, die der nächste Start meldet und
 
 *Optionen › Protokolle* legt fest, was PlayShelf aufschreibt, während es läuft, mit einer Datei pro Start unter `logs/sessions/` auf der SD-Karte:
 
-- **Aufgezeichnete Stufe**: *Fehler*, *Warnung* und *Info* (der Standard) werden immer angeboten. *Debug* (die Schritte, mit Dauer und Codes) und *Verbose* (jeder Austausch und jeder Wert) erscheinen bei eingeschaltetem Entwicklermodus; wird er ausgeschaltet, geht die Stufe auf *Info* zurück. Ein Fehlerbericht mit Debug ist viel leichter zu lesen.
+- **Aufgezeichnete Stufe**: *Fehler*, *Warnung* und *Info* (der Standard) werden immer angeboten. *Debug* (die Schritte, mit Dauer und Codes) und *Ausführlich* (jeder Austausch und jeder Wert) erscheinen bei eingeschaltetem Entwicklermodus; wird er ausgeschaltet, geht die Stufe auf *Info* zurück. Ein Fehlerbericht mit Debug ist viel leichter zu lesen.
 - **Größe einer Protokolldatei** (256 KB bis 2 MB) und **Ältere Dateien behalten** (1 bis 10): Eine Datei, die ihre Größe erreicht, wird geschlossen und eine neue beginnt; die ältesten über die gewählte Anzahl hinaus werden gelöscht.
 - **Aufbewahrte Berichte**, **Berichte löschen nach** und **Speicherplatz für Berichte**: wie viele Diagnoseberichte und Absturzdateien bleiben, nach Anzahl, Alter und Größe.
 - **Protokoll der App öffnen** zeigt die Zeilen dieses Starts wie ein Terminal: die Uhrzeit, einen Buchstaben für die Stufe (farbig), das Modul, den Text, das Neueste unten. **Y** wählt die angezeigte Stufe, **X** das Modul; die Seitenleiste sucht, folgt den neuesten Zeilen live (und pausiert), springt zum nächsten Fehler, exportiert das Angezeigte oder teilt es als GitHub-Gist; **A** auf einer Zeile zeigt sie ganz.

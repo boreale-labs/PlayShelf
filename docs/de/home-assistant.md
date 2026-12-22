@@ -21,7 +21,7 @@ Derselbe Bildschirm bietet später **Aktualisieren** an, wenn PlayShelf einen ne
 
 ## Den Status von PlayShelf veröffentlichen
 
-*Optionen › Publish PlayShelf's state (Boréale agent)* entscheidet, ob PlayShelf überhaupt mit dem Agenten spricht. Aus, bleibt es stumm: keine Downloads, kein freier Platz, keine Schaltfläche, und seine Entitäten werden nicht verfügbar. Der Agent und die anderen Homebrews sind nicht betroffen.
+*Optionen › Status von PlayShelf veröffentlichen (Boréale-Agent)* entscheidet, ob PlayShelf überhaupt mit dem Agenten spricht. Aus, bleibt es stumm: keine Downloads, kein freier Platz, keine Schaltfläche, und seine Entitäten werden nicht verfügbar. Der Agent und die anderen Homebrews sind nicht betroffen.
 
 ## Gut zu wissen
 

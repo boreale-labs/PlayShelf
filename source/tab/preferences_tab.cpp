@@ -364,8 +364,7 @@ PreferencesTab::PreferencesTab()
                      ui::save_config();
                      download_flow::prefetch_changed();
                      this->refresh();
-                 }),
-                 true, { "", "playshelf/downloads/prefetch_note"_i18n, "playshelf/downloads/prefetch_note"_i18n });
+                 }));
         return true;
     });
     screen_off->registerClickAction([this](aurore::View*) {
@@ -382,8 +381,7 @@ PreferencesTab::PreferencesTab()
                      ui::save_config();
                      screen_flow::changed();
                      this->refresh();
-                 }),
-                 true, { "playshelf/downloads/screen_off_note"_i18n, "", "", "", "", "" });
+                 }));
         return true;
     });
 

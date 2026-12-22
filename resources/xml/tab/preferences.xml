@@ -59,7 +59,9 @@
             <aurore:BooleanCell id="pf_compression"/>
             <aurore:DetailCell id="pf_connections" title="@i18n/playshelf/downloads/connections"/>
             <aurore:DetailCell id="pf_prefetch" title="@i18n/playshelf/downloads/prefetch"/>
+            <aurore:Label id="pf_prefetch_note" text="@i18n/playshelf/downloads/prefetch_note" singleLine="false" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3"/>
             <aurore:DetailCell id="pf_screen_off" title="@i18n/playshelf/downloads/screen_off"/>
+            <aurore:Label id="pf_screen_off_note" text="@i18n/playshelf/downloads/screen_off_note" singleLine="false" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3"/>
             <aurore:Header title="@i18n/playshelf/titledb/section" marginTop="24" marginBottom="8"/>
             <aurore:DetailCell id="pf_titledb" title="@i18n/playshelf/titledb/row"/>
             <aurore:DetailCell id="pf_title_sources" title="@i18n/playshelf/titledb/sources"/>

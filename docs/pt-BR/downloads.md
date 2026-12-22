@@ -32,10 +32,10 @@ Um conteúdo que não é assinado pela Nintendo faz o pacote parar: ele pode ter
 
 Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launchers do Switch 2 leem. O PlayShelf nunca o instala: ele **baixa o pacote para a pasta `/Games/` do cartão SD**, e o launcher que você instalou (N Launcher, NX2 BreRun…) o executa.
 
-- Ative **I have a launcher for NUP packages** em *Preferências › Downloads*. Até lá, um NUP aparece no Catálogo como *Needs a launcher* e nada é baixado. Um jogo que o servidor oferece como NUP e como pacote instalável aparece uma só vez, como instalável.
+- Ative **Tenho um launcher para pacotes NUP** em *Preferências › Downloads*. Até lá, um NUP aparece no Catálogo como *Precisa de um launcher* e nada é baixado. Um jogo que o servidor oferece como NUP e como pacote instalável aparece uma só vez, como instalável.
 - O arquivo é escrito como `/Games/<jogo> [<id>][v<versão>].nup.part` e só é renomeado depois que seu SHA-256 confere com o do servidor: um download interrompido não deixa nada que um launcher tome por um jogo completo e continua de onde parou.
-- Um cartão FAT32 não aceita arquivos de 4 GiB ou mais. **Split large NUP packages** vem em **Automático** por padrão: o PlayShelf consulta o cartão uma vez (define por instantes um arquivo temporário em 4 GiB e o remove) e grava um pacote maior em partes `….nup.001`, `….nup.002`… num cartão FAT32, e em um único arquivo num exFAT. Se não for possível saber (menos de cerca de 4 GiB livres), usam-se partes. Escolha **Sempre em partes** ou **Nunca (um único arquivo)** para forçar.
-- Uma versão mais recente do mesmo jogo só substitui os arquivos antigos depois de estar completa e verificada. **Remove from Games** (na página do jogo) apaga os arquivos, nunca os saves do launcher.
+- Um cartão FAT32 não aceita arquivos de 4 GiB ou mais. **Dividir pacotes NUP grandes em partes** vem em **Automático** por padrão: o PlayShelf consulta o cartão uma vez (define por instantes um arquivo temporário em 4 GiB e o remove) e grava um pacote maior em partes `….nup.001`, `….nup.002`… num cartão FAT32, e em um único arquivo num exFAT. Se não for possível saber (menos de cerca de 4 GiB livres), usam-se partes. Escolha **Sempre em partes** ou **Nunca (um único arquivo)** para forçar.
+- Uma versão mais recente do mesmo jogo só substitui os arquivos antigos depois de estar completa e verificada. **Remover de Games** (na página do jogo) apaga os arquivos, nunca os saves do launcher.
 - A lista do que foi depositado é `sd:/config/playshelf/placed.json`. Nada é instalado: o jogo não está na lista do console.
 
 ## Configurações
@@ -46,7 +46,7 @@ Sob a fila, e em [`config.json`](config.md):
 - **Partilhar homebrews com a rede** (desativado por padrão): veja [Servidores › Homebrew](servers.md#homebrew).
 - **Conexões por download**, de 1 a 8 (4 por padrão): quantas requisições *Instalar a partir de uma URL* (*Sobre › Ajuda e diagnóstico*) faz ao mesmo tempo, cada uma para um pedaço de 4 MB do pacote. Os pacotes de um servidor de biblioteca são baixados por uma conexão, retomada de onde parou.
 - **Baixar antecipadamente**: enquanto um pacote é instalado, o próximo ou os dois próximos são baixados para o cartão SD, quando ele tem espaço para eles e para a instalação deles; a instalação deles começa então a partir do arquivo. Cada um ocupa o dobro do seu tamanho no cartão SD até ser instalado (desativado por padrão).
-- **I have a launcher for NUP packages** (desativado por padrão) e **Split large NUP packages in parts** (ativado por padrão): veja *Pacotes NUP* acima.
+- **Tenho um launcher para pacotes NUP** (desativado por padrão) e **Dividir pacotes NUP grandes em partes** (ativado por padrão): veja *Pacotes NUP* acima.
 
 ## Antes da primeira instalação
 

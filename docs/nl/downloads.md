@@ -32,10 +32,10 @@ Een inhoud die niet door Nintendo is ondertekend, stopt zijn pakket: hij kan zij
 
 Een server kan een spel aanbieden als **NUP**-pakket, het formaat dat de launchers van de Switch 2 lezen. PlayShelf installeert er nooit een: het **downloadt het naar de map `/Games/` van de SD-kaart**, en de launcher die je hebt geïnstalleerd (N Launcher, NX2 BreRun…) start het.
 
-- Zet **I have a launcher for NUP packages** aan in *Voorkeuren › Downloads*. Tot dan staat een NUP in de Catalogus als *Needs a launcher* en wordt niets gedownload. Een spel dat de server zowel als NUP als als installeerbaar pakket aanbiedt, staat er één keer, als installeerbaar.
+- Zet **Ik heb een launcher voor NUP-pakketten** aan in *Voorkeuren › Downloads*. Tot dan staat een NUP in de Catalogus als *Vereist een launcher* en wordt niets gedownload. Een spel dat de server zowel als NUP als als installeerbaar pakket aanbiedt, staat er één keer, als installeerbaar.
 - Het bestand wordt geschreven als `/Games/<spel> [<id>][v<versie>].nup.part` en pas hernoemd als de SHA-256 overeenkomt met die van de server: een onderbroken download laat niets achter wat een launcher voor een compleet spel aanziet en gaat verder waar hij bleef.
-- Een FAT32-kaart bevat geen bestanden van 4 GiB of meer. **Split large NUP packages** staat standaard op **Automatisch**: PlayShelf vraagt de kaart één keer (het zet kort een tijdelijk bestand op 4 GiB en verwijdert het weer) en schrijft een groter pakket op een FAT32-kaart in delen `….nup.001`, `….nup.002`…, op een exFAT-kaart als één bestand. Kan de kaart niet worden bepaald (minder dan ongeveer 4 GiB vrij), dan worden delen gebruikt. Kies **Altijd in delen** of **Nooit (één bestand)** om het af te dwingen.
-- Een nieuwere versie van hetzelfde spel vervangt de oudere bestanden pas als ze compleet en gecontroleerd is. **Remove from Games** (op de pagina van het spel) verwijdert de bestanden, nooit de saves van de launcher.
+- Een FAT32-kaart bevat geen bestanden van 4 GiB of meer. **Grote NUP-pakketten in delen splitsen** staat standaard op **Automatisch**: PlayShelf vraagt de kaart één keer (het zet kort een tijdelijk bestand op 4 GiB en verwijdert het weer) en schrijft een groter pakket op een FAT32-kaart in delen `….nup.001`, `….nup.002`…, op een exFAT-kaart als één bestand. Kan de kaart niet worden bepaald (minder dan ongeveer 4 GiB vrij), dan worden delen gebruikt. Kies **Altijd in delen** of **Nooit (één bestand)** om het af te dwingen.
+- Een nieuwere versie van hetzelfde spel vervangt de oudere bestanden pas als ze compleet en gecontroleerd is. **Uit Games verwijderen** (op de pagina van het spel) verwijdert de bestanden, nooit de saves van de launcher.
 - De lijst van wat is geplaatst is `sd:/config/playshelf/placed.json`. Er wordt niets geïnstalleerd: het spel staat niet in de lijst van de console.
 
 ## Instellingen
@@ -46,7 +46,7 @@ Onder de wachtrij, en in [`config.json`](config.md):
 - **Homebrews delen met het netwerk** (standaard uit): zie [Servers › Homebrew](servers.md#homebrew).
 - **Verbindingen per download**, 1 tot 8 (standaard 4): hoeveel verzoeken *Installeren vanaf een URL* (*Info › Hulp en diagnose*) tegelijk doet, elk voor een stuk van 4 MB van het pakket. De pakketten van een bibliotheekserver worden met één verbinding opgehaald, hervat waar het stopte.
 - **Vooraf downloaden**: terwijl een pakket wordt geïnstalleerd, worden het volgende of de twee volgende naar de SD-kaart opgehaald, als er ruimte is voor ze en hun installatie; hun installatie start dan vanuit het bestand. Elk neemt zijn grootte tweemaal in op de SD-kaart tot het is geïnstalleerd (standaard uit).
-- **I have a launcher for NUP packages** (standaard uit) en **Split large NUP packages in parts** (standaard aan): zie *NUP-pakketten* hierboven.
+- **Ik heb een launcher voor NUP-pakketten** (standaard uit) en **Grote NUP-pakketten in delen splitsen** (standaard aan): zie *NUP-pakketten* hierboven.
 
 ## Vóór de eerste installatie
 

@@ -3,6 +3,9 @@
 
 - every i18n JSON file parses, and every language (resources/i18n/<code>/
   playshelf.json) defines exactly the keys of en-US, with as many "{}";
+- no language keeps a text in English: a value identical to en-US is an error
+  unless tools/same_as_english.json lists it for that language (a name, or a
+  word the language shares with English), and that list has no stale entry;
 - web/simulator.js's CONFIG_SCHEMA is config::SCHEMA (config.json's);
 - config::LANGUAGES (source/util/config.hpp) lists exactly those languages,
   and each has a name under playshelf/tools/languages/;
@@ -45,8 +48,6 @@
   .nca, .tik…): PlayShelf never carries what belongs to the console or a game.
 
 It also warns, without failing:
-- about sentence-like values a catalog still has in English (English is a
-  fine placeholder for a new string);
 - about a value that marks a plural in brackets ("{} saved(s)", "Tag(e)"):
   the code picks the text for the count (a "_one" key for 1) instead;
 - about a Cadran value of pt-BR in European Portuguese ("ecrã", "ficheiro"):
@@ -86,9 +87,10 @@ def code_glob(pattern):
 
 errors = []
 warnings = []
-# Names that read the same in every language.
-SAME_IN_EVERY_LANGUAGE = {"about/made_in_france", "tools/update_via_values/appstore", "update/appstore",
-                          "tools/storage_emummc", "tools/storage_sysmmc"}
+# The texts a language rightly writes as English does: key -> its languages, or
+# "*" for a name that is the same in all of them.
+SAME_AS_ENGLISH_FILE = "tools/same_as_english.json"
+same_as_english = json.load(open(f"{ROOT}/{SAME_AS_ENGLISH_FILE}", encoding="utf-8"))
 
 
 def flatten(d, prefix=""):
@@ -126,17 +128,27 @@ for lang, cat in sorted(catalogs.items()):
         errors.append(f"{lang} is missing {k}")
     for k in sorted(set(cat) - set(base)):
         errors.append(f"{lang} has extra key {k}")
-    # Still in English: a value identical to en-US with three or more words is
-    # most likely a placeholder nobody translated (names and brands aside).
+    # Still in English: a value identical to en-US, unless it is listed as the
+    # language's own word or has no word to translate ("v{}", "{}/100").
     for k in sorted(set(base) & set(cat)):
-        v = str(cat[k])
-        if v == str(base[k]) and k not in SAME_IN_EVERY_LANGUAGE and not k.startswith("tools/languages/") \
-                and len(re.findall(r"[A-Za-z]{2,}", v)) >= 3:
-            warnings.append(f"{lang}: {k} is still in English")
+        allowed = same_as_english.get(k, [])
+        listed = allowed == "*" or lang in allowed
+        if str(cat[k]) != str(base[k]):
+            if listed:
+                errors.append(f"{lang}: {k} is translated, but {SAME_AS_ENGLISH_FILE} says it reads as in English (remove it there)")
+        elif not listed and re.search(r"[A-Za-z]{2,}", str(base[k])):
+            errors.append(f"{lang}: {k} is still in English (\"{cat[k]}\"): translate it, or list it in "
+                          f"{SAME_AS_ENGLISH_FILE} if {lang} really says it that way")
     # The same number of "{}" placeholders as en-US.
     for k in sorted(set(base) & set(cat)):
         if str(base[k]).count("{}") != str(cat[k]).count("{}"):
             errors.append(f"{lang}: placeholder count differs for {k}")
+
+for k, allowed in sorted(same_as_english.items()):
+    if k not in base:
+        errors.append(f"{SAME_AS_ENGLISH_FILE} lists {k}, which en-US does not have")
+    for lang in sorted(set(allowed if allowed != "*" else []) - (set(catalogs) - {BASE})):
+        errors.append(f"{SAME_AS_ENGLISH_FILE}: {k} names {lang}, which has no catalog")
 
 # A text for exactly one ("files_one") goes with the text for any other count
 # ("files"): the code reads the second one for every count but 1.
