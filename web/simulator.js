@@ -110,7 +110,7 @@ async function loadTexts(code) {
 const dark = matchMedia('(prefers-color-scheme: dark)');
 
 function storedTheme() {
-  try { return localStorage.getItem('ps-theme'); } catch { return null; }
+  try { return localStorage.getItem('pulka-theme'); } catch { return null; }
 }
 // What the header chose: the URL's theme, else the one kept from an earlier
 // visit, else dark (Pulka's own default).
@@ -141,7 +141,7 @@ function barColour(theme) {
 }
 
 function chooseTheme(choice) {
-  try { localStorage.setItem('ps-theme', choice); } catch { /* storage refused */ }
+  try { localStorage.setItem('pulka-theme', choice); } catch { /* storage refused */ }
   const values = new Map(current);
   if (choice === DEFAULT_THEME) values.delete('theme');
   else values.set('theme', choice);
@@ -651,10 +651,10 @@ function setUpPad() {
   const show = (on) => {
     $('pad').hidden = !on;
     toggle.setAttribute('aria-pressed', String(on));
-    try { localStorage.setItem('ps-pad', on ? '1' : '0'); } catch { /* storage refused */ }
+    try { localStorage.setItem('pulka-pad', on ? '1' : '0'); } catch { /* storage refused */ }
   };
   let saved = null;
-  try { saved = localStorage.getItem('ps-pad'); } catch { /* storage refused */ }
+  try { saved = localStorage.getItem('pulka-pad'); } catch { /* storage refused */ }
   show(saved ? saved === '1' : matchMedia('(pointer: coarse)').matches);
   toggle.addEventListener('click', () => show($('pad').hidden));
 }
@@ -898,8 +898,8 @@ function translatePage() {
 // The website's pages in the page's language (tools/build_site.py's
 // folders): its home, and the header's links as on the website.
 // A link to another of Boréale's sites says where the visit comes from, for
-// Umami (workbench's "Mesure d'audience"); the simulator is part of shelf.boreale.dev.
-const SITE_TAGS = 'utm_source=shelf&utm_medium=nav';
+// Umami (workbench's "Mesure d'audience"); the simulator is part of pulka.boreale.dev.
+const SITE_TAGS = 'utm_source=pulka&utm_medium=nav';
 
 function homeLink() {
   const home = `${SITE_UP}${language === 'en-US' ? '' : `${language.toLowerCase()}/`}`;

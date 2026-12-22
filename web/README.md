@@ -235,7 +235,7 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   workflow), which counts each visit on the site's address alone, without
   cookie; its policy then lets the page send to `gateway.umami.is`. The
   sites menu links to the privacy and legal notice (boreale.dev's).
-  Its links to our other sites carry `utm_source=shelf&utm_medium=nav`
+  Its links to our other sites carry `utm_source=pulka&utm_medium=nav`
   (`SITE_TAGS`), for Umami's *UTM* report; a visit's own tags stay out of
   the links the page makes (`toQuery()`), so a shared link does not carry them.
 - **The smoke test** (`tools/web_smoke.py`, CI's `web` workflow): the build

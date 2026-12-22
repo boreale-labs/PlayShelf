@@ -4,7 +4,7 @@
 // runs no inline script.
 (function () {
   var light = null;
-  try { light = localStorage.getItem('ps-reading'); } catch (e) { /* storage refused */ }
+  try { light = localStorage.getItem('pulka-reading'); } catch (e) { /* storage refused */ }
   if (light === 'light') document.documentElement.dataset.reading = 'light';
 })();
 

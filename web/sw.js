@@ -86,13 +86,13 @@ if (typeof window === 'undefined') {
     if (!sw || !window.isSecureContext) return;
     let reloaded = false;
     try {
-      reloaded = sessionStorage.getItem('ps-sw-reloaded') === '1';
-      sessionStorage.removeItem('ps-sw-reloaded');
+      reloaded = sessionStorage.getItem('pulka-sw-reloaded') === '1';
+      sessionStorage.removeItem('pulka-sw-reloaded');
     } catch { /* storage refused */ }
     sw.register(document.currentScript.src).then(() => sw.ready).then(() => {
       if (window.crossOriginIsolated || reloaded) return;
       // Without storage to remember it, no reload: it could loop.
-      try { sessionStorage.setItem('ps-sw-reloaded', '1'); } catch { return; }
+      try { sessionStorage.setItem('pulka-sw-reloaded', '1'); } catch { return; }
       location.reload();
     }, (e) => console.error('service worker:', e));
   })();

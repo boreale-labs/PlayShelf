@@ -30,9 +30,9 @@
 
 namespace
 {
-// Pulka's logo (branding/mark.svg), Cadran's mark in the header: the
-// icon's shelf, its frame and its two shelves in the aurora's colours
-// (Aurore's teal to violet) around the night, the games standing on them.
+// Pulka's logo (branding/mark.svg), Cadran's mark in the header: a frame in
+// the aurora's colours (Aurore's teal to violet) around the night, and in it a
+// Nordic sled, a pulka, carrying two game cases.
 void mark(NVGcontext* vg, float w, float h)
 {
     nvgScale(vg, w / 256.0f, h / 256.0f);
@@ -44,25 +44,34 @@ void mark(NVGcontext* vg, float w, float h)
     nvgStrokeWidth(vg, 16);
     nvgStrokePaint(vg, aurora);
     nvgStroke(vg);
+    // The two cases: one flat, a play triangle cut out of it, one leaning on it.
+    nvgBeginPath(vg);
+    nvgRoundedRect(vg, 68, 76, 54, 76, 9);
+    nvgMoveTo(vg, 84.6f, 102.5f);
+    nvgQuadTo(vg, 84.6f, 97.5f, 89, 100);
+    nvgLineTo(vg, 109.5f, 111.6f);
+    nvgQuadTo(vg, 113.5f, 114, 109.5f, 116.4f);
+    nvgLineTo(vg, 89, 128);
+    nvgQuadTo(vg, 84.6f, 130.5f, 84.6f, 125.5f);
+    nvgClosePath(vg);
+    nvgPathWinding(vg, NVG_HOLE);
+    nvgFillColor(vg, nvgRGB(0xE8, 0xEE, 0xF7));
+    nvgFill(vg);
+    nvgSave(vg);
+    nvgTranslate(vg, 130, 152);
+    nvgRotate(vg, nvgDegToRad(-14));
+    nvgBeginPath(vg);
+    nvgRoundedRect(vg, 5, -61, 24, 60, 6);
+    nvgFill(vg);
+    nvgRestore(vg);
+    // The sled's runner.
+    nvgBeginPath(vg);
+    nvgMoveTo(vg, 64, 168);
+    nvgLineTo(vg, 148, 168);
+    nvgBezierTo(vg, 178, 168, 190, 150, 190, 120);
     nvgLineCap(vg, NVG_ROUND);
-    nvgBeginPath(vg);
-    nvgMoveTo(vg, 68, 112);
-    nvgLineTo(vg, 188, 112);
-    nvgMoveTo(vg, 68, 176);
-    nvgLineTo(vg, 188, 176);
-    nvgStrokeWidth(vg, 14);
-    nvgStrokePaint(vg, aurora);
-    nvgStroke(vg);
-    // The games: M76 98 L76 72, M100 98 L100 82, M150 98 L150 68, M86 162 L86 132, M134 162 L134 140, M160 162 L160 130.
-    static const float GAMES[6][3] = { { 76, 72, 98 }, { 100, 82, 98 }, { 150, 68, 98 },
-                                       { 86, 132, 162 }, { 134, 140, 162 }, { 160, 130, 162 } };
-    nvgBeginPath(vg);
-    for (const auto& g : GAMES) {
-        nvgMoveTo(vg, g[0], g[1]);
-        nvgLineTo(vg, g[0], g[2]);
-    }
-    nvgStrokeWidth(vg, 16);
-    nvgStrokeColor(vg, nvgRGB(0xE8, 0xEE, 0xF7));
+    nvgStrokeWidth(vg, 15);
+    nvgStrokePaint(vg, nvgLinearGradient(vg, 64, 120, 190, 168, nvgRGB(0x00, 0xFF, 0xCC), nvgRGB(0x8A, 0x5C, 0xFF)));
     nvgStroke(vg);
     nvgLineCap(vg, NVG_BUTT);
 }

@@ -1,10 +1,10 @@
-<!-- translated from docs/getting-started.md, sha256 ccdd0325b576 -->
+<!-- translated from docs/getting-started.md, sha256 0cb8a179795d -->
 # Начало работы
 
 Pulka просматривает библиотечный сервер, который вы запускаете сами, и устанавливает с него ваши резервные копии и homebrew: базовую игру, её обновления и дополнения в форматах NSP, NSZ, XCI или XCZ по HTTPS. Эта страница проводит от SD-карты до первой установленной игры.
 
 > [!WARNING]
-> **Скоро.** Выпусков пока нет. [Веб-симулятор](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=docs) показывает, на каком этапе находится Pulka, на демо-сервере с выдуманными играми.
+> **Скоро.** Выпусков пока нет. [Веб-симулятор](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=docs) показывает, на каком этапе находится Pulka, на демо-сервере с выдуманными играми.
 
 ## Что вам нужно
 

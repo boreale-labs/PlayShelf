@@ -6,7 +6,7 @@
   var known = function (c) { return c === 'auto' || c === 'light' || c === 'dark'; };
   var choice = new URLSearchParams(location.search).get('theme');
   if (!known(choice)) {
-    try { choice = localStorage.getItem('ps-theme'); } catch (e) { choice = null; }
+    try { choice = localStorage.getItem('pulka-theme'); } catch (e) { choice = null; }
   }
   if (!known(choice)) choice = 'dark';
   // The choice (the header's icon on a phone), then the theme it gives.
