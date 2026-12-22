@@ -131,6 +131,11 @@ Parsed<Package> package_open(Source& src)
             klog::warn("pfs", "game card image without a secure partition ({} root entries)", rp->entries.size());
             return fail("a game card image without a secure partition");
         }
+        // Zero is "size unknown" to the reader: it would check no bounds.
+        if (!secure->size) {
+            klog::warn("pfs", "game card image with an empty secure partition");
+            return fail("a game card image with an empty secure partition");
+        }
         const uint64_t at = root->offset + secure->offset;
         const auto     sp = read_pfs(src, at, secure->size);
         if (!sp) return fail(sp.error());
