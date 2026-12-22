@@ -1,7 +1,7 @@
 // The fake <switch.h> of the free_comm suite: pctl's session and the two
 // readings core/parental.c makes, answered by the test.
 #pragma once
-#include "../fake_switch_base.h"
+#include "fake_switch_base.h"
 
 typedef struct {
     u8   rating_age;

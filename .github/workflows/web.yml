@@ -71,7 +71,7 @@ jobs:
       # games' pictures in Chromium through Playwright, saved with Pillow
       # (tools/web_demo_art.py: a venv that sees the system's Pillow);
       # Japanese, Korean and Chinese drawn with a CJK font cut out of Noto
-      # Sans CJK with fontTools (tools/web_cjk_font.py); the website's
+      # Sans CJK with fontTools (library/boreale-kit/tools/web_cjk_font.py); the website's
       # documentation is Markdown (tools/build_site.py).
       - name: Dependencies
         run: |
@@ -158,7 +158,7 @@ jobs:
         id: shots-inputs
         run: |
           key=$({ git ls-tree HEAD source resources web library CMakeLists.txt Makefile \
-                    tools/web_demo.cpp tools/web_cjk_font.py tools/site_screenshots.py
+                    tools/web_demo.cpp tools/site_screenshots.py
                   ls site/i18n
                   echo "$EMSDK_VERSION $PLAYWRIGHT_VERSION"; } | sha256sum | cut -c1-16)
           echo "key=site-shots-$key" >> "$GITHUB_OUTPUT"
@@ -200,7 +200,7 @@ jobs:
           cp -r build-web/simulator out/simulator
           cp -r build-web/shots out/simulator/shots
           # Its visits counted as the site's (not a preview's): Umami's tracker.
-          python3 tools/simulator_audience.py out/simulator
+          python3 library/boreale-kit/tools/simulator_audience.py out/simulator
           # What the simulator's header says it was built from.
           python3 - <<'EOF'
           import json, os

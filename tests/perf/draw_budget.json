@@ -2,18 +2,22 @@
   "schema": 1,
   "screens": {
     "home": {
+      "keys": "",
       "draw_calls": 320,
       "triangles": 12351
     },
     "library": {
+      "keys": "Down",
       "draw_calls": 236,
       "triangles": 7529
     },
     "catalogue": {
+      "keys": "Down Down",
       "draw_calls": 296,
       "triangles": 9591
     },
     "downloads": {
+      "keys": "Down Down Down",
       "draw_calls": 121,
       "triangles": 3817
     }
