@@ -29,7 +29,7 @@ struct Config : kit_settings::Settings
 {
     // The look, the update settings, the logs kept and the support reminder: kit_settings::Settings.
     bool dev_mode = false;             // developer tools (7 presses on About > Version)
-    bool cpu_boost = true;             // Developer › CPU boost while installing (util/cpu_boost)
+    bool cpu_boost = true;             // Developer › CPU boost while installing (aurore::CpuBoostGuard)
     std::string start_tab = "home";   // tab shown at start-up (main.xml order: START_TABS)
     std::vector<std::string> hidden_tabs;   // sidebar tabs the user hid (Preferences › Tabs in the sidebar): ids of HIDEABLE_TABS
     bool intro = true;                 // the loading screen stays 0.8 s at start-up (activity/loading_activity.hpp)

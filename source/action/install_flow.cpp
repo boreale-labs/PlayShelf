@@ -22,7 +22,6 @@
 #include "install/installer.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
-#include "util/cpu_boost.hpp"
 #include "util/klog.hpp"
 #include "util/title_id.hpp"
 
@@ -146,7 +145,9 @@ Outcome install_one(const Package& p, install::SignaturePolicy policy, const std
     klog::debug("install", "plan: {} title(s) [{}], {} byte(s) to write", inst.plan().size(), out.titles,
                 inst.bytes_to_write());
     written(active, 0, inst.bytes_to_write());
-    cpu_boost::Guard boost(config::get().cpu_boost);
+    const aurore::CpuBoostGuard boost(config::get().cpu_boost);   // let go on every way out of the scope
+    klog::debug("install", "cpu boost {}, {} holder(s)", config::get().cpu_boost ? "on" : "off (setting)",
+                aurore::Application::getCpuBoostHolders());
     const Done ran = inst.run();
     out.ok = ran.has_value();
     if (!ran) out.why = ran.error();

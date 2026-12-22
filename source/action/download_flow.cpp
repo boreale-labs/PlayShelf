@@ -37,7 +37,6 @@
 #include "library/services.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
-#include "util/cpu_boost.hpp"
 #include "util/crypto_backend.hpp"
 #include "util/http.hpp"
 #include "util/klog.hpp"

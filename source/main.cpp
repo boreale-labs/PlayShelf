@@ -16,6 +16,8 @@
 #ifndef __SWITCH__
 #include <fcntl.h>
 #include <unistd.h>
+#else
+#include <switch.h>
 #endif
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -71,7 +73,6 @@
 #include "util/config.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
-#include "util/cpu_boost.hpp"
 #include "util/crash_dump.h"
 #include "util/crash_report.hpp"
 #include "util/diagnostics.hpp"
@@ -335,7 +336,12 @@ void shut_down()
     screen_flow::stop();
     led_flow::shutdown();   // every light out, the restart one stays
     keep_awake::set_always(false);
-    cpu_boost::release_all();
+#ifdef __SWITCH__
+    // Aurore let every holder of the CPU boost go as it closed, but a download
+    // that reached its install in that moment took it again, with no platform
+    // left to put it back. To go once Aurore refuses the boost after its exit.
+    appletSetCpuBoostMode(ApmCpuBoostMode_Normal);
+#endif
     app::shutdown();
     http::cleanup();
     klog::debug("quit", "background tasks and writes finished, services closed");
