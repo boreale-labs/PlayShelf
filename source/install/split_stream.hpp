@@ -13,6 +13,7 @@
 #include <atomic>
 #include <cstdint>
 #include <functional>
+#include <span>
 #include <string>
 
 #include "install/bytes.hpp"
@@ -35,5 +36,19 @@ using RangeFetch = std::function<Done(uint64_t offset, uint64_t length, const st
 Done split_stream(uint64_t offset, uint64_t length, int connections, const RangeFetch& fetch,
                   const std::function<bool(const uint8_t*, size_t)>& sink, const std::atomic<bool>* cancel = nullptr,
                   uint64_t chunk = SPLIT_CHUNK);
+
+// One piece: `out` filled from `offset`, `filled(bytes)` told as they come
+// (counted from the piece's start; what it was told is not written again: it
+// may be with the sink), false to give up.
+using RangeFill = std::function<Done(uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t bytes)>& filled,
+                                     const std::atomic<bool>* stop)>;
+
+// The same, each request writing straight into its piece: `connections`
+// buffers of `chunk` bytes in all, had before the first request (fewer
+// connections when the memory is short). Over one connection the pieces are
+// asked one by one, on the caller's thread.
+Done split_fill(uint64_t offset, uint64_t length, int connections, const RangeFill& fill,
+                const std::function<bool(const uint8_t*, size_t)>& sink, const std::atomic<bool>* cancel = nullptr,
+                uint64_t chunk = SPLIT_CHUNK);
 
 }   // namespace install

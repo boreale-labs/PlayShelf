@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "lantern_app/platform.hpp"
 
+#include "install/split_stream.hpp"
 #include "lantern_app/discovery.hpp"
 #include "lantern_app/system.hpp"
 #include "library/servers.hpp"
@@ -80,6 +81,7 @@ Platform::Platform()
     options.random = &random_;
     options.trust  = &trust_;
     options.ca_pem = ca_;
+    options.kept_connections = install::MAX_CONNECTIONS;   // one per link of a download (range_source), about 40 KB each
     auto made      = lantern::mbedtls::MbedTlsTransport::create(options);
     if (made) transport_ = std::make_unique<lantern::mbedtls::MbedTlsTransport>(std::move(*made));
     else problem_ = std::string(made.error().detail());
@@ -101,6 +103,37 @@ Platform::Platform()
     env_ = std::make_unique<Env>(Env{ *transport_, trust_, random_, clock_, user_agent(), "switch", "" });
 #if !defined(__EMSCRIPTEN__)
     env_->relocate = relocate_by_uid;
+#endif
+}
+
+Platform::Lane Platform::lane()
+{
+    Lane lane;
+    if (s_sim.transport) {
+        lane.trust     = std::make_unique<lantern::ServerTrust>();
+        lane.transport = s_sim.transport(*lane.trust);
+        lane.ok        = lane.transport != nullptr;
+        return lane;
+    }
+#if defined(__SWITCH__)
+    lane.ok = problem_.empty();   // the one there is serves every thread
+#elif !defined(__EMSCRIPTEN__)
+    lane.trust = std::make_unique<lantern::ServerTrust>();
+    lantern::curl::Options options;
+    options.trust = lane.trust.get();
+    auto made     = lantern::curl::CurlTransport::create(options);
+    if (made) lane.transport = std::make_unique<lantern::curl::CurlTransport>(std::move(*made));
+    else klog::warn("lantern", "platform: no other transport ({})", made.error().detail());
+    lane.ok = lane.transport != nullptr;
+#endif
+    return lane;
+}
+
+void Platform::close_idle()
+{
+#if defined(__SWITCH__)
+    if (s_sim.transport || !problem_.empty()) return;
+    static_cast<lantern::mbedtls::MbedTlsTransport&>(*transport_).close_idle();
 #endif
 }
 

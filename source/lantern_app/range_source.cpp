@@ -2,37 +2,250 @@
 #include "lantern_app/range_source.hpp"
 
 #include <algorithm>
-#include <vector>
 
+#include "install/split_stream.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
 {
 namespace
 {
-constexpr uint64_t PIECE = 512 * 1024;   // one request's bytes, at most
+constexpr int                       TRIES = 4;            // of a request that brings nothing
+constexpr int                       GROW_AFTER_MOST = 128;
+constexpr std::chrono::seconds      RETRY_AFTER_MOST{10};   // a server that asks for longer: the job itself waits
+constexpr std::chrono::milliseconds LOOK{100};              // how often a wait looks at the stop
+
+using Clock = std::chrono::steady_clock;
+
+double seconds_since(Clock::time_point t) { return std::chrono::duration<double>(Clock::now() - t).count(); }
+
+bool is_set(const std::atomic<bool>* stop) { return stop && stop->load(); }
+
+// The network or a server busy for now: not a refusal, nor an answer that is wrong.
+bool passing(const lantern::Error& e)
+{
+    return e.category() == lantern::Category::transport || e.status() == 408 || e.status() == 429 || e.status() >= 500;
 }
 
-RangeSource::RangeSource(std::unique_ptr<lantern::Client> c, PackageRequest r) : client(std::move(c)), request(std::move(r)) {}
+// describe(), with the status a busy server gave when its words leave it out:
+// download/recovery reads there whether the job is worth trying again.
+std::string reason(const lantern::Error& e)
+{
+    std::string why = describe(e);
+    if (e.status() != 0 && !why.contains("HTTP ")) why += " (HTTP " + std::to_string(e.status()) + ")";
+    return why;
+}
+
+class TapHandler final : public lantern::ResponseHandler
+{
+  public:
+    TapHandler(lantern::ResponseHandler& h, const std::function<bool(size_t)>& told_, const std::atomic<bool>* stop_)
+        : inner(h), told(told_), stop(stop_)
+    {
+    }
+    bool on_status(std::uint16_t s) override
+    {
+        partial = s == 206;
+        return !is_set(stop) && inner.on_status(s);
+    }
+    bool on_header(std::string_view name, std::string_view value) override { return inner.on_header(name, value); }
+    bool on_body(std::span<const std::byte> chunk) override
+    {
+        if (is_set(stop) || !inner.on_body(chunk)) return false;
+        return !partial || !told || told(chunk.size());
+    }
+
+  private:
+    lantern::ResponseHandler&          inner;
+    const std::function<bool(size_t)>& told;
+    const std::atomic<bool>*           stop;
+    bool                               partial = false;
+};
+}   // namespace
+
+lantern::Result<void> RangeTap::send(const lantern::Request& request, lantern::ResponseHandler& handler)
+{
+    TapHandler tapped(handler, told, stopped);
+    return inner.send(request, tapped);
+}
+
+void RangeTap::watch(std::function<bool(size_t)> arrived, const std::atomic<bool>* stop)
+{
+    told = std::move(arrived);
+    stopped = stop;
+}
+
+RangeSource::RangeSource(std::unique_ptr<RangeLink> first, PackageRequest r, Options o)
+    : request(std::move(r)), options(std::move(o))
+{
+    idle.push_back(first.get());
+    links.push_back(std::move(first));
+    allowed = options.open ? std::clamp(options.connections, 1, install::MAX_CONNECTIONS) : 1;
+    counts.fewest = allowed;
+}
+
+// A link for the piece at `offset`, opened when there are fewer than allowed;
+// none when `stop` is set first.
+RangeSource::Lease RangeSource::take(uint64_t offset, const std::atomic<bool>* stop)
+{
+    std::unique_lock<std::mutex> l(lock);
+    for (;;) {
+        waiting.insert(offset);
+        while (!is_set(stop) && (busy >= allowed || *waiting.begin() != offset)) moved.wait_for(l, LOOK);
+        waiting.erase(offset);
+        moved.notify_all();
+        if (is_set(stop)) return {};
+        busy++;
+        if (!idle.empty()) {
+            RangeLink* link = idle.back();
+            idle.pop_back();
+            return { link, epoch };
+        }
+        // Fewer links than allowed: one more, while the others go on.
+        l.unlock();
+        std::string                why;
+        std::unique_ptr<RangeLink> made;
+        {
+            const std::lock_guard<std::mutex> one(opening);
+            if (!is_set(stop)) made = options.open(&why);
+        }
+        l.lock();
+        if (made) {
+            links.push_back(std::move(made));
+            counts.connections = std::max(counts.connections, (int)links.size());
+            klog::debug("install", "range source: connection {} opened", links.size());
+            return { links.back().get(), epoch };
+        }
+        busy--;
+        if (is_set(stop)) return {};
+        // The server takes no more of them: with those there are.
+        allowed = std::max(1, std::min(allowed, (int)links.size()));
+        counts.fewest = std::min(counts.fewest, allowed);
+        clean = 0;
+        grow_later();
+        klog::warn("install", "range source: no connection more than {}: {}", links.size(), why);
+    }
+}
+
+void RangeSource::give_back(RangeLink* link)
+{
+    link->tap->unwatch();
+    {
+        const std::lock_guard<std::mutex> g(lock);
+        idle.push_back(link);
+        busy--;
+    }
+    moved.notify_all();
+}
+
+// A piece came whole: one connection more from time to time, up to what was asked for.
+void RangeSource::passed()
+{
+    const std::lock_guard<std::mutex> g(lock);
+    const int most = options.open ? std::clamp(options.connections, 1, install::MAX_CONNECTIONS) : 1;
+    if (allowed >= most || ++clean < grow_after) return;
+    clean = 0;
+    allowed++;
+    grown = true;
+    klog::debug("install", "range source: {} connections allowed again", allowed);
+}
+
+// One more is tried less and less often. Under `lock`.
+void RangeSource::grow_later()
+{
+    grow_after = std::min(grow_after * 2, GROW_AFTER_MOST);
+    grown = false;
+}
+
+// A request failed: half the connections, once for all those a same cut took.
+// Those that a cut of the network took come back soon; not those that the
+// server turned away (`refused`), nor when it is one more that broke it.
+void RangeSource::failed(int seen, bool refused, const std::string& why)
+{
+    const std::lock_guard<std::mutex> g(lock);
+    counts.retries++;
+    if (seen != epoch) return;
+    epoch++;
+    clean = 0;
+    if (refused || grown) grow_later();
+    allowed = std::max(1, allowed / 2);
+    counts.fewest = std::min(counts.fewest, allowed);
+    klog::info("install", "range source: {} connection(s) from now on after: {}", allowed, why);
+}
+
+bool RangeSource::wait(std::chrono::milliseconds time, const std::atomic<bool>* stop)
+{
+    const auto                   until = Clock::now() + time;
+    std::unique_lock<std::mutex> l(lock);
+    while (!is_set(stop) && Clock::now() < until) moved.wait_until(l, std::min(until, Clock::now() + LOOK));
+    return !is_set(stop);
+}
+
+// `out` from `offset`, tried again from the byte reached while failures pass.
+install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& told,
+                                const std::atomic<bool>* stop)
+{
+    const lantern::DownloadTarget target{request.url, request.size, {}};
+    size_t                        at = 0;
+    int                           tries = 0;
+    auto                          pause = options.pause;
+    for (;;) {
+        const Lease lease = take(offset + at, stop);
+        if (!lease.link) return install::fail("cancelled");
+        const size_t from = at;
+        lease.link->tap->watch(
+            [&](size_t n) {
+                at += n;
+                return told(at);
+            },
+            stop);
+        const auto got = lease.link->client->read_range(
+            target, lantern::ByteRange{offset + from, offset + out.size() - 1}, std::as_writable_bytes(out.subspan(from)));
+        give_back(lease.link);
+        if (got) {
+            {
+                const std::lock_guard<std::mutex> g(lock);
+                counts.bytes += out.size() - from;
+            }
+            klog::verbose("install", "range read {}..{}", offset + from, offset + out.size() - 1);
+            passed();
+            return {};
+        }
+        if (is_set(stop)) return install::fail("cancelled");
+        const std::string why = reason(got.error());
+        {
+            const std::lock_guard<std::mutex> g(lock);
+            counts.bytes += at - from;
+        }
+        if (at > from) {   // it goes on: counted from here
+            tries = 0;
+            pause = options.pause;
+        }
+        if (!passing(got.error()) || ++tries >= TRIES ||
+            std::chrono::seconds(got.error().retry_after()) > RETRY_AFTER_MOST) {
+            klog::warn("install", "range read failed at {}: {}", offset + at, why);
+            return install::fail(why);
+        }
+        klog::debug("install", "range read cut at {} (try {}): {}", offset + at, tries, why);
+        failed(lease.epoch, got.error().status() != 0, why);
+        if (options.cut && got.error().category() == lantern::Category::transport) options.cut();
+        if (at == out.size()) return {};   // the cut came after its last byte
+        if (!wait(std::max<std::chrono::milliseconds>(pause, std::chrono::seconds(got.error().retry_after())), stop))
+            return install::fail("cancelled");
+        pause *= 3;
+    }
+}
 
 install::Done RangeSource::read(uint64_t offset, uint8_t* out, size_t n)
 {
     if (offset > request.size || n > request.size - offset) {
         klog::warn("install", "range read past the end: offset {} + {} of {}", offset, n, request.size);
-        return std::unexpected("a read past the end of the package");
+        return install::fail("a read past the end of the package");
     }
-    if (n == 0) return {};
-    const lantern::DownloadTarget target{request.url, request.size, {}};
-    uint64_t                      done = 0;
-    while (done < n) {
-        const uint64_t len = std::min<uint64_t>(n - done, PIECE);
-        const auto     got = client->read_range(target, lantern::ByteRange{offset + done, offset + done + len - 1},
-                                                std::span<std::byte>(reinterpret_cast<std::byte*>(out) + done, (size_t)len));
-        if (!got) {
-            klog::warn("install", "range read failed at {}: {}", offset + done, describe(got.error()));
-            return std::unexpected(describe(got.error()));
-        }
-        klog::verbose("install", "range read {}..{}", offset + done, offset + done + len - 1);
+    for (size_t done = 0; done < n;) {
+        const size_t len = (size_t)std::min<uint64_t>(n - done, options.piece);
+        if (const auto got = fill(offset + done, { out + done, len }, [](size_t) { return true; }, options.stop); !got)
+            return got;
         done += len;
     }
     return {};
@@ -40,18 +253,34 @@ install::Done RangeSource::read(uint64_t offset, uint8_t* out, size_t n)
 
 install::Done RangeSource::stream(uint64_t offset, uint64_t length, const std::function<bool(const uint8_t*, size_t)>& sink)
 {
-    std::vector<uint8_t> piece((size_t)std::min<uint64_t>(length, PIECE));
-    uint64_t             done = 0;
-    while (done < length) {
-        const size_t n = (size_t)std::min<uint64_t>(length - done, piece.size());
-        if (const auto got = read(offset + done, piece.data(), n); !got) return got;
-        done += n;
-        if (!sink(piece.data(), n)) {
-            klog::debug("install", "range stream: sink stopped at {} of {}", done + n, length);
-            return std::unexpected("stopped");
-        }
+    if (offset > request.size || length > request.size - offset) {
+        klog::warn("install", "range stream past the end: offset {} + {} of {}", offset, length, request.size);
+        return install::fail("a read past the end of the package");
     }
-    return {};
+    const auto began = Clock::now();
+    double     writing = 0;
+    const auto done = install::split_fill(
+        offset, length, options.open ? options.connections : 1,
+        [this](uint64_t at, std::span<uint8_t> out, const std::function<bool(size_t)>& told, const std::atomic<bool>* stop) {
+            return fill(at, out, told, stop);
+        },
+        [&](const uint8_t* data, size_t n) {
+            const auto t = Clock::now();
+            const bool more = sink(data, n);
+            writing += seconds_since(t);
+            return more;
+        },
+        options.stop, options.piece);
+    const std::lock_guard<std::mutex> g(lock);
+    counts.write_seconds += writing;
+    counts.network_seconds += std::max(0.0, seconds_since(began) - writing);
+    return done;
+}
+
+RangeStats RangeSource::stats() const
+{
+    const std::lock_guard<std::mutex> g(lock);
+    return counts;
 }
 
 }   // namespace lantern_app

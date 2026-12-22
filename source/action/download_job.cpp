@@ -8,6 +8,7 @@
 #include <sys/statvfs.h>
 
 #include "core/sim_env.h"
+#include "core/sysinfo.h"
 #include "download/recovery.hpp"
 #include "install/console_core.hpp"
 #include "install/prefix_source.hpp"
@@ -65,6 +66,17 @@ class CutSource : public install::Source
     std::string*     reason;
 };
 
+// The connections a download may open here: the setting's, two at most in
+// applet mode (from the Album), where Aurore opens two sessions of the
+// console's network service: a third request would hold up every other.
+int connections_here()
+{
+    constexpr int APPLET_CONNECTIONS = 2;
+    SysInfo       info;
+    sysinfo_get(&info);
+    return info.applet_mode ? std::min(config::get().connections, APPLET_CONNECTIONS) : config::get().connections;
+}
+
 // A package that is not on the SD card: the install reads its file only.
 class LocalOnly : public install::Source
 {
@@ -116,14 +128,22 @@ Outcome run(const download::Job& job, const library::Server& server, const std::
                 job.size - have);
     if (have < job.size) {
         std::string why;
-        auto        client = lantern_app::open_client(platform, server, job.url, &why);
-        if (!client) {
+        auto        link = lantern_app::open_link(platform, server, job.url, false, &why);
+        if (!link) {
             klog::warn("download", "server client not opened for {}: {}", klog::url_label(job.url), why);
             o.why = why;
             return ctl->stop ? stopped() : o;
         }
-        klog::verbose("download", "range source ready for {}", klog::url_label(job.url));
-        remote = std::make_unique<lantern_app::RangeSource>(std::move(client), lantern_app::PackageRequest{job.url, job.size, job.sha256, {}});
+        lantern_app::RangeSource::Options options;
+        options.connections = connections_here();
+        options.open = [&platform, &server, &job](std::string* no) {
+            return lantern_app::open_link(platform, server, job.url, true, no);
+        };
+        options.cut = [&platform]() { platform.close_idle(); };
+        options.stop = &ctl->stop;
+        klog::debug("download", "range source ready for {}, up to {} connection(s)", klog::url_label(job.url), options.connections);
+        remote = std::make_unique<lantern_app::RangeSource>(std::move(link), lantern_app::PackageRequest{job.url, job.size, job.sha256, {}},
+                                                            std::move(options));
     }
     LocalOnly    local(job.size);
     PrefixSource prefixed(path, have, remote ? static_cast<install::Source&>(*remote) : local);
@@ -205,6 +225,11 @@ Outcome run(const download::Job& job, const library::Server& server, const std::
     if (ran.has_value() && seconds > 0.5)
         aurore::Logger::info("downloads: {} written: {} bytes in {:.1f} s, {:.1f} MB/s; {}", job.name, o.total, seconds,
                              (double)o.total / seconds / 1e6, crypto::status());
+    // Where the time went: the network or the SD card, to know which one an install waits for.
+    if (const auto net = remote ? remote->stats() : lantern_app::RangeStats{}; net.bytes > 0)
+        aurore::Logger::info("downloads: {}: {} bytes read, {:.1f} s waiting for the network, {:.1f} s installing; "
+                             "{} connection(s), {} at the fewest, {} request(s) made again",
+                             job.name, net.bytes, net.network_seconds, net.write_seconds, net.connections, net.fewest, net.retries);
     o.ok = ran.has_value();
     if (!ran) o.why = ran.error();
     if (o.ok) o.programs = inst.programs();

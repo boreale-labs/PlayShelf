@@ -204,10 +204,10 @@ lantern_sign_in_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_sign_in_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/lantern_sign_in: $(LANTERN_LIB)
 # A package read by signed ranges, over a scripted network.
-lantern_range_SRC   := source/lantern_app/range_source.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp \
+lantern_range_SRC   := source/lantern_app/range_source.cpp source/install/split_stream.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp \
                        source/library/server.cpp source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_range/test.cpp
 lantern_range_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
-lantern_range_LIBS  := $(LANTERN_LIB)
+lantern_range_LIBS  := $(LANTERN_LIB) -pthread
 $(TESTOUT)/lantern_range: $(LANTERN_LIB)
 # A package put together from an older copy and the ranges that differ.
 lantern_delta_SRC   := source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_delta/test.cpp

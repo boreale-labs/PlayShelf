@@ -1,4 +1,4 @@
-<!-- translated from docs/downloads.md, sha256 f41062cffdd0 -->
+<!-- translated from docs/downloads.md, sha256 00dbbeae0b9a -->
 # Descargas
 
 La página de un juego en el *Catálogo* añade sus paquetes a las **Descargas**: su juego base, sus actualizaciones y su contenido adicional, cada uno un paquete. Se instalan uno tras otro. Cada paquete se instala a medida que llega, leído del servidor por rangos firmados (las solicitudes `Range` del cliente Lantern): no se escribe nada antes en la tarjeta SD, así que no ocupa más espacio que su instalación. Un paquete descargado por adelantado (ver más abajo) se lee desde su archivo en la tarjeta SD, que el cliente comprobó con el tamaño y el SHA-256 del servidor al escribirlo, y que se borra una vez instalado el paquete.
@@ -49,7 +49,7 @@ Bajo la cola, y en [`config.json`](../config.md):
 
 - La consola nunca entra en suspensión por sí sola mientras hay descargas (no hay nada que ajustar). *Preferencias › Mantener la consola despierta* la mantiene despierta mientras Pulka está abierto. Con *Luz de los mandos* activada, la luz HOME de un Joy-Con derecho o de un Pro Controller pulsa durante una descarga y parpadea si una falló, hasta que abras esta pantalla; con *Respuesta háptica*, el mando vibra cuando una descarga termina o falla.
 - **Compartir homebrews con la red** (desactivado de forma predeterminada): consulta [Servidores › Homebrew](servers.md#homebrew).
-- **Conexiones por descarga**, de 1 a 8 (4 de forma predeterminada): cuántas solicitudes hace a la vez *Instalar desde una URL* (*Acerca de › Desarrollador*), cada una para un fragmento de 4 MB del paquete. Los paquetes de un servidor de biblioteca se descargan con una sola conexión, reanudada donde se detuvo.
+- **Conexiones por descarga**, de 1 a 8 (4 de forma predeterminada): cuántos fragmentos de un paquete (de 2 MB cada uno) se descargan a la vez de un servidor de biblioteca. Se instalan en orden, a medida que llegan, y un fragmento cortado continúa donde se detuvo. Si la red o el servidor no dan abasto, Pulka abre menos conexiones y luego vuelve a su ajuste. Iniciado desde el álbum, abre dos como máximo.
 - **Descargar por adelantado**: mientras se instala un paquete, el siguiente o los dos siguientes se descargan a la tarjeta SD, cuando tiene espacio para ellos y para su instalación; su instalación empieza entonces desde el archivo. Cada uno ocupa el doble de su tamaño en la tarjeta SD hasta que se instala (desactivado de forma predeterminada).
 - **Tengo un launcher para los paquetes NUP** (desactivado por defecto) y **Dividir los paquetes NUP grandes en partes** (Automático por defecto): véase *Paquetes NUP* más arriba.
 
