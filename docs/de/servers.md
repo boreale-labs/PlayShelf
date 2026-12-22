@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 88c184732839 -->
+<!-- translated from docs/servers.md, sha256 9603ed66c04b -->
 # Bibliotheksserver
 
 Pulka installiert von einem Bibliotheksserver, den Sie selbst betreiben, auf einem Computer oder einem NAS, und der [Lantern](https://lantern.boreale.dev) spricht: Es liest den Katalog des Servers und lädt dann die Pakete von dort herunter, jedes geprüft gegen die Größe und die SHA-256, die der Server angekündigt hat. Bis zu 16 Server können gespeichert werden, jeder mit seiner eigenen Adresse.
@@ -30,9 +30,15 @@ Ein Server lässt eine Konsole erst ein, wenn eine Person auf der Seite des Serv
 
 **Ich habe eine Einladung** kommt ohne Handy aus: Geben Sie den Code ein, den Sie von der Person bekommen haben, die den Server betreibt. Hat der Server ein eigenes Zertifikat, vergleichen Sie zuerst den angezeigten Schlüssel mit seinem: Die Einladung wird nur an den Server mit diesem Schlüssel gesendet.
 
-Das Token und der Schlüssel liegen in `sd:/config/pulka/lantern.json`, für diese Konsole versiegelt (verschlüsselt und authentifiziert mit Schlüsseln, die aus denen der Konsole abgeleitet sind): Eine Kopie der SD-Karte öffnet anderswo nichts. *Abmelden* im Profil des Servers oder das Löschen des Servers löscht sie; die Geräteliste des Servers selbst räumen Sie auf seiner Seite auf.
+Das Token und der Schlüssel liegen in `sd:/config/pulka/lantern.json`, für diese Konsole versiegelt (verschlüsselt und authentifiziert mit Schlüsseln, die aus denen der Konsole abgeleitet sind): Eine Kopie der SD-Karte öffnet anderswo nichts. *Abmelden* unter *Mein Konto* bittet den Server, den Zugang dieser Konsole zu entziehen, und löscht sie dann, was auch immer er antwortet; das Löschen des Servers oder eine neue Adresse bewirkt dasselbe. Ist der Server nicht erreichbar, sagt Pulka es: Diese Konsole bleibt in seiner Geräteliste, bis Sie sie dort entfernen.
 
 **Sitzung geschlossen.** Wenn der Server diese Konsole nicht mehr annimmt (weil sie dort zum Beispiel aus der Geräteliste entfernt wurde), sagt Pulka, dass Ihre Sitzung geschlossen wurde, und bietet an, sich erneut anzumelden. Name, Adressen und Einstellungen des Servers bleiben erhalten.
+
+## Ihr Konto auf dem Server
+
+**Mein Konto**, unter der Schaltfläche **Server** im *Katalog*, wenn der Server Konten hat, oder **Diese Konsole** im Profil des Servers zeigt, was der Server über Sie sagt: Ihren Namen dort und was Sie dürfen, Ihre Geräte und Ihre letzte Aktivität, die Sie löschen können. Die Kontoseite des Servers öffnet sich per QR-Code auf Ihrem Telefon, und auch **Abmelden** ist dort. **Über diesen Server**, unter derselben Schaltfläche, zeigt die Adresse des Servers, seine Software, seinen Schlüssel und was er über sich selbst sagt.
+
+**Früher angemeldet.** Bei der Anmeldung bittet Pulka den Server um den Katalog, die Cheats, die Spielstände, die Anfragen, das Konto und die Nachrichten (für sie gibt es in Pulka noch keinen Bildschirm); der Server gewährt, was er hat und dem Sie zustimmen. Ein Zugang bekommt später keine Rechte dazu. Eine Konsole, die sich angemeldet hat, bevor Pulka nach dem Konto fragte, funktioniert wie bisher, und die Glocke bietet **Erneut anmelden** an, um das Konto zu sehen; lassen Sie es, ändert sich sonst nichts. Nach der erneuten Anmeldung wird der alte Zugang auf dem Server entzogen.
 
 ## Was ein Server anbietet
 
@@ -66,7 +72,7 @@ Jede Verbindung ist HTTPS mit verifiziertem Zertifikat; keine Einstellung schalt
 
 - Einem Server mit einem Zertifikat einer bekannten Autorität (zum Beispiel Let's Encrypt) wird so vertraut, wie er ist.
 - Bei einem Server **in Ihrem Netzwerk** mit einem eigenen Zertifikat zeigt die Kopplung neben dem Code den Fingerabdruck seines Schlüssels. Vergleichen Sie ihn mit dem, den der Server zeigt; einmal gekoppelt, wird dem Server nur noch mit diesem Schlüssel vertraut (gepinnt).
-- Wird der Server neu installiert oder bekommt er ein neues Zertifikat, zeigt er einen anderen Schlüssel: Pulka lehnt ihn ab. Wählen Sie *Abmelden* im Profil des Servers und melden Sie sich erneut an, nachdem Sie den neuen Schlüssel verglichen haben.
+- Wird der Server neu installiert oder bekommt er ein neues Zertifikat, zeigt er einen anderen Schlüssel: Pulka lehnt ihn ab. Wählen Sie *Diese Konsole › Abmelden* im Profil des Servers und melden Sie sich erneut an, nachdem Sie den neuen Schlüssel verglichen haben.
 
 ## Wo die Server gespeichert sind
 

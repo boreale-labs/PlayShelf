@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 fce5fefe897d -->
+<!-- translated from docs/troubleshooting.md, sha256 7ab944a35d03 -->
 # Resolução de problemas
 
 O que fazer quando não é possível ler um catálogo, um servidor não é encontrado, uma transferência falha ou um jogo instalado não arranca, e como enviar um relatório.
@@ -9,7 +9,7 @@ O que fazer quando não é possível ler um catálogo, um servidor não é encon
 
 - **Sessão não iniciada**: inicie sessão a partir da pergunta que o Pulka faz ou do perfil do servidor. Veja [Emparelhamento](servers.md#emparelhamento).
 - **a sua sessão foi fechada**: o servidor já não aceita esta consola, porque foi retirada aí ou o seu acesso expirou. Inicie sessão de novo quando o Pulka o propuser.
-- **recusado (a chave do servidor não é a que foi fixada)**: o servidor foi reinstalado ou recebeu outro certificado. Escolha *Terminar sessão* no perfil do servidor e inicie sessão de novo, depois de comparar a nova chave. Veja [Certificados](servers.md#certificados).
+- **recusado (a chave do servidor não é a que foi fixada)**: o servidor foi reinstalado ou recebeu outro certificado. Escolha *Esta consola › Terminar sessão* no perfil do servidor e inicie sessão de novo, depois de comparar a nova chave. Veja [Certificados](servers.md#certificados).
 - **outro servidor que não o que foi emparelhado**: o endereço responde agora com outro servidor; verifique-o, ou emparelhe de novo.
 - **o servidor não fala Lantern**: o endereço não é o de um servidor Lantern. Um servidor de outro tipo precisa de uma [ponte](https://github.com/boreale-labs/lantern-bridge).
 

@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 fce5fefe897d -->
+<!-- translated from docs/troubleshooting.md, sha256 7ab944a35d03 -->
 # Problemen oplossen
 
 Wat te doen als een catalogus niet kan worden gelezen, een server niet wordt gevonden, een download mislukt of een geïnstalleerde game niet start, en hoe je een rapport verstuurt.
@@ -9,7 +9,7 @@ Wat te doen als een catalogus niet kan worden gelezen, een server niet wordt gev
 
 - **Niet ingelogd**: log in vanuit de vraag die Pulka stelt of het profiel van de server. Zie [Koppeling](servers.md#koppeling).
 - **je sessie is gesloten**: de server accepteert deze console niet meer, omdat hij daar is verwijderd of zijn toegang is verlopen. Log opnieuw in als Pulka dat aanbiedt.
-- **geweigerd (de sleutel van de server is niet de gepinde)**: de server is opnieuw geïnstalleerd of kreeg een ander certificaat. Kies *Uitloggen* in het profiel van de server en log opnieuw in, na vergelijking van de nieuwe sleutel. Zie [Certificaten](servers.md#certificaten).
+- **geweigerd (de sleutel van de server is niet de gepinde)**: de server is opnieuw geïnstalleerd of kreeg een ander certificaat. Kies *Deze console › Afmelden* in het profiel van de server en log opnieuw in, na vergelijking van de nieuwe sleutel. Zie [Certificaten](servers.md#certificaten).
 - **een andere server dan die was gekoppeld**: het adres wordt nu door een andere server beantwoord; controleer het, of koppel opnieuw.
 - **de server spreekt geen Lantern**: het adres is niet dat van een Lantern-server. Een server van een andere soort heeft een [bridge](https://github.com/boreale-labs/lantern-bridge) nodig.
 

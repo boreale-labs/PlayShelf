@@ -44,10 +44,13 @@ The "sheet" scenario opens a game the demo server has a title sheet for (SPEC.md
 the room it takes once installed, its Details tab with its age ratings, another game's Updates tab with the version names.
 
 The "signin" scenario starts with an access the server no longer takes (PULKA_SIM_SIGN_IN=closed): the question, the
-shared sign-in screen approved by its code, the console signed out from the server's profile, then signed in with an
+shared sign-in screen approved by its code, the console signed out from its account on the server, then signed in with an
 invitation, which must not be in the log.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin]   (needs DISPLAY, xdotool, ImageMagick)
+The "account" scenario starts signed in from before the account was asked for (PULKA_SIM_SIGN_IN=early): the bell's line,
+the account as the server gives it then, signed in again from there, the whole account, then the server's own page.
+
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|account]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -82,8 +85,9 @@ PEERS = SCENARIO == "peers"
 PARENTAL = SCENARIO == "parental"
 CONSOLE = SCENARIO == "console"
 SIGNIN = SCENARIO == "signin"
+ACCOUNT = SCENARIO == "account"
 SHEET = SCENARIO == "sheet"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -198,6 +202,8 @@ if PARENTAL:
     env.setdefault("PULKA_SIM_COMM", "restricted")
 if SIGNIN:
     env.setdefault("PULKA_SIM_SIGN_IN", "closed")   # an access the server no longer takes, then approvals
+if ACCOUNT:
+    env.setdefault("PULKA_SIM_SIGN_IN", "early")    # an access from before the account was asked for, then approvals
 
 if CONSOLE:
     env.setdefault("PULKA_SIM_PEER", "switch2")
@@ -524,6 +530,7 @@ JOURNAL_BUDGET = {
     "parental": (300, 20000, None, None),
     "console": (300, 20000, None, None),
     "signin": (250, 16000, None, None),
+    "account": (250, 16000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -728,8 +735,8 @@ if CONSOLE:
     finish()
 
 # The "signin" scenario: the server closed this console's session; signed in
-# again by the code, signed out from the server's profile, then in again with
-# an invitation.
+# again by the code, signed out from its account there, then in again with an
+# invitation.
 if SIGNIN:
     servers_path = os.path.join(run_dir, "pulka_data", "servers.json")
 
@@ -752,8 +759,12 @@ if SIGNIN:
     key("Return")
     go_to("This console")
     shot("03_signed_in")
+    key("Return")                # the account on the server
+    time.sleep(1)
+    shot("04_account")
+    key("Down", 4)               # Sign out, the last of its actions
     key("Return")
-    shot("04_sign_out")
+    shot("05_sign_out")
     key("Right")
     key("Return")
     time.sleep(1)
@@ -764,18 +775,60 @@ if SIGNIN:
     key("Return")
     time.sleep(1)
     subprocess.run(["xdotool", "type", "--delay", "40", "MZ7Q-4KHP-XW2N-8TRD"], env=env)
-    shot("05_invitation")
+    shot("06_invitation")
     if signed_in():
         fail("signed in before the invitation was sent")
     key("Return")
     time.sleep(1)
-    shot("06_approved")
+    shot("07_approved")
     time.sleep(4)
     if not signed_in():
         fail("the invitation did not sign this console in")
     for path in [os.path.join(OUT, "app.log")] + glob.glob(os.path.join(run_dir, "pulka_data", "logs", "**", "*"), recursive=True):
         if os.path.isfile(path) and "MZ7Q" in open(path, errors="replace").read().upper():
             fail("the invitation code is in " + os.path.basename(path))
+    finish()
+
+# The "account" scenario: signed in before Pulka asked for the account. The
+# bell offers to sign in again; nothing asks for it otherwise.
+if ACCOUNT:
+    servers_path = os.path.join(run_dir, "pulka_data", "servers.json")
+
+    def asked():
+        return json.load(open(servers_path))["servers"][0].get("asked", [])
+
+    time.sleep(3)                # Home reads the server
+    if focused() in ("Cancel", "Sign in again"):
+        fail("an access that still works was asked to sign in again")
+    key("Down", 2)               # the Catalogue
+    key("Right")
+    key("Return")                # the server's sheet
+    go_to("My account")
+    shot("01_server_sheet")
+    key("Return")
+    time.sleep(1)
+    shot("02_limited")           # what this access may read, and signing in again for the rest
+    key("Escape")
+    line = "Sign in to Demo shelf again to see your account there"
+    key("y")                     # the bell
+    go_to(line)
+    shot("03_bell")
+    key("Return")
+    time.sleep(7)                # approved, and the screen closed by itself
+    if "account" not in asked():
+        fail(f"signed in again, servers.json does not say the account was asked for ({asked()})")
+    shot("04_signed_in_again")   # back on the Catalogue
+    key("Return")
+    go_to("My account")
+    key("Return")
+    time.sleep(1)
+    shot("05_account")
+    key("Escape")
+    key("Return")
+    go_to("About this server")
+    key("Return")
+    time.sleep(1)
+    shot("06_server")
     finish()
 
 if PEERS:

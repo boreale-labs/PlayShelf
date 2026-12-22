@@ -7,7 +7,11 @@
 #include <aurore.hpp>
 #include <aurore/cadran/util/text.hpp>
 
+#include "action/download_flow.hpp"
+#include "action/notices.hpp"
 #include "activity/sign_in_activity.hpp"
+#include "lantern_app/account.hpp"
+#include "lantern_app/memory_store.hpp"
 #include "lantern_app/platform.hpp"
 #include "lantern_app/sign_in_attempt.hpp"
 #include "ui/ui.hpp"
@@ -21,6 +25,28 @@ lantern_app::SignInWorld make_world()
 {
     auto platform = std::make_shared<lantern_app::Platform>();
     return { platform, &platform->env(), &platform->store(), platform->problem() };
+}
+
+// The access the new one took the place of, withdrawn from the server: its
+// list of devices would show this console twice. Left there while a download
+// still reads with it; an answer that fails changes nothing here.
+void withdraw_replaced(lantern_app::SignIn& attempts, library::Server server)
+{
+    auto old = attempts.take_replaced();
+    if (!old) return;
+    for (const download::Job& j : download_flow::jobs())
+        if (j.state == download::State::Running && j.server_id == server.id) {
+            klog::info("pairing", "the access replaced is still used by a download: left on the server");
+            return;
+        }
+    server.uid = old->uid;
+    ui::in_background("Old access", [server, credentials = std::move(old->credentials)]() {
+        lantern_app::Platform    platform;
+        lantern_app::MemoryStore store;
+        store.held = credentials;
+        std::string why;
+        (void)lantern_app::sign_out(server, platform.env(), store, &why);
+    });
 }
 }   // namespace
 
@@ -52,28 +78,29 @@ void start(const library::Server& server, std::function<void(bool)> done)
             started.reply.detail = aurore::getStr("pulka/pairing/too_many", started.reply.wait);
         return started;
     };
-    service.done = [done](bool signed_in) {
+    service.done = [done, attempts, server](bool signed_in) {
         klog::info("pairing", "sign-in screen closed: {}", signed_in ? "signed in" : "not signed in");
+        if (signed_in) {
+            notices::resolved(std::string(ACCOUNT_NOTICE) + server.id);
+            withdraw_replaced(*attempts, server);
+        }
         if (done) done(signed_in);
     };
     if (!SignInActivity::show(std::move(service)) && done) done(false);
 }
 
-void unpair(const library::Server& server)
+void forget(const library::Server& server)
 {
-    if (server.uid.empty()) {
-        klog::debug("pairing", "unpair: server was not paired, nothing to do");
-        return;
-    }
-    klog::info("pairing", "unpairing a server");
-    lantern_app::FileCredentialStore store;
-    (void)store.erase(server.uid);
     std::vector<library::Server> all = library::load_servers();
     for (library::Server& s : all)
-        if (s.id == server.id) s.uid.clear();
+        if (s.id == server.id) {
+            s.uid.clear();
+            s.asked.clear();
+        }
     std::string why;
-    const bool saved = library::save_servers(all, &why);
-    klog::debug("pairing", "unpair: credential erased, servers.json {}", saved ? "saved" : "not saved: " + why);
+    const bool  saved = library::save_servers(all, &why);
+    if (!saved) klog::error("pairing", "signed out, servers.json not saved: {}", why);
+    notices::resolved(std::string(ACCOUNT_NOTICE) + server.id);
 }
 
 }   // namespace pairing_flow

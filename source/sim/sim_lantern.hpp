@@ -31,7 +31,8 @@ bool available();
 // at each request: the console starts signed out of the demo, whose answer to a
 // sign-in is "ok" (approved at the second question), "pending" (never),
 // "denied" or "expired"; "closed": it starts with an access the demo no longer
-// takes, then as "ok". An invitation is accepted, but for "denied".
+// takes, then as "ok"; "early": with one from before Pulka asked for the
+// account, then as "ok". An invitation is accepted, but for "denied".
 std::unique_ptr<lantern::Transport> transport(lantern::ServerTrust& trust);
 
 // Whether the console starts with an access to the demo.

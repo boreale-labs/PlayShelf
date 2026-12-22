@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 fce5fefe897d -->
+<!-- translated from docs/troubleshooting.md, sha256 7ab944a35d03 -->
 # Risoluzione dei problemi
 
 Che cosa fare quando un catalogo non si legge, un server non si trova, un download non riesce o un gioco installato non si avvia, e come inviare un rapporto.
@@ -9,7 +9,7 @@ Che cosa fare quando un catalogo non si legge, un server non si trova, un downlo
 
 - **Accesso non effettuato**: accedi dalla domanda che Pulka pone o dal profilo del server. Vedi [Abbinamento](servers.md#abbinamento).
 - **la tua sessione è stata chiusa**: il server non accetta più questa console, perché è stata tolta lì o il suo accesso è scaduto. Accedi di nuovo quando Pulka lo propone.
-- **rifiutata (la chiave del server non è quella fissata)**: il server è stato reinstallato o ha ricevuto un altro certificato. Scegli *Esci* nel profilo del server e accedi di nuovo, dopo aver confrontato la nuova chiave. Vedi [Certificati](servers.md#certificati).
+- **rifiutata (la chiave del server non è quella fissata)**: il server è stato reinstallato o ha ricevuto un altro certificato. Scegli *Questa console › Disconnetti* nel profilo del server e accedi di nuovo, dopo aver confrontato la nuova chiave. Vedi [Certificati](servers.md#certificati).
 - **un altro server rispetto a quello che era stato abbinato**: l'indirizzo ora risponde con un altro server; controllalo, oppure abbina di nuovo.
 - **il server non parla Lantern**: l'indirizzo non è quello di un server Lantern. Un server di altro tipo ha bisogno di un [bridge](https://github.com/boreale-labs/lantern-bridge).
 

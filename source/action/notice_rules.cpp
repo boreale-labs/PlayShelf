@@ -19,6 +19,7 @@ notice_logic::Rules table()
         { .id = "atlas_new.", .tab = "catalogue" },
         { .id = "trend.", .tab = "catalogue" },
         { .id = "missing_updates", .tab = "library" },
+        { .id = "account.", .tab = "catalogue" },
         { .id = "downloads_done", .tab = "downloads" },
         { .id = "newer_files", .tab = "home" },
         // The kit's own: a build gone back from or installed, a newer

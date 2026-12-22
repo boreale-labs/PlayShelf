@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 88c184732839 -->
+<!-- translated from docs/servers.md, sha256 9603ed66c04b -->
 # Servidores de biblioteca
 
 Pulka instala desde un servidor de biblioteca que gestionas tú, en un ordenador o un NAS, y que hable [Lantern](https://lantern.boreale.dev): lee el catálogo del servidor y después descarga de él los paquetes, cada uno comprobado con el tamaño y el SHA-256 que el servidor anunció. Se pueden guardar hasta 16 servidores, cada uno con su propia dirección.
@@ -30,9 +30,15 @@ Un servidor deja entrar a una consola cuando una persona lo ha aceptado en el la
 
 **Tengo un código de invitación** evita el teléfono: introduce el código que te ha dado la persona que gestiona el servidor. Cuando el servidor tiene un certificado propio, compara antes la clave mostrada con la suya: la invitación solo se envía al servidor que tiene esa clave.
 
-El token y la clave se guardan en `sd:/config/pulka/lantern.json`, sellados para esta consola (cifrados y autenticados con claves derivadas de las de la propia consola): una copia de la tarjeta SD no abre nada en otro sitio. *Cerrar sesión*, en el perfil del servidor, o eliminar el servidor, los borra; la lista de dispositivos del propio servidor te corresponde ordenarla a ti, en su lado.
+El token y la clave se guardan en `sd:/config/pulka/lantern.json`, sellados para esta consola (cifrados y autenticados con claves derivadas de las de la propia consola): una copia de la tarjeta SD no abre nada en otro sitio. *Cerrar sesión*, en *Mi cuenta*, pide al servidor que retire el acceso de esta consola y después los borra, responda lo que responda; eliminar el servidor o cambiar su dirección hace lo mismo. Si no se puede contactar con el servidor, Pulka lo dice: esta consola sigue en su lista de dispositivos hasta que la quites allí.
 
 **Sesión cerrada.** Cuando el servidor deja de aceptar esta consola (porque se quitó de su lista de dispositivos, por ejemplo), Pulka dice que tu sesión se ha cerrado y ofrece iniciarla de nuevo. El nombre, las direcciones y los ajustes del servidor se conservan.
+
+## Tu cuenta en el servidor
+
+**Mi cuenta**, en el botón **Servidor** del *Catálogo* cuando el servidor tiene cuentas, o **Esta consola** en el perfil del servidor, muestra lo que el servidor dice de ti: tu nombre allí y lo que puedes hacer, tus dispositivos y tu actividad reciente, que puedes borrar. La página de cuenta del servidor se abre en tu teléfono con un código QR, y **Cerrar sesión** también está ahí. **Acerca de este servidor**, en el mismo botón, muestra la dirección del servidor, su software, su clave y lo que dice de sí mismo.
+
+**Sesión iniciada antes.** Al iniciar sesión, Pulka pide al servidor el catálogo, los trucos, las partidas guardadas, las peticiones, la cuenta y los mensajes (aún no tienen pantalla en Pulka); el servidor concede lo que tiene y lo que aceptas. Un acceso no gana derechos después. Una consola que inició sesión antes de que Pulka pidiera la cuenta sigue funcionando como antes, y la campana ofrece **Iniciar sesión de nuevo** para verla; si no lo haces, nada más cambia. Una vez iniciada la sesión de nuevo, su acceso anterior se retira del servidor.
 
 ## Qué ofrece un servidor
 
@@ -66,7 +72,7 @@ Cada conexión es HTTPS con su certificado verificado; ningún ajuste desactiva 
 
 - Un servidor con un certificado de una autoridad conocida (Let's Encrypt, por ejemplo) es de confianza tal cual.
 - Un servidor **en tu red** con un certificado propio: el emparejamiento muestra la huella de su clave, junto al código. Compárala con la que muestra el servidor; una vez emparejado, el servidor es de confianza solo con esa clave (anclada).
-- Si se reinstala, o recibe un certificado nuevo, el servidor muestra otra clave: Pulka la rechaza. Elige *Cerrar sesión* en el perfil del servidor e inicia sesión de nuevo, tras comparar la nueva clave.
+- Si se reinstala, o recibe un certificado nuevo, el servidor muestra otra clave: Pulka la rechaza. Elige *Esta consola › Cerrar sesión* en el perfil del servidor e inicia sesión de nuevo, tras comparar la nueva clave.
 
 ## Dónde se guardan los servidores
 

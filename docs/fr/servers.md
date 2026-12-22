@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 88c184732839 -->
+<!-- translated from docs/servers.md, sha256 9603ed66c04b -->
 # Serveurs de bibliothèque
 
 Pulka installe depuis un serveur de bibliothèque que vous faites tourner vous-même, sur un ordinateur ou un NAS, et qui parle [Lantern](https://lantern.boreale.dev) : il lit le catalogue du serveur, puis télécharge les paquets, chacun vérifié d'après la taille et le SHA-256 annoncés par le serveur. Jusqu'à 16 serveurs peuvent être gardés, chacun avec ses adresses.
@@ -30,9 +30,15 @@ Un serveur laisse entrer une console quand une personne a donné son accord côt
 
 **J'ai un code d'invitation** se passe du téléphone : saisissez le code donné par la personne qui gère le serveur. Quand le serveur a un certificat à lui, comparez d'abord la clé affichée avec la sienne : l'invitation n'est envoyée qu'au serveur qui a cette clé.
 
-Le jeton et la clé sont gardés dans `sd:/config/pulka/lantern.json`, scellés pour cette console (chiffrés et authentifiés avec des clés dérivées de celle de la console) : une copie de la carte SD n'ouvre rien ailleurs. *Se déconnecter*, dans le profil du serveur, ou supprimer le serveur, les efface ; la liste des appareils du serveur reste à ranger de son côté.
+Le jeton et la clé sont gardés dans `sd:/config/pulka/lantern.json`, scellés pour cette console (chiffrés et authentifiés avec des clés dérivées de celle de la console) : une copie de la carte SD n'ouvre rien ailleurs. *Se déconnecter*, dans *Mon compte*, demande au serveur de retirer l'accès de cette console, puis les efface quelle que soit sa réponse ; supprimer le serveur ou changer son adresse fait de même. Quand le serveur est injoignable, Pulka le dit : cette console reste dans sa liste d'appareils jusqu'à ce que vous l'en retiriez.
 
 **Session fermée.** Quand le serveur n'accepte plus cette console (elle a été retirée de sa liste d'appareils, par exemple), Pulka dit que votre session a été fermée et propose de vous reconnecter. Le nom, les adresses et les réglages du serveur restent.
+
+## Votre compte sur le serveur
+
+**Mon compte**, dans la pastille **Serveur** du *Catalogue* quand le serveur a des comptes, ou **Cette console** dans le profil du serveur, montre ce que le serveur dit de vous : votre nom là-bas et ce que vous pouvez y faire, vos appareils et votre activité récente, que vous pouvez effacer. La page de compte du serveur s'ouvre sur votre téléphone avec un QR code, et **Se déconnecter** s'y trouve aussi. **À propos de ce serveur**, dans la même pastille, montre l'adresse du serveur, son logiciel, sa clé et ce qu'il dit de lui-même.
+
+**Connectée avant.** À la connexion, Pulka demande au serveur le catalogue, les cheats, les sauvegardes, les demandes, le compte et les messages (ils n'ont pas encore d'écran dans Pulka) ; le serveur accorde ce qu'il a et ce que vous acceptez. Un accès ne gagne aucun droit par la suite. Une console connectée avant que Pulka demande le compte marche comme avant, et la cloche propose **Se reconnecter** pour voir le compte ; si vous n'y touchez pas, rien d'autre ne change. Une fois la console reconnectée, son ancien accès est retiré du serveur.
 
 ## Ce qu'un serveur offre
 
@@ -66,7 +72,7 @@ Toute connexion est en HTTPS avec son certificat vérifié ; aucun réglage ne d
 
 - Un serveur avec un certificat d'une autorité connue (Let's Encrypt, par exemple) est approuvé tel quel.
 - Un serveur **sur votre réseau** avec un certificat à lui : l'appairage montre l'empreinte de sa clé, à côté du code. Comparez-la à celle que le serveur affiche ; une fois appairé, le serveur n'est approuvé qu'avec cette clé (épinglée).
-- Réinstallé, ou doté d'un nouveau certificat, le serveur montre une autre clé : Pulka la refuse. Choisissez *Se déconnecter* dans le profil du serveur, puis reconnectez-vous après avoir comparé la nouvelle clé.
+- Réinstallé, ou doté d'un nouveau certificat, le serveur montre une autre clé : Pulka la refuse. Choisissez *Cette console › Se déconnecter* dans le profil du serveur, puis reconnectez-vous après avoir comparé la nouvelle clé.
 
 ## Où sont gardés les serveurs
 

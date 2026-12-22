@@ -164,6 +164,8 @@ void test_code()
     CHECK(s.offer.interval == 5 && s.offer.expires_in == 600 && s.offer.fingerprint == short_of("lan key"));
     CHECK(c.script.hosts == std::vector<std::string>{ LAN });
     CHECK(c.script.bodies[0].contains("\"Den console\"") && !c.script.bodies[0].contains("invitation"));
+    // All that Pulka can use is asked for, and which app asks is said.
+    for (const char* sent : { "\"account\"", "\"messages\"", "\"library\"", "\"Pulka\"", "\"test\"" }) CHECK(c.script.bodies[0].contains(sent));
 
     CHECK(s.ask().outcome == Outcome::PENDING);
     const auto slow = s.ask();
@@ -179,6 +181,7 @@ void test_code()
     CHECK(kept->second.token == "et_fictional_token_0001" && kept->second.key && kept->second.spki);
     const auto servers = library::load_servers();
     CHECK(servers[0].uid == "u-1" && servers[0].name == "Living room shelf");
+    CHECK(std::ranges::equal(servers[0].asked, SCOPES) && !c.sign_in.take_replaced());
     CHECK(!fs::read(library::servers_file()).contains("et_fictional"));
 }
 
@@ -249,6 +252,25 @@ void test_known_server()
     CHECK(changed.reply.known_key == short_of("lan key") && changed.reply.seen_key == short_of("new key"));
 }
 
+// Signed in again: the access replaced is handed over once, to be withdrawn.
+void test_replaced()
+{
+    Case                 c(saved(LAN, WAN, "u-1"));
+    const std::string    key = "lan key";
+    lantern::Credentials old;
+    old.token = "et_before";
+    old.spki  = lantern::Sha256::of(std::as_bytes(std::span(key)));
+    c.card.kept["u-1"] = old;
+    c.script.polls = { 200 };
+    auto        s = c.sign_in.start({ "Den", "" });
+    std::string why;
+    if (!CHECK(s.ask().outcome == Outcome::APPROVED)) return;
+    CHECK(!c.sign_in.take_replaced() && c.card.kept["u-1"].token == "et_before");   // until the new one is kept
+    CHECK(s.keep(&why) && c.card.kept["u-1"].token == "et_fictional_token_0001");
+    const auto replaced = c.sign_in.take_replaced();
+    CHECK(replaced && replaced->uid == "u-1" && replaced->credentials.token == "et_before" && !c.sign_in.take_replaced());
+}
+
 void test_failures()
 {
     {
@@ -294,6 +316,7 @@ int main()
     test_keep_fails();
     test_invitation();
     test_known_server();
+    test_replaced();
     test_failures();
     CHECK_DONE("lantern sign-in: code, invitation, key kept or changed, failures, both files or none passed");
 }

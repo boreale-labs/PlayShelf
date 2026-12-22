@@ -12,6 +12,7 @@
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/cadran_modal.hpp>
 
+#include "action/account_flow.hpp"
 #include "action/download_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/library_icons.hpp"
@@ -19,6 +20,7 @@
 #include "action/popular_flow.hpp"
 #include "action/services_flow.hpp"
 #include "activity/tabs.hpp"
+#include "kit_text.hpp"
 #include "library/servers.hpp"
 #include "tab/filter_sheet.hpp"
 #include "ui/ui.hpp"
@@ -620,6 +622,15 @@ void CatalogueTab::server_sheet()
                              "refresh", "", "pulka/library/group_this"_i18n);
         choices.emplace_back("pulka/library/edit_server"_i18n, [copy, saved]() { library_flow::edit(copy, saved); },
                              "pencil", "", "pulka/library/group_this"_i18n);
+        // Who runs it and the person's account there, once signed in.
+        if (!copy.uid.empty()) {
+            const auto changed = ui::guarded(this->alive, [this, id = copy.id](bool signed_in) { this->access_changed(id, signed_in); });
+            if (this->shown_data && this->shown_data->fetch.account)
+                choices.emplace_back(kit_text::str("account/title"), [copy, changed]() { account_flow::open(copy, changed); }, "user", "",
+                                     "pulka/library/group_this"_i18n);
+            choices.emplace_back("pulka/library/about_server"_i18n, [copy, changed]() { account_flow::open_server(copy, changed); }, "info",
+                                 "", "pulka/library/group_this"_i18n);
+        }
         // The server's services, once its catalogue is read.
         if (const auto data = this->shown_data; data && services_flow::offered(*data)) {
             if (data->fetch.cheats)
@@ -715,6 +726,15 @@ void CatalogueTab::search()
                         s_query = q;
                         this->refresh();
                     }));
+}
+
+void CatalogueTab::access_changed(const std::string& server_id, bool signed_in)
+{
+    if (server_id != s_server_id) return;
+    klog::info("catalogue", "the server's access changed: {}", signed_in ? "signed in again" : "signed out");
+    // Signed out on purpose: said in place, rather than asked to sign in.
+    this->why_failed = signed_in ? "" : "pulka/pairing/not_paired"_i18n;
+    this->refresh();
 }
 
 void CatalogueTab::after_saved(const std::string& saved_id)

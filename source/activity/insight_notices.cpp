@@ -8,14 +8,17 @@
 
 #include <aurore.hpp>
 
+#include "action/account_flow.hpp"
 #include "action/changes_flow.hpp"
 #include "action/download_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/library_flow.hpp"
 #include "action/notices.hpp"
+#include "action/pairing_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "activity/storage_activity.hpp"
 #include "activity/tabs.hpp"
+#include "kit_text.hpp"
 #include "library/news.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
@@ -246,6 +249,17 @@ void publish(const insights::Snapshot& s)
                      print_of(s.missing, [](const insights::Missing& m) { return std::format("{:016x}.{}", m.id, m.newest); }));
     } else
         notices::clear("missing_updates");
+
+    // A server with an account this console signed in too early to see: for
+    // information, once a server. Its access works as before.
+    for (const library::Server& server : library::load_servers()) {
+        const auto l = library_flow::loaded(server.id);
+        if (!l || server.uid.empty()) continue;
+        notices::toggle_or_resolve(
+            true, l->fetch.account_again, std::string(pairing_flow::ACCOUNT_NOTICE) + server.id, notices::Level::Info,
+            aurore::getStr("pulka/notices/account_again", server.name), "pulka/notices/account_again_detail"_i18n,
+            kit_text::str("account/again"), [server]() { account_flow::sign_in_again(server); }, server.uid);
+    }
 
     // The SD card nearly full: ignored or not, over once there is room again.
     if (insights::nearly_full(s.space)) {

@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 88c184732839 -->
+<!-- translated from docs/servers.md, sha256 9603ed66c04b -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você próprio gere, num computador ou num NAS, e que fale [Lantern](https://lantern.boreale.dev): lê o catálogo do servidor e depois descarrega dele os pacotes, cada um verificado em função do tamanho e do SHA-256 que o servidor anunciou. Podem ser guardados até 16 servidores, cada um com o seu endereço.
@@ -30,9 +30,15 @@ Um servidor deixa entrar uma consola quando uma pessoa deu o seu acordo do lado 
 
 **Tenho um código de convite** dispensa o telemóvel: introduza o código que lhe deu a pessoa que gere o servidor. Quando o servidor tem um certificado próprio, compare primeiro a chave mostrada com a dele: o convite só é enviado ao servidor que tem essa chave.
 
-O token e a chave ficam guardados em `sd:/config/pulka/lantern.json`, selados para esta consola (cifrados e autenticados com chaves derivadas das da própria consola): uma cópia do cartão SD não abre nada noutro lado. *Terminar sessão*, no perfil do servidor, ou eliminar o servidor, apaga-os; a lista de dispositivos do próprio servidor é consigo, para arrumar do seu lado.
+O token e a chave ficam guardados em `sd:/config/pulka/lantern.json`, selados para esta consola (cifrados e autenticados com chaves derivadas das da própria consola): uma cópia do cartão SD não abre nada noutro lado. *Terminar sessão*, em *A minha conta*, pede ao servidor que retire o acesso desta consola e depois apaga-os, seja qual for a resposta; eliminar o servidor ou mudar o seu endereço faz o mesmo. Quando não é possível contactar o servidor, o Pulka di-lo: esta consola fica na lista de dispositivos dele até a retirar de lá.
 
 **Sessão fechada.** Quando o servidor deixa de aceitar esta consola (por ter sido retirada da sua lista de dispositivos, por exemplo), o Pulka diz que a sua sessão foi fechada e propõe iniciá-la de novo. O nome, os endereços e as definições do servidor mantêm-se.
+
+## A sua conta no servidor
+
+**A minha conta**, no botão **Servidor** do *Catálogo* quando o servidor tem contas, ou **Esta consola** no perfil do servidor, mostra o que o servidor diz de si: o seu nome lá e o que pode fazer, os seus dispositivos e a sua atividade recente, que pode apagar. A página de conta do servidor abre-se no seu telemóvel com um código QR, e **Terminar sessão** também está lá. **Acerca deste servidor**, no mesmo botão, mostra o endereço do servidor, o seu software, a sua chave e o que ele diz de si próprio.
+
+**Sessão iniciada antes.** Ao iniciar sessão, o Pulka pede ao servidor o catálogo, os cheats, os dados guardados, os pedidos, a conta e as mensagens (ainda não têm ecrã no Pulka); o servidor concede o que tem e o que aceitar. Um acesso não ganha direitos depois. Uma consola que iniciou sessão antes de o Pulka pedir a conta continua a funcionar como antes, e o sino propõe **Iniciar sessão de novo** para a ver; se não o fizer, nada mais muda. Depois de iniciar sessão de novo, o acesso antigo é retirado do servidor.
 
 ## O que um servidor oferece
 
@@ -66,7 +72,7 @@ Cada ligação é HTTPS com o seu certificado verificado; nenhuma definição de
 
 - Um servidor com um certificado de uma autoridade conhecida (Let's Encrypt, por exemplo) é de confiança tal como está.
 - Um servidor **na sua rede** com um certificado próprio: o emparelhamento mostra a impressão digital da sua chave, junto ao código. Compare-a com a que o servidor mostra; depois de emparelhado, o servidor é de confiança apenas com essa chave (fixada).
-- Reinstalado, ou com um novo certificado, o servidor mostra outra chave: o Pulka recusa-a. Escolha *Terminar sessão* no perfil do servidor e inicie sessão de novo, depois de comparar a nova chave.
+- Reinstalado, ou com um novo certificado, o servidor mostra outra chave: o Pulka recusa-a. Escolha *Esta consola › Terminar sessão* no perfil do servidor e inicie sessão de novo, depois de comparar a nova chave.
 
 ## Onde ficam guardados os servidores
 

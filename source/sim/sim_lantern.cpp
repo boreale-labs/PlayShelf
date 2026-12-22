@@ -16,6 +16,7 @@
 #include <lantern/lantern.hpp>
 
 #include "action/peer_flow.hpp"
+#include "core/local_time.h"
 #include "core/sim_env.h"
 #include "sim/sim_demo.hpp"
 
@@ -133,6 +134,7 @@ std::string sign_in_mode()
 constexpr std::string_view DEMO_KEY = "the demo server's key";
 constexpr const char*      TOKEN = "demo-token";
 constexpr const char*      CLOSED_TOKEN = "demo-closed-token";
+constexpr const char*      EARLY_TOKEN = "demo-early-token";   // from before the account was asked for
 
 // The access kept for the demo and the questions asked about its code. A
 // transport and a store are made for each operation, on any thread.
@@ -153,7 +155,7 @@ SignIn& signing()
         s.started = true;
         if (signed_in_at_start()) {
             lantern::Credentials c;
-            c.token = sign_in_mode().empty() ? TOKEN : CLOSED_TOKEN;
+            c.token = sign_in_mode().empty() ? TOKEN : sign_in_mode() == "early" ? EARLY_TOKEN : CLOSED_TOKEN;
             s.kept = std::move(c);
         }
     }
@@ -168,6 +170,78 @@ std::string handshake_with_pairing(const std::string& text)
     doc["features"]["pairing"]    = 1;
     doc["features"]["signatures"] = 1;
     return doc.dump();
+}
+
+// The handshake of an access that cannot read its account.
+std::string handshake_without_account(const std::string& text)
+{
+    auto doc = nlohmann::json::parse(text, nullptr, false);
+    if (!doc.is_object()) return text;
+    doc["account"]["scopes"] = { "library" };
+    return doc.dump();
+}
+
+std::string utc(std::time_t t)
+{
+    char out[32];
+    std::strftime(out, sizeof out, "%Y-%m-%dT%H:%M:00Z", std::gmtime(&t));
+    return out;
+}
+
+// The demo's account (§ 5.8), its activity cleared once it was asked to.
+struct Account
+{
+    std::mutex lock;
+    bool       cleared = false;
+};
+Account& account()
+{
+    static Account a;
+    return a;
+}
+
+nlohmann::json device(const char* id, const std::string& name, const char* app, std::time_t used)
+{
+    return { { "id", id }, { "device", name }, { "app", { { "name", app }, { "version", "1.0.0" } } }, { "scopes", { "library", "account" } },
+             { "bound", true }, { "created", "2026-10-30T18:00:00Z" }, { "last_used", utc(used) } };
+}
+
+nlohmann::json activity(const char* id, const char* kind, std::time_t when, const char* title_id = "", const char* name = "")
+{
+    nlohmann::json j{ { "id", id }, { "kind", kind }, { "time", utc(when) }, { "device", "Living room Switch" } };
+    if (*title_id) j.update({ { "platform", "switch" }, { "title_id", title_id } });
+    if (*name) j["name"] = name;
+    return j;
+}
+
+// `path` past "/account", "" for a route there is none of.
+std::string account_answer(const std::string& path, bool early)
+{
+    u64 clock = 0;   // the simulated console's (PULKA_SIM_NOW), so its screens do not change with the day
+    time_local_now(&clock, nullptr);
+    const std::time_t now = (std::time_t)clock;
+    nlohmann::json    mine = device("d_1", "Living room Switch", "Pulka", now);
+    mine["current"] = true;
+    if (early) mine["scopes"] = { "library" };
+    if (path.empty()) {
+        nlohmann::json doc{ { "schema", 1 }, { "name", "Noor" }, { "state", "active" }, { "created", "2026-10-30T18:00:00Z" },
+                            { "device", mine }, { "totals", nlohmann::json::object() } };
+        if (!early) {
+            doc["scopes"]            = { "library", "account" };
+            doc["totals"]["devices"] = 2;
+        }
+        return doc.dump();
+    }
+    if (path == "/devices")
+        return nlohmann::json{ { "schema", 1 }, { "total", 2 }, { "next", nullptr },
+                               { "items", { mine, device("d_2", "Noor's tablet", "ExampleShelf", now - 26 * 3600) } } }.dump();
+    if (path != "/activity") return "";
+    const std::lock_guard hold(account().lock);
+    nlohmann::json        items = nlohmann::json::array();
+    if (!account().cleared)
+        items = { activity("a_3", "download", now - 40 * 60, "0100DE0000010000", "Starlight Garden"),
+                  activity("a_2", "save", now - 3 * 3600, "0100DE0000020000", "Copper Canyon Rally"), activity("a_1", "signed_in", now - 4 * 24 * 3600) };
+    return nlohmann::json{ { "schema", 1 }, { "total", items.size() }, { "next", nullptr }, { "items", items } }.dump();
 }
 
 class DemoTransport final : public lantern::Transport
@@ -195,9 +269,24 @@ class DemoTransport final : public lantern::Transport
         std::string body;
         if (header_of(r, "Authorization").ends_with(CLOSED_TOKEN))
             return answer(h, 401, "{\"status\": 401, \"code\": \"unauthorized\"}", "application/problem+json");
+        const bool early = header_of(r, "Authorization").ends_with(EARLY_TOKEN);
+        if (constexpr std::string_view mine = "/api/lantern/v1/account"; path.starts_with(mine)) {
+            const std::string rest = path.substr(mine.size());
+            if (r.method == lantern::Method::delete_) {
+                if (rest == "/activity") {
+                    const std::lock_guard hold(account().lock);
+                    account().cleared = true;
+                }
+                return answer(h, 204, "", "application/json");
+            }
+            if (early && !rest.empty()) return answer(h, 403, "{\"status\": 403, \"code\": \"forbidden\"}", "application/problem+json");
+            body = account_answer(rest, early);
+            return body.empty() ? answer(h, 404, "{\"status\": 404}", "application/problem+json") : answer(h, 200, body, "application/json");
+        }
         if (path == "/.well-known/lantern") {
             if (!read_file(dir + "/lantern/handshake.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             if (!peer_mode().empty()) body = handshake_with_peers(body);
+            if (early) body = handshake_without_account(body);
             return answer(h, 200, sign_in_mode().empty() ? body : handshake_with_pairing(body), "application/json");
         }
         if (constexpr std::string_view pairing = "/api/lantern/v1/pairing"; path.starts_with(pairing))
@@ -251,7 +340,7 @@ class DemoTransport final : public lantern::Transport
             if (mode == "pending" || mode == "expired" || s.approved || s.asked < 2) return answer(h, 202, "", "application/json");
             s.approved = true;
         }
-        return answer(h, 200, std::string("{\"schema\": 1, \"token\": \"") + TOKEN + "\", \"scopes\": [\"library\"], \"bound\": true}",
+        return answer(h, 200, std::string("{\"schema\": 1, \"token\": \"") + TOKEN + "\", \"scopes\": [\"library\", \"account\"], \"bound\": true}",
                       "application/json");
     }
 
@@ -378,7 +467,7 @@ std::unique_ptr<lantern::Transport> transport(lantern::ServerTrust& trust) { ret
 bool signed_in_at_start()
 {
     const std::string mode = sign_in_mode();
-    return mode.empty() || mode == "closed";
+    return mode.empty() || mode == "closed" || mode == "early";
 }
 
 std::vector<lantern_app::PeerAddress> peers()

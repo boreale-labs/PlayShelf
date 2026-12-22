@@ -3,7 +3,8 @@
 // Library with those games), the games new on the servers (Home), the
 // wishlist's games a server has (their page) or out today (Atlas'
 // changes.json), the games new on the Switch or read much more lately worth
-// the player's eye (library/news), the updates the servers lack yet, the SD card nearly full (Storage), the downloads installed or failed
+// the player's eye (library/news), the updates the servers lack yet, a
+// server whose account needs a new sign-in to be seen, the SD card nearly full (Storage), the downloads installed or failed
 // (Downloads). Here, with the screens, as each entry's action opens one.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once

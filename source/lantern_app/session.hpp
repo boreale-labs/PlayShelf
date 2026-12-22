@@ -8,7 +8,9 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <lantern/lantern.hpp>
@@ -19,6 +21,11 @@
 
 namespace lantern_app
 {
+
+// What this console asks to be allowed when it pairs: all that Pulka can use.
+// A server ignores the scopes it does not know and gives those of the account
+// alone (SPEC.md § 5.2), so an older one pairs as before.
+inline constexpr std::string_view SCOPES[] = { "library", "saves", "cheats", "requests", "account", "messages" };
 
 // What the platform provides; `trust` is the one the transport was made with.
 struct Env
@@ -50,6 +57,8 @@ struct Fetched
     std::string     name;       // the server's own (handshake)
     std::string     uid;
     bool            cheats = false, saves = false, requests = false;   // what the server offers besides packages
+    bool            account = false;         // the server has an account to show (§ 5.8)
+    bool            account_again = false;   // signing in again would let this console read it (may_gain_account)
     std::vector<ServerTitle> titles;   // its sheets for the games of the catalogue (the first MAX_SHEETS)
 };
 
@@ -61,6 +70,16 @@ bool session_closed(const lantern::Error& e);
 std::string describe(const lantern::Error& e);
 // "category: detail" of it.
 std::string plain(const lantern::Error& e);
+
+// "Not signed in for that yet": the server offers accounts, this console's
+// token cannot read its own, and the console never asked (it paired with an
+// earlier Pulka: a token never gains a scope). Not when it asked and was
+// refused: asking again would give the same.
+bool may_gain_account(const library::Server& server, const lantern::Client& client);
+bool has_scope(std::span<const lantern::String> scopes, std::string_view scope);
+
+// An error that means no answer: no connection, or a proxy whose server is away.
+bool unreachable(const lantern::Error& e);
 
 // The address to use: the one set, or in Auto the LAN one when its
 // handshake answers, else the WAN one. "" when there is none.
@@ -81,10 +100,14 @@ struct Connected
     std::optional<lantern::Client> client;
     std::string                  endpoint;
     bool                         on_lan = false;
+    bool                         unreachable = false;   // Failed: it did not answer
     std::string                  name, uid;
     std::string                  grant_key;   // the handshake's `peers.key` as 64 hex digits, "" when it gives none
 };
 Connected connect(const library::Server& server, Env& env, lantern::CredentialStore& store);
+// The same without signing in: Ok once the paired server answered. What
+// signing out needs, which a suspended account does too.
+Connected reach(const library::Server& server, Env& env, lantern::CredentialStore& store);
 
 // The apps and sections of a paired server. NotPaired when no token is kept
 // for its uid (it was never paired, or the credentials were erased).

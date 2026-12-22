@@ -27,6 +27,9 @@ struct Server
     std::string lan_url, wan_url;   // https:// each, one at least
     Connection  connection = Connection::Auto;
     std::string uid;    // the server's own (its handshake); "" until it paired
+    // The scopes this console asked for when it paired; empty: it paired
+    // before they were kept here. One asked for and not given was refused.
+    std::vector<std::string> asked;
     std::string kept;   // keys this build does not know, as JSON, written back
 };
 
