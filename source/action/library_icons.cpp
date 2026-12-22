@@ -5,10 +5,11 @@
 #include <algorithm>
 #include <deque>
 #include <format>
+#include <memory>
 #include <mutex>
 #include <set>
+#include <utility>
 
-#include <stb_image.h>
 #include <webp/decode.h>
 
 #include "action/titledb_flow.hpp"
@@ -19,6 +20,7 @@
 #include "util/config.hpp"
 #include "util/http.hpp"
 #include "util/icon_cache.hpp"
+#include "util/icon_decode.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
 #include "util/sha256.hpp"
@@ -28,7 +30,7 @@ namespace library_icons
 namespace
 {
 constexpr size_t MAX_ICON = 1024 * 1024;
-constexpr int    MAX_SIDE = 4096;   // a JPEG or PNG larger than this is not decoded
+constexpr int    MAX_WEBP = 1024;   // a WebP with a longer side is not decoded
 
 struct Job
 {
@@ -40,59 +42,46 @@ struct Job
     int                                         max_w = 0, max_h = 0;   // a picture (picture()): its bounds
 };
 
-// Off the UI thread: a JPEG or PNG (`ext` "webp": a WebP of 1024 × 1024 at
-// most) decoded, nullptr when it does not. stb_image gives the pixels NanoVG
-// would have made of the file itself.
-Picture decoded(const uint8_t* data, size_t size, const std::string& ext = "")
+// Pixels as the screens hold them; nullptr when there are none.
+Picture held(Pixels pixels)
+{
+    if (pixels.empty()) return nullptr;
+    return std::make_shared<const Pixels>(std::move(pixels));
+}
+
+// A WebP of MAX_WEBP a side at most (a title database's icons: the kit
+// decodes JPEG and PNG only), empty when it does not decode. Its size is read
+// before its pixels.
+Pixels webp(const uint8_t* data, size_t size)
+{
+    int w = 0, h = 0;
+    if (!WebPGetInfo(data, size, &w, &h) || w <= 0 || h <= 0 || w > MAX_WEBP || h > MAX_WEBP) {
+        klog::debug("icons", "not decoded: WebP of {} byte(s), {}x{}", size, w, h);
+        return {};
+    }
+    const std::unique_ptr<uint8_t, decltype(&WebPFree)> rgba(WebPDecodeRGBA(data, size, &w, &h), &WebPFree);
+    if (!rgba) {
+        klog::debug("icons", "decode failed: WebP of {} byte(s), {}x{}", size, w, h);
+        return {};
+    }
+    klog::verbose("icons", "decoded {} byte(s) (webp) to {}x{}", size, w, h);
+    return { { rgba.get(), rgba.get() + (size_t)w * (size_t)h * 4 }, w, h };
+}
+
+// Off the UI thread: a JPEG or PNG (`ext` "webp": a WebP) decoded and made at
+// most max_w × max_h (0: as it is), nullptr when it does not decode. The
+// pixels held for a cover are the ones its view shows, not the file's: a
+// 1024-pixel icon in a 144-pixel tile weighs 4 MB for nothing.
+Picture decoded(const uint8_t* data, size_t size, int max_w, int max_h, const std::string& ext = "")
 {
     if (!data || !size) return nullptr;
-    auto out = std::make_shared<Pixels>();
-    int  w = 0, h = 0, n = 0;
-    if (ext == "webp") {
-        uint8_t* px = WebPDecodeRGBA(data, size, &w, &h);
-        if (px && w > 0 && h > 0 && w <= 1024 && h <= 1024) out->rgba.assign(px, px + (size_t)w * (size_t)h * 4);
-        WebPFree(px);
-    } else {
-        uint8_t* px = stbi_load_from_memory(data, (int)size, &w, &h, &n, 4);
-        if (px && w > 0 && h > 0 && w <= MAX_SIDE && h <= MAX_SIDE) out->rgba.assign(px, px + (size_t)w * (size_t)h * 4);
-        stbi_image_free(px);
-    }
-    if (out->rgba.empty()) {
-        klog::debug("icons", "decode failed: {} byte(s), {}, {}x{}", size, ext.empty() ? "jpeg/png" : ext, w, h);
-        return nullptr;
-    }
-    klog::verbose("icons", "decoded {} byte(s) ({}) to {}x{}", size, ext.empty() ? "jpeg/png" : ext, w, h);
-    out->width = w;
-    out->height = h;
-    return out;
+    if (ext == "webp") return held(icon_decode::fitted(webp(data, size), max_w, max_h));
+    return held(icon_decode::decode(data, size, max_w, max_h));
 }
 
-Picture decoded(const std::string& bytes)
+Picture decoded(const std::string& bytes, int max_w, int max_h)
 {
-    return decoded((const uint8_t*)bytes.data(), bytes.size());
-}
-
-// `full` made at most max_w × max_h (proportions kept); itself when it
-// already fits or no bound is given. The pixels held for a cover are the ones
-// its view shows, not the file's: a 1024-pixel icon in a 144-pixel tile
-// weighs 4 MB for nothing.
-Picture fitted(Picture full, int max_w, int max_h)
-{
-    if (!full || max_w <= 0 || max_h <= 0) return full;
-    auto out = std::make_shared<Pixels>();
-    if (!icon_cache::reduce(full->rgba.data(), full->width, full->height, max_w, max_h, out->rgba, out->width,
-                            out->height))
-        return full;
-    klog::verbose("icons", "scaled {}x{} -> {}x{} (bounds {}x{})", full->width, full->height, out->width, out->height,
-                  max_w, max_h);
-    return out;
-}
-
-// A JPEG or PNG decoded and made at most max_w × max_h; nullptr when it does
-// not decode.
-Picture scaled(const std::string& bytes, int max_w, int max_h)
-{
-    return fitted(decoded(bytes), max_w, max_h);
+    return decoded((const uint8_t*)bytes.data(), bytes.size(), max_w, max_h);
 }
 
 // Decoded pictures kept (about 4 MB of pixels, 32 pictures at most): a cover
@@ -171,13 +160,13 @@ std::string fetched(const std::string& url, const http::Headers& headers, const 
 
 // On the worker: the game's icon from the title database, else from Nlib
 // API (a game it did not know left alone).
-Picture local_picture_uncached(const Job& job)   // the picture as the source has it
+Picture local_picture_uncached(const Job& job)
 {
     std::vector<uint8_t> bytes;
     std::string          ext;
     if (titledb_flow::icon(job.title_id, &bytes, &ext)) {
         klog::verbose("icons", "{:016X}: from the title database ({}, {} byte(s))", job.title_id, ext, bytes.size());
-        return decoded(bytes.data(), bytes.size(), ext);
+        return decoded(bytes.data(), bytes.size(), job.fit_w, job.fit_h, ext);
     }
     const uint64_t    base = library::base_of(job.title_id);
     const std::string url = job.online ? titledb::nlib_icon_url(base) : "";
@@ -200,7 +189,7 @@ Picture local_picture_uncached(const Job& job)   // the picture as the source ha
         std::lock_guard<std::mutex> hold(s_lock);
         s_unknown.insert(base);
     }
-    return decoded(data);
+    return decoded(data, job.fit_w, job.fit_h);
 }
 
 // The same, kept in memory once decoded (a game with no icon is not: the
@@ -209,7 +198,7 @@ Picture local_picture(const Job& job)
 {
     const std::string key = std::format("title:{:016X}:{}:{}x{}", job.title_id, job.online ? 1 : 0, job.fit_w, job.fit_h);
     if (Picture hit = remembered(key)) return hit;
-    return remember(key, fitted(local_picture_uncached(job), job.fit_w, job.fit_h));
+    return remember(key, local_picture_uncached(job));
 }
 
 void drain()
@@ -239,7 +228,7 @@ void drain()
         if (job.max_w) {
             const std::string key = key_of(job.url, job.max_w, job.max_h);
             picture = remembered(key);
-            if (!picture) picture = remember(key, scaled(fetched(job.url, {}, "", 15), job.max_w, job.max_h));
+            if (!picture) picture = remember(key, decoded(fetched(job.url, {}, "", 15), job.max_w, job.max_h));
         } else {
             picture = job.title_id ? local_picture(job) : nullptr;
         }
@@ -312,7 +301,7 @@ void cached(const std::string& url, const Done& done, int max_w, int max_h)
                 klog::verbose("icons", "cached: no file on disk");
                 data.clear();
             }
-            picture = remember(key, fitted(decoded(data), max_w, max_h));
+            picture = remember(key, decoded(data, max_w, max_h));
         }
         aurore::sync([picture, done]() { done(picture); });
     });
@@ -326,7 +315,7 @@ void decode(std::shared_ptr<const std::vector<uint8_t>> bytes, Done done, int ma
         return;
     }
     aurore::async([bytes = std::move(bytes), done = std::move(done), max_w, max_h]() {
-        aurore::sync([picture = fitted(decoded(bytes->data(), bytes->size()), max_w, max_h), done]() { done(picture); });
+        aurore::sync([picture = decoded(bytes->data(), bytes->size(), max_w, max_h), done]() { done(picture); });
     });
 }
 

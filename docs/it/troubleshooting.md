@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
+<!-- translated from docs/troubleshooting.md, sha256 10eaaeb3d35d -->
 # Risoluzione dei problemi
 
 Che cosa fare quando un catalogo non si legge, un server non si trova, un download non riesce o un gioco installato non si avvia, e come inviare un rapporto.
@@ -54,7 +54,7 @@ Un crash viene salvato come file di crash, che l'avvio successivo segnala e prop
 - **Livello registrato**: *Errore*, *Avviso* e *Info* (il predefinito) sono sempre offerti. *Debug* (i passaggi, con durate e codici) e *Dettagliato* (ogni scambio e ogni valore) compaiono con la modalità sviluppatore attiva; disattivandola il livello torna a *Info*. Una segnalazione di bug con Debug è molto più facile da leggere.
 - **Dimensione di un file di registro** (da 256 KB a 2 MB) e **File precedenti conservati** (da 1 a 10): un file che raggiunge la sua dimensione viene chiuso e ne inizia uno nuovo; i più vecchi oltre il numero scelto vengono eliminati.
 - **Rapporti da conservare**, **Elimina i rapporti dopo** e **Spazio per i rapporti**: quanti rapporti di diagnostica e file di crash restano, per numero, età e dimensione.
-- **Apri il registro dell'app** mostra le righe di questo avvio come farebbe un terminale: l'ora, una lettera per il livello (a colori), il modulo, il testo, le più recenti in basso. **Y** sceglie il livello mostrato, **X** il modulo; il pannello laterale cerca, segue le righe più recenti in tempo reale (e mette in pausa), salta all'errore successivo, esporta ciò che è mostrato o lo condivide come gist GitHub; **A** su una riga la mostra per intero.
+- **Apri il registro dell'app** mostra le righe di questo avvio come farebbe un terminale: l'ora, una lettera per il livello (a colori), il modulo, il testo, le più recenti in basso. **Y** sceglie il livello mostrato, **X** il modulo; il pannello laterale cerca, segue le righe più recenti in tempo reale (e mette in pausa), salta all'errore successivo, esporta ciò che è mostrato (in CSV, JSON, XLSX o PDF, nella cartella `exports/` di PlayShelf sulla scheda SD) o lo condivide come gist GitHub; **A** su una riga la mostra per intero.
 
 Il registro non contiene mai una password, un token o i parametri di un link.
 

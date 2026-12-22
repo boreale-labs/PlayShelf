@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "action/library_flow.hpp"
+#include "util/icon_decode.hpp"
 
 namespace aurore
 {
@@ -27,12 +28,8 @@ class Image;
 namespace library_icons
 {
 
-// An image decoded: width × height RGBA pixels.
-struct Pixels
-{
-    std::vector<uint8_t> rgba;
-    int                  width = 0, height = 0;
-};
+// An image decoded: width × height RGBA pixels (the kit's util/icon_decode).
+using Pixels = icon_decode::Pixels;
 using Picture = std::shared_ptr<const Pixels>;   // nullptr: none
 using Done = std::function<void(Picture)>;
 

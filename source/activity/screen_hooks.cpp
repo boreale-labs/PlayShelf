@@ -23,7 +23,6 @@
 #include "core/sim_env.h"
 #include "tab/dev_tab.hpp"
 #include "tab/tab_base.hpp"
-#include "action/updates_for_all.hpp"
 #include "link/agent_conf.hpp"
 #include "ui/app_hooks.hpp"
 #include "ui/ui.hpp"
@@ -209,5 +208,4 @@ void install_screen_hooks()
     };
 
     a.open_notices = []() { NoticesActivity::open(); };
-    a.update_checked = [](const update::Result& r) { updates_for_all::check(r); };
 }

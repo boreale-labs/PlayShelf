@@ -76,6 +76,7 @@
 #include "util/crash_dump.h"
 #include "util/crash_report.hpp"
 #include "util/diagnostics.hpp"
+#include "util/journal_exports.hpp"
 #include "util/no_prices.hpp"
 #include "util/http.hpp"
 #include "util/migrations.hpp"
@@ -441,14 +442,17 @@ int main(int argc, char* argv[])
 
     // The earlier layouts of the data folder (util/migrations.hpp), the
     // build recorded. Step 1: what the eShop prices left (util/no_prices);
-    // it goes with the first release after the one that brings it.
-    migrations::set_latest(1);
+    // step 2: the exported journals to exports/ (util/journal_exports). Each
+    // goes with the first release after the one that brings it.
+    migrations::set_latest(2);
     migrations::run(paths::migrations_file(),
                     { { 1, "no_prices",
                         []() {
                             return no_prices::clean(paths::config_file(), config::SCHEMA, paths::cache_dir(),
                                                     paths::data_dir() + "/notices_read.txt");
-                        } } },
+                        } },
+                      { 2, "journal_exports",
+                        []() { return journal_exports::move(paths::logs_dir() + "/exports", paths::exports_dir()); } } },
                     app::version());
     mark_step(StartupStep_Migrations, "Migrations");
 #ifndef __SWITCH__

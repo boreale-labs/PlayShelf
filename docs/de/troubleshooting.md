@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
+<!-- translated from docs/troubleshooting.md, sha256 10eaaeb3d35d -->
 # Fehlerbehebung
 
 Was zu tun ist, wenn ein Katalog nicht gelesen werden kann, ein Server nicht gefunden wird, ein Download fehlschlägt oder ein installiertes Spiel nicht startet, und wie Sie einen Bericht senden.
@@ -54,7 +54,7 @@ Ein Absturz wird als Absturzdatei gespeichert, die der nächste Start meldet und
 - **Aufgezeichnete Stufe**: *Fehler*, *Warnung* und *Info* (der Standard) werden immer angeboten. *Debug* (die Schritte, mit Dauer und Codes) und *Ausführlich* (jeder Austausch und jeder Wert) erscheinen bei eingeschaltetem Entwicklermodus; wird er ausgeschaltet, geht die Stufe auf *Info* zurück. Ein Fehlerbericht mit Debug ist viel leichter zu lesen.
 - **Größe einer Protokolldatei** (256 KB bis 2 MB) und **Ältere Dateien behalten** (1 bis 10): Eine Datei, die ihre Größe erreicht, wird geschlossen und eine neue beginnt; die ältesten über die gewählte Anzahl hinaus werden gelöscht.
 - **Aufbewahrte Berichte**, **Berichte löschen nach** und **Speicherplatz für Berichte**: wie viele Diagnoseberichte und Absturzdateien bleiben, nach Anzahl, Alter und Größe.
-- **Protokoll der App öffnen** zeigt die Zeilen dieses Starts wie ein Terminal: die Uhrzeit, einen Buchstaben für die Stufe (farbig), das Modul, den Text, das Neueste unten. **Y** wählt die angezeigte Stufe, **X** das Modul; die Seitenleiste sucht, folgt den neuesten Zeilen live (und pausiert), springt zum nächsten Fehler, exportiert das Angezeigte oder teilt es als GitHub-Gist; **A** auf einer Zeile zeigt sie ganz.
+- **Protokoll der App öffnen** zeigt die Zeilen dieses Starts wie ein Terminal: die Uhrzeit, einen Buchstaben für die Stufe (farbig), das Modul, den Text, das Neueste unten. **Y** wählt die angezeigte Stufe, **X** das Modul; die Seitenleiste sucht, folgt den neuesten Zeilen live (und pausiert), springt zum nächsten Fehler, exportiert das Angezeigte (als CSV, JSON, XLSX oder PDF, in den Ordner `exports/` von PlayShelf auf der SD-Karte) oder teilt es als GitHub-Gist; **A** auf einer Zeile zeigt sie ganz.
 
 Das Protokoll enthält nie ein Passwort, ein Token oder den Abfrageteil eines Links.
 
