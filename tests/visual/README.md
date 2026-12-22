@@ -6,11 +6,11 @@ one folder per scenario: `smoke/` (the default one), `loading/`, `atlas/` (the d
 
 Each folder's `SCREENS` names the stable screens compared, one a line: that
 list is all git keeps. The references are **main's own screens**, never
-files kept by hand (`tools/visual_refs.py`): each run of main keeps its
+files kept by hand (`library/boreale-kit/tools/visual_refs.py`): each run of main keeps its
 scenarios' screens, masked, in `.visual-refs/<scenario>/`, in the Actions
 cache for the next runs (`visual-refs-…`) and as the run's
 `…-refs` artifact. A pull request restores main's and compares with them
-(`tools/visual_check.py`); a scenario without any (a cache gone, a new
+(`library/boreale-kit/tools/visual_check.py`); a scenario without any (a cache gone, a new
 scenario) compares nothing yet, said as a warning.
 
 CI compares each new run with them and uploads the side-by-side images of
@@ -40,11 +40,11 @@ Locally, the same check against references of your own:
 ```sh
 make desktop
 xvfb-run -s "-screen 0 1280x720x24" python3 tools/desktop_smoke.py smoke
-python3 tools/visual_refs.py keep smoke smoke       # this run's screens as the references
+python3 library/boreale-kit/tools/visual_refs.py keep smoke smoke       # this run's screens as the references
 # … change something, build and run the smoke test again, then:
-python3 tools/visual_check.py smoke .visual-refs/smoke --screens tests/visual/smoke/SCREENS --scenario smoke
+python3 library/boreale-kit/tools/visual_check.py smoke .visual-refs/smoke --screens tests/visual/smoke/SCREENS --scenario smoke
 ```
 
-`python3 tools/visual_refs.py fetch --run <run id>` (with `gh` signed in)
+`python3 library/boreale-kit/tools/visual_refs.py fetch --run <run id>` (with `gh` signed in)
 takes a run of main's references instead; `--expected "smoke/01_library"` or
 `--expected any` does what the `Screens:` line would.

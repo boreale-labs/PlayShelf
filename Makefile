@@ -39,12 +39,13 @@ SAN     ?= -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-re
 COV     ?=
 # `ccache` in front of each compilation of the host tests (CI), empty otherwise.
 CCACHE  ?=
-# -Wshadow as the app is built (CMakeLists.txt); -Itests: tests/check.h, the
-# CHECK() every suite uses. _GLIBCXX_ASSERTIONS: libstdc++ checks what the
+# -Wshadow as the app is built (CMakeLists.txt); -Ilibrary/boreale-kit/tests:
+# the kit's check.h, the CHECK() every suite uses, and its fs.hpp, temp_dir.hpp
+# and fake_switch_base.h. _GLIBCXX_ASSERTIONS: libstdc++ checks what the
 # sanitizers cannot see, an index within a vector's capacity but past its
 # size, front() of an empty container, a string_view cut past its end
 # (the fuzz targets below take it too).
-CWARN   := -Wall -Wextra -Wshadow -Werror -D_GLIBCXX_ASSERTIONS $(SAN) $(COV) -Itests
+CWARN   := -Wall -Wextra -Wshadow -Werror -D_GLIBCXX_ASSERTIONS $(SAN) $(COV) -Itests -Ilibrary/boreale-kit/tests
 SOURCE_DATE_EPOCH ?= $(shell git log -1 --format=%ct 2>/dev/null || echo 0)
 # A zip that depends only on the files: one date for all, entries in a fixed
 # order, no extra file attributes (-X), and TZ=UTC as a zip keeps local times.
@@ -104,7 +105,7 @@ WEB_DEMO_SOURCES := tools/web_demo.cpp $(KIT)/util/aes.cpp source/install/rsa.cp
                 source/install/cnmt.cpp source/install/nca.cpp $(KIT)/util/sha256.cpp
 %/web_demo: $(WEB_DEMO_SOURCES) $(wildcard tests/install/*.hpp) $(BUILD)/lantern-host/liblantern.a
 	@mkdir -p $*
-	$(CXX) -std=c++23 -O1 -isystem library/lantern-sdk/cpp/include -Isource -Isource/kit -I$(KIT) -Itests -Itests/install -isystem library/aurore/library/include \
+	$(CXX) -std=c++23 -O1 -isystem library/lantern-sdk/cpp/include -Isource -Isource/kit -I$(KIT) -Itests -Itests/install -Ilibrary/boreale-kit/tests -isystem library/aurore/library/include \
 	    -Wall -Wextra -Wshadow -Werror $(WEB_DEMO_SOURCES) $(BUILD)/lantern-host/liblantern.a -lzstd -lz -o $@
 ART_PYTHON ?= python3
 %/demo/lantern/apps.json: %/web_demo tools/web_demo_games.json tools/web_demo_art.py tools/web_demo_scenes.py
@@ -463,7 +464,7 @@ TEST_PROGRAMS := $(addprefix $(TESTOUT)/,$(TESTS))
 TEST_OKS := $(addsuffix .ok,$(TEST_PROGRAMS))
 # Every header: a suite is rebuilt when one changes (coarse, but a suite
 # compiles in seconds and CI always starts cold).
-TEST_HEADERS := $(wildcard tests/*.h tests/*.hpp tests/*/*.h tests/*/*.hpp source/*.hpp source/*/*.h source/*/*.hpp source/kit/*/*.h source/kit/*/*.hpp $(KIT)/*.hpp $(KIT)/*/*.h $(KIT)/*/*.hpp)
+TEST_HEADERS := $(wildcard library/boreale-kit/tests/*.h library/boreale-kit/tests/*.hpp tests/*.hpp tests/*/*.h tests/*/*.hpp source/*.hpp source/*/*.h source/*/*.hpp source/kit/*/*.h source/kit/*/*.hpp $(KIT)/*.hpp $(KIT)/*/*.h $(KIT)/*/*.hpp)
 
 $(TESTOUT):
 	@mkdir -p $@

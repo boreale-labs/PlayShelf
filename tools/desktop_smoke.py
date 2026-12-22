@@ -140,7 +140,7 @@ env["PLAYSHELF_SIM_AGENT_RELEASE"] = "1.2.0"   # boreale-link's latest release, 
 # aliases of `magick` that warn on every call; version 6 has no `magick`.
 IM = ["magick"] if shutil.which("magick") else []
 # One console time and time zone for every run, so the screenshots can be
-# compared with the reference ones (tools/visual_check.py): Thursday
+# compared with the reference ones (library/boreale-kit/tools/visual_check.py): Thursday
 # 8 October 2026, 16:00 UTC. Only the footer clock follows the host.
 env.setdefault("PLAYSHELF_SIM_NOW", "1791475200")
 env.setdefault("TZ", "UTC")
@@ -396,7 +396,7 @@ def fail(msg):
 def contact_sheet():
     """Every screen of the run on one image, contact-sheet.png, each under its
     name: a whole scenario can be looked over at a glance (CI keeps it with
-    the screenshots). Not a screen: tools/visual_check.py only reads the
+    the screenshots). Not a screen: library/boreale-kit/tools/visual_check.py only reads the
     names of the references."""
     shots = sorted(p for p in glob.glob(os.path.join(OUT, "*.png")) if not p.endswith("contact-sheet.png"))
     if not shots:

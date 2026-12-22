@@ -200,9 +200,9 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   font below as Aurore's fallback when it is there at start-up.
 - **Japanese, Korean and Chinese**: a browser has no system font for
   Aurore to fall back on. The web build cuts the characters those four
-  languages' catalogs use (PlayShelf's and Aurore's, for the theme names) out
+  languages' catalogs use (PlayShelf's, the kit's and Aurore's, for the theme names) out
   of Noto Sans CJK (SIL Open Font License,
-  `tools/web_cjk_font.py`, which needs fontTools) into `cjk.otf`, served next
+  `library/boreale-kit/tools/web_cjk_font.py`, which needs fontTools) into `cjk.otf`, served next
   to the page: in those four languages the page fetches it before PlayShelf
   starts; in the others, once PlayShelf runs, behind the Latin font
   (`playshelf_web_cjk_font()`). It takes
@@ -214,7 +214,7 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   the variables, the steps' format), tested with Node (`node --test
   tests/web_page/*.test.js`, CI); `params.json`, the panel's entries;
   `i18n/<language>.json`, its texts (`en-US.json` the reference).
-  `tools/check_web_params.py` (CI) fails when a `PLAYSHELF_SIM_*` variable
+  `library/boreale-kit/tools/check_web_params.py` (CI) fails when a `PLAYSHELF_SIM_*` variable
   read in `source/` (or by Aurore's Cadran) has no entry, an entry no longer
   matches a variable, a language of the console has no catalog, or English
   lacks a text.
@@ -231,7 +231,7 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   PlayShelf and `blob:` workers are Emscripten's threads.
 - **The audience**: the published page (on the site, not a pull request's
   preview) gets Umami's tracker, the website's (boreale-site's,
-  `../assets/umami.js`, `tools/simulator_audience.py` in CI's `web`
+  `../assets/umami.js`, `library/boreale-kit/tools/simulator_audience.py` in CI's `web`
   workflow), which counts each visit on the site's address alone, without
   cookie; its policy then lets the page send to `gateway.umami.is`. The
   sites menu links to the privacy and legal notice (boreale.dev's).

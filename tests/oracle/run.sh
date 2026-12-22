@@ -7,7 +7,7 @@ set -eu
 cd "$(dirname "$0")/../.."
 work="${1:-build/oracle}"
 mkdir -p "$work"
-g++ -std=c++23 -Isource -Isource/kit -Ilibrary/boreale-kit/source -Itests -Wall -Wextra \
+g++ -std=c++23 -Isource -Isource/kit -Ilibrary/boreale-kit/source -Itests -Ilibrary/boreale-kit/tests -Wall -Wextra \
     library/boreale-kit/source/util/aes.cpp source/install/rsa.cpp source/install/pfs.cpp source/install/cnmt.cpp source/install/nca.cpp \
     library/boreale-kit/source/util/sha256.cpp source/install/compressed_storage.cpp source/install/ivfc.cpp source/install/bktr.cpp \
     source/install/recompress.cpp tests/oracle/gen.cpp -llz4 -o "$work/gen"

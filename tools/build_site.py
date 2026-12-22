@@ -14,7 +14,7 @@ root and the others in /<language>/.
   docs/<language>/ where it has the page (Canadian French reads docs/fr/),
   else the English one, with a note saying so. A translation starts with
   `<!-- translated from docs/<page>.md, sha256 <12 hex> -->`
-  (tools/doc_stamp.py writes it): when the English page no longer has that
+  (library/boreale-site/tools/doc_stamp.py writes it): when the English page no longer has that
   hash, the page says that the English one has changed since. Links between the docs and to the README become the
   site's pages; other files of the repository link to GitHub.
 - The screenshots are the console's in each language when SITE_SCREENSHOTS
