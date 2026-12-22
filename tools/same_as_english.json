@@ -1,6 +1,11 @@
 {
   "cadran/about/version": ["de", "fr", "fr-CA"],
   "compress/plus_update": ["nl"],
+  "export/columns/id": ["de", "nl"],
+  "export/columns/kind": ["fr", "fr-CA"],
+  "export/columns/version": ["de", "fr", "fr-CA"],
+  "export/no": ["es", "es-419", "it"],
+  "export/update": ["de", "nl"],
   "filters/genre": ["de", "fr", "fr-CA", "nl"],
   "filters/mode_multi": ["nl"],
   "filters/mode_versus": ["de", "es", "es-419", "fr", "fr-CA", "it", "nl", "pt", "pt-BR", "ru"],

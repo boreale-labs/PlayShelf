@@ -339,6 +339,13 @@ report_privacy_CSRC := library/boreale-link/source/bl_kv.c library/boreale-link/
 report_privacy_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
 # Whether installing here is risky: emuMMC and the names of Nintendo's servers.
 safety_logic_SRC := source/action/safety_logic.cpp tests/safety_logic/test.cpp
+# The tables of the lists exported (the Library, what is to get, the wishlist, the homebrew), in the kit's four formats.
+export_logic_SRC   := source/action/export_logic.cpp source/library/catalog.cpp source/library/facts.cpp source/library/titles.cpp \
+                      $(KIT)/util/table_export.cpp $(KIT)/util/table_export_csv.cpp $(KIT)/util/table_export_json.cpp $(KIT)/util/table_export_xlsx.cpp \
+                      $(KIT)/util/table_export_pdf.cpp $(KIT)/util/zip_write.cpp $(KIT)/util/paths.cpp tests/export_logic/test.cpp
+export_logic_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
+export_logic_LIBS  := $(LANTERN_LIB) -lz
+$(TESTOUT)/export_logic: $(LANTERN_LIB)
 space_logic_SRC := source/action/space_logic.cpp tests/space_logic/test.cpp
 # An installed title read back: its contents there, of their size, hashing to their ids.
 verify_title_SRC := $(INSTALL_FORMATS) source/install/recompress_meta.cpp source/install/verify_title.cpp tests/verify_title/test.cpp

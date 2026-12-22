@@ -940,5 +940,27 @@
         "paused_unreadable": "已暂停：无法读取家长控制",
         "comm_restricted": "此主机的家长控制限制了与他人交流：PlayShelf 不会向其他主机提供文件，也不会从它们获取文件。\n\n使用 PIN 码暂时解除限制或关闭此项限制后，共享会自动恢复。你的服务器不受影响。",
         "comm_unreadable": "无法读取此主机的家长控制。为安全起见，PlayShelf 不会向其他主机提供文件，也不会从它们获取文件。\n\n你的服务器不受影响。"
+    },
+    "export": {
+        "button": "导出",
+        "what": "导出内容",
+        "subtitle": "导出于{}",
+        "nothing": "还没有可导出的内容。",
+        "to_get": "可获取的更新和追加内容",
+        "homebrew": "已安装的自制软件",
+        "no": "否",
+        "update": "更新",
+        "columns": {
+            "id": "标识符",
+            "version": "版本",
+            "available_version": "可用版本",
+            "update_available": "有可用更新",
+            "dlcs_missing": "缺少的追加内容",
+            "size_mb": "大小（MB）",
+            "play_min": "游戏时间（分钟）",
+            "kind": "类型",
+            "count": "追加内容数量",
+            "on_server": "服务器上有"
+        }
     }
 }

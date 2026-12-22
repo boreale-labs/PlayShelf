@@ -26,6 +26,7 @@ struct Game
     // How much it was played (core/play), every account together: 0 when
     // never, or the console does not say.
     uint64_t                                    play_s = 0;
+    bool                                        play_known = false;   // the console's play data could be read: 0 is never
     uint32_t                                    launches = 0;
     uint64_t                                    last_played = 0;   // POSIX
     uint64_t                                    size = 0;   // the bytes it takes, 0 when the console does not say

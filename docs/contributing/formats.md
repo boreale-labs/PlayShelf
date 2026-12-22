@@ -42,4 +42,17 @@ The schema is one named constant per format, never a number repeated in the code
 | The web simulator's kept state (IndexedDB) | one database per deployment, named after the page's folder | `SimLogic.keptDatabase` | `web/simulator.js` | Each deployment its own: one never reads another's files |
 | boreale.dev's `versions.json` (the website's menu) | `"schema"`, 1 with `"projects"` | boreale-site's `VERSIONS_SCHEMA` (`library/boreale-site`) | `tools/build_site.py` (boreale-site's `latest_versions()`, `read_versions()`) | No versions in the menu |
 
+## Exported lists
+
+The Library's *Export* writes tables that PlayShelf never reads back: `exports/<list>_<date>_<time>.<csv|json|xlsx|pdf>`, made by `source/action/export_logic.cpp` and the kit's `util/table_export*.cpp`. The JSON carries `"schema"`, 1 (`table_export::detail::JSON_SCHEMA`), and names each cell by a key that is neither translated nor renamed: a program may count on them. A figure not known is `null` and a word not known `""` (an empty cell in the other formats), never 0 nor `no`. In JSON, `yes`, `no`, `update` and `dlc` are the same in every language; the other formats have the app's words.
+
+| List | Keys |
+|---|---|
+| `library_…` (the games as shown) | `name`, `title_id`, `version`, `update_available` (`""`: in no catalogue read), `dlcs`, `dlcs_missing`, `size_mb` (rounded up), `play_min`, `last_played` |
+| `to_get_…` (a row for an update, one for a game's add-ons) | `name`, `title_id`, `kind` (`update`, `dlc`), `version` (the update's), `count` (the add-ons missing), `on_server` (`no`: an update the title databases know and no server has) |
+| `wishlist_…` | `name`, `title_id`, `installed`, `on_server` |
+| `homebrew_…` (those installed from a server) | `name`, `id`, `version` (`""` when its install was cut), `available_version` |
+
+Nothing of a server (its name, address or id), of the console or of its users goes in them; `tests/export_logic/` checks it in the four formats.
+
 Formats that are not ours (a Lantern server's answers, which the SDK reads, CyberFoil-DB's manifest, Nlib API, GitHub's) carry no schema of ours: they are read with the same care, an unknown field skipped and an unexpected shape read as nothing.

@@ -940,5 +940,27 @@
         "paused_unreadable": "Angehalten: Altersbeschränkungen nicht lesbar",
         "comm_restricted": "Die Altersbeschränkungen dieser Konsole sperren die Kommunikation mit anderen Nutzern: PlayShelf gibt keine Dateien an andere Konsolen weiter und holt keine von ihnen.\n\nDas Teilen läuft von selbst weiter, sobald die Beschränkungen mit der PIN aufgehoben sind oder diese ausgeschaltet ist. Ihr Server ist nicht betroffen.",
         "comm_unreadable": "Die Altersbeschränkungen dieser Konsole konnten nicht gelesen werden. Zur Sicherheit gibt PlayShelf keine Dateien an andere Konsolen weiter und holt keine von ihnen.\n\nIhr Server ist nicht betroffen."
+    },
+    "export": {
+        "button": "Exportieren",
+        "what": "Was exportiert wird",
+        "subtitle": "Exportiert am {}",
+        "nothing": "Noch nichts zu exportieren.",
+        "to_get": "Updates und Zusatzinhalte zu holen",
+        "homebrew": "Installiertes Homebrew",
+        "no": "Nein",
+        "update": "Update",
+        "columns": {
+            "id": "ID",
+            "version": "Version",
+            "available_version": "Verfügbare Version",
+            "update_available": "Update verfügbar",
+            "dlcs_missing": "Fehlende Zusatzinhalte",
+            "size_mb": "Größe (MB)",
+            "play_min": "Spielzeit (min)",
+            "kind": "Art",
+            "count": "Anzahl Zusatzinhalte",
+            "on_server": "Auf einem Server"
+        }
     }
 }

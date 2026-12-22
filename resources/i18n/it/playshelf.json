@@ -940,5 +940,27 @@
         "paused_unreadable": "In pausa: filtro famiglia non leggibile",
         "comm_restricted": "Il filtro famiglia di questa console limita la comunicazione con altri utenti: PlayShelf non dà file ad altre console e non ne prende da loro.\n\nLa condivisione riprende da sola quando le restrizioni vengono sospese con il PIN o quando questa viene disattivata. Il tuo server non è interessato.",
         "comm_unreadable": "Non è stato possibile leggere il filtro famiglia di questa console. Per prudenza, PlayShelf non dà file ad altre console e non ne prende da loro.\n\nIl tuo server non è interessato."
+    },
+    "export": {
+        "button": "Esporta",
+        "what": "Cosa esportare",
+        "subtitle": "Esportato il {}",
+        "nothing": "Ancora niente da esportare.",
+        "to_get": "Aggiornamenti e contenuti da ottenere",
+        "homebrew": "Homebrew installati",
+        "no": "No",
+        "update": "Aggiornamento",
+        "columns": {
+            "id": "Identificativo",
+            "version": "Versione",
+            "available_version": "Versione disponibile",
+            "update_available": "Aggiornamento disponibile",
+            "dlcs_missing": "Contenuti mancanti",
+            "size_mb": "Dimensione (MB)",
+            "play_min": "Tempo di gioco (min)",
+            "kind": "Tipo",
+            "count": "Numero di contenuti",
+            "on_server": "Su un server"
+        }
     }
 }
