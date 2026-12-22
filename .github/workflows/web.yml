@@ -1,4 +1,6 @@
 name: web
+# A release's run says so: boreale-shot.yml reads it.
+run-name: ${{ inputs.release && format('web for release {0}', inputs.release) || '' }}
 
 # The web simulator (web/README.md): PlayShelf built with Emscripten, with its
 # demo library server (tools/web_demo.cpp), then played in headless Chromium
@@ -13,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       # Given by release-please.yml once a release is out: its site, then its
-      # capture for boreale.dev (the boreale-shot job).
+      # capture for boreale.dev (boreale-shot.yml, once this run has succeeded).
       release:
         description: "The release (v1.0.0) this run is for: offers its capture to boreale.dev; empty otherwise"
         type: string
@@ -265,26 +267,3 @@ jobs:
       skip_page: '["404.html"]'
       axe_english: true
       wide: '["", "docs/config/", "docs/servers/", "docs/downloads/", "changelog/"]'
-
-  # The release's capture for boreale.dev's home page, out of the screenshots
-  # just taken: boreale-shot.yml opens a pull request there with it. Only in
-  # the run release-please.yml started for a release (or by hand, the release
-  # named), never for a push nor a pull request. A workflow of its own, so
-  # that its failure does not keep this run's site from being published
-  # (pages.yml takes the runs that succeeded).
-  boreale-shot:
-    needs: [ simulator, layout ]
-    if: github.event_name == 'workflow_dispatch' && inputs.release != '' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-slim
-    timeout-minutes: 5
-    permissions:
-      actions: write   # the workflow_dispatch run
-    steps:
-      - name: The capture offered to boreale.dev
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          RELEASE: ${{ inputs.release }}
-        run: |
-          gh workflow run boreale-shot.yml -R "$REPO" --ref main -f release="$RELEASE" -f run="$GITHUB_RUN_ID" -f dry_run=false \
-            || echo "::warning::boreale.dev's capture of $RELEASE was not started: Actions › boreale-shot › Run workflow"

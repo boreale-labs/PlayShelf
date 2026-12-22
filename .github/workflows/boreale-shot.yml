@@ -2,15 +2,22 @@ name: boreale-shot
 
 # PlayShelf's capture on boreale.dev's home page, made again at each release:
 # the English Catalogue of the release's own screenshots (web.yml's run for the
-# release, which starts this workflow once its site is built), offered as a
-# pull request on boreale-labs/boreale (tools/boreale_shot.py; its tests:
+# release, started by release-please.yml: this one follows it, once it has
+# succeeded, and no other run of web.yml), offered as a pull request on
+# boreale-labs/boreale (tools/boreale_shot.py; its tests:
 # tools/test_boreale_shot.py). It merges nothing and changes no release.
 #
 # By hand (Actions › boreale-shot › Run workflow) for a release whose run
 # failed, or to see what it would do: a dry run unless told otherwise, the
 # picture in the run's artifact. Only a dry run takes a version that is not
 # released yet.
+#
+# After web.yml rather than a job of it: build.yml calls web.yml for pull
+# requests, which would then need this workflow's permissions.
 on:
+  workflow_run:
+    workflows: [ web ]
+    types: [ completed ]
   workflow_dispatch:
     inputs:
       release:
@@ -29,34 +36,45 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: boreale-shot
-  cancel-in-progress: false
-
 jobs:
   shot:
     # Not on a fork, which has neither the app nor a card on boreale.dev.
-    if: github.repository == 'boreale-labs/PlayShelf' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'boreale-labs/PlayShelf' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        startsWith(github.event.workflow_run.display_title, 'web for release ')))
+    # On the job: a run whose job is skipped (above) would take the place of
+    # the one that waits.
+    concurrency:
+      group: boreale-shot
+      cancel-in-progress: false
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
       actions: read   # the web run's `site` artifact
+    env:
+      RUN: ${{ inputs.run || github.event.workflow_run.id }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: tools
       - name: The release's Catalogue, from its web run
+        id: catalogue
         env:
+          # By hand, or after a release's web run ("web for release v1.0.0").
+          RELEASE: ${{ inputs.release || github.event.workflow_run.display_title }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          RELEASE: ${{ inputs.release }}
-          RUN: ${{ inputs.run }}
-          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
+          RELEASE=${RELEASE#web for release }
           [[ "$RELEASE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::'$RELEASE' is not a vX.Y.Z release"; exit 1; }
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
           # Published, not a draft nor a pre-release.
           if ! gh api "repos/$REPO/releases/tags/$RELEASE" --jq 'if .draft or .prerelease then error("not published yet") else .tag_name end'; then
             [ "$DRY_RUN" = true ] || { echo "::error::$RELEASE is not a published release: nothing offered"; exit 1; }
@@ -78,7 +96,7 @@ jobs:
       # repository, and the app's API commits are signed.
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: boreale-token
-        if: ${{ !inputs.dry_run }}
+        if: env.DRY_RUN == 'false'
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
@@ -89,8 +107,7 @@ jobs:
       - name: The pull request on boreale.dev's repository
         env:
           GH_TOKEN: ${{ steps.boreale-token.outputs.token || github.token }}
-          RELEASE: ${{ inputs.release }}
-          DRY_RUN: ${{ inputs.dry_run }}
+          RELEASE: ${{ steps.catalogue.outputs.release }}
         run: |
           set -euo pipefail
           args=(--name PlayShelf --tag "$RELEASE")
