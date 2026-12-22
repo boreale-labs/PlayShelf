@@ -23,6 +23,10 @@ const char* choice_name(lantern::PeerChoice c)
 
 bool PeerSession::offers(lantern::Client& client, const PeerAddress& peer, const lantern::Grant& grant)
 {
+    if (this->allowed_ && !this->allowed_()) {
+        klog::info("peer", "trust: peer not contacted, refused by the parental controls");
+        return false;
+    }
     this->peer_ = peer;
     const size_t before = this->asked_;
     auto         holds  = client.peer_holds(this->peer_.endpoint(), grant, this->trust_);
@@ -109,6 +113,10 @@ lantern::PeerChoice PeerSession::ask(const std::string& key, PeerQuestion questi
     lantern::PeerChoice c = this->ask_(question);
     if (c == lantern::PeerChoice::pin && !question.can_pin) c = lantern::PeerChoice::refuse;
     klog::info("peer", "trust: the answer is {}", choice_name(c));
+    if (c != lantern::PeerChoice::refuse && this->allowed_ && !this->allowed_()) {
+        klog::info("peer", "trust: refused by the parental controls since the question");
+        c = lantern::PeerChoice::refuse;
+    }
     this->answers_[key] = c;
     return c;
 }

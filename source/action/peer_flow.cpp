@@ -19,6 +19,7 @@
 #include "lantern_app/system.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
+#include "util/free_comm.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
 #include "util/secret_box.hpp"
@@ -128,6 +129,7 @@ void rebuild_locked()
     if (lantern_app::PeerTls::available() && !open_tls_locked()) return;
     s_responder = std::make_unique<lantern_app::PeerResponder>(s_book, paths::sd_root(), "PlayShelf", s_clock, s_tls);
     s_responder->set_enabled(true);
+    s_responder->set_allowed(free_comm::allowed);
     s_server = std::make_unique<lantern_app::PeerServer>(*s_responder, lantern::discovery_port, lantern_app::PEER_PORT);
     const std::string why = s_server->start();
     if (!why.empty()) {
@@ -332,6 +334,11 @@ size_t held_count()
 
 void count_nearby(std::function<void(size_t)> done)
 {
+    if (!free_comm::allowed()) {
+        klog::debug("peer", "count_nearby: refused by the parental controls, nobody asked");
+        done(0);
+        return;
+    }
     std::string uid;
     for (const library::Server& sv : library::load_servers())
         if (!sv.uid.empty()) {

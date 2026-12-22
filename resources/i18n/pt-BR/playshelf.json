@@ -857,6 +857,8 @@
         "install_failed": "Não foi possível instalar {}",
         "origin_peer": "Taken from {} on your network.",
         "origin_delta": "{} downloaded instead of {}.",
+        "comm_restricted": "Nenhum outro console foi consultado: o controle dos pais restringe a comunicação com outros usuários.",
+        "comm_unreadable": "Nenhum outro console foi consultado: não foi possível ler o controle dos pais.",
         "installed_ok": "{} está instalado.",
         "update_all": "Update all",
         "updating": "Updating {} ({}/{})…",
@@ -937,6 +939,11 @@
         "since": "Fixado em {}",
         "forget": "Esquecer este console",
         "forget_body": "Esquecer {}?\n\nO PlayShelf vai perguntar de novo antes de pegar um arquivo dele.",
-        "forget_failed": "Não foi possível esquecer este console: não foi possível gravar no cartão SD."
+        "forget_failed": "Não foi possível esquecer este console: não foi possível gravar no cartão SD.",
+        "exchange": "Troca com outros consoles",
+        "paused_restricted": "Em pausa: controle dos pais",
+        "paused_unreadable": "Em pausa: controle dos pais ilegível",
+        "comm_restricted": "O controle dos pais deste console restringe a comunicação com outros usuários: o PlayShelf não dá arquivos a outros consoles nem pega arquivos deles.\n\nO compartilhamento volta sozinho quando as restrições são suspensas com o PIN ou quando esta é desativada. Seu servidor não é afetado.",
+        "comm_unreadable": "Não foi possível ler o controle dos pais deste console. Por precaução, o PlayShelf não dá arquivos a outros consoles nem pega arquivos deles.\n\nSeu servidor não é afetado."
     }
 }

@@ -14,6 +14,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <span>
 #include <string>
@@ -56,6 +57,11 @@ class PeerResponder
     PeerResponder& operator=(const PeerResponder&) = delete;
 
     void set_enabled(bool enabled) { this->gate_->set_enabled(enabled); }
+    // Whether the console lets it exchange with others now (its parental
+    // controls: util/free_comm), asked for each search, connection and part of
+    // a file sent: while it does not, nobody gets an answer. None: always.
+    void set_allowed(std::function<bool()> allowed) { this->allowed_ = std::move(allowed); }
+    bool allowed() const { return !this->allowed_ || this->allowed_(); }
     // The port the reply gives (the server sets it once it listens).
     void set_port(uint16_t port) { this->port_ = port; }
 
@@ -76,6 +82,7 @@ class PeerResponder
     std::vector<std::string>       server_uids_;
     std::vector<lantern::GrantKey> keys_;
     std::shared_ptr<PeerTls>       tls_;
+    std::function<bool()>          allowed_;
     std::unique_ptr<Held>          held_;
     std::unique_ptr<lantern::PeerGate> gate_;
     friend class PeerServer;

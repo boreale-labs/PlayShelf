@@ -323,6 +323,7 @@ void HomebrewPanel::install(size_t index)
         else {
             std::string line = aurore::getStr("playshelf/homebrew/installed_ok", name);
             if (!homebrew_flow::origin().empty()) line += "\n" + homebrew_flow::origin();
+            if (const std::string note = homebrew_flow::exchange_note(); !note.empty()) line += "\n\n" + note;
             ui::info(line);
         }
         this->built_key.clear();
@@ -357,7 +358,11 @@ void HomebrewPanel::update_step(const std::shared_ptr<std::vector<size_t>>& todo
         klog::info("homebrew", "update all finished: {} of {} installed", done, todo->size());
         this->built_key.clear();
         this->rebuild();
-        if (done > 0) ui::info(aurore::getStr("playshelf/homebrew/updated_all", done));
+        if (done > 0) {
+            std::string line = aurore::getStr("playshelf/homebrew/updated_all", done);
+            if (const std::string note = homebrew_flow::exchange_note(); !note.empty()) line += "\n\n" + note;
+            ui::info(line);
+        }
         return;
     }
     const std::string name = this->data->list.items[(*todo)[at]].name;

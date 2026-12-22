@@ -553,8 +553,46 @@ void test_anonymous_peer()
 }
 }   // namespace
 
+// The console's parental controls refuse the exchange: no peer is contacted,
+// a pinned one included, and a yes that comes once they do counts for nothing.
+void test_parental_controls()
+{
+    World w(pseudo(SIZE, 3));
+    w.request.peers = {https_peer(PEER_A, "key one")};
+    w.network.held_by = {"192.168.1.11"};
+    w.network.peer_key = "key one";
+    bool allowed = false;
+    const auto session = [&](PeerSession::Ask ask) {
+        w.fresh();
+        w.session = std::make_unique<PeerSession>(w.pins, std::move(ask), [&allowed] { return allowed; });
+        w.request.trust = w.session.get();
+    };
+
+    session(w.user.ask());
+    CHECK(!w.from_peers());
+    CHECK(w.user.asked.empty() && w.network.peer_asked == 0);
+
+    allowed = true;
+    session([&](const PeerQuestion&) {
+        allowed = false;   // restricted again while the question was on the screen
+        return lantern::PeerChoice::pin;
+    });
+    CHECK(!w.from_peers());
+    CHECK(w.pins.kept.empty());
+
+    allowed = true;
+    w.user.answer = lantern::PeerChoice::pin;
+    session(w.user.ask());
+    CHECK(w.from_peers() && w.pins.kept.size() == 1);
+    allowed = false;
+    session(w.user.ask());
+    CHECK(!w.from_peers() && w.network.peer_asked == 0);
+    CHECK(w.pins.kept.size() == 1);   // refused for now, not forgotten
+}
+
 int main()
 {
+    test_parental_controls();
     test_find();
     test_from_peer();
     test_no_peer_holds();

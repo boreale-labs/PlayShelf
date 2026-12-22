@@ -857,6 +857,8 @@
         "install_failed": "{}을(를) 설치할 수 없습니다",
         "origin_peer": "Taken from {} on your network.",
         "origin_delta": "{} downloaded instead of {}.",
+        "comm_restricted": "다른 본체에는 묻지 않았습니다: 자녀 보호 설정에서 다른 사람과의 커뮤니케이션이 제한되어 있습니다.",
+        "comm_unreadable": "다른 본체에는 묻지 않았습니다: 자녀 보호 설정을 읽지 못했습니다.",
         "installed_ok": "{}이(가) 설치되었습니다.",
         "update_all": "Update all",
         "updating": "Updating {} ({}/{})…",
@@ -937,6 +939,11 @@
         "since": "고정한 날짜: {}",
         "forget": "이 본체 지우기",
         "forget_body": "{}을(를) 지울까요?\n\nPlayShelf가 다음에 파일을 받기 전에 다시 묻습니다.",
-        "forget_failed": "이 본체를 지우지 못했습니다. SD 카드에 쓸 수 없습니다."
+        "forget_failed": "이 본체를 지우지 못했습니다. SD 카드에 쓸 수 없습니다.",
+        "exchange": "다른 본체와의 교환",
+        "paused_restricted": "자녀 보호로 일시 중지됨",
+        "paused_unreadable": "일시 중지됨: 자녀 보호를 읽을 수 없음",
+        "comm_restricted": "이 본체의 자녀 보호 설정에서 다른 사람과의 커뮤니케이션이 제한되어 있습니다. PlayShelf는 다른 본체에 파일을 주지도 받지도 않습니다.\n\nPIN으로 제한을 일시 해제하거나 이 제한을 끄면 공유가 자동으로 다시 시작됩니다. 내 서버에는 영향이 없습니다.",
+        "comm_unreadable": "이 본체의 자녀 보호 설정을 읽지 못했습니다. 안전을 위해 PlayShelf는 다른 본체에 파일을 주지도 받지도 않습니다.\n\n내 서버에는 영향이 없습니다."
     }
 }
