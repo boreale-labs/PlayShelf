@@ -629,9 +629,9 @@ void CatalogueTab::server_sheet()
                 choices.emplace_back(kit_text::str("account/title"), [copy, changed]() { account_flow::open(copy, changed); }, "user", "",
                                      "pulka/library/group_this"_i18n);
             if (this->shown_data && this->shown_data->fetch.messages) {
-                const int waiting = account_flow::unread(copy);
+                const int unread = account_flow::unread(copy);
                 choices.emplace_back(kit_text::str("messages/title"), [copy, changed]() { account_flow::open_messages(copy, changed); }, "bell",
-                                     waiting > 0 ? kit_text::str("messages/unread", waiting) : "", "pulka/library/group_this"_i18n);
+                                     unread > 0 ? kit_text::str("messages/unread", unread) : "", "pulka/library/group_this"_i18n);
             }
             choices.emplace_back("pulka/library/about_server"_i18n, [copy, changed]() { account_flow::open_server(copy, changed); }, "info",
                                  "", "pulka/library/group_this"_i18n);
