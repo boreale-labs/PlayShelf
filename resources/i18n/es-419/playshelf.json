@@ -857,6 +857,8 @@
         "install_failed": "No se pudo instalar {}",
         "origin_peer": "Taken from {} on your network.",
         "origin_delta": "{} downloaded instead of {}.",
+        "comm_restricted": "No se preguntó a ninguna otra consola: el control parental restringe la comunicación con otros usuarios.",
+        "comm_unreadable": "No se preguntó a ninguna otra consola: no se pudo leer el control parental.",
         "installed_ok": "{} está instalado.",
         "update_all": "Update all",
         "updating": "Updating {} ({}/{})…",
@@ -947,6 +949,11 @@
         "since": "Fijada el {}",
         "forget": "Olvidar esta consola",
         "forget_body": "¿Olvidar {}?\n\nPlayShelf volverá a preguntar antes de tomar un archivo de ella.",
-        "forget_failed": "No se pudo olvidar esta consola: no se pudo escribir en la tarjeta SD."
+        "forget_failed": "No se pudo olvidar esta consola: no se pudo escribir en la tarjeta SD.",
+        "exchange": "Intercambio con otras consolas",
+        "paused_restricted": "En pausa por el control parental",
+        "paused_unreadable": "En pausa: control parental ilegible",
+        "comm_restricted": "El control parental de esta consola restringe la comunicación con otros usuarios: PlayShelf no da archivos a otras consolas ni los toma de ellas.\n\nEl uso compartido se reanuda solo cuando las restricciones se levantan con el PIN o cuando esta se desactiva. Tu servidor no se ve afectado.",
+        "comm_unreadable": "No se pudo leer el control parental de esta consola. Por precaución, PlayShelf no da archivos a otras consolas ni los toma de ellas.\n\nTu servidor no se ve afectado."
     }
 }

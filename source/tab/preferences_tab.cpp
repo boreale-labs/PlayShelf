@@ -36,6 +36,7 @@
 #include "lantern_app/sd_fs.hpp"
 #include "util/config.hpp"
 #include "util/date.hpp"
+#include "util/free_comm.hpp"
 #include "util/paths.hpp"
 #include "util/perf.hpp"
 #include "util/splice.hpp"
@@ -50,6 +51,16 @@ int index_of(const char* const (&list)[N], const std::string& value)
     for (size_t i = 0; i < N; i++)
         if (value == list[i]) return (int)i;
     return 0;
+}
+
+// Why the parental controls refuse the exchange with other consoles, on the
+// screen; false, and nothing shown, when they allow it.
+bool explain_comm()
+{
+    const free_comm::State state = free_comm::now();
+    if (free_comm::allows(state)) return false;
+    ui::info(state == free_comm::State::unreadable ? "playshelf/peers/comm_unreadable"_i18n : "playshelf/peers/comm_restricted"_i18n);
+    return true;
 }
 
 // A choice of the split setting as the list and the row name it; "auto" says what the card turned out to be
@@ -301,6 +312,13 @@ PreferencesTab::PreferencesTab()
         ui::save_config();
         peer_flow::apply();
         this->show_share();
+        // On, and yet nothing is shared: said once, with the reason.
+        if (on) explain_comm();
+    });
+    comm->registerClickAction([this](aurore::View*) {
+        // Lifted meanwhile (the PIN, from the HOME menu): the line goes.
+        if (!explain_comm()) this->show_share();
+        return true;
     });
     // What the other consoles show when they ask about this one, to compare.
     peer_key->registerClickAction([](aurore::View*) {
@@ -468,7 +486,7 @@ PreferencesTab::PreferencesTab()
     lines.insert(lines.end(), {
         { "pf_tab_library", "shelf" }, { "pf_tab_catalogue", "server" }, { "pf_tab_downloads", "download" }, { "pf_tab_about", "info" },
         { "pf_notices_others", "bell" }, { "pf_link_publish", "upload" }, { "pf_agent", "server" }, { "pf_agent_ntp", "globe" }, { "pf_link_conf", "globe" },
-        { "pf_saves_before_update", "save" }, { "pf_sd_launcher", "folder" }, { "pf_deposit", "folder" }, { "pf_nup_split", "list" }, { "pf_share_files", "upload" }, { "pf_peer_key", "key" }, { "pf_peers", "list" }, { "pf_compression", "save" }, { "pf_connections", "server" },
+        { "pf_saves_before_update", "save" }, { "pf_sd_launcher", "folder" }, { "pf_deposit", "folder" }, { "pf_nup_split", "list" }, { "pf_share_files", "upload" }, { "pf_comm", "lock" }, { "pf_peer_key", "key" }, { "pf_peers", "list" }, { "pf_compression", "save" }, { "pf_connections", "server" },
         { "pf_prefetch", "folder" }, { "pf_screen_off", "eye" },
         { "pf_titledb", "shelf" }, { "pf_title_sources", "list" }, { "pf_nlib_api", "globe" },
         { "pf_popular_online", "bolt" }, { "pf_atlas_pictures", "globe" }, { "pf_atlas_data", "calendar" }, { "pf_not_interested", "eye" },
@@ -640,10 +658,17 @@ void PreferencesTab::show_share()
     peer_key->setDetailText(key);
     peer_key->setVisibility(key.empty() ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
     peers->setDetailText(pinned ? std::to_string(pinned) : "playshelf/peers/none"_i18n);
+    // The line that says why nothing goes from one console to another, there only while the parental controls refuse it.
+    const free_comm::State state = free_comm::now();
+    const bool             open  = free_comm::allows(state);
+    comm->setVisibility(open ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
+    if (!open)
+        comm->setDetailText(state == free_comm::State::unreadable ? "playshelf/peers/paused_unreadable"_i18n : "playshelf/peers/paused_restricted"_i18n);
     if (!config::get().share_files) {
         share_files->setDetailText("");
         return;
     }
+    if (!open) return;
     if (!peer_flow::sharing()) {
         share_files->setDetailText("playshelf/downloads/share_failed"_i18n);
         return;

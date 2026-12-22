@@ -232,6 +232,15 @@
         "plain": "暗号化なし",
         "anonymous": "どの本体か示さない", "switch2": "Switch 2（サーバーに両方の本体用がある）"
       }
+    },
+    "comm": {
+      "label": "みまもり設定：他の人とのコミュニケーション",
+      "options": {
+        "": "制限なし",
+        "restricted": "制限中",
+        "lifted": "制限中（暗証番号で一時解除）",
+        "unreadable": "読み取れない"
+      }
     }
   },
   "presets": {

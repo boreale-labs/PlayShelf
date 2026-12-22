@@ -232,6 +232,15 @@
         "plain": "Sin cifrado",
         "anonymous": "No dice quién es", "switch2": "Una Switch 2 (el servidor tiene el homebrew para ambas)"
       }
+    },
+    "comm": {
+      "label": "Control parental: comunicación con otros usuarios",
+      "options": {
+        "": "Sin restringir",
+        "restricted": "Restringida",
+        "lifted": "Restringida, levantada con el PIN",
+        "unreadable": "Ilegible"
+      }
     }
   },
   "presets": {

@@ -7,6 +7,7 @@
 // its certificate, its fingerprint kept from one start to the next, a client
 // that never speaks, and the pins of the book.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include <atomic>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -414,6 +415,33 @@ int main()
         PeerResponder again(book, root, "n", clock);
         again.set_enabled(true);
         CHECK(again.answer_request(get("GET", sha, g), "127.0.0.1").head.rfind("HTTP/1.1 404", 0) == 0);
+    }
+    // The console's parental controls refuse the exchange: no search is
+    // answered and a connection gets nothing, until they allow it again.
+    {
+        put(file_path, content, false);
+        std::atomic<bool> allowed{false};
+        PeerResponder     held_back(book, root, "n", clock);
+        held_back.set_enabled(true);
+        held_back.set_allowed([&allowed] { return allowed.load(); });
+        const auto asks = std::as_bytes(std::span<const char>(lantern::discovery_request(true)));
+        CHECK(held_back.answer_datagram(asks).empty());
+        PeerServer other(held_back, 0, 0);
+        CHECK(other.start().empty());
+        CHECK(ask(other.tcp_port(), get("GET", sha, g)).empty());
+        allowed = true;
+        CHECK(!held_back.answer_datagram(asks).empty());
+        CHECK(body_of(ask(other.tcp_port(), get("GET", sha, g))) == content);
+        other.stop();
+
+        // Refused in the middle of a file: it is cut there.
+        std::atomic<int> left{3};
+        held_back.set_allowed([&left] { return left-- > 0; });
+        PeerServer cut(held_back, 0, 0);
+        CHECK(cut.start().empty());
+        const std::string a = ask(cut.tcp_port(), get("GET", sha, g));
+        CHECK(a.rfind("HTTP/1.1 200", 0) == 0);
+        CHECK(!body_of(a).empty() && body_of(a).size() < content.size());
     }
     // Off: every request is 403, and no datagram is answered.
     {

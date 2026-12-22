@@ -139,6 +139,10 @@ std::string PeerResponder::answer_datagram(std::span<const std::byte> datagram) 
         klog::verbose("peer", "datagram ignored: not a peer discovery ({} bytes)", datagram.size());
         return {};
     }
+    if (!this->allowed()) {
+        klog::debug("peer", "discovery not answered: refused by the parental controls");
+        return {};
+    }
     std::vector<std::string_view> servers(this->server_uids_.begin(), this->server_uids_.end());
     if (servers.size() > MAX_SERVERS) servers.resize(MAX_SERVERS);
     lantern::PeerAnnouncement me;
@@ -358,6 +362,10 @@ void PeerServer::run()
 
 void PeerServer::serve(int fd, const std::string& remote)
 {
+    if (!this->responder_.allowed()) {
+        klog::info("peer", "serve: connection closed, refused by the parental controls");
+        return;
+    }
     std::unique_ptr<PeerTls::Link> link;
     if (this->responder_.tls_) link = this->responder_.tls_->accept(fd, HANDSHAKE_TIMEOUT_MS);
     else link = std::make_unique<PlainLink>(fd);
@@ -384,6 +392,11 @@ void PeerServer::serve(int fd, const std::string& remote)
         if (f && std::fseek(f, (long)r.offset, SEEK_SET) == 0) {
             uint64_t left = r.length;
             while (ok && left > 0) {
+                if (!this->responder_.allowed()) {
+                    klog::info("peer", "serve: transfer stopped by the parental controls");
+                    ok = false;
+                    break;
+                }
                 const size_t want = (size_t)std::min<uint64_t>(left, sizeof buffer * 16);
                 static thread_local std::vector<char> chunk(sizeof buffer * 16);
                 const size_t got = std::fread(chunk.data(), 1, want, f);

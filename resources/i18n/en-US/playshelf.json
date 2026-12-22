@@ -857,6 +857,8 @@
         "install_failed": "{} could not be installed",
         "origin_peer": "Taken from {} on your network.",
         "origin_delta": "{} downloaded instead of {}.",
+        "comm_restricted": "No other console was asked for it: the parental controls restrict communicating with others.",
+        "comm_unreadable": "No other console was asked for it: the parental controls could not be read.",
         "installed_ok": "{} is installed.",
         "update_all": "Update all",
         "updating": "Updating {} ({}/{})…",
@@ -947,6 +949,11 @@
         "since": "Pinned on {}",
         "forget": "Forget this console",
         "forget_body": "Forget {}?\n\nPlayShelf will ask again before it takes a file from it.",
-        "forget_failed": "This console could not be forgotten: the SD card could not be written."
+        "forget_failed": "This console could not be forgotten: the SD card could not be written.",
+        "exchange": "Exchange with other consoles",
+        "paused_restricted": "Paused by the parental controls",
+        "paused_unreadable": "Paused: parental controls not readable",
+        "comm_restricted": "This console's parental controls restrict communicating with others: PlayShelf gives no file to other consoles and takes none from them.\n\nSharing resumes by itself once the restrictions are lifted with the PIN, or this one is turned off. Your server is not affected.",
+        "comm_unreadable": "This console's parental controls could not be read. To be safe, PlayShelf gives no file to other consoles and takes none from them.\n\nYour server is not affected."
     }
 }

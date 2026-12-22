@@ -15,6 +15,7 @@
 #include "lantern_app/package.hpp"
 #include "lantern_app/platform.hpp"
 #include "ui/ui.hpp"
+#include "util/free_comm.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
 
@@ -30,6 +31,7 @@ homebrew::Book                s_book;
 bool                          s_book_read = false;
 bool                          s_loading = false, s_busy = false;
 std::string                   s_origin;   // where the last install's package came from
+free_comm::State              s_comm = free_comm::State::open;   // whether other consoles could be asked for it
 
 std::function<void()>         s_changed;
 // Asked while a read ran: told with that read's answer, one server or another.
@@ -150,6 +152,12 @@ const std::string& origin()
     return s_origin;
 }
 
+std::string exchange_note()
+{
+    if (free_comm::allows(s_comm)) return {};
+    return s_comm == free_comm::State::unreadable ? "playshelf/homebrew/comm_unreadable"_i18n : "playshelf/homebrew/comm_restricted"_i18n;
+}
+
 namespace
 {
 // Nothing was installed, and the user knows why.
@@ -188,9 +196,13 @@ void fetch_and_place(const std::shared_ptr<const Loaded>& data, size_t index, ho
             request.size = item.size;
             request.sha256 = lantern::to_hex((*lantern::pick_package(item.entry, ""))->sha256).data();
             request.sha256.resize(64);
-            request.peers = lantern_app::peers_of(server.uid);
+            // Another console is another person: none is looked for when the
+            // parental controls refuse it. The server is the user's own.
+            const free_comm::State comm = free_comm::now();
+            if (free_comm::allows(comm)) request.peers = lantern_app::peers_of(server.uid);
+            else klog::info("homebrew", "other consoles not asked: parental controls {}", free_comm::name(comm));
             // Which of them may give it: the pinned ones, else as the user says.
-            lantern_app::PeerSession trust(peer_flow::pins(), peer_flow::ask);
+            lantern_app::PeerSession trust(peer_flow::pins(), peer_flow::ask, free_comm::allowed);
             request.trust = &trust;
             std::remove(package_file().c_str());
             std::string why;
@@ -264,7 +276,7 @@ void fetch_and_place(const std::shared_ptr<const Loaded>& data, size_t index, ho
                 held_size = (*held)->size;
             }
             aurore::sync([out, why, done, uid = server.uid, held_sha, held_path, held_size, from_peer, taken_here, read_remote,
-                          was_delta, unsaid]() {
+                          was_delta, unsaid, comm]() {
                 s_busy = false;
                 if (why.empty()) klog::info("homebrew", "install done");
                 else if (why == DECLINED) klog::info("homebrew", "install declined: not for this console");
@@ -275,6 +287,7 @@ void fetch_and_place(const std::shared_ptr<const Loaded>& data, size_t index, ho
                     s_origin = aurore::getStr("playshelf/homebrew/origin_delta", library_flow::size_text(read_remote),
                                               library_flow::size_text(taken_here + read_remote));
                 if (why.empty() && unsaid) s_origin += (s_origin.empty() ? "" : "\n") + "playshelf/homebrew/console/unsaid"_i18n;
+                s_comm = comm;
                 if (why.empty()) {
                     homebrew::Record record = out.record;
                     record.server_uid = uid;

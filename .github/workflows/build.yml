@@ -325,6 +325,7 @@ jobs:
           smoke smoke-atlas atlas
           smoke smoke-nup nup
           smoke smoke-peers peers
+          smoke smoke-parental parental
           smoke smoke-console console
       # The screens the pull request announces it changes: its description's
       # `Screens:` line (tests/visual/README.md). `none` or no line: none;

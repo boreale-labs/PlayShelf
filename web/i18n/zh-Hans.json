@@ -232,6 +232,15 @@
         "plain": "未加密",
         "anonymous": "未说明身份", "switch2": "Switch 2（服务器有两种主机的版本）"
       }
+    },
+    "comm": {
+      "label": "家长控制：与他人交流",
+      "options": {
+        "": "未限制",
+        "restricted": "已限制",
+        "lifted": "已限制，已用 PIN 码暂时解除",
+        "unreadable": "无法读取"
+      }
     }
   },
   "presets": {

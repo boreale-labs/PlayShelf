@@ -232,6 +232,15 @@
         "plain": "Senza cifratura",
         "anonymous": "Non dice chi è", "switch2": "Una Switch 2 (il server ha l'homebrew per entrambe)"
       }
+    },
+    "comm": {
+      "label": "Filtro famiglia: comunicazione con altri utenti",
+      "options": {
+        "": "Non limitata",
+        "restricted": "Limitata",
+        "lifted": "Limitata, sospesa con il PIN",
+        "unreadable": "Non leggibile"
+      }
     }
   },
   "presets": {

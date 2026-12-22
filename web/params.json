@@ -13,6 +13,7 @@
   {"name": "no_shipped_atlas", "group": "library", "type": "bool"},
   {"name": "signed", "live": true, "group": "library", "type": "bool"},
   {"name": "peer", "live": true, "group": "library", "type": "select", "options": ["", "new", "changed", "plain", "anonymous", "switch2"]},
+  {"name": "comm", "live": true, "group": "library", "type": "select", "options": ["", "restricted", "lifted", "unreadable"]},
   {"name": "speed", "live": true, "group": "library", "type": "number", "min": 0, "placeholder": "96"},
   {"name": "free_mb", "live": true, "group": "library", "type": "number", "min": 0, "placeholder": "32768"},
   {"name": "fw", "group": "console", "type": "text", "placeholder": "23.0.1", "suggestions": ["20.5.0", "21.0.0", "22.5.0", "23.0.1", "24.0.0"]},

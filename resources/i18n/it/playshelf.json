@@ -857,6 +857,8 @@
         "install_failed": "Impossibile installare {}",
         "origin_peer": "Taken from {} on your network.",
         "origin_delta": "{} downloaded instead of {}.",
+        "comm_restricted": "Nessun'altra console è stata interpellata: il filtro famiglia limita la comunicazione con altri utenti.",
+        "comm_unreadable": "Nessun'altra console è stata interpellata: non è stato possibile leggere il filtro famiglia.",
         "installed_ok": "{} è installato.",
         "update_all": "Update all",
         "updating": "Updating {} ({}/{})…",
@@ -947,6 +949,11 @@
         "since": "Fissata il {}",
         "forget": "Dimentica questa console",
         "forget_body": "Dimenticare {}?\n\nPlayShelf chiederà di nuovo prima di prendere un file da lì.",
-        "forget_failed": "Impossibile dimenticare questa console: scrittura sulla scheda SD non riuscita."
+        "forget_failed": "Impossibile dimenticare questa console: scrittura sulla scheda SD non riuscita.",
+        "exchange": "Scambio con altre console",
+        "paused_restricted": "In pausa: filtro famiglia",
+        "paused_unreadable": "In pausa: filtro famiglia non leggibile",
+        "comm_restricted": "Il filtro famiglia di questa console limita la comunicazione con altri utenti: PlayShelf non dà file ad altre console e non ne prende da loro.\n\nLa condivisione riprende da sola quando le restrizioni vengono sospese con il PIN o quando questa viene disattivata. Il tuo server non è interessato.",
+        "comm_unreadable": "Non è stato possibile leggere il filtro famiglia di questa console. Per prudenza, PlayShelf non dà file ad altre console e non ne prende da loro.\n\nIl tuo server non è interessato."
     }
 }

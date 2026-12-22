@@ -857,6 +857,8 @@
         "install_failed": "{} konnte nicht installiert werden",
         "origin_peer": "Taken from {} on your network.",
         "origin_delta": "{} downloaded instead of {}.",
+        "comm_restricted": "Keine andere Konsole wurde gefragt: Die Altersbeschränkungen sperren die Kommunikation mit anderen Nutzern.",
+        "comm_unreadable": "Keine andere Konsole wurde gefragt: Die Altersbeschränkungen konnten nicht gelesen werden.",
         "installed_ok": "{} ist installiert.",
         "update_all": "Update all",
         "updating": "Updating {} ({}/{})…",
@@ -947,6 +949,11 @@
         "since": "Angeheftet am {}",
         "forget": "Diese Konsole vergessen",
         "forget_body": "{} vergessen?\n\nPlayShelf fragt wieder, bevor es eine Datei von ihr holt.",
-        "forget_failed": "Diese Konsole konnte nicht vergessen werden: Die SD-Karte ließ sich nicht beschreiben."
+        "forget_failed": "Diese Konsole konnte nicht vergessen werden: Die SD-Karte ließ sich nicht beschreiben.",
+        "exchange": "Austausch mit anderen Konsolen",
+        "paused_restricted": "Angehalten: Altersbeschränkungen",
+        "paused_unreadable": "Angehalten: Altersbeschränkungen nicht lesbar",
+        "comm_restricted": "Die Altersbeschränkungen dieser Konsole sperren die Kommunikation mit anderen Nutzern: PlayShelf gibt keine Dateien an andere Konsolen weiter und holt keine von ihnen.\n\nDas Teilen läuft von selbst weiter, sobald die Beschränkungen mit der PIN aufgehoben sind oder diese ausgeschaltet ist. Dein Server ist nicht betroffen.",
+        "comm_unreadable": "Die Altersbeschränkungen dieser Konsole konnten nicht gelesen werden. Zur Sicherheit gibt PlayShelf keine Dateien an andere Konsolen weiter und holt keine von ihnen.\n\nDein Server ist nicht betroffen."
     }
 }

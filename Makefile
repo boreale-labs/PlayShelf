@@ -291,6 +291,11 @@ ivfc_SRC := source/install/ivfc.cpp $(KIT)/util/sha256.cpp tests/ivfc/test.cpp
 report_qr_SRC  := $(KIT)/util/report_qr.cpp tests/report_qr/test.cpp
 report_qr_LIBS := -lzstd
 cpu_boost_SRC := source/util/cpu_boost.cpp tests/cpu_boost/test.cpp
+# The parental control over the exchange with other consoles, read from a fake pctl.
+free_comm_SRC    := source/util/free_comm.cpp tests/free_comm/test.cpp
+free_comm_CSRC   := source/core/parental.c library/boreale-link/source/bl_trace.c
+free_comm_CFLAGS := -std=gnu11 -Isource -Itests/free_comm -Ilibrary/boreale-link/source
+free_comm_FLAGS  := $(TEST_CXXFLAGS) -Itests/free_comm
 
 bktr_SRC  := $(INSTALL_FORMATS) source/install/bktr.cpp source/install/ivfc.cpp tests/bktr/test.cpp
 bktr_LIBS := -llz4

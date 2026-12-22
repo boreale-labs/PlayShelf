@@ -49,6 +49,9 @@ void on_change(std::function<void()> fn);
 // was read whole from the server, and that nothing told which console it is
 // for when it is so: for the line that says it was installed.
 const std::string& origin();
+// Why no other console was asked for it: the parental controls refuse the
+// exchange, or could not be read. "" when they allow it.
+std::string exchange_note();
 
 // What is installed.
 const homebrew::Book& book();
