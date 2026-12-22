@@ -81,6 +81,7 @@
 #include "util/crash_dump.h"
 #include "util/crash_report.hpp"
 #include "util/diagnostics.hpp"
+#include "util/from_playshelf.hpp"
 #include "util/journal_exports.hpp"
 #include "util/no_prices.hpp"
 #include "util/notices_read.hpp"
@@ -221,6 +222,26 @@ std::string system_line(const SysInfo& si)
 // and the screen stayed black for it. Each step is timed for the diagnostic
 // report (util/startup.h).
 
+// The earlier app's own lines (util/from_playshelf), in the journal.
+void log_lines(const from_playshelf::Lines& lines)
+{
+    for (const auto& [level, line] : lines) {
+        if (level == 'W') klog::warn("rename", "{}", line);
+        else if (level == 'D') klog::debug("rename", "{}", line);
+        else klog::info("rename", "{}", line);
+    }
+}
+
+// The PlayShelf .nro this build replaces: once this one is known to start.
+void remove_former_app()
+{
+    ui::write_later("the earlier app", [root = paths::sd_root(), self = app::self_path()]() {
+        from_playshelf::Lines lines;
+        from_playshelf::remove_app(root, self, &lines);
+        log_lines(lines);
+    });
+}
+
 // The last step: `first` built and shown over the loading screen, which stays
 // under it: it holds the focus the first screen hands back, so nothing
 // focused is ever freed under the stack (ui::replace_screen pops a lock or
@@ -241,6 +262,7 @@ void show_first(aurore::Activity* first)
     log_prune_flow::run();  // the reports and crashes past the limits of About › Help & diagnostics
     mark_step(StartupStep_FirstScreen, "FirstScreen");
     rollback_flow::started();   // this build starts: nothing to go back from
+    remove_former_app();
     aurore::Logger::info("start-up: first screen ready after {} ms", startup_elapsed_ms(StartupStep_Main, StartupStep_FirstScreen));
 }
 
@@ -446,25 +468,41 @@ int main(int argc, char* argv[])
     app::set_self_path(argc > 0 ? argv[0] : nullptr);
     app::set_open_route(argc, argv);
 
+    // What the app kept when it was called PlayShelf, before anything reads or
+    // writes the data folder (util/from_playshelf). It goes with the first
+    // release after 1.0.0, with the step 4 below and remove_former_app().
+    const app_rename::Report renamed = app_rename::run(from_playshelf::plan());
+    if (renamed.state == app_rename::State::Stopped) {
+        // Nothing written: settings made now would take the place of the
+        // user's. Plain ASCII, in English: Aurore is not up yet.
+        platform_boot_choice("\n  Pulka (formerly PlayShelf)\n\n  The settings in sd:/config/playshelf could not be moved to\n"
+                             "  sd:/config/pulka. Nothing is lost: they are still there.\n\n"
+                             "  Check the SD card (is it full, or read-only?), then start Pulka again.\n\n  (A) / (B)  Close\n");
+        return EXIT_FAILURE;
+    }
+    // The card too full for the new folder: the earlier one is used, and what
+    // it says of itself is still right, so the step 4 waits.
+    const bool moved_in = renamed.state != app_rename::State::Waiting;
+    from_playshelf::Lines tidied;
+    if (renamed.moved && moved_in) from_playshelf::tidy(paths::data_dir(), paths::sd_root(), &tidied);
+
     // The earlier layouts of the data folder (util/migrations.hpp), the
     // build recorded. Step 1: what the eShop prices left (util/no_prices);
     // step 2: the exported journals to exports/ (util/journal_exports); step
-    // 3: what the bell had read to config.json (util/notices_read). Each goes
+    // 3: what the bell had read to config.json (util/notices_read); step 4:
+    // what else PlayShelf is written in (util/from_playshelf). Each goes
     // with the first release after the one that brings it.
-    migrations::set_latest(3);
-    migrations::run(paths::migrations_file(),
-                    { { 1, "no_prices",
-                        []() {
-                            return no_prices::clean(paths::config_file(), config::SCHEMA, paths::cache_dir());
-                        } },
-                      { 2, "journal_exports",
-                        []() { return journal_exports::move(paths::logs_dir() + "/exports", paths::exports_dir()); } },
-                      { 3, "notices_read",
-                        []() {
-                            return notices_read::carry(paths::data_dir() + "/notices_read.txt", paths::config_file(),
-                                                       config::SCHEMA);
-                        } } },
-                    app::version());
+    migrations::set_latest(moved_in ? 4 : 3);
+    std::vector<migrations::Step> steps = {
+        { 1, "no_prices", []() { return no_prices::clean(paths::config_file(), config::SCHEMA, paths::cache_dir()); } },
+        { 2, "journal_exports", []() { return journal_exports::move(paths::logs_dir() + "/exports", paths::exports_dir()); } },
+        { 3, "notices_read",
+          []() { return notices_read::carry(paths::data_dir() + "/notices_read.txt", paths::config_file(), config::SCHEMA); } },
+    };
+    if (moved_in)
+        steps.push_back({ 4, "from_playshelf",
+                          [&tidied]() { return from_playshelf::tidy(paths::data_dir(), paths::sd_root(), &tidied); } });
+    migrations::run(paths::migrations_file(), steps, app::version());
     mark_step(StartupStep_Migrations, "Migrations");
 #ifndef __SWITCH__
     sim_demo::start();   // the simulators' demo: its answers, and on a first start its server and games
@@ -493,6 +531,8 @@ int main(int argc, char* argv[])
     config::load();
     log_prefs_flow::apply();   // the journal's level and rotation (Preferences › Logs), for the app, the kit and the link
     platform_report::log_startup();   // the system, model and firmware, and what this platform lets the app do (kit core/capabilities)
+    app_rename::log(renamed);   // what was done at the top, said now that the journal takes lines
+    log_lines(tidied);
     lantern_app::set_deposit(lantern_app::resolve_deposit(config::get().deposit_dir, sys_capable(SysCap_Installer)));   // where a `nup` is placed (Preferences › Downloads)
     {
         static const char* LOADED[] = { "missing (first start)", "read", "put aside as config.json.bad", "stuck: not written this run", "newer schema: not written this run" };

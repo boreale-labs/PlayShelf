@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 0cb8a179795d -->
+<!-- translated from docs/getting-started.md, sha256 aabdba3a5c72 -->
 # Aan de slag
 
 Pulka bladert door een bibliotheekserver die je zelf draait en installeert daarvandaan je eigen back-ups en homebrew: de basisgame van een game, zijn updates en zijn extra content, als NSP, NSZ, XCI of XCZ, via HTTPS. Deze pagina loopt van de SD-kaart tot een eerste geïnstalleerde game.
@@ -19,6 +19,8 @@ Pulka bladert door een bibliotheekserver die je zelf draait en installeert daarv
 3. Start Pulka vanuit het homebrewmenu. Gestart boven een game (houd R ingedrukt terwijl je er een start) heeft het al het geheugen van de console; vanuit het album draait het als applet, met minder.
 
 Pulka bewaart zijn instellingen en gegevens in `sd:/config/pulka/`: zijn servers, zijn downloads, zijn titeldatabase en zijn rapporten.
+
+Heb je de app geïnstalleerd toen die nog PlayShelf heette? Bij de eerste start neemt Pulka alles over wat in `sd:/config/playshelf/` stond: instellingen, servers, aanmeldingen, thema's en saves. Daarna verwijdert Pulka de vorige app van de kaart. Bestanden die een andere homebrew in die map bewaart, blijven waar ze zijn.
 
 ## Je server toevoegen
 

@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 0cb8a179795d -->
+<!-- translated from docs/getting-started.md, sha256 aabdba3a5c72 -->
 # 開始使用
 
 Pulka 會瀏覽你自己架設的遊戲庫伺服器，並從中安裝你自己的備份和自製軟體：遊戲的本體、更新和追加內容，格式為 NSP、NSZ、XCI 或 XCZ，透過 HTTPS 傳輸。本頁從 SD 卡一路說明到安裝好第一款遊戲。
@@ -19,6 +19,8 @@ Pulka 會瀏覽你自己架設的遊戲庫伺服器，並從中安裝你自己�
 3. 從自製軟體選單啟動 Pulka。在遊戲之上啟動（啟動遊戲時按住 R）時，它可以使用主機的全部記憶體；從相簿啟動時，它以 applet 的方式執行，記憶體較少。
 
 Pulka 把設定和資料保存在 `sd:/config/pulka/`：它的伺服器、下載、遊戲資訊資料庫和報告。
+
+在它還叫 PlayShelf 時就安裝過？Pulka 首次啟動時會接手保存在 `sd:/config/playshelf/` 中的全部內容：設定、伺服器、登入、主題和存檔。接著它會從記憶卡移除舊應用程式。其他自製程式放在該資料夾中的檔案會維持原樣。
 
 ## 新增你的伺服器
 

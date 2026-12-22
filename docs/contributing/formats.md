@@ -42,6 +42,17 @@ The schema is one named constant per format, never a number repeated in the code
 | The web simulator's kept state (IndexedDB) | one database per deployment, named after the page's folder | `SimLogic.keptDatabase` | `web/simulator.js` | Each deployment its own: one never reads another's files |
 | boreale.dev's `versions.json` (the website's menu) | `"schema"`, 1 with `"projects"` | boreale-site's `VERSIONS_SCHEMA` (`library/boreale-site`) | `tools/build_site.py` (boreale-site's `latest_versions()`, `read_versions()`) | No versions in the menu |
 
+## What it kept as PlayShelf
+
+The app was called PlayShelf (`sd:/config/playshelf/`, secrets sealed under that name). `source/util/from_playshelf.cpp` says what of it moves to `config/pulka/`; the kit's `util/app_rename` moves it before anything is read, a file at a time, and seals the secrets again. A start cut anywhere is taken up at the next one.
+
+- Another homebrew keeps its files in the same folder: only the names of the plan are looked at, and those both apps could write are read first, to tell ours by its content. Everything else stays.
+- A file already in `config/pulka/` is never written over.
+- When the key that opens the secrets cannot be moved, the app stops and says so rather than make a new one.
+- Then migration step 4 (`source/main.cpp`) replaces the earlier name in what was moved and in the shared files, and the earlier `.nro` goes once this one has drawn its first screen, if its name and author are ours.
+
+All of it goes with the first release after 1.0.0. Tests: `tests/from_playshelf/`, cut at every change of the card.
+
 ## Exported lists
 
 The Library's *Export* writes tables that Pulka never reads back: `exports/<list>_<date>_<time>.<csv|json|xlsx|pdf>`, made by `source/action/export_logic.cpp` and the kit's `util/table_export*.cpp`. The JSON carries `"schema"`, 1 (`table_export::detail::JSON_SCHEMA`), and names each cell by a key that is neither translated nor renamed: a program may count on them. A figure not known is `null` and a word not known `""` (an empty cell in the other formats), never 0 nor `no`. In JSON, `yes`, `no`, `update` and `dlc` are the same in every language; the other formats have the app's words.

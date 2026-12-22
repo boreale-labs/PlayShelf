@@ -37,7 +37,7 @@ struct SdProbe
 
 // Fat32 when the card refused a file of FAT32_FILE_LIMIT with room for it, Exfat when it took it, Unknown
 // when there was no room to tell (the file is then removed, and so is one left by an earlier cut probe).
-SdFs probe_sd_fs(const std::string& sd_root, const SdProbe& probe);
+SdFs probe_sd_fs(const std::string& dir, const SdProbe& probe);
 
 // The probe over the real card.
 SdProbe real_probe();

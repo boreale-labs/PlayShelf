@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 0cb8a179795d -->
+<!-- translated from docs/getting-started.md, sha256 aabdba3a5c72 -->
 # Einstieg
 
 Pulka durchsucht einen Bibliotheksserver, den Sie selbst betreiben, und installiert davon Ihre eigenen Sicherungen und Homebrews: das Basisspiel eines Spiels, seine Updates und seine Zusatzinhalte, als NSP, NSZ, XCI oder XCZ, über HTTPS. Diese Seite führt von der SD-Karte bis zum ersten installierten Spiel.
@@ -19,6 +19,8 @@ Pulka durchsucht einen Bibliotheksserver, den Sie selbst betreiben, und installi
 3. Starten Sie Pulka aus dem Homebrew-Menü. Über einem Spiel gestartet (halten Sie R gedrückt, während Sie eines starten), hat es den ganzen Arbeitsspeicher der Konsole; aus dem Album läuft es als Applet, mit weniger.
 
 Pulka legt seine Einstellungen und seine Daten in `sd:/config/pulka/` ab: seine Server, seine Downloads, seine Titeldatenbank und seine Berichte.
+
+Sie hatten die App noch unter dem Namen PlayShelf installiert? Beim ersten Start übernimmt Pulka alles, was sie in `sd:/config/playshelf/` abgelegt hatte: Einstellungen, Server, Anmeldungen, Designs und Spielstände. Danach entfernt Pulka die frühere App von der Karte. Dateien einer anderen Homebrew in diesem Ordner bleiben, wo sie sind.
 
 ## Ihren Server hinzufügen
 

@@ -19,6 +19,8 @@ Pulka browses a library server you run yourself and installs your own backups an
 
 Pulka keeps its settings and its data in `sd:/config/pulka/`: its servers, its downloads, its title database and its reports.
 
+Installed it when it was called PlayShelf? At its first start, Pulka brings over everything it kept in `sd:/config/playshelf/`: settings, servers, sign-ins, themes and saves. It then removes the earlier app from the card. Files another homebrew keeps in that folder stay where they are.
+
 ## Add your server
 
 The first start opens on **Home**, which welcomes you: there is no server yet.

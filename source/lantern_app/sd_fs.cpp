@@ -21,9 +21,8 @@ constexpr uint64_t SPARE = 64ull << 20;
 SdFs s_known = SdFs::Unknown;
 }   // namespace
 
-SdFs probe_sd_fs(const std::string& sd_root, const SdProbe& probe)
+SdFs probe_sd_fs(const std::string& dir, const SdProbe& probe)
 {
-    const std::string dir  = sd_root + "/config/pulka";
     const std::string file = dir + "/fs-probe.tmp";
     probe.remove(file);   // a probe cut short by a crash or a power-off
     const uint64_t room = probe.free_bytes(dir);
@@ -60,7 +59,7 @@ SdProbe real_probe()
 SdFs sd_fs()
 {
     if (s_known == SdFs::Unknown) {
-        s_known = probe_sd_fs(paths::sd_root(), real_probe());
+        s_known = probe_sd_fs(paths::data_dir(), real_probe());
         klog::info("sd_fs", "the SD card is {}", sd_fs_name(s_known));
     }
     return s_known;
