@@ -898,7 +898,7 @@ function translatePage() {
 // The website's pages in the page's language (tools/build_site.py's
 // folders): its home, and the header's links as on the website.
 // A link to another of Boréale's sites says where the visit comes from, for
-// Umami (workbench's "Mesure d'audience"); the simulator is part of pulka.boreale.dev.
+// Umami (workbench's "Mesure d'audience"); the simulator is part of shelf.boreale.dev.
 const SITE_TAGS = 'utm_source=pulka&utm_medium=nav';
 
 function homeLink() {

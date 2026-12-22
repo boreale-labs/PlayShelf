@@ -50,15 +50,14 @@ import markdown
 # audience (Umami), the common texts and assets.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "library", "boreale-site"))
 import boreale_site as boreale  # noqa: E402
-import site_entry  # noqa: E402
 from boreale_site import OG_LOCALES, folder as lang_dir  # noqa: E402
 
 REPO_URL = "https://github.com/boreale-labs/Pulka"
 # The site, by its entry in boreale-site's sites.json; its address (SITE_URL,
-# https://pulka.boreale.dev/ by default) for the links that must be absolute
+# https://shelf.boreale.dev/ by default) for the links that must be absolute
 # (the canonical page, the other languages, the preview image, the sitemap,
 # llms.txt).
-SITE = site_entry.site(os.environ.get("SITE_URL"))
+SITE = boreale.Site("pulka", os.environ.get("SITE_URL"))
 SITE_URL = SITE.url
 VERSIONS = {}  # the projects' latest releases, for the menu of Boréale's sites (main())
 # A pull request's preview: not for search engines (main's site is the one).
@@ -70,7 +69,7 @@ SCREENSHOT_DIR = os.environ.get("SITE_SCREENSHOTS", "")
 SIMULATOR_DIR = os.environ.get("SITE_SIMULATOR", "")
 # The documentation's "Try it in the simulator" links (main's simulator, as
 # GitHub shows them): the site's own simulator on the site, in its language.
-SIMULATOR_URL = "https://pulka.boreale.dev/simulator/"
+SIMULATOR_URL = "https://shelf.boreale.dev/simulator/"
 # The console's languages (boreale-site's): the site is built in those
 # site/i18n/ has a catalog for (main()).
 LANGUAGES = list(boreale.LANGUAGES)
@@ -525,7 +524,7 @@ def page(t, lang, to_root, path, title, body, description=None, body_class="", f
     doc_bar = ""
     if '<div class="doc">' in body:
         doc_bar = (f'  <div class="doc-bar" hidden><div class="doc-bar-inner">'
-                   f'<a class="doc-bar-home" href="{home}" aria-label="Pulka"><img src="{to_root}assets/marks/{site_entry.KEY}.svg" alt="" width="24" height="24"><span>Pulka</span></a>'
+                   f'<a class="doc-bar-home" href="{home}" aria-label="Pulka"><img src="{to_root}assets/marks/pulka.svg" alt="" width="24" height="24"><span>Pulka</span></a>'
                    f'<span class="doc-bar-title">{html.escape(title)}</span>'
                    f'<button class="doc-bar-search" type="button" aria-label="{t("search_placeholder")}">'
                    f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'
@@ -535,7 +534,7 @@ def page(t, lang, to_root, path, title, body, description=None, body_class="", f
     head_extra = "\n".join(head)
     nav_links = [("nav_features", f"{home}#features"), ("nav_install", f"{home}#install"),
                  ("nav_docs", f"{home}docs/getting-started/")]
-    brand = f'<img src="{to_root}assets/marks/{site_entry.KEY}.svg" alt="" width="34" height="34"><span>Pulka</span>'
+    brand = f'<img src="{to_root}assets/marks/pulka.svg" alt="" width="34" height="34"><span>Pulka</span>'
     footer = SITE.footer(
         lang, t, to_root,
         columns=[(t("docs_title"), [(t(f"doc_{p}"), f"{home}docs/{p}/") for p, s in DOCS if s == "guide"]),
@@ -1262,7 +1261,7 @@ def main():
     version = "v" + read_json(".release-please-manifest.json")["."]
     # Pulka's own once it has a release (its menu line says "Coming soon" until then).
     global VERSIONS
-    VERSIONS = {**boreale.latest_versions(sites=site_entry.SITES), **({site_entry.KEY: version[1:]} if changelog_releases() else {})}
+    VERSIONS = {**boreale.latest_versions(), **({"pulka": version[1:]} if changelog_releases() else {})}
     # The documentation in two versions: main's, and the latest release's
     # out of its tag, with what main has since (git's history: none in a
     # tarball or a shallow clone, and the site has main's alone).
@@ -1373,7 +1372,6 @@ def main():
     shutil.copytree(os.path.join(ROOT, "site", "assets"), os.path.join(out, "assets"), dirs_exist_ok=True)
     # boreale-site's: the fonts, the marks, Umami's tracker, lang.js, boreale.css and boreale.js.
     boreale.copy_assets(Path(out))
-    site_entry.copy_mark(Path(out))
     shutil.copy(os.path.join(ROOT, "branding", "icon.svg"), os.path.join(out, "assets", "icon.svg"))
     # The tab's: the mark, which still reads at 16 px (Boréale's brand kit).
     shutil.copy(os.path.join(ROOT, "branding", "mark.svg"), os.path.join(out, "assets", "favicon.svg"))

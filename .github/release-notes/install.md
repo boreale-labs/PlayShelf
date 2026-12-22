@@ -5,7 +5,7 @@
 
 2. **Already installed?** Update from *About* in the app itself. The app alone: [`pulka.nro`]({dl}/pulka.nro){size:pulka.nro}.
 
-3. **First start?** [Getting started](https://pulka.boreale.dev/docs/getting-started/{utm}) goes from the SD card to a first game installed, from a library server of your own.
+3. **First start?** [Getting started](https://shelf.boreale.dev/docs/getting-started/{utm}) goes from the SD card to a first game installed, from a library server of your own.
 
 > [!NOTE]
 > Requires custom firmware (**Atmosphère**).{firmware}

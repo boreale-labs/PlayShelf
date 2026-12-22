@@ -37,7 +37,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "library" / "boreale-site"))
 import boreale_site as boreale  # noqa: E402
-import site_entry  # noqa: E402
 from boreale_site import check  # noqa: E402
 
 # A site's catalog may leave a text out: the English one is shown
@@ -51,7 +50,7 @@ def main():
         return 2
     out = Path(sys.argv[1])
     site_url = sys.argv[2].rstrip("/") + "/" if len(sys.argv) > 2 else None
-    site = site_entry.site(site_url or os.environ.get("SITE_URL"))
+    site = boreale.Site("pulka", site_url or os.environ.get("SITE_URL"))
     problems, count = check.pages(out, site, apart=("simulator",), tracker=os.environ.get("SITE_NOINDEX") != "1",
                                   base=os.environ.get("SITE_BASE"), chrome=True)
     problems += boreale.check_catalogs(ROOT / "site" / "i18n", OPTIONAL)
