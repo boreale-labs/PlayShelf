@@ -1,16 +1,21 @@
 // source/lantern_app/peers.cpp and delta.cpp's reads from peers over a
 // scripted network: a peer found by its datagram, the file from a peer that
 // holds it, a peer that does not, one that gives wrong bytes, and the ranges
-// of a differential update asked of a peer first.
+// of a differential update asked of a peer first; and which peers may be used
+// (peer_session): each state and each answer, nobody to ask, a pin kept and
+// found again, a peer without a uid.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "check.h"
 #include "lantern_app/delta.hpp"
+#include "lantern_app/peer_session.hpp"
 #include "lantern_app/peers.hpp"
 
 using namespace lantern_app;
@@ -19,6 +24,8 @@ namespace
 {
 constexpr uint64_t SIZE = 600'000;
 constexpr const char* UID = "6f1c2a8e-4b7d-4e2a-9c31-8d5e2f0a7b14";
+constexpr const char* PEER_A = "11111111-1111-4111-8111-111111111111";
+constexpr const char* PEER_B = "22222222-2222-4222-8222-222222222222";
 constexpr const char* FILE_URL = "https://shelf.example.org/files/a.nro";
 constexpr const char* INDEX_URL = "https://shelf.example.org/chunks/a.json";
 constexpr std::int64_t NOW = 1'800'000'000;
@@ -73,6 +80,9 @@ struct Network final : lantern::Transport
     std::vector<std::string> held_by;       // hosts that hold the file
     size_t server_reads = 0, peer_reads = 0;
     std::vector<std::string> peer_ranges;
+    std::string peer_key;                   // the key a peer's HTTPS connection shows
+    size_t peer_asked = 0;                  // requests that reached a peer, its grant with them
+    size_t drop = 0;                        // connections lost once the certificate was accepted (the user took their time)
 
     lantern::Result<void> send(const lantern::Request& r, lantern::ResponseHandler& h) override
     {
@@ -96,6 +106,16 @@ struct Network final : lantern::Transport
         }
         if (url == INDEX_URL) return json(h, index);
         if (url.find("/v1/blobs/sha256/") != std::string::npos) {
+            if (url.starts_with("https://")) {
+                if (!r.check) return lantern::fail(lantern::Category::usage, "a peer without a check");
+                if (!r.check->accept({reinterpret_cast<const std::uint8_t*>(peer_key.data()), peer_key.size()}))
+                    return lantern::fail(lantern::Category::refused, "refused");
+                if (drop > 0) {
+                    drop--;
+                    return lantern::fail(lantern::Category::transport, "closed");
+                }
+            }
+            peer_asked++;
             const std::string host = url.substr(url.find("://") + 3, url.find(':', url.find("://") + 3) - url.find("://") - 3);
             bool holds = false;
             for (const auto& x : held_by) holds = holds || x == host;
@@ -172,14 +192,58 @@ PeerAddress peer(const std::string& host, const std::string& uid)
     return p;
 }
 
+lantern::Digest spki_of(const std::string& key) { return lantern::Sha256::of(std::string_view(key)); }
+
+PeerAddress https_peer(const std::string& uid, const std::string& announced)
+{
+    PeerAddress p = peer("192.168.1.11", uid);
+    p.tls = true;
+    p.spki = spki_of(announced);
+    return p;
+}
+
+// Pins in memory, and a user who always gives the same answer.
+struct Pins final : PeerPins
+{
+    std::map<std::string, lantern::PeerPin> kept;
+    bool full = false;
+    std::optional<lantern::PeerPin> find(const std::string& uid) override
+    {
+        const auto it = kept.find(uid);
+        return it == kept.end() ? std::nullopt : std::optional<lantern::PeerPin>(it->second);
+    }
+    bool keep(const std::string& uid, const lantern::PeerPin& pin, const std::string&) override
+    {
+        if (!full) kept[uid] = pin;
+        return !full;
+    }
+    void forget(const std::string& uid) override { kept.erase(uid); }
+};
+
+struct User
+{
+    lantern::PeerChoice answer = lantern::PeerChoice::trust_once;
+    std::vector<PeerQuestion> asked;
+    PeerSession::Ask ask()
+    {
+        return [this](const PeerQuestion& q) {
+            asked.push_back(q);
+            return answer;
+        };
+    }
+};
+
 struct World
 {
+    Pins pins;
+    User user;
     Network network;
     Random random;
     Clock clock;
     lantern::ServerTrust trust;
     std::unique_ptr<lantern::Client> client;
     std::string out = "/tmp/playshelf-peers-test.bin";
+    std::unique_ptr<PeerSession> session;
     PackageRequest request;
 
     explicit World(const std::string& file)
@@ -196,10 +260,20 @@ struct World
         auto made = lantern::Client::create(network, config);
         client = std::make_unique<lantern::Client>(std::move(*made));
         (void)client->handshake();
-        request = {FILE_URL, file.size(), hex_of(file), {}};
+        fresh();
         std::remove(out.c_str());
     }
     ~World() { std::remove(out.c_str()); }
+
+    // Another install: what was answered for the one before is forgotten.
+    void fresh(bool with_user = true)
+    {
+        std::vector<PeerAddress> peers = request.peers;
+        session = std::make_unique<PeerSession>(pins, with_user ? user.ask() : PeerSession::Ask{});
+        request = {FILE_URL, network.body.size(), hex_of(network.body), std::move(peers), session.get()};
+        user.asked.clear();
+        network.peer_asked = 0;
+    }
 
     std::string written() const
     {
@@ -271,6 +345,16 @@ void test_find()
     CHECK(found[0].port == 47116 && found[0].base == "/lantern" && !found[0].tls);
     CHECK(found[0].host.starts_with("192.168.1."));
 
+    // One that gives no uid is kept, each address once; an HTTPS one with its fingerprint.
+    Hear more;
+    std::string https = peer_reply(PEER_A, UID);
+    https.replace(https.find("\"tls\": false"), 12, "\"tls\": true, \"spki\": \"" + hex_of("key one") + "\"");
+    more.replies = {peer_reply("not one", UID), peer_reply("not one", UID), https, https};
+    const auto kept = find_peers(more, UID);
+    CHECK(kept.size() == 3);
+    CHECK(kept[0].uid.empty() && kept[1].uid.empty() && kept[0].host != kept[1].host);
+    CHECK(kept[2].uid == PEER_A && kept[2].tls && kept[2].spki == lantern::digest_from_hex(hex_of("key one")));
+
     // The network's own broadcast address is asked when the general one gets no answer, and only then.
     Hear quiet;
     CHECK(find_peers(quiet, UID, "192.168.1.255").empty());
@@ -289,7 +373,7 @@ void test_from_peer()
 {
     const std::string file = pseudo(SIZE, 3);
     World w(file);
-    w.request.peers = {peer("192.168.1.11", "a"), peer("192.168.1.12", "b")};
+    w.request.peers = {peer("192.168.1.11", PEER_A), peer("192.168.1.12", PEER_B)};
     w.network.held_by = {"192.168.1.12"};   // the first does not hold it, the second does
     std::string from;
     CHECK(w.from_peers(&from));
@@ -302,7 +386,7 @@ void test_no_peer_holds()
 {
     const std::string file = pseudo(SIZE, 3);
     World w(file);
-    w.request.peers = {peer("192.168.1.11", "a")};
+    w.request.peers = {peer("192.168.1.11", PEER_A)};
     CHECK(!w.from_peers());   // the caller reads from the server
     CHECK(w.written().empty());
     CHECK(w.network.peer_reads == 0);
@@ -312,7 +396,7 @@ void test_wrong_bytes()
 {
     const std::string file = pseudo(SIZE, 3);
     World w(file);
-    w.request.peers = {peer("192.168.1.11", "a")};
+    w.request.peers = {peer("192.168.1.11", PEER_A)};
     w.network.held_by = {"192.168.1.11"};
     w.network.peer_body = pseudo(SIZE, 4);   // a peer that serves other bytes of the right size
     CHECK(!w.from_peers());                  // refused by the file's SHA-256 (L-19.1-1)
@@ -327,15 +411,145 @@ void test_delta_from_peer()
     old.replace(300'000, other.size(), other);
     World w(file);
     w.network.held_by = {"192.168.1.11"};
-    const std::vector<PeerAddress> peers = {peer("192.168.1.11", "a")};
+    w.request.peers = {peer("192.168.1.11", PEER_A)};
     const std::vector<std::vector<std::byte>> seeds = {std::vector<std::byte>(bytes_of(old).begin(), bytes_of(old).end())};
     const DeltaResult r = fetch_delta(*w.client, w.request, INDEX_URL, w.network.index.size(), hex_of(w.network.index), seeds, w.out,
-                                      nullptr, nullptr, peers);
+                                      nullptr, nullptr);
     CHECK(r.ok);
     CHECK(w.written() == file);
     CHECK(r.from_seeds > 0);
     CHECK(w.network.peer_reads > 0);      // the ranges came from the peer
     CHECK(w.network.server_reads == 0);   // none from the server
+    CHECK(w.user.asked.size() == 1);      // asked once, whatever the ranges
+
+    // One that does not say who it is has no part in an update's ranges.
+    w.request.peers = {peer("192.168.1.11", "")};
+    w.fresh();
+    CHECK(fetch_delta(*w.client, w.request, INDEX_URL, w.network.index.size(), hex_of(w.network.index), seeds, w.out, nullptr, nullptr).ok);
+    CHECK(w.network.peer_asked == 0 && w.user.asked.empty() && w.network.server_reads > 0);
+}
+
+// Plain HTTP: asked each time, unless pinned.
+void test_plain_peer()
+{
+    using lantern::PeerChoice;
+    using lantern::PeerState;
+    World w(pseudo(SIZE, 3));
+    w.request.peers = {peer("192.168.1.11", PEER_A)};
+    w.network.held_by = {"192.168.1.11"};
+
+    w.user.answer = PeerChoice::refuse;
+    w.fresh();
+    CHECK(!w.from_peers() && w.network.peer_asked == 0);   // nothing reached it, the grant least of all
+    CHECK(w.user.asked.size() == 1);
+    CHECK(w.user.asked[0].state == PeerState::unprotected && w.user.asked[0].can_pin && !w.user.asked[0].shown);
+    CHECK(w.user.asked[0].name == "Lea's Switch");
+    CHECK(!w.from_peers() && w.user.asked.size() == 1);    // the whole file after an update failed: not asked again
+
+    w.fresh(false);   // nobody to ask
+    CHECK(!w.from_peers() && w.network.peer_asked == 0);
+    w.request.trust = nullptr;
+    CHECK(!w.from_peers() && w.network.peer_asked == 0);
+
+    w.user.answer = PeerChoice::trust_once;
+    w.fresh();
+    CHECK(w.from_peers() && w.pins.kept.empty() && w.user.asked.size() == 1);
+    w.fresh();
+    CHECK(w.from_peers() && w.user.asked.size() == 1);     // another install asks again
+
+    w.user.answer = PeerChoice::pin;
+    w.fresh();
+    CHECK(w.from_peers() && w.user.asked.size() == 1);
+    CHECK(w.pins.kept.size() == 1 && w.pins.kept[PEER_A].mode == lantern::PeerPinMode::plain);
+    w.fresh(false);
+    CHECK(w.from_peers());                                 // pinned: used with nobody asked
+}
+
+// HTTPS: the first time, the certificate it announces, then another one.
+void test_https_peer()
+{
+    using lantern::PeerChoice;
+    using lantern::PeerState;
+    World w(pseudo(SIZE, 3));
+    w.request.peers = {https_peer(PEER_A, "key one")};
+    w.network.held_by = {"192.168.1.11"};
+    w.network.peer_key = "key one";
+
+    // Met for the first time: asked too, never pinned by itself.
+    w.user.answer = PeerChoice::refuse;
+    w.fresh();
+    CHECK(!w.from_peers() && w.network.peer_asked == 0 && w.pins.kept.empty());
+    CHECK(w.user.asked.size() == 1 && w.user.asked[0].state == PeerState::first_sight);
+    CHECK(w.user.asked[0].shown == spki_of("key one") && !w.user.asked[0].pinned);
+    w.fresh(false);
+    CHECK(!w.from_peers() && w.network.peer_asked == 0 && w.pins.kept.empty());
+    w.user.answer = PeerChoice::trust_once;
+    w.fresh();
+    CHECK(w.from_peers() && w.user.asked.size() == 1 && w.pins.kept.empty());
+
+    // The user took longer than the connection lasts: the peer is asked again, the user is not.
+    w.user.answer = PeerChoice::pin;
+    w.fresh();
+    w.network.drop = 1;
+    CHECK(w.from_peers() && w.user.asked.size() == 1);
+    CHECK(w.pins.kept[PEER_A].spki == spki_of("key one"));
+    w.fresh(false);
+    CHECK(w.from_peers());
+
+    // Another certificate than the pinned one.
+    w.network.peer_key = "key two";
+    w.request.peers = {https_peer(PEER_A, "key two")};
+    w.user.answer = PeerChoice::refuse;
+    w.fresh();
+    CHECK(!w.from_peers() && w.network.peer_asked == 0);
+    CHECK(w.user.asked.size() == 1 && w.user.asked[0].state == PeerState::changed);
+    CHECK(w.user.asked[0].pinned == spki_of("key one") && w.user.asked[0].shown == spki_of("key two"));
+    CHECK(w.pins.kept[PEER_A].spki == spki_of("key one"));   // a refusal changes nothing
+    w.user.answer = PeerChoice::trust_once;
+    w.fresh();
+    CHECK(w.from_peers() && w.pins.kept[PEER_A].spki == spki_of("key one"));
+    w.user.answer = PeerChoice::pin;
+    w.fresh();
+    CHECK(w.from_peers() && w.user.asked.size() == 1);
+    CHECK(w.pins.kept[PEER_A].spki == spki_of("key two"));
+
+    // The same console in plain HTTP now.
+    w.request.peers = {peer("192.168.1.11", PEER_A)};
+    w.user.answer = PeerChoice::refuse;
+    w.fresh();
+    CHECK(!w.from_peers() && w.user.asked.size() == 1 && w.user.asked[0].state == PeerState::downgraded);
+
+    // Not the certificate it announces.
+    w.request.peers = {https_peer(PEER_B, "key one")};
+    w.fresh();
+    CHECK(!w.from_peers() && w.user.asked.size() == 1 && w.user.asked[0].state == PeerState::unpinnable);
+
+    // A pin that cannot be kept: not used.
+    w.pins.full = true;
+    w.user.answer = PeerChoice::pin;
+    w.fresh();
+    CHECK(!w.from_peers() && w.network.peer_asked == 0);
+}
+
+// No uid: once or never, and a "pin" is a refusal.
+void test_anonymous_peer()
+{
+    using lantern::PeerChoice;
+    World w(pseudo(SIZE, 3));
+    w.request.peers = {peer("192.168.1.11", "")};
+    w.network.held_by = {"192.168.1.11"};
+    w.user.answer = PeerChoice::pin;
+    w.fresh();
+    CHECK(!w.from_peers() && w.network.peer_asked == 0 && w.pins.kept.empty());
+    CHECK(w.user.asked.size() == 1 && !w.user.asked[0].can_pin);
+    w.user.answer = PeerChoice::trust_once;
+    w.fresh();
+    CHECK(w.from_peers() && w.pins.kept.empty());
+
+    // Two of them at different addresses are two questions.
+    w.request.peers = {peer("192.168.1.13", ""), peer("192.168.1.11", "")};
+    w.fresh();
+    CHECK(w.from_peers() && w.user.asked.size() == 2);
 }
 }   // namespace
 
@@ -346,5 +560,8 @@ int main()
     test_no_peer_holds();
     test_wrong_bytes();
     test_delta_from_peer();
+    test_plain_peer();
+    test_https_peer();
+    test_anonymous_peer();
     CHECK_DONE("lantern peers: peers found, a file read from one, differential ranges asked of it passed");
 }

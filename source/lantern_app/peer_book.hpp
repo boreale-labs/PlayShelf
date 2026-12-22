@@ -1,8 +1,10 @@
 // What this console needs to serve files to its peers (SPEC.md 19.4),
 // kept in config/playshelf/peers.json (schema 1): its own uid, the grant
 // key of each server it paired with (the handshake's `peers.key`, read over
-// the pinned connection), and the files it holds whole, each with the size
-// and SHA-256 it checked at install time. A file of a newer schema is read
+// the pinned connection), the files it holds whole, each with the size
+// and SHA-256 it checked at install time, the key of its certificate as a
+// peer (sealed for this console) and the peers its user pinned (SPEC.md
+// 19.6). A file of a newer schema is read
 // as empty and never written over; keys this version does not know are kept
 // when it writes. Plain C++, host-tested (tests/lantern_peer_book).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -26,11 +28,20 @@ struct HeldFile
     std::string path;     // from the SD root, "/switch/x/x.nro"
 };
 
+// A peer its user chose to trust from now on: what it showed then.
+struct PinnedPeer
+{
+    lantern::PeerPin pin;
+    std::string      name;        // the one it gave ("" for none): a label, never what it is known by
+    int64_t          since = 0;   // Unix seconds, 0 when unknown
+};
+
 class PeerBook
 {
   public:
     static constexpr size_t MAX_SERVERS = 32;
     static constexpr size_t MAX_HELD = 512;
+    static constexpr size_t MAX_PINS = 64;
 
     bool load(const std::string& path);
     bool save(const std::string& path) const;
@@ -49,12 +60,26 @@ class PeerBook
     const std::vector<HeldFile>& held() const { return this->held_; }
     const HeldFile*       find(const std::string& sha256) const;
 
+    // The private key of this console's certificate as a peer, sealed
+    // (util/secret_box); "" until sharing is first turned on.
+    const std::string& tls_key() const { return this->tls_key_; }
+    void               set_tls_key(const std::string& sealed) { this->tls_key_ = sealed; }
+
+    // The peers pinned, by their uid. pin() is false when the book is full or
+    // the uid is not one (a peer without a uid is never pinned).
+    const std::map<std::string, PinnedPeer>& pins() const { return this->pins_; }
+    bool                  pin(const std::string& peer_uid, const PinnedPeer& peer);
+    bool                  unpin(const std::string& peer_uid);
+
     bool newer = false;   // the file on disk is of a later schema: not written
 
   private:
     std::string                        uid_;
     std::map<std::string, std::string> servers_;
     std::vector<HeldFile>              held_;
+    std::string                        tls_key_;
+    std::map<std::string, PinnedPeer>  pins_;
+    std::string                        pins_read_;   // the file's "pins" (a JSON object): what this version does not know of them is kept
     std::string                        extra_;   // the keys of the file this version does not know (a JSON object)
 };
 

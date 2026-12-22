@@ -222,6 +222,16 @@
     "free_mb": {
       "label": "Espace libre pour les installations (Mo)",
       "help": "0 : la carte SD est pleine, et une installation s'arrête dessus."
+    },
+    "peer": {
+      "label": "Une autre console qui a le homebrew (pair)",
+      "options": {
+        "": "Aucune",
+        "new": "Vue pour la première fois",
+        "changed": "Son certificat a changé",
+        "plain": "Sans chiffrement",
+        "anonymous": "Ne dit pas qui elle est"
+      }
     }
   },
   "presets": {

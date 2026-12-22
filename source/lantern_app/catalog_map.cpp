@@ -4,6 +4,8 @@
 #include <map>
 #include <set>
 
+#include <lantern/system.hpp>
+
 #include "util/klog.hpp"
 
 namespace lantern_app
@@ -74,6 +76,10 @@ void add_apps(library::Catalog& catalog, AppIndex& index, std::span<const lanter
         item.format      = std::string(app.format);
         item.version_name    = library::display_text(std::string(app.version_name), 32);
         item.installed_size  = app.installed_size.value_or(0);
+        if (app.min_system) {
+            item.min_system       = library::display_text(std::string(app.min_system->version), 32);
+            item.min_system_exact = app.min_system->exact;
+        }
         index[std::string(app.id)] = catalog.items.size();
         catalog.items.push_back(std::move(item));
     }
@@ -143,6 +149,20 @@ void add_titles(library::Catalog& catalog, std::vector<ServerTitle>& out, std::s
         out.push_back(std::move(s));
     }
     klog::debug("library", "sheets mapped: {} of {}, {} with a bad id", titles.size() - bad, titles.size(), bad);
+}
+
+SystemFit system_fit(const library::Item& item, std::string_view device)
+{
+    if (item.min_system.empty()) return SystemFit::Ok;
+    lantern::AppMinSystem want;
+    want.version = item.min_system;
+    want.exact   = item.min_system_exact;
+    switch (lantern::check_min_system(want, device).decision) {
+        case lantern::SystemDecision::ok: return SystemFit::Ok;
+        case lantern::SystemDecision::warn: return SystemFit::Warn;
+        case lantern::SystemDecision::refusable: return SystemFit::Refuse;
+    }
+    return SystemFit::Ok;
 }
 
 }   // namespace lantern_app

@@ -34,6 +34,8 @@ struct Item
     std::string format;            // the package's: "nsp", "nsz", "xci", "nup"... ("" when the server did not say)
     std::string version_name;      // the version as the game shows it ("1.0.3"; "" when the server did not say)
     uint64_t    installed_size = 0;   // what it takes on the console once installed (0: the server did not say)
+    std::string min_system;        // the system it asks for ("18.1.0"; "" when the server did not say)
+    bool        min_system_exact = false;   // the package states it itself: an older system cannot run it
 
     // A `nup` is placed on the SD card for a launcher, never installed (SPEC.md Annex A.1).
     bool placed() const { return format == "nup"; }

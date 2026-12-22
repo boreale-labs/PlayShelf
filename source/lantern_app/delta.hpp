@@ -33,9 +33,10 @@ bool read_seed(const std::string& file, uint64_t room, std::vector<std::byte>* o
 
 // The whole file from a peer of `request.peers` that holds it, if one does:
 // each is asked with this file's grant and nothing else of the server's
-// (SPEC.md 19.1). A peer that does not hold it, fails, or gives what does
-// not check is passed by, the sink emptied for the next. False when none
-// gave it: the caller reads from the server.
+// (SPEC.md 19.1), once `request.trust` lets it be used. A peer that does not
+// hold it, is refused, fails, or gives what does not check is passed by, the
+// sink emptied for the next. False when none gave it: the caller reads from
+// the server.
 bool fetch_from_peers(lantern::Client& client, const PackageRequest& request, const lantern::DownloadTarget& target,
                       FileSink& sink, lantern::DownloadState& state, const std::atomic<bool>* stop,
                       std::string* from = nullptr);
@@ -48,7 +49,6 @@ bool fetch_from_peers(lantern::Client& client, const PackageRequest& request, co
 DeltaResult fetch_delta(lantern::Client& client, const PackageRequest& request, const std::string& chunks_url,
                         uint64_t chunks_size, const std::string& chunks_sha256,
                         const std::vector<std::vector<std::byte>>& held, const std::string& path,
-                        const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress,
-                        const std::vector<PeerAddress>& peers = {});
+                        const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress);
 
 }   // namespace lantern_app

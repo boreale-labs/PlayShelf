@@ -222,6 +222,16 @@
     "free_mb": {
       "label": "Free space for installs (MB)",
       "help": "0: the SD card is full, and an install stops on it."
+    },
+    "peer": {
+      "label": "Another console with the homebrew (peer)",
+      "options": {
+        "": "None",
+        "new": "Met for the first time",
+        "changed": "Its certificate changed",
+        "plain": "Not encrypted",
+        "anonymous": "Does not say who it is"
+      }
     }
   },
   "presets": {

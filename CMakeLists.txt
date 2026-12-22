@@ -130,6 +130,27 @@ elseif (NOT PLAYSHELF_WEB)
     list(APPEND PLAYSHELF_LIBS Lantern::curl)
 endif ()
 
+# The HTTPS a console serves its files to the others over (lantern_app/peer_tls):
+# mbedTLS on the Switch, and on a desktop that has it (libmbedtls-dev); without
+# it a desktop build serves plain HTTP. A browser serves nothing.
+option(PLAYSHELF_PEER_TLS "Serve files to other consoles over HTTPS (mbedTLS)" ON)
+set(PLAYSHELF_PEER_TLS_LIBS)
+if (PLATFORM_SWITCH)
+    set(PLAYSHELF_PEER_TLS_LIBS mbedtls mbedx509 mbedcrypto)
+elseif (PLAYSHELF_PEER_TLS AND NOT PLAYSHELF_WEB)
+    find_path(MBEDTLS_INCLUDE_DIR mbedtls/ssl.h)
+    find_library(MBEDTLS_LIBRARY mbedtls)
+    find_library(MBEDX509_LIBRARY mbedx509)
+    find_library(MBEDCRYPTO_LIBRARY mbedcrypto)
+    if (MBEDTLS_INCLUDE_DIR AND MBEDTLS_LIBRARY AND MBEDX509_LIBRARY AND MBEDCRYPTO_LIBRARY)
+        set(PLAYSHELF_PEER_TLS_LIBS ${MBEDTLS_LIBRARY} ${MBEDX509_LIBRARY} ${MBEDCRYPTO_LIBRARY})
+        list(APPEND PLAYSHELF_INCLUDES ${MBEDTLS_INCLUDE_DIR})
+    else ()
+        message(STATUS "mbedTLS not found (libmbedtls-dev): files are shared over plain HTTP in this build")
+    endif ()
+endif ()
+list(APPEND PLAYSHELF_LIBS ${PLAYSHELF_PEER_TLS_LIBS})
+
 find_package(Threads REQUIRED)
 list(APPEND PLAYSHELF_LIBS ${CMAKE_THREAD_LIBS_INIT})
 
@@ -232,6 +253,10 @@ list(APPEND PLAYSHELF_SRC ${BOREALE_LINK}/bl_kv.c ${BOREALE_LINK}/bl_app.c ${BOR
 if (PLATFORM_SWITCH)
     # The console's CPU has the ARMv8 crypto extensions (util/crypto_hw): that one file asks for them, whatever the toolchain's default.
     set_source_files_properties(${BOREALE_KIT}/util/crypto_hw.cpp PROPERTIES COMPILE_OPTIONS "-march=armv8-a+crc+crypto")
+endif ()
+
+if (PLAYSHELF_PEER_TLS_LIBS)
+    set_property(SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/source/lantern_app/peer_tls.cpp APPEND PROPERTY COMPILE_DEFINITIONS PLAYSHELF_PEER_TLS)
 endif ()
 
 program_target(${PROJECT_NAME} "${PLAYSHELF_SRC}")

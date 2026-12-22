@@ -7,7 +7,8 @@
 // address), which answers with the headers and the part of the file to send.
 // PeerServer is the two sockets that feed it: UDP 47115 and TCP, one
 // connection at a time (so `slots` is 1), every read and write with a
-// timeout. Host-tested over loopback (tests/lantern_peers_serve).
+// timeout. With a PeerTls the connections are HTTPS and the reply gives the
+// fingerprint of its key (19.6); without one they are plain HTTP. Host-tested over loopback (tests/lantern_peers_serve).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -23,6 +24,7 @@
 #include <lantern/lantern.hpp>
 
 #include "lantern_app/peer_book.hpp"
+#include "lantern_app/peer_tls.hpp"
 
 namespace lantern_app
 {
@@ -45,8 +47,10 @@ class PeerResponder
 {
   public:
     // `sd_root` is where the held files' paths start; `name` is the one the
-    // reply gives (a person sees it).
-    PeerResponder(const PeerBook& book, std::string sd_root, std::string name, lantern::Clock& clock);
+    // reply gives (a person sees it); `tls` is the certificate it serves
+    // with, null for plain HTTP.
+    PeerResponder(const PeerBook& book, std::string sd_root, std::string name, lantern::Clock& clock,
+                  std::shared_ptr<PeerTls> tls = nullptr);
     ~PeerResponder();
     PeerResponder(const PeerResponder&)            = delete;
     PeerResponder& operator=(const PeerResponder&) = delete;
@@ -71,6 +75,7 @@ class PeerResponder
     uint16_t                       port_ = PEER_PORT;
     std::vector<std::string>       server_uids_;
     std::vector<lantern::GrantKey> keys_;
+    std::shared_ptr<PeerTls>       tls_;
     std::unique_ptr<Held>          held_;
     std::unique_ptr<lantern::PeerGate> gate_;
     friend class PeerServer;

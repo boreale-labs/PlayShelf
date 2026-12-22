@@ -115,8 +115,8 @@ void repair(const std::shared_ptr<const library_flow::Loaded>& data, const std::
                 return;
             }
             klog::info("check", "repair queued: {} package(s)", items.size());
-            library_flow::install(*data, items, true);
-            ui::info(aurore::getStr("playshelf/check/repair_queued", name));
+            const library_flow::Queued q = library_flow::install(*data, items, true);
+            if (q.added || !q.asked) ui::info(aurore::getStr("playshelf/check/repair_queued", name));
         });
     });
 }

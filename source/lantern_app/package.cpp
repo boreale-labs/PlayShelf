@@ -238,7 +238,7 @@ DeltaResult fetch_package_delta(Platform& platform, const library::Server& serve
         klog::warn("download", "delta fetch: no link: {}", why);
         return out;
     }
-    out = fetch_delta(*client, request, chunks_url, chunks_size, chunks_sha256, held, path, stop, progress, request.peers);
+    out = fetch_delta(*client, request, chunks_url, chunks_size, chunks_sha256, held, path, stop, progress);
     klog::debug("download", "delta fetch: ok={} whole={} stopped={}", out.ok, out.whole, out.stopped);
     if (out.whole && !out.ok && !out.stopped && out.why.empty()) return whole();
     return out;

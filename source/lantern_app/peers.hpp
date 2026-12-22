@@ -5,11 +5,14 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include <lantern/discovery.hpp>
+#include <lantern/peers.hpp>
 
 namespace lantern_app
 {
@@ -18,11 +21,16 @@ constexpr size_t PEERS_MAX = 8;
 
 struct PeerAddress
 {
-    std::string uid, name;
+    std::string uid;    // the peer's own, "" when it gives none: it can then not be pinned (SPEC.md L-19.5-6)
+    std::string name;   // a label it chose, no proof of anything
     std::string host;   // the reply's source address
     std::string base;   // "/lantern"
     uint16_t    port = 0;
     bool        tls = false;
+    std::optional<lantern::Digest> spki;   // the fingerprint its reply announces (HTTPS only)
+
+    // As the SDK takes it; the views are this object's.
+    lantern::PeerEndpoint endpoint() const { return { this->host, this->port, this->base, this->tls, this->uid, this->spki }; }
 };
 
 // The peers whose `servers` hold `server_uid`, as the socket hears them:
@@ -36,5 +44,8 @@ std::vector<PeerAddress> find_peers(lantern::UdpSocket& socket, const std::strin
 // once a minute (SPEC.md L-19.5-2): between two asks the last answer stands.
 // Empty when the socket cannot be opened. Safe to call from a thread.
 std::vector<PeerAddress> peers_of(const std::string& server_uid);
+
+// The simulator's demo (sim/sim_lantern): its peers in place of the network's.
+void set_sim_peers(std::function<std::vector<PeerAddress>()> peers);
 
 }   // namespace lantern_app

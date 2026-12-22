@@ -222,6 +222,16 @@
     "free_mb": {
       "label": "Espacio libre para instalaciones (MB)",
       "help": "0: la tarjeta SD está llena y una instalación se detiene en ella."
+    },
+    "peer": {
+      "label": "Otra consola con el homebrew (par)",
+      "options": {
+        "": "Ninguna",
+        "new": "Vista por primera vez",
+        "changed": "Su certificado cambió",
+        "plain": "Sin cifrado",
+        "anonymous": "No dice quién es"
+      }
     }
   },
   "presets": {

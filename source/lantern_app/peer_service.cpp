@@ -25,6 +25,8 @@ namespace
 {
 constexpr size_t MAX_HEAD = 8192;
 constexpr int    IO_TIMEOUT_MS = 10'000;
+constexpr int    HANDSHAKE_TIMEOUT_MS = 5'000;   // one client at a time: a slow one does not hold the others long
+constexpr size_t MAX_SERVERS = 16;   // in a reply (SPEC.md 19.5)
 
 const char* reason(int status)
 {
@@ -93,8 +95,9 @@ class PeerResponder::Held final : public lantern::HeldFiles
     std::string root_;
 };
 
-PeerResponder::PeerResponder(const PeerBook& book, std::string sd_root, std::string name, lantern::Clock& clock)
-    : sd_root_(std::move(sd_root)), name_(std::move(name)), uid_(book.uid())
+PeerResponder::PeerResponder(const PeerBook& book, std::string sd_root, std::string name, lantern::Clock& clock,
+                             std::shared_ptr<PeerTls> tls)
+    : sd_root_(std::move(sd_root)), name_(std::move(name)), uid_(book.uid()), tls_(std::move(tls))
 {
     for (const auto& [uid, key_hex] : book.servers()) {
         lantern::PublicKey key{};
@@ -116,7 +119,7 @@ PeerResponder::PeerResponder(const PeerBook& book, std::string sd_root, std::str
     limits.base  = PEER_BASE;
     this->gate_  = std::make_unique<lantern::PeerGate>(std::span<const lantern::GrantKey>(this->keys_), *this->held_, clock, limits);
     this->gate_->set_enabled(false);
-    klog::debug("peer", "responder: ready, sharing off, base {}", PEER_BASE);
+    klog::debug("peer", "responder: ready, sharing off, base {}, https {}", PEER_BASE, this->tls_ != nullptr);
 }
 
 PeerResponder::~PeerResponder() = default;
@@ -136,12 +139,24 @@ std::string PeerResponder::answer_datagram(std::span<const std::byte> datagram) 
         klog::verbose("peer", "datagram ignored: not a peer discovery ({} bytes)", datagram.size());
         return {};
     }
-    nlohmann::json reply = { { "schema", 1 },     { "lantern", "peer" },       { "uid", this->uid_ },
-                             { "name", this->name_ }, { "port", this->port_ },   { "base", PEER_BASE },
-                             { "tls", false },    { "slots", 1 },              { "servers", this->server_uids_ } };
-    std::string text = reply.dump();
-    if (text.size() > lantern::max_discovery_datagram) return {};
-    klog::debug("peer", "discovery answered: {} bytes, {} servers", text.size(), this->server_uids_.size());
+    std::vector<std::string_view> servers(this->server_uids_.begin(), this->server_uids_.end());
+    if (servers.size() > MAX_SERVERS) servers.resize(MAX_SERVERS);
+    lantern::PeerAnnouncement me;
+    me.uid     = this->uid_;
+    me.name    = this->name_;
+    me.port    = this->port_;
+    me.base    = PEER_BASE;
+    me.tls     = this->tls_ != nullptr;
+    me.slots   = 1;
+    me.servers = servers;
+    if (this->tls_) me.spki = this->tls_->spki();
+    const auto reply = lantern::peer_reply_text(me);
+    if (!reply) {
+        klog::warn("peer", "discovery not answered: {}", std::string_view(reply.error().detail()));
+        return {};
+    }
+    std::string text(reply->data(), reply->size());
+    klog::debug("peer", "discovery answered: {} bytes, {} servers, https {}", text.size(), servers.size(), me.tls);
     return text;
 }
 
@@ -225,6 +240,23 @@ bool send_all(int fd, const char* data, size_t n)
     }
     return true;
 }
+
+// A client's connection without TLS, as PeerTls::Link gives it.
+class PlainLink final : public PeerTls::Link
+{
+  public:
+    explicit PlainLink(int fd) : fd_(fd) {}
+    size_t read(char* out, size_t size, int timeout_ms) override
+    {
+        if (!wait_fd(this->fd_, POLLIN, timeout_ms)) return 0;
+        const ssize_t n = ::recv(this->fd_, out, size, 0);
+        return n > 0 ? (size_t)n : 0;
+    }
+    bool write(const char* data, size_t size, int) override { return send_all(this->fd_, data, size); }
+
+  private:
+    int fd_;
+};
 
 int listen_on(uint16_t port, int type, uint16_t* bound)
 {
@@ -326,23 +358,27 @@ void PeerServer::run()
 
 void PeerServer::serve(int fd, const std::string& remote)
 {
+    std::unique_ptr<PeerTls::Link> link;
+    if (this->responder_.tls_) link = this->responder_.tls_->accept(fd, HANDSHAKE_TIMEOUT_MS);
+    else link = std::make_unique<PlainLink>(fd);
+    if (!link) return;
     std::string head;
     char        buffer[1024];
     while (head.find("\r\n\r\n") == std::string::npos) {
-        if (head.size() > MAX_HEAD || !wait_fd(fd, POLLIN, IO_TIMEOUT_MS)) {
-            klog::debug("peer", "serve: head too long or peer silent ({} bytes read)", head.size());
+        if (head.size() > MAX_HEAD) {
+            klog::debug("peer", "serve: head too long ({} bytes read)", head.size());
             return;
         }
-        const ssize_t n = ::recv(fd, buffer, sizeof buffer, 0);
-        if (n <= 0) {
-            klog::verbose("peer", "serve: peer closed before the head was complete");
+        const size_t n = link->read(buffer, sizeof buffer, IO_TIMEOUT_MS);
+        if (n == 0) {
+            klog::verbose("peer", "serve: peer closed or silent before the head was complete ({} bytes read)", head.size());
             return;
         }
-        head.append(buffer, (size_t)n);
+        head.append(buffer, n);
     }
     PeerResponse r = this->responder_.answer_request(head, remote);
-    bool ok = send_all(fd, r.head.data(), r.head.size());
-    if (ok && !r.body.empty() && head.compare(0, 5, "HEAD ") != 0) ok = send_all(fd, r.body.data(), r.body.size());
+    bool ok = link->write(r.head.data(), r.head.size(), IO_TIMEOUT_MS);
+    if (ok && !r.body.empty() && head.compare(0, 5, "HEAD ") != 0) ok = link->write(r.body.data(), r.body.size(), IO_TIMEOUT_MS);
     if (ok && !r.file.empty()) {
         FILE* f = std::fopen(r.file.c_str(), "rb");
         if (f && std::fseek(f, (long)r.offset, SEEK_SET) == 0) {
@@ -352,7 +388,7 @@ void PeerServer::serve(int fd, const std::string& remote)
                 static thread_local std::vector<char> chunk(sizeof buffer * 16);
                 const size_t got = std::fread(chunk.data(), 1, want, f);
                 if (got == 0) break;
-                ok = send_all(fd, chunk.data(), got);
+                ok = link->write(chunk.data(), got, IO_TIMEOUT_MS);
                 left -= got;
             }
         }

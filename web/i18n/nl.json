@@ -222,6 +222,16 @@
     "free_mb": {
       "label": "Vrije ruimte voor installaties (MB)",
       "help": "0: de SD-kaart is vol, en een installatie stopt daarop."
+    },
+    "peer": {
+      "label": "Een andere console met de homebrew (peer)",
+      "options": {
+        "": "Geen",
+        "new": "Voor het eerst gezien",
+        "changed": "Certificaat gewijzigd",
+        "plain": "Niet versleuteld",
+        "anonymous": "Zegt niet wie die is"
+      }
     }
   },
   "presets": {

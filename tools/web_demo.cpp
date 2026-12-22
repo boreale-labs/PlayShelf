@@ -68,6 +68,8 @@ struct Game
     std::string              edition_of;
     int                      players = 0;   // how many can play at once, as the title sheet says (0: it does not)
     std::string              intro;   // its short text, as the server's title sheet gives it (English)
+    std::string              min_system;          // the system its base game and updates ask for ("" for none said)
+    bool                     min_exact = false;   // the packages say so themselves
 };
 
 // `day` (YYYY-MM-DD) and `days` after it.
@@ -157,6 +159,10 @@ std::vector<Game> read_games(const std::string& path, const std::string& today)
         game.edition_of = g.value("edition_of", "");
         game.players = g.value("players", 0);
         if (g.contains("intro")) game.intro = g["intro"].value("en", "");
+        if (g.contains("min_system")) {
+            game.min_system = g["min_system"].at(0).get<std::string>();
+            game.min_exact  = g["min_system"].at(1).get<bool>();
+        }
         out.push_back(std::move(game));
     }
     return out;
@@ -466,16 +472,18 @@ int main(int argc, char** argv)
             served++;
             continue;
         }
+        const std::string system = g.min_system.empty() ? ""
+                                                        : "\"min_system\": {\"version\": \"" + g.min_system + "\", \"exact\": " + (g.min_exact ? "true}, " : "false}, ");
         const Bytes b = package(MetaType::Application, base, 0, body, g.name, g.compressed);
         write(out + "/" + file, std::string(b.begin(), b.end()));
-        item(file, b.size(), base, base, 0, "base", g.name, base_extra(k));
+        item(file, b.size(), base, base, 0, "base", g.name, base_extra(k) + system);
         for (int u = g.updates; u >= 1; u--) {
             const uint32_t version = (uint32_t)u << 16;
             std::snprintf(file, sizeof file, "files/%016llX_v%u.nsp", (unsigned long long)(base | 0x800), version);
             const Bytes p = package(MetaType::Patch, base | 0x800, version, body / 4, g.name + " update", false);
             write(out + "/" + file, std::string(p.begin(), p.end()));
             item(file, p.size(), base | 0x800, base, version, "update", g.name + " update",
-                 "\"version_name\": \"1." + std::to_string(u) + ".0\", ");
+                 "\"version_name\": \"1." + std::to_string(u) + ".0\", " + system);
         }
         for (int d = 1; d <= g.dlcs; d++) {
             const uint64_t id = base + 0x1000 + (uint64_t)d;

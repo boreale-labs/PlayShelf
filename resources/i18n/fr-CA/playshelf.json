@@ -123,7 +123,11 @@
         "shelf_all": "Tout voir",
         "shelf_games": "{} jeux",
         "new": "Nouveau",
-        "truncated": "Le serveur n'a envoyé qu'une partie de son catalogue."
+        "truncated": "Le serveur n'a envoyé qu'une partie de son catalogue.",
+        "system_warn": "Télécharger pour un système plus récent?\n\nCette console a le système {}. Ceci est fait pour un plus récent et pourrait ne pas démarrer :\n{}",
+        "system_line": "{} ({} ou plus récent)",
+        "system_yes": "Télécharger quand même",
+        "system_refused": "Système trop ancien\n\nCette console a le système {}. Ceci en demande un plus récent et n'a pas été ajouté :\n{}"
     },
     "pairing": {
         "section": "Appairage",
@@ -534,7 +538,8 @@
         "space_hint": "Il manque environ {} Mo. Les jeux joués le moins récemment qui libéreraient assez : {}. Rien n'est supprimé sans toi, depuis Stockage.",
         "internal_memory": "Installer plutôt dans la mémoire interne",
         "internal_go": "Installer là",
-        "internal_body": "La mémoire interne de la console est petite et le système l'utilise aussi. Installer ce paquet là plutôt que sur la carte SD ? Seul ce téléchargement y va ; le reste reste sur la carte SD."
+        "internal_body": "La mémoire interne de la console est petite et le système l'utilise aussi. Installer ce paquet là plutôt que sur la carte SD ? Seul ce téléchargement y va ; le reste reste sur la carte SD.",
+        "share_failed": "N'a pas pu démarrer"
     },
     "titledb": {
         "section": "Base de titres",
@@ -917,5 +922,32 @@
             "debug": "Les étapes, avec durées et codes",
             "verbose": "Chaque échange et chaque valeur"
         }
+    },
+    "peers": {
+        "ask": "Prendre ce fichier sur une autre console?",
+        "first_sight": "{} l'a déjà. Cette console n'a encore jamais pris de fichier chez elle.",
+        "unpinnable": "{} l'a déjà, mais son certificat n'est pas celui qu'elle annonce.",
+        "changed": "{} l'a déjà, mais ne montre plus le certificat que vous avez épinglé. Elle a peut-être été réinitialisée, ou un autre appareil se fait passer pour elle.",
+        "downgraded": "{} l'a déjà, mais vous l'aviez épinglée avec un certificat et elle répond maintenant sans chiffrement. Un autre appareil se fait peut-être passer pour elle.",
+        "unprotected": "{} l'a déjà, mais sa connexion n'est pas chiffrée : rien ne prouve de quelle console il s'agit.",
+        "no_uid": "Elle ne dit pas qui elle est : impossible de l'épingler.",
+        "compare": "Comparez l'empreinte avec celle que l'autre console affiche dans Préférences › Téléchargements.",
+        "fallback": "Si vous refusez, le fichier vient du serveur.",
+        "key_now": "Empreinte montrée maintenant",
+        "key_before": "Empreinte épinglée",
+        "refuse": "Refuser",
+        "once": "Faire confiance une fois",
+        "pin": "Toujours faire confiance (épingler)",
+        "own_key": "Empreinte de cette console",
+        "own_key_info": "{}\n\nQuand une autre console demande s'il faut faire confiance à celle-ci, elle doit montrer la même empreinte.",
+        "row": "Consoles de confiance",
+        "none": "Aucune",
+        "none_info": "Aucune console n'est épinglée. Quand une autre console de votre réseau a un fichier que vous installez, PlayShelf demande s'il faut lui faire confiance : épinglez-la, et elle apparaît ici.",
+        "info": "PlayShelf prend des fichiers chez elles sans demander. Choisissez-en une pour l'oublier.",
+        "plain": "Sans certificat",
+        "since": "Épinglée le {}",
+        "forget": "Oublier cette console",
+        "forget_body": "Oublier {}?\n\nPlayShelf redemandera avant de prendre un fichier chez elle.",
+        "forget_failed": "Cette console n'a pas pu être oubliée : écriture impossible sur la carte SD."
     }
 }
