@@ -519,7 +519,26 @@ int main(int argc, char** argv)
         const std::string id = "org.example.lamplight", path = "/switch/" + id + "/" + id + ".nro";
         // 320 KiB of made-up bytes; the newer one rewrites 40 KiB in the
         // middle and adds 8 KiB at the end.
-        std::string old_nro = "NRO0";
+        // A program's start as libnx links it: MOD0's offset, "NRO0", then MOD0
+        // and libnx's records. libounce adds "OUN0" and the platform (2: Switch 2).
+        const auto head_for = [](bool switch2) {
+            std::string h(0x100, '\0');
+            const auto  put = [&h](size_t at, std::string_view bytes) { h.replace(at, bytes.size(), bytes); };
+            h[4] = (char)0x80;
+            put(0x08, "HOMEBREW");
+            put(0x10, "NRO0");
+            put(0x80, "MOD0");
+            put(0x9c, "LNY0");
+            put(0xa8, "LNY1");
+            put(0xb4, "LNY2");
+            if (switch2) {
+                put(0xc0, "OUN0");
+                h[0xc4] = 2;
+                h[0xc8] = 1;
+            }
+            return h;
+        };
+        std::string old_nro = head_for(false);
         uint32_t    x       = 0x2545f491u;
         while (old_nro.size() < (320u << 10)) {
             x ^= x << 13; x ^= x >> 17; x ^= x << 5;
@@ -536,9 +555,6 @@ int main(int argc, char** argv)
             return h.hex();
         };
         const std::string fh = hex_of(nro);
-        Sha256 manifest_sha;
-        const std::string canonical = "[{\"path\":\"" + path + "\",\"sha256\":\"" + fh + "\",\"size\":" + std::to_string(nro.size()) + "}]";
-        manifest_sha.update(std::string_view(canonical));
         // The chunk index, cut by the SDK's own chunker.
         const auto cuts = lantern::cdc_cut(std::span<const std::byte>(reinterpret_cast<const std::byte*>(nro.data()), nro.size()), 65536);
         if (!cuts) {
@@ -552,19 +568,30 @@ int main(int argc, char** argv)
         }
         index += "], \"schema\": 1, \"sha256\": \"" + fh + "\", \"size\": " + std::to_string(nro.size()) + "}";
         write(out + "/files/" + id + ".chunks.json", index);
-        write(out + "/lantern/homebrew.json",
-              "{\"schema\": 1, \"items\": [\n    {\"id\": \"" + id + "\", \"platform\": \"switch\", \"kind\": \"app\", "
-              "\"name\": \"Lamplight\", \"author\": \"Noor\", \"version\": \"1.3.0\", \"build\": 10300, "
-              "\"license\": \"MIT\", \"language\": \"en\", "
-              "\"icon\": {\"url\": \"/icons/" + id + ".jpg\", \"width\": 256}, "
-              "\"summary\": \"A pocket journal for long nights.\", "
-              "\"description\": \"Write a few lines each evening; Lamplight keeps them on the SD card.\", "
-              "\"updated\": \"2026-11-05T08:00:00Z\", "
-              "\"package\": {\"format\": \"nro\", \"file\": \"/files/" + id + ".nro\", \"path\": \"" + path + "\", "
-              "\"size\": " + std::to_string(nro.size()) + ", \"sha256\": \"" + fh + "\", \"manifest_sha256\": \"" + manifest_sha.hex() + "\", "
-              "\"chunks\": {\"url\": \"/files/" + id + ".chunks.json\", \"size\": " + std::to_string(index.size()) +
-              ", \"sha256\": \"" + hex_of(index) + "\"}}}\n"
-              "  ], \"next\": null}\n");
+        const auto entry = [&](const std::string& of, const std::string& bytes, const std::string& chunks) {
+            const std::string at = "/switch/" + of + "/" + of + ".nro", hash = hex_of(bytes), size = std::to_string(bytes.size());
+            return "\n    {\"id\": \"" + of + "\", \"platform\": \"switch\", \"kind\": \"app\", "
+                   "\"name\": \"Lamplight\", \"author\": \"Noor\", \"version\": \"1.3.0\", \"build\": 10300, "
+                   "\"license\": \"MIT\", \"language\": \"en\", "
+                   "\"icon\": {\"url\": \"/icons/" + id + ".jpg\", \"width\": 256}, "
+                   "\"summary\": \"A pocket journal for long nights.\", "
+                   "\"description\": \"Write a few lines each evening; Lamplight keeps them on the SD card.\", "
+                   "\"updated\": \"2026-11-05T08:00:00Z\", "
+                   "\"package\": {\"format\": \"nro\", \"file\": \"/files/" + of + ".nro\", \"path\": \"" + at + "\", "
+                   "\"size\": " + size + ", \"sha256\": \"" + hash + "\", \"manifest_sha256\": \"" +
+                   hex_of("[{\"path\":\"" + at + "\",\"sha256\":\"" + hash + "\",\"size\":" + size + "}]") + "\"" + chunks + "}}";
+        };
+        const std::string first = entry(id, nro, ", \"chunks\": {\"url\": \"/files/" + id + ".chunks.json\", \"size\": " +
+                                                     std::to_string(index.size()) + ", \"sha256\": \"" + hex_of(index) + "\"}");
+        write(out + "/lantern/homebrew.json", "{\"schema\": 1, \"items\": [" + first + "\n  ], \"next\": null}\n");
+        // With a Switch 2 beside the console (PLAYSHELF_SIM_PEER=switch2), the
+        // server has the same homebrew built for it, under an id of its own.
+        const std::string id2 = id + "-switch2";
+        std::string       nro2 = nro;
+        nro2.replace(0, 0x100, head_for(true));
+        write(out + "/files/" + id2 + ".nro", nro2);
+        write(out + "/lantern/homebrew-switch2.json",
+              "{\"schema\": 1, \"items\": [" + first + "," + entry(id2, nro2, "") + "\n  ], \"next\": null}\n");
         // What the console says it installed: 1.2.0, from this server.
         write(out + "/console/data/homebrew.json",
               "{\"schema\": 1, \"installed\": [{\"id\": \"" + id + "\", \"version\": \"1.2.0\", \"platform\": \"switch\", "

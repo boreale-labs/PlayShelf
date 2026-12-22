@@ -874,7 +874,17 @@
         "updated_all": "{} updated.",
         "remove_failed": "无法移除自制软件",
         "consent_body": "{} 会写入可能改变主机启动方式的位置:",
-        "consent_yes": "仍然安装"
+        "consent_yes": "仍然安装",
+        "console": {
+            "refused": "{} 是为 Switch 2 制作的\n\n这台主机是 Switch 1，无法运行它。没有安装任何内容。",
+            "this_unknown": "{} 是为 Switch 2 制作的\n\nPlayShelf 无法判断这台主机是不是 Switch 2。它不能在 Switch 1 上运行。",
+            "switch1": "{} 是为 Switch 1 制作的\n\n这台主机是 Switch 2：它可能无法启动，或导致系统崩溃。",
+            "unmarked": "{} 没有 Switch 2 标记\n\n它是为 Switch 1 制作的，或使用了早期的 Switch 2 工具。在这台 Switch 2 上可能无法启动，或导致系统崩溃。",
+            "unknown": "{} 是为哪种主机制作的？\n\nPlayShelf 无法判断。如果是为 Switch 1 制作的，在这台 Switch 2 上可能无法启动，或导致系统崩溃。",
+            "other": "服务器上也有适用于这台主机的版本：{}。",
+            "install_other": "安装该版本",
+            "unsaid": "PlayShelf 无法判断它是为哪种主机制作的。"
+        }
     },
     "compress": {
         "action": "压缩此游戏",

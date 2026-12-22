@@ -95,7 +95,7 @@
   "faq_cfw_q": "主機需要什麼？",
   "faq_cfw_a": "Atmosphère，以及讓遊戲能夠啟動的 sys-patch 或 sigpatches：如果兩者都沒找到，PlayShelf 會在安裝前提示。",
   "faq_switch2_q": "支援 Switch 2 嗎？",
-  "faq_switch2_a": "不支援：Switch 2 沒有 Atmosphère。",
+  "faq_switch2_a": "不支援：Switch 2 沒有 Atmosphère。在 Switch 1 上，PlayShelf 會拒絕為 Switch 2 製作的自製軟體。",
   "faq_free_q": "免費嗎？",
   "faq_free_a": "免費：這是採用 GNU GPL v3 授權的自由開源軟體。",
   "docs_eyebrow": "文件",

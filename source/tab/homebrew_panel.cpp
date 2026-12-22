@@ -315,11 +315,13 @@ void HomebrewPanel::install(size_t index)
     dialog->open();
     homebrew_flow::install(this->data, index, ui::guarded(this->alive, [this, dialog, name](std::string why) {
         dialog->close();
-        if (why == homebrew_flow::DECLINED) klog::info("homebrew", "install declined");
-        else if (!why.empty()) klog::warn("homebrew", "install failed: {}", why);
+        if (why == homebrew_flow::DECLINED) {
+            klog::info("homebrew", "install declined");
+            return;   // nothing changed: the focus stays on its tile
+        }
+        if (!why.empty()) klog::warn("homebrew", "install failed: {}", why);
         else klog::info("homebrew", "install done");
-        if (why == homebrew_flow::DECLINED) {}
-        else if (!why.empty()) ui::error(aurore::getStr("playshelf/homebrew/install_failed", name), why);
+        if (!why.empty()) ui::error(aurore::getStr("playshelf/homebrew/install_failed", name), why);
         else {
             std::string line = aurore::getStr("playshelf/homebrew/installed_ok", name);
             if (!homebrew_flow::origin().empty()) line += "\n" + homebrew_flow::origin();

@@ -25,6 +25,10 @@ the question with the fingerprint, refused (the file comes from the server), the
 Preferences › Trusted consoles and forgotten there; on an older firmware (PLAYSHELF_SIM_FW), so the Catalogue warns about
 a game made for a newer system and refuses the one whose package states it.
 
+The "console" scenario installs a homebrew the demo's server has in two versions, one for each console
+(PLAYSHELF_SIM_PEER=switch2): the Switch 2 one is refused on this Switch 1, nothing downloaded, then swapped for the
+right one; with PLAYSHELF_SIM_KAIHEN=1 the console is a Switch 2, warned about the other one.
+
 The run fails when the app's freeze watch counted a freeze of the UI thread (250 ms or more locally,
 600 ms or more on a GitHub runner, the loading scene apart); the last lines of the log name where.
 
@@ -35,7 +39,7 @@ change in the journal.
 The "sheet" scenario opens a game the demo server has a title sheet for (SPEC.md § 7): its page with the server's banner, short text and
 the room it takes once installed, its Details tab with its age ratings, another game's Updates tab with the version names.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|console]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PLAYSHELF_SIM_*) are passed
 through; the console time is fixed (PLAYSHELF_SIM_NOW, TZ), the focus glow
 still (PLAYSHELF_SIM_STILL_FOCUS) and the header's version badge on one
@@ -67,8 +71,9 @@ JOURNAL = SCENARIO == "journal"
 NUP = SCENARIO == "nup"
 HIDDENTABS = SCENARIO == "hiddentabs"
 PEERS = SCENARIO == "peers"
+CONSOLE = SCENARIO == "console"
 SHEET = SCENARIO == "sheet"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "console"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -159,6 +164,9 @@ if LOADING:
 if PEERS:
     env.setdefault("PLAYSHELF_SIM_PEER", "new")
     env.setdefault("PLAYSHELF_SIM_FW", "20.5.0")
+
+if CONSOLE:
+    env.setdefault("PLAYSHELF_SIM_PEER", "switch2")
 
 log = open(os.path.join(OUT, "app.log"), "w")
 
@@ -455,6 +463,7 @@ JOURNAL_BUDGET = {
     "hiddentabs": (300, 16000, None, None),
     "sheet": (200, 12000, None, None),
     "peers": (360, 24000, None, None),
+    "console": (300, 20000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -590,6 +599,48 @@ if HIDDENTABS:
     for needle in ("sidebar tab 'library' shown", "sidebar tab 'catalogue' hidden"):
         if needle not in journal:
             fail(f"the journal has no line for: {needle}")
+    finish()
+
+if CONSOLE:
+    switch2 = env.get("PLAYSHELF_SIM_KAIHEN") == "1"
+    lamp = os.path.join(run_dir, "playshelf_data", "sd", "switch", "org.example.lamplight")
+
+    def open_unsuited():
+        key("Return")
+        time.sleep(1)
+        key("Return")            # Install: asked before anything is downloaded
+        time.sleep(2)
+        if focused() != "Install that version":
+            fail(f"the version for this console is not offered first (the focus on {focused()!r})")
+
+    time.sleep(4)
+    key("Down", 2)               # the Catalogue
+    key("Right", 2)              # the pill that switches games and homebrew
+    key("Return")
+    key("Down")                  # Homebrew
+    key("Return")
+    time.sleep(2)
+    key("Down", 2)               # Lamplight for Switch 1, the one for Switch 2 beside it
+    if not switch2:
+        key("Right")
+    shot("01_two_versions")
+    open_unsuited()
+    shot("02_other_console")
+    go_to("Cancel", "Right", 3)
+    key("Return")
+    time.sleep(1)
+    if os.path.exists(lamp + "-switch2"):
+        fail("a homebrew was installed after a Cancel")
+    open_unsuited()
+    key("Return")                # the right one: the other console has it, so it asks
+    time.sleep(2)
+    if focused() != "Refuse":
+        fail(f"the right version did not start to install (the focus on {focused()!r})")
+    key("Return")
+    time.sleep(2)
+    shot("03_installed")
+    if os.path.exists(lamp + "-switch2") != switch2:
+        fail("the version installed is not the one for this console")
     finish()
 
 if PEERS:
