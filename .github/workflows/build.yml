@@ -171,6 +171,8 @@ jobs:
         run: python3 tools/check_sources.py --allow-unreleased-pins .
       - name: The packed catalogs of the .nro
         run: python3 tools/test_pack_catalogs.py
+      - name: boreale.dev's capture of a release (its pull request)
+        run: python3 tools/test_boreale_shot.py
       - name: compat.json
         run: python3 tools/gen_compat.py . build/compat.json
       - name: Logs of the suites

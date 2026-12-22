@@ -105,3 +105,25 @@ jobs:
           GH_TOKEN="$BOREALE_TOKEN" gh api repos/boreale-labs/boreale/dispatches -f event_type=release > /dev/null \
             && echo "$TAG: boreale.dev told" >> "$GITHUB_STEP_SUMMARY" \
             || echo "::warning::$TAG: boreale.dev not told (its daily build will show the release)"
+
+  # The website of the release, its screenshots in every language with the
+  # release's version, then its capture offered to boreale.dev: a web run of
+  # its own (web.yml, its `release` input), once the release is out, so that
+  # the site finds its tag. GITHUB_TOKEN may start a workflow_dispatch run.
+  # Should it fail: Actions › web › Run workflow, the release named.
+  screens:
+    needs: [ release-please, assets ]
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      actions: write   # the workflow_dispatch run
+    steps:
+      - name: The release's website and screenshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          gh workflow run web.yml -R "$REPO" --ref main -f release="$TAG"
+          echo "$TAG: its website and screenshots, a web run started" >> "$GITHUB_STEP_SUMMARY"

@@ -11,13 +11,22 @@ on:
     branches: [ main ]
   pull_request:
   workflow_dispatch:
+    inputs:
+      # Given by release-please.yml once a release is out: its site, then its
+      # capture for boreale.dev (the boreale-shot job).
+      release:
+        description: "The release (v1.0.0) this run is for: offers its capture to boreale.dev; empty otherwise"
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 # A new push to a pull request cancels the build of the commit it replaces.
+# A release's run has a group of its own: in main's, a push made while it
+# waits would take its place.
 concurrency:
-  group: web-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  group: web-${{ github.event_name == 'pull_request' && github.ref || inputs.release || 'main' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -154,13 +163,14 @@ jobs:
       # from the simulator just built: about 40 seconds each, the languages
       # one per processor. Taken again only when what they show can change:
       # the simulator's sources, the submodule, the site's languages, the
-      # script and the versions of Emscripten and Playwright. Otherwise the
-      # last ones are reused (a pull request of docs, of the site's texts, of
-      # CI). Their only difference from one run to the next is the clock.
+      # script and the versions of Emscripten and Playwright, so at every
+      # release: its version is in CMakeLists.txt and on the header's badge.
+      # Otherwise the last ones are reused (a pull request of docs, of the
+      # site's texts, of CI): taken again, they would be the same.
       - name: The screenshots' inputs
         id: shots-inputs
         run: |
-          key=$({ git ls-tree HEAD source resources web library CMakeLists.txt Makefile \
+          key=$({ git ls-tree HEAD source resources web library CMakeLists.txt Makefile .release-please-manifest.json \
                     tools/web_demo.cpp tools/site_screenshots.py
                   ls site/i18n
                   echo "$EMSDK_VERSION $PLAYWRIGHT_VERSION"; } | sha256sum | cut -c1-16)
@@ -255,3 +265,26 @@ jobs:
       skip_page: '["404.html"]'
       axe_english: true
       wide: '["", "docs/config/", "docs/servers/", "docs/downloads/", "changelog/"]'
+
+  # The release's capture for boreale.dev's home page, out of the screenshots
+  # just taken: boreale-shot.yml opens a pull request there with it. Only in
+  # the run release-please.yml started for a release (or by hand, the release
+  # named), never for a push nor a pull request. A workflow of its own, so
+  # that its failure does not keep this run's site from being published
+  # (pages.yml takes the runs that succeeded).
+  boreale-shot:
+    needs: [ simulator, layout ]
+    if: github.event_name == 'workflow_dispatch' && inputs.release != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      actions: write   # the workflow_dispatch run
+    steps:
+      - name: The capture offered to boreale.dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          gh workflow run boreale-shot.yml -R "$REPO" --ref main -f release="$RELEASE" -f run="$GITHUB_RUN_ID" -f dry_run=false \
+            || echo "::warning::boreale.dev's capture of $RELEASE was not started: Actions › boreale-shot › Run workflow"
