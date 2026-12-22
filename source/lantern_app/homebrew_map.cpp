@@ -1,6 +1,9 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "lantern_app/homebrew_map.hpp"
 
+#include <algorithm>
+#include <cctype>
+
 #include "lantern_app/session.hpp"
 #include "library/catalog.hpp"
 #include "util/klog.hpp"
@@ -17,6 +20,11 @@ std::string https_or_empty(const std::string& origin, std::string_view url)
 {
     const std::string abs = library::resolve(origin, std::string(url));
     return abs.rfind("https://", 0) == 0 ? abs : std::string();
+}
+
+bool same_text(const std::string& a, const std::string& b)
+{
+    return std::ranges::equal(a, b, [](char x, char y) { return std::tolower((unsigned char)x) == std::tolower((unsigned char)y); });
 }
 }   // namespace
 
@@ -53,6 +61,19 @@ void add_homebrew(HomebrewList& list, std::span<const lantern::Homebrew> entries
         list.items.push_back(std::move(item));
     }
     klog::debug("homebrew", "entries mapped: {} of {} kept (arch {})", list.items.size() - before, entries.size(), arch);
+}
+
+std::vector<size_t> same_app(const HomebrewList& list, size_t index)
+{
+    std::vector<size_t> out;
+    if (index >= list.items.size() || list.items[index].author.empty()) return out;
+    const HomebrewItem& item = list.items[index];
+    for (size_t i = 0; i < list.items.size() && out.size() < MAX_SAME_APP; i++)
+        if (i != index && list.items[i].entry.id != item.entry.id && same_text(list.items[i].name, item.name) &&
+            same_text(list.items[i].author, item.author))
+            out.push_back(i);
+    klog::debug("homebrew", "{} other entries for the same app as {}", out.size(), std::string(item.entry.id));
+    return out;
 }
 
 std::string fetch_homebrew(lantern::Client& client, const std::string& platform, const std::string& origin,

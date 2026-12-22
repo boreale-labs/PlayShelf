@@ -230,7 +230,7 @@
         "new": "Visto pela primeira vez",
         "changed": "O certificado mudou",
         "plain": "Sem criptografia",
-        "anonymous": "Não diz quem é"
+        "anonymous": "Não diz quem é", "switch2": "Um Switch 2 (o servidor tem o homebrew para os dois)"
       }
     },
     "comm": {

@@ -51,5 +51,18 @@ int main()
     add_homebrew(ports, std::vector<lantern::Homebrew>{good, bad}, "https://shelf.example.org", "");
     CHECK(ports.items.size() == 1 && ports.skipped == 1);
 
+    // The same app under another id: its name and author, case aside; one
+    // with no author is nobody's.
+    HomebrewList same;
+    std::vector<lantern::Homebrew> apps;
+    for (const char* id : { "org.example.lamp", "org.example.lamp-switch2", "org.example.other", "org.example.anon", "org.example.anon2" })
+        apps.push_back(entry(id, "Lamp", "/files/a.nro"));
+    apps[0].author = "Noor";
+    apps[1].author = "noor";
+    apps[2].author = "Somebody";
+    add_homebrew(same, apps, "https://shelf.example.org", "");
+    CHECK(same_app(same, 0) == std::vector<size_t>{ 1 } && same_app(same, 1) == std::vector<size_t>{ 0 });
+    CHECK(same_app(same, 2).empty() && same_app(same, 3).empty() && same_app(same, 99).empty());
+
     CHECK_DONE("homebrew map: files absolute and https, bad entries counted");
 }

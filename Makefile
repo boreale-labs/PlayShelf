@@ -250,13 +250,16 @@ sd_fs_SRC := source/lantern_app/sd_fs.cpp $(KIT)/util/paths.cpp tests/sd_fs/test
 launchers_SRC   := source/lantern_app/launchers.cpp $(KIT)/util/paths.cpp tests/launchers/test.cpp
 
 # An app's whole life: read, installed, updated by a delta from the SD card's copy, removed.
-homebrew_cycle_SRC   := source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp source/homebrew/install.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_cycle/test.cpp
+homebrew_cycle_SRC   := source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp source/homebrew/install.cpp source/homebrew/console_check.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_cycle/test.cpp
 homebrew_cycle_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 homebrew_cycle_LIBS  := $(LANTERN_LIB) -lz
 $(TESTOUT)/homebrew_cycle: $(LANTERN_LIB)
 
+# Which console a homebrew was built for (Switch 1 or Switch 2), and what may go where.
+homebrew_console_SRC := source/homebrew/console_check.cpp tests/homebrew_console/test.cpp
+
 # A homebrew package written onto the SD card, and the book of what is installed.
-homebrew_install_SRC   := source/homebrew/install.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_install/test.cpp
+homebrew_install_SRC   := source/homebrew/install.cpp source/homebrew/console_check.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_install/test.cpp
 homebrew_install_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 homebrew_install_LIBS  := $(LANTERN_LIB) -lz
 $(TESTOUT)/homebrew_install: $(LANTERN_LIB)

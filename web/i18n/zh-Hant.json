@@ -230,7 +230,7 @@
         "new": "首次遇到",
         "changed": "憑證已變更",
         "plain": "未加密",
-        "anonymous": "未說明身分"
+        "anonymous": "未說明身分", "switch2": "Switch 2（伺服器有兩種主機的版本）"
       }
     },
     "comm": {

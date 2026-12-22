@@ -95,7 +95,7 @@
   "faq_cfw_q": "본체에는 무엇이 필요한가요?",
   "faq_cfw_a": "Atmosphère, 그리고 게임을 실행하기 위한 sys-patch 또는 sigpatches가 필요합니다. 둘 다 찾지 못하면 PlayShelf가 설치 전에 알려 줍니다.",
   "faq_switch2_q": "Switch 2에서도 작동하나요?",
-  "faq_switch2_a": "아니요. Switch 2용 Atmosphère는 없습니다.",
+  "faq_switch2_a": "아니요. Switch 2용 Atmosphère는 없습니다. Switch 1에서는 Switch 2용 홈브루를 PlayShelf가 거부합니다.",
   "faq_free_q": "무료인가요?",
   "faq_free_a": "네. GNU GPL v3 라이선스의 자유 오픈 소스 소프트웨어입니다.",
   "docs_eyebrow": "문서",

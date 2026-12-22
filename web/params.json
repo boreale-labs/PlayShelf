@@ -12,7 +12,7 @@
   {"name": "no_atlas", "group": "library", "type": "bool"},
   {"name": "no_shipped_atlas", "group": "library", "type": "bool"},
   {"name": "signed", "live": true, "group": "library", "type": "bool"},
-  {"name": "peer", "live": true, "group": "library", "type": "select", "options": ["", "new", "changed", "plain", "anonymous"]},
+  {"name": "peer", "live": true, "group": "library", "type": "select", "options": ["", "new", "changed", "plain", "anonymous", "switch2"]},
   {"name": "comm", "live": true, "group": "library", "type": "select", "options": ["", "restricted", "lifted", "unreadable"]},
   {"name": "speed", "live": true, "group": "library", "type": "number", "min": 0, "placeholder": "96"},
   {"name": "free_mb", "live": true, "group": "library", "type": "number", "min": 0, "placeholder": "32768"},
