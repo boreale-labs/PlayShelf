@@ -74,6 +74,7 @@ UPWARD = re.compile(r'^\s*#\s*include\s+"((?:activity|tab)/[^"]+)"', re.M)
 ACTION_SCREENS = {
     "source/action/library_flow.cpp": {"activity/server_activity.hpp"},             # a library server's editor
     "source/action/game_page.cpp": {"activity/game_activity.hpp"},                  # a game's page
+    "source/action/pairing_flow.cpp": {"activity/sign_in_activity.hpp"},            # the kit's sign-in screen
 }
 
 for folder in LOWER:
