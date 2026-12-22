@@ -55,6 +55,8 @@ lantern_app::PeerPins& pins();
 // The question on the screen; waits for the answer, so never on the UI
 // thread. B, the first button, and the app quitting are all a refusal.
 lantern::PeerChoice ask(const lantern_app::PeerQuestion& question);
+// This console's own uid as a peer, "" until sharing was first turned on.
+std::string uid();
 // The consoles pinned, by their uid.
 std::map<std::string, lantern_app::PinnedPeer> pinned();
 bool                                           forget(const std::string& uid);

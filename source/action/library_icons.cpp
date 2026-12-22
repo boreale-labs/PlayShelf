@@ -160,7 +160,7 @@ std::string fetched(const std::string& url, const http::Headers& headers, const 
     http::Response r;
     std::string    why;
     if (!http::request(url, headers, pin, &r, &why, MAX_ICON, timeout) || r.status != 200 || r.body.empty()) {
-        aurore::Logger::debug("library: no icon from {} ({} {})", url, r.status, why);
+        aurore::Logger::debug("library: no icon from {} ({} {})", klog::url_label(url), r.status, why);
         klog::debug("icons", "no icon fetched: status {}, {}, {} byte(s)", r.status, why, r.body.size());
         return "";
     }
