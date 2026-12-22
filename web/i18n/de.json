@@ -222,6 +222,16 @@
     "free_mb": {
       "label": "Freier Speicher für Installationen (MB)",
       "help": "0: Die SD-Karte ist voll, und eine Installation bricht daran ab."
+    },
+    "peer": {
+      "label": "Eine andere Konsole mit dem Homebrew (Peer)",
+      "options": {
+        "": "Keine",
+        "new": "Zum ersten Mal gesehen",
+        "changed": "Ihr Zertifikat hat sich geändert",
+        "plain": "Unverschlüsselt",
+        "anonymous": "Sagt nicht, wer sie ist"
+      }
     }
   },
   "presets": {

@@ -123,7 +123,11 @@
         "shelf_all": "Alles bekijken",
         "shelf_games": "{} games",
         "new": "Nieuw",
-        "truncated": "De server heeft slechts een deel van zijn catalogus gestuurd."
+        "truncated": "De server heeft slechts een deel van zijn catalogus gestuurd.",
+        "system_warn": "Downloaden voor een nieuwer systeem?\n\nDeze console heeft systeem {}. Dit is voor een nieuwer systeem gemaakt en start misschien niet:\n{}",
+        "system_line": "{} ({} of nieuwer)",
+        "system_yes": "Toch downloaden",
+        "system_refused": "Systeem te oud\n\nDeze console heeft systeem {}. Dit heeft een nieuwer systeem nodig en is niet toegevoegd:\n{}"
     },
     "pairing": {
         "section": "Koppeling",
@@ -534,7 +538,8 @@
         "space_hint": "About {} MB are missing. The games played least recently that would free enough: {}. Nothing is removed unless you do it, from Storage.",
         "internal_memory": "Install to the internal memory instead",
         "internal_go": "Install there",
-        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card."
+        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card.",
+        "share_failed": "Kon niet starten"
     },
     "titledb": {
         "section": "Titeldatabase",
@@ -917,5 +922,32 @@
             "debug": "De stappen, met duur en codes",
             "verbose": "Elke uitwisseling en elke waarde"
         }
+    },
+    "peers": {
+        "ask": "Dit bestand van een andere console halen?",
+        "first_sight": "{} heeft het al. Deze console heeft er nog nooit een bestand vandaan gehaald.",
+        "unpinnable": "{} heeft het al, maar het certificaat is niet het aangekondigde.",
+        "changed": "{} heeft het al, maar toont niet meer het certificaat dat je hebt vastgezet. Misschien is de console gereset, of doet een ander apparaat zich ervoor uit.",
+        "downgraded": "{} heeft het al, maar je had deze console met een certificaat vastgezet en nu antwoordt die zonder versleuteling. Misschien doet een ander apparaat zich ervoor uit.",
+        "unprotected": "{} heeft het al, maar de verbinding is niet versleuteld: niets bewijst welke console het is.",
+        "no_uid": "De console zegt niet wie die is en kan dus niet worden vastgezet.",
+        "compare": "Vergelijk de vingerafdruk met die op de andere console, in Voorkeuren › Downloads.",
+        "fallback": "Als je weigert, komt het bestand van de server.",
+        "key_now": "Nu getoonde vingerafdruk",
+        "key_before": "Vastgezette vingerafdruk",
+        "refuse": "Weigeren",
+        "once": "Eén keer vertrouwen",
+        "pin": "Altijd vertrouwen (vastzetten)",
+        "own_key": "Vingerafdruk van deze console",
+        "own_key_info": "{}\n\nAls een andere console vraagt of je deze vertrouwt, moet die dezelfde vingerafdruk tonen.",
+        "row": "Vertrouwde consoles",
+        "none": "Geen",
+        "none_info": "Er is geen console vastgezet. Als een andere console in je netwerk een bestand heeft dat je installeert, vraagt PlayShelf of je die vertrouwt: zet die vast en die verschijnt hier.",
+        "info": "PlayShelf haalt er bestanden vandaan zonder te vragen. Kies er een om die te vergeten.",
+        "plain": "Geen certificaat",
+        "since": "Vastgezet op {}",
+        "forget": "Deze console vergeten",
+        "forget_body": "{} vergeten?\n\nPlayShelf vraagt het opnieuw voordat het er een bestand vandaan haalt.",
+        "forget_failed": "Deze console kon niet worden vergeten: schrijven naar de SD-kaart is mislukt."
     }
 }

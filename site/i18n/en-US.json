@@ -36,7 +36,7 @@
   "f_downloads_title": "Downloads that keep going",
   "f_downloads_text": "A queue installed one package after the other, paused and resumed, tried again by itself from where it stopped; up to 8 connections per download, and the next packages fetched ahead. A NUP package, for a launcher, is downloaded to the SD card's Games folder, checked and never installed.",
   "f_security_title": "Secure by default",
-  "f_security_text": "HTTPS only, certificates always verified; a server of your network with a certificate of its own trusted once you have compared its key; passwords sealed for the console.",
+  "f_security_text": "HTTPS only, certificates always verified; a server of your network with a certificate of its own trusted once you have compared its key; passwords sealed for the console; nothing taken from another console of your network until you trust it.",
   "f_home_title": "Where your games stand",
   "f_home_text": "“{{app:tabs/home}}”: the updates your servers have for the console's games, the games played lately, suggestions each with its reason, popular games and trends, a wishlist, the SD card's room, and a bell for what is to do.",
   "f_lan_title": "Found on your network",

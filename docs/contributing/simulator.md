@@ -18,7 +18,7 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PLAYSHELF_SIM_DOCKED=1` | The console on its dock: *Text size › Automatic* draws the larger text |
 | `PLAYSHELF_SIM_EMUMMC=1` | Running on emuMMC |
 | `PLAYSHELF_SIM_FOCUS_LOG=1` | Not the console: each line or button that takes the focus logs its words (`focus: Preferences`), so `tools/desktop_smoke.py` reaches a line by its words (`go_to()`), not by counting presses |
-| `PLAYSHELF_SIM_FW=20.5.0` | Another firmware (default 23.0.1) |
+| `PLAYSHELF_SIM_FW=20.5.0` | Another firmware (default 23.0.1). Two games of the demo ask for a newer one than 20.5.0: *Sky Kingdom: Winds of Dawn* (a warning) and *Nightbloom Tactics* (refused) |
 | `PLAYSHELF_SIM_FREE_MB=0` | The simulated console's free space for an install, in MiB (default 32768). Its installs go to `playshelf_data/sim_console/` (`source/sim/sim_install.cpp`), with the host tests' keys: it installs the packages `tests/install/packages.hpp` builds, not a console's |
 | `PLAYSHELF_SIM_GITHUB_LOGIN=ok` | The GitHub device flow of *GitHub account*: `ok` approves at once, `denied` refuses, `offline` fails |
 | `PLAYSHELF_SIM_HBLOADER=1` | A homebrew loader that can hand an update over to a store |
@@ -37,6 +37,7 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PLAYSHELF_SIM_NO_DEMO=1` | A first start without the demo (below): no library server, no game on the console, a console as new (its services' answers stay the demo's) |
 | `PLAYSHELF_SIM_NO_PLAY=1` | No play time on the console (`sim/sim_play.cpp`; unset, each game's play time, starts and last play are made up from its title id) |
 | `PLAYSHELF_SIM_PASTE=https://gist.github.com/u/ab12` | What GitHub answers to *Send a report…* (`offline` for no network) |
+| `PLAYSHELF_SIM_PEER=new` | Another console of the network that has the demo's homebrew too, so installing *Lamplight* asks whether to trust it (`source/sim/sim_lantern.cpp`): `new` (HTTPS, met for the first time), `changed` (pinned before with another certificate), `plain` (no HTTPS), `anonymous` (no HTTPS and it does not say who it is); none unless set |
 | `PLAYSHELF_SIM_REGION=2` | The console region |
 | `PLAYSHELF_SIM_SIGNED=1` | The packages signed with the host tests' key (the demo server's, `tools/web_demo.cpp`) taken as signed by Nintendo: installed without the question an unsigned content asks. Set by the demo unless set (`0`: each install asks) |
 | `PLAYSHELF_SIM_SPEED=96` | How fast the demo library server answers, in KB/s (96 unless set; `0`: at once), so a download is seen going (`source/sim/sim_demo_http.cpp`) |

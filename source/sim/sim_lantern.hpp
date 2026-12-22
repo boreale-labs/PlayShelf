@@ -2,14 +2,18 @@
 // its handshake and its apps (dir()/lantern/, tools/web_demo.cpp's) and its
 // packages (dir()/files/), served at DEMO_ORIGIN by a Transport of the
 // SDK's, and the pairing that server has already made with this console.
-// Nothing leaves the process.
+// Another console beside it, when PLAYSHELF_SIM_PEER asks for one. Nothing
+// leaves the process.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
 #include <memory>
+#include <vector>
 
 #include <lantern/credentials.hpp>
 #include <lantern/transport.hpp>
+
+#include "lantern_app/peers.hpp"
 
 namespace sim_lantern
 {
@@ -26,5 +30,10 @@ std::unique_ptr<lantern::Transport> transport();
 
 // Credentials for the demo's uid, kept in memory.
 std::unique_ptr<lantern::CredentialStore> store();
+
+// The consoles that have the demo's files too, as PLAYSHELF_SIM_PEER says:
+// none unless set; "new" (HTTPS, met for the first time), "changed" (pinned
+// with another certificate), "plain" (no HTTPS), "anonymous" (nor a uid).
+std::vector<lantern_app::PeerAddress> peers();
 
 }   // namespace sim_lantern

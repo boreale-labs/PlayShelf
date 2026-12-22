@@ -3,14 +3,20 @@
 // by default). It keeps the peers book (config/playshelf/peers.json): the
 // grant key of each server the console paired with, and the homebrew files
 // it holds whole; while the setting is on, it runs lantern_app::PeerServer
-// over them, and while it is off nothing listens.
+// over them, and while it is off nothing listens. The other way round, it
+// asks the user which consoles this one may take a file from (SPEC.md 19.6),
+// and keeps in the same book those they pinned.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
 #include <functional>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
+
+#include "lantern_app/peer_book.hpp"
+#include "lantern_app/peer_session.hpp"
 
 namespace peer_flow
 {
@@ -34,6 +40,24 @@ size_t held_count();
 // server (asked in the background, at most once a minute); `done` runs on the
 // UI thread, 0 when there is no server or no answer.
 void count_nearby(std::function<void(size_t)> done);
+
+// Whether this console serves now: the setting is on and nothing stopped it.
+bool sharing();
+// The fingerprint of this console's certificate as the other consoles show it
+// ("3F9A 1C07 B2E4 55D0"), "" while it does not serve over HTTPS.
+std::string identity();
+std::string fingerprint(const lantern::Digest& spki);   // the same for another's
+
+// ---- whom this console takes files from
+
+// The pins of the book, for a lantern_app::PeerSession.
+lantern_app::PeerPins& pins();
+// The question on the screen; waits for the answer, so never on the UI
+// thread. B, the first button, and the app quitting are all a refusal.
+lantern::PeerChoice ask(const lantern_app::PeerQuestion& question);
+// The consoles pinned, by their uid.
+std::map<std::string, lantern_app::PinnedPeer> pinned();
+bool                                           forget(const std::string& uid);
 
 // Files that are gone or changed.
 void release(const std::vector<std::string>& sd_paths);

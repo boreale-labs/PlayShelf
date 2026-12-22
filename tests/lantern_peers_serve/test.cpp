@@ -3,6 +3,9 @@
 // that answers a discovery datagram that asks for peers, serves a held file
 // to a valid grant (whole, by range, HEAD), and refuses the rest: a grant
 // for another file or server, a file it does not hold, a console that is off.
+// The same over HTTPS, read by the SDK's client as another console does:
+// its certificate, its fingerprint kept from one start to the next, a client
+// that never speaks, and the pins of the book.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <cstdio>
 #include <cstring>
@@ -17,6 +20,8 @@
 #include "check.h"
 #include "lantern_app/peer_book.hpp"
 #include "lantern_app/peer_service.hpp"
+#include "lantern_app/peer_session.hpp"
+#include "mbedtls_transport.hpp"
 #include "util/paths.hpp"
 
 using namespace lantern_app;
@@ -75,6 +80,192 @@ void put(const std::string& path, const std::string& bytes, bool append)
     const ssize_t n = ::write(fd, bytes.data(), bytes.size());
     (void)n;
     ::close(fd);
+}
+
+struct Random final : lantern::RandomSource
+{
+    lantern::Result<void> fill(std::span<std::uint8_t> out) override
+    {
+        FILE* f = std::fopen("/dev/urandom", "rb");
+        const size_t n = f ? std::fread(out.data(), 1, out.size(), f) : 0;
+        if (f) std::fclose(f);
+        if (n == out.size()) return {};
+        return lantern::fail(lantern::Category::storage, "no random bytes");
+    }
+};
+
+// The book as peer_flow keeps the pins in it.
+struct BookPins final : PeerPins
+{
+    PeerBook book;
+    std::optional<lantern::PeerPin> find(const std::string& uid) override
+    {
+        const auto it = book.pins().find(uid);
+        return it == book.pins().end() ? std::nullopt : std::optional<lantern::PeerPin>(it->second.pin);
+    }
+    bool keep(const std::string& uid, const lantern::PeerPin& pin, const std::string& name) override
+    {
+        return book.pin(uid, {pin, name, NOW});
+    }
+    void forget(const std::string& uid) override { book.unpin(uid); }
+};
+
+struct Bytes final : lantern::DownloadSink
+{
+    std::string got;
+    lantern::Result<void> write(std::span<const std::byte> b) override
+    {
+        got.append(reinterpret_cast<const char*>(b.data()), b.size());
+        return {};
+    }
+    lantern::Result<void> restart() override
+    {
+        got.clear();
+        return {};
+    }
+};
+
+// The pins in the file: what this version cannot read of them stays, what the
+// user forgets goes.
+void test_pins(const std::string& file)
+{
+    const std::string a = "11111111-1111-4111-8111-111111111111", b = "22222222-2222-4222-8222-222222222222",
+                      later = "33333333-3333-4333-8333-333333333333";
+    const lantern::Digest key = lantern::Sha256::of(std::string_view("key"));
+    PeerBook book;
+    CHECK(book.pin(a, {{lantern::PeerPinMode::tls, key}, "Lea's Switch", NOW}));
+    CHECK(book.pin(b, {{lantern::PeerPinMode::plain, {}}, "Noor's Switch", NOW}));
+    CHECK(!book.pin("", {}) && !book.pin("not a uid", {}));   // no uid, no pin (SPEC.md L-19.5-6)
+    book.set_tls_key("v1:sealed");
+    CHECK(book.save(file));
+
+    std::string text;
+    paths::read_file(file, text);
+    const std::string mark = "\"pins\": {";
+    const size_t at = text.find(mark);
+    CHECK(at != std::string::npos);
+    text.insert(at + mark.size(), "\"" + later + "\":{\"mode\":\"quantum\",\"key\":\"x\"},");
+    const std::string named = "\"name\": \"Lea's Switch\"";
+    text.insert(text.find(named), "\"colour\":\"blue\",");
+    put(file, text, false);
+
+    PeerBook again;
+    CHECK(again.load(file));
+    CHECK(again.tls_key() == "v1:sealed" && again.pins().size() == 2);
+    CHECK(again.pins().at(a).pin.spki == key && again.pins().at(a).name == "Lea's Switch" && again.pins().at(a).since == NOW);
+    CHECK(again.pins().at(b).pin.mode == lantern::PeerPinMode::plain && !again.pins().at(b).pin.spki);
+    CHECK(again.unpin(b) && !again.unpin(b));
+    CHECK(again.save(file));
+    paths::read_file(file, text);
+    CHECK(text.find("quantum") != std::string::npos && text.find("blue") != std::string::npos && text.find(b) == std::string::npos);
+
+    // A fingerprint cut short is no pin: the peer is asked about again.
+    put(file, "{\"schema\":1,\"pins\":{\"" + a + "\":{\"mode\":\"tls\",\"spki\":\"abcd\"}}}", false);
+    PeerBook cut;
+    CHECK(cut.load(file) && cut.pins().empty());
+
+    for (size_t i = cut.pins().size(); i < PeerBook::MAX_PINS; i++) {
+        char uid[40];
+        std::snprintf(uid, sizeof uid, "44444444-4444-4444-8444-%012zu", i);
+        CHECK(cut.pin(uid, {}));
+    }
+    CHECK(!cut.pin(b, {}));   // full: refused, no other pin is lost
+    std::remove(file.c_str());
+}
+
+// Another console takes the file over HTTPS, with the SDK's client.
+void test_https(const PeerBook& book, const std::string& root, const std::string& content, const lantern::Digest& digest,
+                const lantern::Ed25519Seed& seed, lantern::Clock& clock)
+{
+    Random random;
+    CHECK(PeerTls::available());
+    CHECK(!PeerTls::open("", random) && !PeerTls::open("zz", random) && !PeerTls::open("abcd", random));
+    const std::string key = PeerTls::new_key(random);
+    const auto tls = PeerTls::open(key, random), same = PeerTls::open(key, random), other = PeerTls::open(PeerTls::new_key(random), random);
+    CHECK(tls && same && other);
+    CHECK(tls->spki() == same->spki());     // the next start shows the same fingerprint
+    CHECK(!(tls->spki() == other->spki()));
+
+    PeerResponder responder(book, root, "Noor's Switch", clock, tls);
+    PeerServer server(responder, 0, 0);
+    responder.set_enabled(true);
+    CHECK(server.start().empty());
+
+    // The reply gives the fingerprint.
+    const std::string_view asks = lantern::discovery_request(true);
+    const std::string text = responder.answer_datagram(std::as_bytes(std::span(asks.data(), asks.size())));
+    const auto reply = lantern::read_peer_datagram(std::as_bytes(std::span(text.data(), text.size())));
+    CHECK(reply && *reply && (*reply)->tls && (*reply)->spki == tls->spki());
+
+    // A client that connects and leaves without a word, and one that speaks plain HTTP.
+    CHECK(ask(server.tcp_port(), "GET / HTTP/1.1\r\n\r\n").find("HTTP/1.1 200") == std::string::npos);
+
+    lantern::ServerTrust server_trust;
+    auto transport = lantern::mbedtls::MbedTlsTransport::create({&random, &server_trust, {}, std::chrono::milliseconds(5000)});
+    CHECK(transport.has_value());
+    lantern::ClientConfig config;
+    config.origin = "https://shelf.example.org";
+    config.user_agent = "PlayShelf/test";
+    config.platform = "switch";
+    config.random = &random;
+    config.clock = &clock;
+    config.trust = &server_trust;
+    auto client = lantern::Client::create(*transport, config);
+    CHECK(client.has_value());
+
+    PeerAddress peer;
+    peer.uid  = book.uid();
+    peer.name = "Noor's Switch";
+    peer.host = "127.0.0.1";
+    peer.base = PEER_BASE;
+    peer.port = server.tcp_port();
+    peer.tls  = true;
+    peer.spki = tls->spki();
+    const auto signed_grant = lantern::make_grant(seed, SERVER_UID, digest, content.size(), NOW + 300);
+    lantern::Grant grant;
+    grant.sha256 = digest;
+    grant.size   = content.size();
+    grant.grant.assign(signed_grant->begin(), signed_grant->end());
+
+    BookPins pins;
+    lantern::PeerChoice answer = lantern::PeerChoice::refuse;
+    std::vector<PeerQuestion> asked;
+    const auto user = [&](const PeerQuestion& q) {
+        asked.push_back(q);
+        return answer;
+    };
+    {
+        PeerSession session(pins, user);
+        CHECK(!session.offers(*client, peer, grant));
+        CHECK(asked.size() == 1 && asked[0].shown == tls->spki());   // what the other console's Preferences show
+    }
+    answer = lantern::PeerChoice::pin;
+    {
+        PeerSession session(pins, user);
+        CHECK(session.offers(*client, peer, grant));
+        CHECK(pins.book.pins().at(peer.uid).pin.spki == tls->spki());
+        Bytes sink;
+        lantern::DownloadState state;
+        const lantern::DownloadTarget target{"https://shelf.example.org/a.nro", content.size(), digest};
+        CHECK(client->download_from_peer(peer.endpoint(), grant, target, state, sink, session.trust()).has_value());
+        CHECK(sink.got == content);
+    }
+    server.stop();
+
+    // The same console with another key: the pin does not match.
+    PeerResponder changed(book, root, "Noor's Switch", clock, other);
+    PeerServer second(changed, 0, 0);
+    changed.set_enabled(true);
+    CHECK(second.start().empty());
+    peer.port = second.tcp_port();
+    peer.spki = other->spki();
+    answer = lantern::PeerChoice::refuse;
+    asked.clear();
+    PeerSession session(pins, user);
+    CHECK(!session.offers(*client, peer, grant));
+    CHECK(asked.size() == 1 && asked[0].state == lantern::PeerState::changed && asked[0].pinned == tls->spki() &&
+          asked[0].shown == other->spki());
+    second.stop();
 }
 
 std::string body_of(const std::string& answer)
@@ -136,8 +327,11 @@ int main()
         CHECK(!newer.save(book_file));
     }
 
+    test_pins(root + "/pins.json");
+
     // ---- the responder over its sockets
     FixedClock clock;
+    test_https(book, root, content, digest, seed, clock);
     PeerResponder responder(book, root, "Noor's Switch", clock);
     PeerServer server(responder, 0, 0);
     responder.set_enabled(true);

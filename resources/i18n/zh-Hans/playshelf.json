@@ -123,7 +123,11 @@
         "shelf_all": "查看全部",
         "shelf_games": "{} 款游戏",
         "new": "新作",
-        "truncated": "服务器只发送了目录的一部分。"
+        "truncated": "服务器只发送了目录的一部分。",
+        "system_warn": "要下载适用于更新系统的内容吗？\n\n本机系统为 {}。以下内容适用于更新的系统，可能无法启动：\n{}",
+        "system_line": "{}（{} 或更高）",
+        "system_yes": "仍然下载",
+        "system_refused": "系统版本过低\n\n本机系统为 {}。以下内容需要更新的系统，未添加：\n{}"
     },
     "pairing": {
         "section": "配对",
@@ -534,7 +538,8 @@
         "space_hint": "About {} MB are missing. The games played least recently that would free enough: {}. Nothing is removed unless you do it, from Storage.",
         "internal_memory": "Install to the internal memory instead",
         "internal_go": "Install there",
-        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card."
+        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card.",
+        "share_failed": "无法启动"
     },
     "titledb": {
         "section": "游戏信息数据库",
@@ -917,5 +922,32 @@
             "debug": "步骤及其耗时和代码",
             "verbose": "每次交换和每个值"
         }
+    },
+    "peers": {
+        "ask": "从另一台主机获取此文件？",
+        "first_sight": "{} 已有此文件。本机从未从它那里获取过文件。",
+        "unpinnable": "{} 已有此文件，但其证书与它所公布的不符。",
+        "changed": "{} 已有此文件，但不再出示您固定的证书。它可能已被重置，或有其他设备在冒充它。",
+        "downgraded": "{} 已有此文件，但您固定它时有证书，现在它的应答却未加密。可能有其他设备在冒充它。",
+        "unprotected": "{} 已有此文件，但其连接未加密：无法证明它是哪台主机。",
+        "no_uid": "它没有说明自己的身份，因此无法固定。",
+        "compare": "请与另一台主机在“偏好设置 › 下载”中显示的指纹进行比对。",
+        "fallback": "如果拒绝，文件将从服务器获取。",
+        "key_now": "当前出示的指纹",
+        "key_before": "您固定的指纹",
+        "refuse": "拒绝",
+        "once": "仅信任一次",
+        "pin": "始终信任（固定）",
+        "own_key": "本机的指纹",
+        "own_key_info": "{}\n\n当另一台主机询问是否信任本机时，它必须显示相同的指纹。",
+        "row": "信任的主机",
+        "none": "无",
+        "none_info": "尚未固定任何主机。当网络中的另一台主机有您要安装的文件时，PlayShelf 会询问是否信任它：固定后，它会显示在这里。",
+        "info": "PlayShelf 会直接从它们获取文件，不再询问。选择一台即可将其忘记。",
+        "plain": "无证书",
+        "since": "固定于 {}",
+        "forget": "忘记此主机",
+        "forget_body": "要忘记 {} 吗？\n\nPlayShelf 下次从它获取文件前会再次询问。",
+        "forget_failed": "无法忘记此主机：无法写入 SD 卡。"
     }
 }

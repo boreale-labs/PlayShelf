@@ -569,11 +569,15 @@ void update_all()
                                                  : aurore::getStr("playshelf/home/update_all_body", updates.size(),
                                                                 library_flow::size_text(bytes));
     ui::confirm(body, "playshelf/home/update_all"_i18n, [updates]() {
-        size_t added = 0;
-        for (const auto& [p, item] : updates) added += library_flow::install(*p.data, { item });
+        size_t added = 0, asked = 0;
+        for (const auto& [p, item] : updates) {
+            const library_flow::Queued q = library_flow::install(*p.data, { item });
+            added += q.added;
+            asked += q.asked;
+        }
         klog::info("insights", "update_all confirmed: {} of {} update(s) queued", added, updates.size());
         if (added) ui::notify(aurore::getStr("playshelf/downloads/added", added), ui::Toast::Done);
-        else ui::notify("playshelf/downloads/already"_i18n);
+        else if (!asked) ui::notify("playshelf/downloads/already"_i18n);
     });
 }
 

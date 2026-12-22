@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "lantern_app/peer_session.hpp"
 #include "lantern_app/peers.hpp"
 #include "lantern_app/platform.hpp"
 #include "library/servers.hpp"
@@ -28,6 +29,9 @@ struct PackageRequest
     // the whole file or the chunks it holds, then the server. What a peer
     // gives is checked as anything else is; a peer that fails is passed by.
     std::vector<PeerAddress> peers;
+    // Which of them may be used, as the user says (SPEC.md 19.6): without it
+    // no peer is asked. It lives for the one package.
+    PeerSession* trust = nullptr;
 };
 
 struct PackageResult

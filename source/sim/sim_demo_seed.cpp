@@ -11,6 +11,7 @@
 #include <sys/stat.h>
 
 #include "core/sim_env.h"
+#include "lantern_app/peers.hpp"
 #include "lantern_app/platform.hpp"
 #include "library/servers.hpp"
 #include "sim/sim_lantern.hpp"
@@ -103,6 +104,7 @@ void start()
 {
     if (dir().empty()) return;
     lantern_app::set_sim({ sim_lantern::transport, sim_lantern::store });
+    lantern_app::set_sim_peers(sim_lantern::peers);
 #ifndef __EMSCRIPTEN__
     static const http::StandIn answers{ serves,  get,           post,    redirect, download, range,
                                         resource_size, request, call, peer_certificate };

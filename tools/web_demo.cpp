@@ -66,6 +66,8 @@ struct Game
     int                      positive = 0, negative = 0;
     int                      igdb = 0, igdb_count = 0;
     std::string              edition_of;
+    std::string              min_system;          // the system its base game and updates ask for ("" for none said)
+    bool                     min_exact = false;   // the packages say so themselves
 };
 
 // `day` (YYYY-MM-DD) and `days` after it.
@@ -116,6 +118,10 @@ std::vector<Game> read_games(const std::string& path, const std::string& today)
             game.igdb_count = g["igdb"].at(1).get<int>();
         }
         game.edition_of = g.value("edition_of", "");
+        if (g.contains("min_system")) {
+            game.min_system = g["min_system"].at(0).get<std::string>();
+            game.min_exact  = g["min_system"].at(1).get<bool>();
+        }
         out.push_back(std::move(game));
     }
     return out;
@@ -374,7 +380,7 @@ int main(int argc, char** argv)
     // package with the SHA-256 of the file as it is served.
     std::string items;
     auto        item = [&items, &out](const std::string& file, size_t size, uint64_t id, uint64_t title, uint32_t version, const char* type,
-                                 const std::string& name) {
+                                 const std::string& name, const std::string& min_system = "", bool exact = false) {
         std::string bytes;
         {
             std::ifstream in(out + "/" + file, std::ios::binary);
@@ -386,11 +392,12 @@ int main(int argc, char** argv)
         std::snprintf(line, sizeof line,
                       "%s\n    {\"id\": \"%016llX-%u\", \"platform\": \"switch\", \"title_id\": \"%016llX\", \"app_id\": \"%016llX\", "
                       "\"type\": \"%s\", \"version_code\": %u, \"name\": %s, \"size\": %zu, \"format\": \"%s\", "
-                      "%s\"sha256\": \"%s\", \"file\": %s}",
+                      "%s%s\"sha256\": \"%s\", \"file\": %s}",
                       items.empty() ? "" : ",", (unsigned long long)id, version, (unsigned long long)title, (unsigned long long)id,
                       type, version, json_text(name).c_str(), size,
                       file.ends_with(".nup") ? "nup" : file.ends_with(".nsz") ? "nsz" : "nsp",
-                      file.ends_with(".nup") ? "\"requires\": [\"sd-launcher\"], " : "", sha.hex().c_str(),
+                      file.ends_with(".nup") ? "\"requires\": [\"sd-launcher\"], " : "",
+                      min_system.empty() ? "" : ("\"min_system\": {\"version\": \"" + min_system + "\", \"exact\": " + (exact ? "true}, " : "false}, ")).c_str(), sha.hex().c_str(),
                       json_text("/" + file).c_str());
         items += line;
     };
@@ -422,13 +429,13 @@ int main(int argc, char** argv)
         }
         const Bytes b = package(MetaType::Application, base, 0, body, g.name, g.compressed);
         write(out + "/" + file, std::string(b.begin(), b.end()));
-        item(file, b.size(), base, base, 0, "base", g.name);
+        item(file, b.size(), base, base, 0, "base", g.name, g.min_system, g.min_exact);
         for (int u = g.updates; u >= 1; u--) {
             const uint32_t version = (uint32_t)u << 16;
             std::snprintf(file, sizeof file, "files/%016llX_v%u.nsp", (unsigned long long)(base | 0x800), version);
             const Bytes p = package(MetaType::Patch, base | 0x800, version, body / 4, g.name + " update", false);
             write(out + "/" + file, std::string(p.begin(), p.end()));
-            item(file, p.size(), base | 0x800, base, version, "update", g.name + " update");
+            item(file, p.size(), base | 0x800, base, version, "update", g.name + " update", g.min_system, g.min_exact);
         }
         for (int d = 1; d <= g.dlcs; d++) {
             const uint64_t id = base + 0x1000 + (uint64_t)d;

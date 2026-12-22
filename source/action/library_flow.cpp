@@ -8,6 +8,7 @@
 #include <format>
 #include <aurore.hpp>
 #include <map>
+#include <utility>
 
 #include "action/download_flow.hpp"
 #include "action/download_job.hpp"
@@ -19,6 +20,7 @@
 #include "action/titledb_flow.hpp"
 #include "activity/server_activity.hpp"
 #include "install/console_core.hpp"
+#include "lantern_app/catalog_map.hpp"
 #include "lantern_app/discovery.hpp"
 #include "lantern_app/platform.hpp"
 #include "lantern_app/sd_fs.hpp"
@@ -27,6 +29,7 @@
 #include "library/installed.hpp"
 #include "library/servers.hpp"
 #include "core/capabilities.h"
+#include "core/sysinfo.h"
 #include "util/config.hpp"
 #include "util/paths.hpp"
 #include "ui/ui.hpp"
@@ -396,16 +399,64 @@ std::pair<const Loaded*, size_t> best_source(const Loaded& l, size_t i)
     }
     return best;
 }
+
+// Packages that ask for a newer system than this console's, gathered until
+// the next frame: updating everything asks once.
+struct TooNew
+{
+    std::vector<download::Job> jobs;      // can be downloaded if the user says so
+    std::vector<std::string>   warned, refused;   // a line for each game or lone item
+    bool                       shown = true;
+};
+TooNew s_too_new;
+
+// The lines a dialog has room for, then how many are left.
+std::string few(const std::vector<std::string>& lines)
+{
+    constexpr size_t MOST = 6;
+    std::string      out;
+    for (size_t i = 0; i < std::min(lines.size(), MOST); i++) out += "\n" + lines[i];
+    if (lines.size() > MOST) out += std::format("\n… (+{})", lines.size() - MOST);
+    return out;
+}
+
+void show_too_new()
+{
+    TooNew all = std::move(s_too_new);
+    s_too_new  = {};
+    const std::string fw = ui::hos_text(sysinfo_hos_version());
+    klog::info("library", "newer system asked for: {} to confirm, refused: {}", all.jobs.size(), !all.refused.empty());
+    if (!all.jobs.empty())
+        ui::confirm(aurore::getStr("playshelf/library/system_warn", fw, few(all.warned)), "playshelf/library/system_yes"_i18n, [jobs = std::move(all.jobs)]() {
+            const size_t added = download_flow::add(jobs);
+            klog::info("library", "newer system: confirmed, {} added to the queue", added);
+            if (added) ui::notify(aurore::getStr("playshelf/downloads/added", added));
+            else ui::notify("playshelf/downloads/already"_i18n);
+        }, []() { klog::info("library", "newer system: declined"); });
+    if (!all.refused.empty()) ui::info(aurore::getStr("playshelf/library/system_refused", fw, few(all.refused)));
+}
 }   // namespace
 
-size_t install(const Loaded& from, const std::vector<size_t>& items, bool repair)
+Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair)
 {
     klog::info("library", "install asked: {} item(s){}", items.size(), repair ? ", repair" : "");
     if (ui::refuse_read_only()) {
         klog::info("library", "install refused: read-only mode");
-        return 0;
+        return {};
     }
     std::vector<download::Job> jobs;
+    Queued                     out;
+    const std::string          fw = ui::hos_text(sysinfo_hos_version());
+    // The games of this batch that ask for a newer system: their updates and
+    // add-ons are of no use without them, so they share the game's fate.
+    std::map<uint64_t, const library::Item*> held_games;
+    for (size_t asked : items) {
+        if (asked >= from.fetch.catalog.items.size()) continue;
+        const auto [source, i] = best_source(from, asked);
+        const library::Item& it = source->fetch.catalog.items[i];
+        if (it.kind == library::Kind::Base && it.title_id && lantern_app::system_fit(it, fw) != lantern_app::SystemFit::Ok)
+            held_games[library::base_of(it.title_id)] = &it;
+    }
     for (size_t asked : items) {
         if (asked >= from.fetch.catalog.items.size()) {
             klog::warn("library", "install: item {} out of the catalogue ({} item(s))", asked,
@@ -461,12 +512,32 @@ size_t install(const Loaded& from, const std::vector<size_t>& items, bool repair
         j.place_split = j.place && j.size >= lantern_app::FAT32_FILE_LIMIT - 1 && split == "auto"
                           ? lantern_app::nup_split_wanted(split, lantern_app::sd_fs())
                           : lantern_app::nup_split_wanted(split, lantern_app::SdFs::Unknown);
+        lantern_app::SystemFit fit = lantern_app::system_fit(it, fw);
+        bool                   with_game = false;   // its game's line says it all
+        if (const auto game = held_games.find(library::base_of(it.title_id)); it.title_id && game != held_games.end())
+            if (const auto its = lantern_app::system_fit(*game->second, fw); its >= fit) {
+                with_game = it.kind != library::Kind::Base;
+                fit = its;
+            }
+        if (fit != lantern_app::SystemFit::Ok) {
+            klog::info("library", "install: item {} asks for system {} ({}), this console has {}", i, with_game ? "its game's" : it.min_system,
+                       fit == lantern_app::SystemFit::Refuse ? "refused" : "to confirm", fw);
+            const bool refused = fit == lantern_app::SystemFit::Refuse;
+            out.asked++;
+            if (!with_game)
+                (refused ? s_too_new.refused : s_too_new.warned).push_back(aurore::getStr("playshelf/library/system_line", j.name, it.min_system));
+            if (!refused) {
+                s_too_new.jobs.push_back(std::move(j));
+            }
+            if (std::exchange(s_too_new.shown, false)) aurore::sync(show_too_new);
+            continue;
+        }
         jobs.push_back(std::move(j));
     }
     const size_t queued = jobs.size();
-    const size_t added = download_flow::add(std::move(jobs));
-    klog::info("library", "install: {} job(s) made, {} added to the queue", queued, added);
-    return added;
+    out.added = download_flow::add(std::move(jobs));
+    klog::info("library", "install: {} job(s) made, {} added to the queue, {} held for the system", queued, out.added, out.asked);
+    return out;
 }
 
 Installed placed()
@@ -516,8 +587,9 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
         return [data, chosen, launcher]() {
             klog::info("library", "action chosen: install {} item(s)", chosen.size());
             const size_t nups = std::ranges::count_if(chosen, [&](size_t i) { return data->fetch.catalog.items[i].placed(); });
-            const size_t added = install(*data, chosen);
+            const auto [added, asked] = install(*data, chosen);
             if (added) ui::notify(aurore::getStr("playshelf/downloads/added", added));
+            else if (asked) return;   // a dialog says why
             else if (!sys_capable(SysCap_Installer) && nups < chosen.size()) ui::notify("playshelf/library/install_unavailable"_i18n);
             else if (nups && !launcher) ui::notify("playshelf/library/nup_needs_launcher"_i18n);
             else if (!chosen.empty()) ui::notify("playshelf/downloads/already"_i18n);

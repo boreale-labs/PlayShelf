@@ -31,10 +31,13 @@ class Collect final : public lantern::DiscoveryHandler
         a.base = std::string(p.endpoint.base);
         a.port = (uint16_t)p.endpoint.port;
         a.tls  = p.endpoint.tls;
-        if (a.uid.empty() || a.host.empty()) return true;
+        a.spki = p.reply->spki;
+        if (a.host.empty()) return true;
+        // Each once: by its uid, or by its address when it gives none.
         for (const PeerAddress& old : found)
-            if (old.uid == a.uid) return true;
-        klog::verbose("peer", "discovery: peer #{} found on port {}", found.size() + 1, a.port);
+            if (a.uid.empty() ? old.uid.empty() && old.host == a.host && old.port == a.port : old.uid == a.uid) return true;
+        klog::verbose("peer", "discovery: peer #{} found on port {} (uid {}, https {}, fingerprint {})", found.size() + 1, a.port,
+                      !a.uid.empty(), a.tls, a.spki.has_value());
         found.push_back(std::move(a));
         return found.size() < PEERS_MAX;
     }
