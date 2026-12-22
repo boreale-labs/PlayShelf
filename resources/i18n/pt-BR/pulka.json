@@ -1,5 +1,5 @@
 {
-    "title": "PlayShelf",
+    "title": "Pulka",
     "loading": {
         "tagline": "Sua biblioteca de jogos, direto no console"
     },
@@ -101,7 +101,7 @@
         "open_in_title": "Abrir {} em",
         "open_in_none": "Nenhum launcher encontrado no cartão SD. SeedSwap, nx2-flow, N Launcher e NX2 BreRun são procurados em /switch.",
         "open_in_manual": "Abra {} pelo menu de homebrew.",
-        "open_in_seedswap_body": "O SeedSwap ainda não lê {}. Adicionar a dump_dirs no config.ini do SeedSwap? Suas outras configurações são mantidas, e uma cópia é guardada como config.ini.playshelf.bak.",
+        "open_in_seedswap_body": "O SeedSwap ainda não lê {}. Adicionar a dump_dirs no config.ini do SeedSwap? Suas outras configurações são mantidas, e uma cópia é guardada como config.ini.pulka.bak.",
         "open_in_seedswap_yes": "Adicionar e abrir",
         "open_in_seedswap_failed": "As configurações do SeedSwap não foram alteradas: {}",
         "open_in_seedswap_no_config": "O SeedSwap ainda não tem pasta de configurações no cartão: abra-o uma vez e tente de novo.",
@@ -223,12 +223,12 @@
     },
     "check": {
         "action": "Verificar os arquivos",
-        "body": "O PlayShelf vai ler cada arquivo de {} e compará-lo com a soma de verificação. Leva alguns minutos em um jogo grande.",
+        "body": "O Pulka vai ler cada arquivo de {} e compará-lo com a soma de verificação. Leva alguns minutos em um jogo grande.",
         "go": "Verificar",
         "heading": "Verificando os arquivos",
         "ok": "{}: os {} arquivos estão íntegros.",
         "bad": "{}: {} de {} arquivos estão danificados:\n\n{}\n\nExclua o jogo e instale-o novamente a partir da sua biblioteca.",
-        "bad_repair": "{}: {} de {} arquivos estão danificados:\n\n{}\n\nO PlayShelf pode excluí-los e instalá-los novamente a partir da sua biblioteca ({} MB para baixar). Reparar agora?",
+        "bad_repair": "{}: {} de {} arquivos estão danificados:\n\n{}\n\nO Pulka pode excluí-los e instalá-los novamente a partir da sua biblioteca ({} MB para baixar). Reparar agora?",
         "repair_go": "Reparar",
         "repair_queued": "{}: o reparo está na fila de downloads.",
         "not_here": "{} não está no cartão SD. Só é possível verificar jogos instalados no cartão SD.",
@@ -308,8 +308,8 @@
     },
     "about": {
         "changelog_full": "Lista completa de alterações",
-        "section_support": "Apoiar o PlayShelf",
-        "support_note": "O PlayShelf é gratuito, de código aberto e sem anúncios. Se ele for útil para você, você pode apoiar o desenvolvimento: escaneie um código com o celular (selecione-o para ampliar).",
+        "section_support": "Apoiar o Pulka",
+        "support_note": "O Pulka é gratuito, de código aberto e sem anúncios. Se ele for útil para você, você pode apoiar o desenvolvimento: escaneie um código com o celular (selecione-o para ampliar).",
         "whats_new_close": "Continuar",
         "credit_base": "Baseado em",
         "version_newer": "{} ({} disponível)",
@@ -318,7 +318,7 @@
     "prefs": {
         "section_tabs": "Abas da barra lateral",
         "tabs_note": "Início e Preferências sempre ficam. Uma aba oculta mantém suas configurações, e uma notificação que a abre a mostra até a próxima inicialização.",
-        "link_publish": "Publicar o estado do PlayShelf (agente Boréale)",
+        "link_publish": "Publicar o estado do Pulka (agente Boréale)",
         "agent_ntp": "Servidor de horário",
         "effects_values": {
             "full": "Sempre completos",
@@ -346,8 +346,8 @@
         "hint": "Idioma e tema"
     },
     "notices": {
-        "newer_files": "Arquivos de um PlayShelf mais recente",
-        "newer_files_detail": "Deixados como estão, sem serem lidos: {}. Atualize o PlayShelf para os usar.",
+        "newer_files": "Arquivos de um Pulka mais recente",
+        "newer_files_detail": "Deixados como estão, sem serem lidos: {}. Atualize o Pulka para os usar.",
         "see": "Ver",
         "updates_one": "1 atualização para baixar",
         "updates": "{} atualizações para baixar",
@@ -466,7 +466,7 @@
         "find_none": "{} não está mais no catálogo do servidor",
         "found_toast": "Encontrado de novo: {}",
         "found_same": "O catálogo ainda dá o mesmo endereço: nova tentativa para {}",
-        "no_patches_body": "O PlayShelf não encontra nem sys-patch nem sigpatches neste console: um jogo instalado sem eles pode não iniciar.\n\nInstalar mesmo assim?",
+        "no_patches_body": "O Pulka não encontra nem sys-patch nem sigpatches neste console: um jogo instalado sem eles pode não iniciar.\n\nInstalar mesmo assim?",
         "no_patches_go": "Instalar mesmo assim",
         "cheats_body": "{} tem cheats instalados. A atualização muda a versão do jogo, então eles deixam de funcionar até você instalar os da nova versão.\n\nInstalar a atualização mesmo assim?",
         "risk_body": "Instalar jogos em um console que pode ficar online arrisca um banimento pela Nintendo.\n\n{}\n\nInstalar mesmo assim?",
@@ -491,14 +491,14 @@
             "server_gone": "servidor removido"
         },
         "help": {
-            "network": "A conexão com o servidor caiu. O PlayShelf tenta de novo sozinho três vezes, de onde parou.",
-            "server": "O servidor não consegue responder agora. O PlayShelf tenta de novo sozinho três vezes, de onde parou.",
+            "network": "A conexão com o servidor caiu. O Pulka tenta de novo sozinho três vezes, de onde parou.",
+            "server": "O servidor não consegue responder agora. O Pulka tenta de novo sozinho três vezes, de onde parou.",
             "auth": "O servidor recusou este console: faça o pareamento de novo no perfil do servidor.",
-            "gone": "O servidor não tem mais o pacote neste endereço: ele pode ter sido renomeado ou movido. O PlayShelf pode procurá-lo de novo no catálogo do servidor.",
+            "gone": "O servidor não tem mais o pacote neste endereço: ele pode ter sido renomeado ou movido. O Pulka pode procurá-lo de novo no catálogo do servidor.",
             "certificate": "A chave do servidor não é a que foi aceita. Se o servidor foi reinstalado, esqueça a chave dele no perfil e aceite-a de novo.",
             "no_space": "O cartão SD não tem espaço livre suficiente para este pacote: libere espaço e tente de novo.",
             "corrupt": "Um conteúdo do pacote não é o que deveria ser: o arquivo no servidor pode estar danificado.",
-            "server_gone": "O servidor de biblioteca deste download foi removido do PlayShelf: remova o download ou adicione o servidor de novo."
+            "server_gone": "O servidor de biblioteca deste download foi removido do Pulka: remova o download ou adicione o servidor de novo."
         },
         "saves_before_update": "Copiar os saves antes de uma atualização",
         "sd_launcher": "Tenho um launcher para pacotes NUP",
@@ -558,7 +558,7 @@
         "atlas_updating": "Atualizando…",
         "atlas_refresh": "Ler de novo agora",
         "atlas_unread": "não lido",
-        "atlas_about": "O PlayShelf lê os arquivos do Atlas de novo uma vez por dia. Abaixo está o dia em que cada um foi feito; um sem dia ainda não foi lido (só vêm do Atlas, e de jeito nenhum com os dados do Atlas desativados)."
+        "atlas_about": "O Pulka lê os arquivos do Atlas de novo uma vez por dia. Abaixo está o dia em que cada um foi feito; um sem dia ainda não foi lido (só vêm do Atlas, e de jeito nenhum com os dados do Atlas desativados)."
     },
     "game": {
         "rebuilt": "Atualização incluída",
@@ -726,7 +726,7 @@
         "newest": "Novidades nos seus servidores",
         "for_you": "Para você",
         "for_you_line": "Com base no que você joga",
-        "welcome_title": "Boas-vindas ao PlayShelf",
+        "welcome_title": "Boas-vindas ao Pulka",
         "welcome_text": "Adicione seu servidor de biblioteca para explorar e instalar seus jogos: as novidades, o que falta aos seus jogos e jogos parecidos aparecem aqui.",
         "recent": "Jogados recentemente",
         "recent_line": "Neste console",
@@ -853,13 +853,13 @@
         "consent_yes": "Instalar mesmo assim",
         "console": {
             "refused": "{} foi feito para o Switch 2\n\nEste console é um Switch 1, onde ele não funciona. Nada foi instalado.",
-            "this_unknown": "{} foi feito para o Switch 2\n\nO PlayShelf não consegue saber se este console é um. Ele não funciona em um Switch 1.",
+            "this_unknown": "{} foi feito para o Switch 2\n\nO Pulka não consegue saber se este console é um. Ele não funciona em um Switch 1.",
             "switch1": "{} foi feito para o Switch 1\n\nEste console é um Switch 2: ele pode não iniciar ou travar o sistema.",
             "unmarked": "{} não está marcado para o Switch 2\n\nFoi feito para o Switch 1, ou com as primeiras ferramentas do Switch 2. Neste Switch 2 ele pode não iniciar ou travar o sistema.",
-            "unknown": "Para qual console {} foi feito?\n\nO PlayShelf não consegue saber. Se for para o Switch 1, pode não iniciar neste Switch 2 ou travar o sistema.",
+            "unknown": "Para qual console {} foi feito?\n\nO Pulka não consegue saber. Se for para o Switch 1, pode não iniciar neste Switch 2 ou travar o sistema.",
             "other": "O servidor também tem uma versão para este console: {}.",
             "install_other": "Instalar essa versão",
-            "unsaid": "O PlayShelf não conseguiu saber para qual console ele foi feito."
+            "unsaid": "O Pulka não conseguiu saber para qual console ele foi feito."
         }
     },
     "compress": {
@@ -872,7 +872,7 @@
         "decide_keep": "Manter o jogo compactado (os arquivos antigos são excluídos)",
         "decide_later": "Decidir mais tarde (iniciar o jogo primeiro)",
         "decide_revert": "Voltar ao original",
-        "done": "{} está compactado. Inicie-o pelo menu HOME para testar e volte aqui: o PlayShelf vai perguntar se você quer mantê-lo. Até lá, os arquivos antigos são guardados.",
+        "done": "{} está compactado. Inicie-o pelo menu HOME para testar e volte aqui: o Pulka vai perguntar se você quer mantê-lo. Até lá, os arquivos antigos são guardados.",
         "failed": "Não foi possível compactar {}",
         "failed_tail": "\n\nO jogo está como antes.",
         "go": "Compactar",
@@ -928,18 +928,18 @@
         "own_key_info": "{}\n\nQuando outro console perguntar se deve confiar neste, ele precisa mostrar a mesma impressão digital.",
         "row": "Consoles confiáveis",
         "none": "Nenhum",
-        "none_info": "Nenhum console está fixado. Quando outro console da sua rede tem um arquivo que você instala, o PlayShelf pergunta se você confia nele: fixe-o e ele aparece aqui.",
-        "info": "O PlayShelf pega arquivos deles sem perguntar. Escolha um para esquecê-lo.",
+        "none_info": "Nenhum console está fixado. Quando outro console da sua rede tem um arquivo que você instala, o Pulka pergunta se você confia nele: fixe-o e ele aparece aqui.",
+        "info": "O Pulka pega arquivos deles sem perguntar. Escolha um para esquecê-lo.",
         "plain": "Sem certificado",
         "since": "Fixado em {}",
         "forget": "Esquecer este console",
-        "forget_body": "Esquecer {}?\n\nO PlayShelf vai perguntar de novo antes de pegar um arquivo dele.",
+        "forget_body": "Esquecer {}?\n\nO Pulka vai perguntar de novo antes de pegar um arquivo dele.",
         "forget_failed": "Não foi possível esquecer este console: não foi possível gravar no cartão SD.",
         "exchange": "Troca com outros consoles",
         "paused_restricted": "Em pausa: controle dos pais",
         "paused_unreadable": "Em pausa: controle dos pais ilegível",
-        "comm_restricted": "O controle dos pais deste console restringe a comunicação com outros usuários: o PlayShelf não dá arquivos a outros consoles nem pega arquivos deles.\n\nO compartilhamento volta sozinho quando as restrições são suspensas com o PIN ou quando esta é desativada. Seu servidor não é afetado.",
-        "comm_unreadable": "Não foi possível ler o controle dos pais deste console. Por precaução, o PlayShelf não dá arquivos a outros consoles nem pega arquivos deles.\n\nSeu servidor não é afetado."
+        "comm_restricted": "O controle dos pais deste console restringe a comunicação com outros usuários: o Pulka não dá arquivos a outros consoles nem pega arquivos deles.\n\nO compartilhamento volta sozinho quando as restrições são suspensas com o PIN ou quando esta é desativada. Seu servidor não é afetado.",
+        "comm_unreadable": "Não foi possível ler o controle dos pais deste console. Por precaução, o Pulka não dá arquivos a outros consoles nem pega arquivos deles.\n\nSeu servidor não é afetado."
     },
     "export": {
         "button": "Exportar",

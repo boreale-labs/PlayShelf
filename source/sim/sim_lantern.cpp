@@ -48,7 +48,7 @@ bool size_of(const std::string& path, uint64_t* size)
 // As long as `n` bytes take at the simulated speed.
 void pace(size_t n)
 {
-    const long long kbs = sim_env_int("PLAYSHELF_SIM_SPEED", 96, 0, 1000000);
+    const long long kbs = sim_env_int("PULKA_SIM_SPEED", 96, 0, 1000000);
     if (kbs > 0) std::this_thread::sleep_for(std::chrono::microseconds((long long)n * 1000000 / (kbs * 1024)));
 }
 
@@ -59,14 +59,14 @@ std::string header_of(const lantern::Request& r, std::string_view name)
     return "";
 }
 
-// ---- the console beside this one (PLAYSHELF_SIM_PEER)
+// ---- the console beside this one (PULKA_SIM_PEER)
 
 constexpr const char* PEER_HOST = "192.168.1.24";
 constexpr const char* PEER_UID  = "5b1d7c3e-2f4a-4c86-9e0b-7a6d5c4b3a29";
 
 std::string peer_mode()
 {
-    const char* mode = sim_env("PLAYSHELF_SIM_PEER");
+    const char* mode = sim_env("PULKA_SIM_PEER");
     return mode ? mode : "";
 }
 
@@ -121,11 +121,11 @@ std::string grant_answer(const std::string& sha256)
                            { "grant", std::string(grant->data(), grant->size()) }, { "expires", expires } }.dump();
 }
 
-// ---- signing in to the demo (PLAYSHELF_SIM_SIGN_IN)
+// ---- signing in to the demo (PULKA_SIM_SIGN_IN)
 
 std::string sign_in_mode()
 {
-    const char* mode = sim_env("PLAYSHELF_SIM_SIGN_IN");
+    const char* mode = sim_env("PULKA_SIM_SIGN_IN");
     return mode ? mode : "";
 }
 

@@ -1,5 +1,5 @@
 {
-    "title": "PlayShelf",
+    "title": "Pulka",
     "loading": {
         "tagline": "你的游戏库，就在主机上"
     },
@@ -101,7 +101,7 @@
         "open_in_title": "{} 的打开方式",
         "open_in_none": "SD 卡上没有找到启动器。会在 /switch 中查找 SeedSwap、nx2-flow、N Launcher 和 NX2 BreRun。",
         "open_in_manual": "请从自制软件菜单打开 {}。",
-        "open_in_seedswap_body": "SeedSwap 尚未读取 {}。要将它添加到 SeedSwap 的 config.ini 的 dump_dirs 中吗？你的其他设置保持不变，并会保留一份副本 config.ini.playshelf.bak。",
+        "open_in_seedswap_body": "SeedSwap 尚未读取 {}。要将它添加到 SeedSwap 的 config.ini 的 dump_dirs 中吗？你的其他设置保持不变，并会保留一份副本 config.ini.pulka.bak。",
         "open_in_seedswap_yes": "添加并打开",
         "open_in_seedswap_failed": "SeedSwap 的设置未更改：{}",
         "open_in_seedswap_no_config": "卡上还没有 SeedSwap 的设置文件夹：请先打开一次 SeedSwap，然后重试。",
@@ -223,12 +223,12 @@
     },
     "check": {
         "action": "检查文件",
-        "body": "PlayShelf 将读取 {} 的每个文件，并与其校验和比对。大型游戏需要几分钟。",
+        "body": "Pulka 将读取 {} 的每个文件，并与其校验和比对。大型游戏需要几分钟。",
         "go": "检查",
         "heading": "正在检查文件",
         "ok": "{}：全部 {} 个文件完好。",
         "bad": "{}：{} 个文件已损坏（共 {} 个）：\n\n{}\n\n请删除该游戏，并从你的库中重新安装。",
-        "bad_repair": "{}：{} 个文件已损坏（共 {} 个）：\n\n{}\n\nPlayShelf 可以删除它们，并从你的库中重新安装（需下载 {} MB）。现在修复吗？",
+        "bad_repair": "{}：{} 个文件已损坏（共 {} 个）：\n\n{}\n\nPulka 可以删除它们，并从你的库中重新安装（需下载 {} MB）。现在修复吗？",
         "repair_go": "修复",
         "repair_queued": "{}：修复已加入下载队列。",
         "not_here": "{} 不在 SD 卡上。只能检查安装在 SD 卡上的游戏。",
@@ -308,8 +308,8 @@
     },
     "about": {
         "changelog_full": "完整更新列表",
-        "section_support": "支持 PlayShelf",
-        "support_note": "PlayShelf 免费、开源且无广告。如果它对你有帮助，可以支持它的开发：用手机扫描二维码（选中可放大）。",
+        "section_support": "支持 Pulka",
+        "support_note": "Pulka 免费、开源且无广告。如果它对你有帮助，可以支持它的开发：用手机扫描二维码（选中可放大）。",
         "whats_new_close": "继续",
         "credit_base": "基于",
         "version_newer": "{}（{} 可用）",
@@ -318,7 +318,7 @@
     "prefs": {
         "section_tabs": "侧边栏标签页",
         "tabs_note": "“主页”和“偏好设置”始终显示。隐藏的标签页会保留其设置；通知打开它时，会显示到下次启动为止。",
-        "link_publish": "发布 PlayShelf 的状态（Boréale 代理）",
+        "link_publish": "发布 Pulka 的状态（Boréale 代理）",
         "agent_ntp": "时间服务器",
         "effects_values": {
             "full": "始终完整",
@@ -346,8 +346,8 @@
         "hint": "语言和主题"
     },
     "notices": {
-        "newer_files": "较新版本 PlayShelf 的文件",
-        "newer_files_detail": "保持原样，未读取：{}。请更新 PlayShelf 以使用它们。",
+        "newer_files": "较新版本 Pulka 的文件",
+        "newer_files_detail": "保持原样，未读取：{}。请更新 Pulka 以使用它们。",
         "see": "查看",
         "updates_one": "有 1 个更新可获取",
         "updates": "有 {} 个更新可获取",
@@ -466,7 +466,7 @@
         "find_none": "{} 已不在服务器的目录中",
         "found_toast": "已重新找到：{}",
         "found_same": "目录给出的仍是同一地址：重试 {}",
-        "no_patches_body": "PlayShelf 在此主机上既找不到 sys-patch 也找不到 sigpatches：在没有它们的情况下安装的游戏可能无法启动。\n\n仍要安装吗？",
+        "no_patches_body": "Pulka 在此主机上既找不到 sys-patch 也找不到 sigpatches：在没有它们的情况下安装的游戏可能无法启动。\n\n仍要安装吗？",
         "no_patches_go": "仍要安装",
         "cheats_body": "{} 已安装金手指。更新会改变游戏版本，在安装新版本的金手指之前它们将无法使用。\n\n仍要安装更新吗？",
         "risk_body": "在可联网的主机上安装游戏，有被任天堂封禁的风险。\n\n{}\n\n仍要安装吗？",
@@ -491,14 +491,14 @@
             "server_gone": "服务器已删除"
         },
         "help": {
-            "network": "与服务器的连接中断了。PlayShelf 会从中断处自动重试三次。",
-            "server": "服务器暂时无法响应。PlayShelf 会从中断处自动重试三次。",
+            "network": "与服务器的连接中断了。Pulka 会从中断处自动重试三次。",
+            "server": "服务器暂时无法响应。Pulka 会从中断处自动重试三次。",
             "auth": "服务器拒绝了此主机：请在服务器的配置中重新配对。",
-            "gone": "服务器在此地址上已没有该数据包：它可能已被重命名或移动。PlayShelf 可以在服务器的目录中重新查找。",
+            "gone": "服务器在此地址上已没有该数据包：它可能已被重命名或移动。Pulka 可以在服务器的目录中重新查找。",
             "certificate": "服务器的密钥不是已信任的那个。如果服务器重新安装过，请在其资料中忘记该密钥，然后重新信任。",
             "no_space": "SD 卡的可用空间不足以安装此数据包：请释放一些空间后重试。",
             "corrupt": "数据包中的某个内容与应有的不符：服务器上的文件可能已损坏。",
-            "server_gone": "此下载的游戏库服务器已从 PlayShelf 中删除：请移除该下载，或重新添加服务器。"
+            "server_gone": "此下载的游戏库服务器已从 Pulka 中删除：请移除该下载，或重新添加服务器。"
         },
         "saves_before_update": "更新前复制存档",
         "sd_launcher": "我有 NUP 包的启动器",
@@ -558,7 +558,7 @@
         "atlas_updating": "正在更新…",
         "atlas_refresh": "立即重新读取",
         "atlas_unread": "未读取",
-        "atlas_about": "PlayShelf 每天重新读取一次 Atlas 的文件。下面是各文件生成的日期;没有日期的文件尚未读取(它们只来自 Atlas,关闭 Atlas 数据时完全不会获取)。"
+        "atlas_about": "Pulka 每天重新读取一次 Atlas 的文件。下面是各文件生成的日期;没有日期的文件尚未读取(它们只来自 Atlas,关闭 Atlas 数据时完全不会获取)。"
     },
     "game": {
         "rebuilt": "已内置更新",
@@ -726,7 +726,7 @@
         "newest": "服务器上的新游戏",
         "for_you": "为你推荐",
         "for_you_line": "根据你玩的游戏",
-        "welcome_title": "欢迎使用 PlayShelf",
+        "welcome_title": "欢迎使用 Pulka",
         "welcome_text": "添加你的库服务器以浏览和安装游戏：新游戏、你的游戏缺少的内容和类似的游戏会显示在这里。",
         "recent": "最近玩过",
         "recent_line": "在这台主机上",
@@ -853,13 +853,13 @@
         "consent_yes": "仍然安装",
         "console": {
             "refused": "{} 是为 Switch 2 制作的\n\n这台主机是 Switch 1，无法运行它。没有安装任何内容。",
-            "this_unknown": "{} 是为 Switch 2 制作的\n\nPlayShelf 无法判断这台主机是不是 Switch 2。它不能在 Switch 1 上运行。",
+            "this_unknown": "{} 是为 Switch 2 制作的\n\nPulka 无法判断这台主机是不是 Switch 2。它不能在 Switch 1 上运行。",
             "switch1": "{} 是为 Switch 1 制作的\n\n这台主机是 Switch 2：它可能无法启动，或导致系统崩溃。",
             "unmarked": "{} 没有 Switch 2 标记\n\n它是为 Switch 1 制作的，或使用了早期的 Switch 2 工具。在这台 Switch 2 上可能无法启动，或导致系统崩溃。",
-            "unknown": "{} 是为哪种主机制作的？\n\nPlayShelf 无法判断。如果是为 Switch 1 制作的，在这台 Switch 2 上可能无法启动，或导致系统崩溃。",
+            "unknown": "{} 是为哪种主机制作的？\n\nPulka 无法判断。如果是为 Switch 1 制作的，在这台 Switch 2 上可能无法启动，或导致系统崩溃。",
             "other": "服务器上也有适用于这台主机的版本：{}。",
             "install_other": "安装该版本",
-            "unsaid": "PlayShelf 无法判断它是为哪种主机制作的。"
+            "unsaid": "Pulka 无法判断它是为哪种主机制作的。"
         }
     },
     "compress": {
@@ -872,7 +872,7 @@
         "decide_keep": "保留压缩后的游戏（旧文件将被删除）",
         "decide_later": "稍后决定（先启动游戏）",
         "decide_revert": "恢复原版",
-        "done": "{} 已压缩。请从 HOME 菜单启动它试一试，然后回到这里：PlayShelf 会询问是否保留。在此之前，旧文件会一直保留。",
+        "done": "{} 已压缩。请从 HOME 菜单启动它试一试，然后回到这里：Pulka 会询问是否保留。在此之前，旧文件会一直保留。",
         "failed": "无法压缩 {}",
         "failed_tail": "\n\n游戏保持原样。",
         "go": "压缩",
@@ -928,18 +928,18 @@
         "own_key_info": "{}\n\n当另一台主机询问是否信任本机时，它必须显示相同的指纹。",
         "row": "信任的主机",
         "none": "无",
-        "none_info": "尚未固定任何主机。当网络中的另一台主机有你要安装的文件时，PlayShelf 会询问是否信任它：固定后，它会显示在这里。",
-        "info": "PlayShelf 会直接从它们获取文件，不再询问。选择一台即可将其忘记。",
+        "none_info": "尚未固定任何主机。当网络中的另一台主机有你要安装的文件时，Pulka 会询问是否信任它：固定后，它会显示在这里。",
+        "info": "Pulka 会直接从它们获取文件，不再询问。选择一台即可将其忘记。",
         "plain": "无证书",
         "since": "固定于 {}",
         "forget": "忘记此主机",
-        "forget_body": "要忘记 {} 吗？\n\nPlayShelf 下次从它获取文件前会再次询问。",
+        "forget_body": "要忘记 {} 吗？\n\nPulka 下次从它获取文件前会再次询问。",
         "forget_failed": "无法忘记此主机：无法写入 SD 卡。",
         "exchange": "与其他主机交换",
         "paused_restricted": "已被家长控制暂停",
         "paused_unreadable": "已暂停：无法读取家长控制",
-        "comm_restricted": "此主机的家长控制限制了与他人交流：PlayShelf 不会向其他主机提供文件，也不会从它们获取文件。\n\n使用 PIN 码暂时解除限制或关闭此项限制后，共享会自动恢复。你的服务器不受影响。",
-        "comm_unreadable": "无法读取此主机的家长控制。为安全起见，PlayShelf 不会向其他主机提供文件，也不会从它们获取文件。\n\n你的服务器不受影响。"
+        "comm_restricted": "此主机的家长控制限制了与他人交流：Pulka 不会向其他主机提供文件，也不会从它们获取文件。\n\n使用 PIN 码暂时解除限制或关闭此项限制后，共享会自动恢复。你的服务器不受影响。",
+        "comm_unreadable": "无法读取此主机的家长控制。为安全起见，Pulka 不会向其他主机提供文件，也不会从它们获取文件。\n\n你的服务器不受影响。"
     },
     "export": {
         "button": "导出",

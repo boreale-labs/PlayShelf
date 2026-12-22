@@ -1,5 +1,5 @@
 // source/core/parental.c over a fake pctl, and source/util/free_comm.cpp: what
-// the console's "communicating with others" restriction lets PlayShelf do.
+// the console's "communicating with others" restriction lets Pulka do.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <switch.h>
 

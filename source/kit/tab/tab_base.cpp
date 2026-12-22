@@ -23,7 +23,7 @@ TabBase::TabBase(const std::string& xml_res, bool refreshes)
     if (this->screen.size() > 4 && this->screen.compare(this->screen.size() - 4, 4, ".xml") == 0)
         this->screen.resize(this->screen.size() - 4);
     if (refreshes)
-        this->registerAction("playshelf/hints/refresh"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
+        this->registerAction("pulka/hints/refresh"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
             klog::info("ui", "X: refresh of tab {}", this->screen);
             this->refresh();
             return true;

@@ -16,7 +16,7 @@
 *.zip
 
 # Local runtime data (desktop simulator)
-/playshelf_data
+/pulka_data
 
 # Editor / tool local config
 .vscode/

@@ -90,12 +90,12 @@ void fetched(const library::Server& server, const std::shared_ptr<Loaded>& l, st
         // longer takes them: sign in again, then read it.
         const bool closed = f.status == lantern_app::Status::Closed;
         klog::info("library", "{}: asking to sign in", closed ? "session closed by the server" : "not signed in to the server");
-        const std::string left = aurore::getStr(closed ? "playshelf/pairing/closed" : "playshelf/pairing/not_paired");
+        const std::string left = aurore::getStr(closed ? "pulka/pairing/closed" : "pulka/pairing/not_paired");
         library::Server copy = server;
         if (!f.uid.empty() && copy.uid.empty()) copy.uid = f.uid;
         ui::confirm(
-            aurore::getStr(closed ? "playshelf/pairing/closed_body" : "playshelf/pairing/needed_body", server.name),
-            aurore::getStr(closed ? "playshelf/pairing/again" : "playshelf/pairing/needed"),
+            aurore::getStr(closed ? "pulka/pairing/closed_body" : "pulka/pairing/needed_body", server.name),
+            aurore::getStr(closed ? "pulka/pairing/again" : "pulka/pairing/needed"),
             [copy, done, left]() {
                 pairing_flow::start(copy, [copy, done, left](bool paired) {
                     klog::info("library", "sign-in {}", paired ? "done, reading the server again" : "not done");
@@ -157,11 +157,11 @@ std::vector<Source> sources(uint64_t title_id)
         src.dlcs = t.dlcs.size();
         if (!t.updates.empty()) src.newest = l->fetch.catalog.items[t.updates.front()].version;
         std::vector<std::string> parts;
-        if (src.base) parts.push_back("playshelf/game/source_base"_i18n);
-        if (src.updates == 1) parts.push_back(aurore::getStr("playshelf/game/source_update_one", src.newest));
-        else if (src.updates) parts.push_back(aurore::getStr("playshelf/game/source_update", src.updates, src.newest));
-        if (src.dlcs == 1) parts.push_back("playshelf/game/source_dlc_one"_i18n);
-        else if (src.dlcs) parts.push_back(aurore::getStr("playshelf/game/source_dlc", src.dlcs));
+        if (src.base) parts.push_back("pulka/game/source_base"_i18n);
+        if (src.updates == 1) parts.push_back(aurore::getStr("pulka/game/source_update_one", src.newest));
+        else if (src.updates) parts.push_back(aurore::getStr("pulka/game/source_update", src.updates, src.newest));
+        if (src.dlcs == 1) parts.push_back("pulka/game/source_dlc_one"_i18n);
+        else if (src.dlcs) parts.push_back(aurore::getStr("pulka/game/source_dlc", src.dlcs));
         for (size_t i = 0; i < parts.size(); i++) src.what += (i ? " · " : "") + parts[i];
         klog::verbose("library", "sources {:016X}: base {}, {} update(s), {} add-on(s)", title_id, src.base,
                       src.updates, src.dlcs);
@@ -178,7 +178,7 @@ std::string size_text(uint64_t bytes)
     std::string text = mb >= 1024.0 ? std::format("{:.1f}", mb / 1024.0) : mb < 10.0 ? std::format("{:.1f}", mb) : std::format("{:.0f}", mb);
     const size_t dot = text.find('.');
     if (dot != std::string::npos) text.replace(dot, 1, kit_text::str("games/decimal_mark"));
-    return aurore::getStr(mb >= 1024.0 ? "playshelf/library/size_gb" : "playshelf/library/size_mb", text);
+    return aurore::getStr(mb >= 1024.0 ? "pulka/library/size_gb" : "pulka/library/size_mb", text);
 }
 
 std::string count_text(uint64_t n)
@@ -283,7 +283,7 @@ void discover(const std::function<void(const std::string&)>& saved)
     }
     klog::info("library", "discovery of servers on the network starts");
     auto          cancel = std::make_shared<std::atomic<bool>>(false);
-    aurore::Dialog* dialog = ui::dialog("playshelf/library/discovering"_i18n);
+    aurore::Dialog* dialog = ui::dialog("pulka/library/discovering"_i18n);
     ui::add_cancel(dialog, [cancel]() { *cancel = true; });
     dialog->open();
     ui::in_background("discovery", [cancel, dialog, saved]() {
@@ -302,8 +302,8 @@ void discover(const std::function<void(const std::string&)>& saved)
             if (found.empty()) {
                 if (!why.empty()) klog::warn("library", "discovery failed: {}", why);
                 else klog::info("library", "discovery: no server found");
-                if (!why.empty()) ui::error("playshelf/library/discover_failed"_i18n, why);
-                else ui::info("playshelf/library/discover_none"_i18n);
+                if (!why.empty()) ui::error("pulka/library/discover_failed"_i18n, why);
+                else ui::info("pulka/library/discover_none"_i18n);
                 return;
             }
             klog::info("library", "discovery: {} server(s) found", found.size());
@@ -312,7 +312,7 @@ void discover(const std::function<void(const std::string&)>& saved)
                 names.push_back(d.name.empty() ? d.url : d.name);
                 details.push_back(d.url);
             }
-            ui::pick("playshelf/library/discover_pick"_i18n, names, 0, [found, saved](int i) {
+            ui::pick("pulka/library/discover_pick"_i18n, names, 0, [found, saved](int i) {
                 const lantern_app::Found& d = found[(size_t)i];
                 klog::info("library", "discovered server {} of {} picked", i + 1, found.size());
                 library::Server           s;
@@ -430,13 +430,13 @@ void show_too_new()
     const std::string fw = ui::hos_text(sysinfo_hos_version());
     klog::info("library", "newer system asked for: {} to confirm, refused: {}", all.jobs.size(), !all.refused.empty());
     if (!all.jobs.empty())
-        ui::confirm(aurore::getStr("playshelf/library/system_warn", fw, few(all.warned)), "playshelf/library/system_yes"_i18n, [jobs = std::move(all.jobs)]() {
+        ui::confirm(aurore::getStr("pulka/library/system_warn", fw, few(all.warned)), "pulka/library/system_yes"_i18n, [jobs = std::move(all.jobs)]() {
             const size_t added = download_flow::add(jobs);
             klog::info("library", "newer system: confirmed, {} added to the queue", added);
-            if (added) ui::notify(aurore::getStr("playshelf/downloads/added", added));
-            else ui::notify("playshelf/downloads/already"_i18n);
+            if (added) ui::notify(aurore::getStr("pulka/downloads/added", added));
+            else ui::notify("pulka/downloads/already"_i18n);
         }, []() { klog::info("library", "newer system: declined"); });
-    if (!all.refused.empty()) ui::info(aurore::getStr("playshelf/library/system_refused", fw, few(all.refused)));
+    if (!all.refused.empty()) ui::info(aurore::getStr("pulka/library/system_refused", fw, few(all.refused)));
 }
 }   // namespace
 
@@ -494,9 +494,9 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
             if (!update && !dlc && (long)i != t.base) continue;
             j.game = t.name;
             j.game_id = t.id;
-            j.label = update ? aurore::getStr("playshelf/library/update", it.version)
+            j.label = update ? aurore::getStr("pulka/library/update", it.version)
                     : dlc    ? library::clean_name(it.name)
-                             : "playshelf/library/base"_i18n;
+                             : "pulka/library/base"_i18n;
             j.name = update || dlc ? t.name + " · " + j.label : t.name;
         }
         j.url = it.url;
@@ -528,7 +528,7 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
             const bool refused = fit == lantern_app::SystemFit::Refuse;
             out.asked++;
             if (!with_game)
-                (refused ? s_too_new.refused : s_too_new.warned).push_back(aurore::getStr("playshelf/library/system_line", j.name, it.min_system));
+                (refused ? s_too_new.refused : s_too_new.warned).push_back(aurore::getStr("pulka/library/system_line", j.name, it.min_system));
             if (!refused) {
                 s_too_new.jobs.push_back(std::move(j));
             }
@@ -591,11 +591,11 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
             klog::info("library", "action chosen: install {} item(s)", chosen.size());
             const size_t nups = std::ranges::count_if(chosen, [&](size_t i) { return data->fetch.catalog.items[i].placed(); });
             const auto [added, asked] = install(*data, chosen);
-            if (added) ui::notify(aurore::getStr("playshelf/downloads/added", added));
+            if (added) ui::notify(aurore::getStr("pulka/downloads/added", added));
             else if (asked) return;   // a dialog says why
-            else if (!sys_capable(SysCap_Installer) && nups < chosen.size()) ui::notify("playshelf/library/install_unavailable"_i18n);
-            else if (nups && !launcher) ui::notify("playshelf/library/nup_needs_launcher"_i18n);
-            else if (!chosen.empty()) ui::notify("playshelf/downloads/already"_i18n);
+            else if (!sys_capable(SysCap_Installer) && nups < chosen.size()) ui::notify("pulka/library/install_unavailable"_i18n);
+            else if (nups && !launcher) ui::notify("pulka/library/nup_needs_launcher"_i18n);
+            else if (!chosen.empty()) ui::notify("pulka/downloads/already"_i18n);
         };
     };
     const library::TitleState st = library::state_of(t, data->fetch.catalog, *have);
@@ -603,8 +603,8 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
     auto line = [&](std::vector<Choice>& to, size_t i, const char* icon, const std::string& label) {
         const bool has = library::is_installed(items[i], *have);
         // A `nup`: placed in Games, or waiting for the user to say a launcher runs it.
-        const std::string end = has                                   ? (items[i].placed() ? "playshelf/library/placed"_i18n : "playshelf/library/installed"_i18n)
-                                : items[i].placed() && !launcher ? "playshelf/library/needs_launcher"_i18n
+        const std::string end = has                                   ? (items[i].placed() ? "pulka/library/placed"_i18n : "pulka/library/installed"_i18n)
+                                : items[i].placed() && !launcher ? "pulka/library/needs_launcher"_i18n
                                                                   : size_text(items[i].size);
         to.emplace_back(label, add({ i }), items[i].placed() ? "folder" : icon, end, "", has ? Choice::Tone::ON : Choice::Tone::PLAIN);
         return has;
@@ -628,20 +628,20 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
         return n;
     };
     if (missing.size() > 1 || (st.base && !missing.empty()))
-        out.main.emplace_back(st.base ? "playshelf/library/install_missing"_i18n : "playshelf/library/install_all"_i18n,
+        out.main.emplace_back(st.base ? "pulka/library/install_missing"_i18n : "pulka/library/install_all"_i18n,
                               add(missing), "download", size_text(size_of(missing)));
     if (t.base >= 0) {
-        line(out.main, (size_t)t.base, "gamepad", "playshelf/library/base"_i18n);
+        line(out.main, (size_t)t.base, "gamepad", "pulka/library/base"_i18n);
         out.base_size = items[(size_t)t.base].size;
     }
 
     // Its updates: the newest at once when the console has an older one.
     if (latest_missing && st.base)
-        out.updates.emplace_back("playshelf/game/install_latest"_i18n, add({ (size_t)latest }), "download",
+        out.updates.emplace_back("pulka/game/install_latest"_i18n, add({ (size_t)latest }), "download",
                                  size_text(items[(size_t)latest].size));
     for (size_t i : t.updates) {
         // Its number (the version's high half) before the version itself.
-        std::string label = aurore::getStr("playshelf/game/update_line", items[i].version >> 16, items[i].version);
+        std::string label = aurore::getStr("pulka/game/update_line", items[i].version >> 16, items[i].version);
         if (!items[i].version_name.empty()) label += " · " + items[i].version_name;
         line(out.updates, i, "refresh", label);
         out.updates_size += items[i].size;
@@ -659,7 +659,7 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
 
     // Its add-ons: the missing ones at once, when there are several.
     if (dlcs_missing.size() > 1)
-        out.dlcs.emplace_back("playshelf/game/install_missing_dlcs"_i18n, add(dlcs_missing), "download",
+        out.dlcs.emplace_back("pulka/game/install_missing_dlcs"_i18n, add(dlcs_missing), "download",
                               size_text(size_of(dlcs_missing)));
     for (size_t i : t.dlcs) {
         if (line(out.dlcs, i, "plus", library::clean_name(items[i].name))) out.dlcs_installed++;
@@ -673,14 +673,14 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
         const uint64_t id = t.id;
         const std::string name = t.name;
         if (launcher::can_launch())
-            out.more.emplace_back("playshelf/library/open_in"_i18n, [name]() { open_in_flow::open(name); }, "bolt");
-        out.more.emplace_back("playshelf/library/remove_placed"_i18n, [id, name]() {
+            out.more.emplace_back("pulka/library/open_in"_i18n, [name]() { open_in_flow::open(name); }, "bolt");
+        out.more.emplace_back("pulka/library/remove_placed"_i18n, [id, name]() {
             if (ui::refuse_read_only()) return;
-            ui::confirm_danger(aurore::getStr("playshelf/library/remove_placed_body", name), "playshelf/library/remove_placed_yes"_i18n,
+            ui::confirm_danger(aurore::getStr("pulka/library/remove_placed_body", name), "pulka/library/remove_placed_yes"_i18n,
                         [id]() {
                             const std::string why = remove_placed(id);
-                            if (!why.empty()) ui::error("playshelf/library/remove_placed_failed"_i18n, why);
-                            else ui::notify("playshelf/library/remove_placed_done"_i18n);
+                            if (!why.empty()) ui::error("pulka/library/remove_placed_failed"_i18n, why);
+                            else ui::notify("pulka/library/remove_placed_done"_i18n);
                         });
         }, "trash", "", "", Choice::Tone::DANGER);
     }
@@ -689,18 +689,18 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
     // Where it stands: installed (and a newer update to get), then its size. Its id is in Details.
     if (st.base && !installed()->contains(t.id) && placed().contains(t.id)) {
         // Only placed in Games for a launcher: not on the console.
-        out.facts = "playshelf/library/placed"_i18n + " · " + size_text(t.size);
+        out.facts = "pulka/library/placed"_i18n + " · " + size_text(t.size);
     } else if (st.base) {
-        out.facts = aurore::getStr("playshelf/library/installed_version", st.version);
-        if (out.latest_version > st.version) out.facts += " · " + "playshelf/library/update_available"_i18n;
+        out.facts = aurore::getStr("pulka/library/installed_version", st.version);
+        if (out.latest_version > st.version) out.facts += " · " + "pulka/library/update_available"_i18n;
         out.facts += " · " + size_text(t.size);
     } else {
         out.facts = size_text(t.size);
         // What it takes once installed, when the server knows (the package is smaller when compressed).
-        if (out.installed_size > t.size) out.facts += " · " + aurore::getStr("playshelf/game/installed_size", size_text(out.installed_size));
+        if (out.installed_size > t.size) out.facts += " · " + aurore::getStr("pulka/game/installed_size", size_text(out.installed_size));
     }
     // Installed from a package rebuilt for the console's own compression: Nintendo's updates do not go over it.
-    if (st.rebuilt) out.facts += " · " + aurore::getStr("playshelf/game/rebuilt");
+    if (st.rebuilt) out.facts += " · " + aurore::getStr("pulka/game/rebuilt");
     klog::debug("library",
                 "game_lines {:016X}: installed {}, {} missing, {} update(s), {} add-on(s) ({} installed), rebuilt {}", t.id,
                 st.base, missing.size(), out.update_count, out.dlc_count, out.dlcs_installed, st.rebuilt);

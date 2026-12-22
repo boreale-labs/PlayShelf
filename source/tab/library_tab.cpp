@@ -57,8 +57,8 @@ std::vector<std::shared_ptr<const library_flow::Loaded>> catalogues()
 // The version a game shows: the console's words ("1.2.0"), else its number.
 std::string version_text(const installed_flow::Game& g)
 {
-    if (!g.version.empty()) return aurore::getStr("playshelf/installed/version", g.version);
-    return aurore::getStr("playshelf/installed/version", library::running_version(g.game));
+    if (!g.version.empty()) return aurore::getStr("pulka/installed/version", g.version);
+    return aurore::getStr("pulka/installed/version", library::running_version(g.game));
 }
 
 // What a catalogue has of the game that the console has not.
@@ -117,19 +117,19 @@ LibraryTab::LibraryTab()
     klog::debug("library", "library tab built, homebrew view {}", s_homebrew);
     homebrew_panel = std::make_unique<HomebrewPanel>(homebrew, status);
     cadran::kit::Empty empty = cadran::kit::empty("shelf");
-    empty.title->setText("playshelf/installed/empty_title"_i18n);
-    empty.text->setText("playshelf/installed/empty_text"_i18n);
+    empty.title->setText("pulka/installed/empty_title"_i18n);
+    empty.text->setText("pulka/installed/empty_text"_i18n);
     empty_box->addView(empty.box);
     ui::set_visible(empty_box, false);
     // The controls, a pill each.
-    summary = new ToolChip("gamepad", "playshelf/installed/summary"_i18n);
-    filter_cell = new ToolChip("tools", "playshelf/filters/row_sort"_i18n);
+    summary = new ToolChip("gamepad", "pulka/installed/summary"_i18n);
+    filter_cell = new ToolChip("tools", "pulka/filters/row_sort"_i18n);
     filter_cell->setVisibility(aurore::Visibility::GONE);
-    kind_cell = new ToolChip("gamepad", "playshelf/library/kind"_i18n);
+    kind_cell = new ToolChip("gamepad", "pulka/library/kind"_i18n);
     bar->addView(kind_cell);
     bar->addView(summary);
     export_cell = new ToolChip("download", "");
-    export_cell->set_value("playshelf/export/button"_i18n);
+    export_cell->set_value("pulka/export/button"_i18n);
     bar->addView(filter_cell);
     bar->addView(export_cell);
     cadran::kit::wrap(bar);
@@ -244,7 +244,7 @@ void LibraryTab::refresh()
         const auto server = first_server();
         if (!server) {
             klog::debug("library", "homebrew view: no paired server");
-            ui::set_text(status, "playshelf/homebrew/no_server"_i18n);
+            ui::set_text(status, "pulka/homebrew/no_server"_i18n);
             return;
         }
         this->homebrew_panel->show(*server, "", true);
@@ -252,7 +252,7 @@ void LibraryTab::refresh()
     }
     // What the last read had, at once; this read's when it ends.
     if (const auto known = installed_flow::games(); known && known != this->shown_games) this->show_games(known);
-    else if (!this->shown_games) summary->set_value("playshelf/installed/reading"_i18n);
+    else if (!this->shown_games) summary->set_value("pulka/installed/reading"_i18n);
     // A catalogue to compare the games with: the first server's when none
     // is read yet.
     const std::vector<library::Server> servers = library::load_servers();
@@ -385,15 +385,15 @@ void LibraryTab::show_games(std::shared_ptr<const std::vector<installed_flow::Ga
         nlib_flow::enrich(waiting);
     }
     const std::string filtered = filter_sheet::summary(s_filter);
-    filter_cell->set_value(aurore::getStr(std::string("playshelf/installed/order_values/") + ORDERS[std::to_underlying(s_order)]) +
+    filter_cell->set_value(aurore::getStr(std::string("pulka/installed/order_values/") + ORDERS[std::to_underlying(s_order)]) +
                            (filtered.empty() ? "" : " · " + filtered));
     filter_cell->set_active(!filtered.empty());
     ui::set_visible(empty_box, count == 0);
     ui::set_visible(filter_cell, count > 0);
     // Kept even with no game: the focus has a place when the covers go.
-    std::string line = count == 1 ? "playshelf/installed/count_one"_i18n : aurore::getStr("playshelf/installed/count", count);
-    if (to_get) line += " · " + aurore::getStr("playshelf/installed/to_get", to_get);
-    if (this->entries.size() != count) line += " · " + aurore::getStr("playshelf/filters/shown", this->entries.size());
+    std::string line = count == 1 ? "pulka/installed/count_one"_i18n : aurore::getStr("pulka/installed/count", count);
+    if (to_get) line += " · " + aurore::getStr("pulka/installed/to_get", to_get);
+    if (this->entries.size() != count) line += " · " + aurore::getStr("pulka/filters/shown", this->entries.size());
     summary->set_value(line);
 
     // The focus moves off the covers first: they are made again.
@@ -437,10 +437,10 @@ void LibraryTab::add_page()
         // Ordered by one of the scores: the score, when it is known.
         if (s_order == Order::BestKnown || s_order == Order::BestReviewed || s_order == Order::BestRated)
             if (const int figure = figure_of(e.game->game.id, *popular_flow::signals()))
-                detail = aurore::getStr("playshelf/game/critics_score", figure);
-        if (st.update_available) detail = "playshelf/library/update_available"_i18n;
-        else if (st.dlcs_missing == 1) detail = "playshelf/installed/dlcs_missing_one"_i18n;
-        else if (st.dlcs_missing) detail = aurore::getStr("playshelf/installed/dlcs_missing", st.dlcs_missing);
+                detail = aurore::getStr("pulka/game/critics_score", figure);
+        if (st.update_available) detail = "pulka/library/update_available"_i18n;
+        else if (st.dlcs_missing == 1) detail = "pulka/installed/dlcs_missing_one"_i18n;
+        else if (st.dlcs_missing) detail = aurore::getStr("pulka/installed/dlcs_missing", st.dlcs_missing);
         const char* color = something_to_get(st) ? "cadran/amber" : "cadran/text3";
         aurore::View*    view = nullptr;
         if (list) {
@@ -539,7 +539,7 @@ void LibraryTab::pick_filter()
     if (this->shown_games)
         for (const installed_flow::Game& g : *this->shown_games) games.push_back(g.game.id);
     filter_sheet::Order order;
-    for (const char* o : ORDERS) order.labels.push_back(aurore::getStr(std::string("playshelf/installed/order_values/") + o));
+    for (const char* o : ORDERS) order.labels.push_back(aurore::getStr(std::string("pulka/installed/order_values/") + o));
     order.chosen = std::to_underlying(s_order);
     auto again = ui::guarded(this->alive, [this]() {
         if (this->shown_games) this->show_games(this->shown_games);
@@ -568,7 +568,7 @@ void LibraryTab::set_hints()
         }));
         return true;
     };
-    this->registerAction(list ? "playshelf/installed/as_grid"_i18n : "playshelf/installed/as_list"_i18n, aurore::BUTTON_Y, toggle);
+    this->registerAction(list ? "pulka/installed/as_grid"_i18n : "pulka/installed/as_list"_i18n, aurore::BUTTON_Y, toggle);
 #if !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
     // The desktop build: the keyboard has no Ⓨ, so the Y key.
     this->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_Y), toggle);
@@ -589,14 +589,14 @@ void LibraryTab::open(size_t i)
     // Deleting it, asked first: its base game, update and add-ons; its
     // saves stay.
     std::vector<ui::Choice> lines;
-    lines.emplace_back("playshelf/installed/delete"_i18n,
+    lines.emplace_back("pulka/installed/delete"_i18n,
                       ui::guarded(this->alive, [this, game_id, name]() {
                           klog::info("library", "action: delete {:016X}", game_id);
                           if (ui::refuse_read_only()) {
                               klog::warn("library", "delete of {:016X} refused: read-only mode", game_id);
                               return;
                           }
-                          ui::confirm_danger(aurore::getStr("playshelf/installed/delete_body", name), "playshelf/installed/delete"_i18n,
+                          ui::confirm_danger(aurore::getStr("pulka/installed/delete_body", name), "pulka/installed/delete"_i18n,
                                              ui::guarded(this->alive, [this, game_id, name]() {
                                                  klog::info("library", "delete of {:016X} confirmed", game_id);
                                                  installed_flow::remove(game_id, name, ui::guarded(this->alive,
@@ -605,7 +605,7 @@ void LibraryTab::open(size_t i)
                                                      }));
                                              }));
                       }),
-                      "trash", "", "playshelf/installed/group_console"_i18n, ui::Choice::Tone::DANGER);
+                      "trash", "", "pulka/installed/group_console"_i18n, ui::Choice::Tone::DANGER);
     GameActivity::Page page;
     page.name = name;
     page.title_id = game_id;
@@ -618,11 +618,11 @@ void LibraryTab::open(size_t i)
         // In no catalogue read: what the console has of it.
         const library::InstalledGame& g = e.game->game;
         page.lines.facts = version_text(*e.game);
-        if (g.dlcs.size() == 1) page.lines.facts += " · " + "playshelf/library/dlc_count_one"_i18n;
-        else if (!g.dlcs.empty()) page.lines.facts += " · " + aurore::getStr("playshelf/library/dlc_count", g.dlcs.size());
+        if (g.dlcs.size() == 1) page.lines.facts += " · " + "pulka/library/dlc_count_one"_i18n;
+        else if (!g.dlcs.empty()) page.lines.facts += " · " + aurore::getStr("pulka/library/dlc_count", g.dlcs.size());
         page.lines.installed = true;
         page.lines.installed_version = std::max(e.game->game.version, e.game->game.update);
-        page.note = "playshelf/installed/not_found"_i18n;
+        page.note = "pulka/installed/not_found"_i18n;
         page.lines.more = std::move(lines);
     }
     // More of the console's games of its publisher and of its genre (as

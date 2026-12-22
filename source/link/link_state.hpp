@@ -1,5 +1,5 @@
-// link_state — what PlayShelf says of itself to Home Assistant, through the
-// broker (boreale/<id>/playshelf/…): the `state` document (schema 1) and the
+// link_state — what Pulka says of itself to Home Assistant, through the
+// broker (boreale/<id>/pulka/…): the `state` document (schema 1) and the
 // orders it takes (`<entity>/set`). Pure: the downloads' queue and the
 // console's figures in, JSON out, and a topic and a payload in, an order out;
 // the part that talks to the agent is action/link_flow.
@@ -24,7 +24,7 @@ namespace link_state
 {
 
 constexpr int STATE_SCHEMA = 1;
-constexpr const char* MODULE = "playshelf";
+constexpr const char* MODULE = "pulka";
 
 struct Summary
 {
@@ -49,12 +49,12 @@ std::string state_json(const Summary& s);
 enum class Order { None, PauseDownloads };
 
 // The order a message below the module's level is: `sub` is the topic
-// after `playshelf/` (e.g. "pause_downloads/set"), `payload` what came. A
+// after `pulka/` (e.g. "pause_downloads/set"), `payload` what came. A
 // button is pressed with "PRESS"; anything else, another entity or an empty
 // payload (a retained order cleared) is no order.
 Order parse_order(std::string_view sub, std::string_view payload);
 
-// What PlayShelf does as it does it, on `playshelf/event` (not retained, schema 1):
+// What Pulka does as it does it, on `pulka/event` (not retained, schema 1):
 // a download finished or failed, the queue emptied. Told once, when it happens:
 // `Watch` remembers each job's state between two looks at the queue, and a look
 // gives the events since the last. The first look only learns (no event for

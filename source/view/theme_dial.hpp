@@ -1,6 +1,6 @@
 // ThemeDial — Aurore's dial of the loading screen (LoadingDial), drawn with
-// PlayShelf's own theme keys: `playshelf/dial/line`, `playshelf/dial/track`
-// and `playshelf/dial/teal` in a theme file (docs/themes.md) stand for the
+// Pulka's own theme keys: `pulka/dial/line`, `pulka/dial/track`
+// and `pulka/dial/teal` in a theme file (docs/themes.md) stand for the
 // keys Aurore's reads, which it shares with other views (its teal is also
 // the loading bar's).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).

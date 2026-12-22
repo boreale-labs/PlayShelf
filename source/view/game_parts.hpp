@@ -69,8 +69,8 @@ aurore::Box* status_card(const std::string& title, const std::string& line, cons
 // the row is not made, nullptr).
 aurore::DetailCell* fact(aurore::Box* card, const std::string& name, const std::string& value);
 
-// A game's language in the language PlayShelf speaks ("ko" -> "coréen"),
-// Nlib API's code itself for one PlayShelf has no word for.
+// A game's language in the language Pulka speaks ("ko" -> "coréen"),
+// Nlib API's code itself for one Pulka has no word for.
 std::string language_name(const std::string& code);
 
 // "3 March 2017", in the language's order.
@@ -83,7 +83,7 @@ std::string since_text(uint64_t when);
 std::string since_day(uint32_t ymd);
 
 // Its eShop page: ec.nintendo.com sends a phone to the shop of the country
-// PlayShelf's language is spoken in.
+// Pulka's language is spoken in.
 std::string eshop_url(uint64_t nsu_id);
 
 // One screenshot on the whole screen, black around it: ◀ ▶ the others, B

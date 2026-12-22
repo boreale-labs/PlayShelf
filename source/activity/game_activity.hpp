@@ -1,7 +1,7 @@
 // GameActivity — a game's page, from the Catalogue (a server's game) or the
 // Library (one on the console). On top, its banner, its icon, name and
 // facts, a line of its publisher and year, and chips: its genres, how many
-// play it, the language PlayShelf speaks when the game has it, a demo. Then
+// play it, the language Pulka speaks when the game has it, a demo. Then
 // tabs (A on one, or L and R): Overview (what it is about, what to install
 // of it and the caller's lines, its screenshots: A shows one on the whole
 // screen, ◀ ▶ the others; its description, then more games of its

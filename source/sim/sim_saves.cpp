@@ -1,5 +1,5 @@
 // Simulated core/saves.h: the users and their saves as folders of the
-// simulated console (playshelf_data/sim_console/saves/):
+// simulated console (pulka_data/sim_console/saves/):
 //   users.txt              one user a line: 32 hex digits, a space, the nickname
 //                          (none: one user, "Player")
 //   <uid>/<title id>/      a game's save, its files as they are

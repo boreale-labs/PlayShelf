@@ -1,0 +1,10 @@
+{
+    "name": "Pulka",
+    "url": "https://github.com/boreale-labs/Pulka",
+    "assets": [
+        {
+            "name": "pulka.nro",
+            "path": "/switch/pulka/pulka.nro"
+        }
+    ]
+}

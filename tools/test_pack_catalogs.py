@@ -10,7 +10,7 @@ import zlib
 sys.path.insert(0, os.path.dirname(__file__))
 import pack_catalogs as p  # noqa: E402
 
-SOURCE = ('{\n  "playshelf": {\n    "b": "é — {} \\"quoted\\"",\n    "a": ["x", 1, null],\n'
+SOURCE = ('{\n  "pulka": {\n    "b": "é — {} \\"quoted\\"",\n    "a": ["x", 1, null],\n'
           '    "long": "' + "the same words again, " * 20 + '"\n  }\n}\n')
 
 
@@ -25,7 +25,7 @@ def write(folder, name, text):
 class Pack(unittest.TestCase):
     def test_same_document_in_fewer_bytes(self):
         with tempfile.TemporaryDirectory() as d:
-            path = write(d, "i18n/fr/playshelf.json", SOURCE)
+            path = write(d, "i18n/fr/pulka.json", SOURCE)
             before, after = p.pack(path)
             self.assertLess(after, before)
             self.assertFalse(os.path.exists(path))  # Aurore would read the plain one first
@@ -36,13 +36,13 @@ class Pack(unittest.TestCase):
             self.assertNotIn(b"\n", text)
             self.assertIn("é".encode(), text)  # UTF-8, not \u00e9
             self.assertEqual(json.loads(text), json.loads(SOURCE))
-            self.assertEqual(list(json.loads(text)["playshelf"]), ["b", "a", "long"])  # key order kept
+            self.assertEqual(list(json.loads(text)["pulka"]), ["b", "a", "long"])  # key order kept
 
     def test_a_small_catalog_stays_plain(self):
         with tempfile.TemporaryDirectory() as d:
-            path = write(d, "i18n/en-GB/playshelf.json", "{}\n")
+            path = write(d, "i18n/en-GB/pulka.json", "{}\n")
             self.assertEqual(p.pack(path), (3, 2))
-            self.assertEqual(os.listdir(os.path.dirname(path)), ["playshelf.json"])
+            self.assertEqual(os.listdir(os.path.dirname(path)), ["pulka.json"])
             with open(path, encoding="utf-8") as f:
                 self.assertEqual(f.read(), "{}")
 
@@ -50,7 +50,7 @@ class Pack(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             out = []
             for name in ("one", "two"):
-                path = write(d, f"{name}/i18n/fr/playshelf.json", SOURCE)
+                path = write(d, f"{name}/i18n/fr/pulka.json", SOURCE)
                 p.pack(path)
                 with open(path + ".z", "rb") as f:
                     out.append(f.read())

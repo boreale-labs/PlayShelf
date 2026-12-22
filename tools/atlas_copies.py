@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refreshes the copies of Atlas' Switch files PlayShelf ships with
+"""Refreshes the copies of Atlas' Switch files Pulka ships with
 (resources/data/: popular.json, games.json), read at start-up until the
 newest are fetched (action/popular_flow). Only those two: Home's popular
 rows and the names of the games nothing else names have to work offline;
@@ -7,9 +7,9 @@ similar.json (megabytes) and the others are only fetched.
 
 Each file is taken from Atlas' data branch through jsDelivr
 (https://cdn.jsdelivr.net/gh/boreale-labs/Atlas@data/platforms/switch/<file>),
-the same address PlayShelf fetches, and written only when it is Atlas'
+the same address Pulka fetches, and written only when it is Atlas'
 schema 1 (library::ATLAS_SCHEMA), for the Switch, with a day and games; a
-games.json without titledb's names is refused, as PlayShelf would show
+games.json without titledb's names is refused, as Pulka would show
 title ids where it has no other name.
 
 Usage: tools/atlas_copies.py [repo] [file…]   (default: both)

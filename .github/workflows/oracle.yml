@@ -1,5 +1,5 @@
 # The independent reader of the compression engine's NCAs (tests/oracle/run.sh:
-# LibHac, which shares no code with PlayShelf, decrypts, checks and
+# LibHac, which shares no code with Pulka, decrypts, checks and
 # decompresses what the engine made, and refuses a changed byte). Only when
 # the install code or the oracle changes, and by hand; not a required check.
 name: oracle

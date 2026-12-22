@@ -18,10 +18,10 @@
     "sites_lantern": "伺服器與主機之間的協定",
     "sites_soon": "即將推出",
     "loading": "載入中…",
-    "downloading": "正在下載 PlayShelf…",
+    "downloading": "正在下載 Pulka…",
     "starting": "啟動中…",
     "start": "開始",
-    "save_data": "已開啟節省數據模式：PlayShelf 需要下載幾 MB。",
+    "save_data": "已開啟節省數據模式：Pulka 需要下載幾 MB。",
     "tools": "工具",
     "settings": "設定",
     "log": "記錄",
@@ -35,7 +35,7 @@
     "preset": "預設組合",
     "preset_none": "選擇預設組合…",
     "other": "其他參數",
-    "other_help": "其他任何 PLAYSHELF_SIM_* 變數，以去掉前綴的小寫名稱表示：即使本頁還不認得（來自較新的版本），也會傳給 PlayShelf。",
+    "other_help": "其他任何 PULKA_SIM_* 變數，以去掉前綴的小寫名稱表示：即使本頁還不認得（來自較新的版本），也會傳給 Pulka。",
     "add": "新增",
     "remove": "移除",
     "apply": "套用",
@@ -48,12 +48,12 @@
     "fullscreen": "全螢幕",
     "fullscreen_exit": "結束全螢幕",
     "screenshot": "截圖",
-    "note": "「套用」會用這些設定從全新狀態重新啟動 PlayShelf；在其中做的變更不會保留，除非開啟「保留狀態」。主機使用頁面的語言和主題。",
+    "note": "「套用」會用這些設定從全新狀態重新啟動 Pulka；在其中做的變更不會保留，除非開啟「保留狀態」。主機使用頁面的語言和主題。",
     "keys": "<kbd>↑↓←→</kbd> 移動 · <kbd>Enter</kbd> A · <kbd>Esc</kbd> B · <kbd>X</kbd> <kbd>Y</kbd> · <kbd>L</kbd> <kbd>R</kbd> · <kbd>⇧L</kbd> ZL · <kbd>⇧R</kbd> ZR · <kbd>+</kbd> <kbd>−</kbd> · 點擊即觸控",
-    "error": "PlayShelf 已停止：",
+    "error": "Pulka 已停止：",
     "reload": "重新載入",
     "no_isolation": "此瀏覽器不允許頁面使用執行緒（沒有跨來源隔離）。請在非無痕視窗中使用較新的 Chrome、Edge 或 Firefox。",
-    "no_webgl": "此瀏覽器沒有 PlayShelf 繪圖所需的 WebGL 2。",
+    "no_webgl": "此瀏覽器沒有 Pulka 繪圖所需的 WebGL 2。",
     "unknown_build": "本機版本",
     "record": "錄影",
     "stop_recording": "停止",
@@ -61,7 +61,7 @@
     "live_applied": "已變更，無需重新啟動",
     "stop": "停止",
     "steps_copy": "步驟連結",
-    "steps_help": "一個連結：像這裡一樣啟動 PlayShelf，並重播之後的操作",
+    "steps_help": "一個連結：像這裡一樣啟動 Pulka，並重播之後的操作",
     "steps_copied": "已複製含步驟的連結",
     "replaying": "正在重播步驟：第 {n} 步，共 {total} 步",
     "tour": "導覽",
@@ -78,7 +78,7 @@
     "sites_legal": "隱私與法律聲明"
   },
   "groups": {
-    "app": "PlayShelf",
+    "app": "Pulka",
     "library": "庫伺服器",
     "console": "主機",
     "updates": "更新與 GitHub",
@@ -97,7 +97,7 @@
     },
     "keep": {
       "label": "在造訪之間保留狀態",
-      "help": "PlayShelf 的資料（設定、伺服器、下載）以及模擬主機已安裝的內容會保留在此瀏覽器中；此面板的主機設定屆時只在首次啟動時生效。"
+      "help": "Pulka 的資料（設定、伺服器、下載）以及模擬主機已安裝的內容會保留在此瀏覽器中；此面板的主機設定屆時只在首次啟動時生效。"
     },
     "fw": {
       "label": "系統版本",
@@ -134,7 +134,7 @@
       "label": "Started from a forwarder's icon (the kit reads it)"
     },
     "background": {
-      "label": "PlayShelf 在背景"
+      "label": "Pulka 在背景"
     },
     "hbloader": {
       "label": "能把更新交給商店的載入器"
@@ -197,7 +197,7 @@
       "label": "無背景光暈"
     },
     "no_game": {
-      "label": "PlayShelf 後面沒有開啟任何內容"
+      "label": "Pulka 後面沒有開啟任何內容"
     },
     "no_play": {
       "label": "主機上沒有遊戲時間"
@@ -209,7 +209,7 @@
       "label": "不從 Atlas 取得任何內容（使用現有檔案）"
     },
     "no_shipped_atlas": {
-      "label": "不讀取 PlayShelf 內建的 Atlas 檔案（保留示範的檔案）"
+      "label": "不讀取 Pulka 內建的 Atlas 檔案（保留示範的檔案）"
     },
     "signed": {
       "label": "將示範資料包視為已由 Nintendo 簽署",

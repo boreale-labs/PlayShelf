@@ -1,4 +1,4 @@
-// firmware — the firmware PlayShelf was verified on. compat.json publishes
+// firmware — the firmware Pulka was verified on. compat.json publishes
 // it with every release (tools/gen_compat.py), and the update check reads it
 // to say whether a newer release supports this console's firmware
 // (util/update.hpp). Raise it only after a check on a console; the first

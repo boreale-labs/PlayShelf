@@ -5,7 +5,7 @@
 // and kept (peer_book, sealed); the certificate around it is made again at
 // each start, so the fingerprint never moves (L-19.6-9).
 //
-// mbedTLS, on the console and on a desktop that has it (PLAYSHELF_PEER_TLS);
+// mbedTLS, on the console and on a desktop that has it (PULKA_PEER_TLS);
 // elsewhere available() is false and a console serves plain HTTP, which the
 // others ask about each time they have not pinned it.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).

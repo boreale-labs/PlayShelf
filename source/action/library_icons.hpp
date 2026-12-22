@@ -7,7 +7,7 @@
 // worker fetches them one after the other, in the order asked. An icon
 // neither the server nor the title database has is asked of Nlib API
 // (titledb/nlib) when config nlib_api allows it, kept in the same cache; a
-// game it does not know is not asked again until PlayShelf starts again.
+// game it does not know is not asked again until Pulka starts again.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 

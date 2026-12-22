@@ -13,7 +13,7 @@ namespace
 {
 namespace fs = std::filesystem;
 
-const fs::path ROOT = fs::temp_directory_path() / "playshelf_no_prices";
+const fs::path ROOT = fs::temp_directory_path() / "pulka_no_prices";
 
 void put(const fs::path& p, const std::string& text) { CHECK(paths::atomic_write(p.string(), text)); }
 

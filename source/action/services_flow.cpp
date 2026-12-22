@@ -117,7 +117,7 @@ void install_cheats(const Loaded& l, const std::vector<library::Cheat>& chosen, 
     }
     const library::Server link = l->server;
     klog::info("cheats", "installing {} cheat build(s)", chosen.size());
-    auto                b = busy("playshelf/services/cheats_installing"_i18n, false);
+    auto                b = busy("pulka/services/cheats_installing"_i18n, false);
     ui::in_background("cheats", [b, link, chosen, after]() {
         size_t                 done = 0;
         std::string            why;
@@ -142,9 +142,9 @@ void install_cheats(const Loaded& l, const std::vector<library::Cheat>& chosen, 
         klog::debug("cheats", "install over: {} of {} written in {} ms", done, chosen.size(), ms_since(t0));
         aurore::sync([b, done, total = chosen.size(), why, after]() {
             finish(b);
-            if (done < total) ui::error("playshelf/services/cheats_failed"_i18n, why);
-            else ui::notify(total == 1 ? "playshelf/services/cheat_installed"_i18n
-                                       : aurore::getStr("playshelf/services/cheats_installed", total));
+            if (done < total) ui::error("pulka/services/cheats_failed"_i18n, why);
+            else ui::notify(total == 1 ? "pulka/services/cheat_installed"_i18n
+                                       : aurore::getStr("pulka/services/cheats_installed", total));
             if (after) after();
         });
     });
@@ -153,7 +153,7 @@ void install_cheats(const Loaded& l, const std::vector<library::Cheat>& chosen, 
 void view_cheat(const Loaded& l, const library::Cheat& c)
 {
     const library::Server link = l->server;
-    auto                b = busy("playshelf/services/cheat_reading"_i18n, true);
+    auto                b = busy("pulka/services/cheat_reading"_i18n, true);
     klog::debug("cheats", "view {:016X} build {}", c.title_id, c.build_id);
     ui::in_background("cheat", [b, link, c]() {
         std::string            text, why;
@@ -165,7 +165,7 @@ void view_cheat(const Loaded& l, const library::Cheat& c)
                 return;
             }
             if (!ok) {
-                ui::error("playshelf/services/cheat_failed"_i18n, why);
+                ui::error("pulka/services/cheat_failed"_i18n, why);
                 return;
             }
             // A screen's worth, line by line: the codes themselves are no
@@ -179,7 +179,7 @@ void view_cheat(const Loaded& l, const library::Cheat& c)
                 lines++;
             }
             if (at < text.size()) shown += "…";
-            ui::info(aurore::getStr("playshelf/services/build", c.build_id) + "\n\n" + shown);
+            ui::info(aurore::getStr("pulka/services/build", c.build_id) + "\n\n" + shown);
         });
     });
 }
@@ -190,15 +190,15 @@ void remove_cheat(uint64_t title_id, const std::string& build_id, const std::fun
         klog::debug("cheats", "remove: refused, read-only mode");
         return;
     }
-    ui::confirm_danger(aurore::getStr("playshelf/services/cheat_remove_body", build_id), "playshelf/services/cheat_remove"_i18n,
+    ui::confirm_danger(aurore::getStr("pulka/services/cheat_remove_body", build_id), "pulka/services/cheat_remove"_i18n,
                        [title_id, build_id, after]() {
                            const std::string path = library::cheat_path(paths::sd_root(), title_id, build_id);
                            if (path.empty() || std::remove(path.c_str()) != 0) {
                                klog::warn("cheats", "remove {:016X} build {} failed ({})", title_id, build_id, path);
-                               ui::error("playshelf/services/cheat_remove_failed"_i18n);
+                               ui::error("pulka/services/cheat_remove_failed"_i18n);
                            } else {
                                klog::info("cheats", "removed {:016X} build {}", title_id, build_id);
-                               ui::notify("playshelf/services/cheat_removed"_i18n);
+                               ui::notify("pulka/services/cheat_removed"_i18n);
                            }
                            if (after) after();
                        });
@@ -211,14 +211,14 @@ void build_sheet(const Loaded& l, uint64_t title_id, const std::vector<library::
     klog::debug("cheats", "build sheet {:016X} build {}: {}", title_id, c.build_id, installed ? "on the console" : "not installed");
     auto       again = [l, title_id, builds]() { cheat_sheet(l, title_id, builds); };
     std::vector<Choice> choices;
-    choices.emplace_back(installed ? "playshelf/services/cheat_reinstall"_i18n : "playshelf/services/cheat_install"_i18n,
+    choices.emplace_back(installed ? "pulka/services/cheat_reinstall"_i18n : "pulka/services/cheat_install"_i18n,
                          [l, c, again]() { install_cheats(l, { c }, again); }, "download");
-    choices.emplace_back("playshelf/services/cheat_view"_i18n, [l, c]() { view_cheat(l, c); }, "eye");
+    choices.emplace_back("pulka/services/cheat_view"_i18n, [l, c]() { view_cheat(l, c); }, "eye");
     if (installed)
-        choices.emplace_back("playshelf/services/cheat_remove"_i18n,
+        choices.emplace_back("pulka/services/cheat_remove"_i18n,
                              [title_id, c, again]() { remove_cheat(title_id, c.build_id, again); }, "trash", "", "",
                              Choice::Tone::DANGER);
-    ui::pick_actions(aurore::getStr("playshelf/services/build", c.build_id), choices,
+    ui::pick_actions(aurore::getStr("pulka/services/build", c.build_id), choices,
                      c.note.empty() ? game_name(*l, title_id, c.title_name) : c.note);
 }
 
@@ -233,30 +233,30 @@ void cheat_sheet(const Loaded& l, uint64_t title_id, const std::vector<library::
     klog::debug("cheats", "sheet {:016X}: {} server build(s), {} on the SD card, {} missing", title_id, builds.size(), have.size(),
                 missing.size());
     if (missing.size() > 1)
-        choices.emplace_back("playshelf/services/cheats_install_all"_i18n,
+        choices.emplace_back("pulka/services/cheats_install_all"_i18n,
                              [l, missing, title_id, builds]() { install_cheats(l, missing, [l, title_id, builds]() { cheat_sheet(l, title_id, builds); }); },
-                             "download", aurore::getStr("playshelf/services/cheats_count", missing.size()));
+                             "download", aurore::getStr("pulka/services/cheats_count", missing.size()));
     for (const library::Cheat& c : builds) {
         const bool on = std::ranges::contains(have, c.build_id);
-        choices.emplace_back(aurore::getStr("playshelf/services/build", c.build_id),
+        choices.emplace_back(aurore::getStr("pulka/services/build", c.build_id),
                              [l, title_id, builds, c]() { build_sheet(l, title_id, builds, c); }, "code",
-                             on ? "playshelf/services/cheat_on_console"_i18n : c.note,
-                             "playshelf/services/group_server_builds"_i18n, on ? Choice::Tone::ON : Choice::Tone::PLAIN);
+                             on ? "pulka/services/cheat_on_console"_i18n : c.note,
+                             "pulka/services/group_server_builds"_i18n, on ? Choice::Tone::ON : Choice::Tone::PLAIN);
     }
     for (const std::string& bid : have) {
         if (std::any_of(builds.begin(), builds.end(), [&](const library::Cheat& c) { return c.build_id == bid; })) continue;
-        choices.emplace_back(aurore::getStr("playshelf/services/build", bid),
+        choices.emplace_back(aurore::getStr("pulka/services/build", bid),
                              [title_id, bid, l, builds]() { remove_cheat(title_id, bid, [l, title_id, builds]() { cheat_sheet(l, title_id, builds); }); },
-                             "code", "playshelf/services/cheat_remove"_i18n, "playshelf/services/group_console_builds"_i18n,
+                             "code", "pulka/services/cheat_remove"_i18n, "pulka/services/group_console_builds"_i18n,
                              Choice::Tone::DANGER);
     }
     if (choices.empty()) {
         klog::debug("cheats", "sheet {:016X}: nothing to show", title_id);
-        ui::info("playshelf/services/cheats_none_game"_i18n);
+        ui::info("pulka/services/cheats_none_game"_i18n);
         return;
     }
     const std::string fallback = builds.empty() ? "" : builds.front().title_name;
-    ui::pick_actions(game_name(*l, title_id, fallback), choices, title_id::text(title_id) + " · " + "playshelf/services/cheats_note"_i18n);
+    ui::pick_actions(game_name(*l, title_id, fallback), choices, title_id::text(title_id) + " · " + "pulka/services/cheats_note"_i18n);
 }
 
 // ---------------------------------------------------------------- saves
@@ -305,7 +305,7 @@ void back_up(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const
     const library::Server link = l->server;
     const uint32_t        version = installed_version(title_id);
     klog::info("saves", "backup of {:016X} started (game version {}, note {})", title_id, version, note.empty() ? "no" : "yes");
-    auto                  b = busy(aurore::getStr("playshelf/services/save_sending", game_name(*l, title_id)), true);
+    auto                  b = busy(aurore::getStr("pulka/services/save_sending", game_name(*l, title_id)), true);
     ui::in_background("save backup", [b, link, user, title_id, note, l, version]() {
         const auto        t0 = std::chrono::steady_clock::now();
         std::string       why;
@@ -313,7 +313,7 @@ void back_up(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const
         paths::ensure_dir(paths::cache_dir());
         char root[512];
         bool ok = R_SUCCEEDED(core_save_mount(&user, title_id, false, root, sizeof root));
-        if (!ok) why = "playshelf/services/save_mount_failed"_i18n;
+        if (!ok) why = "pulka/services/save_mount_failed"_i18n;
         klog::debug("saves", "backup {:016X}: save mount {}", title_id, ok ? "ok" : "failed");
         if (ok) {
             ok = save_archive::zip_dir(root, zip, nullptr, &why);
@@ -339,11 +339,11 @@ void back_up(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const
             }
             if (!ok) {
                 klog::warn("saves", "backup of {:016X} failed: {}", title_id, why);
-                ui::error("playshelf/services/save_send_failed"_i18n, why);
+                ui::error("pulka/services/save_send_failed"_i18n, why);
                 return;
             }
             klog::info("saves", "backup of {:016X} sent", title_id);
-            ui::notify("playshelf/services/save_sent"_i18n);
+            ui::notify("pulka/services/save_sent"_i18n);
             game_saves(l, d, title_id);
         });
     });
@@ -362,7 +362,7 @@ void restore(const Loaded& l, const CoreSaveUser& user, const library::SaveBacku
     const library::Server link = l->server;
     const std::string   name = game_name(*l, backup.title_id, backup.title_name);
     klog::info("saves", "restore of {:016X} started ({} bytes)", backup.title_id, backup.size);
-    auto                b = busy(aurore::getStr("playshelf/services/save_restoring", name), false);
+    auto                b = busy(aurore::getStr("pulka/services/save_restoring", name), false);
     ui::in_background("save restore", [b, link, user, backup, l, name]() {
         std::string       why, kept;
         const auto        t0 = std::chrono::steady_clock::now();
@@ -382,18 +382,18 @@ void restore(const Loaded& l, const CoreSaveUser& user, const library::SaveBacku
             std::replace(stamp.begin(), stamp.end(), ':', '-');
             kept = dir + "/" + stamp + ".zip";
             ok = paths::ensure_dir(dir) && R_SUCCEEDED(core_save_mount(&user, backup.title_id, false, root, sizeof root));
-            if (!ok) why = "playshelf/services/save_mount_failed"_i18n;
+            if (!ok) why = "pulka/services/save_mount_failed"_i18n;
             if (ok) {
                 ok = save_archive::zip_dir(root, kept, nullptr, &why);
                 core_save_unmount();
             }
-            if (!ok) why = aurore::getStr("playshelf/services/save_keep_failed", why);
+            if (!ok) why = aurore::getStr("pulka/services/save_keep_failed", why);
             klog::debug("saves", "restore {:016X}: current save kept at {}: {}", backup.title_id, kept, ok ? "ok" : "failed");
         }
         bool put_back = false;
         if (ok) {
             ok = R_SUCCEEDED(core_save_mount(&user, backup.title_id, true, root, sizeof root));
-            if (!ok) why = "playshelf/services/save_mount_failed"_i18n;
+            if (!ok) why = "pulka/services/save_mount_failed"_i18n;
             if (ok) {
                 const auto commit = [](const std::string&) { return R_SUCCEEDED(core_save_commit()); };
                 ok = save_archive::clear_dir(root, &why) && R_SUCCEEDED(core_save_commit()) &&
@@ -417,23 +417,23 @@ void restore(const Loaded& l, const CoreSaveUser& user, const library::SaveBacku
             if (ok) klog::info("saves", "restore done, previous save kept in {}", kept);
             if (!ok) {
                 std::string before;
-                if (put_back) before = "playshelf/services/save_put_back"_i18n;
-                else if (!kept.empty()) before = aurore::getStr("playshelf/services/save_kept_at", kept);
-                ui::error("playshelf/services/save_restore_failed"_i18n, before.empty() ? why : before + "\n\n" + why);
+                if (put_back) before = "pulka/services/save_put_back"_i18n;
+                else if (!kept.empty()) before = aurore::getStr("pulka/services/save_kept_at", kept);
+                ui::error("pulka/services/save_restore_failed"_i18n, before.empty() ? why : before + "\n\n" + why);
                 return;
             }
-            ui::info(aurore::getStr("playshelf/services/save_restored", name, kept));
+            ui::info(aurore::getStr("pulka/services/save_restored", name, kept));
         });
     });
 }
 
 void remove_backup(const Loaded& l, const CoreSaveUser& user, const library::SaveBackup& backup)
 {
-    ui::confirm_danger(aurore::getStr("playshelf/services/save_delete_body", backup_label(backup)),
-                       "playshelf/services/save_delete"_i18n, [l, user, backup]() {
+    ui::confirm_danger(aurore::getStr("pulka/services/save_delete_body", backup_label(backup)),
+                       "pulka/services/save_delete"_i18n, [l, user, backup]() {
                            const library::Server link = l->server;
                            klog::info("saves", "deleting a server backup of {:016X}", backup.title_id);
-                           auto                b = busy("playshelf/services/save_deleting"_i18n, false);
+                           auto                b = busy("pulka/services/save_deleting"_i18n, false);
                            ui::in_background("save delete", [b, link, backup, l, user]() {
                                std::string            why;
                                const bool             ok = lantern_app::delete_save(link, backup, &why);
@@ -441,7 +441,7 @@ void remove_backup(const Loaded& l, const CoreSaveUser& user, const library::Sav
                                const auto             d = ok ? read_saves(link, user) : nullptr;
                                aurore::sync([b, ok, why, l, d, backup]() {
                                    finish(b);
-                                   if (!ok) ui::error("playshelf/services/save_delete_failed"_i18n, why);
+                                   if (!ok) ui::error("pulka/services/save_delete_failed"_i18n, why);
                                    else game_saves(l, d, backup.title_id);
                                });
                            });
@@ -454,19 +454,19 @@ void game_saves(const Loaded& l, const std::shared_ptr<const SaveData>& d, uint6
     const bool          here = d->local.contains(title_id);
     const CoreSaveUser  user = d->user;
     if (here) {
-        choices.emplace_back("playshelf/services/save_send"_i18n, [l, user, title_id]() { back_up(l, user, title_id, ""); },
-                             "upload", "", "playshelf/services/group_console"_i18n);
+        choices.emplace_back("pulka/services/save_send"_i18n, [l, user, title_id]() { back_up(l, user, title_id, ""); },
+                             "upload", "", "pulka/services/group_console"_i18n);
         // The keyboard closes first (a dialog of its own on the desktop).
-        choices.emplace_back("playshelf/services/save_send_note"_i18n,
+        choices.emplace_back("pulka/services/save_send_note"_i18n,
                              [l, user, title_id]() {
-                                 ui::prompt_text("playshelf/services/save_note"_i18n, "", (int)library::MAX_NOTE,
+                                 ui::prompt_text("pulka/services/save_note"_i18n, "", (int)library::MAX_NOTE,
                                                  [l, user, title_id](const std::string& note) {
                                                      aurore::sync([l, user, title_id, note]() { back_up(l, user, title_id, note); });
                                                  });
                              },
-                             "pencil", "", "playshelf/services/group_console"_i18n);
+                             "pencil", "", "pulka/services/group_console"_i18n);
     } else
-        choices.emplace_back("playshelf/services/save_none_here"_i18n, nullptr, "info", "", "playshelf/services/group_console"_i18n);
+        choices.emplace_back("pulka/services/save_none_here"_i18n, nullptr, "info", "", "pulka/services/group_console"_i18n);
     std::string fallback;
     size_t      count = 0;
     klog::debug("saves", "game {:016X}: save on the console={}, {} server backup(s) in all", title_id, here, d->backups.size());
@@ -478,28 +478,28 @@ void game_saves(const Loaded& l, const std::shared_ptr<const SaveData>& d, uint6
                              [l, user, s, here]() {
                                  std::vector<Choice> what;
                                  if (here)
-                                     what.emplace_back("playshelf/services/save_restore"_i18n, [l, user, s]() {
-                                         std::string body = aurore::getStr("playshelf/services/save_restore_body", game_name(*l, s.title_id, s.title_name),
+                                     what.emplace_back("pulka/services/save_restore"_i18n, [l, user, s]() {
+                                         std::string body = aurore::getStr("pulka/services/save_restore_body", game_name(*l, s.title_id, s.title_name),
                                                                            user.name, backup_label(s));
                                          const uint32_t have = installed_version(s.title_id);
                                          if (library::backup_is_newer(s, have))
-                                             body += "\n\n" + aurore::getStr("playshelf/services/save_newer_game", s.game_version, have);
+                                             body += "\n\n" + aurore::getStr("pulka/services/save_newer_game", s.game_version, have);
                                          ui::confirm_danger(body,
-                                                            "playshelf/services/save_restore"_i18n, [l, user, s]() { restore(l, user, s); });
+                                                            "pulka/services/save_restore"_i18n, [l, user, s]() { restore(l, user, s); });
                                      }, "restore");
                                  else
-                                     what.emplace_back("playshelf/services/save_play_first"_i18n, nullptr, "info");
-                                 what.emplace_back("playshelf/services/save_delete"_i18n, [l, user, s]() { remove_backup(l, user, s); },
+                                     what.emplace_back("pulka/services/save_play_first"_i18n, nullptr, "info");
+                                 what.emplace_back("pulka/services/save_delete"_i18n, [l, user, s]() { remove_backup(l, user, s); },
                                                    "trash", "", "", Choice::Tone::DANGER);
                                  ui::pick_actions(backup_label(s), what, library_flow::size_text(s.size));
                              },
-                             "save", library_flow::size_text(s.size), "playshelf/services/group_server"_i18n,
+                             "save", library_flow::size_text(s.size), "pulka/services/group_server"_i18n,
                              s.latest ? Choice::Tone::ON : Choice::Tone::PLAIN);
     }
     if (!count)
-        choices.emplace_back(d->why.empty() ? "playshelf/services/save_none_server"_i18n : d->why, nullptr, "info", "",
-                             "playshelf/services/group_server"_i18n);
-    ui::pick_actions(game_name(*l, title_id, fallback), choices, aurore::getStr("playshelf/services/save_user", d->user.name));
+        choices.emplace_back(d->why.empty() ? "pulka/services/save_none_server"_i18n : d->why, nullptr, "info", "",
+                             "pulka/services/group_server"_i18n);
+    ui::pick_actions(game_name(*l, title_id, fallback), choices, aurore::getStr("pulka/services/save_user", d->user.name));
 }
 
 void games_with_saves(const Loaded& l, const std::shared_ptr<const SaveData>& d)
@@ -512,7 +512,7 @@ void games_with_saves(const Loaded& l, const std::shared_ptr<const SaveData>& d)
     klog::debug("saves", "games with saves: {} on the console, {} with backups, {} in all", d->local.size(), backups.size(),
                 ids.size());
     if (ids.empty()) {
-        ui::info(d->why.empty() ? "playshelf/services/saves_none"_i18n : aurore::getStr("playshelf/services/saves_failed", d->why));
+        ui::info(d->why.empty() ? "pulka/services/saves_none"_i18n : aurore::getStr("pulka/services/saves_failed", d->why));
         return;
     }
     std::vector<std::pair<std::string, uint64_t>> games;
@@ -527,20 +527,20 @@ void games_with_saves(const Loaded& l, const std::shared_ptr<const SaveData>& d)
     for (const auto& [name, id] : games) {
         names.push_back(name);
         const size_t n = backups.count(id) ? backups.at(id) : 0;
-        std::string  detail = d->local.count(id) ? "playshelf/services/save_here"_i18n : "playshelf/services/save_not_here"_i18n;
-        detail += " · " + (n == 0   ? "playshelf/services/no_backup"_i18n
-                           : n == 1 ? "playshelf/services/backups_one"_i18n
-                                    : aurore::getStr("playshelf/services/backups", n));
+        std::string  detail = d->local.count(id) ? "pulka/services/save_here"_i18n : "pulka/services/save_not_here"_i18n;
+        detail += " · " + (n == 0   ? "pulka/services/no_backup"_i18n
+                           : n == 1 ? "pulka/services/backups_one"_i18n
+                                    : aurore::getStr("pulka/services/backups", n));
         details.push_back(detail);
     }
-    ui::pick(aurore::getStr("playshelf/services/saves_of", d->user.name), names, 0,
+    ui::pick(aurore::getStr("pulka/services/saves_of", d->user.name), names, 0,
              [l, d, games](int i) { game_saves(l, d, games[(size_t)i].second); }, false, details);
 }
 
 void open_saves(const Loaded& l, const CoreSaveUser& user, uint64_t only)
 {
     const library::Server link = l->server;
-    auto                b = busy("playshelf/services/saves_reading"_i18n, true);
+    auto                b = busy("pulka/services/saves_reading"_i18n, true);
     klog::debug("saves", "open saves (game filter {:016X})", only);
     ui::in_background("saves", [b, link, user, only, l]() {
         const auto d = read_saves(link, user);
@@ -560,7 +560,7 @@ void open_saves(const Loaded& l, const CoreSaveUser& user, uint64_t only)
 void ask_for(const Loaded& l, uint64_t id)
 {
     const library::Server link = l->server;
-    auto                b = busy("playshelf/services/request_sending"_i18n, false);
+    auto                b = busy("pulka/services/request_sending"_i18n, false);
     klog::info("services", "requesting title {:016X} from the server", id);
     ui::in_background("request", [b, link, id]() {
         std::string            message, why;
@@ -569,32 +569,32 @@ void ask_for(const Loaded& l, uint64_t id)
         else klog::warn("services", "request for {:016X} failed: {}", id, why);
         aurore::sync([b, ok, message, why]() {
             finish(b);
-            if (!ok) ui::error("playshelf/services/request_failed"_i18n, why);
-            else ui::notify(message.empty() ? "playshelf/services/request_sent"_i18n : message);
+            if (!ok) ui::error("pulka/services/request_failed"_i18n, why);
+            else ui::notify(message.empty() ? "pulka/services/request_sent"_i18n : message);
         });
     });
 }
 
 void search_and_ask(const Loaded& l)
 {
-    ui::prompt_text("playshelf/services/request_search"_i18n, "", 64, [l](const std::string& query) {
+    ui::prompt_text("pulka/services/request_search"_i18n, "", 64, [l](const std::string& query) {
         // A title id typed as it is.
         const uint64_t typed = query.size() == 16 ? number::parse<uint64_t>(query, 16).value_or(0) : 0;
         klog::debug("services", "request search: {} chars, {}", query.size(), typed ? "typed as a title id" : "searching titledb");
         if (typed) {
             const uint64_t base = library::base_of(typed);
-            ui::confirm(aurore::getStr("playshelf/services/request_body", game_name(*l, base)), "playshelf/services/request"_i18n,
+            ui::confirm(aurore::getStr("pulka/services/request_body", game_name(*l, base)), "pulka/services/request"_i18n,
                         [l, base]() { ask_for(l, base); });
             return;
         }
-        auto b = busy("playshelf/services/request_searching"_i18n, true);
+        auto b = busy("pulka/services/request_searching"_i18n, true);
         ui::in_background("title search", [b, l, query]() {
             const auto found = titledb_flow::search(query, 60);
             klog::debug("services", "request search: {} result(s)", found.size());
             aurore::sync([b, l, found]() {
                 if (!finish(b)) return;
                 if (found.empty()) {
-                    ui::info("playshelf/services/request_nothing"_i18n);
+                    ui::info("pulka/services/request_nothing"_i18n);
                     return;
                 }
                 std::set<uint64_t> on_server;
@@ -602,12 +602,12 @@ void search_and_ask(const Loaded& l)
                 std::vector<std::string> names, details;
                 for (const auto& [id, name] : found) {
                     names.push_back(name);
-                    details.push_back(on_server.count(id) ? "playshelf/services/request_there"_i18n : title_id::text(id));
+                    details.push_back(on_server.count(id) ? "pulka/services/request_there"_i18n : title_id::text(id));
                 }
-                ui::pick("playshelf/services/request_pick"_i18n, names, 0, [l, found, on_server](int i) {
+                ui::pick("pulka/services/request_pick"_i18n, names, 0, [l, found, on_server](int i) {
                     const uint64_t id = found[(size_t)i].first;
                     if (on_server.contains(id)) {
-                        ui::info("playshelf/services/request_there_body"_i18n);
+                        ui::info("pulka/services/request_there_body"_i18n);
                         return;
                     }
                     ask_for(l, id);
@@ -619,9 +619,9 @@ void search_and_ask(const Loaded& l)
 
 std::string status_text(const std::string& status)
 {
-    if (status == "open") return "playshelf/services/request_open"_i18n;
-    if (status == "closed") return "playshelf/services/request_closed"_i18n;
-    if (status == "denied") return "playshelf/services/request_denied"_i18n;
+    if (status == "open") return "pulka/services/request_open"_i18n;
+    if (status == "closed") return "pulka/services/request_closed"_i18n;
+    if (status == "denied") return "pulka/services/request_denied"_i18n;
     return status;
 }
 }   // namespace
@@ -639,11 +639,11 @@ std::vector<Choice> game_choices(const Loaded& l, uint64_t title_id)
         return out;
     }
     if (l->fetch.cheats)
-        out.emplace_back("playshelf/services/cheats"_i18n, [l, title_id]() { cheats(l, title_id); }, "code", "",
-                         "playshelf/services/group_server_more"_i18n);
+        out.emplace_back("pulka/services/cheats"_i18n, [l, title_id]() { cheats(l, title_id); }, "code", "",
+                         "pulka/services/group_server_more"_i18n);
     if (l->fetch.saves)
-        out.emplace_back("playshelf/services/saves"_i18n, [l, title_id]() { saves(l, title_id); }, "save", "",
-                         "playshelf/services/group_server_more"_i18n);
+        out.emplace_back("pulka/services/saves"_i18n, [l, title_id]() { saves(l, title_id); }, "save", "",
+                         "pulka/services/group_server_more"_i18n);
     return out;
 }
 
@@ -652,7 +652,7 @@ void cheats(const Loaded& l, uint64_t title_id)
     if (!l) return;
     klog::info("cheats", "opening the cheats of {}", title_id ? title_id::text(title_id) : std::string("all games"));
     const library::Server link = l->server;
-    auto                b = busy("playshelf/services/cheats_reading"_i18n, true);
+    auto                b = busy("pulka/services/cheats_reading"_i18n, true);
     ui::in_background("cheats", [b, link, l, title_id]() {
         std::vector<library::Cheat> list;
         std::string                 why;
@@ -661,7 +661,7 @@ void cheats(const Loaded& l, uint64_t title_id)
         aurore::sync([b, ok, list, why, l, title_id]() {
             if (!finish(b)) return;
             if (!ok) {
-                ui::error("playshelf/services/cheats_failed_list"_i18n, why);
+                ui::error("pulka/services/cheats_failed_list"_i18n, why);
                 return;
             }
             if (title_id) {
@@ -675,7 +675,7 @@ void cheats(const Loaded& l, uint64_t title_id)
             std::map<uint64_t, std::vector<library::Cheat>> by_game;
             for (const library::Cheat& c : list) by_game[c.title_id].push_back(c);
             if (by_game.empty()) {
-                ui::info("playshelf/services/cheats_none"_i18n);
+                ui::info("pulka/services/cheats_none"_i18n);
                 return;
             }
             std::vector<std::pair<std::string, uint64_t>> games;
@@ -685,9 +685,9 @@ void cheats(const Loaded& l, uint64_t title_id)
             for (const auto& [name, id] : games) {
                 names.push_back(name);
                 const size_t n = by_game[id].size();
-                details.push_back(n == 1 ? "playshelf/services/builds_one"_i18n : aurore::getStr("playshelf/services/builds", n));
+                details.push_back(n == 1 ? "pulka/services/builds_one"_i18n : aurore::getStr("pulka/services/builds", n));
             }
-            ui::pick("playshelf/services/cheats"_i18n, names, 0, [l, games, by_game](int i) {
+            ui::pick("pulka/services/cheats"_i18n, names, 0, [l, games, by_game](int i) {
                 const uint64_t id = games[(size_t)i].second;
                 cheat_sheet(l, id, by_game.at(id));
             }, false, details);
@@ -706,7 +706,7 @@ void saves(const Loaded& l, uint64_t title_id)
         klog::debug("saves", "console users: {} (core_save_users returned {})", users.size(), n);
         aurore::sync([l, title_id, users]() {
             if (users.empty()) {
-                ui::error("playshelf/services/saves_no_user"_i18n);
+                ui::error("pulka/services/saves_no_user"_i18n);
                 return;
             }
             if (users.size() == 1) {
@@ -715,7 +715,7 @@ void saves(const Loaded& l, uint64_t title_id)
             }
             std::vector<std::string> names;
             for (const CoreSaveUser& u : users) names.push_back(u.name[0] ? u.name : "?");
-            ui::pick("playshelf/services/saves_user_pick"_i18n, names, 0,
+            ui::pick("pulka/services/saves_user_pick"_i18n, names, 0,
                      [l, title_id, users](int i) { open_saves(l, users[(size_t)i], title_id); }, false);
         });
     });
@@ -726,7 +726,7 @@ void requests(const Loaded& l)
     if (!l) return;
     klog::info("services", "opening the title requests");
     const library::Server link = l->server;
-    auto                b = busy("playshelf/services/requests_reading"_i18n, true);
+    auto                b = busy("pulka/services/requests_reading"_i18n, true);
     ui::in_background("requests", [b, link, l]() {
         std::vector<library::TitleRequest> list;
         std::string                        why;
@@ -735,20 +735,20 @@ void requests(const Loaded& l)
         aurore::sync([b, ok, list, why, l]() {
             if (!finish(b)) return;
             if (!ok) {
-                ui::error("playshelf/services/requests_failed"_i18n, why);
+                ui::error("pulka/services/requests_failed"_i18n, why);
                 return;
             }
             std::vector<Choice> choices;
-            choices.emplace_back("playshelf/services/request_new"_i18n, [l]() { search_and_ask(l); }, "plus");
+            choices.emplace_back("pulka/services/request_new"_i18n, [l]() { search_and_ask(l); }, "plus");
             for (const library::TitleRequest& r : list) {
                 const Choice::Tone tone = r.status == "closed" ? Choice::Tone::ON
                                         : r.status == "denied" ? Choice::Tone::WARN
                                                                : Choice::Tone::PLAIN;
                 choices.emplace_back(game_name(*l, r.title_id, r.title_name), nullptr, "gamepad", status_text(r.status),
-                                     "playshelf/services/group_requests"_i18n, tone);
+                                     "pulka/services/group_requests"_i18n, tone);
             }
-            ui::pick_actions("playshelf/services/requests"_i18n, choices,
-                             list.empty() ? "playshelf/services/requests_none"_i18n : "");
+            ui::pick_actions("pulka/services/requests"_i18n, choices,
+                             list.empty() ? "pulka/services/requests_none"_i18n : "");
         });
     });
 }

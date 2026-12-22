@@ -18,10 +18,10 @@
     "sites_lantern": "Het protocol tussen servers en consoles",
     "sites_soon": "Binnenkort",
     "loading": "Laden…",
-    "downloading": "PlayShelf downloaden…",
+    "downloading": "Pulka downloaden…",
     "starting": "Starten…",
     "start": "Starten",
-    "save_data": "Databesparing staat aan: PlayShelf downloadt een paar megabyte.",
+    "save_data": "Databesparing staat aan: Pulka downloadt een paar megabyte.",
     "tools": "Hulpmiddelen",
     "settings": "Instellingen",
     "log": "Logboek",
@@ -35,7 +35,7 @@
     "preset": "Voorinstelling",
     "preset_none": "Kies een voorinstelling…",
     "other": "Andere parameters",
-    "other_help": "Elke andere PLAYSHELF_SIM_*-variabele, met haar naam in kleine letters zonder voorvoegsel: ook een die deze pagina nog niet kent (uit een nieuwere build) bereikt PlayShelf.",
+    "other_help": "Elke andere PULKA_SIM_*-variabele, met haar naam in kleine letters zonder voorvoegsel: ook een die deze pagina nog niet kent (uit een nieuwere build) bereikt Pulka.",
     "add": "Toevoegen",
     "remove": "Verwijderen",
     "apply": "Toepassen",
@@ -48,12 +48,12 @@
     "fullscreen": "Volledig scherm",
     "fullscreen_exit": "Volledig scherm sluiten",
     "screenshot": "Schermafbeelding",
-    "note": "Toepassen start PlayShelf opnieuw vanaf een schone staat met deze instellingen; wat je erin wijzigt, wordt niet bewaard, tenzij ‘Staat bewaren’ aan staat. De console neemt de taal en het thema van de pagina over.",
+    "note": "Toepassen start Pulka opnieuw vanaf een schone staat met deze instellingen; wat je erin wijzigt, wordt niet bewaard, tenzij ‘Staat bewaren’ aan staat. De console neemt de taal en het thema van de pagina over.",
     "keys": "<kbd>↑↓←→</kbd> bewegen · <kbd>Enter</kbd> A · <kbd>Esc</kbd> B · <kbd>X</kbd> <kbd>Y</kbd> · <kbd>L</kbd> <kbd>R</kbd> · <kbd>⇧L</kbd> ZL · <kbd>⇧R</kbd> ZR · <kbd>+</kbd> <kbd>−</kbd> · een klik is een aanraking",
-    "error": "PlayShelf is gestopt:",
+    "error": "Pulka is gestopt:",
     "reload": "Opnieuw laden",
     "no_isolation": "Deze browser laat de pagina geen threads gebruiken (geen cross-origin-isolatie). Probeer een recente Chrome, Edge of Firefox, buiten een privévenster.",
-    "no_webgl": "Deze browser heeft geen WebGL 2, waarmee PlayShelf tekent.",
+    "no_webgl": "Deze browser heeft geen WebGL 2, waarmee Pulka tekent.",
     "unknown_build": "lokale build",
     "record": "Opnemen",
     "stop_recording": "Stoppen",
@@ -61,7 +61,7 @@
     "live_applied": "Gewijzigd zonder herstart",
     "stop": "Stoppen",
     "steps_copy": "Stappenlink",
-    "steps_help": "Een link die PlayShelf start zoals hier en herhaalt wat je sindsdien hebt gedaan",
+    "steps_help": "Een link die Pulka start zoals hier en herhaalt wat je sindsdien hebt gedaan",
     "steps_copied": "Link met de stappen gekopieerd",
     "replaying": "Stappen worden herhaald: {n} van {total}",
     "tour": "Rondleiding",
@@ -78,7 +78,7 @@
     "sites_legal": "Privacy en juridische informatie"
   },
   "groups": {
-    "app": "PlayShelf",
+    "app": "Pulka",
     "library": "Bibliotheekserver",
     "console": "Console",
     "updates": "Updates en GitHub",
@@ -97,7 +97,7 @@
     },
     "keep": {
       "label": "Staat bewaren tussen bezoeken",
-      "help": "De gegevens van PlayShelf (instellingen, servers, downloads) en wat de gesimuleerde console heeft geïnstalleerd blijven in deze browser; de console-instellingen van dit paneel tellen dan alleen bij een eerste start."
+      "help": "De gegevens van Pulka (instellingen, servers, downloads) en wat de gesimuleerde console heeft geïnstalleerd blijven in deze browser; de console-instellingen van dit paneel tellen dan alleen bij een eerste start."
     },
     "fw": {
       "label": "Firmware",
@@ -134,7 +134,7 @@
       "label": "Started from a forwarder's icon (the kit reads it)"
     },
     "background": {
-      "label": "PlayShelf op de achtergrond"
+      "label": "Pulka op de achtergrond"
     },
     "hbloader": {
       "label": "Een loader die een update aan een store kan doorgeven"
@@ -197,7 +197,7 @@
       "label": "Zonder achtergrondgloed"
     },
     "no_game": {
-      "label": "Niets open achter PlayShelf"
+      "label": "Niets open achter Pulka"
     },
     "no_play": {
       "label": "Geen speeltijd op de console"
@@ -209,7 +209,7 @@
       "label": "Niets ophalen bij Atlas (de bestanden die er al zijn)"
     },
     "no_shipped_atlas": {
-      "label": "De met PlayShelf meegeleverde Atlas-bestanden niet lezen (die van de demo blijven)"
+      "label": "De met Pulka meegeleverde Atlas-bestanden niet lezen (die van de demo blijven)"
     },
     "signed": {
       "label": "Demopakketten gelden als ondertekend door Nintendo",

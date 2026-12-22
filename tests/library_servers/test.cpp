@@ -87,7 +87,7 @@ void test_device_name()
     TempDir tmp("library_servers_device", TempDir::Enter);
     // Made once, and kept before there is any server.
     const std::string made = load_device_name();
-    CHECK(made.size() == 14 && made.starts_with("PlayShelf ") && load_device_name() == made);
+    CHECK(made.size() == 10 && made.starts_with("Pulka ") && load_device_name() == made);
     Server a;
     a.id = "a1";
     a.wan_url = "https://den.example.org";
@@ -98,7 +98,7 @@ void test_device_name()
     // A newer file stays as it is.
     const std::string newer = R"({"schema":3,"device":7,"servers":[]})";
     fs::write(servers_file(), newer);
-    CHECK(load_device_name().starts_with("PlayShelf ") && !save_device_name("x", &why) && fs::read(servers_file()) == newer);
+    CHECK(load_device_name().starts_with("Pulka ") && !save_device_name("x", &why) && fs::read(servers_file()) == newer);
 }
 
 void test_find()

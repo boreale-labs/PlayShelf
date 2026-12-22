@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 10eaaeb3d35d -->
+<!-- translated from docs/troubleshooting.md, sha256 fce5fefe897d -->
 # Fehlerbehebung
 
 Was zu tun ist, wenn ein Katalog nicht gelesen werden kann, ein Server nicht gefunden wird, ein Download fehlschlägt oder ein installiertes Spiel nicht startet, und wie Sie einen Bericht senden.
@@ -7,8 +7,8 @@ Was zu tun ist, wenn ein Katalog nicht gelesen werden kann, ein Server nicht gef
 
 *Der Katalog konnte nicht gelesen werden*, mit dem Grund:
 
-- **Nicht angemeldet**: Melden Sie sich an, über die Frage, die PlayShelf stellt, oder das Profil des Servers. Siehe [Kopplung](servers.md#kopplung).
-- **Ihre Sitzung wurde geschlossen**: Der Server nimmt diese Konsole nicht mehr an, weil sie dort entfernt wurde oder ihr Zugang abgelaufen ist. Melden Sie sich erneut an, wenn PlayShelf es anbietet.
+- **Nicht angemeldet**: Melden Sie sich an, über die Frage, die Pulka stellt, oder das Profil des Servers. Siehe [Kopplung](servers.md#kopplung).
+- **Ihre Sitzung wurde geschlossen**: Der Server nimmt diese Konsole nicht mehr an, weil sie dort entfernt wurde oder ihr Zugang abgelaufen ist. Melden Sie sich erneut an, wenn Pulka es anbietet.
 - **abgelehnt (der Schlüssel des Servers ist nicht der gepinnte)**: Der Server wurde neu installiert oder hat ein anderes Zertifikat bekommen. Wählen Sie *Abmelden* im Profil des Servers und melden Sie sich erneut an, nachdem Sie den neuen Schlüssel verglichen haben. Siehe [Zertifikate](servers.md#zertifikate).
 - **ein anderer Server als der gekoppelte**: Die Adresse antwortet jetzt mit einem anderen Server; prüfen Sie sie oder koppeln Sie neu.
 - **der Server spricht kein Lantern**: Die Adresse gehört nicht zu einem Lantern-Server. Ein Server anderer Art braucht eine [Bridge](https://github.com/boreale-labs/lantern-bridge).
@@ -35,7 +35,7 @@ Das Paket sagt, warum, und was zu tun ist: siehe [Wenn ein Download stoppt](down
 
 ## Namen oder Symbole fehlen
 
-Ein Spiel, das nur durch seinen Dateinamen bekannt ist, bekommt seinen Namen und sein Symbol aus der Titeldatenbank: *Optionen › Titeldatenbank › Herunterladen*, dann ab und zu **Jetzt aktualisieren**. Eine Quelle, die fehlschlägt, sagt das unter *Quellen*, mit dem Grund. Ein Symbol, das noch fehlt, kommt von der Nlib API, wenn die Konsole online ist und *Symbole und Spielseiten von Nlib API* an ist; ein Spiel, das sie nicht kennt, wird erst nach einem Neustart von PlayShelf erneut angefragt. Eine Quelle, deren Version ein mehr als 45 Tage altes Datum ist, zeigt in ihrer Zeile *nicht aktualisiert seit N Tagen*: Sie veröffentlicht nichts mehr, daher fehlen ihr die Namen der seitdem erschienenen Spiele (Aktualisieren hilft nicht; die Nlib API oder die Namen des Servers springen ein).
+Ein Spiel, das nur durch seinen Dateinamen bekannt ist, bekommt seinen Namen und sein Symbol aus der Titeldatenbank: *Optionen › Titeldatenbank › Herunterladen*, dann ab und zu **Jetzt aktualisieren**. Eine Quelle, die fehlschlägt, sagt das unter *Quellen*, mit dem Grund. Ein Symbol, das noch fehlt, kommt von der Nlib API, wenn die Konsole online ist und *Symbole und Spielseiten von Nlib API* an ist; ein Spiel, das sie nicht kennt, wird erst nach einem Neustart von Pulka erneut angefragt. Eine Quelle, deren Version ein mehr als 45 Tage altes Datum ist, zeigt in ihrer Zeile *nicht aktualisiert seit N Tagen*: Sie veröffentlicht nichts mehr, daher fehlen ihr die Namen der seitdem erschienenen Spiele (Aktualisieren hilft nicht; die Nlib API oder die Namen des Servers springen ein).
 
 ## Einen Bericht senden
 
@@ -49,12 +49,12 @@ Ein Absturz wird als Absturzdatei gespeichert, die der nächste Start meldet und
 
 ## Das Protokoll
 
-*Optionen › Protokolle* legt fest, was PlayShelf aufschreibt, während es läuft, mit einer Datei pro Start unter `logs/sessions/` auf der SD-Karte:
+*Optionen › Protokolle* legt fest, was Pulka aufschreibt, während es läuft, mit einer Datei pro Start unter `logs/sessions/` auf der SD-Karte:
 
 - **Aufgezeichnete Stufe**: *Fehler*, *Warnung* und *Info* (der Standard) werden immer angeboten. *Debug* (die Schritte, mit Dauer und Codes) und *Ausführlich* (jeder Austausch und jeder Wert) erscheinen bei eingeschaltetem Entwicklermodus; wird er ausgeschaltet, geht die Stufe auf *Info* zurück. Ein Fehlerbericht mit Debug ist viel leichter zu lesen.
 - **Größe einer Protokolldatei** (256 KB bis 2 MB) und **Ältere Dateien behalten** (1 bis 10): Eine Datei, die ihre Größe erreicht, wird geschlossen und eine neue beginnt; die ältesten über die gewählte Anzahl hinaus werden gelöscht.
 - **Aufbewahrte Berichte**, **Berichte löschen nach** und **Speicherplatz für Berichte**: wie viele Diagnoseberichte und Absturzdateien bleiben, nach Anzahl, Alter und Größe.
-- **Protokoll der App öffnen** zeigt die Zeilen dieses Starts wie ein Terminal: die Uhrzeit, einen Buchstaben für die Stufe (farbig), das Modul, den Text, das Neueste unten. **Y** wählt die angezeigte Stufe, **X** das Modul; die Seitenleiste sucht, folgt den neuesten Zeilen live (und pausiert), springt zum nächsten Fehler, exportiert das Angezeigte (als CSV, JSON, XLSX oder PDF, in den Ordner `exports/` von PlayShelf auf der SD-Karte) oder teilt es als GitHub-Gist; **A** auf einer Zeile zeigt sie ganz.
+- **Protokoll der App öffnen** zeigt die Zeilen dieses Starts wie ein Terminal: die Uhrzeit, einen Buchstaben für die Stufe (farbig), das Modul, den Text, das Neueste unten. **Y** wählt die angezeigte Stufe, **X** das Modul; die Seitenleiste sucht, folgt den neuesten Zeilen live (und pausiert), springt zum nächsten Fehler, exportiert das Angezeigte (als CSV, JSON, XLSX oder PDF, in den Ordner `exports/` von Pulka auf der SD-Karte) oder teilt es als GitHub-Gist; **A** auf einer Zeile zeigt sie ganz.
 
 Das Protokoll enthält nie ein Passwort, ein Token oder den Abfrageteil eines Links.
 

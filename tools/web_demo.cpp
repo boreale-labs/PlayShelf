@@ -2,7 +2,7 @@
 // games, their packages and icons, written to <out-dir>: packaged with the
 // web simulator at /app/samples/demo, read by the desktop one from
 // build-desktop/demo, and served by source/sim/sim_demo_http.cpp as
-// https://demo.playshelf.example. The packages are built as the install
+// https://demo.pulka.example. The packages are built as the install
 // suites build theirs (tests/install/packages.hpp: the test keys, which the
 // simulated console takes), small: what they install is a stand-in. Built
 // and run on the host by `make web` and `make desktop` (it needs libzstd and
@@ -13,7 +13,7 @@
 // editions.json, upcoming.json, reach.json and also.json, in Atlas' schema 1 and its platforms/switch/ folder), which sim_demo_http.cpp answers in place of
 // Atlas' own, and the console's first games (console/meta/: a content
 // meta record for each, empty; console/control/: its name and icon), which
-// PlayShelf puts on the simulated console at a first start with the demo
+// Pulka puts on the simulated console at a first start with the demo
 // (source/sim/sim_demo_seed.cpp): so Home shows its rows, the recommendations
 // and their reasons among them.
 //
@@ -315,7 +315,7 @@ std::string hex_id(uint64_t id)
 
 // popular.json, games.json, similar.json, editions.json, upcoming.json, reach.json
 // and also.json of the table's games, made on `day` (today: newer than the files
-// PlayShelf ships, which it takes in their place). Made up like the rest: the
+// Pulka ships, which it takes in their place). Made up like the rest: the
 // reach, the other stores and the IGDB themes follow from a game's place in the
 // table, only to give every row and line something to show.
 void write_insights(const std::string& dir, const std::vector<Game>& table, const std::string& day)
@@ -406,14 +406,14 @@ int main(int argc, char** argv)
     }
     const std::string out = argv[1];
     // The day of the build: Atlas' files made on it (newer than the
-    // ones PlayShelf ships), the table's `days` counted from it.
-    // PLAYSHELF_DEMO_DAY (YYYY-MM-DD) fixes it, for screenshots to compare.
+    // ones Pulka ships), the table's `days` counted from it.
+    // PULKA_DEMO_DAY (YYYY-MM-DD) fixes it, for screenshots to compare.
     const std::time_t now = std::time(nullptr);
     char              day[16];
     std::tm           now_utc{};
     gmtime_r(&now, &now_utc);
     std::strftime(day, sizeof day, "%Y-%m-%d", &now_utc);
-    if (const char* fixed = std::getenv("PLAYSHELF_DEMO_DAY"); fixed && std::strlen(fixed) == 10) std::snprintf(day, sizeof day, "%s", fixed);
+    if (const char* fixed = std::getenv("PULKA_DEMO_DAY"); fixed && std::strlen(fixed) == 10) std::snprintf(day, sizeof day, "%s", fixed);
     const std::vector<Game> games = read_games(argv[2], day);
     mkdir(out.c_str(), 0755);
     mkdir((out + "/files").c_str(), 0755);
@@ -456,7 +456,7 @@ int main(int argc, char** argv)
         char           file[64];
         std::snprintf(file, sizeof file, "files/%016llX.%s", (unsigned long long)base, ext);
         if (g.nup) {
-            // A `nup`: a launcher reads it from the SD card, PlayShelf only places it, so the demo's is
+            // A `nup`: a launcher reads it from the SD card, Pulka only places it, so the demo's is
             // made-up bytes behind the format's magic (a few MiB: the transfer shows).
             std::snprintf(file, sizeof file, "files/%016llX.nup", (unsigned long long)base);
             std::string bytes = "NUP0";
@@ -498,7 +498,7 @@ int main(int argc, char** argv)
     mkdir((out + "/lantern").c_str(), 0755);
     write(out + "/lantern/handshake.json",
           "{\"schema\": 1, \"uid\": \"d0e0d0e0-0000-4000-8000-00000000d0e0\", \"name\": \"Demo shelf\", "
-          "\"motd\": \"Welcome to PlayShelf's demo shelf: made-up games, installed on a simulated console.\", "
+          "\"motd\": \"Welcome to Pulka's demo shelf: made-up games, installed on a simulated console.\", "
           "\"base\": \"/api/lantern\", \"versions\": [1], \"platforms\": [\"switch\"], "
           "\"account\": {\"state\": \"active\", \"scopes\": [\"library\"]}, "
           "\"features\": {\"library\": 1, \"titles\": 1, \"changes\": 0, \"sections\": 0, \"homebrew\": 1, \"deltas\": 1, \"saves\": 0, "
@@ -584,7 +584,7 @@ int main(int argc, char** argv)
         const std::string first = entry(id, nro, ", \"chunks\": {\"url\": \"/files/" + id + ".chunks.json\", \"size\": " +
                                                      std::to_string(index.size()) + ", \"sha256\": \"" + hex_of(index) + "\"}");
         write(out + "/lantern/homebrew.json", "{\"schema\": 1, \"items\": [" + first + "\n  ], \"next\": null}\n");
-        // With a Switch 2 beside the console (PLAYSHELF_SIM_PEER=switch2), the
+        // With a Switch 2 beside the console (PULKA_SIM_PEER=switch2), the
         // server has the same homebrew built for it, under an id of its own.
         const std::string id2 = id + "-switch2";
         std::string       nro2 = nro;

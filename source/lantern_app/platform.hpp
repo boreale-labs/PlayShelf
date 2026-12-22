@@ -52,7 +52,7 @@ class Platform
     std::string                        problem_;
 };
 
-// "PlayShelf/<version>", as the client names itself to servers.
+// "Pulka/<version>", as the client names itself to servers.
 std::string user_agent();
 
 }   // namespace lantern_app

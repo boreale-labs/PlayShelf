@@ -476,7 +476,7 @@ void start()
     {
         std::string text;
         if (paths::read_file(seen_file(), text) && library::SeenBook::newer(text)) {
-            aurore::Logger::warning("insights: {} is from a newer PlayShelf, left as it is", seen_file());
+            aurore::Logger::warning("insights: {} is from a newer Pulka, left as it is", seen_file());
             klog::warn("insights", "seen.json is from a newer build, kept in memory only");
             s_seen_newer = true;
         } else if (!text.empty() && !s_seen.from_json(text)) {
@@ -562,13 +562,13 @@ void update_all()
     }
     klog::info("insights", "update_all: {} update(s), {} bytes to confirm", updates.size(), bytes);
     if (updates.empty()) {
-        ui::notify("playshelf/home/no_updates"_i18n);
+        ui::notify("pulka/home/no_updates"_i18n);
         return;
     }
-    const std::string body = updates.size() == 1 ? aurore::getStr("playshelf/home/update_all_one", library_flow::size_text(bytes))
-                                                 : aurore::getStr("playshelf/home/update_all_body", updates.size(),
+    const std::string body = updates.size() == 1 ? aurore::getStr("pulka/home/update_all_one", library_flow::size_text(bytes))
+                                                 : aurore::getStr("pulka/home/update_all_body", updates.size(),
                                                                 library_flow::size_text(bytes));
-    ui::confirm(body, "playshelf/home/update_all"_i18n, [updates]() {
+    ui::confirm(body, "pulka/home/update_all"_i18n, [updates]() {
         size_t added = 0, asked = 0;
         for (const auto& [p, item] : updates) {
             const library_flow::Queued q = library_flow::install(*p.data, { item });
@@ -576,8 +576,8 @@ void update_all()
             asked += q.asked;
         }
         klog::info("insights", "update_all confirmed: {} of {} update(s) queued", added, updates.size());
-        if (added) ui::notify(aurore::getStr("playshelf/downloads/added", added), ui::Toast::Done);
-        else if (!asked) ui::notify("playshelf/downloads/already"_i18n);
+        if (added) ui::notify(aurore::getStr("pulka/downloads/added", added), ui::Toast::Done);
+        else if (!asked) ui::notify("pulka/downloads/already"_i18n);
     });
 }
 

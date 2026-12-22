@@ -13,7 +13,7 @@ namespace
 {
 namespace fs = std::filesystem;
 
-const fs::path ROOT = fs::temp_directory_path() / "playshelf_journal_exports";
+const fs::path ROOT = fs::temp_directory_path() / "pulka_journal_exports";
 const fs::path FROM = ROOT / "logs/exports";
 const fs::path TO   = ROOT / "exports";
 

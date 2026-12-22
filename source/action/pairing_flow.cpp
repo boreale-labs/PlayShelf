@@ -44,12 +44,12 @@ void start(const library::Server& server, std::function<void(bool)> done)
     service.invitation = true;   // every server that pairs takes one (SPEC.md § 5.5)
     service.rename     = [](const std::string& name) {
         std::string why;
-        if (!library::save_device_name(name, &why)) ui::error(aurore::getStr("playshelf/library/save_failed"), why);
+        if (!library::save_device_name(name, &why)) ui::error(aurore::getStr("pulka/library/save_failed"), why);
     };
     service.start = [attempts](const sign_in::Request& request) {
         sign_in::Started started = attempts->start(request);
         if (started.reply.outcome == sign_in::Outcome::FAILED && started.reply.wait > 0)
-            started.reply.detail = aurore::getStr("playshelf/pairing/too_many", started.reply.wait);
+            started.reply.detail = aurore::getStr("pulka/pairing/too_many", started.reply.wait);
         return started;
     };
     service.done = [done](bool signed_in) {

@@ -23,7 +23,7 @@ SdFs s_known = SdFs::Unknown;
 
 SdFs probe_sd_fs(const std::string& sd_root, const SdProbe& probe)
 {
-    const std::string dir  = sd_root + "/config/playshelf";
+    const std::string dir  = sd_root + "/config/pulka";
     const std::string file = dir + "/fs-probe.tmp";
     probe.remove(file);   // a probe cut short by a crash or a power-off
     const uint64_t room = probe.free_bytes(dir);

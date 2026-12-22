@@ -161,7 +161,7 @@ Outcome run(const download::Job& job, const library::Server& server, const std::
     cb.cancel = &ctl->cancel;
     cb.pause = &ctl->pause;
     cb.progress = [&](uint64_t done, uint64_t total, const std::string&) {
-        // PlayShelf quitting: the job pauses, to go on at the next start.
+        // Pulka quitting: the job pauses, to go on at the next start.
         if (ui::quitting()) {
             ctl->pause = true;
             ctl->stop = true;
@@ -178,9 +178,9 @@ Outcome run(const download::Job& job, const library::Server& server, const std::
         aurore::sync([hooks, jn]() { hooks.journal(jn); });
     };
     // The simulators' packages are signed with the host tests' key: with
-    // PLAYSHELF_SIM_SIGNED (the web simulator's demo server), taken as
+    // PULKA_SIM_SIGNED (the web simulator's demo server), taken as
     // Nintendo's. Never set on the console.
-    const bool unsigned_ok = job.accept_unsigned || sim_env_flag("PLAYSHELF_SIM_SIGNED");
+    const bool unsigned_ok = job.accept_unsigned || sim_env_flag("PULKA_SIM_SIGNED");
     Installer  inst(src, *pkg, console, *keys,
                     InstallOptions{unsigned_ok ? SignaturePolicy::Off : SignaturePolicy::Require, false}, cb);
     klog::debug("download", "signature policy: {}", unsigned_ok ? "off" : "required");

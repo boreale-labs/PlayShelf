@@ -1,6 +1,6 @@
 name: boreale-shot
 
-# PlayShelf's capture on boreale.dev's home page, made again at each release:
+# Pulka's capture on boreale.dev's home page, made again at each release:
 # the English Catalogue of the release's own screenshots (web.yml's run for the
 # release, started by release-please.yml: this one follows it, once it has
 # succeeded, and no other run of web.yml), offered as a pull request on
@@ -40,7 +40,7 @@ jobs:
   shot:
     # Not on a fork, which has neither the app nor a card on boreale.dev.
     if: >-
-      github.repository == 'boreale-labs/PlayShelf' && github.ref == 'refs/heads/main' &&
+      github.repository == 'boreale-labs/Pulka' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_branch == 'main' &&
@@ -110,7 +110,7 @@ jobs:
           RELEASE: ${{ steps.catalogue.outputs.release }}
         run: |
           set -euo pipefail
-          args=(--name PlayShelf --tag "$RELEASE")
+          args=(--name Pulka --tag "$RELEASE")
           [ "$DRY_RUN" = false ] || args+=(--dry-run)
           python3 tools/boreale_shot.py "$RUNNER_TEMP/catalogue.webp" "$RUNNER_TEMP/shot" "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

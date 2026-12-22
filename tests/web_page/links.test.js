@@ -13,7 +13,7 @@ const L = require('../../web/sim_logic.js');
 const own = L.ownSite;
 
 test('own sites, and look-alikes that are not', () => {
-  for (const href of ['https://boreale.dev/', 'https://guard.boreale.dev/fr/', 'https://github.com/boreale-labs/PlayShelf']) {
+  for (const href of ['https://boreale.dev/', 'https://guard.boreale.dev/fr/', 'https://github.com/boreale-labs/Pulka']) {
     assert.ok(own(href), href);
   }
   for (const href of ['https://github.com/JigSawFr', 'https://github.com/jigsawfrx/x', 'https://gist.github.com/JigSawFr/1',

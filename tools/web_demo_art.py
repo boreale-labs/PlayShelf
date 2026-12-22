@@ -162,7 +162,7 @@ def changes(games, today):
            if g.get("on_server") is False and not g.get("wished") and g.get("series") in owned_series]
     trends = [[f"{tid(i):016X}", g["trend"] - 100, g["trend"] + 100] for i, g in enumerate(games)
               if g.get("wished") and g.get("on_server") is False and g.get("series")]
-    return {"schema": 1, "generated": today.isoformat(), "source": "PlayShelf's web demo (made up)",
+    return {"schema": 1, "generated": today.isoformat(), "source": "Pulka's web demo (made up)",
             "platforms": {"switch": {"new": new, "out_today": sorted(out), "trends": trends}}}
 
 
@@ -183,7 +183,7 @@ def main():
     for i, g in enumerate(games):
         gid = f"{tid(i):016X}"
         release = release_of(g, today)
-        # The pictures: the banner the key art, bare (PlayShelf writes the
+        # The pictures: the banner the key art, bare (Pulka writes the
         # name over it), the icon its middle with the name, the screenshots
         # other moments of it with their game's head-up display.
         known = g.get("nlib", True)   # False: Nlib API knows nothing of the game

@@ -19,7 +19,7 @@ const std::vector<std::string> PRIVATE = { "Attic Shelf", "shelf.example.org", "
 Words words()
 {
     Words w;
-    w.title    = "PlayShelf — Bibliothèque";
+    w.title    = "Pulka — Bibliothèque";
     w.subtitle = "Exporté le 2026-12-22 11:30";
     w.sheet    = "Bibliothèque";
     w.column   = [](const std::string& key) { return "<" + key + ">"; };
@@ -92,7 +92,7 @@ void library_games()
 
     const table_export::Table t = library_table({ known, bare, fresh }, words());
     CHECK((keys(t) == Row{ "name", "title_id", "version", "update_available", "dlcs", "dlcs_missing", "size_mb", "play_min", "last_played" }));
-    CHECK(t.title == "PlayShelf — Bibliothèque" && t.subtitle == "Exporté le 2026-12-22 11:30" && t.sheet == "Bibliothèque");
+    CHECK(t.title == "Pulka — Bibliothèque" && t.subtitle == "Exporté le 2026-12-22 11:30" && t.sheet == "Bibliothèque");
     CHECK((t.rows[0] == Row{ "Star Kart", "0100000000010000", "1.2.0", "Oui", "1", "2", "6", "60", "2026-12-21 20:15" }));
     CHECK((t.rows[1] == Row{ "0100000000020000", "0100000000020000", "65536", "", "0", "", "", "", "" }));
     CHECK((t.rows[2] == Row{ "Moss Garden", "010000000003A000", "1.0.0", "Non", "0", "0", "1", "0", "" }));

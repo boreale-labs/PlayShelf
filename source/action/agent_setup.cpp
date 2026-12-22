@@ -16,12 +16,12 @@ namespace agent_setup
 namespace
 {
 // The romfs folder holding the agent (cmake/bundle_sysmodules.cmake); the
-// desktop build reads PLAYSHELF_SIM_BUNDLED instead, to try an update.
+// desktop build reads PULKA_SIM_BUNDLED instead, to try an update.
 std::string bundle_dir()
 {
 #ifndef __SWITCH__
-    if (const char* sim = sim_env("PLAYSHELF_SIM_BUNDLED")) {
-        klog::debug("agent", "bundle dir from PLAYSHELF_SIM_BUNDLED: {}", sim);
+    if (const char* sim = sim_env("PULKA_SIM_BUNDLED")) {
+        klog::debug("agent", "bundle dir from PULKA_SIM_BUNDLED: {}", sim);
         return sim;
     }
 #endif

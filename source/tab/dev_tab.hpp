@@ -1,9 +1,9 @@
 // DevTab — About › Developer, a screen of its own (shown once enabled by seven
-// presses on About's header), in sections: the build, how PlayShelf was launched and its
+// presses on About's header), in sections: the build, how Pulka was launched and its
 // data folder; boreale-kit's lines (the two modes; the reports: the
 // diagnostic report, clearing the cache and the log files; the measures:
 // frame statistics, glow, encryption; another build to install); then what
-// only PlayShelf has: the CPU boost, installing from a URL, compressing an
+// only Pulka has: the CPU boost, installing from a URL, compressing an
 // installed game.
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #pragma once

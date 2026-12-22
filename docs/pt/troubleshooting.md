@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 10eaaeb3d35d -->
+<!-- translated from docs/troubleshooting.md, sha256 fce5fefe897d -->
 # Resolução de problemas
 
 O que fazer quando não é possível ler um catálogo, um servidor não é encontrado, uma transferência falha ou um jogo instalado não arranca, e como enviar um relatório.
@@ -7,8 +7,8 @@ O que fazer quando não é possível ler um catálogo, um servidor não é encon
 
 *Não foi possível ler o catálogo*, com o motivo:
 
-- **Sessão não iniciada**: inicie sessão a partir da pergunta que o PlayShelf faz ou do perfil do servidor. Veja [Emparelhamento](servers.md#emparelhamento).
-- **a sua sessão foi fechada**: o servidor já não aceita esta consola, porque foi retirada aí ou o seu acesso expirou. Inicie sessão de novo quando o PlayShelf o propuser.
+- **Sessão não iniciada**: inicie sessão a partir da pergunta que o Pulka faz ou do perfil do servidor. Veja [Emparelhamento](servers.md#emparelhamento).
+- **a sua sessão foi fechada**: o servidor já não aceita esta consola, porque foi retirada aí ou o seu acesso expirou. Inicie sessão de novo quando o Pulka o propuser.
 - **recusado (a chave do servidor não é a que foi fixada)**: o servidor foi reinstalado ou recebeu outro certificado. Escolha *Terminar sessão* no perfil do servidor e inicie sessão de novo, depois de comparar a nova chave. Veja [Certificados](servers.md#certificados).
 - **outro servidor que não o que foi emparelhado**: o endereço responde agora com outro servidor; verifique-o, ou emparelhe de novo.
 - **o servidor não fala Lantern**: o endereço não é o de um servidor Lantern. Um servidor de outro tipo precisa de uma [ponte](https://github.com/boreale-labs/lantern-bridge).
@@ -35,7 +35,7 @@ O pacote diz porquê, com o que fazer: veja [Quando uma transferência para](dow
 
 ## Faltam nomes ou ícones
 
-Um jogo conhecido apenas pelo nome do ficheiro recebe o seu nome e o seu ícone da base de dados de títulos: *Preferências › Base de dados de títulos › Transferir* e, de vez em quando, **Atualizar agora**. Uma fonte que falha di-lo sob *Fontes*, com o motivo. Um ícone que continua a faltar vem da Nlib API quando a consola está online e *Ícones e páginas de jogo a partir da Nlib API* está ativado; um jogo que ela não conhece só é pedido de novo quando o PlayShelf reinicia. Uma fonte cuja versão é uma data com mais de 45 dias mostra *sem atualização há N dias* na sua linha: deixou de publicar, por isso faltam-lhe os nomes dos jogos lançados desde então (atualizar não resolve; a Nlib API ou os nomes do servidor completam-nos).
+Um jogo conhecido apenas pelo nome do ficheiro recebe o seu nome e o seu ícone da base de dados de títulos: *Preferências › Base de dados de títulos › Transferir* e, de vez em quando, **Atualizar agora**. Uma fonte que falha di-lo sob *Fontes*, com o motivo. Um ícone que continua a faltar vem da Nlib API quando a consola está online e *Ícones e páginas de jogo a partir da Nlib API* está ativado; um jogo que ela não conhece só é pedido de novo quando o Pulka reinicia. Uma fonte cuja versão é uma data com mais de 45 dias mostra *sem atualização há N dias* na sua linha: deixou de publicar, por isso faltam-lhe os nomes dos jogos lançados desde então (atualizar não resolve; a Nlib API ou os nomes do servidor completam-nos).
 
 ## Enviar um relatório
 
@@ -49,12 +49,12 @@ Uma falha é guardada como um ficheiro de falha, que o arranque seguinte indica 
 
 ## O registo
 
-*Preferências › Registos* define o que o PlayShelf anota enquanto está em execução, num ficheiro por arranque em `logs/sessions/` no cartão SD:
+*Preferências › Registos* define o que o Pulka anota enquanto está em execução, num ficheiro por arranque em `logs/sessions/` no cartão SD:
 
 - **Nível registado**: *Erro*, *Aviso* e *Info* (a predefinição) são sempre oferecidos. *Depuração* (os passos, com as suas durações e códigos) e *Detalhado* (cada troca e cada valor) aparecem com o modo de programador ativo; ao desativá-lo, o nível volta a *Info*. Um relatório de erro com Depuração é muito mais fácil de ler.
 - **Tamanho de um ficheiro de registo** (de 256 KB a 2 MB) e **Ficheiros anteriores guardados** (de 1 a 10): um ficheiro que atinge o seu tamanho é fechado e começa um novo; os mais antigos além do número escolhido são apagados.
 - **Relatórios mantidos**, **Apagar relatórios após** e **Espaço para relatórios**: quantos relatórios de diagnóstico e ficheiros de falha ficam, por número, idade e tamanho.
-- **Abrir o registo da app** mostra as linhas deste arranque como um terminal: a hora, uma letra para o nível (a cores), o módulo, o texto, as mais recentes em baixo. **Y** escolhe o nível mostrado, **X** o módulo; o painel lateral pesquisa, segue as linhas mais recentes em direto (e faz pausa), salta para o erro seguinte, exporta o que é mostrado (em CSV, JSON, XLSX ou PDF, na pasta `exports/` do PlayShelf no cartão SD) ou partilha-o como gist do GitHub; **A** numa linha mostra-a por inteiro.
+- **Abrir o registo da app** mostra as linhas deste arranque como um terminal: a hora, uma letra para o nível (a cores), o módulo, o texto, as mais recentes em baixo. **Y** escolhe o nível mostrado, **X** o módulo; o painel lateral pesquisa, segue as linhas mais recentes em direto (e faz pausa), salta para o erro seguinte, exporta o que é mostrado (em CSV, JSON, XLSX ou PDF, na pasta `exports/` do Pulka no cartão SD) ou partilha-o como gist do GitHub; **A** numa linha mostra-a por inteiro.
 
 O registo nunca contém uma palavra-passe, um token nem os parâmetros de uma ligação.
 

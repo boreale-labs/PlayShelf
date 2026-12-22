@@ -1,5 +1,5 @@
 // Simulated core/games.h: an installed game's control data as files of the
-// simulated console (playshelf_data/sim_console/control/):
+// simulated console (pulka_data/sim_console/control/):
 //   <title id>.txt   its name, and on a second line the version it shows
 //                    (16 hex digits, the base game's)
 //   <title id>.jpg   its icon

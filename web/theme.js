@@ -1,6 +1,6 @@
 // The simulator's theme before the first paint (simulator.js keeps it up to
 // date): the URL's, else the one chosen on an earlier visit, else dark, as
-// PlayShelf starts on a console (Auto: the system's). A file of its own, not inline: the page's Content-Security-Policy
+// Pulka starts on a console (Auto: the system's). A file of its own, not inline: the page's Content-Security-Policy
 // runs no inline script.
 (function () {
   var known = function (c) { return c === 'auto' || c === 'light' || c === 'dark'; };

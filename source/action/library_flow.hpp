@@ -58,7 +58,7 @@ void edit(const library::Server& server, const std::function<void(const std::str
 using Installed = std::map<uint64_t, uint32_t>;
 std::shared_ptr<const Installed> installed();
 
-// What PlayShelf placed under /Games/ for a launcher (a `nup`, placed.json): title id -> version.
+// What Pulka placed under /Games/ for a launcher (a `nup`, placed.json): title id -> version.
 Installed placed();
 // Deletes a placed game's files and forgets it (a launcher's saves are never touched); "" or why not.
 std::string remove_placed(uint64_t title_id);

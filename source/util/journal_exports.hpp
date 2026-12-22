@@ -3,7 +3,7 @@
 // (journal-<date>-<time>.txt); every export now goes to exports/ (the kit's
 // paths::exports_dir()), so they are moved there and the old folder goes.
 // This step, and this file, go with the first release after the one that
-// brings it (plans: playshelf/suivi.md). Plain C++ for the host tests
+// brings it (plans: pulka/suivi.md). Plain C++ for the host tests
 // (tests/journal_exports).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once

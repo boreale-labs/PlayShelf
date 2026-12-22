@@ -1,9 +1,9 @@
 // nlib_flow — what Nlib API (titledb/nlib) knows of the games, when config
-// nlib_api allows it. A game's details in the language PlayShelf speaks,
+// nlib_api allows it. A game's details in the language Pulka speaks,
 // asked off the UI thread and kept a week in cache_dir()/nlib/ (the ones past
 // their week removed at start-up, util/cache_purge; what
 // data_cleanup empties); a game it does not know is not asked again until
-// PlayShelf starts again. Its banner and screenshots come through
+// Pulka starts again. Its banner and screenshots come through
 // library_icons' picture().
 //
 // What they say beyond the text (publisher, developer, date, genres,
@@ -57,8 +57,8 @@ void enrich(const std::vector<uint64_t>& title_ids);
 // API said it does not know (false too with nlib_api off).
 bool waiting(uint64_t title_id);
 
-// The eShop's genres PlayShelf has words for, as genre_name() turns Nlib
-// API's into keys (playshelf/genres/<one of them>).
+// The eShop's genres Pulka has words for, as genre_name() turns Nlib
+// API's into keys (pulka/genres/<one of them>).
 constexpr const char* GENRES[] = {
     "action", "adventure", "arcade", "board_game", "communication", "education", "fighting", "first_person",
     "fitness", "lifestyle", "multiplayer", "music", "other", "party", "platformer", "practical", "puzzle",
@@ -66,8 +66,8 @@ constexpr const char* GENRES[] = {
     "utility", "video"
 };
 
-// A genre (Nlib API's English word) in the language PlayShelf speaks
-// ("Role-Playing" -> playshelf/genres/role_playing), the word itself when
+// A genre (Nlib API's English word) in the language Pulka speaks
+// ("Role-Playing" -> pulka/genres/role_playing), the word itself when
 // it has none.
 std::string genre_name(const std::string& genre);
 

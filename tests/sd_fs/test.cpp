@@ -15,7 +15,7 @@ struct Card
 {
     uint64_t           free = 64ull << 30;
     bool               takes_big = true;
-    std::set<std::string> files{ "/sd/config/playshelf/fs-probe.tmp" };   // a probe an earlier run left
+    std::set<std::string> files{ "/sd/config/pulka/fs-probe.tmp" };   // a probe an earlier run left
     uint64_t           grown = 0;
 
     SdProbe probe()

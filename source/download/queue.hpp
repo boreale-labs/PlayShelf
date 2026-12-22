@@ -1,10 +1,10 @@
-// queue — the downloads PlayShelf installs one after the other, kept in
-// sd:/config/playshelf/queue.json (written whole, atomically) so that a
+// queue — the downloads Pulka installs one after the other, kept in
+// sd:/config/pulka/queue.json (written whole, atomically) so that a
 // restart loses none of them: each package's address and where it comes
 // from (a library server's id: its credentials and its pin are taken from
 // its profile when the install starts, never written here), its state, and
 // the install's journal (install::Journal) to take it up again. A job that
-// was running when PlayShelf stopped (a crash, the console turned off)
+// was running when Pulka stopped (a crash, the console turned off)
 // comes back paused.
 //
 // Also what the queue screen shows: the speed over the last seconds and the
@@ -56,7 +56,7 @@ struct Job
     // The job as queue.json held it (a JSON object): the keys this build
     // does not know are written back with it, a newer build's journal too.
     std::string kept;
-    // Not kept in the file: PlayShelf's own tries since the user's last
+    // Not kept in the file: Pulka's own tries since the user's last
     // word, and when it tries again (a steady clock's seconds, 0: it does
     // not).
     int    attempts = 0;

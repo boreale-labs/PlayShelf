@@ -50,13 +50,13 @@ Built read_built(lantern::Client& client, const lantern_app::HomebrewItem& item)
 
 std::string question(const std::string& name, Built built, Console console, const std::string& other)
 {
-    const char* key = "playshelf/homebrew/console/unknown";
+    const char* key = "pulka/homebrew/console/unknown";
     if (built == Built::Switch2)
-        key = console == Console::Switch1 ? "playshelf/homebrew/console/refused" : "playshelf/homebrew/console/this_unknown";
-    else if (built == Built::Switch1) key = "playshelf/homebrew/console/switch1";
-    else if (built == Built::Unmarked) key = "playshelf/homebrew/console/unmarked";
+        key = console == Console::Switch1 ? "pulka/homebrew/console/refused" : "pulka/homebrew/console/this_unknown";
+    else if (built == Built::Switch1) key = "pulka/homebrew/console/switch1";
+    else if (built == Built::Unmarked) key = "pulka/homebrew/console/unmarked";
     std::string text = aurore::getStr(key, name);
-    if (!other.empty()) text += "\n\n" + aurore::getStr("playshelf/homebrew/console/other", other);
+    if (!other.empty()) text += "\n\n" + aurore::getStr("pulka/homebrew/console/other", other);
     return text;
 }
 
@@ -66,9 +66,9 @@ void show(const std::string& text, bool refused, bool other, const std::shared_p
     const auto say = [answer](Answer a) { return [answer, a]() { *answer = (int)a; }; };
     aurore::Dialog* dialog = ui::dialog(text);
     // The first has the focus: a press too many installs nothing unsuited.
-    if (other) dialog->addButton("playshelf/homebrew/console/install_other"_i18n, say(Answer::Other));
+    if (other) dialog->addButton("pulka/homebrew/console/install_other"_i18n, say(Answer::Other));
     dialog->addButton(refused && !other ? "hints/ok"_i18n : "hints/cancel"_i18n, say(Answer::No));
-    if (!refused) dialog->addButton("playshelf/homebrew/consent_yes"_i18n, say(Answer::Anyway));
+    if (!refused) dialog->addButton("pulka/homebrew/consent_yes"_i18n, say(Answer::Anyway));
     ui::on_cancel(dialog, say(Answer::No));
     dialog->open();
 }

@@ -11,32 +11,32 @@
 
     <aurore:TabFrame
         id="main_tabs"
-        title="@i18n/playshelf/title"
+        title="@i18n/pulka/title"
         icon="@res/img/app_icon.png">
 
-        <aurore:Tab label="@i18n/playshelf/tabs/home">
+        <aurore:Tab label="@i18n/pulka/tabs/home">
             <HomeTab/>
         </aurore:Tab>
 
-        <aurore:Tab label="@i18n/playshelf/tabs/library">
+        <aurore:Tab label="@i18n/pulka/tabs/library">
             <LibraryTab/>
         </aurore:Tab>
 
-        <aurore:Tab label="@i18n/playshelf/tabs/catalogue">
+        <aurore:Tab label="@i18n/pulka/tabs/catalogue">
             <CatalogueTab/>
         </aurore:Tab>
 
-        <aurore:Tab label="@i18n/playshelf/tabs/downloads">
+        <aurore:Tab label="@i18n/pulka/tabs/downloads">
             <DownloadsTab/>
         </aurore:Tab>
 
         <aurore:Separator/>
 
-        <aurore:Tab label="@i18n/playshelf/tabs/preferences">
+        <aurore:Tab label="@i18n/pulka/tabs/preferences">
             <PreferencesTab/>
         </aurore:Tab>
 
-        <aurore:Tab label="@i18n/playshelf/tabs/about">
+        <aurore:Tab label="@i18n/pulka/tabs/about">
             <AboutTab/>
         </aurore:Tab>
 

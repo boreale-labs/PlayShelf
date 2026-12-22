@@ -1,7 +1,7 @@
 // Simulated core/play.h: play statistics made up from each game's title id,
 // the same at every run: most games played, a few hours to a hundred, last
 // played in the month before the simulated console's time. None with
-// PLAYSHELF_SIM_NO_PLAY=1.
+// PULKA_SIM_NO_PLAY=1.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <cstring>
 #include <ctime>
@@ -11,7 +11,7 @@
 
 bool core_play_open(void)
 {
-    return !sim_env_flag("PLAYSHELF_SIM_NO_PLAY");
+    return !sim_env_flag("PULKA_SIM_NO_PLAY");
 }
 
 void core_play_close(void) {}

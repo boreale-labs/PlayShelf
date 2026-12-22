@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- A newer PlayShelf: at start-up (action/update_flow) or after Check for
+<!-- A newer Pulka: at start-up (action/update_flow) or after Check for
      updates. Update, the way it is installed, Later, then the new version's
      notes. Filled by update_activity.cpp. -->
 
@@ -8,7 +8,7 @@
     iconInterpolation="linear">
 
     <ScrollView
-        title="@i18n/playshelf/update/title"
+        title="@i18n/pulka/update/title"
         icon="@res/img/app_icon.png"
         width="auto"
         height="auto"

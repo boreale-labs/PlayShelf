@@ -63,8 +63,8 @@ void notify()
     klog::warn("saves", "{} data file(s) are from a newer build and left as they are", names.size());
     std::string joined;
     for (const std::string& n : names) joined += (joined.empty() ? "" : ", ") + n;
-    notices::set("newer_files", notices::Level::Info, aurore::getStr("playshelf/notices/newer_files"),
-                 aurore::getStr("playshelf/notices/newer_files_detail", joined), "", nullptr, joined);
+    notices::set("newer_files", notices::Level::Info, aurore::getStr("pulka/notices/newer_files"),
+                 aurore::getStr("pulka/notices/newer_files_detail", joined), "", nullptr, joined);
 }
 
 }   // namespace newer_files

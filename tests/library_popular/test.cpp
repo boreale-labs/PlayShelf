@@ -55,7 +55,7 @@ int main()
     // Read again: what was there goes.
     CHECK(b.from_json(R"({"schema":1,"generated":"2026-11-01","games":{}})") && b.size() == 0);
     // Atlas' schema: another one (a field that changed meaning), or none, is
-    // refused, the copy PlayShelf had kept by the caller; a field it does
+    // refused, the copy Pulka had kept by the caller; a field it does
     // not know is skipped.
     CHECK(!b.from_json(R"({"schema":2,"generated":"2026-11-02","games":{"0100000000050000":[40,10]}})"));
     CHECK(!b.from_json(R"({"generated":"2026-11-02","games":{"0100000000050000":[40,10]}})"));

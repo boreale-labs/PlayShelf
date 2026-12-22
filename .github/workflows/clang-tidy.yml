@@ -1,5 +1,5 @@
 # clang-tidy (.clang-tidy: the bugprone, cert and performance families, and
-# the static analyzer once a week) on PlayShelf's own sources, as a report:
+# the static analyzer once a week) on Pulka's own sources, as a report:
 # each finding is an annotation on the pull request's line, the run page
 # gets a table of them by check, and the job never fails on a finding (it
 # fails only when clang-tidy itself cannot run). A pull request gets the

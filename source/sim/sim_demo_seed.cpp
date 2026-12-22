@@ -110,10 +110,10 @@ void start()
                                         resource_size, request, call, peer_certificate };
     http::set_stand_in(&answers);
 #endif
-    if (sim_env_flag("PLAYSHELF_SIM_NO_DEMO")) return;
+    if (sim_env_flag("PULKA_SIM_NO_DEMO")) return;
 #ifndef __EMSCRIPTEN__
     // (The web page sets it itself, unless its URL says signed=.)
-    if (!sim_env("PLAYSHELF_SIM_SIGNED")) sim_env_set("PLAYSHELF_SIM_SIGNED", "1");
+    if (!sim_env("PULKA_SIM_SIGNED")) sim_env_set("PULKA_SIM_SIGNED", "1");
 #endif
     struct stat st;
     if (::stat(library::servers_file().c_str(), &st) == 0) return;

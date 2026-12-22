@@ -2192,7 +2192,7 @@ static int LZ4HC_compress_optimal ( LZ4HC_CCtx_internal* ctx,
 {
     LZ4_STATIC_ASSERT(LZ4_STREAMHC_EXTSIZE == sizeof(LZ4_streamHC_t) + sizeof(LZ4HC_optimal_t) * (LZ4_OPT_NUM + TRAILING_LITERALS));
     if (ctx->hasWorkspace) {   /* extended state : the buffer follows it */
-        LZ4HC_optimal_t* const opt = (LZ4HC_optimal_t*)(void*)((char*)ctx + sizeof(LZ4_streamHC_t));  /* PlayShelf: BYTE* -> char*, CodeQL cpp/suspicious-pointer-scaling false positive; same byte offset */
+        LZ4HC_optimal_t* const opt = (LZ4HC_optimal_t*)(void*)((char*)ctx + sizeof(LZ4_streamHC_t));  /* Pulka: BYTE* -> char*, CodeQL cpp/suspicious-pointer-scaling false positive; same byte offset */
         return LZ4HC_compress_optimal_internal(ctx, source, dst, srcSizePtr, dstCapacity,
                     nbSearches, nbSearchesSeq, targetLength, limit, dict, favorDecSpeed, opt);
     }

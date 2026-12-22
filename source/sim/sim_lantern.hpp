@@ -2,8 +2,8 @@
 // its handshake and its apps (dir()/lantern/, tools/web_demo.cpp's) and its
 // packages (dir()/files/), served at DEMO_ORIGIN by a Transport of the
 // SDK's, and the pairing that server has already made with this console, or
-// the sign-in PLAYSHELF_SIM_SIGN_IN asks for.
-// Another console beside it, when PLAYSHELF_SIM_PEER asks for one. Nothing
+// the sign-in PULKA_SIM_SIGN_IN asks for.
+// Another console beside it, when PULKA_SIM_PEER asks for one. Nothing
 // leaves the process.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
@@ -27,7 +27,7 @@ constexpr const char* DEMO_UID = "d0e0d0e0-0000-4000-8000-00000000d0e0";
 bool available();
 
 // A Transport answering for the demo's origin and refusing every other
-// address as a console without a connection would. PLAYSHELF_SIM_SIGN_IN, read
+// address as a console without a connection would. PULKA_SIM_SIGN_IN, read
 // at each request: the console starts signed out of the demo, whose answer to a
 // sign-in is "ok" (approved at the second question), "pending" (never),
 // "denied" or "expired"; "closed": it starts with an access the demo no longer
@@ -40,7 +40,7 @@ bool signed_in_at_start();
 // Credentials for the demo's uid, kept in memory.
 std::unique_ptr<lantern::CredentialStore> store();
 
-// The consoles that have the demo's files too, as PLAYSHELF_SIM_PEER says:
+// The consoles that have the demo's files too, as PULKA_SIM_PEER says:
 // none unless set; "new" (HTTPS, met for the first time), "changed" (pinned
 // with another certificate), "plain" (no HTTPS), "anonymous" (nor a uid).
 std::vector<lantern_app::PeerAddress> peers();

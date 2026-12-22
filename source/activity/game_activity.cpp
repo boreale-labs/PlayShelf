@@ -204,10 +204,10 @@ void GameActivity::add_tabs()
 {
     const library_flow::GameLines& l = this->page.lines;
     const std::pair<Tab, std::string> TABS[] = {
-        { OVERVIEW, "playshelf/game/tab_overview"_i18n },
-        { UPDATES, aurore::getStr("playshelf/game/tab_updates", l.update_count) },
-        { DLCS, aurore::getStr("playshelf/game/tab_dlcs", l.dlc_count) },
-        { DETAILS, "playshelf/game/tab_details"_i18n },
+        { OVERVIEW, "pulka/game/tab_overview"_i18n },
+        { UPDATES, aurore::getStr("pulka/game/tab_updates", l.update_count) },
+        { DLCS, aurore::getStr("pulka/game/tab_dlcs", l.dlc_count) },
+        { DETAILS, "pulka/game/tab_details"_i18n },
     };
     this->panes = { overview, updates, dlcs, facts };
     for (const auto& [tab, label] : TABS) {
@@ -242,14 +242,14 @@ void GameActivity::add_tabs()
             return true;
         };
     };
-    this->getContentView()->registerAction("playshelf/game/tab_previous"_i18n, aurore::BUTTON_LB, step(-1));
-    this->getContentView()->registerAction("playshelf/game/tab_next"_i18n, aurore::BUTTON_RB, step(1));
+    this->getContentView()->registerAction("pulka/game/tab_previous"_i18n, aurore::BUTTON_LB, step(-1));
+    this->getContentView()->registerAction("pulka/game/tab_next"_i18n, aurore::BUTTON_RB, step(1));
     // X: on the wishlist (Home shows it, the bell says when a server has
     // it), or off it.
     if (this->page.title_id) {
         const uint64_t    game_id = this->page.title_id;
         const std::string name = this->page.name;
-        auto hint = [game_id]() { return wishlist::has(game_id) ? "playshelf/wishlist/remove"_i18n : "playshelf/wishlist/add"_i18n; };
+        auto hint = [game_id]() { return wishlist::has(game_id) ? "pulka/wishlist/remove"_i18n : "pulka/wishlist/add"_i18n; };
         this->getContentView()->registerAction(hint(), aurore::BUTTON_X, [this, game_id, name, hint](aurore::View*) {
             klog::info("game", "X: wishlist toggled for {:016X} (was {})", game_id, wishlist::has(game_id));
             wishlist::toggle(game_id, name);
@@ -271,7 +271,7 @@ void GameActivity::add_tabs()
         auto* row = new aurore::Box(aurore::Axis::ROW);
         row->setAlignItems(aurore::AlignItems::CENTER);
         row->setMarginTop(14);
-        aurore::Label* label = kit::label("playshelf/game/sources"_i18n, 15, "cadran/text3");
+        aurore::Label* label = kit::label("pulka/game/sources"_i18n, 15, "cadran/text3");
         label->setMarginRight(12);
         label->setMarginBottom(6);
         row->addView(label);
@@ -284,25 +284,25 @@ void GameActivity::add_tabs()
     // A game that is not installed yet, on a console where nothing patches signature checks: said before
     // anyone installs it (the game installs all the same).
     if (!l.installed && patches::status(ui::patch_report()) == patches::Status::None)
-        lines_box->addView(status_card("playshelf/game/no_sigpatches"_i18n, "playshelf/game/no_sigpatches_body"_i18n, "alert",
+        lines_box->addView(status_card("pulka/game/no_sigpatches"_i18n, "pulka/game/no_sigpatches_body"_i18n, "alert",
                                        "cadran/amber", "cadran/amber_surf"));
 
     // Updates: the versions installed and newest, then the lines.
     if (l.update_count) {
-        std::string line = l.installed ? aurore::getStr("playshelf/game/version_installed", l.installed_version) : "";
+        std::string line = l.installed ? aurore::getStr("pulka/game/version_installed", l.installed_version) : "";
         if (l.latest_version)
-            line += (line.empty() ? "" : " · ") + aurore::getStr("playshelf/game/version_latest", l.latest_version) +
+            line += (line.empty() ? "" : " · ") + aurore::getStr("pulka/game/version_latest", l.latest_version) +
                     (l.latest_version_name.empty() ? "" : " (" + l.latest_version_name + ")");
         const bool behind = l.installed && l.installed_version < l.latest_version;
-        if (!l.installed) updates->addView(status_card("playshelf/game/not_installed"_i18n, line, "gamepad", "cadran/text2", "cadran/surf2"));
+        if (!l.installed) updates->addView(status_card("pulka/game/not_installed"_i18n, line, "gamepad", "cadran/text2", "cadran/surf2"));
         else if (behind)
-            updates->addView(status_card("playshelf/library/update_available"_i18n, line, "download", "cadran/amber", "cadran/amber_surf"));
-        else updates->addView(status_card("playshelf/library/installed"_i18n, line, "check", "cadran/teal", "cadran/teal_soft"));
+            updates->addView(status_card("pulka/library/update_available"_i18n, line, "download", "cadran/amber", "cadran/amber_surf"));
+        else updates->addView(status_card("pulka/library/installed"_i18n, line, "check", "cadran/teal", "cadran/teal_soft"));
         this->add_lines(updates, l.updates);
     }
     // Add-ons: how many the console has, then the lines.
     if (l.dlc_count) {
-        const std::string count = aurore::getStr("playshelf/game/dlcs_installed", l.dlcs_installed, l.dlc_count);
+        const std::string count = aurore::getStr("pulka/game/dlcs_installed", l.dlcs_installed, l.dlc_count);
         if (l.dlcs_installed == l.dlc_count)
             dlcs->addView(status_card(count, l.dlcs_size ? library_flow::size_text(l.dlcs_size) : "", "check", "cadran/teal", "cadran/teal_soft"));
         else
@@ -398,14 +398,14 @@ void GameActivity::show_details(std::shared_ptr<const titledb::Details> d)
 
     // The games most like it, then more of its publisher and of its first
     // genre, from the caller.
-    if (this->page.editions) this->add_others("playshelf/game/editions"_i18n, this->page.editions());
-    if (this->page.series) this->add_others("playshelf/game/same_series"_i18n, this->page.series());
-    if (this->page.similar) this->add_others("playshelf/game/similar"_i18n, this->page.similar());
+    if (this->page.editions) this->add_others("pulka/game/editions"_i18n, this->page.editions());
+    if (this->page.series) this->add_others("pulka/game/same_series"_i18n, this->page.series());
+    if (this->page.similar) this->add_others("pulka/game/similar"_i18n, this->page.similar());
     if (this->page.by_publisher && !d->publisher.empty())
-        this->add_others(aurore::getStr("playshelf/game/more_publisher", d->publisher), this->page.by_publisher(d->publisher));
+        this->add_others(aurore::getStr("pulka/game/more_publisher", d->publisher), this->page.by_publisher(d->publisher));
     const auto genre = std::find_if(d->categories.begin(), d->categories.end(), [](const std::string& g) { return g != "Other"; });
     if (this->page.by_genre && genre != d->categories.end())
-        this->add_others(aurore::getStr("playshelf/game/more_genre", nlib_flow::genre_name(*genre)), this->page.by_genre(*genre));
+        this->add_others(aurore::getStr("pulka/game/more_genre", nlib_flow::genre_name(*genre)), this->page.by_genre(*genre));
 
     // Its banner, over the page once it came.
     ui::Weak weak(this->alive);
@@ -443,7 +443,7 @@ void GameActivity::over_banner()
 }
 
 // Publisher · developer · year on top; its genres, how many play, the
-// language PlayShelf speaks when the game has it, a demo, as chips.
+// language Pulka speaks when the game has it, a demo, as chips.
 void GameActivity::show_chips()
 {
     const library::Facts f = nlib_flow::facts(this->page.title_id);
@@ -460,17 +460,17 @@ void GameActivity::show_chips()
     };
     for (const std::string& g : f.categories)
         if (g != "Other") add(nlib_flow::genre_name(g), "tag", "cadran/teal", "cadran/teal_soft");
-    if (f.players == 1) add("playshelf/game/players_one"_i18n, "user", "cadran/text2", "cadran/surf2");
+    if (f.players == 1) add("pulka/game/players_one"_i18n, "user", "cadran/text2", "cadran/surf2");
     else if (f.players > 1)
-        add(aurore::getStr("playshelf/game/players_many", f.players), "user", "cadran/text2", "cadran/surf2");
+        add(aurore::getStr("pulka/game/players_many", f.players), "user", "cadran/text2", "cadran/surf2");
     const std::string own = titledb::nlib_language(live_prefs::locale());
     if (std::ranges::contains(f.languages, own))
-        add("playshelf/game/language_chip"_i18n, "language", "cadran/text2", "cadran/surf2");
+        add("pulka/game/language_chip"_i18n, "language", "cadran/text2", "cadran/surf2");
     // Its score, tinted by how good it is: what one looks for before installing.
     if (const int score = score_of(this->page.title_id)) {
-        add(aurore::getStr("playshelf/game/critics_score", score), "sparkle", score_ink(score), score_tint(score));
+        add(aurore::getStr("pulka/game/critics_score", score), "sparkle", score_ink(score), score_tint(score));
     }
-    if (f.demo) add("playshelf/game/demo"_i18n, "flag", "cadran/amber", "cadran/amber_surf");
+    if (f.demo) add("pulka/game/demo"_i18n, "flag", "cadran/amber", "cadran/amber_surf");
     kit::wrap(this->chips);
     this->chips->setVisibility(this->chips->getChildren().empty() ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
 }
@@ -574,14 +574,14 @@ void GameActivity::fill_details_tab()
 
     // The game: who made it, when, what kind; its languages and age rating as chips.
     Rows game;
-    game.emplace_back("playshelf/game/publisher"_i18n, f.publisher, "publisher",
+    game.emplace_back("pulka/game/publisher"_i18n, f.publisher, "publisher",
                       std::vector<std::pair<std::string, std::string>>(f.publisher.empty() ? 0 : 1, {f.publisher, f.publisher}));
-    game.emplace_back("playshelf/game/developer"_i18n, f.developer);
-    game.emplace_back("playshelf/game/released"_i18n, date_text(f.release_date));
-    game.emplace_back("playshelf/game/added"_i18n, since_day(l.first_seen));
+    game.emplace_back("pulka/game/developer"_i18n, f.developer);
+    game.emplace_back("pulka/game/released"_i18n, date_text(f.release_date));
+    game.emplace_back("pulka/game/added"_i18n, since_day(l.first_seen));
     std::vector<std::pair<std::string, std::string>> genre_picks;
     for (const std::string& g : f.categories) genre_picks.emplace_back(nlib_flow::genre_name(g), g);
-    game.emplace_back("playshelf/game/genres"_i18n, join(f.categories, [](const std::string& g) { return nlib_flow::genre_name(g); }),
+    game.emplace_back("pulka/game/genres"_i18n, join(f.categories, [](const std::string& g) { return nlib_flow::genre_name(g); }),
                       "genre", genre_picks);
     // Its series (Atlas, from Wikidata) and its IGDB themes, by their English names.
     if (sig) {
@@ -591,23 +591,23 @@ void GameActivity::fill_details_tab()
                 if (!t.label.empty()) out.emplace_back(t.label, t.label);
             return out;
         };
-        game.emplace_back("playshelf/game/series"_i18n, traits(sig->series), "series", picks_of(sig->series));
-        game.emplace_back("playshelf/game/themes"_i18n, traits(sig->themes), "theme", picks_of(sig->themes));
+        game.emplace_back("pulka/game/series"_i18n, traits(sig->series), "series", picks_of(sig->series));
+        game.emplace_back("pulka/game/themes"_i18n, traits(sig->themes), "theme", picks_of(sig->themes));
     }
-    if (f.players) game.emplace_back("playshelf/game/players"_i18n, std::to_string(f.players));
+    if (f.players) game.emplace_back("pulka/game/players"_i18n, std::to_string(f.players));
     // The other stores it is sold on (Atlas, from Wikidata): their names only.
     if (const uint8_t stores = popular_flow::also()->of(library::base_of(this->page.title_id)))
-        game.emplace_back("playshelf/game/also_on"_i18n, library::store_names(stores));
-    if (f.demo) game.emplace_back("playshelf/game/demo"_i18n, "playshelf/game/yes"_i18n);
+        game.emplace_back("pulka/game/also_on"_i18n, library::store_names(stores));
+    if (f.demo) game.emplace_back("pulka/game/demo"_i18n, "pulka/game/yes"_i18n);
     std::vector<aurore::Box*> pill_rows;
     if (!f.languages.empty()) {
         const std::string  own = titledb::nlib_language(live_prefs::locale());
         std::vector<Pill> pills;
         for (const std::string& code : f.languages) pills.push_back({language_name(code), code == own});
-        std::ranges::stable_partition(pills, [](const Pill& p) { return p.on; });   // the one PlayShelf speaks first
-        pill_rows.push_back(chip_block("playshelf/game/languages"_i18n, pills, "cadran/text2", "cadran/surf2"));
+        std::ranges::stable_partition(pills, [](const Pill& p) { return p.on; });   // the one Pulka speaks first
+        pill_rows.push_back(chip_block("pulka/game/languages"_i18n, pills, "cadran/text2", "cadran/surf2"));
     }
-    section("playshelf/game/section_game"_i18n, game, pill_rows);
+    section("pulka/game/section_game"_i18n, game, pill_rows);
 
     // What is said of it, as tiles: critics (Atlas, from Wikidata: OpenCritic's mostly), IGDB's
     // players from enough of them, Steam's, and where it stands among the games Atlas scores.
@@ -616,20 +616,20 @@ void GameActivity::fill_details_tab()
         tiles.push_back(score_tile(value, caption, sub, score_ink(score), score_tint(score)));
     };
     if (const int critics = popular_flow::of(this->page.title_id).critics)
-        tile(critics, aurore::getStr("playshelf/game/critics_score", critics), "playshelf/game/critics"_i18n, "");
+        tile(critics, aurore::getStr("pulka/game/critics_score", critics), "pulka/game/critics"_i18n, "");
     if (sig && sig->igdb.count >= PLAYERS_TRUSTED)
-        tile((int)sig->igdb.rating, aurore::getStr("playshelf/game/critics_score", (int)sig->igdb.rating),
-             "playshelf/game/players_rating"_i18n, aurore::getStr("playshelf/game/tile_ratings", library_flow::count_text(sig->igdb.count)));
+        tile((int)sig->igdb.rating, aurore::getStr("pulka/game/critics_score", (int)sig->igdb.rating),
+             "pulka/game/players_rating"_i18n, aurore::getStr("pulka/game/tile_ratings", library_flow::count_text(sig->igdb.count)));
     if (sig) {
         const uint64_t votes = sig->steam.positive + sig->steam.negative;
         if (votes) {
             const int share = (int)(sig->steam.positive * 100 / votes);
-            tile(share, std::format("{} %", share), "playshelf/game/steam"_i18n, aurore::getStr("playshelf/game/tile_reviews", library_flow::count_text(votes)));
+            tile(share, std::format("{} %", share), "pulka/game/steam"_i18n, aurore::getStr("pulka/game/tile_reviews", library_flow::count_text(votes)));
         }
     }
     if (const library::Renown r = popular_flow::of(this->page.title_id); r.score > 0) {
         const int below = popular_flow::share_below(r.score);
-        tiles.push_back(score_tile(std::format("{} %", below), "playshelf/game/renown_rank"_i18n, "playshelf/game/tile_renown"_i18n,
+        tiles.push_back(score_tile(std::format("{} %", below), "pulka/game/renown_rank"_i18n, "pulka/game/tile_renown"_i18n,
                                    "cadran/text2", "cadran/surf2"));
     }
     std::vector<aurore::Box*> tile_rows;
@@ -639,19 +639,19 @@ void GameActivity::fill_details_tab()
         kit::wrap(row);
         tile_rows.push_back(row);
     }
-    section("playshelf/game/section_reviews"_i18n, {}, tile_rows);
+    section("pulka/game/section_reviews"_i18n, {}, tile_rows);
 
 
     // The console: what it has of it, how much it played it (core/play).
     Rows console;
-    if (l.installed) console.emplace_back("playshelf/game/installed"_i18n, aurore::getStr("playshelf/library/update", l.installed_version));
+    if (l.installed) console.emplace_back("pulka/game/installed"_i18n, aurore::getStr("pulka/library/update", l.installed_version));
     if (const auto games = installed_flow::games())
         for (const installed_flow::Game& g : *games) {
             if (g.game.id != this->page.title_id || !g.play_s) continue;
             std::string played = installed_flow::play_text(g.play_s);
-            played += " · " + (g.launches == 1 ? "playshelf/game/launches_one"_i18n : aurore::getStr("playshelf/game/launches", g.launches));
-            console.emplace_back("playshelf/game/play_time"_i18n, played);
-            console.emplace_back("playshelf/game/last_played"_i18n, since_text(g.last_played));
+            played += " · " + (g.launches == 1 ? "pulka/game/launches_one"_i18n : aurore::getStr("pulka/game/launches", g.launches));
+            console.emplace_back("pulka/game/play_time"_i18n, played);
+            console.emplace_back("pulka/game/last_played"_i18n, since_text(g.last_played));
             break;
         }
     // The room it takes beside the room the console has (what an install would use).
@@ -660,26 +660,26 @@ void GameActivity::fill_details_tab()
         const installed_flow::Space space = installed_flow::space();
         const bool                  over = space.known && need > space.free;
         const std::string           caption =
-            !space.known ? aurore::getStr("playshelf/game/space_need", library_flow::size_text(need))
-            : over       ? aurore::getStr("playshelf/game/space_over", library_flow::size_text(need), library_flow::size_text(space.free))
-                         : aurore::getStr("playshelf/game/space_fits", library_flow::size_text(need), library_flow::size_text(space.free));
-        bars.push_back(size_bar({{"playshelf/game/size_base"_i18n, l.base_size, "cadran/teal"},
-                                 {"playshelf/game/size_updates"_i18n, l.updates_size, "cadran/blue"},
-                                 {"playshelf/game/size_dlcs"_i18n, l.dlcs_size, "cadran/violet"}},
+            !space.known ? aurore::getStr("pulka/game/space_need", library_flow::size_text(need))
+            : over       ? aurore::getStr("pulka/game/space_over", library_flow::size_text(need), library_flow::size_text(space.free))
+                         : aurore::getStr("pulka/game/space_fits", library_flow::size_text(need), library_flow::size_text(space.free));
+        bars.push_back(size_bar({{"pulka/game/size_base"_i18n, l.base_size, "cadran/teal"},
+                                 {"pulka/game/size_updates"_i18n, l.updates_size, "cadran/blue"},
+                                 {"pulka/game/size_dlcs"_i18n, l.dlcs_size, "cadran/violet"}},
                                 space.known ? space.free : 0, caption, over ? "cadran/coral" : "cadran/text3"));
     }
-    section("playshelf/game/section_console"_i18n, console, bars);
+    section("pulka/game/section_console"_i18n, console, bars);
 
     // The servers that have it, each with what it has of it.
     Rows servers;
     for (const library_flow::Source& src : library_flow::sources(this->page.title_id)) servers.emplace_back(src.server, src.what);
-    section("playshelf/game/sources"_i18n, servers);
+    section("pulka/game/sources"_i18n, servers);
 
     // Its ids, last: for whoever looks it up elsewhere.
     Rows ids;
-    if (this->page.title_id) ids.emplace_back("playshelf/game/title_id"_i18n, title_id::text(this->page.title_id));
-    if (f.nsu_id) ids.emplace_back("playshelf/game/eshop_id"_i18n, std::to_string(f.nsu_id));
-    section("playshelf/game/section_ids"_i18n, ids);
+    if (this->page.title_id) ids.emplace_back("pulka/game/title_id"_i18n, title_id::text(this->page.title_id));
+    if (f.nsu_id) ids.emplace_back("pulka/game/eshop_id"_i18n, std::to_string(f.nsu_id));
+    section("pulka/game/section_ids"_i18n, ids);
 
     // The right column: its eShop page as a QR code, its age rating as chips (nothing, no column).
     if (f.nsu_id || !f.rating.empty()) {
@@ -690,11 +690,11 @@ void GameActivity::fill_details_tab()
         right->setAlignItems(aurore::AlignItems::STRETCH);
         columns->addView(right);
         if (f.nsu_id)
-            right->addView(kit::qr(eshop_url(f.nsu_id), 200, "playshelf/game/eshop"_i18n, "playshelf/game/eshop_caption"_i18n));
+            right->addView(kit::qr(eshop_url(f.nsu_id), 200, "pulka/game/eshop"_i18n, "pulka/game/eshop_caption"_i18n));
         if (!f.rating.empty()) {
             std::vector<Pill> pills;
             for (const std::string& r : f.rating) pills.push_back({r, false});
-            right->addView(chip_block("playshelf/game/rating"_i18n, pills, "cadran/amber", "cadran/amber_surf"));
+            right->addView(chip_block("pulka/game/rating"_i18n, pills, "cadran/amber", "cadran/amber_surf"));
         }
     }
 }

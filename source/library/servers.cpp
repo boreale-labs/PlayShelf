@@ -207,8 +207,8 @@ bool write(const std::vector<Server>* servers, const std::string* device, std::s
     // cannot read.
     std::string old;
     if (paths::read_file(servers_file(), old) && servers_newer(old)) {
-        if (why) *why = "servers.json is from a newer PlayShelf";
-        klog::warn("library", "servers: save refused, servers.json is from a newer PlayShelf");
+        if (why) *why = "servers.json is from a newer Pulka";
+        klog::warn("library", "servers: save refused, servers.json is from a newer Pulka");
         return false;
     }
     if (!paths::ensure_dir(paths::data_dir())) {
@@ -249,7 +249,7 @@ std::string load_device_name()
     // The pairing codes' symbols: none to mistake for another.
     static const char  SYMBOLS[] = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
     std::random_device rd;
-    std::string        name = "PlayShelf ";
+    std::string        name = "Pulka ";
     for (int i = 0; i < 4; i++) name += SYMBOLS[rd() & 31];
     std::string why;
     klog::info("library", "servers: a name made for this console");

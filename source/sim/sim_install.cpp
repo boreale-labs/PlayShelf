@@ -1,14 +1,14 @@
 // Simulated core/install.h: a console in a folder of the desktop build's data
-// (playshelf_data/sim_console/), so an install runs end to end on a PC.
+// (pulka_data/sim_console/), so an install runs end to end on a PC.
 //   placeholders/<id>   a placeholder being written
 //   contents/<id>.nca   a registered content
 //   meta/<id>-<version>.bin  a content meta record (committed)
 //   records.log         the application records pushed, one a line
 //   tickets/<n>.tik, .cert  the tickets imported
 // Its keys are the host tests' (tests/install/builders.hpp): it installs the
-// packages those build, not a console's. PLAYSHELF_SIM_FREE_MB sets its
+// packages those build, not a console's. PULKA_SIM_FREE_MB sets its
 // free space (32 GiB by default); the system version is the simulated one
-// (PLAYSHELF_SIM_FW).
+// (PULKA_SIM_FW).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <cstdio>
 #include <cstdlib>
@@ -182,7 +182,7 @@ void core_content_delete(const u8 id[16]) { std::remove(content(id).c_str()); }
 
 Result core_free_space(u64* out)
 {
-    const char* mb = sim_env("PLAYSHELF_SIM_FREE_MB");
+    const char* mb = sim_env("PULKA_SIM_FREE_MB");
     *out = (mb ? std::strtoull(mb, nullptr, 10) : 32768ull) << 20;
     return 0;
 }

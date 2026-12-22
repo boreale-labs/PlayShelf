@@ -73,7 +73,7 @@
   "packages": {
     ".": {
       "release-type": "simple",
-      "package-name": "playshelf",
+      "package-name": "pulka",
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
         {

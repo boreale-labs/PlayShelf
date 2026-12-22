@@ -3,11 +3,11 @@
 // "id:hash"); they are config.json's `notices_read` now, as in every Boréale
 // app (the kit's action/notices). Each line is carried over, without the
 // "kit." the kit's own entries had there; those of the sale and lowest-price
-// entries PlayShelf no longer has are left behind; then the file goes. The
+// entries Pulka no longer has are left behind; then the file goes. The
 // hash is made another way now: the kit knows the old one and replaces it
 // (notice_logic), so nothing read comes back. This step, and this file, go
 // with the first release after the one that brings it (plans:
-// playshelf/suivi.md). Plain C++ for the host tests (tests/notices_read).
+// pulka/suivi.md). Plain C++ for the host tests (tests/notices_read).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 

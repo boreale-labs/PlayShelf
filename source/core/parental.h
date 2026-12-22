@@ -1,7 +1,7 @@
 // core/parental — the console's "communicating with others" restriction, read
-// and nothing else: PlayShelf never changes a parental control, asks for the
+// and nothing else: Pulka never changes a parental control, asks for the
 // PIN or lifts a restriction (that is the console's own, or PlayGuard's).
-// pctl on the Switch, PLAYSHELF_SIM_COMM on the desktop
+// pctl on the Switch, PULKA_SIM_COMM on the desktop
 // (sim/sim_parental.cpp). Callers go through util/free_comm, which decides.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once

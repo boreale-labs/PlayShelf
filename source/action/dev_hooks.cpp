@@ -53,11 +53,11 @@ void install()
                                           [] { return (double)download::pending(download_flow::jobs()); });
     s_running = aurore::Profiler::addCounter("download speed", [] { return download_flow::live().speed / 1048576.0; }, "MB/s");
     s_bell = aurore::Profiler::addCounter("bell entries", [] { return (double)notices::action_count(); });
-    s_panel = aurore::Inspector::addPanel("PlayShelf", { 3 }, [](const aurore::Inspector::PanelContext& c) {
+    s_panel = aurore::Inspector::addPanel("Pulka", { 3 }, [](const aurore::Inspector::PanelContext& c) {
         nvgFillColor(c.vg, nvgRGB(226, 229, 236));
         for (int i = 0; i < 3; ++i) nvgText(c.vg, c.x, c.y + 15.0f * (float)i, line(i).c_str(), nullptr);
     });
-    aurore::Logger::debug("dev tools: 3 counters and the PlayShelf panel plugged in");
+    aurore::Logger::debug("dev tools: 3 counters and the Pulka panel plugged in");
 }
 
 void remove()

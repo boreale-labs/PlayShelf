@@ -20,15 +20,15 @@ uint32_t    init_result();   // what init() failed with, 0 when it did not
 // is_release(), pr() and self_path() (kit_app.hpp) are defined here.
 // The number of the release pull request this build comes from (release-please's
 // "chore(main): release X.Y.Z"), 0 for any other build: it is a release candidate,
-// not a release, and must not be taken for one (PLAYSHELF_RELEASE_PR, CI).
+// not a release, and must not be taken for one (PULKA_RELEASE_PR, CI).
 int         release_pr();
 // What the header's badge shows beside the version: the commit, preceded by
 // "RC #<pull request>" for a release candidate.
 std::string badge_commit();
 void        set_self_path(const char* argv0);
-// The tab another Boréale homebrew opened PlayShelf at (a click in its bell:
+// The tab another Boréale homebrew opened Pulka at (a click in its bell:
 // --open=<tab>, boreale-link's bl_open_route): one of the main screen's
-// tabs (activity/tabs.hpp), "" none or one PlayShelf does not know.
+// tabs (activity/tabs.hpp), "" none or one Pulka does not know.
 std::string open_route();
 void        set_open_route(int argc, char** argv);
 // A page of the user guide (docs/<page>.md), with an anchor: a release's as

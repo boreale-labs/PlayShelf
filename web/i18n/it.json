@@ -18,10 +18,10 @@
     "sites_lantern": "Il protocollo tra server e console",
     "sites_soon": "In arrivo",
     "loading": "Caricamento…",
-    "downloading": "Download di PlayShelf…",
+    "downloading": "Download di Pulka…",
     "starting": "Avvio…",
     "start": "Avvia",
-    "save_data": "Il risparmio dati è attivo: PlayShelf scarica qualche megabyte.",
+    "save_data": "Il risparmio dati è attivo: Pulka scarica qualche megabyte.",
     "tools": "Strumenti",
     "settings": "Impostazioni",
     "log": "Registro",
@@ -35,7 +35,7 @@
     "preset": "Preimpostazione",
     "preset_none": "Scegli una preimpostazione…",
     "other": "Altri parametri",
-    "other_help": "Qualsiasi altra variabile PLAYSHELF_SIM_*, con il suo nome in minuscolo senza il prefisso: anche una che questa pagina non conosce ancora (da una build più recente) arriva a PlayShelf.",
+    "other_help": "Qualsiasi altra variabile PULKA_SIM_*, con il suo nome in minuscolo senza il prefisso: anche una che questa pagina non conosce ancora (da una build più recente) arriva a Pulka.",
     "add": "Aggiungi",
     "remove": "Rimuovi",
     "apply": "Applica",
@@ -48,12 +48,12 @@
     "fullscreen": "Schermo intero",
     "fullscreen_exit": "Esci da schermo intero",
     "screenshot": "Screenshot",
-    "note": "Applica riavvia PlayShelf da zero con queste impostazioni; ciò che cambi al suo interno non viene conservato, salvo con «Conserva lo stato». La console prende la lingua e il tema della pagina.",
+    "note": "Applica riavvia Pulka da zero con queste impostazioni; ciò che cambi al suo interno non viene conservato, salvo con «Conserva lo stato». La console prende la lingua e il tema della pagina.",
     "keys": "<kbd>↑↓←→</kbd> muoversi · <kbd>Invio</kbd> A · <kbd>Esc</kbd> B · <kbd>X</kbd> <kbd>Y</kbd> · <kbd>L</kbd> <kbd>R</kbd> · <kbd>⇧L</kbd> ZL · <kbd>⇧R</kbd> ZR · <kbd>+</kbd> <kbd>−</kbd> · un clic è un tocco",
-    "error": "PlayShelf si è arrestato:",
+    "error": "Pulka si è arrestato:",
     "reload": "Ricarica",
     "no_isolation": "Questo browser non consente alla pagina di usare i thread (nessun isolamento cross-origin). Prova un Chrome, Edge o Firefox recente, fuori da una finestra privata.",
-    "no_webgl": "Questo browser non ha WebGL 2, con cui PlayShelf disegna.",
+    "no_webgl": "Questo browser non ha WebGL 2, con cui Pulka disegna.",
     "unknown_build": "build locale",
     "record": "Registra",
     "stop_recording": "Ferma",
@@ -61,7 +61,7 @@
     "live_applied": "Cambiato senza riavviare",
     "stop": "Ferma",
     "steps_copy": "Link dei passaggi",
-    "steps_help": "Un link che avvia PlayShelf come qui e ripete ciò che hai fatto da allora",
+    "steps_help": "Un link che avvia Pulka come qui e ripete ciò che hai fatto da allora",
     "steps_copied": "Link con i passaggi copiato",
     "replaying": "Ripetizione dei passaggi: {n} di {total}",
     "tour": "Tour",
@@ -78,7 +78,7 @@
     "sites_legal": "Privacy e note legali"
   },
   "groups": {
-    "app": "PlayShelf",
+    "app": "Pulka",
     "library": "Server di libreria",
     "console": "Console",
     "updates": "Aggiornamenti e GitHub",
@@ -97,7 +97,7 @@
     },
     "keep": {
       "label": "Conserva lo stato tra le visite",
-      "help": "I dati di PlayShelf (impostazioni, server, download) e ciò che la console simulata ha installato restano in questo browser; le impostazioni della console di questo pannello valgono allora solo al primo avvio."
+      "help": "I dati di Pulka (impostazioni, server, download) e ciò che la console simulata ha installato restano in questo browser; le impostazioni della console di questo pannello valgono allora solo al primo avvio."
     },
     "fw": {
       "label": "Firmware",
@@ -134,7 +134,7 @@
       "label": "Started from a forwarder's icon (the kit reads it)"
     },
     "background": {
-      "label": "PlayShelf in secondo piano"
+      "label": "Pulka in secondo piano"
     },
     "hbloader": {
       "label": "Un loader che può passare un aggiornamento a uno store"
@@ -197,7 +197,7 @@
       "label": "Senza alone di sfondo"
     },
     "no_game": {
-      "label": "Niente aperto dietro PlayShelf"
+      "label": "Niente aperto dietro Pulka"
     },
     "no_play": {
       "label": "Nessun tempo di gioco sulla console"
@@ -209,7 +209,7 @@
       "label": "Niente scaricato da Atlas (i file già presenti)"
     },
     "no_shipped_atlas": {
-      "label": "Non leggere i file Atlas inclusi in PlayShelf (restano quelli della demo)"
+      "label": "Non leggere i file Atlas inclusi in Pulka (restano quelli della demo)"
     },
     "signed": {
       "label": "Pacchetti demo considerati firmati da Nintendo",

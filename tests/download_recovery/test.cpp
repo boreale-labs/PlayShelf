@@ -1,5 +1,5 @@
 // download/recovery.cpp: a failed job's cause read from its error, the
-// tries PlayShelf makes by itself and when, what the user is offered for
+// tries Pulka makes by itself and when, what the user is offered for
 // each cause, a package's address moved to its server's other one, a
 // package the console has by now, a package found again in a catalogue.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).

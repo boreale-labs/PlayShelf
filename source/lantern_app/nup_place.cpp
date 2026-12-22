@@ -503,7 +503,7 @@ std::string commit_placed(const std::string& book_path, const std::string& sd_ro
         klog::warn("place", "placed.json was unreadable and is set aside");
         book = PlacedBook();
     }
-    if (book.newer) return "placed.json was written by a newer PlayShelf and is left alone";
+    if (book.newer) return "placed.json was written by a newer Pulka and is left alone";
     const PlacedRecord* old = book.find(fresh.app_id);
     PlacedRecord        both = fresh;
     std::vector<std::string> older;
@@ -530,7 +530,7 @@ std::vector<std::string> remove_placed(const std::string& book_path, const std::
 {
     PlacedBook book;
     if (!book.load(book_path) || book.newer) {
-        *why = book.newer ? "placed.json was written by a newer PlayShelf and is left alone" : "placed.json could not be read";
+        *why = book.newer ? "placed.json was written by a newer Pulka and is left alone" : "placed.json could not be read";
         return {};
     }
     const PlacedRecord* r = book.find(app_id);

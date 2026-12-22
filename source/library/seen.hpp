@@ -1,7 +1,7 @@
 // seen — when each game of a server was first seen there, for Home's "New
 // on your servers": the base games of each catalogue read, kept by server
 // on the SD card. A server's first reading dates none of them (they were
-// there before PlayShelf knew it); a game seen later is dated with the day
+// there before Pulka knew it); a game seen later is dated with the day
 // it first was. A date kept MAX_DAYS, then the game is only known. Also the
 // wishlist's file: title ids, one per line.
 //

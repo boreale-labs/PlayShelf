@@ -30,9 +30,9 @@ aurore::DetailCell* BorealeTab::cell(const boreale_apps_logic::App& app)
 {
     auto* cell = new aurore::DetailCell();
     cell->setText(app.name);
-    std::string detail = app.version.empty() ? "" : aurore::getStr("playshelf/cadran/about/version", app.version);
+    std::string detail = app.version.empty() ? "" : aurore::getStr("pulka/cadran/about/version", app.version);
     if (app.self) {
-        detail += (detail.empty() ? "" : " · ") + "playshelf/boreale/this_app"_i18n;
+        detail += (detail.empty() ? "" : " · ") + "pulka/boreale/this_app"_i18n;
         cell->setDetailText(detail);
         cell->setFocusable(false);
         return cell;
@@ -43,11 +43,11 @@ aurore::DetailCell* BorealeTab::cell(const boreale_apps_logic::App& app)
         klog::info("boreale", "A: {} chosen, launch possible {}", module, launcher::can_launch());
         if (!nro.empty() && launcher::can_launch() && launcher::launch_nro(nro)) {
             aurore::Logger::info("boreale: opens {} ({})", module, nro);
-            aurore::Application::quit();   // hbloader starts it as soon as PlayShelf exits
+            aurore::Application::quit();   // hbloader starts it as soon as Pulka exits
             return true;
         }
         klog::warn("boreale", "{} cannot be started from here: nro \"{}\"", module, nro);
-        ui::info(aurore::getStr("playshelf/boreale/open_manual", name));
+        ui::info(aurore::getStr("pulka/boreale/open_manual", name));
         return true;
     });
     return cell;
@@ -82,12 +82,12 @@ void BorealeTab::refresh()
         box->addView(c);
         if (!first && c->isFocusable()) first = c;
     }
-    // In a card, each with its sign: PlayGuard's and PlayShelf's own, a
+    // In a card, each with its sign: PlayGuard's and Pulka's own, a
     // gamepad for the others.
     std::vector<std::pair<const char*, const char*>> icons;
     for (size_t i = 0; i < apps.size(); i++)
         icons.push_back({ ids[i].c_str(), apps[i].module == "playguard" ? "shield"
-                                          : apps[i].module == "playshelf" ? "shelf" : "gamepad" });
+                                          : apps[i].module == "pulka" ? "shelf" : "gamepad" });
     cadran::List(box, box).apply(icons);
     aurore::View* old = this->list->getChildren().empty() ? nullptr : this->list->getChildren()[0];
     this->list->addView(box);

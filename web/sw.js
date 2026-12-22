@@ -2,7 +2,7 @@
 // plain script too. Two jobs:
 // - the COOP / COEP headers GitHub Pages cannot send, which threads need (as
 //   coi-serviceworker did, MIT, Guido Zuidhof: https://github.com/gzuidhof/coi-serviceworker);
-// - a cache: PlayShelf's files (playshelf.js, .wasm, .data and cjk.otf, asked
+// - a cache: Pulka's files (pulka.js, .wasm, .data and cjk.otf, asked
 //   for with the commit in their URL, ?v=) are taken from it once fetched, so
 //   a visit after the first starts at once; the page's own files come from
 //   the network, from the cache when there is none (offline).
@@ -15,14 +15,14 @@ if (typeof window === 'undefined') {
   // named after its scope, and keeps only what is under it, so one
   // deployment's files are never served for another's.
   const SCOPE = new URL(self.registration.scope).pathname;
-  const CACHE = `playshelf-simulator:${SCOPE}`;
+  const CACHE = `pulka-simulator:${SCOPE}`;
   // A commit's files never change: one copy per file, the newest commit's.
-  const BUILD_FILE = /\/(playshelf\.(js|wasm|data)|cjk\.otf)$/;
+  const BUILD_FILE = /\/(pulka\.(js|wasm|data)|cjk\.otf)$/;
 
   self.addEventListener('install', () => self.skipWaiting());
   // The one cache every deployment shared before: gone.
   self.addEventListener('activate', (event) =>
-    event.waitUntil(caches.delete('playshelf-simulator').then(() => self.clients.claim())));
+    event.waitUntil(caches.delete('pulka-simulator').then(() => self.clients.claim())));
 
   // The headers a cross-origin isolated page and its threads need.
   const isolated = (response) => {

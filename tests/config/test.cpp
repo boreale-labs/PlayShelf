@@ -432,7 +432,7 @@ static void test_nup_split()
 
 int main()
 {
-    TempDir tmp("config", TempDir::Enter);   // paths::data_dir() is ./playshelf_data on the host
+    TempDir tmp("config", TempDir::Enter);   // paths::data_dir() is ./pulka_data on the host
 
     test_defaults();
     test_damaged();

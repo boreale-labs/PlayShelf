@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetches what Atlas publishes, as PlayShelf does, and has PlayShelf's own readers read it.
+"""Fetches what Atlas publishes, as Pulka does, and has Pulka's own readers read it.
 
 Usage: tools/atlas_contract.py <harness> [<dir>]
 
@@ -10,7 +10,7 @@ files are kept, laid out like Atlas' data branch. The files come from jsDelivr
 A file is *wrong* when:
   - Atlas lists it in index.json and jsDelivr does not serve it (a 403 "Package size exceeded the
     limit of 50 MB" is how a too large data branch shows: the app cannot get that file);
-  - or the harness says one of PlayShelf's readers refuses it, or a required file is missing or
+  - or the harness says one of Pulka's readers refuses it, or a required file is missing or
     far too small.
 A file Atlas does not list and jsDelivr does not have (a 404) is only said: it is not published yet.
 
@@ -26,7 +26,7 @@ import urllib.error
 import urllib.request
 
 BASE = "https://cdn.jsdelivr.net/gh/boreale-labs/Atlas@data/"
-# What PlayShelf asks of Atlas (action/popular_flow, changes_flow, insights_index).
+# What Pulka asks of Atlas (action/popular_flow, changes_flow, insights_index).
 FILES = [
     "platforms/switch/popular.json", "platforms/switch/games.json", "platforms/switch/similar.json",
     "platforms/switch/editions.json", "platforms/switch/upcoming.json", "platforms/switch/reach.json",
@@ -42,7 +42,7 @@ def get(path, tries=3):
     last = (0, b"", 0)
     for attempt in range(1, tries + 1):
         try:
-            request = urllib.request.Request(BASE + path, headers={"User-Agent": "playshelf-contract-check"})
+            request = urllib.request.Request(BASE + path, headers={"User-Agent": "pulka-contract-check"})
             with urllib.request.urlopen(request, timeout=60) as r:
                 return r.status, r.read(), attempt
         except urllib.error.HTTPError as e:

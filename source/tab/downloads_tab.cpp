@@ -43,10 +43,10 @@ const download::Job* job_of(const std::string& job_id)
 std::string running_text(const download_flow::Live& l)
 {
     const int   percent = l.total ? (int)std::min<uint64_t>(100, l.done * 100 / l.total) : 0;
-    std::string text = aurore::getStr("playshelf/downloads/progress", percent, library_flow::size_text(l.done),
+    std::string text = aurore::getStr("pulka/downloads/progress", percent, library_flow::size_text(l.done),
                                     library_flow::size_text(l.total));
-    if (l.speed > 0) text += " · " + aurore::getStr("playshelf/downloads/speed", library_flow::size_text((uint64_t)l.speed));
-    if (l.eta) text += " · " + aurore::getStr("playshelf/downloads/eta", ui::fmt_duration((uint64_t)*l.eta));
+    if (l.speed > 0) text += " · " + aurore::getStr("pulka/downloads/speed", library_flow::size_text((uint64_t)l.speed));
+    if (l.eta) text += " · " + aurore::getStr("pulka/downloads/eta", ui::fmt_duration((uint64_t)*l.eta));
     return text;
 }
 
@@ -54,7 +54,7 @@ std::string running_text(const download_flow::Live& l)
 std::string short_duration(double seconds)
 {
     const uint64_t s = seconds > 0 ? (uint64_t)seconds : 0;
-    return s < 60 ? aurore::getStr("playshelf/downloads/seconds", s) : ui::fmt_duration(s);
+    return s < 60 ? aurore::getStr("pulka/downloads/seconds", s) : ui::fmt_duration(s);
 }
 
 // Why a job failed, in a few words ("network cut"); its own error when
@@ -62,11 +62,11 @@ std::string short_duration(double seconds)
 std::string cause_text(const download::Job& j)
 {
     const download::Cause c = download::cause_of(j.error, j.unsigned_content);
-    if (c == download::Cause::Unsigned) return "playshelf/downloads/state_unsigned"_i18n;
-    const std::string why = c == download::Cause::Other ? j.error : aurore::getStr(std::string("playshelf/downloads/cause/") + download::cause_name(c));
+    if (c == download::Cause::Unsigned) return "pulka/downloads/state_unsigned"_i18n;
+    const std::string why = c == download::Cause::Other ? j.error : aurore::getStr(std::string("pulka/downloads/cause/") + download::cause_name(c));
     const double      in = download_flow::retry_in(j);
-    if (in >= 0) return aurore::getStr("playshelf/downloads/state_retry", short_duration(in + 1), why);
-    return aurore::getStr("playshelf/downloads/state_failed", why);
+    if (in >= 0) return aurore::getStr("pulka/downloads/state_retry", short_duration(in + 1), why);
+    return aurore::getStr("pulka/downloads/state_failed", why);
 }
 
 // A download that stopped for lack of room: the games played least recently that would free enough, as
@@ -109,7 +109,7 @@ std::string space_hint(const download::Job& j)
         names += (g.name.empty() ? title_id::text(g.game.id) : g.name) + " (" + progress_dialog::mb_text(g.size) + " MB)";
     }
     if (plan.picks.size() > MAX_NAMED) names += ", …";
-    return "\n\n" + aurore::getStr("playshelf/downloads/space_hint", progress_dialog::mb_text(missing), names);
+    return "\n\n" + aurore::getStr("pulka/downloads/space_hint", progress_dialog::mb_text(missing), names);
 }
 
 }   // namespace
@@ -118,8 +118,8 @@ DownloadsTab::DownloadsTab()
     : TabBase("xml/tab/downloads.xml", false)
 {
     cadran::kit::Empty empty = cadran::kit::empty("download");
-    empty.title->setText("playshelf/downloads/empty_title"_i18n);
-    empty.text->setText("playshelf/downloads/empty_text"_i18n);
+    empty.title->setText("pulka/downloads/empty_title"_i18n);
+    empty.text->setText("pulka/downloads/empty_text"_i18n);
     empty_box->addView(empty.box);
     klog::debug("downloads", "downloads tab built");
 
@@ -162,7 +162,7 @@ void DownloadsTab::set_hints()
                                 return j.state == download::State::Paused;
                             });
     aurore::View* root = this;
-    const std::string x_hint = any_active ? "playshelf/downloads/pause_all"_i18n : any_paused ? "playshelf/downloads/resume_all"_i18n : "";
+    const std::string x_hint = any_active ? "pulka/downloads/pause_all"_i18n : any_paused ? "pulka/downloads/resume_all"_i18n : "";
     klog::verbose("downloads", "hints: {} job(s), active {}, paused {}, done {}", jobs.size(), any_active, any_paused, any_done);
     root->registerAction(x_hint, aurore::BUTTON_X, [](aurore::View*) {
                              const auto& all = download_flow::jobs();
@@ -174,7 +174,7 @@ void DownloadsTab::set_hints()
                              else download_flow::resume_all();
                              return true;
                          }, x_hint.empty());
-    root->registerAction("playshelf/downloads/clear"_i18n, aurore::BUTTON_Y, [](aurore::View*) {
+    root->registerAction("pulka/downloads/clear"_i18n, aurore::BUTTON_Y, [](aurore::View*) {
         klog::info("downloads", "Y: clear finished downloads");
         download_flow::clear_finished();
         return true;
@@ -317,40 +317,40 @@ void DownloadsTab::fill(Row& row)
     std::string  text;
     const char*  color = "cadran/text3";
     const size_t count = g.jobs.size();
-    const std::string packages = count == 1 ? "playshelf/downloads/packages_one"_i18n
-                                            : aurore::getStr("playshelf/downloads/packages", count);
+    const std::string packages = count == 1 ? "pulka/downloads/packages_one"_i18n
+                                            : aurore::getStr("pulka/downloads/packages", count);
     switch (download::group_state(g, jobs)) {
     case download::State::Running:
         for (size_t i : g.jobs)
             if (jobs[i].id == live.id) {
                 const std::string what = jobs[i].label.empty() ? jobs[i].name : jobs[i].label;
-                text = what + " · " + (live.total ? running_text(live) : "playshelf/downloads/state_starting"_i18n);
+                text = what + " · " + (live.total ? running_text(live) : "pulka/downloads/state_starting"_i18n);
             }
         color = "cadran/teal";
         // Nothing comes: said, before the transfer gives up and tries again.
         if (live.quiet >= download::QUIET_SHOWN) {
-            text += " · " + aurore::getStr("playshelf/downloads/state_quiet", short_duration(live.quiet));
+            text += " · " + aurore::getStr("pulka/downloads/state_quiet", short_duration(live.quiet));
             color = "cadran/amber";
         }
         break;
     case download::State::Waiting:
-        text = "playshelf/downloads/state_waiting"_i18n + " · " + packages;
+        text = "pulka/downloads/state_waiting"_i18n + " · " + packages;
         // What is fetched ahead of it.
         for (size_t i : g.jobs)
             if (const auto a = download_flow::ahead_of(jobs[i].id)) {
-                text += " · " + (a->first >= a->second ? "playshelf/downloads/ahead_done"_i18n
-                                                        : aurore::getStr("playshelf/downloads/ahead", a->first * 100 / a->second));
+                text += " · " + (a->first >= a->second ? "pulka/downloads/ahead_done"_i18n
+                                                        : aurore::getStr("pulka/downloads/ahead", a->first * 100 / a->second));
                 break;
             }
         break;
     case download::State::Paused:
-        text = "playshelf/downloads/state_paused"_i18n + " · " + packages;
+        text = "pulka/downloads/state_paused"_i18n + " · " + packages;
         color = "cadran/amber";
         break;
     case download::State::Done:
         // A `nup` is placed in Games, not installed.
-        text = (std::ranges::all_of(g.jobs, [&](size_t i) { return jobs[i].place; }) ? "playshelf/downloads/state_placed"_i18n
-                                                                                      : "playshelf/downloads/state_done"_i18n) +
+        text = (std::ranges::all_of(g.jobs, [&](size_t i) { return jobs[i].place; }) ? "pulka/downloads/state_placed"_i18n
+                                                                                      : "pulka/downloads/state_done"_i18n) +
                " · " + packages;
         color = "cadran/teal";
         break;
@@ -393,12 +393,12 @@ void DownloadsTab::open_game(const std::vector<std::string>& ids)
         stopped = stopped || j->state == download::State::Paused || j->state == download::State::Failed;
     }
     if (active)
-        choices.emplace_back("playshelf/downloads/pause_game"_i18n, [ids]() {
+        choices.emplace_back("pulka/downloads/pause_game"_i18n, [ids]() {
             klog::info("downloads", "action: pause a game's {} package(s)", ids.size());
             for (const std::string& job_id : ids) download_flow::pause(job_id);
         }, "pause");
     if (stopped)
-        choices.emplace_back("playshelf/downloads/resume_game"_i18n, [ids]() {
+        choices.emplace_back("pulka/downloads/resume_game"_i18n, [ids]() {
             klog::info("downloads", "action: resume a game's {} package(s)", ids.size());
             for (const std::string& job_id : ids) download_flow::resume(job_id);
         }, "download");
@@ -407,28 +407,28 @@ void DownloadsTab::open_game(const std::vector<std::string>& ids)
         std::string state;
         Choice::Tone tone = Choice::Tone::PLAIN;
         switch (j->state) {
-        case download::State::Waiting: state = "playshelf/downloads/state_waiting"_i18n; break;
+        case download::State::Waiting: state = "pulka/downloads/state_waiting"_i18n; break;
         case download::State::Running:
             state = live.total ? std::format("{} %", (int)std::min<uint64_t>(100, live.done * 100 / live.total))
-                               : "playshelf/downloads/state_starting"_i18n;
+                               : "pulka/downloads/state_starting"_i18n;
             tone = Choice::Tone::ON;
             break;
-        case download::State::Paused: state = "playshelf/downloads/state_paused"_i18n; tone = Choice::Tone::WARN; break;
+        case download::State::Paused: state = "pulka/downloads/state_paused"_i18n; tone = Choice::Tone::WARN; break;
         case download::State::Done:
-            state = j->place ? "playshelf/downloads/state_placed"_i18n : "playshelf/downloads/state_done"_i18n;
+            state = j->place ? "pulka/downloads/state_placed"_i18n : "pulka/downloads/state_done"_i18n;
             tone = Choice::Tone::ON;
             break;
-        case download::State::Failed: state = "playshelf/downloads/failed_short"_i18n; tone = Choice::Tone::DANGER; break;
+        case download::State::Failed: state = "pulka/downloads/failed_short"_i18n; tone = Choice::Tone::DANGER; break;
         }
         const std::string job_id = j->id;
         choices.emplace_back(j->label.empty() ? j->name : j->label,
                              ui::guarded(this->alive, [this, job_id]() { this->open_job(job_id); }), "file", state,
-                             "playshelf/downloads/group_packages"_i18n, tone);
+                             "pulka/downloads/group_packages"_i18n, tone);
     }
     const std::string game = pkgs[0]->game.empty() ? pkgs[0]->name : pkgs[0]->game;
-    choices.emplace_back("playshelf/downloads/remove_game"_i18n, [ids, game]() {
+    choices.emplace_back("pulka/downloads/remove_game"_i18n, [ids, game]() {
         klog::info("downloads", "action: remove a game's {} package(s)", ids.size());
-        ui::confirm_danger(aurore::getStr("playshelf/downloads/remove_game_body", game), "playshelf/downloads/remove"_i18n,
+        ui::confirm_danger(aurore::getStr("pulka/downloads/remove_game_body", game), "pulka/downloads/remove"_i18n,
                            [ids]() {
                                klog::info("downloads", "removal confirmed: {} package(s)", ids.size());
                                for (const std::string& job_id : ids) download_flow::cancel(job_id);
@@ -452,13 +452,13 @@ void DownloadsTab::open_job(const std::string& job_id)
     switch (j->state) {
     case download::State::Waiting:
     case download::State::Running:
-        choices.emplace_back("playshelf/downloads/pause"_i18n, [job_id]() {
+        choices.emplace_back("pulka/downloads/pause"_i18n, [job_id]() {
             klog::info("downloads", "action: pause");
             download_flow::pause(job_id);
         }, "pause");
         break;
     case download::State::Paused:
-        choices.emplace_back("playshelf/downloads/resume"_i18n, [job_id]() {
+        choices.emplace_back("pulka/downloads/resume"_i18n, [job_id]() {
             klog::info("downloads", "action: resume");
             download_flow::resume(job_id);
         }, "download");
@@ -466,21 +466,21 @@ void DownloadsTab::open_job(const std::string& job_id)
     case download::State::Failed:
         for (download::Remedy r : download_flow::remedies(*j)) switch (r) {
             case download::Remedy::Retry:
-                choices.emplace_back(download_flow::retry_in(*j) >= 0 ? "playshelf/downloads/retry_now"_i18n : "playshelf/downloads/retry"_i18n,
+                choices.emplace_back(download_flow::retry_in(*j) >= 0 ? "pulka/downloads/retry_now"_i18n : "pulka/downloads/retry"_i18n,
                                      [job_id]() {
                                          klog::info("downloads", "action: retry");
                                          download_flow::resume(job_id);
                                      }, "refresh");
                 break;
             case download::Remedy::OtherAddress:
-                choices.emplace_back("playshelf/downloads/other_address"_i18n, [job_id]() {
+                choices.emplace_back("pulka/downloads/other_address"_i18n, [job_id]() {
                                          klog::info("downloads", "action: other address");
                                          download_flow::use_other_address(job_id);
                                      },
                                      "globe");
                 break;
             case download::Remedy::EditServer:
-                choices.emplace_back("playshelf/downloads/edit_server"_i18n, [job_id]() {
+                choices.emplace_back("pulka/downloads/edit_server"_i18n, [job_id]() {
                     klog::info("downloads", "action: edit the server");
                     const download::Job* job = job_of(job_id);
                     const auto           s = job ? download_flow::server_of(*job) : std::nullopt;
@@ -491,20 +491,20 @@ void DownloadsTab::open_job(const std::string& job_id)
                 }, "server");
                 break;
             case download::Remedy::FindAgain:
-                choices.emplace_back("playshelf/downloads/find_again"_i18n, [job_id]() {
+                choices.emplace_back("pulka/downloads/find_again"_i18n, [job_id]() {
                     klog::info("downloads", "action: find again");
                     download_flow::find_again(job_id);
                 }, "eye");
                 break;
             case download::Remedy::InternalMemory:
-                choices.emplace_back("playshelf/downloads/internal_memory"_i18n, [job_id]() {
+                choices.emplace_back("pulka/downloads/internal_memory"_i18n, [job_id]() {
                     klog::info("downloads", "action: install in the internal memory");
-                    ui::confirm("playshelf/downloads/internal_body"_i18n, "playshelf/downloads/internal_go"_i18n,
+                    ui::confirm("pulka/downloads/internal_body"_i18n, "pulka/downloads/internal_go"_i18n,
                                 [job_id]() { download_flow::install_internal(job_id); });
                 }, "folder");
                 break;
             case download::Remedy::InstallAnyway:
-                choices.emplace_back("playshelf/downloads/install_anyway"_i18n, [job_id]() {
+                choices.emplace_back("pulka/downloads/install_anyway"_i18n, [job_id]() {
                                          klog::warn("downloads", "action: install anyway, unsigned content accepted");
                                          download_flow::accept_unsigned(job_id);
                                      },
@@ -517,25 +517,25 @@ void DownloadsTab::open_job(const std::string& job_id)
     }
     const bool        done = j->state == download::State::Done;
     const std::string name = j->name;
-    choices.emplace_back(done ? "playshelf/downloads/forget"_i18n : "playshelf/downloads/remove"_i18n,
+    choices.emplace_back(done ? "pulka/downloads/forget"_i18n : "pulka/downloads/remove"_i18n,
                          [job_id, name, done]() {
                              klog::info("downloads", "action: {}", done ? "forget" : "remove");
                              if (done) {
                                  download_flow::cancel(job_id);
                                  return;
                              }
-                             ui::confirm_danger(aurore::getStr("playshelf/downloads/remove_body", name),
-                                                "playshelf/downloads/remove"_i18n, [job_id]() { download_flow::cancel(job_id); });
+                             ui::confirm_danger(aurore::getStr("pulka/downloads/remove_body", name),
+                                                "pulka/downloads/remove"_i18n, [job_id]() { download_flow::cancel(job_id); });
                          },
                          "trash", "", "", done ? Choice::Tone::PLAIN : Choice::Tone::DANGER);
     // A failure: what it means, and the error itself.
     std::string subtitle;
     if (j->state == download::State::Failed) {
         const download::Cause c = download::cause_of(j->error, j->unsigned_content);
-        subtitle = c == download::Cause::Unsigned ? (j->compressed_content ? "playshelf/downloads/rebuilt_note"_i18n
-                                                                             : "playshelf/downloads/unsigned_note"_i18n)
+        subtitle = c == download::Cause::Unsigned ? (j->compressed_content ? "pulka/downloads/rebuilt_note"_i18n
+                                                                             : "pulka/downloads/unsigned_note"_i18n)
                  : c == download::Cause::Other    ? j->error
-                                                  : aurore::getStr(std::string("playshelf/downloads/help/") + download::cause_name(c));
+                                                  : aurore::getStr(std::string("pulka/downloads/help/") + download::cause_name(c));
         if (c != download::Cause::Other && c != download::Cause::Unsigned && !j->error.empty()) subtitle += "\n" + j->error;
         if (c == download::Cause::NoSpace) subtitle += space_hint(*j);
     }

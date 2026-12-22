@@ -1,5 +1,5 @@
 {
-    "title": "PlayShelf",
+    "title": "Pulka",
     "loading": {
         "tagline": "Your game library, right on the console"
     },
@@ -101,7 +101,7 @@
         "open_in_title": "Open {} in",
         "open_in_none": "No launcher found on the SD card. SeedSwap, nx2-flow, N Launcher and NX2 BreRun are looked for in /switch.",
         "open_in_manual": "Open {} from the Homebrew Menu.",
-        "open_in_seedswap_body": "SeedSwap does not read {} yet. Add it to dump_dirs in SeedSwap's config.ini? Your other settings stay, and a copy is kept as config.ini.playshelf.bak.",
+        "open_in_seedswap_body": "SeedSwap does not read {} yet. Add it to dump_dirs in SeedSwap's config.ini? Your other settings stay, and a copy is kept as config.ini.pulka.bak.",
         "open_in_seedswap_yes": "Add and open",
         "open_in_seedswap_failed": "SeedSwap's settings were not changed: {}",
         "open_in_seedswap_no_config": "SeedSwap has no settings folder on the card yet: open it once, then try again.",
@@ -223,12 +223,12 @@
     },
     "check": {
         "action": "Check the files",
-        "body": "PlayShelf will read every file of {} and check it against its checksum. It takes a few minutes for a large game.",
+        "body": "Pulka will read every file of {} and check it against its checksum. It takes a few minutes for a large game.",
         "go": "Check",
         "heading": "Checking the files",
         "ok": "{}: all {} files are intact.",
         "bad": "{}: {} of {} files are damaged:\n\n{}\n\nDelete the game and install it again from your library.",
-        "bad_repair": "{}: {} of {} files are damaged:\n\n{}\n\nPlayShelf can delete them and install them again from your library ({} MB to download). Repair now?",
+        "bad_repair": "{}: {} of {} files are damaged:\n\n{}\n\nPulka can delete them and install them again from your library ({} MB to download). Repair now?",
         "repair_go": "Repair",
         "repair_queued": "{}: the repair is in the Downloads queue.",
         "not_here": "{} is not on the SD card. Only games installed on the SD card can be checked.",
@@ -308,8 +308,8 @@
     },
     "about": {
         "changelog_full": "Full list of changes",
-        "section_support": "Support PlayShelf",
-        "support_note": "PlayShelf is free, open source and has no ads. If you find it useful, you can support its development: scan a code with your phone (select it to enlarge it).",
+        "section_support": "Support Pulka",
+        "support_note": "Pulka is free, open source and has no ads. If you find it useful, you can support its development: scan a code with your phone (select it to enlarge it).",
         "whats_new_close": "Continue",
         "credit_base": "Built on",
         "version_newer": "{} ({} available)",
@@ -318,7 +318,7 @@
     "prefs": {
         "section_tabs": "Tabs in the sidebar",
         "tabs_note": "Home and Preferences always stay. A hidden tab keeps its settings, and a notification that opens one shows it until the next start.",
-        "link_publish": "Publish PlayShelf's state (Boréale agent)",
+        "link_publish": "Publish Pulka's state (Boréale agent)",
         "agent_ntp": "Time server",
         "effects_values": {
             "full": "Always full",
@@ -346,8 +346,8 @@
         "hint": "Language & theme"
     },
     "notices": {
-        "newer_files": "Files from a newer PlayShelf",
-        "newer_files_detail": "Left as they are, not read: {}. Update PlayShelf to use them.",
+        "newer_files": "Files from a newer Pulka",
+        "newer_files_detail": "Left as they are, not read: {}. Update Pulka to use them.",
         "see": "See",
         "updates_one": "1 update to get",
         "updates": "{} updates to get",
@@ -466,7 +466,7 @@
         "find_none": "{} is no longer in the server's catalogue",
         "found_toast": "Found again: {}",
         "found_same": "The catalogue still gives the same address: {} tried again",
-        "no_patches_body": "PlayShelf finds neither sys-patch nor sigpatches on this console: a game installed without them may not start.\n\nInstall anyway?",
+        "no_patches_body": "Pulka finds neither sys-patch nor sigpatches on this console: a game installed without them may not start.\n\nInstall anyway?",
         "no_patches_go": "Install anyway",
         "cheats_body": "{} has cheats installed. Its update changes the game's version, so they stop working until you install the ones for the new version.\n\nInstall the update anyway?",
         "risk_body": "Installing games on a console that can go online risks a ban from Nintendo.\n\n{}\n\nInstall anyway?",
@@ -491,14 +491,14 @@
             "server_gone": "server removed"
         },
         "help": {
-            "network": "The connection to the server was lost. PlayShelf tries again by itself three times, from where it stopped.",
-            "server": "The server could not answer for now. PlayShelf tries again by itself three times, from where it stopped.",
+            "network": "The connection to the server was lost. Pulka tries again by itself three times, from where it stopped.",
+            "server": "The server could not answer for now. Pulka tries again by itself three times, from where it stopped.",
             "auth": "The server refused this console: pair it again in the server's profile.",
-            "gone": "The server no longer has the package at this address: it may have been renamed or moved. PlayShelf can look for it again in the server's catalogue.",
+            "gone": "The server no longer has the package at this address: it may have been renamed or moved. Pulka can look for it again in the server's catalogue.",
             "certificate": "The server's key is not the one trusted. If the server was reinstalled, forget its key in its profile, then trust it again.",
             "no_space": "The SD card has not enough free space for this package: free some, then try again.",
             "corrupt": "A content of the package is not what it should be: the file on the server may be damaged.",
-            "server_gone": "The library server of this download was removed from PlayShelf: remove the download, or add the server again."
+            "server_gone": "The library server of this download was removed from Pulka: remove the download, or add the server again."
         },
         "saves_before_update": "Copy the saves before an update",
         "sd_launcher": "I have a launcher for NUP packages",
@@ -558,7 +558,7 @@
         "atlas_updating": "Updating…",
         "atlas_refresh": "Read again now",
         "atlas_unread": "not read",
-        "atlas_about": "PlayShelf reads Atlas' files again once a day. The day each was made is below; one with no day was not read yet (those only come from Atlas, and not at all with Atlas data off)."
+        "atlas_about": "Pulka reads Atlas' files again once a day. The day each was made is below; one with no day was not read yet (those only come from Atlas, and not at all with Atlas data off)."
     },
     "game": {
         "rebuilt": "Update built in",
@@ -726,7 +726,7 @@
         "newest": "New on your servers",
         "for_you": "For you",
         "for_you_line": "From what you play",
-        "welcome_title": "Welcome to PlayShelf",
+        "welcome_title": "Welcome to Pulka",
         "welcome_text": "Add your library server to browse and install your games: its newest games, what your games are missing and games like them show here.",
         "recent": "Played lately",
         "recent_line": "On this console",
@@ -853,13 +853,13 @@
         "consent_yes": "Install anyway",
         "console": {
             "refused": "{} is made for Switch 2\n\nThis console is a Switch 1, where it does not run. Nothing was installed.",
-            "this_unknown": "{} is made for Switch 2\n\nPlayShelf cannot tell whether this console is one. It does not run on a Switch 1.",
+            "this_unknown": "{} is made for Switch 2\n\nPulka cannot tell whether this console is one. It does not run on a Switch 1.",
             "switch1": "{} is made for Switch 1\n\nThis console is a Switch 2, where it may not start or may crash the system.",
             "unmarked": "{} is not marked for Switch 2\n\nIt was made for Switch 1, or with early Switch 2 tools. On this Switch 2 it may not start or may crash the system.",
-            "unknown": "Which console is {} made for?\n\nPlayShelf cannot tell. If it is for Switch 1, it may not start on this Switch 2 or may crash the system.",
+            "unknown": "Which console is {} made for?\n\nPulka cannot tell. If it is for Switch 1, it may not start on this Switch 2 or may crash the system.",
             "other": "The server also has a version for this console: {}.",
             "install_other": "Install that version",
-            "unsaid": "PlayShelf could not tell which console it is made for."
+            "unsaid": "Pulka could not tell which console it is made for."
         }
     },
     "compress": {
@@ -872,7 +872,7 @@
         "decide_keep": "Keep the compressed game (the old files are deleted)",
         "decide_later": "Decide later (start the game first)",
         "decide_revert": "Go back to the original",
-        "done": "{} is compressed. Start it from the HOME menu to try it, then come back here: PlayShelf will ask whether to keep it. Until then the old files are kept.",
+        "done": "{} is compressed. Start it from the HOME menu to try it, then come back here: Pulka will ask whether to keep it. Until then the old files are kept.",
         "failed": "{} could not be compressed",
         "failed_tail": "\n\nThe game is as it was.",
         "go": "Compress",
@@ -928,18 +928,18 @@
         "own_key_info": "{}\n\nWhen another console asks whether to trust this one, it must show the same fingerprint.",
         "row": "Trusted consoles",
         "none": "None",
-        "none_info": "No console is pinned. When another console of your network has a file you install, PlayShelf asks whether to trust it: pin it, and it appears here.",
-        "info": "PlayShelf takes files from them without asking. Choose one to forget it.",
+        "none_info": "No console is pinned. When another console of your network has a file you install, Pulka asks whether to trust it: pin it, and it appears here.",
+        "info": "Pulka takes files from them without asking. Choose one to forget it.",
         "plain": "No certificate",
         "since": "Pinned on {}",
         "forget": "Forget this console",
-        "forget_body": "Forget {}?\n\nPlayShelf will ask again before it takes a file from it.",
+        "forget_body": "Forget {}?\n\nPulka will ask again before it takes a file from it.",
         "forget_failed": "This console could not be forgotten: the SD card could not be written.",
         "exchange": "Exchange with other consoles",
         "paused_restricted": "Paused by the parental controls",
         "paused_unreadable": "Paused: parental controls not readable",
-        "comm_restricted": "This console's parental controls restrict communicating with others: PlayShelf gives no file to other consoles and takes none from them.\n\nSharing resumes by itself once the restrictions are lifted with the PIN, or this one is turned off. Your server is not affected.",
-        "comm_unreadable": "This console's parental controls could not be read. To be safe, PlayShelf gives no file to other consoles and takes none from them.\n\nYour server is not affected."
+        "comm_restricted": "This console's parental controls restrict communicating with others: Pulka gives no file to other consoles and takes none from them.\n\nSharing resumes by itself once the restrictions are lifted with the PIN, or this one is turned off. Your server is not affected.",
+        "comm_unreadable": "This console's parental controls could not be read. To be safe, Pulka gives no file to other consoles and takes none from them.\n\nYour server is not affected."
     },
     "export": {
         "button": "Export",

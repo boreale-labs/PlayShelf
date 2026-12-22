@@ -16,7 +16,7 @@ class MainActivity : public aurore::Activity
 
     ~MainActivity() override;
 
-    // "PlayShelf", and the header's pill again (read-only says so on every
+    // "Pulka", and the header's pill again (read-only says so on every
     // tab).
     void update_title();
 

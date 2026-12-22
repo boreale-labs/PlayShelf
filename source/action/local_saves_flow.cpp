@@ -34,8 +34,8 @@ int read_users(CoreSaveUser* users)
     klog::debug("saves", "{} save user(s) read", count);
     for (int i = 0; i < count; i++) {
         const int         shared = core_save_shared_kind(&users[i]);
-        const std::string name = shared == CORE_SAVE_DEVICE ? "playshelf/saves_local/user_device"_i18n
-                               : shared == CORE_SAVE_BCAT   ? "playshelf/saves_local/user_bcat"_i18n
+        const std::string name = shared == CORE_SAVE_DEVICE ? "pulka/saves_local/user_device"_i18n
+                               : shared == CORE_SAVE_BCAT   ? "pulka/saves_local/user_bcat"_i18n
                                                             : std::string();
         if (!name.empty()) std::snprintf(users[i].name, sizeof users[i].name, "%s", name.c_str());
     }
@@ -60,7 +60,7 @@ Outcome back_up_game(uint64_t title_id)
     const int    count = read_users(users);
     if (count < 0) {
         klog::warn("saves", "backup: users not readable ({})", count);
-        out.error = "playshelf/saves_local/users_failed"_i18n;
+        out.error = "pulka/saves_local/users_failed"_i18n;
         return out;
     }
     const std::string dir = local_backups::dir_of(paths::data_dir(), title_id);
@@ -71,7 +71,7 @@ Outcome back_up_game(uint64_t title_id)
         }
         if (!paths::ensure_dir(paths::data_dir() + "/saves") || !paths::ensure_dir(dir)) {
             klog::warn("saves", "backup: folder {} not created", dir);
-            if (out.error.empty()) out.error = "playshelf/saves_local/write_failed"_i18n;
+            if (out.error.empty()) out.error = "pulka/saves_local/write_failed"_i18n;
             continue;
         }
         const std::string name = local_backups::file_name(ui::today_date(), ui::now_hms(), local_backups::user_tag(users[i].uid[0], users[i].uid[1]));
@@ -81,7 +81,7 @@ Outcome back_up_game(uint64_t title_id)
         const Result      mounted = core_save_mount(&users[i], title_id, false, root, sizeof root);
         bool              ok = R_SUCCEEDED(mounted);
         klog::debug("saves", "backup: user {} mount rc 0x{:08X}", i, (unsigned)mounted);
-        if (!ok) why = "playshelf/services/save_mount_failed"_i18n;
+        if (!ok) why = "pulka/services/save_mount_failed"_i18n;
         if (ok) {
             ok = save_archive::zip_dir(root, part, nullptr, &why);
             core_save_unmount();
@@ -89,7 +89,7 @@ Outcome back_up_game(uint64_t title_id)
         // Written beside, then put in place: a cut leaves no half copy under a name that counts.
         if (ok && std::rename(part.c_str(), path.c_str()) != 0) {
             ok = false;
-            why = "playshelf/saves_local/write_failed"_i18n;
+            why = "pulka/saves_local/write_failed"_i18n;
             klog::warn("saves", "backup: {} not put in place", name);
         }
         if (!ok) {
@@ -133,19 +133,19 @@ bool restore_copy(const CoreSaveUser& user, uint64_t title_id, const std::string
     char root[512];
     if (!R_SUCCEEDED(core_save_mount(&user, title_id, false, root, sizeof root))) {
         klog::warn("saves", "restore: save not mounted to be kept");
-        *why = "playshelf/services/save_mount_failed"_i18n;
+        *why = "pulka/services/save_mount_failed"_i18n;
         return false;
     }
     const bool kept_ok = save_archive::zip_dir(root, kept, nullptr, why);
     core_save_unmount();
     if (!kept_ok) {
         klog::warn("saves", "restore: current save not kept: {}", *why);
-        *why = aurore::getStr("playshelf/services/save_keep_failed", *why);
+        *why = aurore::getStr("pulka/services/save_keep_failed", *why);
         return false;
     }
     if (!R_SUCCEEDED(core_save_mount(&user, title_id, true, root, sizeof root))) {
         klog::warn("saves", "restore: save not mounted for writing");
-        *why = "playshelf/services/save_mount_failed"_i18n;
+        *why = "pulka/services/save_mount_failed"_i18n;
         return false;
     }
     const auto commit = [](const std::string&) { return R_SUCCEEDED(core_save_commit()); };
@@ -180,13 +180,13 @@ void restore_picked(uint64_t title_id, const std::string& name, const CoreSaveUs
         aurore::sync([ok, why, put_back, kept, name]() {
             if (!ok) {
                 std::string before;
-                if (put_back) before = "playshelf/services/save_put_back"_i18n;
-                else if (paths::exists_or_pending(kept)) before = aurore::getStr("playshelf/services/save_kept_at", kept);
-                ui::error("playshelf/services/save_restore_failed"_i18n, before.empty() ? why : before + "\n\n" + why);
+                if (put_back) before = "pulka/services/save_put_back"_i18n;
+                else if (paths::exists_or_pending(kept)) before = aurore::getStr("pulka/services/save_kept_at", kept);
+                ui::error("pulka/services/save_restore_failed"_i18n, before.empty() ? why : before + "\n\n" + why);
                 return;
             }
             klog::info("saves", "restore done, previous save kept");
-            ui::info(aurore::getStr("playshelf/services/save_restored", name, kept));
+            ui::info(aurore::getStr("pulka/services/save_restored", name, kept));
         });
     });
 }
@@ -203,7 +203,7 @@ void open_restore(uint64_t title_id, const std::string& name)
     const int    count = read_users(users);
     if (count < 0) {
         klog::warn("saves", "restore menu: users not readable ({})", count);
-        ui::error("playshelf/saves_local/restore_action"_i18n, "playshelf/saves_local/users_failed"_i18n);
+        ui::error("pulka/saves_local/restore_action"_i18n, "pulka/saves_local/users_failed"_i18n);
         return;
     }
     const std::string dir = local_backups::dir_of(paths::data_dir(), title_id);
@@ -224,15 +224,15 @@ void open_restore(uint64_t title_id, const std::string& name)
     klog::debug("saves", "restore menu: {} copy(ies) can be put back", shown.size());
     if (shown.empty()) {
         klog::info("saves", "restore menu: no copy for {:016X}", title_id);
-        ui::info(aurore::getStr("playshelf/saves_local/restore_none", name));
+        ui::info(aurore::getStr("pulka/saves_local/restore_none", name));
         return;
     }
-    ui::pick("playshelf/saves_local/restore_pick"_i18n, labels, 0, [title_id, name, shown, owners](int i) {
+    ui::pick("pulka/saves_local/restore_pick"_i18n, labels, 0, [title_id, name, shown, owners](int i) {
         const local_backups::Copy& copy = shown[(size_t)i];
         const CoreSaveUser         user = owners[(size_t)i];
         klog::info("saves", "restore copy picked: {} of {}", i + 1, shown.size());
-        ui::confirm_danger(aurore::getStr("playshelf/services/save_restore_body", name, user.name, copy.date + " " + copy.time),
-                           "playshelf/services/save_restore"_i18n, [title_id, name, user, copy]() { restore_picked(title_id, name, user, copy); });
+        ui::confirm_danger(aurore::getStr("pulka/services/save_restore_body", name, user.name, copy.date + " " + copy.time),
+                           "pulka/services/save_restore"_i18n, [title_id, name, user, copy]() { restore_picked(title_id, name, user, copy); });
     });
 }
 
@@ -247,11 +247,11 @@ void open(uint64_t title_id, const std::string& name)
         const Outcome o = back_up_game(title_id);
         aurore::sync([o, name]() {
             if (!o.error.empty()) {
-                ui::error("playshelf/saves_local/action"_i18n, aurore::getStr("playshelf/saves_local/failed", name, o.error));
+                ui::error("pulka/saves_local/action"_i18n, aurore::getStr("pulka/saves_local/failed", name, o.error));
                 return;
             }
-            if (o.copies == 0) ui::info(aurore::getStr("playshelf/saves_local/none", name));
-            else ui::info(aurore::getStr("playshelf/saves_local/done", name, o.copies));
+            if (o.copies == 0) ui::info(aurore::getStr("pulka/saves_local/none", name));
+            else ui::info(aurore::getStr("pulka/saves_local/done", name, o.copies));
         });
     });
 }

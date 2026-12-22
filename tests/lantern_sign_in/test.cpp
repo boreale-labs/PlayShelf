@@ -117,7 +117,7 @@ struct World
     FixedClock           clock;
     Net                  net;
     Env                  env;
-    explicit World(Script& s) : net(s, trust), env{ net, trust, random, clock, "PlayShelf/test", "switch", "" } {}
+    explicit World(Script& s) : net(s, trust), env{ net, trust, random, clock, "Pulka/test", "switch", "" } {}
 };
 
 library::Server saved(const char* lan, const char* wan, const char* uid = "")
@@ -193,7 +193,7 @@ void test_keep_fails()
     c.card.full = true;
     CHECK(!s.keep(&why) && why.contains("the card is full") && library::load_servers()[0].uid.empty());
     c.card.full = false;
-    // servers.json cannot be written (a newer PlayShelf's): the credentials go too.
+    // servers.json cannot be written (a newer Pulka's): the credentials go too.
     fs::write(library::servers_file(), R"({"schema":9,"servers":[]})");
     CHECK(!s.keep(&why) && c.card.kept.empty());
     lantern::Credentials old;

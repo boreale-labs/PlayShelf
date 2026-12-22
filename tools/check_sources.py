@@ -6,7 +6,7 @@ Errors:
   the kit, the standard library, Aurore, boreale-link and the vendored
   libraries, plus the app's identity and settings (APP_CONTRACT below); it
   asks the app's
-  screens through ui::app_hooks (ui/app_hooks.hpp) or Aurore's ui::hooks. The kit is what PlayShelf shares
+  screens through ui::app_hooks (ui/app_hooks.hpp) or Aurore's ui::hooks. The kit is what Pulka shares
   with PlayGuard: it must stay ready to become a library of its own;
 - an include going up the layers: ui/, view/ and util/ (the kit's and the
   app's) never include activity/ or tab/; a flow of action/ includes only

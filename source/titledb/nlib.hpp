@@ -1,6 +1,6 @@
 // nlib — Nlib API (https://api.nlib.cc/nx/), asked for what no title
 // database has: a base game's icon, and for its page its details in the
-// language PlayShelf speaks, its banner and its screenshots. Every address
+// language Pulka speaks, its banner and its screenshots. Every address
 // is built here, never taken from the API's answers (they give http://),
 // and asked for one game at a time, the one on screen; an answer is read
 // with its text bounded and made safe.
@@ -32,7 +32,7 @@ std::string nlib_icon_url(uint64_t base_id, int size = NLIB_ICON_SIZE);
 // The languages Nlib API speaks, and names a game's in.
 constexpr const char* NLIB_LANGUAGES[] = { "en", "fr", "ja", "es", "de", "nl", "pt", "it", "zh", "ko", "ru" };
 
-// Nlib API's language for PlayShelf's (ui::LANGUAGES: "fr-CA" -> "fr",
+// Nlib API's language for Pulka's (ui::LANGUAGES: "fr-CA" -> "fr",
 // "pt-BR" -> "pt", "zh-Hant" -> "zh"); "en" for one it does not have.
 std::string nlib_language(const std::string& locale);
 

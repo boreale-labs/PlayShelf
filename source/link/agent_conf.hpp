@@ -1,4 +1,4 @@
-// agent_conf — PlayShelf's share of the agent's own settings
+// agent_conf — Pulka's share of the agent's own settings
 // (sd:/config/boreale/agent.conf, boreale-link's bl_agent_conf): the time
 // server the agent compares the clock against. The file is shared with the
 // other Boréale homebrews and the agent: one key is changed, the others are

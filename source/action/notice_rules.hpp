@@ -1,4 +1,4 @@
-// notice_rules — what PlayShelf says of its entries in the notification bell
+// notice_rules — what Pulka says of its entries in the notification bell
 // (the kit's action/notices): their order, the tab where each is dealt with,
 // and which the user may ignore. Plain C++ for the host tests
 // (tests/notice_rules).

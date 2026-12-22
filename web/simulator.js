@@ -1,26 +1,26 @@
 // The web simulator's page (web/README.md): reads the settings from the URL,
-// shows them in the side panel (built from params.json), and starts PlayShelf
-// (playshelf.js, Emscripten) with them: PLAYSHELF_SIM_* variables, and a
+// shows them in the side panel (built from params.json), and starts Pulka
+// (pulka.js, Emscripten) with them: PULKA_SIM_* variables, and a
 // config.json for the language, the theme and the first tab. Applying new
 // settings reloads the page with them in the URL, so a link always opens the
 // same state.
 //
 // The page speaks the console's languages (i18n/<language>.json): the
-// browser's, unless the URL says `lang=`; its theme is dark, as PlayShelf on
+// browser's, unless the URL says `lang=`; its theme is dark, as Pulka on
 // a console, or the one chosen in its header (Auto: the browser's) or set by
-// `theme=`. PlayShelf takes both.
+// `theme=`. Pulka takes both.
 //
-// While PlayShelf runs, the `live` settings change without a restart
+// While Pulka runs, the `live` settings change without a restart
 // (source/sim/web_page.cpp), and with `keep` its data folder stays in the browser
-// (IndexedDB). <body data-playshelf> says where it is: loading, running,
+// (IndexedDB). <body data-pulka> says where it is: loading, running,
 // ready (its first screen is up), error.
 //
 // Steps: what is pressed, touched and changed live is noted, with the time
-// between; **Steps link** gives the settings PlayShelf started with and
+// between; **Steps link** gives the settings Pulka started with and
 // them (`rec=`), which a page opening it replays. The tour (`tour=1`) and
 // the smoke test (tools/web_smoke.py, runSteps()) are steps too.
 //
-// What touches neither the page nor PlayShelf (the languages, the URL, the
+// What touches neither the page nor Pulka (the languages, the URL, the
 // variables, the steps' format) is in sim_logic.js (`SimLogic`), loaded
 // before this file and tested on its own (tests/web_page/).
 'use strict';
@@ -28,19 +28,19 @@
 const { LANGUAGES, isOn, keptDatabase } = SimLogic;
 
 const THEMES = ['auto', 'light', 'dark'];
-// The languages PlayShelf draws with the CJK font (cjk.otf, next to the page):
+// The languages Pulka draws with the CJK font (cjk.otf, next to the page):
 // waited for before it starts; fetched once it runs in the others.
 const CJK = new Set(['ja', 'ko', 'zh-Hans', 'zh-Hant']);
 const CJK_FILE = '/app/resources/font/cjk.otf';
 // The data folder (source/util/paths.cpp), kept in IndexedDB with `keep`:
 // in a database of this deployment's own (KEPT_DB, SimLogic.keptDatabase).
-const DATA = '/playshelf_data';
+const DATA = '/pulka_data';
 const KEPT_DB = keptDatabase(DATA, location.pathname);
 // config.json's schema (config::SCHEMA in source/util/config.hpp).
 const CONFIG_SCHEMA = 1;
 // Where a report goes without build.json (a local build).
-const REPO = 'boreale-labs/PlayShelf';
-// Reports open an issue on GitHub: none until PlayShelf has a release and its
+const REPO = 'boreale-labs/Pulka';
+// Reports open an issue on GitHub: none until Pulka has a release and its
 // issues, so the button says "soon", like the site's footer (whatever has no
 // release is shown as coming soon on Boréale's sites).
 const REPORTS = false;
@@ -74,12 +74,12 @@ let known = new Map();          // name -> param
 let current = new Map();        // what the URL says (applied)
 let started = false;
 let text = { ui: {}, groups: {}, params: {}, presets: {} };   // the page's language, English underneath
-let language = 'en-US';         // the page's, and PlayShelf's
-let consoleTheme = 'light';     // what PlayShelf was started with
-let running = false;            // PlayShelf's runtime is up: ccall works
+let language = 'en-US';         // the page's, and Pulka's
+let consoleTheme = 'light';     // what Pulka was started with
+let running = false;            // Pulka's runtime is up: ccall works
 let version = '';               // the build's commit, for the files' URLs
 let buildInfo = null;           // build.json, for a report
-let startValues = new Map();    // the settings PlayShelf started with, for a steps link
+let startValues = new Map();    // the settings Pulka started with, for a steps link
 
 // ---- Texts ------------------------------------------------------------
 
@@ -113,7 +113,7 @@ function storedTheme() {
   try { return localStorage.getItem('ps-theme'); } catch { return null; }
 }
 // What the header chose: the URL's theme, else the one kept from an earlier
-// visit, else dark (PlayShelf's own default).
+// visit, else dark (Pulka's own default).
 const DEFAULT_THEME = 'dark';
 function chosenTheme() {
   const fromUrl = current.get('theme');
@@ -130,7 +130,7 @@ function showTheme() {
   document.documentElement.dataset.theme = effective;
   barColour(effective);
   // Started with the other one (Auto following a change of the system's):
-  // PlayShelf reads its theme at start-up, so offer to start it again.
+  // Pulka reads its theme at start-up, so offer to start it again.
   $('theme-notice').hidden = !started || effective === consoleTheme;
 }
 
@@ -146,7 +146,7 @@ function chooseTheme(choice) {
   if (choice === DEFAULT_THEME) values.delete('theme');
   else values.set('theme', choice);
   if (effectiveTheme(choice) === consoleTheme) {
-    // PlayShelf already has it: only the URL changes.
+    // Pulka already has it: only the URL changes.
     current = values;
     history.replaceState(null, '', `${location.pathname}${toQuery(values)}`);
     showTheme();
@@ -293,7 +293,7 @@ function markChanges() {
   }
 }
 
-// Only `live` settings changed, PlayShelf running: they reach it at once and
+// Only `live` settings changed, Pulka running: they reach it at once and
 // the URL follows; otherwise the page reloads with them.
 function apply(values) {
   const changed = SimLogic.changedNames(values, current, known).filter((n) => !known.get(n)?.page);
@@ -307,7 +307,7 @@ function apply(values) {
   }
   const query = toQuery(values);
   if (query === location.search || (query === '' && location.search === '')) { location.reload(); return; }
-  location.search = query;   // reloads: PlayShelf starts again from scratch
+  location.search = query;   // reloads: Pulka starts again from scratch
 }
 
 // The page's language and theme stay, and the `sticky` settings; the rest is what `keep` says.
@@ -338,7 +338,7 @@ function buildPresets() {
   });
 }
 
-// ---- PlayShelf ------------------------------------------------------------
+// ---- Pulka ------------------------------------------------------------
 
 let logLines = [];
 function log(line0, error) {
@@ -386,7 +386,7 @@ function toast(message) {
 
 function showError(message) {
   running = false;   // nothing to call into any more: Apply reloads
-  document.body.dataset.playshelf = 'error';
+  document.body.dataset.pulka = 'error';
   const overlay = $('overlay');
   overlay.hidden = false;
   overlay.classList.add('error');
@@ -395,9 +395,9 @@ function showError(message) {
   overlay.replaceChildren(el('div', { class: 'spinner', 'aria-hidden': 'true' }), el('p', { text: message }), button);
 }
 
-// A variable changed while PlayShelf runs (source/sim/web_page.cpp).
+// A variable changed while Pulka runs (source/sim/web_page.cpp).
 function setLive(name, value) {
-  window.Module.ccall('playshelf_web_setenv', 'number', ['string', 'string'], [SimLogic.envName(name), SimLogic.envValue(known.get(name), value)]);
+  window.Module.ccall('pulka_web_setenv', 'number', ['string', 'string'], [SimLogic.envName(name), SimLogic.envValue(known.get(name), value)]);
   log(`live: ${name}=${value ?? ''}`);
 }
 
@@ -413,9 +413,9 @@ function saveData() {
   FS.syncfs(false, (e) => { syncing = false; if (e) log(`keep: ${e}`, true); });
 }
 
-// Before PlayShelf starts: the data folder from IndexedDB, then config.json
+// Before Pulka starts: the data folder from IndexedDB, then config.json
 // with the page's language, theme and first tab over what it kept. On a
-// first start PlayShelf adds the demo library server to servers.json, and
+// first start Pulka adds the demo library server to servers.json, and
 // its first games to the simulated console, itself (source/sim/sim_demo.hpp),
 // unless `no_demo`.
 function mountKept(m, config) {
@@ -431,7 +431,7 @@ function mountKept(m, config) {
     if (e) log(`keep: ${e}`, true);
     let kept = {};
     try { kept = JSON.parse(m.FS.readFile(`${DATA}/config.json`, { encoding: 'utf8' })); } catch { /* first run */ }
-    // A newer PlayShelf's file is left as it is (it reads the defaults).
+    // A newer Pulka's file is left as it is (it reads the defaults).
     if (!(kept?.schema > CONFIG_SCHEMA)) {
       m.FS.writeFile(`${DATA}/config.json`, JSON.stringify({ ...kept, ...config, schema: CONFIG_SCHEMA }));
     }
@@ -460,17 +460,17 @@ function writeCjk(m, bytes) {
   m.FS.mkdirTree(CJK_FILE.slice(0, CJK_FILE.lastIndexOf('/')));
   m.FS.writeFile(CJK_FILE, bytes);
 }
-// In Japanese, Korean or Chinese, PlayShelf starts once the font is there.
+// In Japanese, Korean or Chinese, Pulka starts once the font is there.
 function preloadCjk(m) {
   m.addRunDependency('cjk');
   fetchCjk().then((bytes) => writeCjk(m, bytes), (e) => log(String(e), true)).finally(() => m.removeRunDependency('cjk'));
 }
-// In the others, it comes behind the Latin font once PlayShelf runs.
+// In the others, it comes behind the Latin font once Pulka runs.
 async function laterCjk() {
   try {
     const bytes = await fetchCjk();
     writeCjk(window.Module, bytes);
-    window.Module.ccall('playshelf_web_cjk_font', 'number', ['string'], [CJK_FILE]);
+    window.Module.ccall('pulka_web_cjk_font', 'number', ['string'], [CJK_FILE]);
   } catch (e) {
     log(String(e), true);
   }
@@ -498,7 +498,7 @@ function start() {
   const { env, config } = SimLogic.startEnvironment(current, known, language, consoleTheme);
   // The demo server's packages (signed with the host tests' key) install as
   // a console's would, unless the URL says signed=0.
-  if (!isOn(current.get('no_demo')) && !current.has('signed')) env.PLAYSHELF_SIM_SIGNED = '1';
+  if (!isOn(current.get('no_demo')) && !current.has('signed')) env.PULKA_SIM_SIGNED = '1';
   log(`settings: ${decodeURIComponent(toQuery(current)) || '(defaults)'}; language ${language}, theme ${consoleTheme}`);
   showStatus(t('downloading'));
   const keep = isOn(current.get('keep'));
@@ -509,8 +509,8 @@ function start() {
     locateFile: (path, prefix) => `${prefix}${path}${version ? `?v=${version}` : ''}`,
     print: (line) => {
       log(line);
-      if (line.includes('start-up: first screen ready') && document.body.dataset.playshelf !== 'ready') {
-        document.body.dataset.playshelf = 'ready';
+      if (line.includes('start-up: first screen ready') && document.body.dataset.pulka !== 'ready') {
+        document.body.dataset.pulka = 'ready';
         ready();
       }
     },
@@ -534,7 +534,7 @@ function start() {
     }],
     onRuntimeInitialized: () => {
       running = true;
-      document.body.dataset.playshelf = 'running';
+      document.body.dataset.pulka = 'running';
       showStatus(t('starting'));
       showProgress(1, 1);
       requestAnimationFrame(() => requestAnimationFrame(() => { $('overlay').hidden = true; canvas.focus(); }));
@@ -545,16 +545,16 @@ function start() {
   window.addEventListener('error', (e) => {
     // Not the page's: "Script error." and nothing else (a script the page
     // may not read: iOS' share sheet, an extension), or another site's
-    // script. PlayShelf still runs: noted in the log, not shown as its end.
+    // script. Pulka still runs: noted in the log, not shown as its end.
     const elsewhere = e.filename && new URL(e.filename, location.href).origin !== location.origin;
     if (elsewhere || (!e.error && !e.filename && /^Script error\.?$/.test(e.message ?? ''))) {
-      log(`page: ${e.message || 'an error'}${e.filename ? ` (${e.filename})` : ''}, not PlayShelf's`, true);
+      log(`page: ${e.message || 'an error'}${e.filename ? ` (${e.filename})` : ''}, not Pulka's`, true);
       return;
     }
     if (started) showError(`${t('error')} ${e.message ?? e.error ?? ''}`);
   });
   started = true;
-  document.body.append(el('script', { src: `playshelf.js${version ? `?v=${version}` : ''}` }));
+  document.body.append(el('script', { src: `pulka.js${version ? `?v=${version}` : ''}` }));
 }
 
 // ---- Input ------------------------------------------------------------
@@ -659,8 +659,8 @@ function setUpPad() {
   toggle.addEventListener('click', () => show($('pad').hidden));
 }
 
-// A file name that says the state: playshelf_unlocked_1.png.
-const fileName = (ext) => `playshelf${decodeURIComponent(toQuery(current)).replace(/[^a-z0-9.]+/gi, '_')}.${ext}`;
+// A file name that says the state: pulka_unlocked_1.png.
+const fileName = (ext) => `pulka${decodeURIComponent(toQuery(current)).replace(/[^a-z0-9.]+/gi, '_')}.${ext}`;
 
 function download(blob, name) {
   const a = el('a', { href: URL.createObjectURL(blob), download: name });
@@ -713,7 +713,7 @@ const TOUR = 'w10.say:home.w40.left.down.say:library.w30.down.say:catalogue.w50.
              '.b.left.down.say:downloads.right.w60.left.down.say:preferences.w45.say:end.w60';
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-// The next display refresh, which runs one of PlayShelf's frames
+// The next display refresh, which runs one of Pulka's frames
 // (emscripten_set_main_loop, source/main.cpp).
 const frame = () => new Promise((done) => requestAnimationFrame(() => done()));
 
@@ -843,7 +843,7 @@ function ready() {
   }
 }
 
-// The link: the settings PlayShelf started with, and the steps since.
+// The link: the settings Pulka started with, and the steps since.
 function stepsLink() {
   const values = new Map(startValues);
   const text = SimLogic.stepsText(steps);
@@ -855,7 +855,7 @@ function stepsLink() {
 // else the clipboard. True once copied, false when shared or given up.
 async function handOn(link, label) {
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({ title: `PlayShelf · ${t('title')}`, url: link }); } catch { /* closed */ }
+    try { await navigator.share({ title: `Pulka · ${t('title')}`, url: link }); } catch { /* closed */ }
     return false;
   }
   try { await navigator.clipboard.writeText(link); } catch { prompt(label, link); return false; }
@@ -888,7 +888,7 @@ function report() {
 
 function translatePage() {
   document.documentElement.lang = language;
-  document.title = `PlayShelf · ${t('title')}`;
+  document.title = `Pulka · ${t('title')}`;
   for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
   for (const node of document.querySelectorAll('[data-i18n-html]')) node.innerHTML = t(node.dataset.i18nHtml);
   for (const node of document.querySelectorAll('[data-i18n-title]')) node.title = t(node.dataset.i18nTitle);
@@ -914,7 +914,7 @@ function homeLink() {
   }
   // The privacy and legal notice, boreale.dev's, in the same folder.
   $('legal-link').href = `https://boreale.dev/${language === 'en-US' ? '' : `${language.toLowerCase()}/`}legal/?${SITE_TAGS}`;
-  $('sites-button').setAttribute('aria-label', `PlayShelf · ${t('sites_label')}`);
+  $('sites-button').setAttribute('aria-label', `Pulka · ${t('sites_label')}`);
 }
 
 // The header's languages, as on the website (boreale-site's Site.languages()):
@@ -923,7 +923,7 @@ function homeLink() {
 // and gives the focus back to the button; boreale-site's boreale.js opens it
 // under the button, the page's language in view), each with its flag, the
 // page's marked. Each is a link to this page in it (the URL's settings kept), which
-// a click applies (PlayShelf starts again in it); the arrows move through
+// a click applies (Pulka starts again in it); the arrows move through
 // them. Without popovers (an old browser), the button does nothing.
 function setUpLanguages() {
   const button = $('language-button');
@@ -1077,7 +1077,7 @@ function setUpPanel() {
     setTimeout(() => { button.textContent = t('copy'); }, 1500);
   });
   $('other-add').addEventListener('click', () => {
-    const name = $('other-name').value.trim().toLowerCase().replace(/^playshelf_sim_/, '');
+    const name = $('other-name').value.trim().toLowerCase().replace(/^pulka_sim_/, '');
     if (!NAME.test(name)) { $('other-name').focus(); return; }
     const values = readForm();
     values.set(name, $('other-value').value.trim() || '1');
@@ -1129,13 +1129,13 @@ async function main() {
 }
 
 // Data saver on (navigator.connection.saveData, where the browser says so)
-// and PlayShelf not kept yet by the service worker: a few megabytes to
+// and Pulka not kept yet by the service worker: a few megabytes to
 // download, so on a touch, not by itself.
 async function dataSaverWaits() {
   if (!navigator.connection?.saveData) return false;
   try {
-    const kept = await (await caches.open('playshelf-simulator')).keys();
-    return !kept.some((r) => r.url.includes('playshelf.wasm'));
+    const kept = await (await caches.open('pulka-simulator')).keys();
+    return !kept.some((r) => r.url.includes('pulka.wasm'));
   } catch {
     return true;
   }
@@ -1154,5 +1154,5 @@ function waitForTap() {
   overlay.append(button);
 }
 
-document.body.dataset.playshelf = 'loading';
+document.body.dataset.pulka = 'loading';
 main();

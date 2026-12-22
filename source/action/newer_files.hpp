@@ -1,4 +1,4 @@
-// newer_files — PlayShelf's files that a newer PlayShelf wrote. Each reader
+// newer_files — Pulka's files that a newer Pulka wrote. Each reader
 // leaves such a file as it is (never read, never written over) and says so in
 // one line of the log; this tells the user once, in the bell, so the missing
 // servers or queue are not a mystery. UI thread only.

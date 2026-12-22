@@ -31,7 +31,7 @@ is added here too.
 
 A browser cannot reach a library server without its CORS headers, nor speak
 plain TCP: every request is answered as a console without a connection
-(`source/sim/web_http.cpp`), but those to `https://demo.playshelf.example`,
+(`source/sim/web_http.cpp`), but those to `https://demo.pulka.example`,
 a server packaged with the page (`/app/samples/demo`), and those to the
 services that tell about games, answered about the demo's
 (`source/sim/sim_demo_http.cpp`): nothing real is fetched. The desktop
@@ -52,7 +52,7 @@ none of a real game's names, characters or pictures. 24 are on the server,
   builders (`tests/install/packages.hpp`): encrypted with the host tests'
   keys, which the simulated console takes (`source/sim/sim_install.cpp`).
   Small (what they install is a stand-in), served at `speed=` KB/s (96 by
-  default, `PLAYSHELF_SIM_SPEED`; `0`: at once) so a download is seen going,
+  default, `PULKA_SIM_SPEED`; `0`: at once) so a download is seen going,
   byte ranges and resumes included: the downloads' queue, its split
   connections and its fetching ahead work on them as on a real server.
 - **The pictures**, drawn the same at every build by `tools/web_demo_art.py`.
@@ -79,7 +79,7 @@ none of a real game's names, characters or pictures. 24 are on the server,
   `insights/`; the Switch's in `platforms/switch/`, as Atlas publishes them: `popular.json`, `games.json`, `similar.json` and
   `editions.json`, schema 1, a few games with an IGDB players' rating and one
   edition (*Summit Ascent: Deluxe Edition*),
-  made on the day of the build, newer than the files PlayShelf ships; it ships no `similar.json`, so these are the demo's only similar games): Home
+  made on the day of the build, newer than the files Pulka ships; it ships no `similar.json`, so these are the demo's only similar games): Home
   ranks, recommends and groups the demo's games by their series and
   studios, each recommendation with its reason, and a game's page lists the
   ones like it. With them (`tools/web_demo_art.py`),
@@ -88,56 +88,56 @@ none of a real game's names, characters or pictures. 24 are on the server,
   Rumble* new (of a series the console has a game of), the wishlist's *Sky
   Kingdom: Echoes Below* read much more lately, so the bell says them.
   And `insights/index.json`, every one of those files with its size and
-  short hash, as Atlas publishes it, so PlayShelf downloads again
+  short hash, as Atlas publishes it, so Pulka downloads again
   only the ones that changed.
 
 The dates the table gives in `days` are counted from the day of the build:
 the month's releases and the coming ones stay so for the weeks after it.
 
-On a first start PlayShelf adds the server to `servers.json` itself
-(`no_demo=1`, `PLAYSHELF_SIM_NO_DEMO`: none, a console with no server yet),
+On a first start Pulka adds the server to `servers.json` itself
+(`no_demo=1`, `PULKA_SIM_NO_DEMO`: none, a console with no server yet),
 with sys-patch on the simulated SD card, as a console that installs games
-has. The page sets `PLAYSHELF_SIM_SIGNED=1`: the demo's packages, signed
+has. The page sets `PULKA_SIM_SIGNED=1`: the demo's packages, signed
 with the test key, are taken as Nintendo's (`signed=0`: each install asks
 first, as an unsigned package does). Six of its games are on the console
 from that first start, played (`source/sim/sim_play.cpp`), three on its
-wishlist, so Home has every row: PlayShelf puts their content meta
+wishlist, so Home has every row: Pulka puts their content meta
 records, names and icons and the wishlist (`console/` of the demo) on the
 simulated console as it starts, and fetches the title database
 (`source/sim/sim_demo_seed.cpp`).
 
 ## The page
 
-- **The settings are in the URL**, each `PLAYSHELF_SIM_*` variable by its name
+- **The settings are in the URL**, each `PULKA_SIM_*` variable by its name
   in lower case without the prefix: `?applet=1&fw=20.5.0` is
-  `PLAYSHELF_SIM_APPLET=1 PLAYSHELF_SIM_FW=20.5.0`
+  `PULKA_SIM_APPLET=1 PULKA_SIM_FW=20.5.0`
   ([docs/contributing/simulator.md](../docs/contributing/simulator.md) says what
   each one simulates). `tab` is not a variable but the first tab (`library`,
   `catalogue`, `preferences`, `about`; Home when unset), written into the simulated `config.json` before
-  PlayShelf starts. A variable the panel does not know (one a newer build
-  reads) still reaches PlayShelf.
+  Pulka starts. A variable the panel does not know (one a newer build
+  reads) still reaches Pulka.
 - **The language** is the browser's, if the console has it (`fr-CA` for a
   Canadian browser, `es-419` for a Mexican one, `zh-Hant` for Taiwan…; else
   English), unless the URL says `lang=` or the header's language menu picks
   another (each language a link to the page with the same settings in it,
   which reloads it).
-  The page is in the 15 languages of the console, and PlayShelf always
+  The page is in the 15 languages of the console, and Pulka always
   starts in the page's.
-- **The theme** is *Dark* by default, as PlayShelf on a console. The header
+- **The theme** is *Dark* by default, as Pulka on a console. The header
   chooses *Auto* (the browser's) or *Light* instead (kept for the next
   visits, and put in the URL), and `theme=` in the URL wins over both.
-  PlayShelf reads it at start-up: when the system's changes while it runs,
-  under *Auto*, the page offers to restart PlayShelf with it.
+  Pulka reads it at start-up: when the system's changes while it runs,
+  under *Auto*, the page offers to restart Pulka with it.
 - **The side panel** shows the variables and changes them; **Apply** reloads
-  the page with the new URL, so PlayShelf starts again from a fresh state, and
+  the page with the new URL, so Pulka starts again from a fresh state, and
   **Copy link** gives a link that opens that state. **Presets** set common
   states in one go (a slow network, the SD card full, no server yet…).
-- **Live settings**: the variables PlayShelf reads at each use (`live` in
+- **Live settings**: the variables Pulka reads at each use (`live` in
   `params.json`: the demo server's speed, the free space, the update
   check's answers…) change without a restart when **Apply** changes nothing
-  else (`playshelf_web_setenv()`, `source/sim/web_page.cpp`, kept by
+  else (`pulka_web_setenv()`, `source/sim/web_page.cpp`, kept by
   `core/sim_env.h` under a lock).
-- **Keep the state** (`keep=1`): PlayShelf's data folder (`playshelf_data`:
+- **Keep the state** (`keep=1`): Pulka's data folder (`pulka_data`:
   its settings, servers, downloads, and what the simulated console has
   installed) is kept in the browser's IndexedDB, written every 3 s and when
   the page is left: in a database of each deployment's own, by the page's
@@ -150,13 +150,13 @@ simulated console as it starts, and fetches the title database
   **Pad** shows an on-screen controller (by default on a touch screen):
   under the screen in portrait, on either side of it in landscape. **Full
   screen** shows only the screen and the pad. Added to a phone's home screen,
-  it is "PlayShelf" in a window of its own; the icons (`images/`) come
+  it is "Pulka" in a window of its own; the icons (`images/`) come
   from Boréale's brand kit.
 - **Screenshot** saves the screen as it is (1280×720); **Record** saves a
-  video of it (WebM) until **Stop**; **Log** shows what PlayShelf logs.
+  video of it (WebM) until **Stop**; **Log** shows what Pulka logs.
 - **Steps**: from the first screen on, the page notes each button pressed,
   each touch and each live change, with the time between. **Steps link**
-  gives a link with the settings PlayShelf started with and those steps
+  gives a link with the settings Pulka started with and those steps
   (`rec=`); a page opening it replays them. A step is a button (`up`,
   `down`, `left`, `right`, `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `plus`,
   `minus`; `down*3` three times), `wN` (wait N tenths of a second), `tX,Y` (a
@@ -167,9 +167,9 @@ simulated console as it starts, and fetches the title database
   for each, in the page's language.
 - **Report a problem** opens a new issue with the steps link, the build,
   the browser and the end of the log (as much as a URL takes). Until
-  PlayShelf has a release and its issues, the button says "soon" and does
+  Pulka has a release and its issues, the button says "soon" and does
   nothing (`REPORTS` in `simulator.js`), like the site's footer.
-- `<body data-playshelf>` says where PlayShelf is: `loading`, `running`,
+- `<body data-pulka>` says where Pulka is: `loading`, `running`,
   `ready` (its first screen is up, `start-up: first screen ready` in its
   log), `error`.
 
@@ -182,16 +182,16 @@ builds `build-web/simulator/`; `make web-serve` serves it at
 
 - `tools/web_demo.cpp`, built and run on the host first: the demo server's
   files in `build-web/demo/`.
-- `CMakeLists.txt`, under `emcmake` (`PLAYSHELF_WEB`): the desktop build on
+- `CMakeLists.txt`, under `emcmake` (`PULKA_WEB`): the desktop build on
   Aurore's SDL3 platform with OpenGL ES 3, which Emscripten maps to WebGL 2;
   SDL3 and zlib from Emscripten's ports; zstd's decompressor from its
   release's sources (`FetchContent`, its hash pinned: Emscripten has no port
   of it); no libcurl (`source/sim/web_http.cpp` instead); the resources
   packaged at `/app/resources` and the demo server at `/app/samples/demo`
-  (`playshelf.data`); a pool of 16 threads started with the page (a thread
+  (`pulka.data`); a pool of 16 threads started with the page (a thread
   asked for later waits for the browser, which a busy main thread never
   lets it have); IDBFS for *Keep the state*; `source/sim/web_page.cpp`, what
-  the page calls while PlayShelf runs (`ccall`).
+  the page calls while Pulka runs (`ccall`).
 - `source/main.cpp`: in a browser a frame must hand the thread back to the
   page, so the main loop is `emscripten_set_main_loop`.
 - Aurore (`library/aurore`) runs in a browser: no SDL haptic, a window fixed
@@ -200,21 +200,21 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   font below as Aurore's fallback when it is there at start-up.
 - **Japanese, Korean and Chinese**: a browser has no system font for
   Aurore to fall back on. The web build cuts the characters those four
-  languages' catalogs use (PlayShelf's, the kit's and Aurore's, for the theme names) out
+  languages' catalogs use (Pulka's, the kit's and Aurore's, for the theme names) out
   of Noto Sans CJK (SIL Open Font License,
   `library/boreale-kit/tools/web_cjk_font.py`, which needs fontTools) into `cjk.otf`, served next
-  to the page: in those four languages the page fetches it before PlayShelf
-  starts; in the others, once PlayShelf runs, behind the Latin font
-  (`playshelf_web_cjk_font()`). It takes
+  to the page: in those four languages the page fetches it before Pulka
+  starts; in the others, once Pulka runs, behind the Latin font
+  (`pulka_web_cjk_font()`). It takes
   `/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc` (Debian and
-  Ubuntu's `fonts-noto-cjk`), or `-DPLAYSHELF_WEB_CJK_FONT=<file>`; without
+  Ubuntu's `fonts-noto-cjk`), or `-DPULKA_WEB_CJK_FONT=<file>`; without
   one, the build goes on with a warning and those languages show boxes.
 - The page: `index.html`, `simulator.js`, `simulator.css`; `sim_logic.js`,
-  what of it touches neither the page nor PlayShelf (the languages, the URL,
+  what of it touches neither the page nor Pulka (the languages, the URL,
   the variables, the steps' format), tested with Node (`node --test
   tests/web_page/*.test.js`, CI); `params.json`, the panel's entries;
   `i18n/<language>.json`, its texts (`en-US.json` the reference).
-  `library/boreale-kit/tools/check_web_params.py` (CI) fails when a `PLAYSHELF_SIM_*` variable
+  `library/boreale-kit/tools/check_web_params.py` (CI) fails when a `PULKA_SIM_*` variable
   read in `source/` (or by Aurore's Cadran) has no entry, an entry no longer
   matches a variable, a language of the console has no catalog, or English
   lacks a text.
@@ -222,13 +222,13 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   GitHub Pages cannot send them, so `sw.js` adds them from a service worker,
   which reloads the page once on the first visit. `serve.py` sends them
   itself.
-- **The next visits, and offline**: `sw.js` keeps PlayShelf's files
-  (`playshelf.js`, `.wasm`, `.data`, `cjk.otf`, asked for with the commit in
+- **The next visits, and offline**: `sw.js` keeps Pulka's files
+  (`pulka.js`, `.wasm`, `.data`, `cjk.otf`, asked for with the commit in
   their URL) once fetched, and takes them from its cache from then on.
   `manifest.webmanifest` makes it installable as an app.
 - **A Content-Security-Policy** (`index.html`'s `<meta>`): only the page's
   own files, no inline script or style; `'wasm-unsafe-eval'` compiles
-  PlayShelf and `blob:` workers are Emscripten's threads.
+  Pulka and `blob:` workers are Emscripten's threads.
 - **The audience**: the published page (on the site, not a pull request's
   preview) gets Umami's tracker, the website's (boreale-site's,
   `../assets/umami.js`, `library/boreale-kit/tools/simulator_audience.py` in CI's `web`
@@ -244,7 +244,7 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   of the demo server, take a live setting without a restart, replay a steps
   link, play the tour, add the CJK font after the start, keep its data
   folder across a reload with `keep=1`, fit a phone, and, served without the
-  headers as GitHub Pages does, be isolated by `sw.js`, keep PlayShelf's
+  headers as GitHub Pages does, be isolated by `sw.js`, keep Pulka's
   files and start offline. A page error fails it. Its scenarios run a few at
   once (`WEB_SMOKE_JOBS`); `WEB_SMOKE_ONLY=tour,keep` runs some of them.
   Locally, after `make web`: `python3 tools/web_smoke.py build-web/simulator

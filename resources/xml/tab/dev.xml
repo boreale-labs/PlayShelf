@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!-- About › Developer (shown once enabled by seven presses on About's
-     header): how PlayShelf was launched and where it keeps its files, the
+     header): how Pulka was launched and where it keeps its files, the
      modes, the reports and logs, the measures and the build installer
-     (boreale-kit's lines), then what only PlayShelf has: the CPU boost,
+     (boreale-kit's lines), then what only Pulka has: the CPU boost,
      installing from a URL and compressing an installed game. Everything is
      built by DevTab into one column (cadran::List dresses a column's own
      lines). -->

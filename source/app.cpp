@@ -50,10 +50,10 @@ uint32_t init_result() { return 0; }
 
 #ifndef __SWITCH__
 // Desktop simulation: the smoke test runs as one made-up build, whatever this
-// build's version and commit (PLAYSHELF_SIM_VERSION="1.0.0:abcdef0", or "1.0.0:"
+// build's version and commit (PULKA_SIM_VERSION="1.0.0:abcdef0", or "1.0.0:"
 // for a release), so its screenshots and its update offer (a simulated 1.1.0)
 // do not change with each release.
-static const char* sim_version() { return sim_env("PLAYSHELF_SIM_VERSION"); }
+static const char* sim_version() { return sim_env("PULKA_SIM_VERSION"); }
 static std::string sim_part(bool want_commit)
 {
     const std::string s = sim_version();
@@ -72,13 +72,13 @@ bool        is_release()       { return APP_RELEASE != 0; }
 int         pr()               { return APP_PR; }
 #endif
 
-// Desktop simulation: PLAYSHELF_SIM_RELEASE_PR=<number> is a release candidate
+// Desktop simulation: PULKA_SIM_RELEASE_PR=<number> is a release candidate
 // built from that pull request (for the smoke test's screenshots).
 int release_pr()
 {
 #ifndef __SWITCH__
     if (sim_version()) {
-        const char* s = sim_env("PLAYSHELF_SIM_RELEASE_PR");
+        const char* s = sim_env("PULKA_SIM_RELEASE_PR");
         return s ? std::atoi(s) : 0;
     }
 #endif
@@ -131,11 +131,11 @@ void set_open_route(int argc, char** argv)
     klog::debug("app", "{} argument(s), open route \"{}\"", argc, s_open_route);
 }
 
-const char* repo_url()         { return "https://github.com/boreale-labs/PlayShelf"; }
+const char* repo_url()         { return "https://github.com/boreale-labs/Pulka"; }
 
 std::string doc_url(const std::string& page, const std::string& anchor)
 {
-    // The user guide lives in the repository's docs/ until PlayShelf has a
+    // The user guide lives in the repository's docs/ until Pulka has a
     // site: a release's pages at its tag, main's for a development build.
     std::string url = std::string(repo_url()) + "/blob/" + (is_release() ? "v" + version() : std::string("main")) +
                       "/docs/" + page + ".md";

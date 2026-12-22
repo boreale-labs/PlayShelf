@@ -114,7 +114,7 @@ struct World
     FixedClock  clock;
     Store       store;
     lantern::ServerTrust trust;
-    Env env{ net, trust, random, clock, "PlayShelf/test", "switch", "" };
+    Env env{ net, trust, random, clock, "Pulka/test", "switch", "" };
 };
 
 library::Server server(const char* lan, const char* wan, const char* uid)

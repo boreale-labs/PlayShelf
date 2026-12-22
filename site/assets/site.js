@@ -1,4 +1,4 @@
-// PlayShelf's website (site/README.md): the lightbox, the search, the copy
+// Pulka's website (site/README.md): the lightbox, the search, the copy
 // buttons. The aurora, the header's row of links, the cards' glow and the
 // reveal are boreale-site's chrome.js. The language (kept from the header's
 // menu, a first visit in the browser's, the page not found's text) is its

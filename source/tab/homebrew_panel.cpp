@@ -19,14 +19,14 @@ namespace homebrew_kind {
 
 void show(ToolChip* chip, bool homebrew)
 {
-    chip->set_value(homebrew ? "playshelf/tabs/homebrew"_i18n : "playshelf/library/kind_games"_i18n);
+    chip->set_value(homebrew ? "pulka/tabs/homebrew"_i18n : "pulka/library/kind_games"_i18n);
     chip->set_active(homebrew);
 }
 
 void pick(bool homebrew, std::function<void(bool)> then)
 {
-    const std::vector<std::string> labels = { "playshelf/library/kind_games"_i18n, "playshelf/tabs/homebrew"_i18n };
-    ui::pick("playshelf/library/kind"_i18n, labels, homebrew ? 1 : 0, [then](int i) {
+    const std::vector<std::string> labels = { "pulka/library/kind_games"_i18n, "pulka/tabs/homebrew"_i18n };
+    ui::pick("pulka/library/kind"_i18n, labels, homebrew ? 1 : 0, [then](int i) {
         klog::info("homebrew", "kind chosen: {}", i == 1 ? "homebrew" : "games");
         then(i == 1);
     });
@@ -117,7 +117,7 @@ void HomebrewPanel::load()
 {
     this->waiting = true;
     klog::debug("homebrew", "reading the homebrew list");
-    ui::set_text(this->status, "playshelf/homebrew/reading"_i18n);
+    ui::set_text(this->status, "pulka/homebrew/reading"_i18n);
     const std::string asked = this->server.id;
     homebrew_flow::load(this->server, ui::guarded(this->alive, [this, asked](std::shared_ptr<const homebrew_flow::Loaded> d, std::string why) {
         this->waiting = false;
@@ -150,7 +150,7 @@ void HomebrewPanel::rebuild()
         klog::debug("homebrew", "rebuild: no data, failed \"{}\"", this->why_failed);
         this->shown_count = 0;
         if (!this->waiting && !this->why_failed.empty())
-            ui::set_text(this->status, aurore::getStr("playshelf/homebrew/failed", this->why_failed));
+            ui::set_text(this->status, aurore::getStr("pulka/homebrew/failed", this->why_failed));
         return;
     }
     const auto& items = this->data->list.items;
@@ -166,9 +166,9 @@ void HomebrewPanel::rebuild()
     std::string key = this->query + (this->installed_only ? "\n1\n" : "\n0\n") + std::to_string((int)this->order) + "\n";
     for (size_t i : keep) key += std::string(items[i].entry.id) + "|" + std::to_string((int)homebrew_flow::standing(items[i])) + "\n";
     this->shown_count = keep.size();
-    ui::set_text(this->status, items.empty()    ? "playshelf/homebrew/none"_i18n
-                               : keep.empty()   ? (this->installed_only && this->query.empty() ? "playshelf/homebrew/none_installed"_i18n : " ")
-                                                : aurore::getStr("playshelf/homebrew/count", keep.size(), this->data->server.name));
+    ui::set_text(this->status, items.empty()    ? "pulka/homebrew/none"_i18n
+                               : keep.empty()   ? (this->installed_only && this->query.empty() ? "pulka/homebrew/none_installed"_i18n : " ")
+                                                : aurore::getStr("pulka/homebrew/count", keep.size(), this->data->server.name));
     if (key == this->built_key) {
         klog::verbose("homebrew", "rebuild skipped: {} item(s) unchanged", keep.size());
         return;
@@ -188,7 +188,7 @@ void HomebrewPanel::rebuild()
     for (size_t i : keep) updates += homebrew_flow::standing(items[i]) == homebrew_flow::Standing::Update;
     if (updates > 0) {
         // One pill to bring every update, above the tiles.
-        auto* all = new ToolChip("download", "playshelf/homebrew/update_all"_i18n);
+        auto* all = new ToolChip("download", "pulka/homebrew/update_all"_i18n);
         all->set_value(std::to_string(updates));
         all->set_active(true);
         all->setMarginBottom(12);
@@ -230,12 +230,12 @@ GameTile* HomebrewPanel::make_tile(size_t index)
     tile->set_name(item.name);
     switch (homebrew_flow::standing(item)) {
     case homebrew_flow::Standing::Update:
-        tile->set_detail("playshelf/homebrew/update_available"_i18n);
+        tile->set_detail("pulka/homebrew/update_available"_i18n);
         tile->set_detail_color("cadran/amber");
         tile->set_badge("download", "cadran/amber");
         break;
     case homebrew_flow::Standing::Installed:
-        tile->set_detail("playshelf/homebrew/installed"_i18n);
+        tile->set_detail("pulka/homebrew/installed"_i18n);
         tile->set_detail_color("cadran/teal");
         tile->set_badge("check", "cadran/teal");
         break;
@@ -283,17 +283,17 @@ void HomebrewPanel::open_item(size_t index)
 
     using Choice = ui::Choice;
     std::vector<Choice> lines;
-    lines.emplace_back(st == homebrew_flow::Standing::New      ? "playshelf/homebrew/install"_i18n
-                       : st == homebrew_flow::Standing::Update ? "playshelf/homebrew/update"_i18n
-                                                               : "playshelf/homebrew/reinstall"_i18n,
+    lines.emplace_back(st == homebrew_flow::Standing::New      ? "pulka/homebrew/install"_i18n
+                       : st == homebrew_flow::Standing::Update ? "pulka/homebrew/update"_i18n
+                                                               : "pulka/homebrew/reinstall"_i18n,
                        ui::guarded(this->alive, [this, index]() { this->install(index); }), "download");
     // A port needs the user's own game data (SPEC.md 8.6): one more line
     // looks for it on the SD card.
     if (item.entry.port)
-        lines.emplace_back("playshelf/homebrew/check_data"_i18n, ui::guarded(this->alive, [this, index]() { this->check_data(index); }),
+        lines.emplace_back("pulka/homebrew/check_data"_i18n, ui::guarded(this->alive, [this, index]() { this->check_data(index); }),
                            "eye");
     if (st != homebrew_flow::Standing::New)
-        lines.emplace_back("playshelf/homebrew/remove"_i18n, ui::guarded(this->alive, [this, item_id]() { this->remove(item_id); }),
+        lines.emplace_back("pulka/homebrew/remove"_i18n, ui::guarded(this->alive, [this, item_id]() { this->remove(item_id); }),
                            "trash", "", "", Choice::Tone::DANGER);
     ui::pick_actions(item.name, lines, about);
 }
@@ -306,12 +306,12 @@ void HomebrewPanel::install(size_t index)
     }
     if (homebrew_flow::busy()) {
         klog::warn("homebrew", "install refused: another operation is running");
-        ui::info("playshelf/homebrew/busy"_i18n);
+        ui::info("pulka/homebrew/busy"_i18n);
         return;
     }
     const std::string name = this->data->list.items[index].name;
     klog::info("homebrew", "install asked: item {}", std::string(this->data->list.items[index].entry.id));
-    aurore::Dialog*   dialog = ui::dialog(aurore::getStr("playshelf/homebrew/installing", name));
+    aurore::Dialog*   dialog = ui::dialog(aurore::getStr("pulka/homebrew/installing", name));
     dialog->open();
     homebrew_flow::install(this->data, index, ui::guarded(this->alive, [this, dialog, name](std::string why) {
         dialog->close();
@@ -321,9 +321,9 @@ void HomebrewPanel::install(size_t index)
         }
         if (!why.empty()) klog::warn("homebrew", "install failed: {}", why);
         else klog::info("homebrew", "install done");
-        if (!why.empty()) ui::error(aurore::getStr("playshelf/homebrew/install_failed", name), why);
+        if (!why.empty()) ui::error(aurore::getStr("pulka/homebrew/install_failed", name), why);
         else {
-            std::string line = aurore::getStr("playshelf/homebrew/installed_ok", name);
+            std::string line = aurore::getStr("pulka/homebrew/installed_ok", name);
             if (!homebrew_flow::origin().empty()) line += "\n" + homebrew_flow::origin();
             if (const std::string note = homebrew_flow::exchange_note(); !note.empty()) line += "\n\n" + note;
             ui::info(line);
@@ -341,7 +341,7 @@ void HomebrewPanel::update_all()
     }
     if (homebrew_flow::busy()) {
         klog::warn("homebrew", "update all refused: another operation is running");
-        ui::info("playshelf/homebrew/busy"_i18n);
+        ui::info("pulka/homebrew/busy"_i18n);
         return;
     }
     auto todo = std::make_shared<std::vector<size_t>>();
@@ -361,7 +361,7 @@ void HomebrewPanel::update_step(const std::shared_ptr<std::vector<size_t>>& todo
         this->built_key.clear();
         this->rebuild();
         if (done > 0) {
-            std::string line = aurore::getStr("playshelf/homebrew/updated_all", done);
+            std::string line = aurore::getStr("pulka/homebrew/updated_all", done);
             if (const std::string note = homebrew_flow::exchange_note(); !note.empty()) line += "\n\n" + note;
             ui::info(line);
         }
@@ -369,14 +369,14 @@ void HomebrewPanel::update_step(const std::shared_ptr<std::vector<size_t>>& todo
     }
     const std::string name = this->data->list.items[(*todo)[at]].name;
     klog::debug("homebrew", "update step {}/{}", at + 1, todo->size());
-    aurore::Dialog*   dialog = ui::dialog(aurore::getStr("playshelf/homebrew/updating", name, at + 1, todo->size()));
+    aurore::Dialog*   dialog = ui::dialog(aurore::getStr("pulka/homebrew/updating", name, at + 1, todo->size()));
     dialog->open();
     homebrew_flow::install(this->data, (*todo)[at], ui::guarded(this->alive, [this, dialog, name, todo, at, done](std::string why) {
         dialog->close();
         this->built_key.clear();
         if (!why.empty() && why != homebrew_flow::DECLINED) {
             klog::warn("homebrew", "update step {} failed: {}", at + 1, why);
-            ui::error(aurore::getStr("playshelf/homebrew/install_failed", name), why);
+            ui::error(aurore::getStr("pulka/homebrew/install_failed", name), why);
             this->rebuild();
             return;
         }
@@ -392,7 +392,7 @@ void HomebrewPanel::remove(const std::string& id)
     }
     const std::string why = homebrew_flow::remove(id);
     klog::info("homebrew", "removal of {}: {}", id, why.empty() ? "done" : why);
-    if (!why.empty()) ui::error("playshelf/homebrew/remove_failed"_i18n, why);
+    if (!why.empty()) ui::error("pulka/homebrew/remove_failed"_i18n, why);
     this->built_key.clear();
     this->rebuild();
 }
@@ -402,20 +402,20 @@ void HomebrewPanel::check_data(size_t index)
     if (!this->data || index >= this->data->list.items.size()) return;
     const std::string name = this->data->list.items[index].name;
     klog::info("homebrew", "check of the game data asked: item {}", std::string(this->data->list.items[index].entry.id));
-    aurore::Dialog*   dialog = ui::dialog("playshelf/homebrew/checking_data"_i18n);
+    aurore::Dialog*   dialog = ui::dialog("pulka/homebrew/checking_data"_i18n);
     dialog->open();
     homebrew_flow::check_data(this->data->list.items[index], ui::guarded(this->alive, [dialog, name](lantern_app::PortData got) {
         dialog->close();
         klog::debug("homebrew", "data check: error \"{}\", ready {}, unverified {}, {} missing", got.error, got.ready, got.unverified,
                     got.missing.size());
         if (!got.error.empty()) {
-            ui::error(aurore::getStr("playshelf/homebrew/data_failed", name), got.error);
+            ui::error(aurore::getStr("pulka/homebrew/data_failed", name), got.error);
         } else if (got.ready) {
-            ui::info(aurore::getStr(got.unverified ? "playshelf/homebrew/data_unverified" : "playshelf/homebrew/data_ready", name));
+            ui::info(aurore::getStr(got.unverified ? "pulka/homebrew/data_unverified" : "pulka/homebrew/data_ready", name));
         } else {
             std::string lines;
             for (const std::string& m : got.missing) lines += (lines.empty() ? "" : "\n") + m;
-            ui::info(aurore::getStr("playshelf/homebrew/data_missing", name, lines));
+            ui::info(aurore::getStr("pulka/homebrew/data_missing", name, lines));
         }
     }));
 }

@@ -7,7 +7,7 @@
     iconInterpolation="linear">
 
     <ScrollView
-        title="@i18n/playshelf/dev/report_title"
+        title="@i18n/pulka/dev/report_title"
         icon="@res/img/app_icon.png"
         width="auto"
         height="auto"

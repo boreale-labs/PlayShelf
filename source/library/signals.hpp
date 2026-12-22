@@ -59,7 +59,7 @@ constexpr uint64_t STEAM_TRUSTED = 50;
 constexpr uint64_t IGDB_TRUSTED = 20;
 
 // A wide picture of a game, asked of wsrv.nl (an image cache and resize service in
-// the European Union) which asks IGDB's image service: PlayShelf never contacts
+// the European Union) which asks IGDB's image service: Pulka never contacts
 // IGDB itself. `w` × `h` at most, a JPEG; "" when the game has no art.
 std::string art_url(const GameSignals& game, int w, int h);
 

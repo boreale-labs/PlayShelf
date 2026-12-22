@@ -432,7 +432,7 @@ bool read_entries(const std::string& zip_path, std::vector<Entry>* out, std::str
         en.name.assign((const char*)c + 46, name_len);
         at += 46 + name_len + extra + comment;
         if (flags & 0x0001) return fail(why, "the archive is encrypted");
-        if (en.method != 0 && en.method != 8) return fail(why, "the archive uses a compression PlayShelf does not read");
+        if (en.method != 0 && en.method != 8) return fail(why, "the archive uses a compression Pulka does not read");
         if (!safe_name(en.name)) return fail(why, "the archive holds a file it cannot be written as: " + en.name.substr(0, 64));
         en.name = rebuilt(en.name);
         en.folder = en.name.back() == '/';

@@ -1,4 +1,4 @@
-# clang-tidy on PlayShelf's own sources: CI's clang-tidy workflow
+# clang-tidy on Pulka's own sources: CI's clang-tidy workflow
 # (.github/workflows/clang-tidy.yml) runs it on the files a pull request
 # changes, on every file of source/ for a push to main, and with the static
 # analyzer's path checks once a week; its findings are a report on the run
@@ -55,7 +55,7 @@ CheckOptions:
   bugprone-reserved-identifier.AllowedIdentifiers: '_POSIX_C_SOURCE;_GNU_SOURCE;_DEFAULT_SOURCE;_XOPEN_SOURCE'
   cert-dcl37-c.AllowedIdentifiers: '_POSIX_C_SOURCE;_GNU_SOURCE;_DEFAULT_SOURCE;_XOPEN_SOURCE'
   cert-dcl51-cpp.AllowedIdentifiers: '_POSIX_C_SOURCE;_GNU_SOURCE;_DEFAULT_SOURCE;_XOPEN_SOURCE'
-# PlayShelf's headers only: Aurore's (a system include path) stay out.
+# Pulka's headers only: Aurore's (a system include path) stay out.
 HeaderFilterRegex: '/source/.*\.(h|hpp)$'
 WarningsAsErrors: ''
 FormatStyle: none

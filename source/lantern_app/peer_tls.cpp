@@ -3,7 +3,7 @@
 
 #include "util/klog.hpp"
 
-#ifdef PLAYSHELF_PEER_TLS
+#ifdef PULKA_PEER_TLS
 
 #include <cerrno>
 #include <chrono>

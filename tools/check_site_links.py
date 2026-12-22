@@ -14,7 +14,7 @@ e-mail address. With, for this site:
 - the simulator (simulator/), built apart (web/README.md): not walked, the
   links into it not followed;
 - 404.html, served at any address: its links start from SITE_BASE (a pull
-  request's preview, /PlayShelf/pr-<n>/), not from where the file is;
+  request's preview, /Pulka/pr-<n>/), not from where the file is;
 - a preview (SITE_NOINDEX=1) counts no one: no tracker.
 - the page chrome (library/boreale-site, "The page chrome (v4)"): one header
   with the name's menu and the nav, the call to action (the simulator) before

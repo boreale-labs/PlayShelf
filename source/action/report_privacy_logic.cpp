@@ -19,7 +19,7 @@ using std::string_view;
 constexpr size_t npos = string_view::npos;
 constexpr size_t USER_TAG = 16;   // local_backups::user_tag
 
-// The sites PlayShelf and the kit ask by themselves: they name nobody.
+// The sites Pulka and the kit ask by themselves: they name nobody.
 constexpr string_view PUBLIC[] = {
     "github.com", "githubusercontent.com", "nlib.cc", "ghostland.at", "jsdelivr.net", "wsrv.nl", "boreale.dev",
     "fortheusers.org", "nintendo.com", "nintendo.net", "ko-fi.com", "gnu.org",
@@ -27,7 +27,7 @@ constexpr string_view PUBLIC[] = {
 
 // Words the journal and the reports use: a server named so is not replaced.
 constexpr string_view COMMON[] = {
-    "playshelf", "playguard", "lantern", "ownfoil", "cyberfoil", "sphaira", "boreale", "atlas", "github", "server",
+    "pulka", "playguard", "lantern", "ownfoil", "cyberfoil", "sphaira", "boreale", "atlas", "github", "server",
     "servers", "serveur", "switch", "nintendo", "console", "home", "library", "catalogue", "games", "nas", "local",
     "lan", "wan", "test", "main", "default",
 };

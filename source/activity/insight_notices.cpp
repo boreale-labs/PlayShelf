@@ -51,7 +51,7 @@ void read_told()
     }
     klog::debug("notices", "news.json read: {} byte(s)", text.size());
     if (library::TellBook::newer(text)) {
-        aurore::Logger::warning("notices: {} is from a newer PlayShelf, left as it is", told_file());
+        aurore::Logger::warning("notices: {} is from a newer Pulka, left as it is", told_file());
         s_told_newer = true;
     } else if (!s_told.from_json(text)) {
         aurore::Logger::warning("notices: {} not read", told_file());
@@ -76,7 +76,7 @@ std::string day_text(uint32_t date)
 {
     const unsigned d = date % 100, m = date / 100 % 100;
     if (m < 1 || m > 12) return "";
-    return aurore::getStr("playshelf/notices/day", d, aurore::getStr(std::format("cadran/months/{}", m)));
+    return aurore::getStr("pulka/notices/day", d, aurore::getStr(std::format("cadran/months/{}", m)));
 }
 
 // What an entry about these games is about, whatever its words, the order of the
@@ -107,7 +107,7 @@ void library_with(library::Filter::State state)
 
 void publish(const insights::Snapshot& s)
 {
-    const std::string see = "playshelf/notices/see"_i18n;
+    const std::string see = "pulka/notices/see"_i18n;
     klog::debug("notices", "publishing: {} update(s), {} DLC(s), {} added, {} wished, {} missing", s.updates, s.dlcs, s.added.size(),
                 s.wished.size(), s.missing.size());
 
@@ -119,15 +119,15 @@ void publish(const insights::Snapshot& s)
             if (library::state_of(p.title(), p.data->fetch.catalog, *installed).update_available) with.push_back(p);
         klog::debug("notices", "updates notice: {} to get, {} with an update to run", s.updates, with.size());
         notices::set("updates", notices::Level::Action,
-                     count_text(s.updates, "playshelf/notices/updates_one", "playshelf/notices/updates"),
-                     names(with, [](const insights::Pick& p) { return p.title().name; }), "playshelf/home/update_all"_i18n,
+                     count_text(s.updates, "pulka/notices/updates_one", "pulka/notices/updates"),
+                     names(with, [](const insights::Pick& p) { return p.title().name; }), "pulka/home/update_all"_i18n,
                      []() { insights::update_all(); });
     } else {
         notices::clear("updates");
     }
     if (s.dlcs) {
         klog::debug("notices", "DLC notice: {} missing", s.dlcs);
-        notices::set("dlcs", notices::Level::Action, count_text(s.dlcs, "playshelf/notices/dlcs_one", "playshelf/notices/dlcs"), "",
+        notices::set("dlcs", notices::Level::Action, count_text(s.dlcs, "pulka/notices/dlcs_one", "pulka/notices/dlcs"), "",
                      see, []() { library_with(library::Filter::State::DlcsMissing); });
     } else
         notices::clear("dlcs");
@@ -136,7 +136,7 @@ void publish(const insights::Snapshot& s)
     if (!s.added.empty()) {
         klog::debug("notices", "new games notice: {} added", s.added.size());
         notices::set("new_games", notices::Level::Info,
-                     count_text(s.added.size(), "playshelf/notices/new_games_one", "playshelf/notices/new_games"),
+                     count_text(s.added.size(), "pulka/notices/new_games_one", "pulka/notices/new_games"),
                      names(s.added, [](const insights::Pick& p) { return p.title().name; }), see,
                      []() { ui::open_tab(tabs::home); },
                      print_of(s.added, [](const insights::Pick& p) {
@@ -154,8 +154,8 @@ void publish(const insights::Snapshot& s)
         const auto   data = w.found.data;
         const size_t index = w.found.index;
         klog::verbose("notices", "wished {:016X} is on a server, not installed", w.id);
-        notices::set(id, notices::Level::Action, aurore::getStr("playshelf/notices/wished", w.name, data->server.name),
-                     "playshelf/notices/wished_detail"_i18n, see, [data, index]() { game_page::open(data, index); });
+        notices::set(id, notices::Level::Action, aurore::getStr("pulka/notices/wished", w.name, data->server.name),
+                     "pulka/notices/wished_detail"_i18n, see, [data, index]() { game_page::open(data, index); });
     }
     for (const std::string& id : s_wished)
         if (!wished.contains(id)) {
@@ -182,8 +182,8 @@ void publish(const insights::Snapshot& s)
             const std::string id = std::format("out.{:016x}.{}", w.id, run_day);
             klog::verbose("notices", "wished {:016X} is out (run day {})", w.id, run_day);
             news.insert(id);
-            notices::set(id, notices::Level::Info, aurore::getStr("playshelf/notices/out", w.name),
-                         aurore::getStr("playshelf/notices/out_on", day_text(run_day)), data ? see : "", open, std::to_string(run_day));
+            notices::set(id, notices::Level::Info, aurore::getStr("pulka/notices/out", w.name),
+                         aurore::getStr("pulka/notices/out_on", day_text(run_day)), data ? see : "", open, std::to_string(run_day));
         }
     }
     for (const std::string& id : s_news)
@@ -217,13 +217,13 @@ void publish(const insights::Snapshot& s)
             if (found.data) open = [data = found.data, index = found.index]() { game_page::open(data, index); };
             std::string title, detail;
             if (fresh) {
-                title = aurore::getStr("playshelf/notices/atlas_new", name);
-                detail = n.why == library::News::Why::Alike ? aurore::getStr("playshelf/notices/atlas_new_like", insights::name_of(n.like))
-                                                            : aurore::getStr("playshelf/notices/atlas_new_series", n.series);
+                title = aurore::getStr("pulka/notices/atlas_new", name);
+                detail = n.why == library::News::Why::Alike ? aurore::getStr("pulka/notices/atlas_new_like", insights::name_of(n.like))
+                                                            : aurore::getStr("pulka/notices/atlas_new_series", n.series);
             } else {
-                title = aurore::getStr("playshelf/notices/trend", name);
-                detail = n.why == library::News::Why::Wished ? aurore::getStr("playshelf/notices/trend_detail", n.now)
-                                                             : aurore::getStr("playshelf/notices/trend_series", n.series, n.now);
+                title = aurore::getStr("pulka/notices/trend", name);
+                detail = n.why == library::News::Why::Wished ? aurore::getStr("pulka/notices/trend_detail", n.now)
+                                                             : aurore::getStr("pulka/notices/trend_series", n.series, n.now);
             }
             notices::set(id, notices::Level::Info, title, detail, found.data ? see : "", open, std::to_string(run_day));
         }
@@ -241,7 +241,7 @@ void publish(const insights::Snapshot& s)
     if (!s.missing.empty()) {
         klog::debug("notices", "missing updates notice: {}", s.missing.size());
         notices::set("missing_updates", notices::Level::Info,
-                     count_text(s.missing.size(), "playshelf/notices/missing_one", "playshelf/notices/missing"),
+                     count_text(s.missing.size(), "pulka/notices/missing_one", "pulka/notices/missing"),
                      names(s.missing, [](const insights::Missing& m) { return m.name; }), "", nullptr,
                      print_of(s.missing, [](const insights::Missing& m) { return std::format("{:016x}.{}", m.id, m.newest); }));
     } else
@@ -250,10 +250,10 @@ void publish(const insights::Snapshot& s)
     // The SD card nearly full: ignored or not, over once there is room again.
     if (insights::nearly_full(s.space)) {
         klog::warn("notices", "SD card nearly full: {} free of {} byte(s)", s.space.free, s.space.total);
-        notices::set("storage", notices::Level::Action, "playshelf/notices/storage"_i18n,
-                     aurore::getStr("playshelf/storage/free_of", library_flow::size_text(s.space.free),
+        notices::set("storage", notices::Level::Action, "pulka/notices/storage"_i18n,
+                     aurore::getStr("pulka/storage/free_of", library_flow::size_text(s.space.free),
                                   library_flow::size_text(s.space.total)),
-                     "playshelf/notices/make_room"_i18n, []() { StorageActivity::open(); });
+                     "pulka/notices/make_room"_i18n, []() { StorageActivity::open(); });
     } else if (s.space.known)
         notices::resolved("storage");
     else
@@ -269,13 +269,13 @@ void publish(const insights::Snapshot& s)
     const auto downloads = []() { ui::open_tab(tabs::downloads); };
     if (done)
         notices::set("downloads_done", notices::Level::Info,
-                     count_text(done, "playshelf/notices/downloads_done_one", "playshelf/notices/downloads_done"), "", see,
+                     count_text(done, "pulka/notices/downloads_done_one", "pulka/notices/downloads_done"), "", see,
                      downloads, std::to_string(done));
     else
         notices::resolved("downloads_done");   // the next ones are told, be they as many
     if (failed)
         notices::set("downloads_failed", notices::Level::Action,
-                     count_text(failed, "playshelf/notices/downloads_failed_one", "playshelf/notices/downloads_failed"), "",
+                     count_text(failed, "pulka/notices/downloads_failed_one", "pulka/notices/downloads_failed"), "",
                      see, downloads);
     else
         notices::clear("downloads_failed");

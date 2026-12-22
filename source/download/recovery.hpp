@@ -1,5 +1,5 @@
 // recovery — what to do with a download that failed or stands still: why
-// it failed (the cause read from its error), whether PlayShelf tries again
+// it failed (the cause read from its error), whether Pulka tries again
 // by itself (a network cut, a busy server: 10 s, 30 s then 2 min later,
 // from where the journal stands), and what the user can do about it
 // otherwise (try the server's other address, change the server's profile,
@@ -34,7 +34,7 @@ enum class Cause : uint8_t
     NoSpace,       // not enough free space on the SD card
     Corrupt,       // a content damaged (its hash, its size): the server's file, likely
     Unsigned,      // a content not signed by Nintendo
-    ServerGone,    // the job's server removed from PlayShelf (SERVER_GONE)
+    ServerGone,    // the job's server removed from Pulka (SERVER_GONE)
     Other,
 };
 
@@ -46,7 +46,7 @@ const char* cause_name(Cause c);   // "network", "server", …: the strings' key
 // The error of a job whose server is no longer in servers.json.
 extern const char* const SERVER_GONE;
 
-// Seconds before PlayShelf tries again by itself, after `attempts` tries of
+// Seconds before Pulka tries again by itself, after `attempts` tries of
 // its own already: nothing when it does not (the cause needs the user, or
 // the tries are spent).
 std::optional<int> retry_delay(Cause c, int attempts);

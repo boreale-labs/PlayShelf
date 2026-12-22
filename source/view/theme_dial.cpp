@@ -5,9 +5,9 @@ namespace
 {
 // Its lines (white at half its alpha over the navy, the navy whole on white),
 // the day's track, and its teal (the glow and the day's arc).
-constexpr const char* LINE  = "playshelf/dial/line";
-constexpr const char* TRACK = "playshelf/dial/track";
-constexpr const char* TEAL  = "playshelf/dial/teal";
+constexpr const char* LINE  = "pulka/dial/line";
+constexpr const char* TRACK = "pulka/dial/track";
+constexpr const char* TEAL  = "pulka/dial/teal";
 }   // namespace
 
 void ThemeDial::declare()

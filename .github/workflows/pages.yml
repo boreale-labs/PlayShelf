@@ -1,6 +1,6 @@
 name: pages
 
-# Publishes PlayShelf's website on GitHub Pages (site/README.md), with GitHub
+# Publishes Pulka's website on GitHub Pages (site/README.md), with GitHub
 # Actions as its source (Settings › Pages › Source: GitHub Actions): main's
 # `site` artifact (web.yml) at the root, and each open pull request's (web.yml
 # called by build.yml, once that run has ended) in pr-<number>/, with its link
@@ -148,7 +148,7 @@ jobs:
           url="${SITE%/}/pr-$pr/"
           sim="${url}simulator/"
           shots="${sim}shots/"
-          marker='<!-- playshelf-web-simulator -->'
+          marker='<!-- pulka-web-simulator -->'
           body=$(cat <<EOF
           $marker
           ### 🕹️ Preview of this pull request

@@ -191,7 +191,7 @@ void test_nlib()
     // A size out of the API's range.
     CHECK(nlib_icon_url(0x0100000000010000, 29).empty() && nlib_icon_url(0x0100000000010000, 4097).empty());
 
-    // Its language: PlayShelf's, its region dropped; English for another.
+    // Its language: Pulka's, its region dropped; English for another.
     CHECK(nlib_language("fr-CA") == "fr" && nlib_language("pt-BR") == "pt" && nlib_language("zh-Hant") == "zh");
     CHECK(nlib_language("en-US") == "en" && nlib_language("ja") == "ja" && nlib_language("pl") == "en");
     CHECK(nlib_details_url(0x01007EF00011E000, "fr-CA") ==

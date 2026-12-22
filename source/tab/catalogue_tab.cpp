@@ -73,12 +73,12 @@ constexpr const char* HORDERS[] = { "name", "updates", "largest" };
 
 std::string homebrew_order_text(size_t order)
 {
-    return aurore::getStr(std::string("playshelf/library/sort_values/") + HORDERS[order]);
+    return aurore::getStr(std::string("pulka/library/sort_values/") + HORDERS[order]);
 }
 
 std::string order_text(size_t order)
 {
-    return aurore::getStr(std::string("playshelf/library/sort_values/") + ORDERS[order]);
+    return aurore::getStr(std::string("pulka/library/sort_values/") + ORDERS[order]);
 }
 
 // What a cover says under the name: installed (an update to get, in
@@ -88,7 +88,7 @@ void show_detail(GameTile* tile, const library::Title& t, const library::Catalog
 {
     const library::TitleState st = library::state_of(t, catalog, installed);
     if (st.base) {
-        tile->set_detail(st.update_available ? "playshelf/library/update_available"_i18n : "playshelf/library/installed"_i18n);
+        tile->set_detail(st.update_available ? "pulka/library/update_available"_i18n : "pulka/library/installed"_i18n);
         tile->set_detail_color(st.update_available ? "cadran/amber" : "cadran/teal");
         tile->set_badge(st.update_available ? "download" : "check", st.update_available ? "cadran/amber" : "cadran/teal");
         return;
@@ -96,9 +96,9 @@ void show_detail(GameTile* tile, const library::Title& t, const library::Catalog
     tile->set_badge(nullptr, nullptr);
     tile->set_detail_color("cadran/text3");
     std::string text = library_flow::size_text(t.size);
-    if (t.base < 0) text = "playshelf/library/no_base"_i18n;   // alone: both do not fit under a cover
-    else if (t.dlcs.size() == 1) text += " · " + "playshelf/library/dlc_count_one"_i18n;
-    else if (!t.dlcs.empty()) text += " · " + aurore::getStr("playshelf/library/dlc_count", t.dlcs.size());
+    if (t.base < 0) text = "pulka/library/no_base"_i18n;   // alone: both do not fit under a cover
+    else if (t.dlcs.size() == 1) text += " · " + "pulka/library/dlc_count_one"_i18n;
+    else if (!t.dlcs.empty()) text += " · " + aurore::getStr("pulka/library/dlc_count", t.dlcs.size());
     tile->set_detail(text);
 }
 
@@ -118,8 +118,8 @@ CatalogueTab::CatalogueTab()
     klog::debug("catalogue", "catalogue tab built");
     homebrew_panel = std::make_unique<HomebrewPanel>(homebrew, status);
     cadran::kit::Empty empty = cadran::kit::empty("shelf");
-    empty.title->setText("playshelf/library/empty_title"_i18n);
-    empty.text->setText("playshelf/library/empty_text"_i18n);
+    empty.title->setText("pulka/library/empty_title"_i18n);
+    empty.text->setText("pulka/library/empty_text"_i18n);
     auto* row = new aurore::Box(aurore::Axis::ROW);
     row->setMarginTop(20);
     row->setJustifyContent(aurore::JustifyContent::CENTER);
@@ -138,8 +138,8 @@ CatalogueTab::CatalogueTab()
         cadran::kit::fit_button(b);
     };
     auto saved = ui::guarded(this->alive, [this](const std::string& saved_id) { this->after_saved(saved_id); });
-    button("playshelf/library/add_server"_i18n, [saved]() { library_flow::add(saved); });
-    button("playshelf/library/discover"_i18n, [saved]() { library_flow::discover(saved); });
+    button("pulka/library/add_server"_i18n, [saved]() { library_flow::add(saved); });
+    button("pulka/library/discover"_i18n, [saved]() { library_flow::discover(saved); });
     cadran::kit::wrap(row);
     empty.box->addView(row);
     empty.box->setMarginTop(40);
@@ -153,11 +153,11 @@ CatalogueTab::CatalogueTab()
     }));
     // The controls, a pill each.
     server_cell = new ToolChip("server", "");
-    kind_cell = new ToolChip("gamepad", "playshelf/library/kind"_i18n);
-    search_cell = new ToolChip("eye", "playshelf/library/search"_i18n);
-    sort_cell = new ToolChip("list", "playshelf/library/sort"_i18n);
-    filter_cell = new ToolChip("tools", "playshelf/filters/row"_i18n);
-    section_cell = new ToolChip("folder", "playshelf/library/section"_i18n);
+    kind_cell = new ToolChip("gamepad", "pulka/library/kind"_i18n);
+    search_cell = new ToolChip("eye", "pulka/library/search"_i18n);
+    sort_cell = new ToolChip("list", "pulka/library/sort"_i18n);
+    filter_cell = new ToolChip("tools", "pulka/filters/row"_i18n);
+    section_cell = new ToolChip("folder", "pulka/library/section"_i18n);
     for (ToolChip* c : { server_cell, kind_cell, search_cell, sort_cell, filter_cell, section_cell }) bar->addView(c);
     cadran::kit::wrap(bar);
     server_cell->registerClickAction([this](aurore::View*) {
@@ -203,12 +203,12 @@ CatalogueTab::CatalogueTab()
         }
         return true;
     });
-    this->registerAction("playshelf/library/search"_i18n, aurore::BUTTON_Y, [this](aurore::View*) {
+    this->registerAction("pulka/library/search"_i18n, aurore::BUTTON_Y, [this](aurore::View*) {
         klog::info("catalogue", "Y: search");
         if (this->server()) this->search();
         return true;
     });
-    this->registerAction("playshelf/library/reload"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
+    this->registerAction("pulka/library/reload"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
         klog::info("catalogue", "X: reload, {}", s_homebrew ? "homebrew" : "games");
         if (!this->server()) return true;
         if (s_homebrew) this->homebrew_panel->reload();
@@ -266,11 +266,11 @@ void CatalogueTab::refresh()
     }
     server_cell->set_value(s->name);
     homebrew_kind::show(kind_cell, s_homebrew);
-    search_cell->set_value(s_query.empty() ? "playshelf/library/search_all"_i18n : s_query);
+    search_cell->set_value(s_query.empty() ? "pulka/library/search_all"_i18n : s_query);
     search_cell->set_active(!s_query.empty());
     sort_cell->set_value(s_homebrew ? homebrew_order_text(s_horder) : order_text(s_order));
     const std::string filtered = filter_sheet::summary(s_filter);
-    filter_cell->set_value(filtered.empty() ? "playshelf/filters/none"_i18n : filtered);
+    filter_cell->set_value(filtered.empty() ? "pulka/filters/none"_i18n : filtered);
     filter_cell->set_active(!filtered.empty());
     if (s_homebrew) {
         // The homebrew in place of the games: nothing of the games' view.
@@ -310,7 +310,7 @@ void CatalogueTab::load(bool again)
         else klog::debug("catalogue", "catalogue loaded: {} title(s)", l->titles.size());
         // Another server shown meanwhile: its catalogue read now (this one's
         // stays for when it comes back).
-        if (asked == s_server_id) this->why_failed = l ? "" : why.empty() ? "playshelf/library/not_trusted"_i18n : why;
+        if (asked == s_server_id) this->why_failed = l ? "" : why.empty() ? "pulka/library/not_trusted"_i18n : why;
         this->refresh();
     }));
     this->show_status();
@@ -323,20 +323,20 @@ void CatalogueTab::show_status()
     std::string text;
     const char* color = "cadran/text3";
     if (library_flow::loading()) {
-        text = "playshelf/library/loading"_i18n;
+        text = "pulka/library/loading"_i18n;
     } else if (!this->why_failed.empty()) {
-        text = aurore::getStr("playshelf/library/failed", this->why_failed);
+        text = aurore::getStr("pulka/library/failed", this->why_failed);
         color = "cadran/coral";
     } else if (this->shown_data) {
         const lantern_app::Fetched& f = this->shown_data->fetch;
-        text = aurore::getStr(f.on_lan ? "playshelf/library/count_lan" : "playshelf/library/count_wan",
+        text = aurore::getStr(f.on_lan ? "pulka/library/count_lan" : "pulka/library/count_wan",
                             this->selection.size(), this->shown_data->titles.size());
-        if (f.catalog.truncated) text += "\n" + "playshelf/library/truncated"_i18n;
+        if (f.catalog.truncated) text += "\n" + "pulka/library/truncated"_i18n;
         if (needs_facts()) {
             size_t known = 0;
             for (const library::Title& t : this->shown_data->titles)
                 if (t.id && nlib_flow::book().find(t.id)) known++;
-            text += "\n" + aurore::getStr("playshelf/filters/known", known, this->shown_data->titles.size());
+            text += "\n" + aurore::getStr("pulka/filters/known", known, this->shown_data->titles.size());
         }
         if (!f.catalog.motd.empty()) text += "\n" + f.catalog.motd;
     }
@@ -355,7 +355,7 @@ void CatalogueTab::build_grid(bool force)
     const bool sections = data && data->fetch.catalog.sections.size() > 1;
     ui::set_visible(section_cell, sections);
     if (sections) {
-        std::string name = "playshelf/library/section_all"_i18n;
+        std::string name = "pulka/library/section_all"_i18n;
         for (const library::Section& sec : data->fetch.catalog.sections)
             if (sec.id == s_section) name = sec.title;
         section_cell->set_value(name);
@@ -546,7 +546,7 @@ void CatalogueTab::add_shelves()
         header->setMarginBottom(4);
         header->setMarginLeft(8);
         header->addView(cadran::kit::display(
-            genre.empty() ? "playshelf/library/shelf_unknown"_i18n : nlib_flow::genre_name(genre), 24,
+            genre.empty() ? "pulka/library/shelf_unknown"_i18n : nlib_flow::genre_name(genre), 24,
             genre.empty() ? "cadran/text2" : "cadran/text"));
         auto* count = new aurore::Box(aurore::Axis::ROW);
         count->setHeight(26);
@@ -569,8 +569,8 @@ void CatalogueTab::add_shelves()
         // The whole genre: the grid, filtered by it.
         if (games.size() > SHELF_MAX && !genre.empty()) {
             auto* all = new GameTile();
-            all->set_name("playshelf/library/shelf_all"_i18n);
-            all->set_detail(aurore::getStr("playshelf/library/shelf_games", games.size()));
+            all->set_name("pulka/library/shelf_all"_i18n);
+            all->set_detail(aurore::getStr("pulka/library/shelf_games", games.size()));
             all->set_detail_color("cadran/teal");
             const std::string g = genre;
             // The grid built again once this click is over (it frees this cover).
@@ -609,39 +609,39 @@ void CatalogueTab::server_sheet()
                                  s_section.clear();
                                  this->refresh();
                              }),
-                             "server", "", "playshelf/library/group_servers"_i18n);
+                             "server", "", "pulka/library/group_servers"_i18n);
     }
     if (const library::Server* s = this->server()) {
         const library::Server copy = *s;
-        choices.emplace_back("playshelf/library/reload"_i18n, ui::guarded(this->alive, [this]() {
+        choices.emplace_back("pulka/library/reload"_i18n, ui::guarded(this->alive, [this]() {
                                  klog::info("catalogue", "server menu: reload");
                                  this->load(true);
                              }),
-                             "refresh", "", "playshelf/library/group_this"_i18n);
-        choices.emplace_back("playshelf/library/edit_server"_i18n, [copy, saved]() { library_flow::edit(copy, saved); },
-                             "pencil", "", "playshelf/library/group_this"_i18n);
+                             "refresh", "", "pulka/library/group_this"_i18n);
+        choices.emplace_back("pulka/library/edit_server"_i18n, [copy, saved]() { library_flow::edit(copy, saved); },
+                             "pencil", "", "pulka/library/group_this"_i18n);
         // The server's services, once its catalogue is read.
         if (const auto data = this->shown_data; data && services_flow::offered(*data)) {
             if (data->fetch.cheats)
-                choices.emplace_back("playshelf/services/cheats"_i18n, [data]() { services_flow::cheats(data); }, "code", "",
-                                     "playshelf/library/group_this"_i18n);
+                choices.emplace_back("pulka/services/cheats"_i18n, [data]() { services_flow::cheats(data); }, "code", "",
+                                     "pulka/library/group_this"_i18n);
             if (data->fetch.saves)
-                choices.emplace_back("playshelf/services/saves"_i18n, [data]() { services_flow::saves(data); }, "save", "",
-                                     "playshelf/library/group_this"_i18n);
+                choices.emplace_back("pulka/services/saves"_i18n, [data]() { services_flow::saves(data); }, "save", "",
+                                     "pulka/library/group_this"_i18n);
             if (data->fetch.requests)
-                choices.emplace_back("playshelf/services/requests"_i18n, [data]() { services_flow::requests(data); }, "plus", "",
-                                     "playshelf/library/group_this"_i18n);
+                choices.emplace_back("pulka/services/requests"_i18n, [data]() { services_flow::requests(data); }, "plus", "",
+                                     "pulka/library/group_this"_i18n);
         }
     }
     if (this->servers.size() < library::MAX_SERVERS) {
-        choices.emplace_back("playshelf/library/add_server"_i18n, [saved]() { library_flow::add(saved); }, "plus", "",
-                             "playshelf/library/group_add"_i18n);
-        choices.emplace_back("playshelf/library/discover"_i18n, [saved]() { library_flow::discover(saved); }, "globe",
-                             "", "playshelf/library/group_add"_i18n);
+        choices.emplace_back("pulka/library/add_server"_i18n, [saved]() { library_flow::add(saved); }, "plus", "",
+                             "pulka/library/group_add"_i18n);
+        choices.emplace_back("pulka/library/discover"_i18n, [saved]() { library_flow::discover(saved); }, "globe",
+                             "", "pulka/library/group_add"_i18n);
     }
     const library::Server* s = this->server();
     klog::debug("catalogue", "server menu: {} choice(s)", choices.size());
-    ui::pick_actions("playshelf/library/server"_i18n, choices, s ? s->name : "");
+    ui::pick_actions("pulka/library/server"_i18n, choices, s ? s->name : "");
 }
 
 void CatalogueTab::pick_sort()
@@ -649,7 +649,7 @@ void CatalogueTab::pick_sort()
     if (s_homebrew) {
         std::vector<std::string> names;
         for (size_t i = 0; i < std::size(HORDERS); i++) names.push_back(homebrew_order_text(i));
-        ui::pick("playshelf/library/sort"_i18n, names, (int)s_horder, ui::guarded(this->alive, [this](int i) {
+        ui::pick("pulka/library/sort"_i18n, names, (int)s_horder, ui::guarded(this->alive, [this](int i) {
                      klog::info("catalogue", "homebrew order {} -> {}", s_horder, i);
                      s_horder = (size_t)i;
                      this->refresh();
@@ -658,7 +658,7 @@ void CatalogueTab::pick_sort()
     }
     std::vector<std::string> labels;
     for (size_t i = 0; i < std::size(ORDERS); i++) labels.push_back(order_text(i));
-    ui::pick("playshelf/library/sort"_i18n, labels, (int)s_order, ui::guarded(this->alive, [this](int i) {
+    ui::pick("pulka/library/sort"_i18n, labels, (int)s_order, ui::guarded(this->alive, [this](int i) {
                  klog::info("catalogue", "sort order {} -> {}", s_order, i);
                  s_order = (size_t)i;
                  this->refresh();
@@ -684,7 +684,7 @@ void CatalogueTab::pick_section()
         klog::debug("catalogue", "section picker: no catalogue loaded");
         return;
     }
-    std::vector<std::string> labels = { "playshelf/library/section_all"_i18n };
+    std::vector<std::string> labels = { "pulka/library/section_all"_i18n };
     std::vector<std::string> ids = { "" };
     int                      selected = 0;
     for (const library::Section& sec : data->fetch.catalog.sections) {
@@ -692,7 +692,7 @@ void CatalogueTab::pick_section()
         labels.push_back(sec.title.empty() ? sec.id : sec.title);
         ids.push_back(sec.id);
     }
-    ui::pick("playshelf/library/section"_i18n, labels, selected, ui::guarded(this->alive, [this, ids](int i) {
+    ui::pick("pulka/library/section"_i18n, labels, selected, ui::guarded(this->alive, [this, ids](int i) {
                  klog::info("catalogue", "section {} chosen", i);
                  s_section = ids[(size_t)i];
                  this->refresh();
@@ -710,7 +710,7 @@ void CatalogueTab::pick_kind()
 
 void CatalogueTab::search()
 {
-    ui::prompt_text("playshelf/library/search"_i18n, s_query, 64, ui::guarded(this->alive, [this](const std::string& q) {
+    ui::prompt_text("pulka/library/search"_i18n, s_query, 64, ui::guarded(this->alive, [this](const std::string& q) {
                         klog::info("catalogue", "search set: {} char(s)", q.size());
                         s_query = q;
                         this->refresh();

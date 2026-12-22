@@ -1,5 +1,5 @@
 {
-    "title": "PlayShelf",
+    "title": "Pulka",
     "loading": {
         "tagline": "Je gamebibliotheek, gewoon op de console"
     },
@@ -101,7 +101,7 @@
         "open_in_title": "{} openen in",
         "open_in_none": "Geen launcher gevonden op de SD-kaart. SeedSwap, nx2-flow, N Launcher en NX2 BreRun worden gezocht in /switch.",
         "open_in_manual": "Open {} via het homebrewmenu.",
-        "open_in_seedswap_body": "SeedSwap leest {} nog niet. Toevoegen aan dump_dirs in de config.ini van SeedSwap? Je andere instellingen blijven behouden en er wordt een kopie bewaard als config.ini.playshelf.bak.",
+        "open_in_seedswap_body": "SeedSwap leest {} nog niet. Toevoegen aan dump_dirs in de config.ini van SeedSwap? Je andere instellingen blijven behouden en er wordt een kopie bewaard als config.ini.pulka.bak.",
         "open_in_seedswap_yes": "Toevoegen en openen",
         "open_in_seedswap_failed": "De instellingen van SeedSwap zijn niet gewijzigd: {}",
         "open_in_seedswap_no_config": "SeedSwap heeft nog geen instellingenmap op de kaart: open het één keer en probeer het opnieuw.",
@@ -223,12 +223,12 @@
     },
     "check": {
         "action": "Bestanden controleren",
-        "body": "PlayShelf leest elk bestand van {} en vergelijkt het met de controlesom. Bij een grote game duurt dat een paar minuten.",
+        "body": "Pulka leest elk bestand van {} en vergelijkt het met de controlesom. Bij een grote game duurt dat een paar minuten.",
         "go": "Controleren",
         "heading": "Bestanden controleren",
         "ok": "{}: alle {} bestanden zijn intact.",
         "bad": "{}: {} van {} bestanden zijn beschadigd:\n\n{}\n\nVerwijder de game en installeer hem opnieuw vanuit je bibliotheek.",
-        "bad_repair": "{}: {} van {} bestanden zijn beschadigd:\n\n{}\n\nPlayShelf kan ze verwijderen en opnieuw installeren vanuit je bibliotheek ({} MB te downloaden). Nu herstellen?",
+        "bad_repair": "{}: {} van {} bestanden zijn beschadigd:\n\n{}\n\nPulka kan ze verwijderen en opnieuw installeren vanuit je bibliotheek ({} MB te downloaden). Nu herstellen?",
         "repair_go": "Herstellen",
         "repair_queued": "{}: het herstel staat in de downloadwachtrij.",
         "not_here": "{} staat niet op de SD-kaart. Alleen games op de SD-kaart kunnen worden gecontroleerd.",
@@ -308,8 +308,8 @@
     },
     "about": {
         "changelog_full": "Volledige lijst met wijzigingen",
-        "section_support": "PlayShelf steunen",
-        "support_note": "PlayShelf is gratis, open source en zonder advertenties. Heb je er iets aan, dan kun je de ontwikkeling steunen: scan een code met je telefoon (selecteer hem om te vergroten).",
+        "section_support": "Pulka steunen",
+        "support_note": "Pulka is gratis, open source en zonder advertenties. Heb je er iets aan, dan kun je de ontwikkeling steunen: scan een code met je telefoon (selecteer hem om te vergroten).",
         "whats_new_close": "Doorgaan",
         "credit_base": "Gebouwd op",
         "version_newer": "{} ({} beschikbaar)",
@@ -318,7 +318,7 @@
     "prefs": {
         "section_tabs": "Tabbladen in de zijbalk",
         "tabs_note": "Start en Voorkeuren blijven altijd staan. Een verborgen tabblad behoudt zijn instellingen en een melding die het opent, toont het tot de volgende start.",
-        "link_publish": "Status van PlayShelf publiceren (Boréale-agent)",
+        "link_publish": "Status van Pulka publiceren (Boréale-agent)",
         "agent_ntp": "Tijdserver",
         "effects_values": {
             "full": "Altijd volledig",
@@ -346,8 +346,8 @@
         "hint": "Taal en thema"
     },
     "notices": {
-        "newer_files": "Bestanden van een nieuwere PlayShelf",
-        "newer_files_detail": "Ongewijzigd gelaten en niet gelezen: {}. Werk PlayShelf bij om ze te gebruiken.",
+        "newer_files": "Bestanden van een nieuwere Pulka",
+        "newer_files_detail": "Ongewijzigd gelaten en niet gelezen: {}. Werk Pulka bij om ze te gebruiken.",
         "see": "Bekijken",
         "updates_one": "1 update te halen",
         "updates": "{} updates te halen",
@@ -466,7 +466,7 @@
         "find_none": "{} staat niet meer in de catalogus van de server",
         "found_toast": "Teruggevonden: {}",
         "found_same": "De catalogus geeft nog hetzelfde adres: {} wordt opnieuw geprobeerd",
-        "no_patches_body": "PlayShelf vindt sys-patch noch sigpatches op deze console: een game die zonder geïnstalleerd is, start misschien niet.\n\nToch installeren?",
+        "no_patches_body": "Pulka vindt sys-patch noch sigpatches op deze console: een game die zonder geïnstalleerd is, start misschien niet.\n\nToch installeren?",
         "no_patches_go": "Toch installeren",
         "cheats_body": "{} heeft cheats geïnstalleerd. De update verandert de versie van de game, dus ze werken niet meer totdat je die voor de nieuwe versie installeert.\n\nDe update toch installeren?",
         "risk_body": "Games installeren op een console die online kan gaan, geeft kans op een ban door Nintendo.\n\n{}\n\nToch installeren?",
@@ -491,14 +491,14 @@
             "server_gone": "server verwijderd"
         },
         "help": {
-            "network": "De verbinding met de server is verbroken. PlayShelf probeert het zelf drie keer opnieuw, vanaf waar het stopte.",
-            "server": "De server kan nu niet antwoorden. PlayShelf probeert het zelf drie keer opnieuw, vanaf waar het stopte.",
+            "network": "De verbinding met de server is verbroken. Pulka probeert het zelf drie keer opnieuw, vanaf waar het stopte.",
+            "server": "De server kan nu niet antwoorden. Pulka probeert het zelf drie keer opnieuw, vanaf waar het stopte.",
             "auth": "De server heeft deze console geweigerd: koppel hem opnieuw in het profiel van de server.",
-            "gone": "De server heeft het pakket niet meer op dit adres: het is misschien hernoemd of verplaatst. PlayShelf kan het opnieuw zoeken in de catalogus van de server.",
+            "gone": "De server heeft het pakket niet meer op dit adres: het is misschien hernoemd of verplaatst. Pulka kan het opnieuw zoeken in de catalogus van de server.",
             "certificate": "De sleutel van de server is niet de vertrouwde. Is de server opnieuw geïnstalleerd, vergeet dan zijn sleutel in zijn profiel en vertrouw hem opnieuw.",
             "no_space": "De SD-kaart heeft niet genoeg vrije ruimte voor dit pakket: maak ruimte vrij en probeer het opnieuw.",
             "corrupt": "Een inhoud van het pakket is niet wat hij moet zijn: het bestand op de server is misschien beschadigd.",
-            "server_gone": "De bibliotheekserver van deze download is uit PlayShelf verwijderd: verwijder de download of voeg de server opnieuw toe."
+            "server_gone": "De bibliotheekserver van deze download is uit Pulka verwijderd: verwijder de download of voeg de server opnieuw toe."
         },
         "saves_before_update": "Savegames kopiëren vóór een update",
         "sd_launcher": "Ik heb een launcher voor NUP-pakketten",
@@ -558,7 +558,7 @@
         "atlas_updating": "Bijwerken…",
         "atlas_refresh": "Nu opnieuw lezen",
         "atlas_unread": "niet gelezen",
-        "atlas_about": "PlayShelf leest de bestanden van Atlas één keer per dag opnieuw. Hieronder staat de dag waarop elk is gemaakt; een bestand zonder dag is nog niet gelezen (die komen alleen van Atlas, en helemaal niet als Atlas-gegevens uit staan)."
+        "atlas_about": "Pulka leest de bestanden van Atlas één keer per dag opnieuw. Hieronder staat de dag waarop elk is gemaakt; een bestand zonder dag is nog niet gelezen (die komen alleen van Atlas, en helemaal niet als Atlas-gegevens uit staan)."
     },
     "game": {
         "rebuilt": "Update ingebouwd",
@@ -726,7 +726,7 @@
         "newest": "Nieuw op je servers",
         "for_you": "Voor jou",
         "for_you_line": "Op basis van wat je speelt",
-        "welcome_title": "Welkom bij PlayShelf",
+        "welcome_title": "Welkom bij Pulka",
         "welcome_text": "Voeg je bibliotheekserver toe om je games te bekijken en te installeren: nieuwe games, wat je games missen en vergelijkbare games verschijnen hier.",
         "recent": "Onlangs gespeeld",
         "recent_line": "Op deze console",
@@ -853,13 +853,13 @@
         "consent_yes": "Toch installeren",
         "console": {
             "refused": "{} is gemaakt voor de Switch 2\n\nDeze console is een Switch 1, waarop het niet werkt. Er is niets geïnstalleerd.",
-            "this_unknown": "{} is gemaakt voor de Switch 2\n\nPlayShelf kan niet zien of deze console er een is. Op een Switch 1 werkt het niet.",
+            "this_unknown": "{} is gemaakt voor de Switch 2\n\nPulka kan niet zien of deze console er een is. Op een Switch 1 werkt het niet.",
             "switch1": "{} is gemaakt voor de Switch 1\n\nDeze console is een Switch 2: het start misschien niet of laat het systeem crashen.",
             "unmarked": "{} is niet gemarkeerd voor de Switch 2\n\nHet is gemaakt voor de Switch 1, of met vroege Switch 2-tools. Op deze Switch 2 start het misschien niet of laat het het systeem crashen.",
-            "unknown": "Voor welke console is {} gemaakt?\n\nPlayShelf kan het niet zien. Is het voor de Switch 1, dan start het misschien niet op deze Switch 2 of laat het het systeem crashen.",
+            "unknown": "Voor welke console is {} gemaakt?\n\nPulka kan het niet zien. Is het voor de Switch 1, dan start het misschien niet op deze Switch 2 of laat het het systeem crashen.",
             "other": "De server heeft ook een versie voor deze console: {}.",
             "install_other": "Die versie installeren",
-            "unsaid": "PlayShelf kon niet zien voor welke console het gemaakt is."
+            "unsaid": "Pulka kon niet zien voor welke console het gemaakt is."
         }
     },
     "compress": {
@@ -872,7 +872,7 @@
         "decide_keep": "Gecomprimeerd spel houden (de oude bestanden worden gewist)",
         "decide_later": "Later beslissen (eerst het spel starten)",
         "decide_revert": "Terug naar het origineel",
-        "done": "{} is gecomprimeerd. Start het via het HOME-menu om het te proberen en kom dan hier terug: PlayShelf vraagt of je het wilt houden. Tot die tijd blijven de oude bestanden bewaard.",
+        "done": "{} is gecomprimeerd. Start het via het HOME-menu om het te proberen en kom dan hier terug: Pulka vraagt of je het wilt houden. Tot die tijd blijven de oude bestanden bewaard.",
         "failed": "{} kon niet worden gecomprimeerd",
         "failed_tail": "\n\nHet spel is zoals het was.",
         "go": "Comprimeren",
@@ -928,18 +928,18 @@
         "own_key_info": "{}\n\nAls een andere console vraagt of je deze vertrouwt, moet die dezelfde vingerafdruk tonen.",
         "row": "Vertrouwde consoles",
         "none": "Geen",
-        "none_info": "Er is geen console vastgezet. Als een andere console in je netwerk een bestand heeft dat je installeert, vraagt PlayShelf of je die vertrouwt: zet die vast en die verschijnt hier.",
-        "info": "PlayShelf haalt er bestanden vandaan zonder te vragen. Kies er een om die te vergeten.",
+        "none_info": "Er is geen console vastgezet. Als een andere console in je netwerk een bestand heeft dat je installeert, vraagt Pulka of je die vertrouwt: zet die vast en die verschijnt hier.",
+        "info": "Pulka haalt er bestanden vandaan zonder te vragen. Kies er een om die te vergeten.",
         "plain": "Geen certificaat",
         "since": "Vastgezet op {}",
         "forget": "Deze console vergeten",
-        "forget_body": "{} vergeten?\n\nPlayShelf vraagt het opnieuw voordat het er een bestand vandaan haalt.",
+        "forget_body": "{} vergeten?\n\nPulka vraagt het opnieuw voordat het er een bestand vandaan haalt.",
         "forget_failed": "Deze console kon niet worden vergeten: schrijven naar de SD-kaart is mislukt.",
         "exchange": "Uitwisseling met andere consoles",
         "paused_restricted": "Gepauzeerd door ouderlijk toezicht",
         "paused_unreadable": "Gepauzeerd: ouderlijk toezicht niet leesbaar",
-        "comm_restricted": "Het ouderlijk toezicht van deze console beperkt communicatie met anderen: PlayShelf geeft geen bestanden aan andere consoles en haalt er geen op.\n\nHet delen gaat vanzelf verder zodra de beperkingen met de pincode zijn opgeheven of deze is uitgezet. Je server blijft gewoon werken.",
-        "comm_unreadable": "Het ouderlijk toezicht van deze console kon niet worden gelezen. Voor de zekerheid geeft PlayShelf geen bestanden aan andere consoles en haalt het er geen op.\n\nJe server blijft gewoon werken."
+        "comm_restricted": "Het ouderlijk toezicht van deze console beperkt communicatie met anderen: Pulka geeft geen bestanden aan andere consoles en haalt er geen op.\n\nHet delen gaat vanzelf verder zodra de beperkingen met de pincode zijn opgeheven of deze is uitgezet. Je server blijft gewoon werken.",
+        "comm_unreadable": "Het ouderlijk toezicht van deze console kon niet worden gelezen. Voor de zekerheid geeft Pulka geen bestanden aan andere consoles en haalt het er geen op.\n\nJe server blijft gewoon werken."
     },
     "export": {
         "button": "Exporteren",

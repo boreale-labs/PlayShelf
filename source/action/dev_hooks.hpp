@@ -1,5 +1,5 @@
-// dev_hooks — what PlayShelf shows in Aurore's developer tools: counters in
-// the Profiler (the download queue, the bell) and a "PlayShelf" panel at the
+// dev_hooks — what Pulka shows in Aurore's developer tools: counters in
+// the Profiler (the download queue, the bell) and a "Pulka" panel at the
 // foot of the Inspector (boreale-labs/Aurore hooks, lot 8). Both cost nothing
 // while the tools are off: the counters are read once per measured frame, the
 // panel is drawn only while the inspector is open.

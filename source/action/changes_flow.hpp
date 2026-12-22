@@ -3,7 +3,7 @@
 // the wishlist's games out today, the games new on the Switch and the
 // trends that moved (library/news). Fetched through jsDelivr once a day while config popular_online
 // allows it, only when Atlas' index.json says it changed
-// (action/insights_index), kept in cache_dir(). Not shipped with PlayShelf:
+// (action/insights_index), kept in cache_dir(). Not shipped with Pulka:
 // news goes stale, so a cached file older than STALE is not shown. Read off
 // the UI thread; the book is the UI thread's.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).

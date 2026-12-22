@@ -1,7 +1,7 @@
-// PreferencesTab — PlayShelf itself: boreale-kit's "App" lines (language,
+// PreferencesTab — Pulka itself: boreale-kit's "App" lines (language,
 // theme, palette and text size as tiles, visual effects, the look shared with
 // the other homebrews), the start tab, the intro, the seasonal decor and the
-// monthly "Support PlayShelf" reminder; the other homebrews' notices and the
+// monthly "Support Pulka" reminder; the other homebrews' notices and the
 // Boréale agent; how downloads run; the title database
 // (action/titledb_flow: fetched, its sources in their order; the icons it
 // lacks asked of Nlib API or not); Home's suggestions put away

@@ -15,7 +15,7 @@ namespace
 {
 namespace fs = std::filesystem;
 
-const fs::path ROOT = fs::temp_directory_path() / "playshelf_cache_purge";
+const fs::path ROOT = fs::temp_directory_path() / "pulka_cache_purge";
 constexpr time_t DAY = 24 * 3600;
 
 void put(const fs::path& p, int days_old)

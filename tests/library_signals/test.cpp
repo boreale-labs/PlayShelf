@@ -195,7 +195,7 @@ void test_names_any()
     CHECK(!names_any(b, { B }) && !names_any(b, {}) && !names_any(SignalBook{}, { A }));
 }
 
-// The copy PlayShelf ships with (resources/data/games.json, made by
+// The copy Pulka ships with (resources/data/games.json, made by
 // tools/atlas_copies.py): read, and with titledb's names. similar.json is
 // not shipped (megabytes): only fetched.
 void test_shipped()

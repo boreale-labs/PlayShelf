@@ -1,7 +1,7 @@
 // verify_title — an installed title read back and checked: every content its
 // record lists is on the console, has the size the record says, and its SHA-256
 // is the id it is stored under (an NCA's id is the first 16 bytes of its hash,
-// for every package PlayShelf, or any installer that checks, installs). Nothing
+// for every package Pulka, or any installer that checks, installs). Nothing
 // is written. What it finds says what to install again (repair).
 // Plain C++ so the host tests can run it (tests/verify_title).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).

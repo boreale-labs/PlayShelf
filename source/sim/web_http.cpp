@@ -2,7 +2,7 @@
 // page cannot reach most servers without their CORS headers, so every
 // request is answered as a console without a connection, but those the demo
 // answers (sim/sim_demo.hpp: its library server, Atlas, Nlib API, a
-// title database). The PLAYSHELF_SIM_* folders the *_net.cpp files read
+// title database). The PULKA_SIM_* folders the *_net.cpp files read
 // still answer first.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/http.hpp"

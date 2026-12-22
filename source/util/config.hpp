@@ -1,4 +1,4 @@
-// config — small persistent settings in sd:/config/playshelf/config.json.
+// config — small persistent settings in sd:/config/pulka/config.json.
 // Every key, its values and default: docs/config.md (keep it in step).
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #pragma once
@@ -36,7 +36,7 @@ struct Config : kit_settings::Settings
     bool redraw_on_demand = true;      // the screen is drawn when something changed (and once a second), not every frame (main.cpp)
     std::string library_view = "grid";         // the Library's games: "grid" (covers) or "list" (Ⓨ switches)
 
-    bool        link_publish     = true;   // PlayShelf's state goes out through the Boréale agent, the registry file says so (action/link_flow, action/registry)
+    bool        link_publish     = true;   // Pulka's state goes out through the Boréale agent, the registry file says so (action/link_flow, action/registry)
     bool        look_shared      = true;   // the look shared with the other Boréale homebrews (action/shared_look)
     bool        share_files = false;   // this console serves its homebrew files to the other consoles of the network (action/peer_flow)
     bool        compression = false;   // the storage screen offers to compress a game (action/compress_flow)
@@ -57,12 +57,12 @@ struct Config : kit_settings::Settings
     // and for a game's page: its details, banner, screenshots (action/nlib_flow).
     bool nlib_api = true;
     // Home's popular games: popular.json fetched again once a day (else the
-    // one PlayShelf came with).
+    // one Pulka came with).
     bool popular_online = true;
     // IGDB's wide picture on a game's page, asked of wsrv.nl (only with popular_online too).
     bool atlas_pictures = true;
     // The newest crash file (logs/crashes/) already said: a newer one means
-    // PlayShelf closed unexpectedly since.
+    // Pulka closed unexpectedly since.
     std::string crash_seen;
 };
 
@@ -72,9 +72,9 @@ constexpr int    SCHEMA             = 1;
 // The time server (kit_settings ntp_server) and the ones saved (custom_servers): a DNS name, ten at most.
 constexpr size_t MAX_HOST           = 253;
 constexpr size_t MAX_CUSTOM_SERVERS = 10;
-// The languages PlayShelf is translated into, after "system" (the console's
+// The languages Pulka is translated into, after "system" (the console's
 // own): Aurore's Cadran's (ui::LANGUAGES), each with
-// resources/i18n/<code>/playshelf.json here. tools/check_resources.py
+// resources/i18n/<code>/pulka.json here. tools/check_resources.py
 // checks it.
 inline constexpr const auto& LANGUAGES = ui::LANGUAGES;
 // What theme may be, in the pickers' order: the console's own, then the two
@@ -105,7 +105,7 @@ constexpr int LOG_KEEP_FILES[] = { 1, 2, 3, 5, 10 };
 // aside as config.json.bad (paths::put_aside: the previous .bad is kept as
 // .bad.1), and the defaults are used. When it cannot be moved, snapshot()
 // refuses to write for the rest of the session rather than replace it.
-// Newer: a file of a newer schema than SCHEMA (a newer PlayShelf's, before
+// Newer: a file of a newer schema than SCHEMA (a newer Pulka's, before
 // going back to this one): the defaults are used and snapshot() refuses to
 // write, so the file stays as that build left it.
 enum class Loaded { Missing, Read, PutAside, Stuck, Newer };
