@@ -27,7 +27,10 @@ The "hiddentabs" scenario starts with Library and About hidden (Start on: Librar
 the arrows skipping them, then Preferences › Tabs in the sidebar showing Library again and hiding Catalogue at once, each
 change in the journal.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs]   (needs DISPLAY, xdotool, ImageMagick)
+The "sheet" scenario opens a game the demo server has a title sheet for (SPEC.md § 7): its page with the server's banner, short text and
+the room it takes once installed, its Details tab with its age ratings, another game's Updates tab with the version names.
+
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PLAYSHELF_SIM_*) are passed
 through; the console time is fixed (PLAYSHELF_SIM_NOW, TZ), the focus glow
 still (PLAYSHELF_SIM_STILL_FOCUS) and the header's version badge on one
@@ -58,7 +61,8 @@ ATLAS = SCENARIO == "atlas"
 JOURNAL = SCENARIO == "journal"
 NUP = SCENARIO == "nup"
 HIDDENTABS = SCENARIO == "hiddentabs"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs"):
+SHEET = SCENARIO == "sheet"
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -450,6 +454,7 @@ JOURNAL_BUDGET = {
     "atlas": (180, 10000, None, None),
     "nup": (180, 12000, None, None),
     "hiddentabs": (300, 16000, None, None),
+    "sheet": (200, 12000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -654,6 +659,30 @@ if NUP:
     key("Return")
     time.sleep(3)
     shot("08_game_placed")
+    finish()
+
+if SHEET:
+    time.sleep(6)                # the demo's sheets come after the catalogue (lantern_app/session.cpp)
+    key("Down", 2)               # the Catalogue
+    time.sleep(2)
+    key("Right")                 # into the Catalogue: the server pill
+    key("Down")                  # the first game: not installed, so its page says what it takes once installed
+    key("Return")
+    time.sleep(3)
+    shot("01_game_sheet")
+    key("r", 2)                  # R twice: Updates, then Details
+    time.sleep(1)
+    key("Down", 4)               # down to the age ratings
+    time.sleep(1)
+    shot("02_game_details")
+    key("Escape")                # back to the Catalogue
+    key("Down")                  # the second row
+    key("Right", 3)              # Orbit Kitchen: a game with an update
+    key("Return")
+    time.sleep(3)
+    key("r")                     # R: Updates, with the version names
+    time.sleep(1)
+    shot("03_game_updates")
     finish()
 
 if ATLAS:
