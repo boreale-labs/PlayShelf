@@ -447,10 +447,22 @@ if (PLAYSHELF_WEB)
     endif ()
 endif ()
 if (PLATFORM_SWITCH)
+    # The .nro is not compressed: the catalogs (indented in the sources) go
+    # into its RomFS as <name>.json.z, which Aurore inflates
+    # (tools/pack_catalogs.py, on the assembled copy). Without Python the
+    # build goes on with the readable ones.
+    find_program(PLAYSHELF_PYTHON NAMES python3 python)
+    if (PLAYSHELF_PYTHON)
+        set(PACK_CATALOGS COMMAND ${PLAYSHELF_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tools/pack_catalogs.py ${MERGED_RESOURCES})
+    else ()
+        message(WARNING "No Python: the catalogs go into the .nro's RomFS as they are (about 1.3 MB larger)")
+        set(PACK_CATALOGS)
+    endif ()
     add_custom_target(${PROJECT_NAME}.nro ALL DEPENDS ${PROJECT_NAME}
         COMMAND ${NX_NACPTOOL_EXE} --create "PlayShelf" "${PROJECT_AUTHOR}"
                 "${APP_VERSION}" ${PROJECT_NAME}.nacp --titleid=${PROJECT_TITLEID}
         ${ASSEMBLE_RESOURCES}
+        ${PACK_CATALOGS}
         COMMAND ${CMAKE_COMMAND} -E remove -f ${MERGED_RESOURCES}/font/aurore_text.ttf ${MERGED_RESOURCES}/font/aurore_buttons.ttf
                 ${MERGED_RESOURCES}/font/OFL-Inter.txt ${MERGED_RESOURCES}/font/OFL-PromptFont.txt
         COMMAND ${NX_ELF2NRO_EXE} ${PROJECT_NAME}.elf ${PROJECT_NAME}.nro

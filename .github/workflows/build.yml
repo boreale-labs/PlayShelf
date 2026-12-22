@@ -166,6 +166,8 @@ jobs:
       # branch) must follow a vX.Y.Z tag: release-pins.yml checks that one.
       - name: Sources
         run: python3 tools/check_sources.py --allow-unreleased-pins .
+      - name: The packed catalogs of the .nro
+        run: python3 tools/test_pack_catalogs.py
       - name: compat.json
         run: python3 tools/gen_compat.py . build/compat.json
       - name: Logs of the suites
