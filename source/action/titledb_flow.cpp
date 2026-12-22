@@ -11,6 +11,7 @@
 #include <mutex>
 #include <sys/statvfs.h>
 
+#include "action/download_job.hpp"
 #include "install/split_stream.hpp"
 #include "library/titles.hpp"
 #include "ui/ui.hpp"
@@ -111,7 +112,7 @@ bool fetch_pack(const std::string& url, const std::string& path, uint64_t size, 
                 const std::function<void(uint64_t)>& progress, std::string* why)
 {
     klog::debug("titledb", "pack {} -> {}: {} byte(s), from {}, {} connection(s)", klog::url_label(url), path, size, from,
-                config::get().connections);
+                download_job::connections_here());
     auto whole = [&]() {
         klog::debug("titledb", "pack in one request: {}", klog::url_label(url));
         return saved(http::download(url, path, (size_t)size, PACK_TIMEOUT,
@@ -119,7 +120,7 @@ bool fetch_pack(const std::string& url, const std::string& path, uint64_t size, 
                                     from, &s_stop),
                      why);
     };
-    const int connections = config::get().connections;
+    const int connections = download_job::connections_here();
     if (connections < 2 || size - from < 2 * install::SPLIT_CHUNK) return whole();
     // A release's asset redirects to a signed address, which expires after
     // a few minutes: asked again every TARGET_AGE, not for every piece.

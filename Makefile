@@ -417,6 +417,10 @@ titledb_store_SRC := $(filter-out tests/%,$(titledb_SRC)) source/titledb/store.c
 # A range over several connections at once, handed on in order.
 split_stream_SRC  := source/install/split_stream.cpp tests/split_stream/test.cpp
 split_stream_LIBS := -pthread
+
+# install/http_source.cpp over http::range() and http::resource_size() of the test's own.
+http_source_SRC  := source/install/http_source.cpp source/install/split_stream.cpp tests/http_source/test.cpp
+http_source_LIBS := -pthread
 # The desktop build's console (sim/sim_install.cpp) behind install::Console.
 install_sim_SRC  := $(filter-out tests/%,$(install_txn_SRC)) source/install/console_core.cpp source/sim/sim_install.cpp \
                     $(KIT)/util/paths.cpp $(KIT)/sim/sim_env.cpp tests/install_sim/test.cpp

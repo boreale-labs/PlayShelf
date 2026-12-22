@@ -50,6 +50,11 @@ struct Hooks
 // The size of `path`, 0 when it is not there.
 uint64_t file_size(const std::string& path);
 
+// The connections a download may open here: the setting's, two at most in
+// applet mode (from the Album), where Aurore opens two sessions of the
+// console's network service: a third request would hold up every other.
+int connections_here();
+
 // Runs `job` on `server` from `fetched` (the file a fetch ahead left, may be
 // missing or short); `snapshot` is the queue, for the placeholders no job
 // owns. On the worker thread.
