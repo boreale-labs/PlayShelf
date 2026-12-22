@@ -558,6 +558,8 @@ int main(int argc, char* argv[])
     notices::start({ .rules = notice_rules::table(),
                      .tabs  = { { tabs::library, "library" }, { tabs::catalogue, "catalogue" },
                                 { tabs::downloads, "downloads" }, { tabs::about, "about" } },
+                     .kind_shown = nullptr,   // every kind is shown
+                     .may_ignore = nullptr,   // nothing to ask before one is ignored
                      // In another language: PlayShelf's own entries said again.
                      .refresh = []() {
                          newer_files::notify();
