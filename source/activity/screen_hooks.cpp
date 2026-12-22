@@ -10,6 +10,7 @@
 #include <aurore/cadran/ui/prefs.hpp>
 
 #include "action/caches_flow.hpp"
+#include "action/component_flow.hpp"
 #include "action/frame_stats_flow.hpp"
 #include "action/log_prefs_flow.hpp"
 #include "bl_cache.h"
@@ -184,6 +185,7 @@ void install_screen_hooks()
         caches_flow::apply();
         frame_stats_flow::apply();
     };
+    a.also_at_start = []() { component_flow::at_start(); };   // a newer agent, once a day when "check every day" is on
     // The icons PlayShelf keeps for the other Boréale homebrews (bl_cache), for the caches section of the report.
     a.icon_cache_stats = [](uint64_t* files, uint64_t* bytes) {
         // Counted, not opened: opening empties a cache of another language.
