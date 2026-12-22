@@ -21,7 +21,7 @@ La stessa schermata propone poi **Aggiorna** quando PlayShelf porta un agente pi
 
 ## Pubblicare lo stato di PlayShelf
 
-*Preferenze › Publish PlayShelf's state (Boréale agent)* decide se PlayShelf parla o no con l'agente. Disattivato, resta in silenzio: niente download, niente spazio libero, niente pulsante, e le sue entità diventano non disponibili. L'agente e gli altri homebrew non ne sono toccati.
+*Preferenze › Pubblica lo stato di PlayShelf (agente Boréale)* decide se PlayShelf parla o no con l'agente. Disattivato, resta in silenzio: niente download, niente spazio libero, niente pulsante, e le sue entità diventano non disponibili. L'agente e gli altri homebrew non ne sono toccati.
 
 ## Da sapere
 

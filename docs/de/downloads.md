@@ -32,21 +32,21 @@ Ein Inhalt, der nicht von Nintendo signiert ist, stoppt sein Paket: Er könnte v
 
 Ein Server kann ein Spiel als **NUP**-Paket anbieten, das Format, das die Launcher der Switch 2 lesen. PlayShelf installiert es nie: es **lädt es in den Ordner `/Games/` der SD-Karte herunter**, und der Launcher, den Sie installiert haben (N Launcher, NX2 BreRun…), startet es.
 
-- Aktivieren Sie **I have a launcher for NUP packages** unter *Einstellungen › Downloads*. Bis dahin steht ein NUP im Katalog als *Needs a launcher* und nichts wird heruntergeladen. Ein Spiel, das der Server als NUP und als installierbares Paket anbietet, erscheint nur einmal, als installierbares.
+- Aktivieren Sie **Ich habe einen Launcher für NUP-Pakete** unter *Optionen › Downloads*. Bis dahin steht ein NUP im Katalog als *Braucht einen Launcher* und nichts wird heruntergeladen. Ein Spiel, das der Server als NUP und als installierbares Paket anbietet, erscheint nur einmal, als installierbares.
 - Die Datei wird als `/Games/<Spiel> [<id>][v<Version>].nup.part` geschrieben und erst umbenannt, wenn ihr SHA-256 dem des Servers entspricht: ein abgebrochener Download hinterlässt nichts, was ein Launcher für ein vollständiges Spiel hält, und läuft dort weiter, wo er stand.
-- Eine FAT32-Karte fasst keine Datei ab 4 GiB. **Split large NUP packages** steht standardmäßig auf **Automatisch**: PlayShelf fragt die Karte einmal ab (es setzt kurz eine temporäre Datei auf 4 GiB und löscht sie wieder) und schreibt ein größeres Paket auf einer FAT32-Karte in Teilen `….nup.001`, `….nup.002`…, auf einer exFAT-Karte als eine Datei. Lässt sich die Karte nicht bestimmen (weniger als etwa 4 GiB frei), werden Teile verwendet. Mit **Immer in Teilen** oder **Nie (eine Datei)** erzwingen Sie die Wahl.
-- Eine neuere Version desselben Spiels ersetzt die älteren Dateien erst, wenn sie vollständig und geprüft ist. **Remove from Games** (auf der Seite des Spiels) löscht die Dateien, nie die Spielstände des Launchers.
+- Eine FAT32-Karte fasst keine Datei ab 4 GiB. **Große NUP-Pakete in Teile aufteilen** steht standardmäßig auf **Automatisch**: PlayShelf fragt die Karte einmal ab (es setzt kurz eine temporäre Datei auf 4 GiB und löscht sie wieder) und schreibt ein größeres Paket auf einer FAT32-Karte in Teilen `….nup.001`, `….nup.002`…, auf einer exFAT-Karte als eine Datei. Lässt sich die Karte nicht bestimmen (weniger als etwa 4 GiB frei), werden Teile verwendet. Mit **Immer in Teilen** oder **Nie (eine Datei)** erzwingen Sie die Wahl.
+- Eine neuere Version desselben Spiels ersetzt die älteren Dateien erst, wenn sie vollständig und geprüft ist. **Aus Games entfernen** (auf der Seite des Spiels) löscht die Dateien, nie die Spielstände des Launchers.
 - Die Liste des Abgelegten ist `sd:/config/playshelf/placed.json`. Nichts wird installiert: das Spiel steht nicht in der Liste der Konsole.
 
 ## Einstellungen
 
 Unter der Warteschlange und in [`config.json`](config.md):
 
-- Die Konsole geht während Downloads nie von selbst in den Ruhemodus (nichts einzustellen). *Einstellungen › Konsole wach halten* hält sie wach, solange PlayShelf läuft. Mit *Controller-Licht* pulsiert die HOME-Leuchte eines rechten Joy-Con oder Pro Controllers während eines Downloads und blinkt bei einem Fehler, bis du diesen Bildschirm öffnest; mit *Haptisches Feedback* vibriert der Controller, wenn ein Download fertig ist oder scheitert.
+- Die Konsole geht während Downloads nie von selbst in den Ruhemodus (nichts einzustellen). *Optionen › Konsole wach halten* hält sie wach, solange PlayShelf läuft. Mit *Controller-Licht* pulsiert die HOME-Leuchte eines rechten Joy-Con oder Pro Controllers während eines Downloads und blinkt bei einem Fehler, bis du diesen Bildschirm öffnest; mit *Haptisches Feedback* vibriert der Controller, wenn ein Download fertig ist oder scheitert.
 - **Homebrews im Netzwerk teilen** (standardmäßig aus): siehe [Server › Homebrew](servers.md#homebrew).
 - **Verbindungen pro Download**, 1 bis 8 (standardmäßig 4): wie viele Anfragen *Von einer URL installieren* (*Info › Hilfe & Diagnose*) gleichzeitig stellt, jede für ein 4-MB-Stück des Pakets. Die Pakete eines Bibliotheksservers werden über eine Verbindung geholt und dort fortgesetzt, wo sie stehen blieben.
 - **Im Voraus laden**: Während ein Paket installiert wird, werden das nächste oder die nächsten zwei auf die SD-Karte geholt, wenn sie Platz für sie und ihre Installation hat; ihre Installation startet dann aus der Datei. Jedes braucht bis zu seiner Installation seine Größe doppelt auf der SD-Karte (standardmäßig aus).
-- **I have a launcher for NUP packages** (standardmäßig aus) und **Split large NUP packages in parts** (standardmäßig an): siehe *NUP-Pakete* oben.
+- **Ich habe einen Launcher für NUP-Pakete** (standardmäßig aus) und **Große NUP-Pakete in Teile aufteilen** (standardmäßig an): siehe *NUP-Pakete* oben.
 
 ## Vor der ersten Installation
 

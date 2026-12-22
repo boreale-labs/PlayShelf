@@ -21,7 +21,7 @@ MQTT 브로커(Home Assistant의 Mosquitto 애드온이면 됩니다), Home Assi
 
 ## PlayShelf의 상태 게시
 
-*환경 설정 › Publish PlayShelf's state (Boréale agent)*는 PlayShelf가 에이전트와 아예 통신할지를 정합니다. 끄면 PlayShelf는 아무것도 보내지 않습니다. 다운로드도, 여유 공간도, 버튼도 없으며 그 엔티티는 사용 불가가 됩니다. 에이전트와 다른 홈브루는 영향을 받지 않습니다.
+*환경 설정 › PlayShelf 상태 게시(Boréale 에이전트)*는 PlayShelf가 에이전트와 아예 통신할지를 정합니다. 끄면 PlayShelf는 아무것도 보내지 않습니다. 다운로드도, 여유 공간도, 버튼도 없으며 그 엔티티는 사용 불가가 됩니다. 에이전트와 다른 홈브루는 영향을 받지 않습니다.
 
 ## 알아 두면 좋은 것
 

@@ -21,7 +21,7 @@ O mesmo ecrã propõe mais tarde **Atualizar** quando o PlayShelf traz um agente
 
 ## Publicar o estado do PlayShelf
 
-*Preferências › Publish PlayShelf's state (Boréale agent)* decide se o PlayShelf fala sequer com o agente. Desativado, fica em silêncio: sem transferências, sem espaço livre, sem botão, e as suas entidades ficam indisponíveis. O agente e os outros homebrews não são afetados.
+*Preferências › Publicar o estado do PlayShelf (agente Boréale)* decide se o PlayShelf fala sequer com o agente. Desativado, fica em silêncio: sem transferências, sem espaço livre, sem botão, e as suas entidades ficam indisponíveis. O agente e os outros homebrews não são afetados.
 
 ## Bom saber
 
