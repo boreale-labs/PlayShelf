@@ -39,6 +39,7 @@
 #include "action/log_logic.hpp"
 #include "action/log_prefs_flow.hpp"
 #include "action/platform_report.hpp"
+#include "action/report_privacy_flow.hpp"
 #include "lantern_app/nup_place.hpp"
 #include "action/notices.hpp"
 #include "action/rollback_flow.hpp"
@@ -464,6 +465,7 @@ int main(int argc, char* argv[])
 
     // What the kit asks of the app's screens, before any opens.
     install_screen_hooks();
+    report_privacy_flow::install();   // the user's servers, out of all that leaves the console
 
     // Preferences first: their language replaces the console's once Aurore
     // has read it (Aurore's Cadran, in Application::init()).

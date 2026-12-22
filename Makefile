@@ -321,6 +321,11 @@ library_titles_SRC := source/library/catalog.cpp source/library/facts.cpp source
 # What is known of the games beyond their catalogue (Nlib API's), kept on
 # the SD card.
 library_facts_SRC := source/library/facts.cpp tests/library_facts/test.cpp
+# The user's servers out of a report and a journal shared, through the kit's own way out.
+report_privacy_SRC := source/action/report_privacy_logic.cpp source/library/servers.cpp source/library/server.cpp $(KIT)/util/outgoing.cpp \
+                      $(KIT)/util/privacy.cpp $(KIT)/util/log_upload.cpp $(KIT)/util/log_files.cpp $(KIT)/util/paths.cpp tests/report_privacy/test.cpp
+report_privacy_CSRC := library/boreale-link/source/bl_kv.c library/boreale-link/source/bl_link_conf.c
+report_privacy_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
 # Whether installing here is risky: emuMMC and the names of Nintendo's servers.
 safety_logic_SRC := source/action/safety_logic.cpp tests/safety_logic/test.cpp
 space_logic_SRC := source/action/space_logic.cpp tests/space_logic/test.cpp
