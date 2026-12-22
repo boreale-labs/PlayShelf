@@ -44,6 +44,10 @@ none of a real game's names, characters or pictures. 24 are on the server,
 
 - **The catalogue**, the server's apps as a Lantern server lists them (`lantern/apps.json`), some with updates
   and add-ons, two as an NSZ.
+- **The title sheets**, what the server says of each game it serves (`lantern/titles/<id>.json`, answered at
+  `/titles?ids=`): its banner (`banners/`), short text, age ratings, players and languages; the apps carry
+  a version name and, for a base game, the room it takes once installed. One game (`"nlib": false` in the table)
+  has no Nlib API answer, so its page is made of the sheet alone.
 - **The packages**, made by `tools/web_demo.cpp` with the install suites'
   builders (`tests/install/packages.hpp`): encrypted with the host tests'
   keys, which the simulated console takes (`source/sim/sim_install.cpp`).

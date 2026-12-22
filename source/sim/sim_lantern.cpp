@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "sim/sim_lantern.hpp"
 
+#include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <ctime>
@@ -125,7 +126,11 @@ class DemoTransport final : public lantern::Transport
         if (!url.starts_with(origin) || sim_demo::dir().empty())
             return lantern::fail(lantern::Category::transport, "simulated: no connection");
         std::string path = url.substr(origin.size());
-        if (const size_t q = path.find_first_of("?#"); q != std::string::npos) path.resize(q);
+        std::string query;
+        if (const size_t q = path.find_first_of("?#"); q != std::string::npos) {
+            query = path.substr(q + 1);
+            path.resize(q);
+        }
         const std::string dir = sim_demo::dir();
         if (path.contains("..")) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
         std::string body;
@@ -146,6 +151,7 @@ class DemoTransport final : public lantern::Transport
             if (!read_file(dir + "/lantern/homebrew.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             return answer(h, 200, body, "application/json");
         }
+        if (path == "/api/lantern/v1/titles") return titles(h, dir, query);
         if (path.starts_with("/files/")) return file(r, h, dir + path);
         return answer(h, 404, "{\"status\": 404}", "application/problem+json");
     }
@@ -174,6 +180,30 @@ class DemoTransport final : public lantern::Transport
         const std::span<const std::byte> bytes(reinterpret_cast<const std::byte*>(body.data()), body.size());
         (void)h.on_body(bytes);
         return {};
+    }
+
+    // § 7.2: the sheets of the games `ids=` names (their 16 hex digits, separated by commas), the
+    // ones the demo has a sheet for in `titles`, the others in `unknown`.
+    static lantern::Result<void> titles(lantern::ResponseHandler& h, const std::string& dir, const std::string& query)
+    {
+        std::string asked;
+        if (query.starts_with("ids=")) asked = query.substr(4);
+        std::string found, unknown;
+        for (size_t at = 0; at < asked.size();) {
+            size_t end = asked.find(',', at);
+            if (end == std::string::npos) end = asked.size();
+            const std::string id = asked.substr(at, end - at);
+            at = end + 1;
+            std::string sheet, file = id;   // the sheets are named by upper-case digits
+            bool        hex = id.size() == 16;
+            for (char& c : file) {
+                hex = hex && std::isxdigit((unsigned char)c);
+                c = (char)std::toupper((unsigned char)c);
+            }
+            if (hex && read_file(dir + "/lantern/titles/" + file + ".json", &sheet)) found += (found.empty() ? "" : ", ") + sheet;
+            else unknown += (unknown.empty() ? "" : ", ") + std::string("\"") + id + "\"";
+        }
+        return answer(h, 200, "{\"schema\": 1, \"titles\": [" + found + "], \"unknown\": [" + unknown + "]}", "application/json");
     }
 
     // A package, whole or from the byte a Range asks for.
