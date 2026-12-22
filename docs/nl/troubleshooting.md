@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 edf5576b6ee2 -->
+<!-- translated from docs/troubleshooting.md, sha256 4fe5476781a4 -->
 # Problemen oplossen
 
 Wat te doen als een catalogus niet kan worden gelezen, een server niet wordt gevonden, een download mislukt of een geïnstalleerde game niet start, en hoe je een rapport verstuurt.
@@ -35,7 +35,7 @@ Het pakket zegt waarom, met wat je kunt doen: zie [Wanneer een download stopt](d
 
 ## Namen of pictogrammen ontbreken
 
-Een game die alleen bekend is op zijn bestandsnaam, haalt zijn naam en pictogram uit de titeldatabase: *Voorkeuren › Titeldatabase › Downloaden*, en af en toe **Nu bijwerken**. Een bron die faalt, zegt het onder *Bronnen*, met de reden. Een pictogram dat nog ontbreekt, komt van Nlib API als de console online is en *Pictogrammen en spelpagina's van Nlib API* aan staat; een game die het niet kent, wordt pas opnieuw gevraagd zodra PlayShelf herstart.
+Een game die alleen bekend is op zijn bestandsnaam, haalt zijn naam en pictogram uit de titeldatabase: *Voorkeuren › Titeldatabase › Downloaden*, en af en toe **Nu bijwerken**. Een bron die faalt, zegt het onder *Bronnen*, met de reden. Een pictogram dat nog ontbreekt, komt van Nlib API als de console online is en *Pictogrammen en spelpagina's van Nlib API* aan staat; een game die het niet kent, wordt pas opnieuw gevraagd zodra PlayShelf herstart. Een bron waarvan de versie een datum van meer dan 45 dagen geleden is, toont *al N dagen niet bijgewerkt* op zijn regel: hij publiceert niets meer, dus de namen van games die sindsdien zijn uitgekomen ontbreken (bijwerken helpt niet; Nlib API of de namen van de server vullen ze aan).
 
 ## Een rapport versturen
 
@@ -46,5 +46,16 @@ Een game die alleen bekend is op zijn bestandsnaam, haalt zijn naam en pictogram
 - Zonder enig netwerk of account kan het rapport de console verlaten als foto's: in de ontwikkelaarsmodus, *Diagnoserapport tonen*, en dan toont **R** het als QR-codes (vier per pagina, het begin van het logboek weggelaten als het er te veel zouden worden). Fotografeer elke code, in willekeurige volgorde, en voer `python3 tools/decode_report.py photo1.jpg photo2.jpg …` uit (vereist `pip install zxing-cpp pillow zstandard`) om het rapport weer samen te stellen; voeg het bestand dat het schrijft toe aan de bugmelding.
 
 Een crash wordt opgeslagen als crashbestand, dat de volgende start meldt en aanbiedt te versturen.
+
+## Het logboek
+
+*Voorkeuren › Logboeken* bepaalt wat PlayShelf opschrijft terwijl het draait, in één bestand per start onder `logs/sessions/` op de SD-kaart:
+
+- **Opgenomen niveau**: *Fout*, *Waarschuwing* en *Info* (de standaard) worden altijd aangeboden. *Debug* (de stappen, met hun duur en codes) en *Uitgebreid* (elke uitwisseling en elke waarde) verschijnen met de ontwikkelaarsmodus aan; zet je die uit, dan gaat het niveau terug naar *Info*. Een bugmelding met Debug is veel makkelijker te lezen.
+- **Grootte van een logbestand** (256 KB tot 2 MB) en **Oudere bestanden bewaard** (1 tot 10): een bestand dat zijn grootte bereikt, wordt gesloten en er begint een nieuw; de oudste boven het gekozen aantal worden verwijderd.
+- **Bewaarde rapporten**, **Rapporten verwijderen na** en **Ruimte voor rapporten**: hoeveel diagnoserapporten en crashbestanden blijven, op aantal, leeftijd en grootte.
+- **Logboek van de app openen** toont de regels van deze start zoals een terminal dat zou doen: de tijd, een letter voor het niveau (in kleur), de module, de tekst, de nieuwste onderaan. **Y** kiest het getoonde niveau, **X** de module; het zijpaneel zoekt, volgt de nieuwste regels live (en pauzeert), springt naar de volgende fout, exporteert wat getoond wordt of deelt het als GitHub-gist; **A** op een regel toont die helemaal.
+
+Het logboek bevat nooit een wachtwoord, een token of de query van een link.
 
 Terug naar de [README](../../README.md).

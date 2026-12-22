@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 edf5576b6ee2 -->
+<!-- translated from docs/troubleshooting.md, sha256 4fe5476781a4 -->
 # Resolução de problemas
 
 O que fazer quando não é possível ler um catálogo, um servidor não é encontrado, uma transferência falha ou um jogo instalado não arranca, e como enviar um relatório.
@@ -35,7 +35,7 @@ O pacote diz porquê, com o que fazer: veja [Quando uma transferência para](dow
 
 ## Faltam nomes ou ícones
 
-Um jogo conhecido apenas pelo nome do ficheiro recebe o seu nome e o seu ícone da base de dados de títulos: *Preferências › Base de dados de títulos › Transferir* e, de vez em quando, **Atualizar agora**. Uma fonte que falha di-lo sob *Fontes*, com o motivo. Um ícone que continua a faltar vem da Nlib API quando a consola está online e *Ícones e páginas de jogo a partir da Nlib API* está ativado; um jogo que ela não conhece só é pedido de novo quando o PlayShelf reinicia.
+Um jogo conhecido apenas pelo nome do ficheiro recebe o seu nome e o seu ícone da base de dados de títulos: *Preferências › Base de dados de títulos › Transferir* e, de vez em quando, **Atualizar agora**. Uma fonte que falha di-lo sob *Fontes*, com o motivo. Um ícone que continua a faltar vem da Nlib API quando a consola está online e *Ícones e páginas de jogo a partir da Nlib API* está ativado; um jogo que ela não conhece só é pedido de novo quando o PlayShelf reinicia. Uma fonte cuja versão é uma data com mais de 45 dias mostra *sem atualização há N dias* na sua linha: deixou de publicar, por isso faltam-lhe os nomes dos jogos lançados desde então (atualizar não resolve; a Nlib API ou os nomes do servidor completam-nos).
 
 ## Enviar um relatório
 
@@ -46,5 +46,16 @@ Um jogo conhecido apenas pelo nome do ficheiro recebe o seu nome e o seu ícone 
 - Sem nenhuma rede nem conta, o relatório pode sair da consola como fotografias: no modo de programador, *Mostrar o relatório de diagnóstico* e depois **R** mostra-o como códigos QR (quatro por página, com o início do registo deixado de fora se fossem demasiados). Fotografe cada código, por qualquer ordem, e execute `python3 tools/decode_report.py photo1.jpg photo2.jpg …` (precisa de `pip install zxing-cpp pillow zstandard`) para reconstituir o relatório; anexe o ficheiro que ele escreve ao relatório de erro.
 
 Uma falha é guardada como um ficheiro de falha, que o arranque seguinte indica e propõe enviar.
+
+## O registo
+
+*Preferências › Registos* define o que o PlayShelf anota enquanto está em execução, num ficheiro por arranque em `logs/sessions/` no cartão SD:
+
+- **Nível registado**: *Erro*, *Aviso* e *Info* (a predefinição) são sempre oferecidos. *Depuração* (os passos, com as suas durações e códigos) e *Detalhado* (cada troca e cada valor) aparecem com o modo de programador ativo; ao desativá-lo, o nível volta a *Info*. Um relatório de erro com Depuração é muito mais fácil de ler.
+- **Tamanho de um ficheiro de registo** (de 256 KB a 2 MB) e **Ficheiros anteriores guardados** (de 1 a 10): um ficheiro que atinge o seu tamanho é fechado e começa um novo; os mais antigos além do número escolhido são apagados.
+- **Relatórios mantidos**, **Apagar relatórios após** e **Espaço para relatórios**: quantos relatórios de diagnóstico e ficheiros de falha ficam, por número, idade e tamanho.
+- **Abrir o registo da app** mostra as linhas deste arranque como um terminal: a hora, uma letra para o nível (a cores), o módulo, o texto, as mais recentes em baixo. **Y** escolhe o nível mostrado, **X** o módulo; o painel lateral pesquisa, segue as linhas mais recentes em direto (e faz pausa), salta para o erro seguinte, exporta o que é mostrado ou partilha-o como gist do GitHub; **A** numa linha mostra-a por inteiro.
+
+O registo nunca contém uma palavra-passe, um token nem os parâmetros de uma ligação.
 
 Voltar ao [README](../../README.md).

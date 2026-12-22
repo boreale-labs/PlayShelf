@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 edf5576b6ee2 -->
+<!-- translated from docs/troubleshooting.md, sha256 4fe5476781a4 -->
 # Solución de problemas
 
 Qué hacer cuando no se puede leer un catálogo, no se encuentra un servidor, falla una descarga o un juego instalado no arranca, y cómo enviar un informe.
@@ -35,7 +35,7 @@ El paquete dice por qué, con lo que hay que hacer: consulta [Cuando se detiene 
 
 ## Faltan nombres o iconos
 
-Un juego conocido solo por el nombre de su archivo toma su nombre y su icono de la base de datos de títulos: *Preferencias › Base de datos de títulos › Descargar*, y después **Actualizar ahora** de vez en cuando. Una fuente que falla lo dice bajo *Fuentes*, con el motivo. Un icono que sigue faltando viene de Nlib API cuando la consola está conectada y *Iconos y fichas de juego desde Nlib API* está activado; un juego que no conoce solo se vuelve a pedir cuando PlayShelf se reinicia.
+Un juego conocido solo por el nombre de su archivo toma su nombre y su icono de la base de datos de títulos: *Preferencias › Base de datos de títulos › Descargar*, y después **Actualizar ahora** de vez en cuando. Una fuente que falla lo dice bajo *Fuentes*, con el motivo. Un icono que sigue faltando viene de Nlib API cuando la consola está conectada y *Iconos y fichas de juego desde Nlib API* está activado; un juego que no conoce solo se vuelve a pedir cuando PlayShelf se reinicia. Una fuente cuya versión es una fecha de hace más de 45 días muestra *sin actualizar desde hace N días* en su línea: ha dejado de publicar, así que le faltan los nombres de los juegos salidos desde entonces (actualizar no sirve; Nlib API o los nombres del servidor los completan).
 
 ## Enviar un informe
 
@@ -46,5 +46,16 @@ Un juego conocido solo por el nombre de su archivo toma su nombre y su icono de 
 - Sin ninguna red ni cuenta, el informe puede salir de la consola en forma de fotografías: en modo desarrollador, *Ver el informe de diagnóstico* y después **R** lo muestra como códigos QR (cuatro por página, sin el principio del registro si fueran demasiados). Fotografía todos los códigos, en cualquier orden, y ejecuta `python3 tools/decode_report.py photo1.jpg photo2.jpg …` (necesita `pip install zxing-cpp pillow zstandard`) para recomponer el informe; adjunta el archivo que escribe al informe de error.
 
 Un fallo se guarda como un archivo de fallo, que el siguiente inicio indica y ofrece enviar.
+
+## El registro
+
+*Preferencias › Registros* define lo que PlayShelf anota mientras funciona, en un archivo por inicio dentro de `logs/sessions/` en la tarjeta SD:
+
+- **Nivel registrado**: *Error*, *Advertencia* e *Info* (el predeterminado) se ofrecen siempre. *Depuración* (los pasos, con sus duraciones y códigos) y *Detallado* (cada intercambio y cada valor) aparecen con el modo desarrollador activado; al desactivarlo, el nivel vuelve a *Info*. Un informe de error con Depuración es mucho más fácil de leer.
+- **Tamaño de un archivo de registro** (de 256 KB a 2 MB) y **Archivos anteriores conservados** (de 1 a 10): un archivo que alcanza su tamaño se cierra y empieza otro; los más antiguos que superan el número elegido se borran.
+- **Informes conservados**, **Borrar informes tras** y **Espacio para informes**: cuántos informes de diagnóstico y archivos de fallo se guardan, por número, antigüedad y tamaño.
+- **Abrir el registro de la app** muestra las líneas de este inicio como lo haría una terminal: la hora, una letra para el nivel (en color), el módulo, el texto, lo más reciente abajo. **Y** elige el nivel mostrado, **X** el módulo; el panel lateral busca, sigue las líneas más recientes en directo (y hace pausa), salta al siguiente error, exporta lo que se muestra o lo comparte como gist de GitHub; **A** sobre una línea la muestra entera.
+
+El registro nunca contiene una contraseña, un token ni los parámetros de un enlace.
 
 Volver al [README](../../README.md).

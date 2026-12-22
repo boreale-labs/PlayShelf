@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 edf5576b6ee2 -->
+<!-- translated from docs/troubleshooting.md, sha256 4fe5476781a4 -->
 # Fehlerbehebung
 
 Was zu tun ist, wenn ein Katalog nicht gelesen werden kann, ein Server nicht gefunden wird, ein Download fehlschlägt oder ein installiertes Spiel nicht startet, und wie du einen Bericht sendest.
@@ -35,7 +35,7 @@ Das Paket sagt, warum, und was zu tun ist: siehe [Wenn ein Download stoppt](down
 
 ## Namen oder Symbole fehlen
 
-Ein Spiel, das nur durch seinen Dateinamen bekannt ist, bekommt seinen Namen und sein Symbol aus der Titeldatenbank: *Optionen › Titeldatenbank › Herunterladen*, dann ab und zu **Jetzt aktualisieren**. Eine Quelle, die fehlschlägt, sagt das unter *Quellen*, mit dem Grund. Ein Symbol, das noch fehlt, kommt von der Nlib API, wenn die Konsole online ist und *Symbole und Spielseiten von Nlib API* an ist; ein Spiel, das sie nicht kennt, wird erst nach einem Neustart von PlayShelf erneut angefragt.
+Ein Spiel, das nur durch seinen Dateinamen bekannt ist, bekommt seinen Namen und sein Symbol aus der Titeldatenbank: *Optionen › Titeldatenbank › Herunterladen*, dann ab und zu **Jetzt aktualisieren**. Eine Quelle, die fehlschlägt, sagt das unter *Quellen*, mit dem Grund. Ein Symbol, das noch fehlt, kommt von der Nlib API, wenn die Konsole online ist und *Symbole und Spielseiten von Nlib API* an ist; ein Spiel, das sie nicht kennt, wird erst nach einem Neustart von PlayShelf erneut angefragt. Eine Quelle, deren Version ein mehr als 45 Tage altes Datum ist, zeigt in ihrer Zeile *nicht aktualisiert seit N Tagen*: Sie veröffentlicht nichts mehr, daher fehlen ihr die Namen der seitdem erschienenen Spiele (Aktualisieren hilft nicht; die Nlib API oder die Namen des Servers springen ein).
 
 ## Einen Bericht senden
 
@@ -46,5 +46,16 @@ Ein Spiel, das nur durch seinen Dateinamen bekannt ist, bekommt seinen Namen und
 - Ganz ohne Netzwerk oder Konto kann der Bericht die Konsole als Fotos verlassen: Im Entwicklermodus zeigt *Diagnosebericht anzeigen*, dann **R**, ihn als QR-Codes (vier pro Seite, der Anfang des Logs wird weggelassen, wenn es zu viele würden). Fotografiere jeden Code, in beliebiger Reihenfolge, und führe `python3 tools/decode_report.py photo1.jpg photo2.jpg …` aus (braucht `pip install zxing-cpp pillow zstandard`), um den Bericht wieder zusammenzusetzen; hänge die Datei, die es schreibt, an den Fehlerbericht an.
 
 Ein Absturz wird als Absturzdatei gespeichert, die der nächste Start meldet und zum Senden anbietet.
+
+## Das Protokoll
+
+*Optionen › Protokolle* legt fest, was PlayShelf aufschreibt, während es läuft, mit einer Datei pro Start unter `logs/sessions/` auf der SD-Karte:
+
+- **Aufgezeichnete Stufe**: *Fehler*, *Warnung* und *Info* (der Standard) werden immer angeboten. *Debug* (die Schritte, mit Dauer und Codes) und *Verbose* (jeder Austausch und jeder Wert) erscheinen bei eingeschaltetem Entwicklermodus; wird er ausgeschaltet, geht die Stufe auf *Info* zurück. Ein Fehlerbericht mit Debug ist viel leichter zu lesen.
+- **Größe einer Protokolldatei** (256 KB bis 2 MB) und **Ältere Dateien behalten** (1 bis 10): Eine Datei, die ihre Größe erreicht, wird geschlossen und eine neue beginnt; die ältesten über die gewählte Anzahl hinaus werden gelöscht.
+- **Aufbewahrte Berichte**, **Berichte löschen nach** und **Speicherplatz für Berichte**: wie viele Diagnoseberichte und Absturzdateien bleiben, nach Anzahl, Alter und Größe.
+- **Protokoll der App öffnen** zeigt die Zeilen dieses Starts wie ein Terminal: die Uhrzeit, einen Buchstaben für die Stufe (farbig), das Modul, den Text, das Neueste unten. **Y** wählt die angezeigte Stufe, **X** das Modul; die Seitenleiste sucht, folgt den neuesten Zeilen live (und pausiert), springt zum nächsten Fehler, exportiert das Angezeigte oder teilt es als GitHub-Gist; **A** auf einer Zeile zeigt sie ganz.
+
+Das Protokoll enthält nie ein Passwort, ein Token oder den Abfrageteil eines Links.
 
 Zurück zum [README](../../README.md).
