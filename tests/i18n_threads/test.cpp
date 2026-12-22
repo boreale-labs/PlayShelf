@@ -38,10 +38,10 @@ NVGcolor nvgRGBA(unsigned char r, unsigned char g, unsigned char b, unsigned cha
 
 namespace
 {
-void write(const std::string& path, const char* text)
+void write(const std::string& path, const std::string& bytes)
 {
     std::filesystem::create_directories(std::filesystem::path(path).parent_path());
-    std::ofstream(path) << text;
+    std::ofstream(path, std::ios::binary) << bytes;
 }
 
 void write_catalogs()
@@ -49,6 +49,13 @@ void write_catalogs()
     write("i18n/en-US/main.json", R"({"hello": "Hello", "games": "{} games", "only_en": "English"})");
     write("i18n/fr/main.json", R"({"hello": "Bonjour", "games": "{} jeux"})");
     write("i18n/de/main.json", R"({"hello": "Hallo"})");
+    // A catalog packed for the .nro (tools/pack_catalogs.py), main.json.z alone in its folder:
+    // zlib.compress('{"hello":"Olá","games":"{} jogos"}', 9).
+    static const char packed[] =
+        "\170\332\253\126\312\110\315\311\311\127\262\122\362\317\071\274\120\111\107\051"
+        "\075\061\067\265\030\310\255\256\125\310\312\117\317\057\126\252\005\000\331\063"
+        "\014\043";
+    write("i18n/pt/main.json.z", std::string(packed, sizeof packed - 1));
 }
 
 void test_lookups()
@@ -65,6 +72,11 @@ void test_lookups()
 
     aurore::loadTranslations(aurore::LOCALE_DEFAULT);
     CHECK("main/hello"_i18n == "Hello");
+
+    aurore::loadTranslations("pt");  // a packed catalog, the other strings from the plain English one
+    CHECK("main/hello"_i18n == "Olá");
+    CHECK(aurore::getStr("main/games", 2) == "2 jogos");
+    CHECK("main/only_en"_i18n == "English");
 
     aurore::loadTranslations("xx");  // no such folder: English
     CHECK("main/hello"_i18n == "Hello");
