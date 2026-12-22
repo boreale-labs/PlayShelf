@@ -252,6 +252,18 @@ void test_packages()
     CHECK(package_open(b)->tickets().size() == 1);
     MemorySource junk(stream(0x400, "junk"));
     CHECK(!package_open(junk));
+
+    // A secure partition said to be empty: its files have no bounds to be
+    // checked against, so the image is refused, not opened without the check.
+    Bytes          card = xci(t);
+    const uint64_t root = le64(card.data() + 0x130);
+    uint8_t*       secure = card.data() + root + PFS_BASE_HEADER + 0x40;
+    const uint64_t at = root + pfs_header_size(std::span(card).subspan(root))->size + le64(secure);
+    put_le64(secure + 8, 0);
+    put_le32(secure + 20, 0);
+    put_le64(card.data() + at + PFS_BASE_HEADER + 8, 1ull << 40);
+    MemorySource hollow(card);
+    CHECK(!package_open(hollow));
 }
 
 // A title whose content meta lists more control NCAs than programs (a second

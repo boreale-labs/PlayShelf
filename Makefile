@@ -299,7 +299,6 @@ ivfc_SRC := source/install/ivfc.cpp $(KIT)/util/sha256.cpp tests/ivfc/test.cpp
 # An update's RomFS section over a base game's (relocation and subsection tables); liblz4 only for the shared builders.
 report_qr_SRC  := $(KIT)/util/report_qr.cpp tests/report_qr/test.cpp
 report_qr_LIBS := -lzstd
-cpu_boost_SRC := source/util/cpu_boost.cpp tests/cpu_boost/test.cpp
 # The parental control over the exchange with other consoles, read from a fake pctl.
 free_comm_SRC    := source/util/free_comm.cpp tests/free_comm/test.cpp
 free_comm_CSRC   := source/core/parental.c library/boreale-link/source/bl_trace.c
