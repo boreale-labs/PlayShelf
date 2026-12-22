@@ -214,8 +214,8 @@ void start()
         std::string text;
         const bool  newer = paths::read_file(book_file(), text) && library::FactsBook::newer(text);
         if (newer) {
-            klog::warn("nlib", "{} is from a newer PlayShelf, left as it is", book_file());
-            aurore::Logger::warning("nlib: {} is from a newer PlayShelf, left as it is", book_file());
+            klog::warn("nlib", "{} is from a newer Pulka, left as it is", book_file());
+            aurore::Logger::warning("nlib: {} is from a newer Pulka, left as it is", book_file());
         } else if (!text.empty() && !book->from_json(text)) {
             klog::warn("nlib", "{} not read ({} byte(s))", book_file(), text.size());
             aurore::Logger::warning("nlib: {} not read", book_file());
@@ -321,7 +321,7 @@ std::string genre_name(const std::string& genre)
     std::string slug;
     for (char c : genre)
         slug += (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) ? c : '_';
-    const std::string key = "playshelf/genres/" + slug;
+    const std::string key = "pulka/genres/" + slug;
     const std::string s = aurore::getStr(key);
     return s.empty() || s == key ? genre : s;
 }

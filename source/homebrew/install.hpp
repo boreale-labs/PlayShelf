@@ -3,7 +3,7 @@
 // this writes it: a single file at its place, an archive unpacked aside,
 // every file checked against its manifest, then moved in; what an update
 // no longer ships is removed. The installed ones are kept in a book
-// (config/playshelf/homebrew.json, schema 1). Plain C++, host-tested
+// (config/pulka/homebrew.json, schema 1). Plain C++, host-tested
 // (tests/homebrew_install).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once

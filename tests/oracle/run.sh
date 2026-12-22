@@ -1,6 +1,6 @@
 #!/bin/sh
 # Reads the NCAs the recompressor makes with LibHac (MIT; no code shared with
-# PlayShelf) and checks the RomFS section comes out as the original bytes.
+# Pulka) and checks the RomFS section comes out as the original bytes.
 # Needs g++, liblz4-dev and the .NET 8 SDK (apt install dotnet-sdk-8.0).
 # Usage: tests/oracle/run.sh [work folder]
 set -eu

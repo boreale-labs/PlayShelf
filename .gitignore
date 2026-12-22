@@ -16,7 +16,7 @@
 *.zip
 
 # Local runtime data (desktop simulator)
-/playshelf_data
+/pulka_data
 
 # Editor / tool local config
 .vscode/
@@ -27,3 +27,7 @@ __pycache__/
 /compat.json
 /SHA256SUMS.txt
 /.visual-refs
+
+# .NET build outputs (tests/oracle/ncadump)
+/tests/oracle/ncadump/bin
+/tests/oracle/ncadump/obj

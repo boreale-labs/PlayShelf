@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds PlayShelf's website (site/README.md) into <out-dir>: a home page and
+"""Builds Pulka's website (site/README.md) into <out-dir>: a home page and
 the documentation (docs/*.md, docs/<language>/*.md) in each language the site
 has texts for (site/i18n/<language>.json, of the console's 15), English at the
 root and the others in /<language>/.
@@ -7,7 +7,7 @@ root and the others in /<language>/.
 - The home page's texts are site/i18n/<language>.json (en-US.json the
   reference; a text missing elsewhere is shown in English). `{{app:<key>}}`
   in them is the app's own text for that key, in that language
-  (resources/i18n/<language>/playshelf.json), so a menu named on the site is
+  (resources/i18n/<language>/pulka.json), so a menu named on the site is
   named as on the console; `{{version}}` the latest release
   (.release-please-manifest.json).
 - The documentation is the Markdown of docs/: a language reads
@@ -50,14 +50,15 @@ import markdown
 # audience (Umami), the common texts and assets.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "library", "boreale-site"))
 import boreale_site as boreale  # noqa: E402
+import site_entry  # noqa: E402
 from boreale_site import OG_LOCALES, folder as lang_dir  # noqa: E402
 
-REPO_URL = "https://github.com/boreale-labs/PlayShelf"
+REPO_URL = "https://github.com/boreale-labs/Pulka"
 # The site, by its entry in boreale-site's sites.json; its address (SITE_URL,
-# https://shelf.boreale.dev/ by default) for the links that must be absolute
+# https://pulka.boreale.dev/ by default) for the links that must be absolute
 # (the canonical page, the other languages, the preview image, the sitemap,
 # llms.txt).
-SITE = boreale.Site("playshelf", os.environ.get("SITE_URL"))
+SITE = site_entry.site(os.environ.get("SITE_URL"))
 SITE_URL = SITE.url
 VERSIONS = {}  # the projects' latest releases, for the menu of Boréale's sites (main())
 # A pull request's preview: not for search engines (main's site is the one).
@@ -69,7 +70,7 @@ SCREENSHOT_DIR = os.environ.get("SITE_SCREENSHOTS", "")
 SIMULATOR_DIR = os.environ.get("SITE_SIMULATOR", "")
 # The documentation's "Try it in the simulator" links (main's simulator, as
 # GitHub shows them): the site's own simulator on the site, in its language.
-SIMULATOR_URL = "https://shelf.boreale.dev/simulator/"
+SIMULATOR_URL = "https://pulka.boreale.dev/simulator/"
 # The console's languages (boreale-site's): the site is built in those
 # site/i18n/ has a catalog for (main()).
 LANGUAGES = list(boreale.LANGUAGES)
@@ -162,8 +163,8 @@ def read_json(*parts):
 
 def app_text(lang, key):
     if lang not in APP_TEXTS:
-        APP_TEXTS[lang] = flat(read_json("resources", "i18n", lang, "playshelf.json"))
-    value = APP_TEXTS[lang].get(key) or flat(read_json("resources", "i18n", "en-US", "playshelf.json")).get(key)
+        APP_TEXTS[lang] = flat(read_json("resources", "i18n", lang, "pulka.json"))
+    value = APP_TEXTS[lang].get(key) or flat(read_json("resources", "i18n", "en-US", "pulka.json")).get(key)
     if value is None:
         raise SystemExit(f"site: no app text {key!r}")
     return value.rstrip(".…").rstrip()   # "Find on this network…" as a menu's name
@@ -524,21 +525,21 @@ def page(t, lang, to_root, path, title, body, description=None, body_class="", f
     doc_bar = ""
     if '<div class="doc">' in body:
         doc_bar = (f'  <div class="doc-bar" hidden><div class="doc-bar-inner">'
-                   f'<a class="doc-bar-home" href="{home}" aria-label="PlayShelf"><img src="{to_root}assets/marks/playshelf.svg" alt="" width="24" height="24"><span>PlayShelf</span></a>'
+                   f'<a class="doc-bar-home" href="{home}" aria-label="Pulka"><img src="{to_root}assets/marks/{site_entry.KEY}.svg" alt="" width="24" height="24"><span>Pulka</span></a>'
                    f'<span class="doc-bar-title">{html.escape(title)}</span>'
                    f'<button class="doc-bar-search" type="button" aria-label="{t("search_placeholder")}">'
                    f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'
                    f'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>'
                    f'{reading_toggle(t)}</div></div>\n')
-    full_title = full_title or ("PlayShelf" if not title else f"{title} · PlayShelf")
+    full_title = full_title or ("Pulka" if not title else f"{title} · Pulka")
     head_extra = "\n".join(head)
     nav_links = [("nav_features", f"{home}#features"), ("nav_install", f"{home}#install"),
                  ("nav_docs", f"{home}docs/getting-started/")]
-    brand = f'<img src="{to_root}assets/marks/playshelf.svg" alt="" width="34" height="34"><span>Play<b>Shelf</b></span>'
+    brand = f'<img src="{to_root}assets/marks/{site_entry.KEY}.svg" alt="" width="34" height="34"><span>Pulka</span>'
     footer = SITE.footer(
         lang, t, to_root,
         columns=[(t("docs_title"), [(t(f"doc_{p}"), f"{home}docs/{p}/") for p, s in DOCS if s == "guide"]),
-                 ("PlayShelf", [("GitHub", REPO_URL), (t("footer_changelog"), f"{home}changelog/"),
+                 ("Pulka", [("GitHub", REPO_URL), (t("footer_changelog"), f"{home}changelog/"),
                                 (t("releases_feed"), f"{SITE_URL}releases.atom"),
                                 (t("report_bug_soon"), None)])],
         about=[t("footer_license")], fine=t("footer_nintendo"))
@@ -559,24 +560,24 @@ def page(t, lang, to_root, path, title, body, description=None, body_class="", f
   <meta name="description" content="{description}">
 {head_extra}
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="PlayShelf">
+  <meta property="og:site_name" content="Pulka">
   <meta property="og:locale" content="{OG_LOCALES[code]}">
   <meta property="og:title" content="{html.escape(full_title)}">
   <meta property="og:description" content="{description}">
   <meta property="og:image" content="{SITE_URL}assets/{social_image(code)}">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="PlayShelf">
+  <meta property="og:image:alt" content="Pulka">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0b1424">
   <link rel="icon" href="{to_root}assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{to_root}assets/apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-title" content="PlayShelf">
+  <meta name="apple-mobile-web-app-title" content="Pulka">
   <meta name="format-detection" content="telephone=no">
-  <meta name="application-name" content="PlayShelf">
+  <meta name="application-name" content="Pulka">
   <link rel="manifest" href="{to_root}assets/site.webmanifest">
   <link rel="sitemap" type="application/xml" href="{SITE_URL}sitemap.xml">
-  <link rel="alternate" type="application/atom+xml" title="PlayShelf releases" href="{SITE_URL}releases.atom">
+  <link rel="alternate" type="application/atom+xml" title="Pulka releases" href="{SITE_URL}releases.atom">
 {"".join(json_ld(d) for d in structured)}
   <script src="{to_root}assets/reading.js"></script>
   <script src="{to_root}assets/lang.js"></script>
@@ -591,7 +592,7 @@ def page(t, lang, to_root, path, title, body, description=None, body_class="", f
   {SITE.skip(t)}
 {doc_bar}  {SITE.sky(home=bool(hero), veils=body_class != 'not-found-page')}
   {SITE.header(lang, t, to_root, path, links=nav_links, cta=("nav_simulator", f"{to_root}simulator/?lang={code}"),
-               github=REPO_URL, label="PlayShelf", latest=VERSIONS, home=home, brand=brand)}
+               github=REPO_URL, label="Pulka", latest=VERSIONS, home=home, brand=brand)}
 {hero}  </div>
   <main id="main">
 {body}
@@ -659,7 +660,7 @@ def home_body(t, lang, to_root):
                     f' · <a href="{home}changelog/#v{version}"><time class="release-date" datetime="{date}">{date}</time></a>')
     else:
         released = t("no_release")
-    # Until the first release, PlayShelf is a work in progress: a badge over
+    # Until the first release, Pulka is a work in progress: a badge over
     # the title, a callout before the rest, the way to follow it rather than
     # to install it, and the install's steps marked as to come.
     wip = not releases
@@ -784,11 +785,11 @@ def home_body(t, lang, to_root):
 
 def simulator_size():
     """What a first visit to the simulator downloads, compressed as GitHub
-    Pages sends it (bytes; 0 without a built simulator): PlayShelf, its data
+    Pages sends it (bytes; 0 without a built simulator): Pulka, its data
     and its script. The CJK font, for Japanese, Korean and Chinese only, is not
     counted."""
     total = 0
-    for name in ("playshelf.wasm", "playshelf.data", "playshelf.js"):
+    for name in ("pulka.wasm", "pulka.data", "pulka.js"):
         path = os.path.join(SIMULATOR_DIR, name)
         if not SIMULATOR_DIR or not os.path.isfile(path):
             return 0
@@ -799,7 +800,7 @@ def simulator_size():
 
 def reading_toggle(t):
     """The documentation on a light ground or on the night (site.js, kept as
-    ps-reading; reading.js sets it before the first paint)."""
+    pulka-reading; reading.js sets it before the first paint)."""
     return (f'<button class="reading-toggle" type="button" aria-pressed="false" aria-label="{t("reading_light")}">{SUN_ICON}'
             f'<span>{t("reading_light")}</span></button>')
 
@@ -1021,11 +1022,11 @@ def markdown_doc(page, lang, assets):
 
 
 def software(t, lang, version, url):
-    """PlayShelf as schema.org describes an application."""
+    """Pulka as schema.org describes an application."""
     return {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "name": "PlayShelf",
+        "name": "Pulka",
         "url": url,
         "description": t("meta_description", escape=False),
         "applicationCategory": "UtilitiesApplication",
@@ -1050,7 +1051,7 @@ def home_data(t, lang, version):
     url = f"{SITE_URL}{lang_dir(lang)}"
     html_lang = next(l[3] for l in LANGUAGES if l[0] == lang)
     return [
-        {"@context": "https://schema.org", "@type": "WebSite", "name": "PlayShelf", "url": url,
+        {"@context": "https://schema.org", "@type": "WebSite", "name": "Pulka", "url": url,
          "inLanguage": html_lang},
         software(t, lang, version, url),
         {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": html_lang,
@@ -1066,27 +1067,27 @@ def doc_data(t, lang, page_name, title, description, translated):
     content_lang = next(l[3] for l in LANGUAGES if l[0] == (lang if translated else "en-US"))
     return [
         {"@context": "https://schema.org", "@type": "TechArticle", "headline": title, "description": description,
-         "url": url, "inLanguage": content_lang, "about": {"@type": "SoftwareApplication", "name": "PlayShelf"},
-         "isPartOf": {"@type": "WebSite", "name": "PlayShelf", "url": home}},
+         "url": url, "inLanguage": content_lang, "about": {"@type": "SoftwareApplication", "name": "Pulka"},
+         "isPartOf": {"@type": "WebSite", "name": "Pulka", "url": home}},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "PlayShelf", "item": home},
+            {"@type": "ListItem", "position": 1, "name": "Pulka", "item": home},
             {"@type": "ListItem", "position": 2, "name": t("docs_title", escape=False), "item": f"{home}docs/getting-started/"},
             {"@type": "ListItem", "position": 3, "name": title, "item": url}]},
     ]
 
 
 def llms_txt(t, version, descriptions, full_docs=None):
-    """llms.txt (llmstxt.org): what PlayShelf is and where its documentation
+    """llms.txt (llmstxt.org): what Pulka is and where its documentation
     is, in Markdown, for AI assistants; with `full_docs`, llms-full.txt, every
     page of the documentation in it."""
     p = lambda key: t(key, escape=False)
     lines = [
-        "# PlayShelf", "",
+        "# Pulka", "",
         f"> {p('meta_description')}", "",
         p("hero_text"), "",
         f"- {p('own_title')} {p('own_text')}",
         f"- {p('faq_cfw_a')}",
-        (f"- Latest release: {version} — {REPO_URL}/releases/latest (`playshelf.zip`, to extract at the root of the SD card)."
+        (f"- Latest release: {version} — {REPO_URL}/releases/latest (`pulka.zip`, to extract at the root of the SD card)."
          if changelog_releases() else f"- No release yet: {REPO_URL}/releases"),
         f"- Free software under the GNU GPL v3: {REPO_URL}",
         f"- Try it in a browser, against a simulated console and a demo library server: {SITE_URL}simulator/",
@@ -1188,11 +1189,11 @@ def changelog_body(t, lang):
 
 
 def releases_atom():
-    """An Atom feed of the releases: a reader, or an assistant, follows PlayShelf's new versions."""
+    """An Atom feed of the releases: a reader, or an assistant, follows Pulka's new versions."""
     releases = changelog_releases()
     entries = "".join(
         f"""  <entry>
-    <title>PlayShelf {version}</title>
+    <title>Pulka {version}</title>
     <id>{REPO_URL}/releases/tag/v{version}</id>
     <link rel="alternate" type="text/html" href="{SITE_URL}changelog/#v{version}"/>
     <updated>{date}T00:00:00Z</updated>
@@ -1202,7 +1203,7 @@ def releases_atom():
     updated = releases[0][1] if releases else "2026-01-01"
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <title>PlayShelf releases</title>
+  <title>Pulka releases</title>
   <subtitle>Your game library, on a Nintendo Switch with Atmosphère</subtitle>
   <id>{SITE_URL}releases.atom</id>
   <link rel="self" href="{SITE_URL}releases.atom"/>
@@ -1234,7 +1235,7 @@ def redirect_page(to, canonical, html_lang):
     redirects of its own): no script, which the CSP refuses inline."""
     return (f'<!doctype html>\n<html lang="{html_lang}">\n<meta charset="utf-8">\n<meta name="referrer" content="no-referrer">\n'
             f'<meta name="robots" content="noindex">\n<meta http-equiv="refresh" content="0; url={to}">\n'
-            f'<link rel="canonical" href="{canonical}">\n<title>PlayShelf</title>\n<a href="{to}">{canonical}</a>\n')
+            f'<link rel="canonical" href="{canonical}">\n<title>Pulka</title>\n<a href="{to}">{canonical}</a>\n')
 
 
 def write(out, rel, text):
@@ -1259,16 +1260,16 @@ def main():
     global LANGUAGES
     LANGUAGES = [l for l in LANGUAGES if os.path.exists(os.path.join(ROOT, "site", "i18n", f"{l[0]}.json"))]
     version = "v" + read_json(".release-please-manifest.json")["."]
-    # PlayShelf's own once it has a release (its menu line says "Coming soon" until then).
+    # Pulka's own once it has a release (its menu line says "Coming soon" until then).
     global VERSIONS
-    VERSIONS = {**boreale.latest_versions(), **({"playshelf": version[1:]} if changelog_releases() else {})}
+    VERSIONS = {**boreale.latest_versions(sites=site_entry.SITES), **({site_entry.KEY: version[1:]} if changelog_releases() else {})}
     # The documentation in two versions: main's, and the latest release's
     # out of its tag, with what main has since (git's history: none in a
     # tarball or a shallow clone, and the site has main's alone).
     global DOCSET, DEV_DOCS, RELEASE_DOCS, LATEST_TAG, UNRELEASED
     DEV_DOCS = DOCSET = DocSet(ROOT, list(DOCS))
     LATEST_TAG = latest_tag()
-    release_dir = tempfile.mkdtemp(prefix="playshelf-release-")
+    release_dir = tempfile.mkdtemp(prefix="pulka-release-")
     if LATEST_TAG:
         RELEASE_DOCS = release_docs(LATEST_TAG, release_dir)
         UNRELEASED = unreleased(LATEST_TAG)
@@ -1286,7 +1287,7 @@ def main():
         assets.add(social_image(lang))
         hero, body = home_body(t, lang, to_root)
         write(out, f"{base}index.html", page(t, lang, to_root, "", "", body, body_class="home", hero=hero,
-                                             full_title=f"PlayShelf — {t('hero_title', escape=False)}",
+                                             full_title=f"Pulka — {t('hero_title', escape=False)}",
                                              structured=home_data(t, lang, version)))
         descriptions, markdown, index = {}, [], []
         for name, _ in DOCS:
@@ -1372,17 +1373,18 @@ def main():
     shutil.copytree(os.path.join(ROOT, "site", "assets"), os.path.join(out, "assets"), dirs_exist_ok=True)
     # boreale-site's: the fonts, the marks, Umami's tracker, lang.js, boreale.css and boreale.js.
     boreale.copy_assets(Path(out))
+    site_entry.copy_mark(Path(out))
     shutil.copy(os.path.join(ROOT, "branding", "icon.svg"), os.path.join(out, "assets", "icon.svg"))
     # The tab's: the mark, which still reads at 16 px (Boréale's brand kit).
     shutil.copy(os.path.join(ROOT, "branding", "mark.svg"), os.path.join(out, "assets", "favicon.svg"))
     # An iPhone's home screen takes a PNG, not the SVG (Boréale's brand kit).
     touch = os.path.join(ROOT, "images", "apple-touch-icon.png")
     shutil.copy(touch, os.path.join(out, "assets", "apple-touch-icon.png"))
-    # Added to a phone's home screen: "PlayShelf", not the page's whole title
+    # Added to a phone's home screen: "Pulka", not the page's whole title
     # (Android reads the manifest, iOS apple-mobile-web-app-title). The site
     # opens in the browser, at its root (the visitor's language from there).
     write(out, "assets/site.webmanifest", json.dumps({
-        "name": "PlayShelf", "short_name": "PlayShelf", "start_url": "../", "scope": "../", "display": "browser",
+        "name": "Pulka", "short_name": "Pulka", "start_url": "../", "scope": "../", "display": "browser",
         "background_color": "#0b1424", "theme_color": "#0b1424",
         "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"},
                   {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},

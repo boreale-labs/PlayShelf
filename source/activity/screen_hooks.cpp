@@ -30,9 +30,9 @@
 
 namespace
 {
-// PlayShelf's logo (branding/mark.svg), Cadran's mark in the header: the
-// icon's shelf, its frame and its two shelves in the aurora's colours
-// (Aurore's teal to violet) around the night, the games standing on them.
+// Pulka's logo (branding/mark.svg), Cadran's mark in the header: a frame in
+// the aurora's colours (Aurore's teal to violet) around the night, and in it a
+// Nordic sled, a pulka, carrying two game cases.
 void mark(NVGcontext* vg, float w, float h)
 {
     nvgScale(vg, w / 256.0f, h / 256.0f);
@@ -44,29 +44,38 @@ void mark(NVGcontext* vg, float w, float h)
     nvgStrokeWidth(vg, 16);
     nvgStrokePaint(vg, aurora);
     nvgStroke(vg);
+    // The two cases: one flat, a play triangle cut out of it, one leaning on it.
+    nvgBeginPath(vg);
+    nvgRoundedRect(vg, 68, 76, 54, 76, 9);
+    nvgMoveTo(vg, 84.6f, 102.5f);
+    nvgQuadTo(vg, 84.6f, 97.5f, 89, 100);
+    nvgLineTo(vg, 109.5f, 111.6f);
+    nvgQuadTo(vg, 113.5f, 114, 109.5f, 116.4f);
+    nvgLineTo(vg, 89, 128);
+    nvgQuadTo(vg, 84.6f, 130.5f, 84.6f, 125.5f);
+    nvgClosePath(vg);
+    nvgPathWinding(vg, NVG_HOLE);
+    nvgFillColor(vg, nvgRGB(0xE8, 0xEE, 0xF7));
+    nvgFill(vg);
+    nvgSave(vg);
+    nvgTranslate(vg, 130, 152);
+    nvgRotate(vg, nvgDegToRad(-14));
+    nvgBeginPath(vg);
+    nvgRoundedRect(vg, 5, -61, 24, 60, 6);
+    nvgFill(vg);
+    nvgRestore(vg);
+    // The sled's runner.
+    nvgBeginPath(vg);
+    nvgMoveTo(vg, 64, 168);
+    nvgLineTo(vg, 148, 168);
+    nvgBezierTo(vg, 178, 168, 190, 150, 190, 120);
     nvgLineCap(vg, NVG_ROUND);
-    nvgBeginPath(vg);
-    nvgMoveTo(vg, 68, 112);
-    nvgLineTo(vg, 188, 112);
-    nvgMoveTo(vg, 68, 176);
-    nvgLineTo(vg, 188, 176);
-    nvgStrokeWidth(vg, 14);
-    nvgStrokePaint(vg, aurora);
-    nvgStroke(vg);
-    // The games: M76 98 L76 72, M100 98 L100 82, M150 98 L150 68, M86 162 L86 132, M134 162 L134 140, M160 162 L160 130.
-    static const float GAMES[6][3] = { { 76, 72, 98 }, { 100, 82, 98 }, { 150, 68, 98 },
-                                       { 86, 132, 162 }, { 134, 140, 162 }, { 160, 130, 162 } };
-    nvgBeginPath(vg);
-    for (const auto& g : GAMES) {
-        nvgMoveTo(vg, g[0], g[1]);
-        nvgLineTo(vg, g[0], g[2]);
-    }
-    nvgStrokeWidth(vg, 16);
-    nvgStrokeColor(vg, nvgRGB(0xE8, 0xEE, 0xF7));
+    nvgStrokeWidth(vg, 15);
+    nvgStrokePaint(vg, nvgLinearGradient(vg, 64, 120, 190, 168, nvgRGB(0x00, 0xFF, 0xCC), nvgRGB(0x8A, 0x5C, 0xFF)));
     nvgStroke(vg);
     nvgLineCap(vg, NVG_BUTT);
 }
-// The look PlayShelf shares with the other Boréale homebrews (config
+// The look Pulka shares with the other Boréale homebrews (config
 // look_shared): its words, as config::sanitize keeps them.
 shared_look::Look look_of(const config::Config& c)
 {
@@ -96,7 +105,7 @@ void write_shared(const std::string& text)
         aurore::Logger::warning("shared look: {} not written: {}", file, error);
 }
 
-// At start: the shared look's values replace PlayShelf's, before the first
+// At start: the shared look's values replace Pulka's, before the first
 // screen is drawn.
 void follow_shared_look()
 {
@@ -148,7 +157,7 @@ void install_screen_hooks()
 
     h.send_report = []() { upload_flow::choose(); };
 
-    // PlayShelf itself, for the header: its version and commit, its logo,
+    // Pulka itself, for the header: its version and commit, its logo,
     // its read-only mode, the console's clock, a tab's name.
     h.version = []() { return app::version(); };
     h.commit = []() { return app::badge_commit(); };
@@ -157,20 +166,20 @@ void install_screen_hooks()
     h.today = []() { return ui::today_date(); };
     h.mark = mark;
     h.tab_title = [](const std::string& screen) {
-        return screen.starts_with("tab/") ? aurore::getStr("playshelf/tabs/" + screen.substr(4)) : std::string();
+        return screen.starts_with("tab/") ? aurore::getStr("pulka/tabs/" + screen.substr(4)) : std::string();
     };
     // The look's preferences live in config.json, and in the look the
     // Boréale homebrews share while Preferences says so (action/shared_look);
-    // the simulators' flags are PLAYSHELF_SIM_* (core/sim_env.h).
+    // the simulators' flags are PULKA_SIM_* (core/sim_env.h).
     h.save_prefs = []() {
         const bool saved = ui::save_config();
         share_look();
         return saved;
     };
     // The user's own theme files, after Aurore's presets in the palette
-    // picker (docs/themes.md): sd:/config/playshelf/themes.
+    // picker (docs/themes.md): sd:/config/pulka/themes.
     h.themes_dir = []() { return paths::themes_dir(); };
-    h.env_flag = [](const char* name) { return sim_env_flag((std::string("PLAYSHELF_SIM_") + name).c_str()); };
+    h.env_flag = [](const char* name) { return sim_env_flag((std::string("PULKA_SIM_") + name).c_str()); };
     follow_shared_look();
     ui::use_prefs(config::get().look);
 
@@ -184,7 +193,7 @@ void install_screen_hooks()
         frame_stats_flow::apply();
     };
     a.also_at_start = []() { component_flow::at_start(); };   // a newer agent, once a day when "check every day" is on
-    // The icons PlayShelf keeps for the other Boréale homebrews (bl_cache), for the caches section of the report.
+    // The icons Pulka keeps for the other Boréale homebrews (bl_cache), for the caches section of the report.
     a.icon_cache_stats = [](uint64_t* files, uint64_t* bytes) {
         // Counted, not opened: opening empties a cache of another language.
         char probe[256];
@@ -201,7 +210,7 @@ void install_screen_hooks()
         return !ec;
     };
 
-    // The agent's time server follows the one PlayShelf is set to (ntp_pick_flow).
+    // The agent's time server follows the one Pulka is set to (ntp_pick_flow).
     a.save_agent_ntp = [](const std::string& host, bool* changed, std::string* error) {
         return agent_conf::save_ntp(host, changed, error);
     };

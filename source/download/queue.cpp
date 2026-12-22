@@ -127,7 +127,7 @@ std::optional<install::Journal> journal_from_json(const json& j)
 }
 }   // namespace
 
-const char* const NEWER_JOURNAL = "started by a newer PlayShelf";
+const char* const NEWER_JOURNAL = "started by a newer Pulka";
 
 std::string queue_to_json(const std::vector<Job>& jobs, const std::string& previous)
 {
@@ -208,7 +208,7 @@ std::vector<Job> queue_from_json(const std::string& text)
         const std::string state = str(j, "state", 16);
         for (int i = 0; i < 5; i++)
             if (state == STATES[i]) job.state = (State)i;
-        // Running when PlayShelf stopped: cut short, to be taken up again.
+        // Running when Pulka stopped: cut short, to be taken up again.
         if (job.state == State::Running) {
             job.state = State::Paused;
             resumed++;
@@ -229,7 +229,7 @@ std::vector<Job> queue_from_json(const std::string& text)
             if (job.state != State::Done) {
                 job.state = State::Failed;
                 job.error = NEWER_JOURNAL;
-                klog::warn("download", "queue: a job was started by a newer PlayShelf, marked failed");
+                klog::warn("download", "queue: a job was started by a newer Pulka, marked failed");
             }
         } else if (jn != j.end())
             job.journal = journal_from_json(*jn);
@@ -271,8 +271,8 @@ bool save_queue(const std::vector<Job>& jobs, std::string* why)
     // A newer build's file is left as it is: this one would lose its jobs.
     std::string old;
     if (paths::read_file(queue_file(), old) && queue_newer(old)) {
-        if (why) *why = "queue.json is from a newer PlayShelf";
-        klog::warn("download", "queue: save refused, queue.json is from a newer PlayShelf");
+        if (why) *why = "queue.json is from a newer Pulka";
+        klog::warn("download", "queue: save refused, queue.json is from a newer Pulka");
         return false;
     }
     if (!paths::ensure_dir(paths::data_dir())) {

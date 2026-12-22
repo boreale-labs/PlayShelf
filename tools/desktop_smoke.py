@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Headless UI smoke test of the desktop build (simulated backend).
 
-Starts build-desktop/playshelf on an X display (Xvfb), opens every tab, the
+Starts build-desktop/pulka on an X display (Xvfb), opens every tab, the
 pickers of Preferences, the quick settings (−), About › Help & diagnostics
 and, with the developer mode turned on by seven presses of Y on About's
 header, About › Developer and the diagnostic report; it fails if the app
@@ -9,29 +9,29 @@ dies on the way (Aurore throws on unknown XML attributes, missing views,
 …). Screenshots of each screen are written to the output folder.
 
 The "loading" scenario stops the start-up on the loading screen
-(PLAYSHELF_SIM_HOLD_LOADING), at its last step, for its screenshot, then quits it with Ⓑ. Every
+(PULKA_SIM_HOLD_LOADING), at its last step, for its screenshot, then quits it with Ⓑ. Every
 other scenario waits for the first screen after it, at least 2 s later (the
 intro).
 
-The "atlas" scenario lets the demo's Atlas files come (the other scenarios turn them off, PLAYSHELF_SIM_NO_ATLAS) and
+The "atlas" scenario lets the demo's Atlas files come (the other scenarios turn them off, PULKA_SIM_NO_ATLAS) and
 opens, in the Catalogue ordered by the best known, the game the demo's Atlas says most of: its sheet with the score, its
 series row, its Details tab with the reviews' tiles.
 
 The "nup" scenario places a game the demo serves as a NUP package: the Catalogue says it needs a launcher, Preferences
 declares one, the download puts the file in Games (no .part left, placed.json written) and the game's page says so.
 
-The "peers" scenario installs the demo's homebrew that another console of the network has too (PLAYSHELF_SIM_PEER=new):
+The "peers" scenario installs the demo's homebrew that another console of the network has too (PULKA_SIM_PEER=new):
 the question with the fingerprint, refused (the file comes from the server), then the console pinned, listed in
-Preferences › Trusted consoles and forgotten there; on an older firmware (PLAYSHELF_SIM_FW), so the Catalogue warns about
+Preferences › Trusted consoles and forgotten there; on an older firmware (PULKA_SIM_FW), so the Catalogue warns about
 a game made for a newer system and refuses the one whose package states it.
 
 The "parental" scenario installs the same homebrew with that console there and the parental controls restricting
-communicating with others (PLAYSHELF_SIM_COMM=restricted): no question, the file from the server, the reason at the end;
+communicating with others (PULKA_SIM_COMM=restricted): no question, the file from the server, the reason at the end;
 then sharing turned on in Preferences, which says it is paused and why.
 
 The "console" scenario installs a homebrew the demo's server has in two versions, one for each console
-(PLAYSHELF_SIM_PEER=switch2): the Switch 2 one is refused on this Switch 1, nothing downloaded, then swapped for the
-right one; with PLAYSHELF_SIM_KAIHEN=1 the console is a Switch 2, warned about the other one.
+(PULKA_SIM_PEER=switch2): the Switch 2 one is refused on this Switch 1, nothing downloaded, then swapped for the
+right one; with PULKA_SIM_KAIHEN=1 the console is a Switch 2, warned about the other one.
 
 The run fails when the app's freeze watch counted a freeze of the UI thread (250 ms or more locally,
 600 ms or more on a GitHub runner, the loading scene apart); the last lines of the log name where.
@@ -43,17 +43,17 @@ change in the journal.
 The "sheet" scenario opens a game the demo server has a title sheet for (SPEC.md § 7): its page with the server's banner, short text and
 the room it takes once installed, its Details tab with its age ratings, another game's Updates tab with the version names.
 
-The "signin" scenario starts with an access the server no longer takes (PLAYSHELF_SIM_SIGN_IN=closed): the question, the
+The "signin" scenario starts with an access the server no longer takes (PULKA_SIM_SIGN_IN=closed): the question, the
 shared sign-in screen approved by its code, the console signed out from the server's profile, then signed in with an
 invitation, which must not be in the log.
 
 Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin]   (needs DISPLAY, xdotool, ImageMagick)
-Environment knobs of the simulated backend (PLAYSHELF_SIM_*) are passed
-through; the console time is fixed (PLAYSHELF_SIM_NOW, TZ), the focus glow
-still (PLAYSHELF_SIM_STILL_FOCUS) and the header's version badge on one
-development build (PLAYSHELF_SIM_VERSION) and the demo's server at once
-(PLAYSHELF_SIM_SPEED) unless set. A build with the demo (`make desktop`)
-starts with its server and games; PLAYSHELF_SIM_NO_DEMO=1 as a new console.
+Environment knobs of the simulated backend (PULKA_SIM_*) are passed
+through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
+still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
+development build (PULKA_SIM_VERSION) and the demo's server at once
+(PULKA_SIM_SPEED) unless set. A build with the demo (`make desktop`)
+starts with its server and games; PULKA_SIM_NO_DEMO=1 as a new console.
 """
 import atexit
 import ctypes
@@ -70,7 +70,7 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.join(ROOT, "build-desktop", "playshelf")
+APP = os.path.join(ROOT, "build-desktop", "pulka")
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "smoke")
 SCENARIO = sys.argv[2] if len(sys.argv) > 2 else ""
 LOADING = SCENARIO == "loading"
@@ -91,9 +91,9 @@ run_dir = os.path.join(OUT, "run")
 shutil.rmtree(run_dir, ignore_errors=True)   # a first start: no settings, no logs
 os.makedirs(run_dir, exist_ok=True)
 # Another Boréale homebrew on the SD card, with something to say (for
-# information, so the bell's number stays PlayShelf's own): a fictional one,
+# information, so the bell's number stays Pulka's own): a fictional one,
 # its .nro, its registry entry and its bell.
-other_sd = os.path.join(run_dir, "playshelf_data", "sd")
+other_sd = os.path.join(run_dir, "pulka_data", "sd")
 for rel, text in (
     ("switch/Lantern/Lantern.nro", "NRO0"),
     ("config/boreale/apps/lantern.conf", "schema=1\nname=Lantern\nversion=0.3.0\n"),
@@ -107,31 +107,31 @@ for rel, text in (
     open(os.path.join(other_sd, rel), "w").write(text)
 
 # The "journal" scenario also finds a journal exported by an earlier build.
-old_exports = os.path.join(run_dir, "playshelf_data", "logs", "exports")
+old_exports = os.path.join(run_dir, "pulka_data", "logs", "exports")
 OLD_EXPORT = "journal-20261101-101500.txt"
 if JOURNAL:
     os.makedirs(old_exports, exist_ok=True)
     open(os.path.join(old_exports, OLD_EXPORT), "w").write("10:15:00 I app: an earlier export\n")
 
 # And what the bell had read, as an earlier build kept it.
-old_read = os.path.join(run_dir, "playshelf_data", "notices_read.txt")
+old_read = os.path.join(run_dir, "pulka_data", "notices_read.txt")
 if JOURNAL:
     open(old_read, "w").write("schema=1\nkit.update:0123abcd\n")
 
 # The "journal" scenario starts in developer mode with the journal at Verbose,
 # so Preferences › Logs offers every level and the Journal screen has lines.
 if JOURNAL:
-    open(os.path.join(run_dir, "playshelf_data", "config.json"), "w").write(
+    open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         '{"schema": 1, "dev_mode": true, "log_level": "verbose"}\n')
 
 # The "hiddentabs" scenario: Library and About hidden, and Library chosen to start on (Home opens instead).
 if HIDDENTABS:
-    open(os.path.join(run_dir, "playshelf_data", "config.json"), "w").write(
+    open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         '{"schema": 1, "hidden_tabs": ["library", "about"], "start_tab": "library"}\n')
 
 # The Boréale agent (Preferences › Boréale agent): an older one on the SD card,
 # running, one built from a commit carried in the romfs, and made-up releases:
-# the latest needs a newer PlayShelf, so the one before it is offered.
+# the latest needs a newer Pulka, so the one before it is offered.
 agent_tid = "4200000000504741"
 os.makedirs(os.path.join(other_sd, "atmosphere", "contents", agent_tid), exist_ok=True)
 open(os.path.join(other_sd, "atmosphere", "contents", agent_tid, "exefs.nsp"), "w").write("OLD")
@@ -147,28 +147,28 @@ open(os.path.join(bundled_dir, "agent", "version.txt"), "w").write(
     "version=1.0.0\ncommit=abcdef0\nsha256=" + hashlib.sha256(b"NEW").hexdigest() + "\nsource=boreale-link\nchannel=main\n")
 agent_compat = os.path.join(run_dir, "agent_compat.json")
 with open(agent_compat, "w") as f:
-    json.dump({"schema": 1, "tried": [], "apps": {"playshelf": [{"version": "3.0.0", "library": "2.0.0", "protocols": {"relay": 2}}]},
-               "agents": [{"version": v, "protocols": {"relay": relay, "ipc": 3}, "apps": {"playshelf": app}}
+    json.dump({"schema": 1, "tried": [], "apps": {"pulka": [{"version": "3.0.0", "library": "2.0.0", "protocols": {"relay": 2}}]},
+               "agents": [{"version": v, "protocols": {"relay": relay, "ipc": 3}, "apps": {"pulka": app}}
                           for v, relay, app in (("2.0.0", 2, "3.0.0"), ("1.2.0", 1, "0.1.0"), ("0.9.0", 1, "0.1.0"))]}, f)
 
 env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1")
-env["PLAYSHELF_SIM_BUNDLED"] = bundled_dir
-env["PLAYSHELF_SIM_MODULES"] = "agent:running"
-env["PLAYSHELF_SIM_AGENT_RELEASE"] = agent_compat
+env["PULKA_SIM_BUNDLED"] = bundled_dir
+env["PULKA_SIM_MODULES"] = "agent:running"
+env["PULKA_SIM_AGENT_RELEASE"] = agent_compat
 # ImageMagick 7 keeps the version 6 commands (import, convert, montage) as
 # aliases of `magick` that warn on every call; version 6 has no `magick`.
 IM = ["magick"] if shutil.which("magick") else []
 # One console time and time zone for every run, so the screenshots can be
 # compared with the reference ones (library/boreale-kit/tools/visual_check.py): Thursday
 # 8 October 2026, 16:00 UTC. Only the footer clock follows the host.
-env.setdefault("PLAYSHELF_SIM_NOW", "1791475200")
+env.setdefault("PULKA_SIM_NOW", "1791475200")
 env.setdefault("TZ", "UTC")
 # The focus highlight without its moving glow (ui/cadran_frame.cpp).
-env.setdefault("PLAYSHELF_SIM_STILL_FOCUS", "1")
+env.setdefault("PULKA_SIM_STILL_FOCUS", "1")
 # And no Christmas decor, whatever the date of the run.
-env.setdefault("PLAYSHELF_SIM_NO_FESTIVE", "1")
-env["PLAYSHELF_SIM_FREEZE_WATCH"] = "1"   # the kit's freeze watch in every scenario, developer mode or not
-env["PLAYSHELF_SIM_FOCUS_LOG"] = "1"     # each line focused, by its words (go_to())
+env.setdefault("PULKA_SIM_NO_FESTIVE", "1")
+env["PULKA_SIM_FREEZE_WATCH"] = "1"   # the kit's freeze watch in every scenario, developer mode or not
+env["PULKA_SIM_FOCUS_LOG"] = "1"     # each line focused, by its words (go_to())
 # Aurore writes there, on every loop, its number and whether the screen has
 # settled (AURORE_SETTLE_FILE, a build with AURORE_DEV_TOOLS): pause() waits
 # for that instead of a fixed time.
@@ -177,30 +177,30 @@ env["AURORE_SETTLE_FILE"] = SETTLE
 # One made-up development build, not this build's version and commit
 # (app.cpp): the header's version badge stays the same from one build to the
 # next.
-env.setdefault("PLAYSHELF_SIM_VERSION", "1.0.0:1a2b3c4")
+env.setdefault("PULKA_SIM_VERSION", "1.0.0:1a2b3c4")
 # No network: the update check answers at once.
-env.setdefault("PLAYSHELF_SIM_LATEST", "offline")
+env.setdefault("PULKA_SIM_LATEST", "offline")
 # Atlas' files are not fetched either: Home shows the demo's, not the ones of the day (the "atlas" scenario has the demo's).
 if ATLAS:
-    env.setdefault("PLAYSHELF_SIM_NO_SHIPPED_ATLAS", "1")    # the demo's files are older than the shipped ones: they would be turned away
+    env.setdefault("PULKA_SIM_NO_SHIPPED_ATLAS", "1")    # the demo's files are older than the shipped ones: they would be turned away
 else:
-    env.setdefault("PLAYSHELF_SIM_NO_ATLAS", "1")
+    env.setdefault("PULKA_SIM_NO_ATLAS", "1")
 # The demo's server at once (docs/contributing/simulator.md): every icon of
 # the Catalogue there for its screenshot.
-env.setdefault("PLAYSHELF_SIM_SPEED", "0")
+env.setdefault("PULKA_SIM_SPEED", "0")
 if LOADING:
-    env["PLAYSHELF_SIM_HOLD_LOADING"] = "1"
+    env["PULKA_SIM_HOLD_LOADING"] = "1"
 if PEERS:
-    env.setdefault("PLAYSHELF_SIM_PEER", "new")
-    env.setdefault("PLAYSHELF_SIM_FW", "20.5.0")
+    env.setdefault("PULKA_SIM_PEER", "new")
+    env.setdefault("PULKA_SIM_FW", "20.5.0")
 if PARENTAL:
-    env.setdefault("PLAYSHELF_SIM_PEER", "new")
-    env.setdefault("PLAYSHELF_SIM_COMM", "restricted")
+    env.setdefault("PULKA_SIM_PEER", "new")
+    env.setdefault("PULKA_SIM_COMM", "restricted")
 if SIGNIN:
-    env.setdefault("PLAYSHELF_SIM_SIGN_IN", "closed")   # an access the server no longer takes, then approvals
+    env.setdefault("PULKA_SIM_SIGN_IN", "closed")   # an access the server no longer takes, then approvals
 
 if CONSOLE:
-    env.setdefault("PLAYSHELF_SIM_PEER", "switch2")
+    env.setdefault("PULKA_SIM_PEER", "switch2")
 
 log = open(os.path.join(OUT, "app.log"), "w")
 
@@ -367,7 +367,7 @@ def intro_ms():
 
 
 def focused():
-    """The words of the line that has the focus now (PLAYSHELF_SIM_FOCUS_LOG:
+    """The words of the line that has the focus now (PULKA_SIM_FOCUS_LOG:
     Aurore's cadran/ui/focus_log.cpp), or None."""
     last = None
     for l in log_lines():
@@ -402,7 +402,7 @@ def shot(name):
 
 def journal_text():
     """This start's session journal, where the kit's own lines are (they are not all on the standard output)."""
-    sessions = glob.glob(os.path.join(run_dir, "playshelf_data", "logs", "sessions", "session_*.txt"))
+    sessions = glob.glob(os.path.join(run_dir, "pulka_data", "logs", "sessions", "session_*.txt"))
     return open(max(sessions), errors="replace").read() if sessions else ""
 
 
@@ -449,14 +449,14 @@ FREEZE_LIMIT_MS = 250
 # smoke fails from FREEZE_CI_LIMIT_MS: a real freeze (a blocking read, a long
 # layout) is far longer, and the workflow runs a scenario once more before it
 # counts a freeze-only failure. Locally the kit's 250 ms stays the limit.
-# PLAYSHELF_SMOKE_FREEZE_MS overrides both.
+# PULKA_SMOKE_FREEZE_MS overrides both.
 FREEZE_CI_LIMIT_MS = 600
 FROZEN = re.compile(r"frozen for (\d+) ms \[counted\], in: (.*)")
 
 
 def freeze_fail_ms():
     """The freeze (ms) from which the run fails: below it, a freeze passes."""
-    env = os.environ.get("PLAYSHELF_SMOKE_FREEZE_MS")
+    env = os.environ.get("PULKA_SMOKE_FREEZE_MS")
     if env and env.isdigit():
         return max(int(env), FREEZE_LIMIT_MS)
     return FREEZE_CI_LIMIT_MS if os.environ.get("GITHUB_ACTIONS") else FREEZE_LIMIT_MS
@@ -492,7 +492,7 @@ def quit_app():
     global _keys
     if _keys is None:
         _keys = _Keys()
-    found = subprocess.run(["xdotool", "search", "--name", "PlayShelf"], env=env, capture_output=True, text=True)
+    found = subprocess.run(["xdotool", "search", "--name", "Pulka"], env=env, capture_output=True, text=True)
     ids = found.stdout.split()
     if ids:
         _keys.close_window(int(ids[-1]))
@@ -529,7 +529,7 @@ JOURNAL_BUDGET = {
 
 
 def check_journal_cost():
-    sessions = sorted(glob.glob(os.path.join(run_dir, "playshelf_data", "logs", "sessions", "*.txt")))
+    sessions = sorted(glob.glob(os.path.join(run_dir, "pulka_data", "logs", "sessions", "*.txt")))
     if not sessions:
         fail("no session journal written")
     text = open(sessions[-1], errors="replace").read()
@@ -566,7 +566,7 @@ def finish():
 
 # The window, then its first frame drawn (not all black).
 for _ in range(60):
-    if subprocess.run(["xdotool", "search", "--name", "PlayShelf"], env=env, capture_output=True).returncode == 0:
+    if subprocess.run(["xdotool", "search", "--name", "Pulka"], env=env, capture_output=True).returncode == 0:
         break
     if not alive():
         fail("app exited during start-up")
@@ -644,10 +644,10 @@ if JOURNAL:
     shot("07_journal_module_picker")
     key("Escape")
     # The journal an earlier build exported, moved out of logs/exports/ at start-up.
-    exports = os.path.join(run_dir, "playshelf_data", "exports")
+    exports = os.path.join(run_dir, "pulka_data", "exports")
     if os.listdir(exports) != [OLD_EXPORT] or os.path.exists(old_exports):
         fail("the journal exported by an earlier build was not moved to exports/")
-    settings = json.load(open(os.path.join(run_dir, "playshelf_data", "config.json")))
+    settings = json.load(open(os.path.join(run_dir, "pulka_data", "config.json")))
     if os.path.exists(old_read) or settings.get("notices_read") != ["update:0123abcd"]:
         fail("what the bell had read was not carried over to config.json")
     go_to("Export what is shown", "Down", 15)
@@ -678,7 +678,7 @@ if HIDDENTABS:
     key("Return")                # Catalogue hidden
     time.sleep(1)
     shot("04_catalogue_hidden")
-    sessions = glob.glob(os.path.join(run_dir, "playshelf_data", "logs", "sessions", "session_*.txt"))
+    sessions = glob.glob(os.path.join(run_dir, "pulka_data", "logs", "sessions", "session_*.txt"))
     journal = open(max(sessions), errors="replace").read() if sessions else ""
     for needle in ("sidebar tab 'library' shown", "sidebar tab 'catalogue' hidden"):
         if needle not in journal:
@@ -686,8 +686,8 @@ if HIDDENTABS:
     finish()
 
 if CONSOLE:
-    switch2 = env.get("PLAYSHELF_SIM_KAIHEN") == "1"
-    lamp = os.path.join(run_dir, "playshelf_data", "sd", "switch", "org.example.lamplight")
+    switch2 = env.get("PULKA_SIM_KAIHEN") == "1"
+    lamp = os.path.join(run_dir, "pulka_data", "sd", "switch", "org.example.lamplight")
 
     def open_unsuited():
         key("Return")
@@ -731,7 +731,7 @@ if CONSOLE:
 # again by the code, signed out from the server's profile, then in again with
 # an invitation.
 if SIGNIN:
-    servers_path = os.path.join(run_dir, "playshelf_data", "servers.json")
+    servers_path = os.path.join(run_dir, "pulka_data", "servers.json")
 
     def signed_in():
         return bool(json.load(open(servers_path))["servers"][0].get("uid"))
@@ -773,13 +773,13 @@ if SIGNIN:
     time.sleep(4)
     if not signed_in():
         fail("the invitation did not sign this console in")
-    for path in [os.path.join(OUT, "app.log")] + glob.glob(os.path.join(run_dir, "playshelf_data", "logs", "**", "*"), recursive=True):
+    for path in [os.path.join(OUT, "app.log")] + glob.glob(os.path.join(run_dir, "pulka_data", "logs", "**", "*"), recursive=True):
         if os.path.isfile(path) and "MZ7Q" in open(path, errors="replace").read().upper():
             fail("the invitation code is in " + os.path.basename(path))
     finish()
 
 if PEERS:
-    book_path = os.path.join(run_dir, "playshelf_data", "peers.json")
+    book_path = os.path.join(run_dir, "pulka_data", "peers.json")
 
     def pins():
         return json.load(open(book_path)).get("pins", {}) if os.path.exists(book_path) else {}
@@ -894,9 +894,9 @@ if PARENTAL:
     shot("01_installed")
     if focused() != "OK":
         fail(f"the update did not end by itself (the focus on {focused()!r})")
-    sessions = glob.glob(os.path.join(run_dir, "playshelf_data", "logs", "sessions", "session_*.txt"))
+    sessions = glob.glob(os.path.join(run_dir, "pulka_data", "logs", "sessions", "session_*.txt"))
     journal = open(max(sessions), errors="replace").read() if sessions else ""
-    if "other consoles not asked: parental controls " + env["PLAYSHELF_SIM_COMM"] not in journal:
+    if "other consoles not asked: parental controls " + env["PULKA_SIM_COMM"] not in journal:
         fail("the parental controls did not stop the search for other consoles")
     if "trust: asking about a peer" in journal:
         fail("a console was offered in spite of the parental controls")
@@ -955,7 +955,7 @@ if NUP:
     key("Down")                  # Downloads
     time.sleep(3)
     shot("06_downloads_running")
-    games = os.path.join(run_dir, "playshelf_data", "sd", "Games")
+    games = os.path.join(run_dir, "pulka_data", "sd", "Games")
     for _ in range(60):
         done = [f for f in os.listdir(games)] if os.path.isdir(games) else []
         if any(f.endswith(".nup") for f in done):
@@ -969,7 +969,7 @@ if NUP:
         fail("the NUP was not placed in Games: " + repr(placed))
     if any(f.endswith(".part") for f in placed):
         fail("a .part file was left in Games: " + repr(placed))
-    book = os.path.join(run_dir, "playshelf_data", "placed.json")
+    book = os.path.join(run_dir, "pulka_data", "placed.json")
     if not os.path.exists(book) or "Frostline Tales" not in open(book).read():
         fail("placed.json does not list the placed game")
     key("Up")                    # Catalogue
@@ -1137,7 +1137,7 @@ key("Down")
 key("Return")
 time.sleep(2)
 shot("16d_ntp_set")
-agent_conf = os.path.join(run_dir, "playshelf_data", "sd", "config", "boreale", "agent.conf")
+agent_conf = os.path.join(run_dir, "pulka_data", "sd", "config", "boreale", "agent.conf")
 if "ntp_server=" not in (open(agent_conf).read() if os.path.exists(agent_conf) else ""):
     fail("picking a time server does not write the agent's copy")
 key("Left")                  # back to the rail, on Preferences
@@ -1187,7 +1187,7 @@ key("Down", 20)   # the messages gone by, last
 time.sleep(1)
 shot("13_notices_recent")
 key("Escape")
-# About › Boréale homebrews: PlayShelf, then the made-up Lantern.
+# About › Boréale homebrews: Pulka, then the made-up Lantern.
 key("Right")
 go_to("Boréale homebrews")
 key("Return")
@@ -1229,7 +1229,7 @@ shot("18_game_browse")
 key("Escape")
 # The Library's lists exported (its last pill): the homebrew installed in CSV (the Library was left on Homebrew), then
 # the games in PDF and the demo's wishlist in JSON.
-exports = os.path.join(run_dir, "playshelf_data", "exports")
+exports = os.path.join(run_dir, "pulka_data", "exports")
 
 
 def exported(stem, ext, wait=10):
@@ -1286,23 +1286,23 @@ key("Return")
 wished = json.load(open(exported("wishlist", "json"), encoding="utf-8"))
 if wished.get("schema") != 1 or {r.get("on_server") for r in wished.get("rows", [])} != {"yes", "no"}:
     fail(f"the wishlist's export: {wished}")
-# What the other Boréale homebrews read of PlayShelf: its registry entry and
+# What the other Boréale homebrews read of Pulka: its registry entry and
 # its bell (boreale-link), written once the main screen opened.
-sd = os.path.join(run_dir, "playshelf_data", "sd", "config", "boreale")
-app_conf = os.path.join(sd, "apps", "playshelf.conf")
-bell_file = os.path.join(sd, "notices", "playshelf.json")
-if not os.path.exists(app_conf) or "name=PlayShelf\n" not in open(app_conf).read():
-    fail("PlayShelf is not in the Boréale homebrews' registry: " + app_conf)
+sd = os.path.join(run_dir, "pulka_data", "sd", "config", "boreale")
+app_conf = os.path.join(sd, "apps", "pulka.conf")
+bell_file = os.path.join(sd, "notices", "pulka.json")
+if not os.path.exists(app_conf) or "name=Pulka\n" not in open(app_conf).read():
+    fail("Pulka is not in the Boréale homebrews' registry: " + app_conf)
 try:
     bell = json.load(open(bell_file))
 except (OSError, ValueError) as e:
-    fail(f"PlayShelf's shared bell was not written: {e}")
-if bell.get("schema") != 1 or bell.get("module") != "playshelf" or not isinstance(bell.get("notices"), list):
-    fail(f"PlayShelf's shared bell: {bell}")
+    fail(f"Pulka's shared bell was not written: {e}")
+if bell.get("schema") != 1 or bell.get("module") != "pulka" or not isinstance(bell.get("notices"), list):
+    fail(f"Pulka's shared bell: {bell}")
 # The installed games' names and icons, kept for the other Boréale homebrews
 # (boreale-link's bl_cache) once the Library read them: the demo's games
 # (a build without the demo has none).
-if os.path.isdir(os.path.join(run_dir, "playshelf_data", "sim_console", "control")):
+if os.path.isdir(os.path.join(run_dir, "pulka_data", "sim_console", "control")):
     names_file = os.path.join(sd, "cache", "names.txt")
     names = open(names_file).read() if os.path.exists(names_file) else ""
     if not names.startswith("schema=1\n") or "=" not in names[len("schema=1\n"):]:

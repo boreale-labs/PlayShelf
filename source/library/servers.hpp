@@ -1,5 +1,5 @@
 // servers — the Lantern servers the user set up, in
-// sd:/config/playshelf/servers.json (written whole, atomically): apart from
+// sd:/config/pulka/servers.json (written whole, atomically): apart from
 // config.json, which "Send a report online" sends. A server is its name,
 // its addresses and its `uid`, learned when it paired; the token, the device
 // key and the pinned server key are in lantern.json (lantern/credential_store),
@@ -52,7 +52,7 @@ std::vector<Server> load_servers();
 bool                save_servers(const std::vector<Server>& servers, std::string* why);
 
 // What the servers' own lists call this console ("device" in servers.json):
-// the name the user gave it on the sign-in screen, else "PlayShelf K7QM", made
+// the name the user gave it on the sign-in screen, else "Pulka K7QM", made
 // once. Here and not in config.json, which a report sends.
 std::string load_device_name();
 bool        save_device_name(const std::string& name, std::string* why);

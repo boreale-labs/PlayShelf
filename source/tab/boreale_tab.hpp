@@ -1,7 +1,7 @@
 // BorealeTab — About › Boréale homebrews, a screen of its own: the Boréale
 // homebrews installed on the console (their registry,
-// action/boreale_apps_logic), PlayShelf first, each with its version; Ⓐ
-// on another one closes PlayShelf and starts it (hbloader's next load), or
+// action/boreale_apps_logic), Pulka first, each with its version; Ⓐ
+// on another one closes Pulka and starts it (hbloader's next load), or
 // says to open it from the homebrew menu when it cannot be started from
 // here (an applet, no .nro known).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -16,7 +16,7 @@ class BorealeTab : public TabBase
     BorealeTab();
 
     // The homebrews' names, for the row that opens this screen
-    // ("PlayShelf, PlayShelf").
+    // ("Pulka, Pulka").
     static std::string names();
 
   protected:

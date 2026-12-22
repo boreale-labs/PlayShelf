@@ -140,8 +140,8 @@ lantern::Result<void> FileCredentialStore::store(std::string_view uid, const lan
     bool  newer = false;
     json  root  = read_root(path_, newer);
     if (newer) {
-        klog::warn("lantern", "credentials store: refused, the file is from a newer PlayShelf");
-        return lantern::fail(lantern::Category::storage, "lantern.json is from a newer PlayShelf");
+        klog::warn("lantern", "credentials store: refused, the file is from a newer Pulka");
+        return lantern::fail(lantern::Category::storage, "lantern.json is from a newer Pulka");
     }
     const auto token = secret_box::seal(std::string(credentials.token));
     if (!token) {
@@ -182,8 +182,8 @@ lantern::Result<void> FileCredentialStore::erase(std::string_view uid)
     bool newer = false;
     json root  = read_root(path_, newer);
     if (newer) {
-        klog::warn("lantern", "credentials erase: refused, the file is from a newer PlayShelf");
-        return lantern::fail(lantern::Category::storage, "lantern.json is from a newer PlayShelf");
+        klog::warn("lantern", "credentials erase: refused, the file is from a newer Pulka");
+        return lantern::fail(lantern::Category::storage, "lantern.json is from a newer Pulka");
     }
     if (!root.contains("servers") || !root["servers"].is_object()) return {};
     if (root["servers"].erase(std::string(uid)) == 0) {

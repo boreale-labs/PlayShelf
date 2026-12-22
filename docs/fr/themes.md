@@ -1,14 +1,14 @@
-<!-- translated from docs/themes.md, sha256 35a194f5636a -->
+<!-- translated from docs/themes.md, sha256 a14e560bbeca -->
 # Thèmes
 
-PlayShelf prend toutes ses couleurs dans son thème : le thème clair ou sombre, puis une **palette** par-dessus. La palette peut être celle de PlayShelf, l'une de celles qui l'accompagnent, ou un thème à vous : un fichier de couleurs, ou un dossier qui apporte aussi des images (un fond, un logo, l'image d'un jeu sans jaquette, des décorations). Un changement se voit tout de suite, sur tous les écrans, sans redémarrer.
+Pulka prend toutes ses couleurs dans son thème : le thème clair ou sombre, puis une **palette** par-dessus. La palette peut être celle de Pulka, l'une de celles qui l'accompagnent, ou un thème à vous : un fichier de couleurs, ou un dossier qui apporte aussi des images (un fond, un logo, l'image d'un jeu sans jaquette, des décorations). Un changement se voit tout de suite, sur tous les écrans, sans redémarrer.
 
 ## Choisir une palette
 
 *Préférences › Palette* propose :
 
-- **Par défaut** : les couleurs de PlayShelf, bleu nuit ou blanc froid.
-- Les palettes livrées avec PlayShelf :
+- **Par défaut** : les couleurs de Pulka, bleu nuit ou blanc froid.
+- Les palettes livrées avec Pulka :
 
   | Palette | Thème | Ce qu'elle donne |
   |---|---|---|
@@ -26,20 +26,20 @@ Chaque ligne montre un échantillon des couleurs de la palette, son fond avec sa
 
 Les saisons et les fêtes ont aussi quelques particules qui dérivent doucement derrière les écrans : de la neige pour Hiver et Noël, des pétales pour Printemps, des feuilles pour Automne, des braises pour Halloween, des confettis pour Nouvel An, des cœurs pour Saint-Valentin, des étincelles dorées pour Nouvel An lunaire (aucune en Été). Elles ne bougent que si les mouvements sont permis : avec *Préférences › Effets visuels* sur *Mouvements réduits*, ou sur *Automatique* avec la console en main, la palette s'affiche sans elles. Après une minute sans qu'un bouton soit pressé, elles s'estompent et s'arrêtent, et reviennent à la pression suivante.
 
-La même liste termine *Préférences › Thème* et le bouton de thème de l'en-tête (ou **−**, puis *Thème*). Une palette faite pour un seul thème (Océan, Sable, les contrastes élevés) fait aussi passer PlayShelf à ce thème ; une palette faite pour les deux suit *Préférences › Thème*. Choisir ensuite l'autre thème change aussi la palette : pour son autre moitié quand elle en a une (Contraste élevé clair et Contraste élevé sombre), sinon pour Par défaut ; le choix du thème l'annonce à l'avance. Le choix est gardé dans [`config.json`](../config.md) (`theme_file`).
+La même liste termine *Préférences › Thème* et le bouton de thème de l'en-tête (ou **−**, puis *Thème*). Une palette faite pour un seul thème (Océan, Sable, les contrastes élevés) fait aussi passer Pulka à ce thème ; une palette faite pour les deux suit *Préférences › Thème*. Choisir ensuite l'autre thème change aussi la palette : pour son autre moitié quand elle en a une (Contraste élevé clair et Contraste élevé sombre), sinon pour Par défaut ; le choix du thème l'annonce à l'avance. Le choix est gardé dans [`config.json`](../config.md) (`theme_file`).
 
 ## Vos propres thèmes
 
-Un thème est un petit fichier texte dont le nom finit par `.theme`, ou, quand il a des images, un dossier qui contient son fichier, nommé `theme.theme`, et ses images ([plus bas](#dossiers-de-thème-et-images)). Placez-le dans le dossier `themes` du dossier de données de PlayShelf :
+Un thème est un petit fichier texte dont le nom finit par `.theme`, ou, quand il a des images, un dossier qui contient son fichier, nommé `theme.theme`, et ses images ([plus bas](#dossiers-de-thème-et-images)). Placez-le dans le dossier `themes` du dossier de données de Pulka :
 
-- sur la console : `sd:/config/playshelf/themes/` (créez le dossier : PlayShelf ne le fait pas) ;
-- dans le simulateur de bureau : `playshelf_data/themes/`, à côté de `config.json`.
+- sur la console : `sd:/config/pulka/themes/` (créez le dossier : Pulka ne le fait pas) ;
+- dans le simulateur de bureau : `pulka_data/themes/`, à côté de `config.json`.
 
-Rouvrez ensuite *Préférences › Palette* : le thème y figure sous son `name`. Un fichier que PlayShelf ne peut pas lire du tout est laissé de côté ; une ligne illisible est sautée. Dans les deux cas, ce qui n'allait pas (le fichier et la ligne) est écrit dans le journal de la session (`logs/sessions/` du dossier de données), avec un avertissement quand un texte serait difficile à lire sur son fond.
+Rouvrez ensuite *Préférences › Palette* : le thème y figure sous son `name`. Un fichier que Pulka ne peut pas lire du tout est laissé de côté ; une ligne illisible est sautée. Dans les deux cas, ce qui n'allait pas (le fichier et la ligne) est écrit dans le journal de la session (`logs/sessions/` du dossier de données), avec un avertissement quand un texte serait difficile à lire sur son fond.
 
 ### Le plus court
 
-Trois lignes : un nom, le thème de départ et une couleur d'accent. PlayShelf en déduit le reste (le cadre de sélection, les interrupteurs, les boutons, l'onglet choisi) en gardant le texte lisible.
+Trois lignes : un nom, le thème de départ et une couleur d'accent. Pulka en déduit le reste (le cadre de sélection, les interrupteurs, les boutons, l'onglet choisi) en gardant le texte lisible.
 
 ```ini
 name = Mint
@@ -77,17 +77,17 @@ danger = #ff6b6b
 - `@include autre.inc` lit à cet endroit les lignes d'un autre fichier du dossier (nommez-le `.inc` pour qu'il ne soit pas listé).
 - Les lignes qui commencent par `#` sont des commentaires ; une ligne plus bas l'emporte sur une ligne plus haut.
 
-### Les couleurs propres à PlayShelf
+### Les couleurs propres à Pulka
 
 En plus des clés d'Aurore, un fichier peut régler les couleurs du cadran de l'écran de chargement :
 
 | Clé | Quoi |
 |---|---|
-| `playshelf/dial/line` | Ses cercles et ses minutes, tracés en léger |
-| `playshelf/dial/track` | La piste du jour |
-| `playshelf/dial/teal` | Son halo et l'arc du jour, en léger |
+| `pulka/dial/line` | Ses cercles et ses minutes, tracés en léger |
+| `pulka/dial/track` | La piste du jour |
+| `pulka/dial/teal` | Son halo et l'arc du jour, en léger |
 
-L'écran de chargement prend sinon le fond (ou l'image de fond) et le texte du thème. Le logo de PlayShelf garde ses couleurs, sauf si le thème apporte son propre logo (plus bas).
+L'écran de chargement prend sinon le fond (ou l'image de fond) et le texte du thème. Le logo de Pulka garde ses couleurs, sauf si le thème apporte son propre logo (plus bas).
 
 ### Deux thèmes dans un fichier
 
@@ -102,14 +102,14 @@ background = #f1f4ee
 surface = #ffffff
 text = #1d2a1f
 accent = #2f7d4a
-playshelf/dial/line = #1d2a1f
+pulka/dial/line = #1d2a1f
 
 [dark]
 background = #121a14
 surface = #1a251c
 text = #e6efe7
 accent = #6fcf8f
-playshelf/dial/teal = #6fcf8f
+pulka/dial/teal = #6fcf8f
 ```
 
 ## Dossiers de thème et images
@@ -117,7 +117,7 @@ playshelf/dial/teal = #6fcf8f
 Un thème avec des images est un dossier dans `themes/`, au nom du thème, qui contient son fichier `theme.theme` et ses images (PNG ou JPEG), à côté de lui ou dans des sous-dossiers :
 
 ```
-config/playshelf/themes/
+config/pulka/themes/
 ├── mint.theme          # un simple fichier
 └── nightfall/          # un dossier de thème
     ├── theme.theme
@@ -138,13 +138,13 @@ Une image se nomme par rapport au fichier du thème et doit rester dans le dossi
 
 Une image chargée ou claire demande un voile plus fort (0,5 à 0,7). Le journal de la session prévient quand le texte se lirait mal sur l'image sous son voile.
 
-**Le logo, les icônes et les images de PlayShelf**
+**Le logo, les icônes et les images de Pulka**
 
 | Clé | Quoi |
 |---|---|
-| `logo` | La marque de PlayShelf dans l'en-tête et dans À propos, et son icône sur l'écran de chargement, ajustées à leur carré |
+| `logo` | La marque de Pulka dans l'en-tête et dans À propos, et son icône sur l'écran de chargement, ajustées à leur carré |
 | `icon.<nom>` | L'une des icônes des écrans (`settings`, `info`, `gamepad`… : [les noms](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#logos-and-images), en anglais) ; `icon.<nom>.tint = true` dessine une forme blanche (ou noire) dans la couleur du moment de l'icône |
-| `image.playshelf/cover/placeholder` | L'image d'un jeu sans jaquette ([les images propres à PlayShelf](#les-images-propres-à-playshelf)) |
+| `image.pulka/cover/placeholder` | L'image d'un jeu sans jaquette ([les images propres à Pulka](#les-images-propres-à-pulka)) |
 | `preview` | La vignette du thème dans la liste des palettes, à la place de l'échantillon de ses couleurs : une image carrée, de 72 × 72 au moins |
 
 **Les décorations**
@@ -161,19 +161,19 @@ Une image chargée ou claire demande un voile plus fort (0,5 à 0,7). Le journal
 
 Les particules suivent les mêmes règles que celles des palettes de saison (plus haut) : elles ne bougent que si les mouvements sont permis, jamais avec *Mouvements réduits* ni en main sur *Automatique*, et s'arrêtent après une minute sans qu'un bouton soit pressé. Le [guide des thèmes d'Aurore](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#theme-folders-and-pictures) (en anglais) a tous les détails.
 
-### Les images propres à PlayShelf
+### Les images propres à Pulka
 
-Un dossier de thème (plus haut) peut remplacer ces images de PlayShelf (`image.<clé> = fichier.png`, dans le dossier du thème, en PNG ou JPEG) :
+Un dossier de thème (plus haut) peut remplacer ces images de Pulka (`image.<clé> = fichier.png`, dans le dossier du thème, en PNG ou JPEG) :
 
 | Clé | Quoi | Sans elle |
 |---|---|---|
-| `playshelf/cover/placeholder` | Ce que montre un jeu sans jaquette, dans la Bibliothèque, le Catalogue, l'onglet Accueil, les Téléchargements et sur sa page : l'image remplit le carré de la jaquette (coupée sur ses bords, centrée, ses coins arrondis) ; ramenée à 512 × 512 au plus | Une manette sur le creux de la jaquette |
+| `pulka/cover/placeholder` | Ce que montre un jeu sans jaquette, dans la Bibliothèque, le Catalogue, l'onglet Accueil, les Téléchargements et sur sa page : l'image remplit le carré de la jaquette (coupée sur ses bords, centrée, ses coins arrondis) ; ramenée à 512 × 512 au plus | Une manette sur le creux de la jaquette |
 
-Le `logo` du thème prend la place de la marque de PlayShelf dans l'en-tête et dans À propos, et de son icône sur l'écran de chargement (sur le même halo).
+Le `logo` du thème prend la place de la marque de Pulka dans l'en-tête et dans À propos, et de son icône sur l'écran de chargement (sur le même halo).
 
 ### Un exemple : Nightfall
 
-Un dossier de thème complet, un ciel au clair de lune la nuit et à l'aube, est dans le dépôt de PlayShelf : [`docs/examples/themes/nightfall`](https://github.com/boreale-labs/PlayShelf/tree/main/docs/examples/themes/nightfall). Ses images sont dessinées par `tools/make_example_theme.py`, quelques dizaines de Ko chacune :
+Un dossier de thème complet, un ciel au clair de lune la nuit et à l'aube, est dans le dépôt de Pulka : [`docs/examples/themes/nightfall`](https://github.com/boreale-labs/Pulka/tree/main/docs/examples/themes/nightfall). Ses images sont dessinées par `tools/make_example_theme.py`, quelques dizaines de Ko chacune :
 
 ```
 nightfall/
@@ -188,16 +188,16 @@ nightfall/
 ```ini
 # Nightfall: the example theme folder of docs/themes.md. Its pictures are
 # drawn by tools/make_example_theme.py. Copy the whole folder into
-# config/playshelf/themes/ on the SD card.
+# config/pulka/themes/ on the SD card.
 name = Nightfall
-author = PlayShelf
+author = Pulka
 version = 1.0
 description = A moonlit sky behind every screen, at night or at dawn.
 icon = moon
 
 # The picker's thumbnail, and the picture of a game without a cover
 preview = preview.png
-image.playshelf/cover/placeholder = cover.png
+image.pulka/cover/placeholder = cover.png
 
 # Behind every screen: the picture fills the window, the cards let it show a little
 background_fit = cover
@@ -231,13 +231,13 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-Pour l'installer : copiez tout le dossier `nightfall` dans `config/playshelf/themes/` sur la carte SD (`sd:/config/playshelf/themes/nightfall/theme.theme`), puis choisissez *Nightfall* dans *Préférences › Palette*. Il a les deux thèmes : *Préférences › Thème* choisit la nuit ou l'aube. Pour partir de lui, copiez-le sous un autre nom de dossier, changez son `name` et remplacez les images.
+Pour l'installer : copiez tout le dossier `nightfall` dans `config/pulka/themes/` sur la carte SD (`sd:/config/pulka/themes/nightfall/theme.theme`), puis choisissez *Nightfall* dans *Préférences › Palette*. Il a les deux thèmes : *Préférences › Thème* choisit la nuit ou l'aube. Pour partir de lui, copiez-le sous un autre nom de dossier, changez son `name` et remplacez les images.
 
 ## Si quelque chose ne va pas
 
-- La palette n'est pas dans la liste : vérifiez que le nom du fichier finit par `.theme`, qu'il est dans `config/playshelf/themes/` sur la carte SD, et lisez dans le journal de la session ce que PlayShelf n'a pas pu lire.
+- La palette n'est pas dans la liste : vérifiez que le nom du fichier finit par `.theme`, qu'il est dans `config/pulka/themes/` sur la carte SD, et lisez dans le journal de la session ce que Pulka n'a pas pu lire.
 - Un dossier de thème n'est pas dans la liste : son fichier doit s'appeler `theme.theme`, directement dans le dossier ; une image qu'il nomme et qui n'est pas là l'écarte aussi (le journal dit laquelle).
 - Une image ne s'affiche pas : elle doit être en PNG ou en JPEG (pas en WebP), dans le dossier du thème, nommée comme elle est écrite (majuscules comprises).
 - Pas de particules : elles ne bougent qu'avec *Préférences › Effets visuels* sur *Toujours complets*, ou sur *Automatique* sur la TV, et s'arrêtent après une minute sans qu'un bouton soit pressé.
 - Un texte est difficile à lire : le journal dit quelle couleur, sur quel fond, et de combien ; changez l'une des deux.
-- Pour revenir aux couleurs de PlayShelf : *Préférences › Palette › Par défaut*.
+- Pour revenir aux couleurs de Pulka : *Préférences › Palette › Par défaut*.

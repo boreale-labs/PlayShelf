@@ -14,7 +14,7 @@ tools/site_screenshots.py) and, when it is not the one boreale.dev has:
 
 It never merges anything, and touches no release.
 
-Usage: tools/boreale_shot.py <screenshot.webp> <out-dir> --name PlayShelf --tag v1.0.0 [--dry-run]
+Usage: tools/boreale_shot.py <screenshot.webp> <out-dir> --name Pulka --tag v1.0.0 [--dry-run]
 (ImageMagick; GH_TOKEN able to write to boreale-labs/boreale, or to read it with
 --dry-run, which only says what it would do). The file is left in <out-dir>.
 """

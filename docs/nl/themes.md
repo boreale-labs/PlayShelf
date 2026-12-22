@@ -1,14 +1,14 @@
-<!-- translated from docs/themes.md, sha256 35a194f5636a -->
+<!-- translated from docs/themes.md, sha256 a14e560bbeca -->
 # Thema's
 
-PlayShelf haalt elke kleur uit zijn thema: het lichte of donkere thema, en daarover een **palet**. Het palet kan dat van PlayShelf zelf zijn, een van de paletten die erbij zitten, of een eigen thema: een bestand met kleuren, of een map die ook afbeeldingen meebrengt (een achtergrond, een logo, de afbeelding van een game zonder cover, versieringen). Een wijziging is meteen zichtbaar, op elk scherm, zonder opnieuw te starten.
+Pulka haalt elke kleur uit zijn thema: het lichte of donkere thema, en daarover een **palet**. Het palet kan dat van Pulka zelf zijn, een van de paletten die erbij zitten, of een eigen thema: een bestand met kleuren, of een map die ook afbeeldingen meebrengt (een achtergrond, een logo, de afbeelding van een game zonder cover, versieringen). Een wijziging is meteen zichtbaar, op elk scherm, zonder opnieuw te starten.
 
 ## Een palet kiezen
 
 *Voorkeuren › Palet* toont:
 
-- **Standaard**: de eigen kleuren van PlayShelf, marineblauw of koel wit.
-- De paletten die bij PlayShelf zitten:
+- **Standaard**: de eigen kleuren van Pulka, marineblauw of koel wit.
+- De paletten die bij Pulka zitten:
 
   | Palet | Thema | Hoe het eruitziet |
   |---|---|---|
@@ -26,20 +26,20 @@ Elke regel toont een staal van de kleuren van het palet, zijn achtergrond met zi
 
 De seizoenen en de feesten hebben ook een paar deeltjes die zachtjes achter de schermen zweven: sneeuw voor Winter en Kerstmis, bloemblaadjes voor Lente, bladeren voor Herfst, gloeiende sintels voor Halloween, confetti voor Oudejaarsavond, hartjes voor Valentijnsdag, gouden vonkjes voor Chinees nieuwjaar (geen in Zomer). Ze bewegen alleen zolang beweging is toegestaan: met *Voorkeuren › Visuele effecten* op *Minder beweging*, of op *Automatisch* met de console in de hand, toont het palet zich zonder. Na een minuut zonder knopdruk vervagen ze en stoppen ze, en ze komen terug bij de volgende druk.
 
-Dezelfde lijst staat aan het eind van *Voorkeuren › Thema* en van de themaknop in de kop (of **−**, dan *Thema*). Een palet dat voor één thema is gemaakt (Oceaan, Zand, de hoogcontrastpaletten) zet PlayShelf ook op dat thema; een palet voor beide volgt *Voorkeuren › Thema*. Het andere thema kiezen verandert dan ook het palet: naar zijn andere helft als het die heeft (Hoog contrast licht en Hoog contrast donker), anders terug naar Standaard; de themakiezer toont vooraf welke. De keuze wordt bewaard in [`config.json`](../config.md) (`theme_file`).
+Dezelfde lijst staat aan het eind van *Voorkeuren › Thema* en van de themaknop in de kop (of **−**, dan *Thema*). Een palet dat voor één thema is gemaakt (Oceaan, Zand, de hoogcontrastpaletten) zet Pulka ook op dat thema; een palet voor beide volgt *Voorkeuren › Thema*. Het andere thema kiezen verandert dan ook het palet: naar zijn andere helft als het die heeft (Hoog contrast licht en Hoog contrast donker), anders terug naar Standaard; de themakiezer toont vooraf welke. De keuze wordt bewaard in [`config.json`](../config.md) (`theme_file`).
 
 ## Je eigen thema's
 
-Een thema is een klein tekstbestand waarvan de naam op `.theme` eindigt, of, als het afbeeldingen heeft, een map met zijn bestand, `theme.theme` genaamd, en zijn afbeeldingen ([hieronder](#themamappen-en-afbeeldingen)). Zet het in de map `themes` van de gegevensmap van PlayShelf:
+Een thema is een klein tekstbestand waarvan de naam op `.theme` eindigt, of, als het afbeeldingen heeft, een map met zijn bestand, `theme.theme` genaamd, en zijn afbeeldingen ([hieronder](#themamappen-en-afbeeldingen)). Zet het in de map `themes` van de gegevensmap van Pulka:
 
-- op de console: `sd:/config/playshelf/themes/` (maak de map aan: PlayShelf doet dat niet);
-- in de desktopsimulator: `playshelf_data/themes/`, naast `config.json`.
+- op de console: `sd:/config/pulka/themes/` (maak de map aan: Pulka doet dat niet);
+- in de desktopsimulator: `pulka_data/themes/`, naast `config.json`.
 
-Open dan *Voorkeuren › Palet* opnieuw: het thema staat in de lijst onder zijn `name`. Een bestand dat PlayShelf helemaal niet kan lezen, wordt uit de lijst weggelaten; een regel die het niet kan lezen, wordt overgeslagen. In beide gevallen wordt wat er mis was (het bestand en de regel) in het logboek van de sessie geschreven (`logs/sessions/` in de gegevensmap), met een waarschuwing als een tekst slecht leesbaar zou zijn op zijn achtergrond.
+Open dan *Voorkeuren › Palet* opnieuw: het thema staat in de lijst onder zijn `name`. Een bestand dat Pulka helemaal niet kan lezen, wordt uit de lijst weggelaten; een regel die het niet kan lezen, wordt overgeslagen. In beide gevallen wordt wat er mis was (het bestand en de regel) in het logboek van de sessie geschreven (`logs/sessions/` in de gegevensmap), met een waarschuwing als een tekst slecht leesbaar zou zijn op zijn achtergrond.
 
 ### Het kortste
 
-Drie regels: een naam, het thema waarmee het begint en een accentkleur. PlayShelf werkt de rest uit (de focusring, de schakelaars, de knoppen, het gekozen tabblad), met behoud van leesbare tekst.
+Drie regels: een naam, het thema waarmee het begint en een accentkleur. Pulka werkt de rest uit (de focusring, de schakelaars, de knoppen, het gekozen tabblad), met behoud van leesbare tekst.
 
 ```ini
 name = Mint
@@ -77,17 +77,17 @@ danger = #ff6b6b
 - `@include other.inc` leest op die plek de regels van een ander bestand van de map (geef het de naam `.inc`, zodat het niet in de lijst komt).
 - Regels die met `#` beginnen zijn commentaar; een latere regel wint van een eerdere.
 
-### De eigen kleuren van PlayShelf
+### De eigen kleuren van Pulka
 
 Naast de sleutels van Aurore kan een bestand de kleuren van de wijzerplaat op het laadscherm instellen:
 
 | Sleutel | Wat |
 |---|---|
-| `playshelf/dial/line` | Zijn ringen en minuten, zwak getekend |
-| `playshelf/dial/track` | Het spoor van de dag |
-| `playshelf/dial/teal` | Zijn gloed en de boog van de dag, zwak |
+| `pulka/dial/line` | Zijn ringen en minuten, zwak getekend |
+| `pulka/dial/track` | Het spoor van de dag |
+| `pulka/dial/teal` | Zijn gloed en de boog van de dag, zwak |
 
-Het laadscherm neemt verder de achtergrond (of de achtergrondafbeelding) en de tekst van het thema over. Het logo van PlayShelf houdt zijn eigen kleuren, tenzij het thema een eigen logo meebrengt (hieronder).
+Het laadscherm neemt verder de achtergrond (of de achtergrondafbeelding) en de tekst van het thema over. Het logo van Pulka houdt zijn eigen kleuren, tenzij het thema een eigen logo meebrengt (hieronder).
 
 ### Twee thema's in één bestand
 
@@ -102,14 +102,14 @@ background = #f1f4ee
 surface = #ffffff
 text = #1d2a1f
 accent = #2f7d4a
-playshelf/dial/line = #1d2a1f
+pulka/dial/line = #1d2a1f
 
 [dark]
 background = #121a14
 surface = #1a251c
 text = #e6efe7
 accent = #6fcf8f
-playshelf/dial/teal = #6fcf8f
+pulka/dial/teal = #6fcf8f
 ```
 
 ## Themamappen en afbeeldingen
@@ -117,7 +117,7 @@ playshelf/dial/teal = #6fcf8f
 Een thema met afbeeldingen is een map in `themes/`, genoemd naar het thema, met zijn bestand `theme.theme` en zijn afbeeldingen (PNG of JPEG), ernaast of in submappen:
 
 ```
-config/playshelf/themes/
+config/pulka/themes/
 ├── mint.theme          # een enkel bestand
 └── nightfall/          # een themamap
     ├── theme.theme
@@ -138,13 +138,13 @@ Een afbeelding wordt genoemd ten opzichte van het bestand van het thema en moet 
 
 Een drukke of heldere afbeelding vraagt om een sterkere sluier (0,5 tot 0,7). Het logboek van de sessie waarschuwt als de tekst slecht leesbaar zou zijn op de afbeelding onder zijn sluier.
 
-**Het logo, pictogrammen en de afbeeldingen van PlayShelf**
+**Het logo, pictogrammen en de afbeeldingen van Pulka**
 
 | Sleutel | Wat |
 |---|---|
-| `logo` | Het merkteken van PlayShelf in de kop en op Info, en zijn pictogram op het laadscherm, in hun vierkant ingepast |
+| `logo` | Het merkteken van Pulka in de kop en op Info, en zijn pictogram op het laadscherm, in hun vierkant ingepast |
 | `icon.<name>` | Een van de pictogrammen van de schermen (`settings`, `info`, `gamepad`…: [de namen](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#logos-and-images)); `icon.<name>.tint = true` tekent een witte (of zwarte) vorm in de kleur van het pictogram op dat moment |
-| `image.playshelf/cover/placeholder` | De afbeelding van een game zonder cover ([de eigen afbeeldingen van PlayShelf](#de-eigen-afbeeldingen-van-playshelf)) |
+| `image.pulka/cover/placeholder` | De afbeelding van een game zonder cover ([de eigen afbeeldingen van Pulka](#de-eigen-afbeeldingen-van-pulka)) |
 | `preview` | De miniatuur van het thema in de paletlijst, in plaats van het staal van zijn kleuren: een vierkante afbeelding, minstens 72 × 72 |
 
 **Versieringen**
@@ -161,19 +161,19 @@ Een drukke of heldere afbeelding vraagt om een sterkere sluier (0,5 tot 0,7). He
 
 Deeltjes volgen dezelfde regels als die van de seizoenspaletten (hierboven): ze bewegen alleen zolang beweging is toegestaan, nooit met *Minder beweging* of in de hand op *Automatisch*, en stoppen na een minuut zonder knopdruk. De [themagids](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#theme-folders-and-pictures) van Aurore heeft elk detail.
 
-### De eigen afbeeldingen van PlayShelf
+### De eigen afbeeldingen van Pulka
 
-Een themamap (hierboven) kan deze afbeeldingen van PlayShelf vervangen (`image.<key> = file.png`, in de map van het thema, PNG of JPEG):
+Een themamap (hierboven) kan deze afbeeldingen van Pulka vervangen (`image.<key> = file.png`, in de map van het thema, PNG of JPEG):
 
 | Sleutel | Wat | Zonder |
 |---|---|---|
-| `playshelf/cover/placeholder` | Wat een game zonder cover toont, in de Bibliotheek, de Catalogus, het tabblad Start, de Downloads en op zijn pagina: de afbeelding vult het vierkant van de cover (aan de randen bijgesneden, gecentreerd, met afgeronde hoeken); hoogstens 512 × 512 | Een gamepad op de bodem van de cover |
+| `pulka/cover/placeholder` | Wat een game zonder cover toont, in de Bibliotheek, de Catalogus, het tabblad Start, de Downloads en op zijn pagina: de afbeelding vult het vierkant van de cover (aan de randen bijgesneden, gecentreerd, met afgeronde hoeken); hoogstens 512 × 512 | Een gamepad op de bodem van de cover |
 
-Het `logo` van het thema neemt de plaats in van het merkteken van PlayShelf in de kop en op Info, en van zijn pictogram op het laadscherm (over dezelfde gloed).
+Het `logo` van het thema neemt de plaats in van het merkteken van Pulka in de kop en op Info, en van zijn pictogram op het laadscherm (over dezelfde gloed).
 
 ### Een voorbeeld: Nightfall
 
-Een complete themamap, een door de maan verlichte hemel bij nacht en bij dageraad, staat in de repository van PlayShelf: [`docs/examples/themes/nightfall`](https://github.com/boreale-labs/PlayShelf/tree/main/docs/examples/themes/nightfall). Zijn afbeeldingen worden getekend door `tools/make_example_theme.py`, elk een paar tientallen KB:
+Een complete themamap, een door de maan verlichte hemel bij nacht en bij dageraad, staat in de repository van Pulka: [`docs/examples/themes/nightfall`](https://github.com/boreale-labs/Pulka/tree/main/docs/examples/themes/nightfall). Zijn afbeeldingen worden getekend door `tools/make_example_theme.py`, elk een paar tientallen KB:
 
 ```
 nightfall/
@@ -188,16 +188,16 @@ nightfall/
 ```ini
 # Nightfall: the example theme folder of docs/themes.md. Its pictures are
 # drawn by tools/make_example_theme.py. Copy the whole folder into
-# config/playshelf/themes/ on the SD card.
+# config/pulka/themes/ on the SD card.
 name = Nightfall
-author = PlayShelf
+author = Pulka
 version = 1.0
 description = A moonlit sky behind every screen, at night or at dawn.
 icon = moon
 
 # The picker's thumbnail, and the picture of a game without a cover
 preview = preview.png
-image.playshelf/cover/placeholder = cover.png
+image.pulka/cover/placeholder = cover.png
 
 # Behind every screen: the picture fills the window, the cards let it show a little
 background_fit = cover
@@ -231,13 +231,13 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-Om het te installeren: kopieer de hele map `nightfall` naar `config/playshelf/themes/` op de SD-kaart (`sd:/config/playshelf/themes/nightfall/theme.theme`) en kies dan *Nightfall* in *Voorkeuren › Palet*. Het heeft beide thema's: *Voorkeuren › Thema* kiest de nacht of de dageraad. Om een eigen thema te beginnen, kopieer je het onder een andere mapnaam, wijzig je zijn `name` en vervang je de afbeeldingen.
+Om het te installeren: kopieer de hele map `nightfall` naar `config/pulka/themes/` op de SD-kaart (`sd:/config/pulka/themes/nightfall/theme.theme`) en kies dan *Nightfall* in *Voorkeuren › Palet*. Het heeft beide thema's: *Voorkeuren › Thema* kiest de nacht of de dageraad. Om een eigen thema te beginnen, kopieer je het onder een andere mapnaam, wijzig je zijn `name` en vervang je de afbeeldingen.
 
 ## Als er iets niet klopt
 
-- Het palet staat niet in de lijst: controleer of het bestand op `.theme` eindigt, in `config/playshelf/themes/` op de SD-kaart staat, en zie het logboek van de sessie voor wat PlayShelf niet kon lezen.
+- Het palet staat niet in de lijst: controleer of het bestand op `.theme` eindigt, in `config/pulka/themes/` op de SD-kaart staat, en zie het logboek van de sessie voor wat Pulka niet kon lezen.
 - Een themamap staat niet in de lijst: zijn bestand moet `theme.theme` heten, direct in de map; een afbeelding die het noemt en die er niet is, laat het ook weg (het logboek zegt welke).
 - Een afbeelding wordt niet getoond: het moet een PNG of een JPEG zijn (geen WebP) in de map van het thema, genoemd zoals het is geschreven (hoofdletters inbegrepen).
 - Geen deeltjes: ze bewegen alleen met *Voorkeuren › Visuele effecten* op *Altijd volledig*, of op *Automatisch* op de tv, en pauzeren na een minuut zonder knopdruk.
 - Een tekst is slecht leesbaar: het logboek zegt welke kleur op welke achtergrond, en met hoeveel; wijzig een van de twee.
-- Om terug te gaan naar de eigen kleuren van PlayShelf: *Voorkeuren › Palet › Standaard*.
+- Om terug te gaan naar de eigen kleuren van Pulka: *Voorkeuren › Palet › Standaard*.

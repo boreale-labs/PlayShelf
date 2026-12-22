@@ -114,12 +114,12 @@ aurore::Box* status_card(const std::string& title, const std::string& line, cons
     return card;
 }
 
-// A game's language in the language PlayShelf speaks ("ko" -> "coréen"),
-// Nlib API's code itself for one PlayShelf has no word for.
+// A game's language in the language Pulka speaks ("ko" -> "coréen"),
+// Nlib API's code itself for one Pulka has no word for.
 std::string language_name(const std::string& code)
 {
     for (const char* known : titledb::NLIB_LANGUAGES)
-        if (code == known) return aurore::getStr("playshelf/languages/" + code);
+        if (code == known) return aurore::getStr("pulka/languages/" + code);
     return code;
 }
 
@@ -129,11 +129,11 @@ std::string date_text(uint32_t ymd)
     if (!ymd) return "";
     const unsigned y = ymd / 10000, m = ymd / 100 % 100, d = ymd % 100;
     if (m < 1 || m > 12) return std::to_string(y);
-    return aurore::getStr("playshelf/game/date", d, aurore::getStr(std::format("cadran/months/{}", m)), y, m);
+    return aurore::getStr("pulka/game/date", d, aurore::getStr(std::format("cadran/months/{}", m)), y, m);
 }
 
 // Its eShop page: ec.nintendo.com sends a phone to the shop of the country
-// PlayShelf's language is spoken in.
+// Pulka's language is spoken in.
 std::string since_text(uint64_t when)
 {
     if (!when) return "";
@@ -146,9 +146,9 @@ std::string since_text(uint64_t when)
         return ch::sys_days{ch::year{t.tm_year + 1900} / ch::month{(unsigned)t.tm_mon + 1} / ch::day{(unsigned)t.tm_mday}};
     };
     const long days = (day(b) - day(a)).count();
-    if (days == 0) return aurore::getStr("playshelf/game/today");
-    if (days == 1) return aurore::getStr("playshelf/game/yesterday");
-    if (days > 1 && days <= 30) return aurore::getStr("playshelf/game/days_ago", days);
+    if (days == 0) return aurore::getStr("pulka/game/today");
+    if (days == 1) return aurore::getStr("pulka/game/yesterday");
+    if (days > 1 && days <= 30) return aurore::getStr("pulka/game/days_ago", days);
     return date_text((uint32_t)((a.tm_year + 1900) * 10000 + (a.tm_mon + 1) * 100 + a.tm_mday));
 }
 

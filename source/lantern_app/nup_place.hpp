@@ -85,7 +85,7 @@ PlaceResult place_package(Platform& platform, const library::Server& server, con
 // Deletes the plan's `.part` files (a placement given up).
 void drop_parts(const std::vector<PlaceFile>& plan, const std::string& sd_root);
 
-// What PlayShelf placed: one record by app id, the last version only.
+// What Pulka placed: one record by app id, the last version only.
 struct PlacedRecord
 {
     std::string              app_id;          // 16 hex digits

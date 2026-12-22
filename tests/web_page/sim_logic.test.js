@@ -1,5 +1,5 @@
 // Tests for web/sim_logic.js, the web simulator's page logic that touches
-// neither the page nor PlayShelf: `node --test tests/web_page/*.test.js`
+// neither the page nor Pulka: `node --test tests/web_page/*.test.js`
 // (CI's host tests). The page itself runs in CI's headless Chromium
 // (tools/web_smoke.py).
 'use strict';
@@ -68,7 +68,7 @@ test('the URL: only what is set, in the panel\'s order, flags as 1', () => {
   assert.deepEqual(L.changedNames(a, b, known).sort(), ['battery', 'speed']);
 });
 
-test('the variables and config.json PlayShelf starts with', () => {
+test('the variables and config.json Pulka starts with', () => {
   const values = new Map([
     ['lang', 'de'], ['theme', 'dark'], ['tab', 'catalogue'], ['rec', 'down'], ['applet', 'yes'],
     ['emummc', '0'], ['fw', '20.5.0'], ['no_demo', '1'], ['keep', '1'], ['unknown_one', 'v'],
@@ -76,15 +76,15 @@ test('the variables and config.json PlayShelf starts with', () => {
   const { env, config } = L.startEnvironment(values, known, 'fr', 'light');
   // The page's language and theme, not the URL's: the page already chose.
   assert.deepEqual(config, { language: 'fr', theme: 'light', start_tab: 'catalogue' });
-  assert.equal(env.PLAYSHELF_SIM_APPLET, '1');
-  assert.equal(env.PLAYSHELF_SIM_EMUMMC, undefined);
-  assert.equal(env.PLAYSHELF_SIM_FW, '20.5.0');
-  assert.equal(env.PLAYSHELF_SIM_UNKNOWN_ONE, 'v');   // a newer build's variable still reaches it
-  assert.equal(env.PLAYSHELF_SIM_NO_DEMO, '1');       // PlayShelf's own first start (sim/sim_demo.hpp)
+  assert.equal(env.PULKA_SIM_APPLET, '1');
+  assert.equal(env.PULKA_SIM_EMUMMC, undefined);
+  assert.equal(env.PULKA_SIM_FW, '20.5.0');
+  assert.equal(env.PULKA_SIM_UNKNOWN_ONE, 'v');   // a newer build's variable still reaches it
+  assert.equal(env.PULKA_SIM_NO_DEMO, '1');       // Pulka's own first start (sim/sim_demo.hpp)
   // The page's own: no variable.
-  for (const own of ['REC', 'KEEP']) assert.equal(env[`PLAYSHELF_SIM_${own}`], undefined, own);
+  for (const own of ['REC', 'KEEP']) assert.equal(env[`PULKA_SIM_${own}`], undefined, own);
   assert.equal(L.envValue(known.get('applet'), 'off'), '');
-  assert.equal(L.envName('dev_builds'), 'PLAYSHELF_SIM_DEV_BUILDS');
+  assert.equal(L.envName('dev_builds'), 'PULKA_SIM_DEV_BUILDS');
 });
 
 test('steps: read before any is played', () => {
@@ -110,10 +110,10 @@ test('steps: read before any is played', () => {
 });
 
 test('each deployment keeps its data folder in a database of its own', () => {
-  assert.equal(L.keptDatabase('/playshelf_data', '/PlayShelf/simulator/'), '/playshelf_data@/PlayShelf/simulator/');
-  assert.equal(L.keptDatabase('/playshelf_data', '/PlayShelf/simulator/index.html'), '/playshelf_data@/PlayShelf/simulator/');
-  assert.notEqual(L.keptDatabase('/playshelf_data', '/PlayShelf/simulator/v1.2.0/'),
-    L.keptDatabase('/playshelf_data', '/PlayShelf/simulator/dev/'));
-  assert.notEqual(L.keptDatabase('/playshelf_data', '/'), '/playshelf_data');
-  assert.equal(L.keptDatabase('/playshelf_data', ''), '/playshelf_data@/');
+  assert.equal(L.keptDatabase('/pulka_data', '/Pulka/simulator/'), '/pulka_data@/Pulka/simulator/');
+  assert.equal(L.keptDatabase('/pulka_data', '/Pulka/simulator/index.html'), '/pulka_data@/Pulka/simulator/');
+  assert.notEqual(L.keptDatabase('/pulka_data', '/Pulka/simulator/v1.2.0/'),
+    L.keptDatabase('/pulka_data', '/Pulka/simulator/dev/'));
+  assert.notEqual(L.keptDatabase('/pulka_data', '/'), '/pulka_data');
+  assert.equal(L.keptDatabase('/pulka_data', ''), '/pulka_data@/');
 });

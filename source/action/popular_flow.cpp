@@ -95,7 +95,7 @@ bool offer(File<Book>& file, std::shared_ptr<const Book> book)
     return true;
 }
 
-// On a worker: the file shipped with PlayShelf, if it is one, and the cached
+// On a worker: the file shipped with Pulka, if it is one, and the cached
 // one, offered; neither there, the book stays empty.
 template <typename Book>
 void load(File<Book>& file)
@@ -104,9 +104,9 @@ void load(File<Book>& file)
     std::shared_ptr<const Book> cached = read<Book>(file.cached());
     std::shared_ptr<const Book> shipped;
     std::string                 text;
-    // PLAYSHELF_SIM_NO_SHIPPED_ATLAS (the desktop smoke test's "atlas" scenario): the demo's files are older than the
+    // PULKA_SIM_NO_SHIPPED_ATLAS (the desktop smoke test's "atlas" scenario): the demo's files are older than the
     // shipped ones, so they would be turned away: the shipped ones are not read.
-    if (file.shipped && !sim_env_flag("PLAYSHELF_SIM_NO_SHIPPED_ATLAS") && paths::read_file(std::string(AURORE_ASSET("data/")) + file.name, text)) {
+    if (file.shipped && !sim_env_flag("PULKA_SIM_NO_SHIPPED_ATLAS") && paths::read_file(std::string(AURORE_ASSET("data/")) + file.name, text)) {
         // The cached one made the same day or later: the shipped one would be
         // turned away by offer(), so its megabyte of JSON is not parsed. Its
         // day is read from its first bytes; not found there, it is parsed.
@@ -183,8 +183,8 @@ void fetch_all()
 
 void start()
 {
-    // PLAYSHELF_SIM_NO_ATLAS (the desktop smoke test): nothing fetched, so the screens come from the files at hand.
-    const bool online = config::get().popular_online && !sim_env_flag("PLAYSHELF_SIM_NO_ATLAS");
+    // PULKA_SIM_NO_ATLAS (the desktop smoke test): nothing fetched, so the screens come from the files at hand.
+    const bool online = config::get().popular_online && !sim_env_flag("PULKA_SIM_NO_ATLAS");
     s_fetching = online;
     klog::debug("popular", "start: online={} (popular_online={})", online, config::get().popular_online);
     ui::in_background("insights data", [online]() {
@@ -210,7 +210,7 @@ void start()
 
 void refresh()
 {
-    if (s_fetching || !config::get().popular_online || sim_env_flag("PLAYSHELF_SIM_NO_ATLAS")) {
+    if (s_fetching || !config::get().popular_online || sim_env_flag("PULKA_SIM_NO_ATLAS")) {
         klog::debug("popular", "refresh: skipped (fetching={}, online={})", s_fetching, config::get().popular_online);
         return;
     }

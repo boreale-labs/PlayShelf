@@ -26,7 +26,7 @@ int main()
     CHECK(crc32("123456789") == 0xcbf43926u);
 
     // A small report in one piece, and back.
-    const std::string head = "playshelf 1.2.3\nfirmware 19.0.1\n\n";
+    const std::string head = "pulka 1.2.3\nfirmware 19.0.1\n\n";
     Encoded e = encode(head, "last line\n", 0xabc12345u);
     CHECK(e.pieces.size() == 1 && !e.trimmed);
     CHECK(e.pieces[0].rfind("PS1.abc12345.1.1.", 0) == 0);

@@ -134,12 +134,12 @@ void roundtrip(size_t size, uint32_t bs, size_t piece, uint32_t seed)
         }
 }
 
-// With PLAYSHELF_WRITE_SEEDS=1, a small table is written to
+// With PULKA_WRITE_SEEDS=1, a small table is written to
 // build/seeds/ as the fuzzer's seed (tests/fuzz/compressed_storage/corpus): entry count, data
 // size, table.
 void write_seed()
 {
-    if (!std::getenv("PLAYSHELF_WRITE_SEEDS")) return;
+    if (!std::getenv("PULKA_WRITE_SEEDS")) return;
     std::filesystem::create_directories("build/seeds");
     Made m = build(image(120'000, 31), 4096, 4096);
     Bytes seed(8);

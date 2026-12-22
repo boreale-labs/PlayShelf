@@ -37,7 +37,7 @@
                 <aurore:Label id="li_status" text=" " fontSize="16.5" textColor="@theme/cadran/text3"/>
             </aurore:Box>
             <aurore:Box id="li_homebrew" width="auto" height="auto" axis="column" alignItems="flexStart" marginTop="8"/>
-            <aurore:Button id="li_more" style="default" text="@i18n/playshelf/library/show_more" marginTop="16"
+            <aurore:Button id="li_more" style="default" text="@i18n/pulka/library/show_more" marginTop="16"
                 width="320" alignSelf="center"/>
 
         </aurore:Box>

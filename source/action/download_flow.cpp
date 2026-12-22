@@ -349,7 +349,7 @@ void finished(const std::string& id, const Outcome& o)
         j->journal.reset();
         j->done = j->total;
         j->attempts = 0;
-        ui::notify(aurore::getStr(j->place ? "playshelf/downloads/placed_toast" : "playshelf/downloads/done_toast", j->name),
+        ui::notify(aurore::getStr(j->place ? "pulka/downloads/placed_toast" : "pulka/downloads/done_toast", j->name),
                    ui::Toast::Done);
         ui::haptic(haptics::Event::DONE);
     } else if (j && o.paused) {
@@ -374,7 +374,7 @@ void finished(const std::string& id, const Outcome& o)
             klog::info("download", "job {} will be tried again in {} s", id, *delay);
         } else {
             klog::warn("download", "job {} given up: no retry", id);
-            ui::notify(aurore::getStr("playshelf/downloads/failed_toast", j->name), ui::Toast::Refused);
+            ui::notify(aurore::getStr("pulka/downloads/failed_toast", j->name), ui::Toast::Refused);
         }
         start_ticking();
     }
@@ -488,7 +488,7 @@ void start_next()
             klog::warn("download", "no signature patches: asking the user");
             s_asking = true;
             ui::confirm(
-                "playshelf/downloads/no_patches_body"_i18n, "playshelf/downloads/no_patches_go"_i18n,
+                "pulka/downloads/no_patches_body"_i18n, "pulka/downloads/no_patches_go"_i18n,
                 []() {
                     klog::info("download", "no signature patches: the user goes on");
                     s_asking = false;
@@ -520,13 +520,13 @@ void start_next()
                 }
                 klog::warn("download", "safety probe: console at risk, asking the user");
                 std::string reasons;
-                if (probe.emummc == safety_logic::Answer::No) reasons += "playshelf/downloads/risk_sysmmc"_i18n;
+                if (probe.emummc == safety_logic::Answer::No) reasons += "pulka/downloads/risk_sysmmc"_i18n;
                 if (probe.nintendo_blocked == safety_logic::Answer::No) {
                     if (!reasons.empty()) reasons += "\n";
-                    reasons += "playshelf/downloads/risk_online"_i18n;
+                    reasons += "pulka/downloads/risk_online"_i18n;
                 }
                 ui::confirm(
-                    aurore::getStr("playshelf/downloads/risk_body", reasons), "playshelf/downloads/no_patches_go"_i18n,
+                    aurore::getStr("pulka/downloads/risk_body", reasons), "pulka/downloads/no_patches_go"_i18n,
                     []() {
                         klog::info("download", "console risk: the user goes on");
                         s_asking = false;
@@ -563,7 +563,7 @@ void start_next()
         job.state = download::State::Done;
         job.journal.reset();
         job.done = job.total;
-        ui::notify(aurore::getStr("playshelf/downloads/already_toast", job.name), ui::Toast::Done);
+        ui::notify(aurore::getStr("pulka/downloads/already_toast", job.name), ui::Toast::Done);
         save();
         changed();
         start_next();
@@ -579,8 +579,8 @@ void start_next()
             s_asking = true;
             const std::string id = job.id;
             ui::confirm(
-                aurore::getStr("playshelf/downloads/cheats_body", job.game.empty() ? job.name : job.game),
-                "playshelf/downloads/no_patches_go"_i18n,
+                aurore::getStr("pulka/downloads/cheats_body", job.game.empty() ? job.name : job.game),
+                "pulka/downloads/no_patches_go"_i18n,
                 []() {
                     klog::info("download", "cheats: the user goes on with the update");
                     s_asking = false;
@@ -609,7 +609,7 @@ void start_next()
                 critical_section::Guard critical("saves before update");   // HOME blocked and the exit held back while this writes
                 const local_saves_flow::Outcome o = local_saves_flow::back_up_game(game);
                 aurore::sync([o, name]() {
-                    if (o.copies > 0) ui::notify(aurore::getStr("playshelf/saves_local/auto_done", name, o.copies));
+                    if (o.copies > 0) ui::notify(aurore::getStr("pulka/saves_local/auto_done", name, o.copies));
                     if (!o.error.empty()) klog::warn("download", "saves before an update: {}", o.error);
                     klog::debug("download", "saves before an update: {} cop(ies) made", o.copies);
                     if (!o.error.empty()) aurore::Logger::warning("saves before an update: {}: {}", name, o.error);
@@ -894,7 +894,7 @@ void find_again(const std::string& id)
     klog::info("download", "find again: job {} looked up in its server's catalogue", id);
     if (library_flow::loading()) {
         klog::debug("download", "find again: a server read is under way");
-        ui::notify("playshelf/downloads/find_busy"_i18n, ui::Toast::Refused);
+        ui::notify("pulka/downloads/find_busy"_i18n, ui::Toast::Refused);
         return;
     }
     library_flow::forget(s->id);
@@ -903,14 +903,14 @@ void find_again(const std::string& id)
         if (!job) return;
         if (!l) {
             klog::warn("download", "find again: job {}: catalogue not read ({})", id, why.empty() ? "no reason" : why);
-            if (!why.empty()) ui::notify(aurore::getStr("playshelf/downloads/find_failed", why), ui::Toast::Refused);
+            if (!why.empty()) ui::notify(aurore::getStr("pulka/downloads/find_failed", why), ui::Toast::Refused);
             return;
         }
         const long at = download::find_again(*job, l->fetch.catalog.items);
         if (at < 0) {
             klog::warn("download", "find again: job {} not in the catalogue ({} item(s))", id,
                        l->fetch.catalog.items.size());
-            ui::notify(aurore::getStr("playshelf/downloads/find_none", job->name), ui::Toast::Refused);
+            ui::notify(aurore::getStr("pulka/downloads/find_none", job->name), ui::Toast::Refused);
             return;
         }
         const library::Item& it = l->fetch.catalog.items[(size_t)at];
@@ -925,7 +925,7 @@ void find_again(const std::string& id)
         }
         job->url = it.url;
         if (it.size) job->size = it.size;
-        ui::notify(aurore::getStr(moved ? "playshelf/downloads/found_toast" : "playshelf/downloads/found_same", job->name),
+        ui::notify(aurore::getStr(moved ? "pulka/downloads/found_toast" : "pulka/downloads/found_same", job->name),
                    moved ? ui::Toast::Done : ui::Toast::Info);
         resume(id);
     });
@@ -967,15 +967,15 @@ std::string summary()
     const size_t left = download::pending(s_jobs);
     if (!left) {
         const auto failed = std::count_if(s_jobs.begin(), s_jobs.end(), [](const download::Job& j) { return j.state == download::State::Failed; });
-        return failed ? aurore::getStr("playshelf/downloads/summary_failed", failed) : "";
+        return failed ? aurore::getStr("pulka/downloads/summary_failed", failed) : "";
     }
     if (!s_running.empty()) {
         const Live l = live();
         const int  percent = l.total ? (int)std::min<uint64_t>(100, l.done * 100 / l.total) : 0;
-        return aurore::getStr("playshelf/downloads/summary_running", left, percent);
+        return aurore::getStr("pulka/downloads/summary_running", left, percent);
     }
     const bool waiting = std::any_of(s_jobs.begin(), s_jobs.end(), [](const download::Job& j) { return j.state == download::State::Waiting; });
-    return aurore::getStr(waiting ? "playshelf/downloads/summary_waiting" : "playshelf/downloads/summary_paused", left);
+    return aurore::getStr(waiting ? "pulka/downloads/summary_waiting" : "pulka/downloads/summary_paused", left);
 }
 
 void kick()

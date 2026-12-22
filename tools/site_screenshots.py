@@ -70,7 +70,7 @@ def settle(page, seconds=1.5):
     as long again as Aurore still holds the input, up to 5 s."""
     time.sleep(seconds)
     end = time.time() + 5
-    while time.time() < end and page.evaluate("Module.ccall('playshelf_web_busy', 'number', [], [])"):
+    while time.time() < end and page.evaluate("Module.ccall('pulka_web_busy', 'number', [], [])"):
         time.sleep(0.1)
     page.evaluate("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))")
 
@@ -124,7 +124,7 @@ def take(browser, base, lang, theme, out):
         page.clock.install(time=NOW)
         page.clock.resume()
         page.goto(f"{base}?{FIXED}&version={version()}:&lang={lang}&theme={theme}")
-        page.wait_for_function("document.body && document.body.dataset.playshelf === 'ready'", timeout=START_S * 1000)
+        page.wait_for_function("document.body && document.body.dataset.pulka === 'ready'", timeout=START_S * 1000)
         shots = {}
 
         def shot(name, seconds=1.5):

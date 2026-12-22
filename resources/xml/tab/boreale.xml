@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!-- About › Boréale homebrews: what the family is, then each Boréale
-     homebrew installed on the console (tab/boreale_tab), PlayShelf first,
+     homebrew installed on the console (tab/boreale_tab), Pulka first,
      each with its version; Ⓐ on another one starts it. -->
 
 <aurore:Box
@@ -23,7 +23,7 @@
             paddingTop="@style/aurore/tab_frame/content_padding_top_bottom"
             paddingBottom="@style/aurore/tab_frame/content_padding_top_bottom">
 
-            <aurore:Label id="bo_intro" text="@i18n/playshelf/boreale/intro" fontSize="20" marginBottom="16" textColor="@theme/cadran/text3"/>
+            <aurore:Label id="bo_intro" text="@i18n/pulka/boreale/intro" fontSize="20" marginBottom="16" textColor="@theme/cadran/text3"/>
             <aurore:Box id="bo_list" width="auto" height="auto" axis="column" alignItems="stretch"/>
 
         </aurore:Box>

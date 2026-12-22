@@ -15,7 +15,7 @@ struct Card
 {
     uint64_t           free = 64ull << 30;
     bool               takes_big = true;
-    std::set<std::string> files{ "/sd/config/playshelf/fs-probe.tmp" };   // a probe an earlier run left
+    std::set<std::string> files{ "/sd/config/pulka/fs-probe.tmp" };   // a probe an earlier run left
     uint64_t           grown = 0;
 
     SdProbe probe()
@@ -35,18 +35,18 @@ struct Card
 void probing()
 {
     Card exfat;
-    CHECK(probe_sd_fs("/sd", exfat.probe()) == SdFs::Exfat);
+    CHECK(probe_sd_fs("/sd/config/pulka", exfat.probe()) == SdFs::Exfat);
     CHECK(exfat.grown == FAT32_FILE_LIMIT && exfat.files.empty());
 
     Card fat;
     fat.takes_big = false;
-    CHECK(probe_sd_fs("/sd", fat.probe()) == SdFs::Fat32);
+    CHECK(probe_sd_fs("/sd/config/pulka", fat.probe()) == SdFs::Fat32);
     CHECK(fat.files.empty());   // the file made before the refusal is removed too
 
     Card tight;
     tight.free = FAT32_FILE_LIMIT;   // not even the spare: a refusal would prove nothing
     tight.takes_big = false;
-    CHECK(probe_sd_fs("/sd", tight.probe()) == SdFs::Unknown);
+    CHECK(probe_sd_fs("/sd/config/pulka", tight.probe()) == SdFs::Unknown);
     CHECK(tight.grown == 0 && tight.files.empty());
 }
 

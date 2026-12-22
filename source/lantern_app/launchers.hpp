@@ -1,5 +1,5 @@
 // The launchers installed on the SD card that run a NUP package placed by
-// PlayShelf (nup_place.hpp), and the one change PlayShelf may make for one of
+// Pulka (nup_place.hpp), and the one change Pulka may make for one of
 // them: SeedSwap's `dump_dirs` setting. The paths and the file format were
 // read from the launchers' own sources and README files (2026-12-21); nothing
 // else of theirs is written (nx2-flow, N Launcher and NX2 BreRun keep their
@@ -30,7 +30,7 @@ struct Launcher
     const char* nro;    // from the SD card root
 };
 
-// Every launcher PlayShelf knows, whether installed or not.
+// Every launcher Pulka knows, whether installed or not.
 const std::vector<Launcher>& known_launchers();
 
 // The ones whose .nro is on the card under `sd_root`, in the order of known_launchers().
@@ -94,7 +94,7 @@ struct SeedSwapApplied
     std::string  why;   // English, for a log, when nothing was written for a reason that is not "covered"
 };
 
-// Adds `folder` to the config.ini in use: a copy "config.ini.playshelf.bak"
+// Adds `folder` to the config.ini in use: a copy "config.ini.pulka.bak"
 // first (once, never over an earlier copy), then the file written through a
 // temporary and renamed. Nothing is written when SeedSwap has no config
 // folder, when the edit is refused, or when it is not needed.

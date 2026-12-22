@@ -1,4 +1,4 @@
-<!-- translated from docs/downloads.md, sha256 779064e67a31 -->
+<!-- translated from docs/downloads.md, sha256 f41062cffdd0 -->
 # Descargas
 
 La página de un juego en el *Catálogo* añade sus paquetes a las **Descargas**: su juego base, sus actualizaciones y su contenido adicional, cada uno un paquete. Se instalan uno tras otro. Cada paquete se instala a medida que llega, leído del servidor por rangos firmados (las solicitudes `Range` del cliente Lantern): no se escribe nada antes en la tarjeta SD, así que no ocupa más espacio que su instalación. Un paquete descargado por adelantado (ver más abajo) se lee desde su archivo en la tarjeta SD, que el cliente comprobó con el tamaño y el SHA-256 del servidor al escribirlo, y que se borra una vez instalado el paquete.
@@ -11,11 +11,11 @@ Cada juego muestra sus paquetes, con su progreso, su velocidad y el tiempo resta
 - Las acciones de la propia cola: **Pausar todo**, **Reanudar todo**, **Quitar los instalados**.
 - Un paquete que ya está en la consola no se vuelve a instalar.
 
-La cola se guarda en la tarjeta SD (`sd:/config/playshelf/queue.json`). Una descarga interrumpida (PlayShelf cerrado, consola apagada) se pausa en el siguiente inicio, y su instalación continúa desde donde se detuvo una vez reanudada.
+La cola se guarda en la tarjeta SD (`sd:/config/pulka/queue.json`). Una descarga interrumpida (Pulka cerrado, consola apagada) se pausa en el siguiente inicio, y su instalación continúa desde donde se detuvo una vez reanudada.
 
 ## Cuando se detiene una descarga
 
-Una conexión perdida o un servidor que no puede responder por ahora: PlayShelf lo reintenta solo tres veces, desde donde se detuvo, y después el paquete dice por qué falló y qué hacer:
+Una conexión perdida o un servidor que no puede responder por ahora: Pulka lo reintenta solo tres veces, desde donde se detuvo, y después el paquete dice por qué falló y qué hacer:
 
 | Dice | Qué hacer |
 |---|---|
@@ -34,20 +34,20 @@ Un contenido que no está firmado por Nintendo detiene su paquete: puede haber s
 
 ## Paquetes NUP
 
-Un servidor puede ofrecer un juego como paquete **NUP**, el formato que leen los launchers de la Switch 2. PlayShelf nunca lo instala: lo **descarga en la carpeta `/Games/` de la tarjeta SD**, y el launcher que instalaste (N Launcher, NX2 BreRun…) lo ejecuta.
+Un servidor puede ofrecer un juego como paquete **NUP**, el formato que leen los launchers de la Switch 2. Pulka nunca lo instala: lo **descarga en la carpeta `/Games/` de la tarjeta SD**, y el launcher que instalaste (N Launcher, NX2 BreRun…) lo ejecuta.
 
 - Activa **Tengo un launcher para los paquetes NUP** en *Preferencias › Descargas*. Hasta entonces un NUP aparece en el Catálogo como *Necesita un launcher* y no se descarga nada. Un juego que el servidor ofrece como NUP y como paquete instalable aparece una sola vez, como instalable.
 - El archivo se escribe como `/Games/<juego> [<id>][v<versión>].nup.part` y se renombra cuando su SHA-256 coincide con el del servidor: una descarga interrumpida no deja nada que un launcher tome por un juego completo, y continúa donde se quedó.
-- Una tarjeta FAT32 no admite archivos de 4 GiB o más. **Dividir los paquetes NUP grandes en partes** está en **Automático** por defecto: PlayShelf consulta la tarjeta una vez (fija brevemente un archivo temporal a 4 GiB y lo borra) y escribe un paquete mayor en partes `….nup.001`, `….nup.002`… en una tarjeta FAT32, y en un solo archivo en una exFAT. Si no se puede saber (menos de unos 4 GiB libres), se usan partes. Elige **Siempre en partes** o **Nunca (un solo archivo)** para forzarlo.
-- **Abrir en…** (en la página de un juego depositado, cuando PlayShelf se inició desde el menú de homebrew) enumera los launchers encontrados en la tarjeta (`/switch/seedswap.nro`, `/switch/nx2-flow/nx2-flow.nro`, `/switch/n-launcher/n-launcher.nro`, `/switch/nx2-brerun/nx2-brerun.nro`), cierra PlayShelf e inicia el que elijas. NX2 BreRun lee `/Games/` y `/nx2-flow/games/` por sí solo, y nx2-flow lee `/nx2-flow/games/`; para otra carpeta, o para N Launcher, PlayShelf te dice qué carpeta elegir en los ajustes del propio launcher (no los escribe). Para SeedSwap, PlayShelf ofrece añadir la carpeta de depósito a `dump_dirs` en `config/seedswap/config.ini` cuando SeedSwap no la lee: las demás líneas se quedan como están, se guarda una copia como `config.ini.playshelf.bak`, y no se escribe nada cuando el archivo supera los 4096 bytes que lee SeedSwap. SeedSwap lee los archivos `.nup` que están directamente en una carpeta, no las partes (`.nup.001`) ni las subcarpetas.
+- Una tarjeta FAT32 no admite archivos de 4 GiB o más. **Dividir los paquetes NUP grandes en partes** está en **Automático** por defecto: Pulka consulta la tarjeta una vez (fija brevemente un archivo temporal a 4 GiB y lo borra) y escribe un paquete mayor en partes `….nup.001`, `….nup.002`… en una tarjeta FAT32, y en un solo archivo en una exFAT. Si no se puede saber (menos de unos 4 GiB libres), se usan partes. Elige **Siempre en partes** o **Nunca (un solo archivo)** para forzarlo.
+- **Abrir en…** (en la página de un juego depositado, cuando Pulka se inició desde el menú de homebrew) enumera los launchers encontrados en la tarjeta (`/switch/seedswap.nro`, `/switch/nx2-flow/nx2-flow.nro`, `/switch/n-launcher/n-launcher.nro`, `/switch/nx2-brerun/nx2-brerun.nro`), cierra Pulka e inicia el que elijas. NX2 BreRun lee `/Games/` y `/nx2-flow/games/` por sí solo, y nx2-flow lee `/nx2-flow/games/`; para otra carpeta, o para N Launcher, Pulka te dice qué carpeta elegir en los ajustes del propio launcher (no los escribe). Para SeedSwap, Pulka ofrece añadir la carpeta de depósito a `dump_dirs` en `config/seedswap/config.ini` cuando SeedSwap no la lee: las demás líneas se quedan como están, se guarda una copia como `config.ini.pulka.bak`, y no se escribe nada cuando el archivo supera los 4096 bytes que lee SeedSwap. SeedSwap lee los archivos `.nup` que están directamente en una carpeta, no las partes (`.nup.001`) ni las subcarpetas.
 - Una versión más reciente del mismo juego sustituye a los archivos antiguos solo cuando está completa y verificada. **Quitar de Games** (en la página del juego) borra los archivos, nunca las partidas guardadas del launcher.
-- La lista de lo depositado es `sd:/config/playshelf/placed.json`. No se instala nada: el juego no figura en la lista de la consola.
+- La lista de lo depositado es `sd:/config/pulka/placed.json`. No se instala nada: el juego no figura en la lista de la consola.
 
 ## Ajustes
 
 Bajo la cola, y en [`config.json`](../config.md):
 
-- La consola nunca entra en suspensión por sí sola mientras hay descargas (no hay nada que ajustar). *Preferencias › Mantener la consola despierta* la mantiene despierta mientras PlayShelf está abierto. Con *Luz de los mandos* activada, la luz HOME de un Joy-Con derecho o de un Pro Controller pulsa durante una descarga y parpadea si una falló, hasta que abras esta pantalla; con *Respuesta háptica*, el mando vibra cuando una descarga termina o falla.
+- La consola nunca entra en suspensión por sí sola mientras hay descargas (no hay nada que ajustar). *Preferencias › Mantener la consola despierta* la mantiene despierta mientras Pulka está abierto. Con *Luz de los mandos* activada, la luz HOME de un Joy-Con derecho o de un Pro Controller pulsa durante una descarga y parpadea si una falló, hasta que abras esta pantalla; con *Respuesta háptica*, el mando vibra cuando una descarga termina o falla.
 - **Compartir homebrews con la red** (desactivado de forma predeterminada): consulta [Servidores › Homebrew](servers.md#homebrew).
 - **Conexiones por descarga**, de 1 a 8 (4 de forma predeterminada): cuántas solicitudes hace a la vez *Instalar desde una URL* (*Acerca de › Desarrollador*), cada una para un fragmento de 4 MB del paquete. Los paquetes de un servidor de biblioteca se descargan con una sola conexión, reanudada donde se detuvo.
 - **Descargar por adelantado**: mientras se instala un paquete, el siguiente o los dos siguientes se descargan a la tarjeta SD, cuando tiene espacio para ellos y para su instalación; su instalación empieza entonces desde el archivo. Cada uno ocupa el doble de su tamaño en la tarjeta SD hasta que se instala (desactivado de forma predeterminada).
@@ -55,6 +55,6 @@ Bajo la cola, y en [`config.json`](../config.md):
 
 ## Antes de la primera instalación
 
-Los juegos instalados de esta forma necesitan sys-patch o sigpatches para arrancar. Cuando PlayShelf no encuentra ninguno en la consola, lo dice antes de instalar y pregunta si quieres continuar.
+Los juegos instalados de esta forma necesitan sys-patch o sigpatches para arrancar. Cuando Pulka no encuentra ninguno en la consola, lo dice antes de instalar y pregunta si quieres continuar.
 
 Volver al [README](../../README.md).

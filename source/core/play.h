@@ -4,7 +4,7 @@
 // PlayGuard reads them. Read-only.
 //
 // On the Switch this is libnx (play.c); the desktop build makes them up
-// from the title id (sim/sim_play.cpp). PLAYSHELF_SIM_NO_PLAY=1: none.
+// from the title id (sim/sim_play.cpp). PULKA_SIM_NO_PLAY=1: none.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 

@@ -17,7 +17,7 @@ namespace
 {
 namespace fs = std::filesystem;
 
-const fs::path    ROOT = fs::temp_directory_path() / "playshelf_notices_read";
+const fs::path    ROOT = fs::temp_directory_path() / "pulka_notices_read";
 const std::string FILE_ = (ROOT / "notices_read.txt").string(), CONFIG = (ROOT / "config.json").string();
 
 void put(const std::string& p, const std::string& text) { CHECK(paths::atomic_write(p, text)); }
@@ -41,14 +41,14 @@ void test_carried()
 {
     clean();
     // As the builds before wrote it: FNV-1a of "3 new games\nEmber Vale" and
-    // "PlayShelf 1.1.0\nOut now"; the prices' keys go.
-    put(FILE_, "schema=1\nnew_games:cf7fa88c\nkit.update:62c218a3\r\nsale.0100000000010000:0123abcd\nlowest.01:0123abcd\nNOT A KEY\n");
+    // "Pulka 1.1.0\nOut now"; the prices' keys go.
+    put(FILE_, "schema=1\nnew_games:cf7fa88c\nkit.update:121954f8\r\nsale.0100000000010000:0123abcd\nlowest.01:0123abcd\nNOT A KEY\n");
     put(CONFIG, R"({"schema": 1, "theme": "dark", "later": [1], "notices_read": ["already:0123abcd"]})");
     CHECK(carry() == 2 && !fs::exists(FILE_));
     const auto j = nlohmann::json::parse(get(CONFIG));
     CHECK(j["theme"] == "dark" && j["later"][0] == 1);
     auto read = j["notices_read"].get<std::vector<std::string>>();
-    CHECK((read == std::vector<std::string>{ "already:0123abcd", "new_games:cf7fa88c", "update:62c218a3" }));
+    CHECK((read == std::vector<std::string>{ "already:0123abcd", "new_games:cf7fa88c", "update:121954f8" }));
     CHECK(carry() == 0);   // again: nothing left to do
 
     // In the kit's bell: still read, until the words change.
@@ -56,7 +56,7 @@ void test_carried()
     notice_logic::Saved      saved{ read, acked, true, []() { return std::string("2026-11-02"); } };
     notice_logic::Store      store(notice_rules::table());
     store.set(saved, "new_games", notice_logic::Level::Info, "3 new games", "Ember Vale");
-    store.set(saved, "update", notice_logic::Level::Info, "PlayShelf 1.1.0", "Out now");
+    store.set(saved, "update", notice_logic::Level::Info, "Pulka 1.1.0", "Out now");
     CHECK(store.unread_count() == 0);
     store.set(saved, "new_games", notice_logic::Level::Info, "4 new games", "Ember Vale");
     CHECK(store.unread_count() == 1);

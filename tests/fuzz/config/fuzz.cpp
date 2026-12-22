@@ -1,6 +1,6 @@
 // libFuzzer target: source/util/config.cpp reading config.json (on the SD
 // card, editable by hand), in a temporary folder (paths::data_dir() is
-// ./playshelf_data on the host). Beyond the sanitizers: whatever was read,
+// ./pulka_data on the host). Beyond the sanitizers: whatever was read,
 // what config::snapshot() writes reads back to the same settings
 // (sanitize() keeps nothing a second read would change), and a newer
 // schema's file is never written over.
@@ -17,7 +17,7 @@ extern "C" int LLVMFuzzerInitialize(int*, char***)
 {
     // In memory when there is a tmpfs: every save syncs its file (paths.cpp),
     // which on a disk leaves a few runs a second.
-    char shm[] = "/dev/shm/playshelf_fuzz_config_XXXXXX", tmp[] = "/tmp/playshelf_fuzz_config_XXXXXX";
+    char shm[] = "/dev/shm/pulka_fuzz_config_XXXXXX", tmp[] = "/tmp/pulka_fuzz_config_XXXXXX";
     const char* dir = mkdtemp(shm);
     if (!dir) dir = mkdtemp(tmp);
     if (!dir || chdir(dir) != 0) abort();

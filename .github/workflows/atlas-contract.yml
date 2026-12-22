@@ -1,6 +1,6 @@
 name: atlas-contract
 
-# Do PlayShelf's own readers still accept what Atlas publishes? The tests read examples written by
+# Do Pulka's own readers still accept what Atlas publishes? The tests read examples written by
 # hand; this reads the real files, from jsDelivr, where the app reads them (tools/atlas_contract.py).
 # It fails when a file Atlas lists is not served (jsDelivr's 50 MB limit on the data branch shows
 # as a 403), when a reader refuses a file (a format moved without `schema`), or when popular.json
@@ -34,5 +34,5 @@ jobs:
           submodules: true
       - name: Compiler messages as annotations
         run: echo "::add-matcher::.github/problem-matchers/gcc.json"
-      - name: Atlas' files against PlayShelf's readers
+      - name: Atlas' files against Pulka's readers
         run: make atlas-contract

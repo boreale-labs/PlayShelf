@@ -1,7 +1,7 @@
 {
-  "name": "PlayShelf simulator",
-  "short_name": "PlayShelf",
-  "description": "PlayShelf running in the browser against a simulated console and a demo library server.",
+  "name": "Pulka simulator",
+  "short_name": "Pulka",
+  "description": "Pulka running in the browser against a simulated console and a demo library server.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

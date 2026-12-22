@@ -46,7 +46,7 @@ void start()
         return;
     }
     s_newer = library::ids_newer(text);
-    if (s_newer) aurore::Logger::warning("wishlist: {} is from a newer PlayShelf, left as it is", file());
+    if (s_newer) aurore::Logger::warning("wishlist: {} is from a newer Pulka, left as it is", file());
     s_games = library::ids_of(text, MAX_GAMES);
     klog::info("wishlist", "loaded {} games from {} bytes (newer build: {})", s_games.size(), text.size(), s_newer);
     if (klog::enabled(session_log::VERBOSE)) {
@@ -72,16 +72,16 @@ void toggle(uint64_t title_id, const std::string& name)
     if (it != s_games.end()) {
         s_games.erase(it);
         klog::info("wishlist", "removed {:016X} ({} left)", base, s_games.size());
-        ui::notify(aurore::getStr("playshelf/wishlist/removed", name));
+        ui::notify(aurore::getStr("pulka/wishlist/removed", name));
     } else {
         if (s_games.size() >= MAX_GAMES) {
             klog::warn("wishlist", "add {:016X} refused: list full ({} games)", base, MAX_GAMES);
-            ui::notify("playshelf/wishlist/full"_i18n, ui::Toast::Refused);
+            ui::notify("pulka/wishlist/full"_i18n, ui::Toast::Refused);
             return;
         }
         s_games.insert(s_games.begin(), base);
         klog::info("wishlist", "added {:016X} ({} games)", base, s_games.size());
-        ui::notify(aurore::getStr("playshelf/wishlist/added", name), ui::Toast::Done);
+        ui::notify(aurore::getStr("pulka/wishlist/added", name), ui::Toast::Done);
     }
     save();
     s_listeners.notify();

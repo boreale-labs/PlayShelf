@@ -168,11 +168,11 @@ void remove(uint64_t id, const std::string& name, const std::function<void(std::
             if (R_FAILED(rc)) {
                 klog::error("library", "{:016X} could not be deleted: 0x{:08X}", id, (unsigned)rc);
                 aurore::Logger::warning("library: {:016X} could not be deleted: 0x{:X}", id, rc);
-                ui::notify(aurore::getStr("playshelf/installed/delete_failed", name), ui::Toast::Refused);
+                ui::notify(aurore::getStr("pulka/installed/delete_failed", name), ui::Toast::Refused);
             } else {
                 klog::info("library", "{:016X} deleted", id);
                 aurore::Logger::info("library: {:016X} deleted", id);
-                ui::notify(aurore::getStr("playshelf/installed/deleted", name), ui::Toast::Done);
+                ui::notify(aurore::getStr("pulka/installed/deleted", name), ui::Toast::Done);
             }
             read(done);
         });
@@ -181,8 +181,8 @@ void remove(uint64_t id, const std::string& name, const std::function<void(std::
 
 std::string play_text(uint64_t seconds)
 {
-    if (seconds >= 3600) return aurore::getStr("playshelf/home/played_hours", seconds / 3600);
-    return aurore::getStr("playshelf/home/played_minutes", std::max<uint64_t>(1, seconds / 60));
+    if (seconds >= 3600) return aurore::getStr("pulka/home/played_hours", seconds / 3600);
+    return aurore::getStr("pulka/home/played_minutes", std::max<uint64_t>(1, seconds / 60));
 }
 
 std::shared_ptr<const std::vector<Game>> games()

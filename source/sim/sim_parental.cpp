@@ -1,4 +1,4 @@
-// The desktop build's core/parental: no restriction, unless PLAYSHELF_SIM_COMM
+// The desktop build's core/parental: no restriction, unless PULKA_SIM_COMM
 // says "restricted", "lifted" (restricted, and the PIN entered) or
 // "unreadable" (the console does not answer).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -9,7 +9,7 @@
 
 void core_free_comm_read(CoreFreeComm* out)
 {
-    const char*            value = sim_env("PLAYSHELF_SIM_COMM");
+    const char*            value = sim_env("PULKA_SIM_COMM");
     const std::string_view mode  = value ? value : "";
     *out = {};
     if (mode == "unreadable") {

@@ -2,7 +2,7 @@
 // signed by Nintendo (hacBrewPackLZ and the like), by their base game's
 // title id, kept in data_dir()/rebuilt.txt. Such a game has its update inside
 // it and the official update would break it, so the library does not offer
-// one (library::set_rebuilt). A game PlayShelf installs again from an
+// one (library::set_rebuilt). A game Pulka installs again from an
 // official package leaves the list. UI thread only.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once

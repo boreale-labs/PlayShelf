@@ -2,18 +2,18 @@
 """Static checks on the app resources (run in CI and by `make check`).
 
 - every i18n JSON file parses, and every language (resources/i18n/<code>/
-  playshelf.json) defines exactly the keys of en-US, with as many "{}";
+  pulka.json) defines exactly the keys of en-US, with as many "{}";
 - no language keeps a text in English: a value identical to en-US is an error
   unless tools/same_as_english.json lists it for that language (a name, or a
   word the language shares with English), and that list has no stale entry;
 - web/simulator.js's CONFIG_SCHEMA is config::SCHEMA (config.json's);
 - config::LANGUAGES (source/util/config.hpp) lists exactly those languages,
-  and each has a name under playshelf/tools/languages/;
-- every "playshelf/..." key referenced from C++ or XML exists in en-US,
-  but PlayShelf's theme colours and image slots (THEME_KEYS:
-  "playshelf/dial/...", "playshelf/cover/...", keys of the theme, not of the
+  and each has a name under pulka/tools/languages/;
+- every "pulka/..." key referenced from C++ or XML exists in en-US,
+  but Pulka's theme colours and image slots (THEME_KEYS:
+  "pulka/dial/...", "pulka/cover/...", keys of the theme, not of the
   catalogs), which docs/themes.md lists each;
-- a key built at runtime ("playshelf/days/{}", "playshelf/error/" + key)
+- a key built at runtime ("pulka/days/{}", "pulka/error/" + key)
   is under a prefix DYNAMIC_KEYS declares, with the values the code
   can put after it (read from the code's own lists where there is one): each
   has its key, and a key under the prefix that is none of them is unused;
@@ -31,7 +31,7 @@
 - every line id a Cadran screen names (source/**/cadran_*.cpp: getView,
   park, apply, tiles, press...) is an id of a layout or of a view the code
   makes (setId): a renamed line would leave a chip that does nothing;
-- every sidebar tab name (playshelf/tabs/) fits on one line: at most
+- every sidebar tab name (pulka/tabs/) fits on one line: at most
   TAB_WIDTH columns, a wide (CJK) character counting as two;
 - every key ending in "_one" (the text for exactly one) has the key without
   it next to it (the text for any other count), in every language;
@@ -45,7 +45,7 @@
   system fonts are not free, the console has its own;
 - no file of the repository (Aurore's included) is a console's key file
   (prod.keys, title.keys…) or a game package or one of its parts (.nsp, .xci,
-  .nca, .tik…): PlayShelf never carries what belongs to the console or a game.
+  .nca, .tik…): Pulka never carries what belongs to the console or a game.
 
 It also warns, without failing:
 - about a value that marks a plural in brackets ("{} saved(s)", "Tag(e)"):
@@ -61,7 +61,7 @@ It also warns, without failing:
 - about a key docs/config.md documents that source/util/config.cpp neither
   reads nor writes, and one config.cpp reads or writes that the page leaves
   out;
-- about a PLAYSHELF_SIM_* variable the code reads that
+- about a PULKA_SIM_* variable the code reads that
   docs/contributing/simulator.md does not document, or one it documents that
   nothing reads, and about a tools/desktop_smoke.py scenario the list of
   docs/contributing/tests.md leaves out, or one it lists that the script does
@@ -105,20 +105,20 @@ def flatten(d, prefix=""):
 
 BASE = "en-US"
 catalogs = {}
-for path in sorted(glob.glob(f"{ROOT}/resources/i18n/*/playshelf.json")):
+for path in sorted(glob.glob(f"{ROOT}/resources/i18n/*/pulka.json")):
     lang = path.split("/")[-2]
     try:
         catalogs[lang] = flatten(json.load(open(path, encoding="utf-8")))
     except Exception as e:  # noqa: BLE001
         errors.append(f"{path}: {e}")
 for path in glob.glob(f"{ROOT}/resources/i18n/*/*.json"):
-    if not path.endswith("/playshelf.json"):
+    if not path.endswith("/pulka.json"):
         try:
             json.load(open(path, encoding="utf-8"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"{path}: {e}")
 if BASE not in catalogs:
-    errors.append(f"resources/i18n/{BASE}/playshelf.json is missing")
+    errors.append(f"resources/i18n/{BASE}/pulka.json is missing")
 
 base = catalogs.get(BASE, {})
 for lang, cat in sorted(catalogs.items()):
@@ -199,7 +199,7 @@ else:
     if not listed or listed[0] != "system":
         errors.append('ui::LANGUAGES must start with "system"')
     for lang in sorted(set(listed) - {"system"} - set(catalogs)):
-        errors.append(f"ui::LANGUAGES lists {lang}, which has no resources/i18n/{lang}/playshelf.json")
+        errors.append(f"ui::LANGUAGES lists {lang}, which has no resources/i18n/{lang}/pulka.json")
     for lang in sorted(set(catalogs) - set(listed)):
         errors.append(f"resources/i18n/{lang} is not in ui::LANGUAGES (the language picker)")
 
@@ -214,24 +214,24 @@ used_prefixes = set()
 def check_key(key, where):
     if "{" in key or key.endswith("/"):
         prefix = key.split("{")[0]
-        used_prefixes.add(prefix.replace("playshelf/", "", 1))
-        if not any(p.startswith(prefix.replace("playshelf/", "", 1)) for p in prefixes):
+        used_prefixes.add(prefix.replace("pulka/", "", 1))
+        if not any(p.startswith(prefix.replace("pulka/", "", 1)) for p in prefixes):
             errors.append(f"{where}: no key under prefix {key}")
         return
-    used_exact.add(key.replace("playshelf/", "", 1))
-    if key.replace("playshelf/", "", 1) not in en_keys:
+    used_exact.add(key.replace("pulka/", "", 1))
+    if key.replace("pulka/", "", 1) not in en_keys:
         errors.append(f"{where}: unknown i18n key {key}")
 
 
-# PlayShelf's own theme colours (View::setThemeColor, theme files) and image
+# Pulka's own theme colours (View::setThemeColor, theme files) and image
 # slots (Theme::addImageSlot, `image.<key>` in theme files): the prefixes
 # they are under, documented for theme makers in docs/themes.md.
-THEME_KEYS = ("playshelf/dial/", "playshelf/cover/")
+THEME_KEYS = ("pulka/dial/", "pulka/cover/")
 theme_doc = open(f"{ROOT}/docs/themes.md", encoding="utf-8").read()
 
 for path in code_glob("*.[ch]pp") + code_glob("*.[ch]"):
     text = open(path, encoding="utf-8").read()
-    for m in re.finditer(r'"(playshelf/[A-Za-z0-9_/{}.-]*)"', text):
+    for m in re.finditer(r'"(pulka/[A-Za-z0-9_/{}.-]*)"', text):
         if m.group(1).startswith(THEME_KEYS):
             if f"`{m.group(1)}`" not in theme_doc:
                 errors.append(f"{path}: the theme key {m.group(1)} is not in docs/themes.md")
@@ -251,7 +251,7 @@ for path in sorted(glob.glob(f"{ROOT}/resources/xml/**/*.xml", recursive=True)):
         if name == "aurore:Label" and any(a.startswith("padding") for a in attrs):
             errors.append(f"{path}: aurore:Label does not support padding attributes")
         for value in attrs.values():
-            if value.startswith("@i18n/playshelf/"):
+            if value.startswith("@i18n/pulka/"):
                 check_key(value[len("@i18n/"):], path)
 
     parser.StartElementHandler = start
@@ -330,12 +330,12 @@ for prefix, values in sorted(DYNAMIC_KEYS.items()):
     values = [v for v in values if v]
     DYNAMIC_KEYS[prefix] = set(values)
     if not values:
-        errors.append(f"tools/check_resources.py: no value found for keys under playshelf/{prefix} (DYNAMIC_KEYS)")
+        errors.append(f"tools/check_resources.py: no value found for keys under pulka/{prefix} (DYNAMIC_KEYS)")
     for v in sorted(set(values)):
         if prefix + v not in en_keys:
-            errors.append(f"the code builds playshelf/{prefix}{v}, which en-US does not have")
+            errors.append(f"the code builds pulka/{prefix}{v}, which en-US does not have")
 for prefix in sorted(used_prefixes - set(DYNAMIC_KEYS)):
-    errors.append(f"a key is built at runtime under playshelf/{prefix}: declare its values in "
+    errors.append(f"a key is built at runtime under pulka/{prefix}: declare its values in "
                   f"tools/check_resources.py (DYNAMIC_KEYS)")
 
 
@@ -345,7 +345,7 @@ def dynamic(k):
 
 for k in sorted(en_keys):
     if k not in used_exact and not dynamic(k):
-        errors.append(f"unused i18n key playshelf/{k} (remove it from every language)")
+        errors.append(f"unused i18n key pulka/{k} (remove it from every language)")
 
 code_text = {p: read(p) for p in code_glob("*.[ch]pp")}
 
@@ -542,7 +542,7 @@ schema_js = re.search(r"const CONFIG_SCHEMA = (\d+);", read(f"{ROOT}/web/simulat
 if not schema_hpp or not schema_js or schema_hpp.group(1) != schema_js.group(1):
     errors.append("web/simulator.js's CONFIG_SCHEMA is not config::SCHEMA (source/util/config.hpp)")
 
-# The contributor pages against the code: the simulator's PLAYSHELF_SIM_*
+# The contributor pages against the code: the simulator's PULKA_SIM_*
 # variables (read with sim_env, sim_env_flag, sim_env_int, getenv or
 # sim_net::value) against docs/contributing/simulator.md's table, and the
 # smoke scenarios of tools/desktop_smoke.py (SCENARIO == "name") against the
@@ -552,19 +552,19 @@ simulator_page = read(f"{ROOT}/{SIMULATOR_PAGE}")
 tests_page = read(f"{ROOT}/{TESTS_PAGE}")
 sim_read = set()
 for path, text in code_text.items():
-    sim_read |= set(re.findall(r'(?:sim_env(?:_flag|_int)?|getenv|sim_net::value)\(\s*"(PLAYSHELF_SIM_\w+)"', text))
+    sim_read |= set(re.findall(r'(?:sim_env(?:_flag|_int)?|getenv|sim_net::value)\(\s*"(PULKA_SIM_\w+)"', text))
     # The shared code (app_id.h) names them APP_ENV "_SIM_<name>".
-    sim_read |= {"PLAYSHELF_SIM_" + v for v in re.findall(r'(?:sim_env(?:_flag|_int)?|sim_net::value)\(\s*APP_ENV\s*"_SIM_(\w+)"', text)}
+    sim_read |= {"PULKA_SIM_" + v for v in re.findall(r'(?:sim_env(?:_flag|_int)?|sim_net::value)\(\s*APP_ENV\s*"_SIM_(\w+)"', text)}
 for path in code_glob("*.[ch]"):
-    sim_read |= set(re.findall(r'(?:sim_env(?:_flag|_int)?|getenv)\(\s*"(PLAYSHELF_SIM_\w+)"', read(path)))
-    sim_read |= {"PLAYSHELF_SIM_" + v for v in re.findall(r'(?:sim_env(?:_flag|_int)?|getenv)\(\s*APP_ENV\s*"_SIM_(\w+)"', read(path))}
+    sim_read |= set(re.findall(r'(?:sim_env(?:_flag|_int)?|getenv)\(\s*"(PULKA_SIM_\w+)"', read(path)))
+    sim_read |= {"PULKA_SIM_" + v for v in re.findall(r'(?:sim_env(?:_flag|_int)?|getenv)\(\s*APP_ENV\s*"_SIM_(\w+)"', read(path))}
 # Aurore's Cadran reads its flags through ui::env_flag("NAME"), which
-# activity/screen_hooks.cpp answers with PLAYSHELF_SIM_NAME.
+# activity/screen_hooks.cpp answers with PULKA_SIM_NAME.
 for path in glob.glob(f"{ROOT}/library/aurore/library/lib/cadran/**/*.cpp", recursive=True):
-    sim_read |= {"PLAYSHELF_SIM_" + n for n in re.findall(r'env_flag\(\s*"(\w+)"', read(path))}
-sim_documented = set(re.findall(r"`(PLAYSHELF_SIM_\w+)", simulator_page))
+    sim_read |= {"PULKA_SIM_" + n for n in re.findall(r'env_flag\(\s*"(\w+)"', read(path))}
+sim_documented = set(re.findall(r"`(PULKA_SIM_\w+)", simulator_page))
 if not sim_read or not sim_documented:
-    errors.append(f"no PLAYSHELF_SIM_* variable found in the code or in {SIMULATOR_PAGE}")
+    errors.append(f"no PULKA_SIM_* variable found in the code or in {SIMULATOR_PAGE}")
 for v in sorted(sim_read - sim_documented):
     warnings.append(f"the code reads {v}, which {SIMULATOR_PAGE} does not document (the simulator's table)")
 for v in sorted(sim_documented - sim_read):

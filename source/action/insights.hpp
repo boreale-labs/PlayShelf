@@ -1,4 +1,4 @@
-// insights — what PlayShelf makes of the console and its servers, whatever
+// insights — what Pulka makes of the console and its servers, whatever
 // the tab: each server's catalogue read once a run (one after the other,
 // once the console's games are), then, every time something changes (a
 // catalogue, the console's games, the downloads, Nlib API's facts, the

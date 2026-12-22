@@ -7,7 +7,7 @@ using namespace local_backups;
 
 int main()
 {
-    CHECK(dir_of("/sd/config/playshelf", 0x0100000000010000ull) == "/sd/config/playshelf/saves/0100000000010000");
+    CHECK(dir_of("/sd/config/pulka", 0x0100000000010000ull) == "/sd/config/pulka/saves/0100000000010000");
     CHECK(user_tag(1, 2).size() == 16 && user_tag(1, 2) == user_tag(1, 2) && user_tag(1, 2) != user_tag(2, 1));
 
     const std::string tag = user_tag(0x1111, 0x2222), other = user_tag(0x3333, 0x4444);

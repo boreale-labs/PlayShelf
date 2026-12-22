@@ -10,11 +10,11 @@ Each game shows its packages, with their progress, their speed and the time left
 - The queue's own actions: **Pause all**, **Resume all**, **Clear installed**.
 - A package already on the console is not installed again.
 
-The queue is kept on the SD card (`sd:/config/playshelf/queue.json`). A download cut short (PlayShelf closed, the console turned off) is paused at the next start, and its install goes on from where it stopped once resumed.
+The queue is kept on the SD card (`sd:/config/pulka/queue.json`). A download cut short (Pulka closed, the console turned off) is paused at the next start, and its install goes on from where it stopped once resumed.
 
 ## When a download stops
 
-A connection lost or a server that cannot answer for now: PlayShelf tries again by itself three times, from where it stopped, then the package says why it failed and what to do:
+A connection lost or a server that cannot answer for now: Pulka tries again by itself three times, from where it stopped, then the package says why it failed and what to do:
 
 | Says | What to do |
 |---|---|
@@ -33,20 +33,20 @@ A content that is not signed by Nintendo stops its package: it may have been cha
 
 ## NUP packages
 
-A server can offer a game as a **NUP** package, the format the Switch 2 launchers read. PlayShelf never installs one: it **downloads it to the `/Games/` folder of the SD card**, and the launcher you installed (N Launcher, NX2 BreRun…) runs it.
+A server can offer a game as a **NUP** package, the format the Switch 2 launchers read. Pulka never installs one: it **downloads it to the `/Games/` folder of the SD card**, and the launcher you installed (N Launcher, NX2 BreRun…) runs it.
 
 - Turn on **I have a launcher for NUP packages** in *Preferences › Downloads*. Until then a NUP is listed in the Catalogue as *Needs a launcher* and nothing is downloaded. A game the server offers both as a NUP and as an installable package is listed once, as the installable one.
 - The file is written as `/Games/<game> [<id>][v<version>].nup.part`, then renamed once its SHA-256 matched the server's: an interrupted download leaves nothing a launcher takes for a complete game, and goes on from where it stopped.
-- A FAT32 card holds no file of 4 GiB or more. **Split large NUP packages in parts** is on **Automatic** by default: PlayShelf asks the card once (it briefly sets a temporary file to 4 GiB, then removes it) and writes a larger package in parts `….nup.001`, `….nup.002`… on a FAT32 card, as one file on an exFAT card. When the card cannot be told (less than about 4 GiB free), parts are used. Choose **Always in parts** or **Never (one file)** to force it.
-- **Open in…** (on the game's page of a placed game, when PlayShelf was started from the Homebrew Menu) lists the launchers found on the card (`/switch/seedswap.nro`, `/switch/nx2-flow/nx2-flow.nro`, `/switch/n-launcher/n-launcher.nro`, `/switch/nx2-brerun/nx2-brerun.nro`), closes PlayShelf and starts the one you pick. NX2 BreRun reads `/Games/` and `/nx2-flow/games/` by itself, nx2-flow reads `/nx2-flow/games/`; for another folder, or for N Launcher, PlayShelf tells you which folder to choose in the launcher's own settings (it does not write them). For SeedSwap, PlayShelf offers to add the deposit folder to `dump_dirs` in `config/seedswap/config.ini` when SeedSwap does not read it: the other lines stay as they are, a copy is kept as `config.ini.playshelf.bak`, and nothing is written when the file is larger than the 4,096 bytes SeedSwap reads. SeedSwap reads `.nup` files directly in a folder, not parts (`.nup.001`) or sub-folders.
+- A FAT32 card holds no file of 4 GiB or more. **Split large NUP packages in parts** is on **Automatic** by default: Pulka asks the card once (it briefly sets a temporary file to 4 GiB, then removes it) and writes a larger package in parts `….nup.001`, `….nup.002`… on a FAT32 card, as one file on an exFAT card. When the card cannot be told (less than about 4 GiB free), parts are used. Choose **Always in parts** or **Never (one file)** to force it.
+- **Open in…** (on the game's page of a placed game, when Pulka was started from the Homebrew Menu) lists the launchers found on the card (`/switch/seedswap.nro`, `/switch/nx2-flow/nx2-flow.nro`, `/switch/n-launcher/n-launcher.nro`, `/switch/nx2-brerun/nx2-brerun.nro`), closes Pulka and starts the one you pick. NX2 BreRun reads `/Games/` and `/nx2-flow/games/` by itself, nx2-flow reads `/nx2-flow/games/`; for another folder, or for N Launcher, Pulka tells you which folder to choose in the launcher's own settings (it does not write them). For SeedSwap, Pulka offers to add the deposit folder to `dump_dirs` in `config/seedswap/config.ini` when SeedSwap does not read it: the other lines stay as they are, a copy is kept as `config.ini.pulka.bak`, and nothing is written when the file is larger than the 4,096 bytes SeedSwap reads. SeedSwap reads `.nup` files directly in a folder, not parts (`.nup.001`) or sub-folders.
 - A newer version of the same game replaces the older files only once it is complete and checked. **Remove from Games** (on the game's page) deletes the files, never the launcher's saves.
-- The list of what was placed is `sd:/config/playshelf/placed.json`. Nothing is installed: the game is not in the console's own list.
+- The list of what was placed is `sd:/config/pulka/placed.json`. Nothing is installed: the game is not in the console's own list.
 
 ## Settings
 
 Under the queue, and in [`config.json`](config.md):
 
-- The console never goes to sleep by itself while downloads run (nothing to set). *Preferences › Keep the console awake* keeps it awake for as long as PlayShelf runs. With *Preferences › Controller light* on, the HOME light of a right Joy-Con or a Pro Controller pulses while a download runs and blinks when one failed, until you open this screen; with *Haptic feedback* on, the controller vibrates when a download is done or fails.
+- The console never goes to sleep by itself while downloads run (nothing to set). *Preferences › Keep the console awake* keeps it awake for as long as Pulka runs. With *Preferences › Controller light* on, the HOME light of a right Joy-Con or a Pro Controller pulses while a download runs and blinks when one failed, until you open this screen; with *Haptic feedback* on, the controller vibrates when a download is done or fails.
 - **Share homebrew with the network** (off by default): see [Servers › Homebrew](servers.md#homebrew).
 - **Connections per download**, 1 to 8 (4 by default): how many requests *Install from a URL* (*About › Developer*) makes at once, each for a 4 MB piece of the package. A library server's packages are fetched by one connection, resumed where it stopped.
 - **Fetch ahead**: while a package installs, the next one or two are fetched to the SD card, when it has room for them and their install; their install then starts from the file. Each takes its size twice on the SD card until it is installed (off by default).
@@ -54,6 +54,6 @@ Under the queue, and in [`config.json`](config.md):
 
 ## Before the first install
 
-Games installed this way need sys-patch or sigpatches to start. When PlayShelf finds neither on the console, it says so before installing and asks whether to go on.
+Games installed this way need sys-patch or sigpatches to start. When Pulka finds neither on the console, it says so before installing and asks whether to go on.
 
 Back to the [README](../README.md).

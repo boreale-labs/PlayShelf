@@ -1,4 +1,4 @@
-// PlayShelf's website (site/README.md): the lightbox, the search, the copy
+// Pulka's website (site/README.md): the lightbox, the search, the copy
 // buttons. The aurora, the header's row of links, the cards' glow and the
 // reveal are boreale-site's chrome.js. The language (kept from the header's
 // menu, a first visit in the browser's, the page not found's text) is its
@@ -359,7 +359,7 @@
 
 // The documentation: once the header is scrolled away, a slim bar at the top
 // (the way home, the page's name, the search, the light reading); and the
-// light reading itself, kept as ps-reading (reading.js sets it before the
+// light reading itself, kept as pulka-reading (reading.js sets it before the
 // first paint).
 (function () {
   const root = document.documentElement;
@@ -369,7 +369,7 @@
     b.addEventListener('click', () => {
       const light = root.dataset.reading !== 'light';
       if (light) root.dataset.reading = 'light'; else delete root.dataset.reading;
-      try { localStorage.setItem('ps-reading', light ? 'light' : 'night'); } catch { /* storage refused */ }
+      try { localStorage.setItem('pulka-reading', light ? 'light' : 'night'); } catch { /* storage refused */ }
       shown();
     });
   }

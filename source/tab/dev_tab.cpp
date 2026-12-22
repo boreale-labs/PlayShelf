@@ -18,7 +18,7 @@ using namespace aurore::literals;
 
 namespace
 {
-// What PlayShelf does its own way in boreale-kit's developer lines.
+// What Pulka does its own way in boreale-kit's developer lines.
 dev_rows::Hooks dev_hooks()
 {
     dev_rows::Hooks h;
@@ -35,9 +35,9 @@ DevTab::DevTab()
     : TabBase("xml/tab/dev.xml", false), rows(dev_hooks())
 {
     klog::debug("dev", "developer tab built");
-    // System: how PlayShelf was launched and where it keeps its files (readings, not switches).
+    // System: how Pulka was launched and where it keeps its files (readings, not switches).
     auto* system = new aurore::Header();
-    system->setTitle("playshelf/tools/section_system"_i18n);
+    system->setTitle("pulka/tools/section_system"_i18n);
     system->setMarginBottom(8);
     column->addView(system);
     const auto reading = [this](const std::string& title) {
@@ -48,9 +48,9 @@ DevTab::DevTab()
         return cell;
     };
     build_id = rows.add_build_reading(column);   // boreale-kit's reading: version, commit, release candidate
-    launch = reading("playshelf/tools/mode"_i18n);
+    launch = reading("pulka/tools/mode"_i18n);
     launch->setId("dv_launch");
-    data   = reading("playshelf/tools/data"_i18n);
+    data   = reading("pulka/tools/data"_i18n);
     data->setId("dv_data");
     // boreale-kit's lines: the modes, the build to install (used often, so right under the modes), the
     // reports, the measures; the first line of the modes opens a block of its own.
@@ -64,16 +64,16 @@ DevTab::DevTab()
     rows.add_reports(column);
     rows.add_measures(column);
 
-    // What only PlayShelf has.
+    // What only Pulka has.
     auto* installing = new aurore::Header();
-    installing->setTitle("playshelf/dev/section_install"_i18n);
+    installing->setTitle("pulka/dev/section_install"_i18n);
     installing->setMarginTop(24);
     installing->setMarginBottom(8);
     column->addView(installing);
     // Raised while an install or a compression runs.
     cpu_boost = new aurore::BooleanCell();
     cpu_boost->setId("dv_cpu_boost");
-    cpu_boost->init("playshelf/dev/cpu_boost"_i18n, config::get().cpu_boost, [](bool on) {
+    cpu_boost->init("pulka/dev/cpu_boost"_i18n, config::get().cpu_boost, [](bool on) {
         klog::info("dev", "cpu_boost: {} -> {}", config::get().cpu_boost, on);
         config::get().cpu_boost = on;
         ui::save_config();
@@ -83,7 +83,7 @@ DevTab::DevTab()
     if (sys_capable(SysCap_Installer)) {
         auto* install = new aurore::DetailCell();
         install->setId("dv_install");
-        install->setText("playshelf/install/from_url"_i18n);
+        install->setText("pulka/install/from_url"_i18n);
         install->registerClickAction([](aurore::View*) {
             klog::info("dev", "A: install from a URL");
             install_flow::from_url();
@@ -96,7 +96,7 @@ DevTab::DevTab()
     if (sys_capable(SysCap_Installer) && sys_capable(SysCap_Compression)) {
         auto* compress = new aurore::DetailCell();
         compress->setId("dv_compress");
-        compress->setText("playshelf/compress/title"_i18n);
+        compress->setText("pulka/compress/title"_i18n);
         compress->registerClickAction([](aurore::View*) {
             klog::info("dev", "A: compress an installed game");
             compress_flow::open();
@@ -108,7 +108,7 @@ DevTab::DevTab()
     }
 
     cadran::List list(this, true);
-    // What the console runs and where PlayShelf keeps its files, as readings
+    // What the console runs and where Pulka keeps its files, as readings
     // (tiles like the Console screen's) rather than right-aligned values.
     if (aurore::Box* tiles = list.tiles({ { dev_rows::ID_BUILD_ID, "info" }, { "dv_launch", "gamepad" }, { "dv_data", "folder" } }, false))
         tiles->setMarginBottom(20);
@@ -121,10 +121,10 @@ DevTab::DevTab()
 void DevTab::refresh()
 {
     perf::Timed timed("Developer refresh");   // the diagnostic report's timings
-    // How PlayShelf was opened and where it keeps its files.
+    // How Pulka was opened and where it keeps its files.
     SysInfo si;
     sysinfo_get(&si);
-    launch->setDetailText(si.applet_mode ? "playshelf/tools/mode_applet"_i18n : "playshelf/tools/mode_app"_i18n);
+    launch->setDetailText(si.applet_mode ? "pulka/tools/mode_applet"_i18n : "pulka/tools/mode_app"_i18n);
     data->setDetailText(paths::data_dir());
     cpu_boost->setOn(config::get().cpu_boost, false);
     rows.refresh();

@@ -1,4 +1,4 @@
-// core/games — what PlayShelf adds to the kit's core/game_control (an installed
+// core/games — what Pulka adds to the kit's core/game_control (an installed
 // game's name, version and icon, and the room it takes): the SD card's room,
 // and a game deleted.
 //

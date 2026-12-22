@@ -5,7 +5,7 @@
 // anything (a missing content, no room, a newer system, a ticket without its
 // certificate); and a failure or a cancel at every step of run() leaving the
 // console as it was, a content meta record it replaced put back.
-// With PLAYSHELF_WRITE_SEEDS=1, the packages are written to
+// With PULKA_WRITE_SEEDS=1, the packages are written to
 // build/seeds/ as the fuzzer's seeds (tests/fuzz/install_package/corpus).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <algorithm>
@@ -31,7 +31,7 @@ template <class T> std::string error_of(const std::expected<T, std::string>& r) 
 
 void write_seed(const std::string& name, const Bytes& b)
 {
-    if (!std::getenv("PLAYSHELF_WRITE_SEEDS")) return;
+    if (!std::getenv("PULKA_WRITE_SEEDS")) return;
     std::filesystem::create_directories("build/seeds");
     std::ofstream(std::string("build/seeds/") + name, std::ios::binary).write((const char*)b.data(), (long)b.size());
 }

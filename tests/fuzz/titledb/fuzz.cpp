@@ -42,7 +42,7 @@ uint64_t le64(const uint8_t* p)
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
 {
-    char path[] = "/tmp/playshelf_fuzz_titledb_XXXXXX";
+    char path[] = "/tmp/pulka_fuzz_titledb_XXXXXX";
     const int fd = mkstemp(path);
     if (fd < 0) return 0;
     const bool written = write(fd, data, size) == (ssize_t)size;
@@ -92,7 +92,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
             FUZZ_ASSERT(list[k].id && (k == 0 || list[k - 1].id < list[k].id));
             check_text(list[k].name);
         }
-        char pack[] = "/tmp/playshelf_fuzz_titledb_list_XXXXXX";
+        char pack[] = "/tmp/pulka_fuzz_titledb_list_XXXXXX";
         const int pfd = mkstemp(pack);
         if (pfd >= 0) {
             const std::string bytes = titledb::titles_pack_of(list);

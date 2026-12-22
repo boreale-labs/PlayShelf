@@ -28,7 +28,7 @@ void apply()
     options.allowed = []() { return s_active.load() && app::in_focus(); };
     options.onWarning = []() {
         klog::info("screen", "panel about to go dark");
-        ui::notify("playshelf/downloads/screen_off_warning"_i18n);
+        ui::notify("pulka/downloads/screen_off_warning"_i18n);
     };
     aurore::Application::setScreenRest(std::move(options));
 }

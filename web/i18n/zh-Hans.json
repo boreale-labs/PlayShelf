@@ -18,10 +18,10 @@
     "sites_lantern": "服务器与主机之间的协议",
     "sites_soon": "即将推出",
     "loading": "正在加载…",
-    "downloading": "正在下载 PlayShelf…",
+    "downloading": "正在下载 Pulka…",
     "starting": "正在启动…",
     "start": "开始",
-    "save_data": "已开启省流量模式：PlayShelf 需要下载几 MB。",
+    "save_data": "已开启省流量模式：Pulka 需要下载几 MB。",
     "tools": "工具",
     "settings": "设置",
     "log": "日志",
@@ -35,7 +35,7 @@
     "preset": "预设",
     "preset_none": "选择预设…",
     "other": "其他参数",
-    "other_help": "其他任何 PLAYSHELF_SIM_* 变量，用去掉前缀的小写名称表示：即使本页面还不认识（来自更新的版本），也会传给 PlayShelf。",
+    "other_help": "其他任何 PULKA_SIM_* 变量，用去掉前缀的小写名称表示：即使本页面还不认识（来自更新的版本），也会传给 Pulka。",
     "add": "添加",
     "remove": "移除",
     "apply": "应用",
@@ -48,12 +48,12 @@
     "fullscreen": "全屏",
     "fullscreen_exit": "退出全屏",
     "screenshot": "截图",
-    "note": "“应用”会用这些设置从全新状态重新启动 PlayShelf；在其中做的更改不会保留，除非开启“保留状态”。主机使用页面的语言和主题。",
+    "note": "“应用”会用这些设置从全新状态重新启动 Pulka；在其中做的更改不会保留，除非开启“保留状态”。主机使用页面的语言和主题。",
     "keys": "<kbd>↑↓←→</kbd> 移动 · <kbd>Enter</kbd> A · <kbd>Esc</kbd> B · <kbd>X</kbd> <kbd>Y</kbd> · <kbd>L</kbd> <kbd>R</kbd> · <kbd>⇧L</kbd> ZL · <kbd>⇧R</kbd> ZR · <kbd>+</kbd> <kbd>−</kbd> · 点击即触摸",
-    "error": "PlayShelf 已停止：",
+    "error": "Pulka 已停止：",
     "reload": "重新加载",
     "no_isolation": "此浏览器不允许页面使用线程（没有跨源隔离）。请在非无痕窗口中使用较新的 Chrome、Edge 或 Firefox。",
-    "no_webgl": "此浏览器没有 PlayShelf 绘图所需的 WebGL 2。",
+    "no_webgl": "此浏览器没有 Pulka 绘图所需的 WebGL 2。",
     "unknown_build": "本地版本",
     "record": "录制",
     "stop_recording": "停止",
@@ -61,7 +61,7 @@
     "live_applied": "已更改，无需重启",
     "stop": "停止",
     "steps_copy": "步骤链接",
-    "steps_help": "一个链接：像这里一样启动 PlayShelf，并重放之后的操作",
+    "steps_help": "一个链接：像这里一样启动 Pulka，并重放之后的操作",
     "steps_copied": "已复制带步骤的链接",
     "replaying": "正在重放步骤：第 {n} 步，共 {total} 步",
     "tour": "导览",
@@ -78,7 +78,7 @@
     "sites_legal": "隐私与法律声明"
   },
   "groups": {
-    "app": "PlayShelf",
+    "app": "Pulka",
     "library": "库服务器",
     "console": "主机",
     "updates": "更新与 GitHub",
@@ -97,7 +97,7 @@
     },
     "keep": {
       "label": "在访问之间保留状态",
-      "help": "PlayShelf 的数据（设置、服务器、下载）以及模拟主机已安装的内容会保留在此浏览器中；此面板的主机设置届时只在首次启动时生效。"
+      "help": "Pulka 的数据（设置、服务器、下载）以及模拟主机已安装的内容会保留在此浏览器中；此面板的主机设置届时只在首次启动时生效。"
     },
     "fw": {
       "label": "系统版本",
@@ -134,7 +134,7 @@
       "label": "Started from a forwarder's icon (the kit reads it)"
     },
     "background": {
-      "label": "PlayShelf 在后台"
+      "label": "Pulka 在后台"
     },
     "hbloader": {
       "label": "能把更新交给商店的加载器"
@@ -197,7 +197,7 @@
       "label": "无背景光晕"
     },
     "no_game": {
-      "label": "PlayShelf 后面没有打开任何内容"
+      "label": "Pulka 后面没有打开任何内容"
     },
     "no_play": {
       "label": "主机上没有游戏时间"
@@ -209,7 +209,7 @@
       "label": "不从 Atlas 获取任何内容（使用现有文件）"
     },
     "no_shipped_atlas": {
-      "label": "不读取 PlayShelf 自带的 Atlas 文件（保留演示的文件）"
+      "label": "不读取 Pulka 自带的 Atlas 文件（保留演示的文件）"
     },
     "signed": {
       "label": "将演示数据包视为已由 Nintendo 签名",

@@ -2,7 +2,7 @@
 
 <!-- What's new: shown once at start-up after an update (action/support_flow),
      the running version's highlights and a cell to the full list (or the
-     full list when it has none), then how to support PlayShelf. Filled by whats_new_activity.cpp. -->
+     full list when it has none), then how to support Pulka. Filled by whats_new_activity.cpp. -->
 
 <aurore:AppletFrame
     iconInterpolation="linear">
@@ -27,10 +27,10 @@
 
             <aurore:Header id="wn_header" marginBottom="8"/>
             <aurore:Box id="wn_notes" width="auto" height="auto" axis="column" alignItems="stretch"/>
-            <aurore:DetailCell id="wn_full" title="@i18n/playshelf/about/changelog_full" marginTop="12"/>
-            <aurore:DetailCell id="wn_close" title="@i18n/playshelf/about/whats_new_close" marginTop="24"/>
-            <aurore:Header title="@i18n/playshelf/about/section_support" marginTop="32" marginBottom="8"/>
-            <aurore:Label text="@i18n/playshelf/about/support_note" id="wn_support_note" fontSize="20" marginBottom="6" textColor="@theme/cadran/text3"/>
+            <aurore:DetailCell id="wn_full" title="@i18n/pulka/about/changelog_full" marginTop="12"/>
+            <aurore:DetailCell id="wn_close" title="@i18n/pulka/about/whats_new_close" marginTop="24"/>
+            <aurore:Header title="@i18n/pulka/about/section_support" marginTop="32" marginBottom="8"/>
+            <aurore:Label text="@i18n/pulka/about/support_note" id="wn_support_note" fontSize="20" marginBottom="6" textColor="@theme/cadran/text3"/>
             <aurore:Box id="wn_funding" width="auto" height="auto" axis="column" alignItems="stretch"/>
             <MadeInFrance marginTop="24"/>
 

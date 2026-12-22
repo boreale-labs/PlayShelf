@@ -1,7 +1,7 @@
-// The web simulator's page logic that touches neither the page nor PlayShelf
+// The web simulator's page logic that touches neither the page nor Pulka
 // (web/README.md): which of the console's languages a browser's is, the URL
-// a set of settings makes, the PLAYSHELF_SIM_* variables and config.json
-// PlayShelf starts with, the steps a link replays, the database that keeps
+// a set of settings makes, the PULKA_SIM_* variables and config.json
+// Pulka starts with, the steps a link replays, the database that keeps
 // its data folder. simulator.js uses it as
 // `SimLogic`; tests/web_page/ tests it with Node
 // (`node --test tests/web_page/*.test.js`).
@@ -9,7 +9,7 @@
 'use strict';
 
 (function (root) {
-  // The console's languages, as PlayShelf's config.json names them, in their own words.
+  // The console's languages, as Pulka's config.json names them, in their own words.
   const LANGUAGES = [
     ['en-US', 'English'], ['fr', 'Français'], ['fr-CA', 'Français (Canada)'], ['de', 'Deutsch'],
     ['es', 'Español'], ['es-419', 'Español (Latinoamérica)'], ['it', 'Italiano'], ['nl', 'Nederlands'],
@@ -96,15 +96,15 @@
     return [...new Set([...qa.keys(), ...qb.keys()])].filter((n) => qa.get(n) !== qb.get(n));
   }
 
-  // A setting as its PLAYSHELF_SIM_* variable has it: '' for none.
+  // A setting as its PULKA_SIM_* variable has it: '' for none.
   function envValue(p, value) {
     if (value == null || value === '') return '';
     if (p?.type === 'bool') return isOn(value) ? '1' : '';
     return p?.values?.[value] ?? value;
   }
-  const envName = (name) => `PLAYSHELF_SIM_${name.toUpperCase()}`;
+  const envName = (name) => `PULKA_SIM_${name.toUpperCase()}`;
 
-  // The variables and the config.json PlayShelf starts with: the page's
+  // The variables and the config.json Pulka starts with: the page's
   // language and theme, whatever else `values` sets.
   function startEnvironment(values, known, language, theme) {
     const env = { SDL_EMSCRIPTEN_KEYBOARD_ELEMENT: '#canvas' };

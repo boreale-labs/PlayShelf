@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes compat.json, published with every release next to playshelf.nro.
+"""Writes compat.json, published with every release next to pulka.nro.
 
 The app reads the one of the latest release (About › Check for updates) to
 know whether updating would support the console's firmware. Values come from

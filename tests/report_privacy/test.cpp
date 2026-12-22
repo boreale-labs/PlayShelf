@@ -67,7 +67,7 @@ void test_lines()
     CHECK(clean("https://nas:9443/a?b=c") == "https://<server-2>:9443/a?...");
     CHECK(clean("a nas is a word, Lantern too") == "a nas is a word, Lantern too");
 
-    // The title databases: the user's by number, a secret in the path with it; PlayShelf's stay.
+    // The title databases: the user's by number, a secret in the path with it; Pulka's stay.
     CHECK(clean("fetching 12 bytes from db.example.net/u/s3cr3tpath/titles.pack") == "fetching 12 bytes from <source-1>/titles.pack");
     CHECK(clean("source db.example.net/u/s3cr3tpath/index.json skipped") == "source <source-1> skipped");
     CHECK(clean("source github.com/camille-r/titles/releases/latest/download/manifest.json: ok") == "source <source-2>: ok");
@@ -86,14 +86,14 @@ void test_lines()
     CHECK(clean("GET old.lan/tok3n/a: 404") == "GET <lan-host>/...: 404");
 }
 
-// What a report says of PlayShelf itself is left alone.
+// What a report says of Pulka itself is left alone.
 void test_kept()
 {
     for (const char* line : {
              "app version : 0.9.0 (commit abc1234)", "firmware    : 23.6.0", "atmosphere  : 1.11.1 (detected)",
-             "logs/sessions/session_20261222_101500.txt: did not end", "sd:/config/playshelf/config.json 3.5 MB/s",
-             "GET api.nlib.cc/nx/0100000000010000?fields=name: 200", "https://github.com/boreale-labs/PlayShelf/releases?page=2",
-             "#0  PlayShelf.nro + 0x1234 (main.cpp:123)", "romfs:/data/ca-bundle.pem", "pack 1/2: read/write, e.g. names",
+             "logs/sessions/session_20261222_101500.txt: did not end", "sd:/config/pulka/config.json 3.5 MB/s",
+             "GET api.nlib.cc/nx/0100000000010000?fields=name: 200", "https://github.com/boreale-labs/Pulka/releases?page=2",
+             "#0  Pulka.nro + 0x1234 (main.cpp:123)", "romfs:/data/ca-bundle.pem", "pack 1/2: read/write, e.g. names",
              "0123456789abcdef0123456789abcdef.nca written", "plan: 0100000000010000 v65536" })
         CHECK(clean(line) == line);
 }
@@ -107,7 +107,7 @@ void test_whole_report()
         "[10:15:03] I install: install from an address: https://camille:hunter2@gone.example.com/tok3n/a.nsp?sig=zz9\n"
         "[10:15:04] V peer: " + std::string(PINNED) + " at 192.168.1.77:47116, this one " + PEER + ", server " + UID + "\n";
     std::vector<log_upload::Part> parts = {
-        { "report", "=== PlayShelf diagnostic ===\nfirmware    : 23.6.0\n\n=== last lines logged (oldest first) ===\n" + journal },
+        { "report", "=== Pulka diagnostic ===\nfirmware    : 23.6.0\n\n=== last lines logged (oldest first) ===\n" + journal },
         { "logs/sessions/session_20261222_101500.txt", journal },
         { "config.json", "{\n \"title_sources\": [\"https://db.example.net/u/s3cr3tpath/index.json?key=q1w2e3\"],\n"
                          " \"custom_servers\": [\"clock.example.com\"],\n \"theme\": \"dark\"\n}\n" },
@@ -131,7 +131,7 @@ void test_agent_journal()
     std::vector<log_upload::Part> parts = {
         { "agent.log", "10:00:00.000 D link attempt 1: 192.168.1.20:1883, version 5.0, base home/0a1b2c3d\n"
                        "10:00:00.100 V mqtt publish homeassistant/device/boreale_0a1b2c3d/config: 9120 B, retained\n"
-                       "10:00:00.200 V mqtt   filter home/0a1b2c3d/playshelf/+/set (qos 1)\n"
+                       "10:00:00.200 V mqtt   filter home/0a1b2c3d/pulka/+/set (qos 1)\n"
                        "10:00:00.300 D link client bl-0a1b2c3d-link, library shelf.example.org\n" },
     };
     outgoing::clean(parts);

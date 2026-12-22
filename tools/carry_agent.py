@@ -14,7 +14,7 @@ boreale-link's own numbers (source=boreale-link), never by the app's:
   names is the last release's, so the next release is newer.
 
 A release of the app (CARRY_RELEASE_ONLY=1, set by the Makefile) takes the
-first only. PlayGuard and PlayShelf have the same copy of this file.
+first only. PlayGuard and Pulka have the same copy of this file.
 
 Usage: tools/carry_agent.py <folder to write exefs.nsp and version.txt in>
 """

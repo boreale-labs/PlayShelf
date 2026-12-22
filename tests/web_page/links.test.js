@@ -13,7 +13,7 @@ const L = require('../../web/sim_logic.js');
 const own = L.ownSite;
 
 test('own sites, and look-alikes that are not', () => {
-  for (const href of ['https://boreale.dev/', 'https://guard.boreale.dev/fr/', 'https://github.com/boreale-labs/PlayShelf']) {
+  for (const href of ['https://boreale.dev/', 'https://guard.boreale.dev/fr/', 'https://github.com/boreale-labs/Pulka']) {
     assert.ok(own(href), href);
   }
   for (const href of ['https://github.com/JigSawFr', 'https://github.com/jigsawfrx/x', 'https://gist.github.com/JigSawFr/1',
@@ -44,13 +44,13 @@ test('the page sends no referrer, but the origin to our own sites', () => {
   }
 });
 
-test('a link to another of our sites says it comes from shelf.boreale.dev, no other has UTM tags', () => {
+test('a link to another of our sites says it comes from pulka.boreale.dev, no other has UTM tags', () => {
   const page = fs.readFileSync(path.join(__dirname, '../../web/index.html'), 'utf8');
   for (const [, raw] of page.matchAll(/<a\b[^>]*\bhref="(https?:\/\/[^"]*)"/g)) {
     const u = new URL(raw.replace(/&amp;/g, '&'));
     const ours = u.hostname === 'boreale.dev' || u.hostname.endsWith('.boreale.dev');
-    if (ours && u.hostname !== 'shelf.boreale.dev') {
-      assert.equal(u.searchParams.get('utm_source'), 'shelf', raw);
+    if (ours && u.hostname !== 'pulka.boreale.dev') {
+      assert.equal(u.searchParams.get('utm_source'), 'pulka', raw);
       assert.equal(u.searchParams.get('utm_medium'), 'nav', raw);
     } else {
       assert.ok(![...u.searchParams.keys()].some((k) => k.startsWith('utm_')), raw);

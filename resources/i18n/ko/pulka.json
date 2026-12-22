@@ -1,5 +1,5 @@
 {
-    "title": "PlayShelf",
+    "title": "Pulka",
     "loading": {
         "tagline": "나만의 게임 라이브러리를 콘솔에서"
     },
@@ -101,7 +101,7 @@
         "open_in_title": "{}을(를) 열 앱",
         "open_in_none": "SD 카드에서 런처를 찾지 못했습니다. SeedSwap, nx2-flow, N Launcher, NX2 BreRun을 /switch에서 찾습니다.",
         "open_in_manual": "홈브루 메뉴에서 {}을(를) 여세요.",
-        "open_in_seedswap_body": "SeedSwap은 아직 {}을(를) 읽지 않습니다. SeedSwap의 config.ini에 있는 dump_dirs에 추가하시겠습니까? 다른 설정은 유지되며, 사본이 config.ini.playshelf.bak으로 보관됩니다.",
+        "open_in_seedswap_body": "SeedSwap은 아직 {}을(를) 읽지 않습니다. SeedSwap의 config.ini에 있는 dump_dirs에 추가하시겠습니까? 다른 설정은 유지되며, 사본이 config.ini.pulka.bak으로 보관됩니다.",
         "open_in_seedswap_yes": "추가하고 열기",
         "open_in_seedswap_failed": "SeedSwap 설정이 변경되지 않았습니다: {}",
         "open_in_seedswap_no_config": "카드에 아직 SeedSwap 설정 폴더가 없습니다. SeedSwap을 한 번 연 다음 다시 시도하세요.",
@@ -223,12 +223,12 @@
     },
     "check": {
         "action": "파일 확인",
-        "body": "PlayShelf가 {}의 모든 파일을 읽어 체크섬과 비교합니다. 큰 게임은 몇 분이 걸립니다.",
+        "body": "Pulka가 {}의 모든 파일을 읽어 체크섬과 비교합니다. 큰 게임은 몇 분이 걸립니다.",
         "go": "확인",
         "heading": "파일 확인 중",
         "ok": "{}: 파일 {}개가 모두 정상입니다.",
         "bad": "{}: 파일 {}개가 손상되었습니다 (전체 {}개):\n\n{}\n\n게임을 삭제한 뒤 라이브러리에서 다시 설치하세요.",
-        "bad_repair": "{}: 파일 {}개가 손상되었습니다 (전체 {}개):\n\n{}\n\nPlayShelf가 해당 파일을 삭제하고 라이브러리에서 다시 설치할 수 있습니다 ({} MB 다운로드). 지금 복구할까요?",
+        "bad_repair": "{}: 파일 {}개가 손상되었습니다 (전체 {}개):\n\n{}\n\nPulka가 해당 파일을 삭제하고 라이브러리에서 다시 설치할 수 있습니다 ({} MB 다운로드). 지금 복구할까요?",
         "repair_go": "복구",
         "repair_queued": "{}: 복구가 다운로드 대기열에 있습니다.",
         "not_here": "{}은(는) SD 카드에 없습니다. SD 카드에 설치된 게임만 확인할 수 있습니다.",
@@ -308,8 +308,8 @@
     },
     "about": {
         "changelog_full": "전체 변경 사항",
-        "section_support": "PlayShelf 후원하기",
-        "support_note": "PlayShelf는 무료 오픈 소스이며 광고가 없습니다. 도움이 되었다면 개발을 후원할 수 있습니다: 휴대폰으로 코드를 스캔하세요(선택하면 크게 표시됩니다).",
+        "section_support": "Pulka 후원하기",
+        "support_note": "Pulka는 무료 오픈 소스이며 광고가 없습니다. 도움이 되었다면 개발을 후원할 수 있습니다: 휴대폰으로 코드를 스캔하세요(선택하면 크게 표시됩니다).",
         "whats_new_close": "계속",
         "credit_base": "기반",
         "version_newer": "{} ({} 사용 가능)",
@@ -318,7 +318,7 @@
     "prefs": {
         "section_tabs": "사이드바 탭",
         "tabs_note": "홈과 환경 설정은 항상 표시됩니다. 숨긴 탭도 설정은 유지되며, 알림으로 열면 다음 시작 때까지 표시됩니다.",
-        "link_publish": "PlayShelf 상태 게시(Boréale 에이전트)",
+        "link_publish": "Pulka 상태 게시(Boréale 에이전트)",
         "agent_ntp": "시간 서버",
         "effects_values": {
             "full": "항상 전체",
@@ -346,8 +346,8 @@
         "hint": "언어 및 테마"
     },
     "notices": {
-        "newer_files": "더 새로운 PlayShelf의 파일",
-        "newer_files_detail": "그대로 두고 읽지 않았습니다: {}. 사용하려면 PlayShelf를 업데이트하세요.",
+        "newer_files": "더 새로운 Pulka의 파일",
+        "newer_files_detail": "그대로 두고 읽지 않았습니다: {}. 사용하려면 Pulka를 업데이트하세요.",
         "see": "보기",
         "updates_one": "받을 업데이트 1개",
         "updates": "받을 업데이트 {}개",
@@ -466,7 +466,7 @@
         "find_none": "{}이(가) 더 이상 서버 카탈로그에 없습니다",
         "found_toast": "다시 찾음: {}",
         "found_same": "카탈로그의 주소가 그대로입니다: {} 다시 시도",
-        "no_patches_body": "PlayShelf가 이 본체에서 sys-patch도 sigpatches도 찾지 못했습니다. 이것 없이 설치한 게임은 실행되지 않을 수 있습니다.\n\n그래도 설치하시겠습니까?",
+        "no_patches_body": "Pulka가 이 본체에서 sys-patch도 sigpatches도 찾지 못했습니다. 이것 없이 설치한 게임은 실행되지 않을 수 있습니다.\n\n그래도 설치하시겠습니까?",
         "no_patches_go": "그래도 설치",
         "cheats_body": "{}에 치트가 설치되어 있습니다. 업데이트로 게임 버전이 바뀌므로 새 버전용 치트를 설치하기 전까지는 작동하지 않습니다.\n\n그래도 업데이트를 설치하시겠습니까?",
         "risk_body": "온라인에 접속할 수 있는 콘솔에 게임을 설치하면 닌텐도에 의해 차단될 위험이 있습니다.\n\n{}\n\n그래도 설치하시겠습니까?",
@@ -491,14 +491,14 @@
             "server_gone": "서버 삭제됨"
         },
         "help": {
-            "network": "서버와의 연결이 끊겼습니다. PlayShelf가 멈춘 곳부터 스스로 세 번까지 다시 시도합니다.",
-            "server": "서버가 지금은 응답할 수 없습니다. PlayShelf가 멈춘 곳부터 스스로 세 번까지 다시 시도합니다.",
+            "network": "서버와의 연결이 끊겼습니다. Pulka가 멈춘 곳부터 스스로 세 번까지 다시 시도합니다.",
+            "server": "서버가 지금은 응답할 수 없습니다. Pulka가 멈춘 곳부터 스스로 세 번까지 다시 시도합니다.",
             "auth": "서버가 이 콘솔을 거부했습니다. 서버 프로필에서 다시 페어링하세요.",
-            "gone": "서버의 이 주소에 패키지가 더 이상 없습니다. 이름이 바뀌었거나 옮겨졌을 수 있습니다. PlayShelf가 서버 카탈로그에서 다시 찾을 수 있습니다.",
+            "gone": "서버의 이 주소에 패키지가 더 이상 없습니다. 이름이 바뀌었거나 옮겨졌을 수 있습니다. Pulka가 서버 카탈로그에서 다시 찾을 수 있습니다.",
             "certificate": "서버의 키가 신뢰한 키와 다릅니다. 서버를 다시 설치했다면 프로필에서 키를 지운 뒤 다시 신뢰하세요.",
             "no_space": "SD 카드에 이 패키지를 위한 여유 공간이 부족합니다. 공간을 확보한 뒤 다시 시도하세요.",
             "corrupt": "패키지의 콘텐츠가 원래와 다릅니다. 서버의 파일이 손상되었을 수 있습니다.",
-            "server_gone": "이 다운로드의 라이브러리 서버가 PlayShelf에서 삭제되었습니다. 다운로드를 삭제하거나 서버를 다시 추가하세요."
+            "server_gone": "이 다운로드의 라이브러리 서버가 Pulka에서 삭제되었습니다. 다운로드를 삭제하거나 서버를 다시 추가하세요."
         },
         "saves_before_update": "업데이트 전에 저장 데이터 복사",
         "sd_launcher": "NUP 패키지용 런처가 있음",
@@ -558,7 +558,7 @@
         "atlas_updating": "업데이트 중…",
         "atlas_refresh": "지금 다시 읽기",
         "atlas_unread": "읽지 않음",
-        "atlas_about": "PlayShelf는 Atlas의 파일을 하루에 한 번 다시 읽습니다. 각 파일이 만들어진 날이 아래에 있으며, 날짜가 없는 파일은 아직 읽지 않은 것입니다(Atlas에서만 오며, Atlas 데이터를 끄면 전혀 오지 않습니다)."
+        "atlas_about": "Pulka는 Atlas의 파일을 하루에 한 번 다시 읽습니다. 각 파일이 만들어진 날이 아래에 있으며, 날짜가 없는 파일은 아직 읽지 않은 것입니다(Atlas에서만 오며, Atlas 데이터를 끄면 전혀 오지 않습니다)."
     },
     "game": {
         "rebuilt": "업데이트 포함됨",
@@ -726,7 +726,7 @@
         "newest": "서버의 새 게임",
         "for_you": "추천",
         "for_you_line": "플레이하는 게임 기반",
-        "welcome_title": "PlayShelf에 오신 것을 환영합니다",
+        "welcome_title": "Pulka에 오신 것을 환영합니다",
         "welcome_text": "라이브러리 서버를 추가해 게임을 둘러보고 설치하세요. 새 게임, 내 게임에 없는 것, 비슷한 게임이 여기에 표시됩니다.",
         "recent": "최근 플레이",
         "recent_line": "이 본체",
@@ -853,13 +853,13 @@
         "consent_yes": "그래도 설치",
         "console": {
             "refused": "{}: Switch 2용입니다\n\n이 본체는 Switch 1이라 실행되지 않습니다. 아무것도 설치되지 않았습니다.",
-            "this_unknown": "{}: Switch 2용입니다\n\nPlayShelf는 이 본체가 Switch 2인지 알 수 없습니다. Switch 1에서는 실행되지 않습니다.",
+            "this_unknown": "{}: Switch 2용입니다\n\nPulka는 이 본체가 Switch 2인지 알 수 없습니다. Switch 1에서는 실행되지 않습니다.",
             "switch1": "{}: Switch 1용입니다\n\n이 본체는 Switch 2입니다. 시작되지 않거나 시스템이 멈출 수 있습니다.",
             "unmarked": "{}: Switch 2용 표시가 없습니다\n\nSwitch 1용이거나 초기 Switch 2 도구로 만들어졌습니다. 이 Switch 2에서는 시작되지 않거나 시스템이 멈출 수 있습니다.",
-            "unknown": "{}: 어느 본체용인가요?\n\nPlayShelf는 알 수 없습니다. Switch 1용이라면 이 Switch 2에서 시작되지 않거나 시스템이 멈출 수 있습니다.",
+            "unknown": "{}: 어느 본체용인가요?\n\nPulka는 알 수 없습니다. Switch 1용이라면 이 Switch 2에서 시작되지 않거나 시스템이 멈출 수 있습니다.",
             "other": "서버에 이 본체용 버전도 있습니다: {}.",
             "install_other": "그 버전 설치",
-            "unsaid": "PlayShelf가 어느 본체용인지 알 수 없었습니다."
+            "unsaid": "Pulka가 어느 본체용인지 알 수 없었습니다."
         }
     },
     "compress": {
@@ -872,7 +872,7 @@
         "decide_keep": "압축한 게임 유지(이전 파일은 삭제됨)",
         "decide_later": "나중에 결정(먼저 게임 실행)",
         "decide_revert": "원본으로 되돌리기",
-        "done": "{}을(를) 압축했습니다. HOME 메뉴에서 실행해 본 다음 여기로 돌아오세요. PlayShelf가 유지할지 물어봅니다. 그때까지 이전 파일은 보관됩니다.",
+        "done": "{}을(를) 압축했습니다. HOME 메뉴에서 실행해 본 다음 여기로 돌아오세요. Pulka가 유지할지 물어봅니다. 그때까지 이전 파일은 보관됩니다.",
         "failed": "{}을(를) 압축할 수 없습니다",
         "failed_tail": "\n\n게임은 이전 그대로입니다.",
         "go": "압축",
@@ -928,18 +928,18 @@
         "own_key_info": "{}\n\n다른 본체가 이 본체를 신뢰할지 물을 때 같은 지문이 표시되어야 합니다.",
         "row": "신뢰하는 본체",
         "none": "없음",
-        "none_info": "고정한 본체가 없습니다. 네트워크의 다른 본체에 설치할 파일이 있으면 PlayShelf가 신뢰할지 묻습니다. 고정하면 여기에 표시됩니다.",
-        "info": "PlayShelf가 묻지 않고 파일을 받는 본체입니다. 목록에서 지우려면 선택하세요.",
+        "none_info": "고정한 본체가 없습니다. 네트워크의 다른 본체에 설치할 파일이 있으면 Pulka가 신뢰할지 묻습니다. 고정하면 여기에 표시됩니다.",
+        "info": "Pulka가 묻지 않고 파일을 받는 본체입니다. 목록에서 지우려면 선택하세요.",
         "plain": "인증서 없음",
         "since": "고정한 날짜: {}",
         "forget": "이 본체 지우기",
-        "forget_body": "{}을(를) 지울까요?\n\nPlayShelf가 다음에 파일을 받기 전에 다시 묻습니다.",
+        "forget_body": "{}을(를) 지울까요?\n\nPulka가 다음에 파일을 받기 전에 다시 묻습니다.",
         "forget_failed": "이 본체를 지우지 못했습니다. SD 카드에 쓸 수 없습니다.",
         "exchange": "다른 본체와의 교환",
         "paused_restricted": "자녀 보호로 일시 중지됨",
         "paused_unreadable": "일시 중지됨: 자녀 보호를 읽을 수 없음",
-        "comm_restricted": "이 본체의 자녀 보호 설정에서 다른 사람과의 커뮤니케이션이 제한되어 있습니다. PlayShelf는 다른 본체에 파일을 주지도 받지도 않습니다.\n\nPIN으로 제한을 일시 해제하거나 이 제한을 끄면 공유가 자동으로 다시 시작됩니다. 내 서버에는 영향이 없습니다.",
-        "comm_unreadable": "이 본체의 자녀 보호 설정을 읽지 못했습니다. 안전을 위해 PlayShelf는 다른 본체에 파일을 주지도 받지도 않습니다.\n\n내 서버에는 영향이 없습니다."
+        "comm_restricted": "이 본체의 자녀 보호 설정에서 다른 사람과의 커뮤니케이션이 제한되어 있습니다. Pulka는 다른 본체에 파일을 주지도 받지도 않습니다.\n\nPIN으로 제한을 일시 해제하거나 이 제한을 끄면 공유가 자동으로 다시 시작됩니다. 내 서버에는 영향이 없습니다.",
+        "comm_unreadable": "이 본체의 자녀 보호 설정을 읽지 못했습니다. 안전을 위해 Pulka는 다른 본체에 파일을 주지도 받지도 않습니다.\n\n내 서버에는 영향이 없습니다."
     },
     "export": {
         "button": "내보내기",

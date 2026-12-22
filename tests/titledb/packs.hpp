@@ -1,7 +1,7 @@
 // Packs as CyberFoil's tools write them, for the title database's suites.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
-#ifndef PLAYSHELF_TESTS_TITLEDB_PACKS_HPP
-#define PLAYSHELF_TESTS_TITLEDB_PACKS_HPP
+#ifndef PULKA_TESTS_TITLEDB_PACKS_HPP
+#define PULKA_TESTS_TITLEDB_PACKS_HPP
 
 #include <cstdint>
 #include <fstream>

@@ -112,7 +112,7 @@ struct World
     Clock                clock;
     lantern::ServerTrust trust;
     std::unique_ptr<lantern::Client> client;
-    std::string          out = "/tmp/playshelf-delta-test.bin";
+    std::string          out = "/tmp/pulka-delta-test.bin";
     PackageRequest       request;
 
     World(const std::string& file)
@@ -121,7 +121,7 @@ struct World
         server.index = index_of(file);
         lantern::ClientConfig config;
         config.origin = "https://shelf.example.org";
-        config.user_agent = "PlayShelf/test";
+        config.user_agent = "Pulka/test";
         config.platform = "switch";
         config.random = &random;
         config.clock = &clock;

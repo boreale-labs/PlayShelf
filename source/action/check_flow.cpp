@@ -51,10 +51,10 @@ std::vector<MetaKey> keys_of(uint64_t game, const std::map<uint64_t, uint32_t>& 
 std::string state_text(ContentState s)
 {
     switch (s) {
-        case ContentState::Missing: return "playshelf/check/st_missing"_i18n;
-        case ContentState::SizeWrong: return "playshelf/check/st_size"_i18n;
-        case ContentState::Unreadable: return "playshelf/check/st_unreadable"_i18n;
-        case ContentState::Corrupt: return "playshelf/check/st_corrupt"_i18n;
+        case ContentState::Missing: return "pulka/check/st_missing"_i18n;
+        case ContentState::SizeWrong: return "pulka/check/st_size"_i18n;
+        case ContentState::Unreadable: return "pulka/check/st_unreadable"_i18n;
+        case ContentState::Corrupt: return "pulka/check/st_corrupt"_i18n;
         case ContentState::Ok: break;
     }
     return "";
@@ -111,12 +111,12 @@ void repair(const std::shared_ptr<const library_flow::Loaded>& data, const std::
         aurore::sync([data, name, items, error]() {
             if (!error.empty()) {
                 klog::error("check", "repair failed: {}", error);
-                ui::error("playshelf/check/action"_i18n, aurore::getStr("playshelf/check/failed", error));
+                ui::error("pulka/check/action"_i18n, aurore::getStr("pulka/check/failed", error));
                 return;
             }
             klog::info("check", "repair queued: {} package(s)", items.size());
             const library_flow::Queued q = library_flow::install(*data, items, true);
-            if (q.added || !q.asked) ui::info(aurore::getStr("playshelf/check/repair_queued", name));
+            if (q.added || !q.asked) ui::info(aurore::getStr("pulka/check/repair_queued", name));
         });
     });
 }
@@ -135,17 +135,17 @@ void report(const std::string& name, const Outcome& o, const std::shared_ptr<con
                 o.here);
     if (!o.error.empty()) {
         klog::error("check", "check failed: {}", o.error);
-        ui::error("playshelf/check/action"_i18n, aurore::getStr("playshelf/check/failed", o.error));
+        ui::error("pulka/check/action"_i18n, aurore::getStr("pulka/check/failed", o.error));
         return;
     }
     if (!o.here) {
         klog::info("check", "game not on the SD card");
-        ui::info(aurore::getStr("playshelf/check/not_here", name));
+        ui::info(aurore::getStr("pulka/check/not_here", name));
         return;
     }
     if (o.damaged.empty()) {
         klog::info("check", "game is sound: {} file(s) checked", o.files);
-        ui::info(aurore::getStr("playshelf/check/ok", name, o.files));
+        ui::info(aurore::getStr("pulka/check/ok", name, o.files));
         return;
     }
     klog::warn("check", "game is damaged: {} of {} file(s)", o.damaged.size(), o.files);
@@ -155,7 +155,7 @@ void report(const std::string& name, const Outcome& o, const std::shared_ptr<con
         klog::debug("check", "damaged: {} ({} byte(s)): {}", short_id(v.id), v.size, state_text(v.state));
         lines += std::format("{}• {} ({} MB): {}", i ? "\n" : "", short_id(v.id), progress_dialog::mb_text(v.size), state_text(v.state));
     }
-    if (o.damaged.size() > LINES_SHOWN) lines += aurore::getStr("playshelf/check/more", o.damaged.size() - LINES_SHOWN);
+    if (o.damaged.size() > LINES_SHOWN) lines += aurore::getStr("pulka/check/more", o.damaged.size() - LINES_SHOWN);
     // The library has the packages: the repair is offered.
     if (data && index < data->titles.size()) {
         std::vector<library::Damaged> damaged;
@@ -170,21 +170,21 @@ void report(const std::string& name, const Outcome& o, const std::shared_ptr<con
         if (plan.missing.empty() && !plan.items.empty()) {
             klog::info("check", "repair offered");
             ui::confirm(
-                aurore::getStr("playshelf/check/bad_repair", name, o.damaged.size(), o.files, lines, progress_dialog::mb_text(plan.bytes)),
-                "playshelf/check/repair_go"_i18n,
+                aurore::getStr("pulka/check/bad_repair", name, o.damaged.size(), o.files, lines, progress_dialog::mb_text(plan.bytes)),
+                "pulka/check/repair_go"_i18n,
                 [data, name, items = plan.items, contents]() { repair(data, name, items, contents); }, []() {});
             return;
         }
     }
     klog::warn("check", "no repair offered: the library lacks the packages");
-    ui::error("playshelf/check/action"_i18n, aurore::getStr("playshelf/check/bad", name, o.damaged.size(), o.files, lines));
+    ui::error("pulka/check/action"_i18n, aurore::getStr("pulka/check/bad", name, o.damaged.size(), o.files, lines));
 }
 
 void start(uint64_t game, const std::string& name, const std::shared_ptr<const library_flow::Loaded>& data, size_t index)
 {
     klog::info("check", "check of {:016X} starts", game);
     auto run = std::make_shared<Run>();
-    run->dialog = std::make_shared<progress_dialog::Progress>("playshelf/check/heading"_i18n, name, &run->cancel);
+    run->dialog = std::make_shared<progress_dialog::Progress>("pulka/check/heading"_i18n, name, &run->cancel);
     ui::in_background("check game", [run, game, name, data, index]() {
         const auto t_start = std::chrono::steady_clock::now();
         Outcome outcome;
@@ -210,7 +210,7 @@ void start(uint64_t game, const std::string& name, const std::shared_ptr<const l
                         if (pct == run->percent.exchange(pct)) return;   // at most once a percent
                         klog::verbose("check", "verify {}% ({} / {} byte(s))", pct, done, total);
                         aurore::sync([run, done, total]() {
-                            if (run->dialog) run->dialog->show("playshelf/check/heading"_i18n, done, total);
+                            if (run->dialog) run->dialog->show("pulka/check/heading"_i18n, done, total);
                         });
                     },
                     &run->cancel);
@@ -247,7 +247,7 @@ void open(uint64_t game, const std::string& name, std::shared_ptr<const library_
 {
     klog::debug("check", "check asked for {:016X}", game);
     ui::confirm(
-        aurore::getStr("playshelf/check/body", name), "playshelf/check/go"_i18n, [game, name, data, index]() { start(game, name, data, index); },
+        aurore::getStr("pulka/check/body", name), "pulka/check/go"_i18n, [game, name, data, index]() { start(game, name, data, index); },
         []() {});
 }
 

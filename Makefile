@@ -1,10 +1,10 @@
 # Thin shim over CMake — the real build is in CMakeLists.txt.
 #
-#   make              -> ./playshelf.nro            (needs devkitPro, DEVKITPRO set)
-#   make dist         -> ./playshelf.zip            (unzip onto the SD card root)
-#   make switch2      -> ./playshelf-switch2.nro    (compiles for a Switch 2: needs ounce-devkit, drako3d and uam2; it never ran on a console)
+#   make              -> ./pulka.nro            (needs devkitPro, DEVKITPRO set)
+#   make dist         -> ./pulka.zip            (unzip onto the SD card root)
+#   make switch2      -> ./pulka-switch2.nro    (compiles for a Switch 2: needs ounce-devkit, drako3d and uam2; it never ran on a console)
 #   make agent        -> build-agent/             (the shared agent, exefs.nsp and version.txt; `make` prepares it first and bundles it)
-#   make desktop      -> ./build-desktop/playshelf  (UI with a simulated backend and the demo; SDL3, built with it,
+#   make desktop      -> ./build-desktop/pulka  (UI with a simulated backend and the demo; SDL3, built with it,
 #                        and Playwright for the demo's pictures: DESKTOP_DEMO= builds it without)
 #   make web          -> ./build-web/simulator/     (the web simulator; needs Emscripten's emcmake)
 #   make web-serve    -> make web, served at http://localhost:8000
@@ -23,9 +23,9 @@
 # CMAKE_C_COMPILER_LAUNCHER / CMAKE_CXX_COMPILER_LAUNCHER=ccache in the
 # environment are picked up by CMake (CI uses them). CMAKE_ARGS=... is passed
 # to the configure step of `make` (so `make dist`) and `make desktop` (CI
-# builds both with CMAKE_ARGS=-DPLAYSHELF_WERROR=ON, warnings as errors).
+# builds both with CMAKE_ARGS=-DPULKA_WERROR=ON, warnings as errors).
 
-TARGET  := playshelf
+TARGET  := pulka
 BUILD   := build
 # The kit (library/boreale-kit, a submodule): its sources are built by the suites that need them; its own suites run in its repository.
 KIT     := library/boreale-kit/source
@@ -67,7 +67,7 @@ RENDERER := $(if $(GL),-DAURORE_GRAPHICS=GL3,-DAURORE_GRAPHICS=DEKO3D)
 AGENT_DIR := library/boreale-link/agent
 CARRIED   := build-agent
 agent:
-	@MAKE="$(MAKE)" CARRY_RELEASE_ONLY="$(PLAYSHELF_RELEASE)" python3 tools/carry_agent.py $(CARRIED)
+	@MAKE="$(MAKE)" CARRY_RELEASE_ONLY="$(PULKA_RELEASE)" python3 tools/carry_agent.py $(CARRIED)
 
 all: agent
 	@cmake -B $(BUILD) -S . -DAURORE_PLATFORM=SWITCH $(RENDERER) $(CMAKE_ARGS)
@@ -77,7 +77,7 @@ all: agent
 
 # A Switch 2 (libounce, a libnx fork, drawn with drako3d): the same code, built with ounce-devkit's toolchain
 # (docs/contributing/build.md). It compiles only: no agent (a sysmodule the Switch 2 cannot run), no installer,
-# and the build has never run on a console. The result is playshelf-switch2.nro.
+# and the build has never run on a console. The result is pulka-switch2.nro.
 SWITCH2_BUILD := build-switch2
 switch2:
 	@. "$$DEVKITPRO/switch2vars.sh" && aarch64-none-elf-cmake -B $(SWITCH2_BUILD) -S . -DAURORE_PLATFORM=SWITCH2 \
@@ -112,13 +112,13 @@ WEB_DEMO_SOURCES := tools/web_demo.cpp $(KIT)/util/aes.cpp source/install/rsa.cp
 ART_PYTHON ?= python3
 %/demo/lantern/apps.json: %/web_demo tools/web_demo_games.json tools/web_demo_art.py tools/web_demo_scenes.py
 	@rm -rf $*/demo
-	@$(if $(filter $*,$(DESKTOP)),PLAYSHELF_DEMO_DAY=2026-10-08 )$*/web_demo $*/demo tools/web_demo_games.json
+	@$(if $(filter $*,$(DESKTOP)),PULKA_DEMO_DAY=2026-10-08 )$*/web_demo $*/demo tools/web_demo_games.json
 	@$(ART_PYTHON) tools/web_demo_art.py tools/web_demo_games.json $*/demo || { rm -rf $*/demo; exit 1; }
 .PRECIOUS: %/web_demo %/demo/lantern/apps.json
 
-# Then PlayShelf with Emscripten.
+# Then Pulka with Emscripten.
 web: $(WEB)/demo/lantern/apps.json
-	@emcmake cmake -B $(WEB) -S . -DCMAKE_BUILD_TYPE=Release -DPLAYSHELF_WEB_DEMO=$(abspath $(WEB))/demo $(CMAKE_ARGS)
+	@emcmake cmake -B $(WEB) -S . -DCMAKE_BUILD_TYPE=Release -DPULKA_WEB_DEMO=$(abspath $(WEB))/demo $(CMAKE_ARGS)
 	@"$$(command -v cmake)" --build $(WEB) -j $(JOBS)
 
 web-serve: web
@@ -138,7 +138,7 @@ site:
 DESKTOP_DEMO ?= 1
 desktop: $(if $(DESKTOP_DEMO),$(DESKTOP)/demo/lantern/apps.json)
 	@cmake -B $(DESKTOP) -S . -DAURORE_PLATFORM=DESKTOP -DCMAKE_BUILD_TYPE=Release \
-	    -DPLAYSHELF_DESKTOP_DEMO=$(if $(DESKTOP_DEMO),$(abspath $(DESKTOP))/demo,) $(CMAKE_ARGS)
+	    -DPULKA_DESKTOP_DEMO=$(if $(DESKTOP_DEMO),$(abspath $(DESKTOP))/demo,) $(CMAKE_ARGS)
 	@cmake --build $(DESKTOP) -j $(JOBS)
 
 # Host tests: one program per suite, built straight from its sources (no
@@ -157,7 +157,7 @@ desktop: $(if $(DESKTOP_DEMO),$(DESKTOP)/demo/lantern/apps.json)
 # C++: the UI-free helpers and flow logic ($(KIT)/util, $(KIT)/action,
 # source/util), by default with TEST_CXXFLAGS (a <name>_FLAGS only where a
 # suite differs). Aurore's headers (nlohmann/json) as system headers: their
-# warnings are not PlayShelf's (clang 22 deprecates json.hpp's literal
+# warnings are not Pulka's (clang 22 deprecates json.hpp's literal
 # operators, under -Werror). util/date stands on core/calendar.c: a suite
 # that links it builds that C file too (its <name>_CSRC, without having to
 # say so).
@@ -232,7 +232,7 @@ LANTERN_ADAPTERS := library/lantern-sdk/cpp/adapters
 lantern_peers_serve_SRC   := source/lantern_app/peer_book.cpp source/lantern_app/peer_service.cpp source/lantern_app/peer_tls.cpp source/lantern_app/peer_session.cpp \
                              $(LANTERN_ADAPTERS)/mbedtls/mbedtls_transport.cpp $(LANTERN_ADAPTERS)/http1/http1.cpp $(LANTERN_ADAPTERS)/http1/tcp.cpp \
                              $(KIT)/util/paths.cpp tests/lantern_peers_serve/test.cpp
-lantern_peers_serve_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC) -DPLAYSHELF_PEER_TLS -I$(LANTERN_ADAPTERS)/mbedtls -I$(LANTERN_ADAPTERS)/http1
+lantern_peers_serve_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC) -DPULKA_PEER_TLS -I$(LANTERN_ADAPTERS)/mbedtls -I$(LANTERN_ADAPTERS)/http1
 lantern_peers_serve_LIBS  := $(LANTERN_LIB) -lmbedtls -lmbedx509 -lmbedcrypto -lpthread
 $(TESTOUT)/lantern_peers_serve: $(LANTERN_LIB)
 # The system under the Lantern client: random bytes, the time, the discovery socket.
@@ -353,7 +353,7 @@ verify_title_SRC := $(INSTALL_FORMATS) source/install/recompress_meta.cpp source
 library_repair_SRC := source/library/repair_plan.cpp tests/library_repair/test.cpp
 # A game's local save copies: their names and which to delete.
 local_backups_SRC := source/saves/local_backups.cpp tests/local_backups/test.cpp
-# What PlayShelf says of the entries of the notification bell: order, tab, which can be ignored.
+# What Pulka says of the entries of the notification bell: order, tab, which can be ignored.
 NOTICE_RULES := $(KIT)/util/date.cpp $(KIT)/action/notice_logic.cpp source/action/notice_rules.cpp
 notice_rules_SRC := $(NOTICE_RULES) tests/notice_rules/test.cpp
 # What must hold before a game is compressed in place (loader and FS patched).
@@ -397,7 +397,7 @@ library_installed_SRC := source/library/catalog.cpp source/library/facts.cpp sou
 download_queue_SRC  := $(filter-out tests/%,$(install_txn_SRC)) source/download/queue.cpp source/library/catalog.cpp $(KIT)/util/paths.cpp \
                        tests/download_queue/test.cpp
 download_queue_LIBS := -lzstd
-# What PlayShelf says to Home Assistant through the agent (source/link/): the
+# What Pulka says to Home Assistant through the agent (source/link/): the
 # `state` document built from the queue, and the orders it takes.
 link_state_SRC    := $(filter-out tests/%,$(download_queue_SRC)) source/link/link_state.cpp tests/link_state/test.cpp
 link_state_LIBS   := -lzstd
@@ -429,7 +429,7 @@ agent_conf_CSRC   := library/boreale-link/source/bl_agent_conf.c library/boreale
 agent_conf_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
 # The header-only helpers: utf8, emoji, text, json_util.
 config_SRC   := $(KIT)/util/look_extra.cpp $(KIT)/util/paths.cpp $(KIT)/util/date.cpp $(KIT)/action/notice_logic.cpp source/util/config.cpp tests/config/test.cpp
-# The download and its resume: without PLAYSHELF_SIM_DEV_BUILDS the desktop
+# The download and its resume: without PULKA_SIM_DEV_BUILDS the desktop
 # build takes the console's path, here against a fake http::download and
 # http::redirect in the test (-D__SWITCH__ would reach date.cpp's switch.h).
 # Aurore's own string tables (core/i18n.cpp), read from other threads while
@@ -467,6 +467,8 @@ cache_purge_SRC := source/util/cache_purge.cpp tests/cache_purge/test.cpp
 
 # What the bell had read, carried to config.json; the journals exported before exports/, moved there (migration steps).
 notices_read_SRC := $(KIT)/util/paths.cpp $(NOTICE_RULES) source/util/notices_read.cpp tests/notices_read/test.cpp
+# What the app kept as PlayShelf, taken over under its new name (the kit's app_rename, then a migration step).
+from_playshelf_SRC := $(SECRET_BOX) $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/app_rename.cpp source/lantern_app/launchers.cpp source/util/from_playshelf.cpp tests/from_playshelf/test.cpp
 journal_exports_SRC := $(KIT)/util/paths.cpp source/util/journal_exports.cpp tests/journal_exports/test.cpp
 
 TESTS := $(sort $(patsubst %_SRC,%,$(filter %_SRC,$(.VARIABLES))))
@@ -521,7 +523,7 @@ test:
 	@$(MAKE) --no-print-directory -k $(if $(findstring -j,$(MAKEFLAGS)),,-j$(JOBS)) -Otarget $(TEST_OKS)
 
 
-# Atlas' published files (jsDelivr) read by PlayShelf's own readers: tools/atlas_contract.py. Needs the
+# Atlas' published files (jsDelivr) read by Pulka's own readers: tools/atlas_contract.py. Needs the
 # network; the weekly workflow atlas-contract.yml runs it.
 ATLAS_CONTRACT_SOURCES := tools/atlas_contract.cpp source/library/also.cpp source/library/changes.cpp source/library/popular.cpp \
                           source/library/reach.cpp source/library/signals.cpp source/library/upcoming.cpp

@@ -1,8 +1,8 @@
-// atlas_contract — do PlayShelf's own readers still accept what Atlas publishes?
+// atlas_contract — do Pulka's own readers still accept what Atlas publishes?
 //
 // Usage: atlas_contract <dir>, <dir> laid out like Atlas' data branch (platforms/switch/*.json and
 // changes.json at its root; tools/atlas_contract.py fetches it from jsDelivr, which is where
-// PlayShelf reads it). Each file goes through the reader the app uses and one line comes out:
+// Pulka reads it). Each file goes through the reader the app uses and one line comes out:
 //
 //   file | ok, rejected or missing | what it holds
 //
@@ -59,7 +59,7 @@ bool check(const std::string& dir, const char* file, Book& book, bool required, 
         return false;
     }
     if (!book.from_json(text)) {
-        say(file, "rejected", "a reader of PlayShelf refuses it (schema or shape changed?)");
+        say(file, "rejected", "a reader of Pulka refuses it (schema or shape changed?)");
         g_failed++;
         return false;
     }
@@ -84,7 +84,7 @@ int main(int argc, char** argv)
         return 2;
     }
     const std::string dir = argv[1], sw = dir + "/platforms/switch";
-    std::printf("%-34s | %-8s | %s\n", "file", "state", "what PlayShelf reads of it");
+    std::printf("%-34s | %-8s | %s\n", "file", "state", "what Pulka reads of it");
 
     PopularBook popular;
     SignalBook  games;

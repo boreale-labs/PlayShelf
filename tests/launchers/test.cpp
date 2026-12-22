@@ -145,7 +145,7 @@ void card()
     auto first = seedswap_apply(root, "/games/");
     CHECK(first.written && first.edit == SeedSwapEdit::Added);
     CHECK(fs::read(ini) == "dump_dirs=/games\n");
-    CHECK(fs::content_of(ini + ".playshelf.bak") == "<none>");
+    CHECK(fs::content_of(ini + ".pulka.bak") == "<none>");
     CHECK(seedswap_reads(root, "/games"));
     // Done twice: nothing more to write.
     auto again = seedswap_apply(root, "/games/");
@@ -156,19 +156,19 @@ void card()
     auto second = seedswap_apply(root, "/nx2-flow/games");
     CHECK(second.written);
     CHECK(fs::read(ini) == "a=1\r\ndump_dirs=/x,/nx2-flow/games\r\nb=2\r\n");
-    CHECK(fs::read(ini + ".playshelf.bak") == "a=1\r\ndump_dirs=/x\r\nb=2\r\n");
+    CHECK(fs::read(ini + ".pulka.bak") == "a=1\r\ndump_dirs=/x\r\nb=2\r\n");
     auto third = seedswap_apply(root, "/more");
     CHECK(third.written);
-    CHECK(fs::read(ini + ".playshelf.bak") == "a=1\r\ndump_dirs=/x\r\nb=2\r\n");   // the first copy stays
+    CHECK(fs::read(ini + ".pulka.bak") == "a=1\r\ndump_dirs=/x\r\nb=2\r\n");   // the first copy stays
 
     // Too large: untouched, no copy.
     const std::string big = "# " + std::string(5000, 'z') + "\n";
     fs::write(ini, big);
-    std::remove((ini + ".playshelf.bak").c_str());
+    std::remove((ini + ".pulka.bak").c_str());
     auto large = seedswap_apply(root, "/games");
     CHECK(!large.written && large.edit == SeedSwapEdit::TooLarge);
     CHECK(fs::read(ini) == big);
-    CHECK(fs::content_of(ini + ".playshelf.bak") == "<none>");
+    CHECK(fs::content_of(ini + ".pulka.bak") == "<none>");
 }
 }   // namespace
 

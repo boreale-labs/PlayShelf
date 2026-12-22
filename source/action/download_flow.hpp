@@ -7,7 +7,7 @@
 // go only to that server's addresses.
 //
 // A failed job (download/recovery): a transfer cut short pauses the install
-// rather than undoing it, and PlayShelf tries again from there by itself
+// rather than undoing it, and Pulka tries again from there by itself
 // (10 s, 30 s, 2 min later); what needs the user is offered (the server's
 // other address, its profile, the package found again in its catalogue). A
 // job whose server was removed fails before it starts; one whose package
@@ -67,7 +67,7 @@ void pause_all();
 void resume_all();
 void clear_finished();
 
-// A failed job PlayShelf tries again by itself (a cut, a busy server; at
+// A failed job Pulka tries again by itself (a cut, a busy server; at
 // most download::RETRIES times): the seconds before it does, -1 when not.
 double retry_in(const download::Job& job);
 // What the user can do about a failed job (download/recovery), besides

@@ -5,7 +5,7 @@
 // the game an edition is one of (editions.json: library/signals) and the
 // games still to come (upcoming.json: library/upcoming) and where each is read (reach.json:
 // library/reach) and the other stores it is sold on (also.json: library/also).
-// popular.json and games.json as PlayShelf came with them; each, once a day
+// popular.json and games.json as Pulka came with them; each, once a day
 // when config popular_online allows it, the newest from Atlas' data branch
 // (its platforms/switch/ folder) through jsDelivr (kept in cache_dir()),
 // whichever was made last. similar.json, editions.json, upcoming.json, reach.json and also.json are only fetched:
@@ -30,7 +30,7 @@
 namespace popular_flow
 {
 
-// The file PlayShelf came with (popular.json, games.json), the cached one,
+// The file Pulka came with (popular.json, games.json), the cached one,
 // then (a day after the last time, or one never fetched, popular_online on)
 // the newest one fetched. Once, at start-up.
 void start();
@@ -48,7 +48,7 @@ size_t size();
 std::string name_of(uint64_t base_id);
 
 // games.json's, similar.json's and editions.json's, empty before they are
-// read (similar.json and editions.json do not ship with PlayShelf: empty
+// read (similar.json and editions.json do not ship with Pulka: empty
 // until the first fetch, and for good with popular_online off).
 std::shared_ptr<const library::SignalBook>  signals();
 std::shared_ptr<const library::SimilarBook> similar();

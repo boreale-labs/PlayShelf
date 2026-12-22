@@ -4,7 +4,7 @@
 // runs no inline script.
 (function () {
   var light = null;
-  try { light = localStorage.getItem('ps-reading'); } catch (e) { /* storage refused */ }
+  try { light = localStorage.getItem('pulka-reading'); } catch (e) { /* storage refused */ }
   if (light === 'light') document.documentElement.dataset.reading = 'light';
 })();
 
@@ -13,7 +13,7 @@
 // the old "pg-site-lang" (a code: "fr-CA", "pt-BR", "en-US") moved there
 // once, then removed. Here rather than in site.js: this file runs in <head>
 // before lang.js, whose redirects read the choice.
-// To delete after 2027-01-31 (workbench plans/playshelf/suivi.md).
+// To delete after 2027-01-31 (workbench plans/pulka/suivi.md).
 (function () {
   try {
     var old = localStorage.getItem('pg-site-lang');

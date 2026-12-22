@@ -1,4 +1,4 @@
-// export_logic — the lists PlayShelf exports as tables (util/table_export): the games of the Library, what is to
+// export_logic — the lists Pulka exports as tables (util/table_export): the games of the Library, what is to
 // get for them, the wishlist, the homebrew installed. Which columns, in which order, and what a cell holds: a figure
 // that is not known is an empty cell, never 0. The columns' keys (the JSON's) are never translated nor renamed
 // (docs/contributing/formats.md).

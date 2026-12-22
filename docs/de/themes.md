@@ -1,14 +1,14 @@
-<!-- translated from docs/themes.md, sha256 35a194f5636a -->
+<!-- translated from docs/themes.md, sha256 a14e560bbeca -->
 # Designs
 
-PlayShelf holt jede Farbe aus seinem Design: dem hellen oder dunklen Design, dann einer **Palette** darüber. Die Palette kann die von PlayShelf sein, eine der mitgelieferten Paletten oder ein eigenes Design: eine Datei mit Farben oder ein Ordner, der auch Bilder mitbringt (einen Hintergrund, ein Logo, das Bild eines Spiels ohne Cover, Dekorationen). Eine Änderung zeigt sich sofort auf jedem Bildschirm, ohne Neustart.
+Pulka holt jede Farbe aus seinem Design: dem hellen oder dunklen Design, dann einer **Palette** darüber. Die Palette kann die von Pulka sein, eine der mitgelieferten Paletten oder ein eigenes Design: eine Datei mit Farben oder ein Ordner, der auch Bilder mitbringt (einen Hintergrund, ein Logo, das Bild eines Spiels ohne Cover, Dekorationen). Eine Änderung zeigt sich sofort auf jedem Bildschirm, ohne Neustart.
 
 ## Eine Palette wählen
 
 *Optionen › Palette* listet:
 
-- **Standard**: die eigenen Farben von PlayShelf, Marineblau oder kühles Weiß.
-- Die mit PlayShelf mitgelieferten Paletten:
+- **Standard**: die eigenen Farben von Pulka, Marineblau oder kühles Weiß.
+- Die mit Pulka mitgelieferten Paletten:
 
   | Palette | Design | Wie sie aussieht |
   |---|---|---|
@@ -26,20 +26,20 @@ Jede Zeile zeigt ein Farbmuster der Palette, ihren Hintergrund mit ihrer Fläche
 
 Die Jahreszeiten und die Feste haben außerdem einige Partikel, die sanft hinter den Bildschirmen treiben: Schnee für Winter und Weihnachten, Blütenblätter für Frühling, Blätter für Herbst, Glut für Halloween, Konfetti für Silvester, Herzen für Valentinstag, goldene Funken für Mondneujahr (keine im Sommer). Sie bewegen sich nur, solange Bewegung erlaubt ist: Mit *Optionen › Visuelle Effekte* auf *Weniger Bewegung* oder auf *Automatisch* mit der Konsole in der Hand zeigt sich die Palette ohne sie. Nach einer Minute ohne Tastendruck blenden sie aus und halten an und kommen mit dem nächsten Tastendruck zurück.
 
-Dieselbe Liste steht am Ende von *Optionen › Design* und der Design-Schaltfläche in der Kopfzeile (oder **−**, dann *Design*). Eine Palette, die nur für ein Design gemacht ist (Ocean, Sand, die mit hohem Kontrast), schaltet PlayShelf auch auf dieses Design um; eine für beide folgt *Optionen › Design*. Wählen Sie dann das andere Design, ändert sich auch die Palette: auf ihre andere Hälfte, wenn sie eine hat (Hoher Kontrast hell und Hoher Kontrast dunkel), sonst zurück auf Standard; die Designauswahl zeigt vorher, welche. Die Wahl wird in [`config.json`](../config.md) gespeichert (`theme_file`).
+Dieselbe Liste steht am Ende von *Optionen › Design* und der Design-Schaltfläche in der Kopfzeile (oder **−**, dann *Design*). Eine Palette, die nur für ein Design gemacht ist (Ocean, Sand, die mit hohem Kontrast), schaltet Pulka auch auf dieses Design um; eine für beide folgt *Optionen › Design*. Wählen Sie dann das andere Design, ändert sich auch die Palette: auf ihre andere Hälfte, wenn sie eine hat (Hoher Kontrast hell und Hoher Kontrast dunkel), sonst zurück auf Standard; die Designauswahl zeigt vorher, welche. Die Wahl wird in [`config.json`](../config.md) gespeichert (`theme_file`).
 
 ## Eigene Designs
 
-Ein Design ist eine kleine Textdatei, deren Name auf `.theme` endet, oder, wenn es Bilder hat, ein Ordner mit seiner Datei namens `theme.theme` und seinen Bildern ([unten](#designordner-und-bilder)). Legen Sie es in den Ordner `themes` im Datenordner von PlayShelf:
+Ein Design ist eine kleine Textdatei, deren Name auf `.theme` endet, oder, wenn es Bilder hat, ein Ordner mit seiner Datei namens `theme.theme` und seinen Bildern ([unten](#designordner-und-bilder)). Legen Sie es in den Ordner `themes` im Datenordner von Pulka:
 
-- auf der Konsole: `sd:/config/playshelf/themes/` (legen Sie den Ordner an: PlayShelf tut es nicht);
-- im Desktop-Simulator: `playshelf_data/themes/`, neben `config.json`.
+- auf der Konsole: `sd:/config/pulka/themes/` (legen Sie den Ordner an: Pulka tut es nicht);
+- im Desktop-Simulator: `pulka_data/themes/`, neben `config.json`.
 
-Öffnen Sie dann *Optionen › Palette* erneut: Das Design wird unter seinem `name` aufgelistet. Eine Datei, die PlayShelf gar nicht lesen kann, wird aus der Liste ausgelassen; eine Zeile, die es nicht lesen kann, wird übersprungen. In beiden Fällen wird, was falsch war (die Datei und die Zeile), in das Log der Sitzung (`logs/sessions/` im Datenordner) geschrieben, mit einer Warnung, wenn ein Text auf seinem Hintergrund schwer lesbar wäre.
+Öffnen Sie dann *Optionen › Palette* erneut: Das Design wird unter seinem `name` aufgelistet. Eine Datei, die Pulka gar nicht lesen kann, wird aus der Liste ausgelassen; eine Zeile, die es nicht lesen kann, wird übersprungen. In beiden Fällen wird, was falsch war (die Datei und die Zeile), in das Log der Sitzung (`logs/sessions/` im Datenordner) geschrieben, mit einer Warnung, wenn ein Text auf seinem Hintergrund schwer lesbar wäre.
 
 ### Das Kürzeste
 
-Drei Zeilen: ein Name, das Design, von dem es ausgeht, und eine Akzentfarbe. PlayShelf errechnet den Rest (den Fokusring, die Schalter, die Schaltflächen, den gewählten Tab) und hält den Text lesbar.
+Drei Zeilen: ein Name, das Design, von dem es ausgeht, und eine Akzentfarbe. Pulka errechnet den Rest (den Fokusring, die Schalter, die Schaltflächen, den gewählten Tab) und hält den Text lesbar.
 
 ```ini
 name = Mint
@@ -77,17 +77,17 @@ danger = #ff6b6b
 - `@include other.inc` liest die Zeilen einer anderen Datei des Ordners an dieser Stelle (nennen Sie sie `.inc`, damit sie nicht aufgelistet wird).
 - Zeilen, die mit `#` beginnen, sind Kommentare; eine spätere Zeile gewinnt gegen eine frühere.
 
-### Die eigenen Farben von PlayShelf
+### Die eigenen Farben von Pulka
 
 Neben den Schlüsseln von Aurore kann eine Datei die Farben des Zifferblatts auf dem Ladebildschirm festlegen:
 
 | Schlüssel | Was |
 |---|---|
-| `playshelf/dial/line` | Seine Ringe und Minuten, blass gezeichnet |
-| `playshelf/dial/track` | Die Spur des Tages |
-| `playshelf/dial/teal` | Sein Schimmer und der Bogen des Tages, blass |
+| `pulka/dial/line` | Seine Ringe und Minuten, blass gezeichnet |
+| `pulka/dial/track` | Die Spur des Tages |
+| `pulka/dial/teal` | Sein Schimmer und der Bogen des Tages, blass |
 
-Der Ladebildschirm nimmt sonst den Hintergrund (oder sein Hintergrundbild) und den Text des Designs. Das Logo von PlayShelf behält seine eigenen Farben, es sei denn, das Design bringt ein eigenes Logo mit (unten).
+Der Ladebildschirm nimmt sonst den Hintergrund (oder sein Hintergrundbild) und den Text des Designs. Das Logo von Pulka behält seine eigenen Farben, es sei denn, das Design bringt ein eigenes Logo mit (unten).
 
 ### Zwei Designs in einer Datei
 
@@ -102,14 +102,14 @@ background = #f1f4ee
 surface = #ffffff
 text = #1d2a1f
 accent = #2f7d4a
-playshelf/dial/line = #1d2a1f
+pulka/dial/line = #1d2a1f
 
 [dark]
 background = #121a14
 surface = #1a251c
 text = #e6efe7
 accent = #6fcf8f
-playshelf/dial/teal = #6fcf8f
+pulka/dial/teal = #6fcf8f
 ```
 
 ## Designordner und Bilder
@@ -117,7 +117,7 @@ playshelf/dial/teal = #6fcf8f
 Ein Design mit Bildern ist ein Ordner in `themes/`, benannt nach dem Design, mit seiner Datei `theme.theme` und seinen Bildern (PNG oder JPEG), daneben oder in Unterordnern:
 
 ```
-config/playshelf/themes/
+config/pulka/themes/
 ├── mint.theme          # eine einzelne Datei
 └── nightfall/          # ein Designordner
     ├── theme.theme
@@ -138,13 +138,13 @@ Ein Bild wird relativ zur Datei des Designs benannt und muss im Ordner des Desig
 
 Ein unruhiges oder helles Bild braucht einen stärkeren Schleier (0.5 bis 0.7). Das Log der Sitzung warnt, wenn der Text auf dem Bild unter seinem Schleier schlecht lesbar wäre.
 
-**Das Logo, Icons und die Bilder von PlayShelf**
+**Das Logo, Icons und die Bilder von Pulka**
 
 | Schlüssel | Was |
 |---|---|
-| `logo` | Das Zeichen von PlayShelf in der Kopfzeile und auf Info und sein Icon auf dem Ladebildschirm, eingepasst in ihr Quadrat |
+| `logo` | Das Zeichen von Pulka in der Kopfzeile und auf Info und sein Icon auf dem Ladebildschirm, eingepasst in ihr Quadrat |
 | `icon.<name>` | Eines der Icons der Bildschirme (`settings`, `info`, `gamepad` …: [die Namen](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#logos-and-images)); `icon.<name>.tint = true` zeichnet eine weiße (oder schwarze) Form in der Farbe, die das Icon gerade hat |
-| `image.playshelf/cover/placeholder` | Das Bild eines Spiels ohne Cover ([Eigene Bilder von PlayShelf](#eigene-bilder-von-playshelf)) |
+| `image.pulka/cover/placeholder` | Das Bild eines Spiels ohne Cover ([Eigene Bilder von Pulka](#eigene-bilder-von-pulka)) |
 | `preview` | Die Vorschau des Designs in der Palettenliste statt des Farbmusters: ein quadratisches Bild, mindestens 72 × 72 |
 
 **Dekorationen**
@@ -161,19 +161,19 @@ Ein unruhiges oder helles Bild braucht einen stärkeren Schleier (0.5 bis 0.7). 
 
 Partikel folgen denselben Regeln wie die der saisonalen Paletten (oben): Sie bewegen sich nur, solange Bewegung erlaubt ist, nie mit *Weniger Bewegung* oder in der Hand auf *Automatisch*, und halten nach einer Minute ohne Tastendruck an. Die [Design-Anleitung](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#theme-folders-and-pictures) von Aurore hat jedes Detail.
 
-### Eigene Bilder von PlayShelf
+### Eigene Bilder von Pulka
 
-Ein Designordner (oben) kann diese Bilder von PlayShelf ersetzen (`image.<key> = file.png`, im Ordner des Designs, PNG oder JPEG):
+Ein Designordner (oben) kann diese Bilder von Pulka ersetzen (`image.<key> = file.png`, im Ordner des Designs, PNG oder JPEG):
 
 | Schlüssel | Was | Ohne ihn |
 |---|---|---|
-| `playshelf/cover/placeholder` | Was ein Spiel ohne Cover in der Bibliothek, im Katalog, auf dem Tab Start, in den Downloads und auf seiner Seite zeigt: Das Bild füllt das Quadrat des Covers (an den Rändern abgeschnitten, zentriert, mit abgerundeten Ecken); höchstens 512 × 512 groß | Ein Gamepad auf dem Cover-Hintergrund |
+| `pulka/cover/placeholder` | Was ein Spiel ohne Cover in der Bibliothek, im Katalog, auf dem Tab Start, in den Downloads und auf seiner Seite zeigt: Das Bild füllt das Quadrat des Covers (an den Rändern abgeschnitten, zentriert, mit abgerundeten Ecken); höchstens 512 × 512 groß | Ein Gamepad auf dem Cover-Hintergrund |
 
-Das `logo` des Designs ersetzt das Zeichen von PlayShelf in der Kopfzeile und auf Info und sein Icon auf dem Ladebildschirm (über demselben Schimmer).
+Das `logo` des Designs ersetzt das Zeichen von Pulka in der Kopfzeile und auf Info und sein Icon auf dem Ladebildschirm (über demselben Schimmer).
 
 ### Ein Beispiel: Nightfall
 
-Ein vollständiger Designordner, ein mondbeschienener Himmel bei Nacht und bei Morgengrauen, liegt im Repository von PlayShelf: [`docs/examples/themes/nightfall`](https://github.com/boreale-labs/PlayShelf/tree/main/docs/examples/themes/nightfall). Seine Bilder werden von `tools/make_example_theme.py` gezeichnet, jedes einige zehn KB groß:
+Ein vollständiger Designordner, ein mondbeschienener Himmel bei Nacht und bei Morgengrauen, liegt im Repository von Pulka: [`docs/examples/themes/nightfall`](https://github.com/boreale-labs/Pulka/tree/main/docs/examples/themes/nightfall). Seine Bilder werden von `tools/make_example_theme.py` gezeichnet, jedes einige zehn KB groß:
 
 ```
 nightfall/
@@ -188,16 +188,16 @@ nightfall/
 ```ini
 # Nightfall: the example theme folder of docs/themes.md. Its pictures are
 # drawn by tools/make_example_theme.py. Copy the whole folder into
-# config/playshelf/themes/ on the SD card.
+# config/pulka/themes/ on the SD card.
 name = Nightfall
-author = PlayShelf
+author = Pulka
 version = 1.0
 description = A moonlit sky behind every screen, at night or at dawn.
 icon = moon
 
 # The picker's thumbnail, and the picture of a game without a cover
 preview = preview.png
-image.playshelf/cover/placeholder = cover.png
+image.pulka/cover/placeholder = cover.png
 
 # Behind every screen: the picture fills the window, the cards let it show a little
 background_fit = cover
@@ -231,13 +231,13 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-Zum Installieren: Kopieren Sie den ganzen Ordner `nightfall` nach `config/playshelf/themes/` auf der SD-Karte (`sd:/config/playshelf/themes/nightfall/theme.theme`) und wählen Sie dann *Nightfall* in *Optionen › Palette*. Es hat beide Designs: *Optionen › Design* wählt die Nacht oder den Morgen. Um ein eigenes Design zu beginnen, kopieren Sie es unter einem anderen Ordnernamen, ändern Sie seinen `name` und ersetzen Sie die Bilder.
+Zum Installieren: Kopieren Sie den ganzen Ordner `nightfall` nach `config/pulka/themes/` auf der SD-Karte (`sd:/config/pulka/themes/nightfall/theme.theme`) und wählen Sie dann *Nightfall* in *Optionen › Palette*. Es hat beide Designs: *Optionen › Design* wählt die Nacht oder den Morgen. Um ein eigenes Design zu beginnen, kopieren Sie es unter einem anderen Ordnernamen, ändern Sie seinen `name` und ersetzen Sie die Bilder.
 
 ## Wenn etwas nicht stimmt
 
-- Die Palette wird nicht aufgelistet: Prüfen Sie, dass die Datei auf `.theme` endet und in `config/playshelf/themes/` auf der SD-Karte liegt, und sehen Sie im Log der Sitzung nach, was PlayShelf nicht lesen konnte.
+- Die Palette wird nicht aufgelistet: Prüfen Sie, dass die Datei auf `.theme` endet und in `config/pulka/themes/` auf der SD-Karte liegt, und sehen Sie im Log der Sitzung nach, was Pulka nicht lesen konnte.
 - Ein Designordner wird nicht aufgelistet: Seine Datei muss `theme.theme` heißen, direkt im Ordner; ein Bild, das sie nennt und das nicht da ist, lässt ihn ebenfalls weg (das Log sagt, welches).
 - Ein Bild wird nicht angezeigt: Es muss ein PNG oder ein JPEG sein (kein WebP), im Ordner des Designs, und so benannt, wie es geschrieben steht (Groß- und Kleinschreibung eingeschlossen).
 - Keine Partikel: Sie bewegen sich nur mit *Optionen › Visuelle Effekte* auf *Immer vollständig* oder auf *Automatisch* am Fernseher und pausieren nach einer Minute ohne Tastendruck.
 - Ein Text ist schwer lesbar: Das Log sagt, welche Farbe auf welchem Hintergrund und um wie viel; ändern Sie eine der beiden.
-- Um zu den eigenen Farben von PlayShelf zurückzukehren: *Optionen › Palette › Standard*.
+- Um zu den eigenen Farben von Pulka zurückzukehren: *Optionen › Palette › Standard*.

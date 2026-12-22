@@ -69,7 +69,7 @@ std::array<uint8_t, 32> sha(std::span<const uint8_t> b)
 ContentId placeholder_for(const ContentId& of, char what)
 {
     Sha256 h;
-    h.update(std::string_view("playshelf-recompress/"));
+    h.update(std::string_view("pulka-recompress/"));
     h.update(std::string_view(&what, 1));
     h.update(of);
     return content_id_of(h.digest());

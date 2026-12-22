@@ -63,7 +63,7 @@ SimHooks s_sim;
 
 void set_sim(SimHooks hooks) { s_sim = std::move(hooks); }
 
-std::string user_agent() { return std::string("PlayShelf/") + app::version(); }
+std::string user_agent() { return std::string("Pulka/") + app::version(); }
 
 Platform::Platform()
 {

@@ -1,4 +1,4 @@
-// PlayShelf — Aurore entry point: loads the preferences, registers the
+// Pulka — Aurore entry point: loads the preferences, registers the
 // custom XML views and shows the tabbed main screen (or the init-error
 // screen).
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  This program is free software under the GNU
@@ -81,6 +81,7 @@
 #include "util/crash_dump.h"
 #include "util/crash_report.hpp"
 #include "util/diagnostics.hpp"
+#include "util/from_playshelf.hpp"
 #include "util/journal_exports.hpp"
 #include "util/no_prices.hpp"
 #include "util/notices_read.hpp"
@@ -119,7 +120,7 @@ std::string backtrace_here()
 
 // An exception nothing caught: what it said, the backtrace and the last
 // lines logged go to a file of its own, logs/crashes/crash_<date>.txt
-// (util/crash_report.hpp), then PlayShelf ends as a crash, so Atmosphère's
+// (util/crash_report.hpp), then Pulka ends as a crash, so Atmosphère's
 // report shows where it was thrown (the stack is not unwound yet). Left to
 // std::terminate, it would abort(), which hbloader takes as a normal exit:
 // back in hbmenu, Aurore's task thread, still running, crashed hbmenu
@@ -153,10 +154,10 @@ void mark_step(StartupStep step, const char* name)
     klog::debug("startup", "{}: {} ms since main()", name, startup_elapsed_ms(StartupStep_Main, step));
 }
 
-// "PlayShelf 1.2.0 (abc1234)" for the session and crash files.
+// "Pulka 1.2.0 (abc1234)" for the session and crash files.
 std::string build_name()
 {
-    return std::format("PlayShelf {} ({})", app::version(), app::commit().empty() ? "?" : app::commit());
+    return std::format("Pulka {} ({})", app::version(), app::commit().empty() ? "?" : app::commit());
 }
 
 // The multi-word prefixes of the app's lines: a module is one word of 11
@@ -176,7 +177,7 @@ void register_log_prefixes()
 }
 
 // This run's session file, and a crash file for the run before it when it
-// never ended (no end line: a crash PlayShelf did not catch, a hang closed
+// never ended (no end line: a crash Pulka did not catch, a hang closed
 // from the HOME menu, the console turned off).
 void start_session()
 {
@@ -184,7 +185,7 @@ void start_session()
     std::tm tmv{};
     char when[32] = "?";
     if (localtime_r(&now, &tmv)) std::strftime(when, sizeof(when), "%Y-%m-%d %H:%M:%S", &tmv);
-    const std::string header = std::format("=== PlayShelf session ===\nstarted : {}\nbuild   : {}\n\n", when, build_name());
+    const std::string header = std::format("=== Pulka session ===\nstarted : {}\nbuild   : {}\n\n", when, build_name());
     const std::string name = session_log::start(paths::sessions_dir(), now, header);
     crash_report::prepare(paths::crashes_dir(), build_name(), "", name);
     if (name.empty()) aurore::Logger::warning("logs: no session file in {}", paths::sessions_dir());
@@ -194,7 +195,7 @@ void start_session()
         const std::string details = "last lines of logs/sessions/" + before.name + ":\n" +
                                     session_log::last_lines(before.text, 60);
         const char* crash = crash_report::write(
-            now, ("the run of " + before.name + " did not end: a crash PlayShelf did not catch, closed from the HOME "
+            now, ("the run of " + before.name + " did not end: a crash Pulka did not catch, closed from the HOME "
                   "menu while it hung, or the console turned off").c_str(),
             details.c_str(), false);
         aurore::Logger::warning("logs: the last run ({}) did not end; {}", before.name,
@@ -221,6 +222,26 @@ std::string system_line(const SysInfo& si)
 // and the screen stayed black for it. Each step is timed for the diagnostic
 // report (util/startup.h).
 
+// The earlier app's own lines (util/from_playshelf), in the journal.
+void log_lines(const from_playshelf::Lines& lines)
+{
+    for (const auto& [level, line] : lines) {
+        if (level == 'W') klog::warn("rename", "{}", line);
+        else if (level == 'D') klog::debug("rename", "{}", line);
+        else klog::info("rename", "{}", line);
+    }
+}
+
+// The PlayShelf .nro this build replaces: once this one is known to start.
+void remove_former_app()
+{
+    ui::write_later("the earlier app", [root = paths::sd_root(), self = app::self_path()]() {
+        from_playshelf::Lines lines;
+        from_playshelf::remove_app(root, self, &lines);
+        log_lines(lines);
+    });
+}
+
 // The last step: `first` built and shown over the loading screen, which stays
 // under it: it holds the focus the first screen hands back, so nothing
 // focused is ever freed under the stack (ui::replace_screen pops a lock or
@@ -241,6 +262,7 @@ void show_first(aurore::Activity* first)
     log_prune_flow::run();  // the reports and crashes past the limits of About › Help & diagnostics
     mark_step(StartupStep_FirstScreen, "FirstScreen");
     rollback_flow::started();   // this build starts: nothing to go back from
+    remove_former_app();
     aurore::Logger::info("start-up: first screen ready after {} ms", startup_elapsed_ms(StartupStep_Main, StartupStep_FirstScreen));
 }
 
@@ -284,8 +306,8 @@ void start(LoadingActivity* loading)
         loading->show(LoadingActivity::Step::Screen);
 #ifndef __SWITCH__
         // Desktop simulation, for a screenshot of the loading screen.
-        if (sim_env_flag("PLAYSHELF_SIM_HOLD_LOADING")) {
-            aurore::Logger::info("start-up: held on the loading screen (PLAYSHELF_SIM_HOLD_LOADING)");
+        if (sim_env_flag("PULKA_SIM_HOLD_LOADING")) {
+            aurore::Logger::info("start-up: held on the loading screen (PULKA_SIM_HOLD_LOADING)");
             delete first;
             return;
         }
@@ -357,7 +379,7 @@ void shut_down()
 }
 
 #ifndef __SWITCH__
-FILE* s_stats = nullptr;   // PLAYSHELF_SIM_STATS's file, when asked (main())
+FILE* s_stats = nullptr;   // PULKA_SIM_STATS's file, when asked (main())
 aurore::Time s_stats_last = 0;
 #endif
 
@@ -410,7 +432,7 @@ void trace_screens()
     }
 }
 
-// One frame; false once PlayShelf quits.
+// One frame; false once Pulka quits.
 bool run_frame()
 {
     if (!aurore::Application::mainLoop()) return false;
@@ -420,7 +442,7 @@ bool run_frame()
     // once they waited long enough (util/session_log.hpp).
     if (session_log::due()) ui::write_later("session log", []() { session_log::flush(); }, "session_log");
     frame_stats_flow::sample();   // Developer › Frame statistics, when on
-    cut_text::sample();           // the desktop's texts cut short (PLAYSHELF_SIM_CUT_TEXT)
+    cut_text::sample();           // the desktop's texts cut short (PULKA_SIM_CUT_TEXT)
 #ifndef __SWITCH__
     if (s_stats) {
         int draws = 0, fill = 0, stroke = 0, text = 0;
@@ -446,25 +468,41 @@ int main(int argc, char* argv[])
     app::set_self_path(argc > 0 ? argv[0] : nullptr);
     app::set_open_route(argc, argv);
 
+    // What the app kept when it was called PlayShelf, before anything reads or
+    // writes the data folder (util/from_playshelf). It goes with the first
+    // release after 1.0.0, with the step 4 below and remove_former_app().
+    const app_rename::Report renamed = app_rename::run(from_playshelf::plan());
+    if (renamed.state == app_rename::State::Stopped) {
+        // Nothing written: settings made now would take the place of the
+        // user's. Plain ASCII, in English: Aurore is not up yet.
+        platform_boot_choice("\n  Pulka (formerly PlayShelf)\n\n  The settings in sd:/config/playshelf could not be moved to\n"
+                             "  sd:/config/pulka. Nothing is lost: they are still there.\n\n"
+                             "  Check the SD card (is it full, or read-only?), then start Pulka again.\n\n  (A) / (B)  Close\n");
+        return EXIT_FAILURE;
+    }
+    // The card too full for the new folder: the earlier one is used, and what
+    // it says of itself is still right, so the step 4 waits.
+    const bool moved_in = renamed.state != app_rename::State::Waiting;
+    from_playshelf::Lines tidied;
+    if (renamed.moved && moved_in) from_playshelf::tidy(paths::data_dir(), paths::sd_root(), &tidied);
+
     // The earlier layouts of the data folder (util/migrations.hpp), the
     // build recorded. Step 1: what the eShop prices left (util/no_prices);
     // step 2: the exported journals to exports/ (util/journal_exports); step
-    // 3: what the bell had read to config.json (util/notices_read). Each goes
+    // 3: what the bell had read to config.json (util/notices_read); step 4:
+    // what else PlayShelf is written in (util/from_playshelf). Each goes
     // with the first release after the one that brings it.
-    migrations::set_latest(3);
-    migrations::run(paths::migrations_file(),
-                    { { 1, "no_prices",
-                        []() {
-                            return no_prices::clean(paths::config_file(), config::SCHEMA, paths::cache_dir());
-                        } },
-                      { 2, "journal_exports",
-                        []() { return journal_exports::move(paths::logs_dir() + "/exports", paths::exports_dir()); } },
-                      { 3, "notices_read",
-                        []() {
-                            return notices_read::carry(paths::data_dir() + "/notices_read.txt", paths::config_file(),
-                                                       config::SCHEMA);
-                        } } },
-                    app::version());
+    migrations::set_latest(moved_in ? 4 : 3);
+    std::vector<migrations::Step> steps = {
+        { 1, "no_prices", []() { return no_prices::clean(paths::config_file(), config::SCHEMA, paths::cache_dir()); } },
+        { 2, "journal_exports", []() { return journal_exports::move(paths::logs_dir() + "/exports", paths::exports_dir()); } },
+        { 3, "notices_read",
+          []() { return notices_read::carry(paths::data_dir() + "/notices_read.txt", paths::config_file(), config::SCHEMA); } },
+    };
+    if (moved_in)
+        steps.push_back({ 4, "from_playshelf",
+                          [&tidied]() { return from_playshelf::tidy(paths::data_dir(), paths::sd_root(), &tidied); } });
+    migrations::run(paths::migrations_file(), steps, app::version());
     mark_step(StartupStep_Migrations, "Migrations");
 #ifndef __SWITCH__
     sim_demo::start();   // the simulators' demo: its answers, and on a first start its server and games
@@ -493,6 +531,8 @@ int main(int argc, char* argv[])
     config::load();
     log_prefs_flow::apply();   // the journal's level and rotation (Preferences › Logs), for the app, the kit and the link
     platform_report::log_startup();   // the system, model and firmware, and what this platform lets the app do (kit core/capabilities)
+    app_rename::log(renamed);   // what was done at the top, said now that the journal takes lines
+    log_lines(tidied);
     lantern_app::set_deposit(lantern_app::resolve_deposit(config::get().deposit_dir, sys_capable(SysCap_Installer)));   // where a `nup` is placed (Preferences › Downloads)
     {
         static const char* LOADED[] = { "missing (first start)", "read", "put aside as config.json.bad", "stuck: not written this run", "newer schema: not written this run" };
@@ -511,7 +551,7 @@ int main(int argc, char* argv[])
     keep_awake::set_always(config::get().keep_awake);
     mark_step(StartupStep_Preferences, "Preferences");
 
-    // PlayShelf's own theme keys and image slot, before Aurore starts: the
+    // Pulka's own theme keys and image slot, before Aurore starts: the
     // theme file the preferences name, read then, knows them.
     ThemeDial::declare();
     CoverPlaceholder::declare();
@@ -529,13 +569,13 @@ int main(int argc, char* argv[])
     // From 1 to 28 December: the garland and the firs over the screens, and
     // a greeting on the 24th to 26th (boreale-kit). Not in the simulator's
     // comparing screenshots, which must not change with the date.
-    if (!sim_env_flag("PLAYSHELF_SIM_NO_FESTIVE")) ui::festive_install();
+    if (!sim_env_flag("PULKA_SIM_NO_FESTIVE")) ui::festive_install();
 
     // Aurore starts Cadran itself: the preferences' language (in init()), then
     // their font and theme, the palettes after the design boards, the text
     // size, the footer's hints, the header's version badge and settings, and
     // every screen's look (in createWindow()).
-    aurore::Application::createWindow("playshelf/title"_i18n);
+    aurore::Application::createWindow("pulka/title"_i18n);
     mark_step(StartupStep_Window, "Window");
 
     // No cross-fade when a screen opens or closes: on the console's LCD the
@@ -560,7 +600,7 @@ int main(int argc, char* argv[])
                                 { tabs::downloads, "downloads" }, { tabs::about, "about" } },
                      .kind_shown = nullptr,   // every kind is shown
                      .may_ignore = nullptr,   // nothing to ask before one is ignored
-                     // In another language: PlayShelf's own entries said again.
+                     // In another language: Pulka's own entries said again.
                      .refresh = []() {
                          newer_files::notify();
                          insight_notices::publish(*insights::now());
@@ -575,11 +615,11 @@ int main(int argc, char* argv[])
     aurore::sync([loading]() { start(loading); });
 
 #ifndef __SWITCH__
-    // Desktop measurement (PLAYSHELF_SIM_STATS=<file>): one line per frame,
+    // Desktop measurement (PULKA_SIM_STATS=<file>): one line per frame,
     // "<time us> <frame us> <draw calls> <fill tris> <stroke tris> <text
     // tris>", the counts nanovg's own. The FPS limiter is turned off so the
     // frame time is the work alone.
-    if (const char* path = sim_env("PLAYSHELF_SIM_STATS")) {
+    if (const char* path = sim_env("PULKA_SIM_STATS")) {
         // Created with an explicit mode (CodeQL: fopen's depends on the umask).
         const int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0600);
         if (fd >= 0) {

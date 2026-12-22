@@ -1,5 +1,5 @@
 // open_in_flow — "Open in…": hands the SD card over to a launcher that runs
-// the NUP packages PlayShelf placed (lantern_app/launchers.hpp). PlayShelf
+// the NUP packages Pulka placed (lantern_app/launchers.hpp). Pulka
 // quits and hbloader starts the launcher; nothing of the launcher is shipped.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once

@@ -18,10 +18,10 @@
     "sites_lantern": "サーバーとゲーム機をつなぐプロトコル",
     "sites_soon": "近日公開",
     "loading": "読み込み中…",
-    "downloading": "PlayShelf をダウンロード中…",
+    "downloading": "Pulka をダウンロード中…",
     "starting": "起動中…",
     "start": "開始",
-    "save_data": "データセーバーがオンです。PlayShelf は数 MB のダウンロードが必要です。",
+    "save_data": "データセーバーがオンです。Pulka は数 MB のダウンロードが必要です。",
     "tools": "ツール",
     "settings": "設定",
     "log": "ログ",
@@ -35,7 +35,7 @@
     "preset": "プリセット",
     "preset_none": "プリセットを選ぶ…",
     "other": "その他のパラメーター",
-    "other_help": "ほかの PLAYSHELF_SIM_* 変数も、接頭辞なしの小文字の名前で指定できます。このページがまだ知らない変数（新しいビルドのもの）も PlayShelf に届きます。",
+    "other_help": "ほかの PULKA_SIM_* 変数も、接頭辞なしの小文字の名前で指定できます。このページがまだ知らない変数（新しいビルドのもの）も Pulka に届きます。",
     "add": "追加",
     "remove": "削除",
     "apply": "適用",
@@ -48,12 +48,12 @@
     "fullscreen": "全画面",
     "fullscreen_exit": "全画面を終了",
     "screenshot": "スクリーンショット",
-    "note": "「適用」はこの設定で PlayShelf を最初から起動し直します。中で変更した内容は「状態を保持」がオンでない限り残りません。本体はページの言語とテーマを使います。",
+    "note": "「適用」はこの設定で Pulka を最初から起動し直します。中で変更した内容は「状態を保持」がオンでない限り残りません。本体はページの言語とテーマを使います。",
     "keys": "<kbd>↑↓←→</kbd> 移動 · <kbd>Enter</kbd> A · <kbd>Esc</kbd> B · <kbd>X</kbd> <kbd>Y</kbd> · <kbd>L</kbd> <kbd>R</kbd> · <kbd>⇧L</kbd> ZL · <kbd>⇧R</kbd> ZR · <kbd>+</kbd> <kbd>−</kbd> · クリックはタッチになります",
-    "error": "PlayShelf が停止しました：",
+    "error": "Pulka が停止しました：",
     "reload": "再読み込み",
     "no_isolation": "このブラウザーではページがスレッドを使えません（クロスオリジン分離なし）。プライベートウィンドウ以外で、最新の Chrome、Edge、Firefox をお試しください。",
-    "no_webgl": "このブラウザーには、PlayShelf の描画に使う WebGL 2 がありません。",
+    "no_webgl": "このブラウザーには、Pulka の描画に使う WebGL 2 がありません。",
     "unknown_build": "ローカルビルド",
     "record": "録画",
     "stop_recording": "停止",
@@ -61,7 +61,7 @@
     "live_applied": "再起動せずに変更しました",
     "stop": "停止",
     "steps_copy": "手順のリンク",
-    "steps_help": "ここと同じ状態で PlayShelf を起動し、その後の操作を再生するリンク",
+    "steps_help": "ここと同じ状態で Pulka を起動し、その後の操作を再生するリンク",
     "steps_copied": "手順付きのリンクをコピーしました",
     "replaying": "手順を再生中：{n} / {total}",
     "tour": "ツアー",
@@ -78,7 +78,7 @@
     "sites_legal": "プライバシーと法的情報"
   },
   "groups": {
-    "app": "PlayShelf",
+    "app": "Pulka",
     "library": "ライブラリサーバー",
     "console": "本体",
     "updates": "更新と GitHub",
@@ -97,7 +97,7 @@
     },
     "keep": {
       "label": "訪問をまたいで状態を保持",
-      "help": "PlayShelf のデータ（設定、サーバー、ダウンロード）とシミュレートした本体にインストールしたものがこのブラウザーに残ります。このパネルの本体の設定は初回起動時にだけ使われます。"
+      "help": "Pulka のデータ（設定、サーバー、ダウンロード）とシミュレートした本体にインストールしたものがこのブラウザーに残ります。このパネルの本体の設定は初回起動時にだけ使われます。"
     },
     "fw": {
       "label": "システムバージョン",
@@ -134,7 +134,7 @@
       "label": "Started from a forwarder's icon (the kit reads it)"
     },
     "background": {
-      "label": "PlayShelf がバックグラウンド"
+      "label": "Pulka がバックグラウンド"
     },
     "hbloader": {
       "label": "更新をストアに引き継げるローダー"
@@ -197,7 +197,7 @@
       "label": "背景の光なし"
     },
     "no_game": {
-      "label": "PlayShelfの裏で何も開いていない"
+      "label": "Pulkaの裏で何も開いていない"
     },
     "no_play": {
       "label": "本体にプレイ時間なし"
@@ -209,7 +209,7 @@
       "label": "Atlas から何も取得しない（手元のファイルのみ）"
     },
     "no_shipped_atlas": {
-      "label": "PlayShelf に同梱の Atlas ファイルを読み込まない（デモのものを使う）"
+      "label": "Pulka に同梱の Atlas ファイルを読み込まない（デモのものを使う）"
     },
     "signed": {
       "label": "デモのパッケージを Nintendo の署名ありとして扱う",

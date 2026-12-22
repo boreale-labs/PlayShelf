@@ -59,7 +59,7 @@ bool explain_comm()
 {
     const free_comm::State state = free_comm::now();
     if (free_comm::allows(state)) return false;
-    ui::info(state == free_comm::State::unreadable ? "playshelf/peers/comm_unreadable"_i18n : "playshelf/peers/comm_restricted"_i18n);
+    ui::info(state == free_comm::State::unreadable ? "pulka/peers/comm_unreadable"_i18n : "pulka/peers/comm_restricted"_i18n);
     return true;
 }
 
@@ -67,25 +67,25 @@ bool explain_comm()
 // once a package has asked (lantern_app/sd_fs), and nothing before.
 std::string nup_split_label(const std::string& mode)
 {
-    if (mode == "always") return "playshelf/downloads/nup_split_always"_i18n;
-    if (mode == "never") return "playshelf/downloads/nup_split_never"_i18n;
+    if (mode == "always") return "pulka/downloads/nup_split_always"_i18n;
+    if (mode == "never") return "pulka/downloads/nup_split_never"_i18n;
     switch (lantern_app::sd_fs_known()) {
-    case lantern_app::SdFs::Fat32: return "playshelf/downloads/nup_split_auto_fat32"_i18n;
-    case lantern_app::SdFs::Exfat: return "playshelf/downloads/nup_split_auto_exfat"_i18n;
-    default:                       return "playshelf/downloads/nup_split_auto"_i18n;
+    case lantern_app::SdFs::Fat32: return "pulka/downloads/nup_split_auto_fat32"_i18n;
+    case lantern_app::SdFs::Exfat: return "pulka/downloads/nup_split_auto_exfat"_i18n;
+    default:                       return "pulka/downloads/nup_split_auto"_i18n;
     }
 }
 
 std::string prefetch_text(int n)
 {
-    return n <= 0 ? "playshelf/downloads/prefetch_off"_i18n
-         : n == 1 ? "playshelf/downloads/prefetch_one"_i18n
-                  : aurore::getStr("playshelf/downloads/prefetch_many", n);
+    return n <= 0 ? "pulka/downloads/prefetch_off"_i18n
+         : n == 1 ? "pulka/downloads/prefetch_one"_i18n
+                  : aurore::getStr("pulka/downloads/prefetch_many", n);
 }
 
 std::string screen_off_text(int n)
 {
-    return n <= 0 ? "playshelf/downloads/screen_off_never"_i18n : aurore::getStr("playshelf/downloads/screen_off_minutes", n);
+    return n <= 0 ? "pulka/downloads/screen_off_never"_i18n : aurore::getStr("pulka/downloads/screen_off_minutes", n);
 }
 
 constexpr int SCREEN_OFF_MINUTES[] = { 0, 2, 5, 10, 15, 30 };
@@ -93,15 +93,15 @@ constexpr int SCREEN_OFF_MINUTES[] = { 0, 2, 5, 10, 15, 30 };
 // The limits of the reports and crash files kept (config logs_keep*).
 std::string logs_keep_text(int n)
 {
-    return n == 0 ? "playshelf/tools/logs_keep_all"_i18n : aurore::getStr("playshelf/tools/logs_keep_n", n);
+    return n == 0 ? "pulka/tools/logs_keep_all"_i18n : aurore::getStr("pulka/tools/logs_keep_n", n);
 }
 std::string logs_days_text(int n)
 {
-    return n == 0 ? "playshelf/tools/logs_days_never"_i18n : aurore::getStr("playshelf/tools/logs_days_n", n);
+    return n == 0 ? "pulka/tools/logs_days_never"_i18n : aurore::getStr("pulka/tools/logs_days_n", n);
 }
 std::string logs_mb_text(int n)
 {
-    return n == 0 ? "playshelf/common/no_limit"_i18n : kit_text::str("dev/size_mb", n);
+    return n == 0 ? "pulka/common/no_limit"_i18n : kit_text::str("dev/size_mb", n);
 }
 
 // A picker over `values` for one of the limits of the reports kept: the limit
@@ -127,15 +127,15 @@ void pick_limit(const std::string& title, const int (&values)[N], int& field, st
 
 std::string tab_name(const std::string& tab)
 {
-    return aurore::getStr("playshelf/tabs/" + tab);
+    return aurore::getStr("pulka/tabs/" + tab);
 }
 
 // A source as the list names it: CyberFoil-DB, else its host and path.
 std::string source_name(const std::string& url)
 {
-    if (url == config::CYBERFOIL_TITLE_SOURCE) return "playshelf/titledb/cyberfoil"_i18n;
-    if (url == config::NXMETA_TITLE_SOURCE) return "playshelf/titledb/nxmeta"_i18n;
-    if (url == config::GHOSTLAND_TITLE_SOURCE) return "playshelf/titledb/ghostland"_i18n;
+    if (url == config::CYBERFOIL_TITLE_SOURCE) return "pulka/titledb/cyberfoil"_i18n;
+    if (url == config::NXMETA_TITLE_SOURCE) return "pulka/titledb/nxmeta"_i18n;
+    if (url == config::GHOSTLAND_TITLE_SOURCE) return "pulka/titledb/ghostland"_i18n;
     std::string s = url.substr(url.find("://") + 3);
     const size_t last = s.rfind('/');
     if (last != std::string::npos && last > 0) s = s.substr(0, last);
@@ -146,11 +146,11 @@ std::string source_name(const std::string& url)
 std::string state_line(const titledb::State& st)
 {
     // A title list has no version of its own, and no SHA-256 to check.
-    if (st.list) return aurore::getStr("playshelf/titledb/source_line_list", source_name(st.url), st.count);
-    std::string line = aurore::getStr("playshelf/titledb/source_line", source_name(st.url), st.version, st.count);
+    if (st.list) return aurore::getStr("pulka/titledb/source_line_list", source_name(st.url), st.count);
+    std::string line = aurore::getStr("pulka/titledb/source_line", source_name(st.url), st.version, st.count);
     // A version that is a date, long past: the source has stopped (blawar/titledb's last commit is of 2026-10-16).
     const int age = titledb::version_age_days(st.version, (int64_t)std::time(nullptr));
-    if (age > titledb::STALE_DAYS) line += " · " + aurore::getStr("playshelf/titledb/source_stale", age);
+    if (age > titledb::STALE_DAYS) line += " · " + aurore::getStr("pulka/titledb/source_stale", age);
     return line;
 }
 
@@ -213,7 +213,7 @@ PreferencesTab::PreferencesTab()
         // Each tab's icon, as the sidebar draws it (ui/cadran_frame.cpp).
         const std::vector<std::string> icons = { "home", "shelf", "server", "settings", "info" };
         static_assert(sizeof(config::START_TABS) / sizeof(config::START_TABS[0]) == 5, "an icon for each tab");
-        ui::pick_grid("playshelf/tools/start_tab"_i18n, labels, icons, index_of(config::START_TABS, config::get().start_tab), [this](int i) {
+        ui::pick_grid("pulka/tools/start_tab"_i18n, labels, icons, index_of(config::START_TABS, config::get().start_tab), [this](int i) {
             klog::info("prefs", "start_tab: {} -> {}", config::get().start_tab, config::START_TABS[i]);
             config::get().start_tab = config::START_TABS[i];
             ui::save_config();
@@ -229,17 +229,17 @@ PreferencesTab::PreferencesTab()
     init_tab_toggle(tab_downloads, "downloads");
     init_tab_toggle(tab_about, "about");
     tabs_note->setSingleLine(false);
-    tabs_note->setText("playshelf/prefs/tabs_note"_i18n);
+    tabs_note->setText("pulka/prefs/tabs_note"_i18n);
 
-    // PlayShelf's state through the Boréale agent (action/link_flow) and the
+    // Pulka's state through the Boréale agent (action/link_flow) and the
     // registry file that says so (action/registry).
-    link_publish->init("playshelf/prefs/link_publish"_i18n, config::get().link_publish, [](bool on) {
+    link_publish->init("pulka/prefs/link_publish"_i18n, config::get().link_publish, [](bool on) {
         klog::info("prefs", "link_publish: {} -> {}", config::get().link_publish, on);
         config::get().link_publish = on;
         ui::save_config();
         registry::write();
     });
-    // The Boréale agent: boreale-kit's Components screen (its versions, which ones go with this PlayShelf).
+    // The Boréale agent: boreale-kit's Components screen (its versions, which ones go with this Pulka).
     agent->registerClickAction([](aurore::View*) {
         component_flow::open();
         return true;
@@ -259,13 +259,13 @@ PreferencesTab::PreferencesTab()
     // How downloads run: the connections of one,
     // the packages fetched ahead, the screen turned off.
     // On: an update's saves are copied to the SD card first (action/download_flow).
-    saves_before_update->init("playshelf/downloads/saves_before_update"_i18n, config::get().saves_before_update, [](bool on) {
+    saves_before_update->init("pulka/downloads/saves_before_update"_i18n, config::get().saves_before_update, [](bool on) {
         klog::info("prefs", "saves_before_update: {} -> {}", config::get().saves_before_update, on);
         config::get().saves_before_update = on;
         ui::save_config();
     });
     // Off until turned on: the Catalogue then offers a `nup` as "Download to Games" (action/library_flow).
-    sd_launcher->init("playshelf/downloads/sd_launcher"_i18n, config::get().sd_launcher, [](bool on) {
+    sd_launcher->init("pulka/downloads/sd_launcher"_i18n, config::get().sd_launcher, [](bool on) {
         klog::info("prefs", "sd_launcher: {} -> {}", config::get().sd_launcher, on);
         config::get().sd_launcher = on;
         ui::save_config();
@@ -277,7 +277,7 @@ PreferencesTab::PreferencesTab()
         // A folder set by hand in config.json stays in the list, as the third choice.
         if (std::ranges::find(values, now) == values.end()) values.push_back(now);
         const int at = (int)(std::ranges::find(values, now) - values.begin());
-        ui::pick("playshelf/downloads/deposit"_i18n, values, at, ui::guarded(this->alive, [this, values, now](int i) {
+        ui::pick("pulka/downloads/deposit"_i18n, values, at, ui::guarded(this->alive, [this, values, now](int i) {
             klog::info("prefs", "deposit_dir: {} -> {}", now, values[(size_t)i]);
             config::get().deposit_dir = values[(size_t)i];
             lantern_app::set_deposit(values[(size_t)i]);
@@ -291,7 +291,7 @@ PreferencesTab::PreferencesTab()
     nup_split->registerClickAction([this](aurore::View*) {
         const std::vector<std::string> values = { nup_split_label("auto"), nup_split_label("always"), nup_split_label("never") };
         const std::string              now    = config::get().nup_split;
-        ui::pick("playshelf/downloads/nup_split"_i18n, values, index_of(lantern_app::NUP_SPLITS, now), ui::guarded(this->alive, [this, now](int i) {
+        ui::pick("pulka/downloads/nup_split"_i18n, values, index_of(lantern_app::NUP_SPLITS, now), ui::guarded(this->alive, [this, now](int i) {
             klog::info("prefs", "nup_split: {} -> {}", now, lantern_app::NUP_SPLITS[i]);
             config::get().nup_split = lantern_app::NUP_SPLITS[i];
             ui::save_config();
@@ -301,7 +301,7 @@ PreferencesTab::PreferencesTab()
     });
     // Off until turned on: this console then gives the homebrew files it
     // holds to the other consoles of the network (SPEC.md 19.4).
-    share_files->init("playshelf/downloads/share_files"_i18n, config::get().share_files, [this](bool on) {
+    share_files->init("pulka/downloads/share_files"_i18n, config::get().share_files, [this](bool on) {
         klog::info("prefs", "share_files: {} -> {}", config::get().share_files, on);
         config::get().share_files = on;
         ui::save_config();
@@ -317,7 +317,7 @@ PreferencesTab::PreferencesTab()
     });
     // What the other consoles show when they ask about this one, to compare.
     peer_key->registerClickAction([](aurore::View*) {
-        ui::info(aurore::getStr("playshelf/peers/own_key_info", peer_flow::identity()));
+        ui::info(aurore::getStr("pulka/peers/own_key_info", peer_flow::identity()));
         return true;
     });
     peers->registerClickAction([this](aurore::View*) {
@@ -326,7 +326,7 @@ PreferencesTab::PreferencesTab()
     });
     // Off until turned on: the storage screen's game menu then offers to
     // compress a game (action/compress_flow).
-    compression->init("playshelf/compress/pref"_i18n, config::get().compression, [](bool on) {
+    compression->init("pulka/compress/pref"_i18n, config::get().compression, [](bool on) {
         klog::info("prefs", "compression: {} -> {}", config::get().compression, on);
         config::get().compression = on;
         ui::save_config();
@@ -335,12 +335,12 @@ PreferencesTab::PreferencesTab()
         std::vector<std::string> values, details;
         for (int n = 1; n <= install::MAX_CONNECTIONS; n++) {
             values.push_back(std::to_string(n));
-            details.push_back(n == 1   ? "playshelf/downloads/connections_one"_i18n
-                              : n == 4 ? "playshelf/downloads/connections_default"_i18n
-                              : n == install::MAX_CONNECTIONS ? "playshelf/downloads/connections_most"_i18n
+            details.push_back(n == 1   ? "pulka/downloads/connections_one"_i18n
+                              : n == 4 ? "pulka/downloads/connections_default"_i18n
+                              : n == install::MAX_CONNECTIONS ? "pulka/downloads/connections_most"_i18n
                                                               : "");
         }
-        ui::pick("playshelf/downloads/connections"_i18n, values, config::get().connections - 1,
+        ui::pick("pulka/downloads/connections"_i18n, values, config::get().connections - 1,
                  ui::guarded(this->alive, [this](int i) {
                      klog::info("prefs", "connections: {} -> {}", config::get().connections, i + 1);
                      config::get().connections = i + 1;
@@ -352,7 +352,7 @@ PreferencesTab::PreferencesTab()
     });
     prefetch->registerClickAction([this](aurore::View*) {
         const std::vector<std::string> values = { prefetch_text(0), prefetch_text(1), prefetch_text(2) };
-        ui::pick("playshelf/downloads/prefetch"_i18n, values, config::get().prefetch,
+        ui::pick("pulka/downloads/prefetch"_i18n, values, config::get().prefetch,
                  ui::guarded(this->alive, [this](int i) {
                      klog::info("prefs", "prefetch: {} -> {}", config::get().prefetch, i);
                      config::get().prefetch = i;
@@ -369,7 +369,7 @@ PreferencesTab::PreferencesTab()
             values.push_back(screen_off_text(SCREEN_OFF_MINUTES[k]));
             if (SCREEN_OFF_MINUTES[k] == config::get().screen_off_minutes) selected = (int)k;
         }
-        ui::pick("playshelf/downloads/screen_off"_i18n, values, selected,
+        ui::pick("pulka/downloads/screen_off"_i18n, values, selected,
                  ui::guarded(this->alive, [this](int i) {
                      klog::info("prefs", "screen_off_minutes: {} -> {}", config::get().screen_off_minutes, SCREEN_OFF_MINUTES[i]);
                      config::get().screen_off_minutes = SCREEN_OFF_MINUTES[i];
@@ -390,13 +390,13 @@ PreferencesTab::PreferencesTab()
         return true;
     });
     // The icons none of them has and the games' pages, from Nlib API.
-    nlib_api->init("playshelf/titledb/nlib_api"_i18n, config::get().nlib_api, [](bool on) {
+    nlib_api->init("pulka/titledb/nlib_api"_i18n, config::get().nlib_api, [](bool on) {
         klog::info("prefs", "nlib_api: {} -> {}", config::get().nlib_api, on);
         config::get().nlib_api = on;
         ui::save_config();
     });
     // Home's popular games, from Wikipedia's readers (action/popular_flow).
-    popular_online->init("playshelf/titledb/popular_online"_i18n, config::get().popular_online, [](bool on) {
+    popular_online->init("pulka/titledb/popular_online"_i18n, config::get().popular_online, [](bool on) {
         klog::info("prefs", "popular_online: {} -> {}", config::get().popular_online, on);
         config::get().popular_online = on;
         ui::save_config();
@@ -404,22 +404,22 @@ PreferencesTab::PreferencesTab()
         changes_flow::start();
     });
     // A game's wide picture from IGDB, asked of wsrv.nl (action: game page); needs the Atlas data too.
-    atlas_pictures->init("playshelf/titledb/atlas_pictures"_i18n, config::get().atlas_pictures, [](bool on) {
+    atlas_pictures->init("pulka/titledb/atlas_pictures"_i18n, config::get().atlas_pictures, [](bool on) {
         klog::info("prefs", "atlas_pictures: {} -> {}", config::get().atlas_pictures, on);
         config::get().atlas_pictures = on;
         ui::save_config();
     });
     // The day of Atlas' files, and each one's, with a new read (action/popular_flow).
     atlas_data->registerClickAction([this](aurore::View*) {
-        std::string about = "playshelf/titledb/atlas_about"_i18n + "\n";
-        for (const auto& [file, day] : popular_flow::status()) about += "\n" + file + ": " + (day.empty() ? "playshelf/titledb/atlas_unread"_i18n : day);
+        std::string about = "pulka/titledb/atlas_about"_i18n + "\n";
+        for (const auto& [file, day] : popular_flow::status()) about += "\n" + file + ": " + (day.empty() ? "pulka/titledb/atlas_unread"_i18n : day);
         std::vector<ui::Choice> lines;
         if (config::get().popular_online && !popular_flow::fetching())
-            lines.emplace_back("playshelf/titledb/atlas_refresh"_i18n, ui::guarded(this->alive, [this]() {
+            lines.emplace_back("pulka/titledb/atlas_refresh"_i18n, ui::guarded(this->alive, [this]() {
                 popular_flow::refresh();
                 this->show_atlas();
             }), "refresh");
-        ui::pick_actions("playshelf/titledb/atlas_status"_i18n, lines, about);
+        ui::pick_actions("pulka/titledb/atlas_status"_i18n, lines, about);
         return true;
     });
     // The day's check of the agent's releases, a change made from its screen.
@@ -429,11 +429,11 @@ PreferencesTab::PreferencesTab()
     not_interested->registerClickAction([this](aurore::View*) {
         const size_t n = not_interested::games().size();
         std::vector<ui::Choice> lines;
-        if (n) lines.emplace_back("playshelf/not_interested/clear"_i18n, ui::guarded(this->alive, [this]() {
+        if (n) lines.emplace_back("pulka/not_interested/clear"_i18n, ui::guarded(this->alive, [this]() {
             not_interested::clear();
             this->refresh();
         }), "refresh");
-        ui::pick_actions("playshelf/not_interested/row"_i18n, lines, "playshelf/not_interested/about"_i18n);
+        ui::pick_actions("pulka/not_interested/row"_i18n, lines, "pulka/not_interested/about"_i18n);
         return true;
     });
     this->titledb_listener = titledb_flow::listen(ui::guarded(this->alive, [this]() { this->show_titledb(); }));
@@ -453,17 +453,17 @@ PreferencesTab::PreferencesTab()
         return true;
     });
     logs_keep->registerClickAction([this](aurore::View*) {
-        pick_limit("playshelf/tools/logs_keep"_i18n, config::LOGS_KEEP, config::get().logs_keep, logs_keep_text,
+        pick_limit("pulka/tools/logs_keep"_i18n, config::LOGS_KEEP, config::get().logs_keep, logs_keep_text,
                    this->refresher());
         return true;
     });
     logs_keep_days->registerClickAction([this](aurore::View*) {
-        pick_limit("playshelf/tools/logs_keep_days"_i18n, config::LOGS_KEEP_DAYS, config::get().logs_keep_days,
+        pick_limit("pulka/tools/logs_keep_days"_i18n, config::LOGS_KEEP_DAYS, config::get().logs_keep_days,
                    logs_days_text, this->refresher());
         return true;
     });
     logs_keep_mb->registerClickAction([this](aurore::View*) {
-        pick_limit("playshelf/tools/logs_keep_mb"_i18n, config::LOGS_KEEP_MB, config::get().logs_keep_mb, logs_mb_text,
+        pick_limit("pulka/tools/logs_keep_mb"_i18n, config::LOGS_KEEP_MB, config::get().logs_keep_mb, logs_mb_text,
                    this->refresher());
         return true;
     });
@@ -472,7 +472,7 @@ PreferencesTab::PreferencesTab()
         return true;
     });
     logs_note->setSingleLine(false);
-    logs_note->setText(kit_text::str("log/note") + "\n\n" + aurore::getStr("playshelf/tools/logs_note", paths::logs_dir()));
+    logs_note->setText(kit_text::str("log/note") + "\n\n" + aurore::getStr("pulka/tools/logs_note", paths::logs_dir()));
 
     std::vector<std::pair<const char*, const char*>> tiles, lines = { { "pf_start_tab", "home" } };
     for (const auto& t : prefs_rows::TILES) tiles.emplace_back(t.id, t.icon);
@@ -501,8 +501,8 @@ PreferencesTab::~PreferencesTab()
 void PreferencesTab::show_atlas()
 {
     const auto status = popular_flow::status();
-    atlas_data->setDetailText(popular_flow::fetching() ? "playshelf/titledb/atlas_updating"_i18n
-                              : status.front().second.empty() ? "playshelf/titledb/atlas_unread"_i18n : status.front().second);
+    atlas_data->setDetailText(popular_flow::fetching() ? "pulka/titledb/atlas_updating"_i18n
+                              : status.front().second.empty() ? "pulka/titledb/atlas_unread"_i18n : status.front().second);
 }
 
 void PreferencesTab::show_titledb()
@@ -510,15 +510,15 @@ void PreferencesTab::show_titledb()
     const titledb_flow::Status& st = titledb_flow::status();
     std::string                 line;
     if (st.running)
-        line = st.total ? aurore::getStr("playshelf/titledb/fetching", (int)(100 * st.done / st.total)) : "playshelf/titledb/checking"_i18n;
-    else if (!st.open) line = "playshelf/titledb/reading"_i18n;
-    else if (st.sources.empty()) line = "playshelf/titledb/none"_i18n;
-    else line = aurore::getStr("playshelf/titledb/count", titles_known());
+        line = st.total ? aurore::getStr("pulka/titledb/fetching", (int)(100 * st.done / st.total)) : "pulka/titledb/checking"_i18n;
+    else if (!st.open) line = "pulka/titledb/reading"_i18n;
+    else if (st.sources.empty()) line = "pulka/titledb/none"_i18n;
+    else line = aurore::getStr("pulka/titledb/count", titles_known());
     titledb->setDetailText(line);
     const auto& sources = config::get().title_sources;
-    title_sources->setDetailText(sources.empty()       ? "playshelf/titledb/no_sources"_i18n
+    title_sources->setDetailText(sources.empty()       ? "pulka/titledb/no_sources"_i18n
                                  : sources.size() == 1 ? source_name(sources.front())
-                                                       : aurore::getStr("playshelf/titledb/sources_count", sources.size()));
+                                                       : aurore::getStr("pulka/titledb/sources_count", sources.size()));
 }
 
 void PreferencesTab::titledb_sheet()
@@ -527,17 +527,17 @@ void PreferencesTab::titledb_sheet()
     const titledb_flow::Status& st = titledb_flow::status();
     std::vector<Choice>         lines;
     if (st.running)
-        lines.emplace_back("playshelf/titledb/stop"_i18n, []() { titledb_flow::stop(); }, "stop");
+        lines.emplace_back("pulka/titledb/stop"_i18n, []() { titledb_flow::stop(); }, "stop");
     else if (!config::get().title_sources.empty())
-        lines.emplace_back(st.sources.empty() ? "playshelf/titledb/download"_i18n : "playshelf/titledb/update"_i18n, []() {
+        lines.emplace_back(st.sources.empty() ? "pulka/titledb/download"_i18n : "pulka/titledb/update"_i18n, []() {
             if (ui::refuse_read_only()) return;
             titledb_flow::update();
         }, "download");
-    lines.emplace_back("playshelf/titledb/sources"_i18n, ui::guarded(this->alive, [this]() { this->sources_sheet(); }), "list");
-    std::string text = "playshelf/titledb/info"_i18n;
+    lines.emplace_back("pulka/titledb/sources"_i18n, ui::guarded(this->alive, [this]() { this->sources_sheet(); }), "list");
+    std::string text = "pulka/titledb/info"_i18n;
     for (const titledb::State& s : st.sources) text += "\n" + state_line(s);
-    if (!st.error.empty()) text += "\n" + aurore::getStr("playshelf/titledb/failed", st.error);
-    ui::pick_actions("playshelf/titledb/row"_i18n, lines, text);
+    if (!st.error.empty()) text += "\n" + aurore::getStr("pulka/titledb/failed", st.error);
+    ui::pick_actions("pulka/titledb/row"_i18n, lines, text);
 }
 
 void PreferencesTab::sources_sheet()
@@ -549,23 +549,23 @@ void PreferencesTab::sources_sheet()
         lines.emplace_back(source_name(sources[i]), ui::guarded(this->alive, [this, i]() { this->source_sheet(i); }), "server",
                            std::format("{}", i + 1));
     if (sources.size() < config::MAX_TITLE_SOURCES)
-        lines.emplace_back("playshelf/titledb/add"_i18n, ui::guarded(this->alive, [this]() {
+        lines.emplace_back("pulka/titledb/add"_i18n, ui::guarded(this->alive, [this]() {
             if (ui::refuse_read_only()) return;
-            ui::prompt_text("playshelf/titledb/add_header"_i18n, "https://", 512, ui::guarded(this->alive, [this](const std::string& url) {
+            ui::prompt_text("pulka/titledb/add_header"_i18n, "https://", 512, ui::guarded(this->alive, [this](const std::string& url) {
                 auto& urls = config::get().title_sources;
-                if (!url.starts_with("https://") || url.size() <= 8) return ui::refuse("playshelf/titledb/not_https"_i18n);
-                if (std::ranges::contains(urls, url)) return ui::refuse("playshelf/titledb/duplicate"_i18n);
+                if (!url.starts_with("https://") || url.size() <= 8) return ui::refuse("pulka/titledb/not_https"_i18n);
+                if (std::ranges::contains(urls, url)) return ui::refuse("pulka/titledb/duplicate"_i18n);
                 if (urls.size() >= config::MAX_TITLE_SOURCES) return;
                 urls.push_back(url);
                 save_sources();
                 this->show_titledb();
-                ui::notify("playshelf/titledb/added"_i18n, ui::Toast::Done);
+                ui::notify("pulka/titledb/added"_i18n, ui::Toast::Done);
             }));
         }), "plus");
     // A default source removed: offered back.
     for (const char* d : config::DEFAULT_TITLE_SOURCES)
         if (!std::ranges::contains(sources, d) && sources.size() < config::MAX_TITLE_SOURCES)
-            lines.emplace_back(aurore::getStr("playshelf/titledb/restore", source_name(d)), ui::guarded(this->alive, [this, d]() {
+            lines.emplace_back(aurore::getStr("pulka/titledb/restore", source_name(d)), ui::guarded(this->alive, [this, d]() {
                 if (ui::refuse_read_only()) return;
                 auto& urls = config::get().title_sources;
                 if (std::ranges::contains(urls, d) || urls.size() >= config::MAX_TITLE_SOURCES) return;
@@ -573,7 +573,7 @@ void PreferencesTab::sources_sheet()
                 save_sources();
                 this->show_titledb();
             }), "restore");
-    ui::pick_actions("playshelf/titledb/sources"_i18n, lines, "playshelf/titledb/sources_info"_i18n);
+    ui::pick_actions("pulka/titledb/sources"_i18n, lines, "pulka/titledb/sources_info"_i18n);
 }
 
 void PreferencesTab::source_sheet(size_t index)
@@ -591,7 +591,7 @@ void PreferencesTab::source_sheet(size_t index)
     };
     std::vector<Choice> lines;
     if (index > 0)
-        lines.emplace_back("playshelf/titledb/up"_i18n, ui::guarded(this->alive, [url, moved]() {
+        lines.emplace_back("pulka/titledb/up"_i18n, ui::guarded(this->alive, [url, moved]() {
             if (ui::refuse_read_only()) return;
             auto       urls = config::get().title_sources;
             const auto it = std::find(urls.begin(), urls.end(), url);
@@ -600,7 +600,7 @@ void PreferencesTab::source_sheet(size_t index)
             moved(urls);
         }), "caret-up");
     if (index + 1 < sources.size())
-        lines.emplace_back("playshelf/titledb/down"_i18n, ui::guarded(this->alive, [url, moved]() {
+        lines.emplace_back("pulka/titledb/down"_i18n, ui::guarded(this->alive, [url, moved]() {
             if (ui::refuse_read_only()) return;
             auto       urls = config::get().title_sources;
             const auto it = std::find(urls.begin(), urls.end(), url);
@@ -609,9 +609,9 @@ void PreferencesTab::source_sheet(size_t index)
             moved(urls);
         }), "caret-down");
     // Asked first: its packs go from the SD card.
-    lines.emplace_back("playshelf/titledb/remove"_i18n, ui::guarded(this->alive, [this, url, moved]() {
+    lines.emplace_back("pulka/titledb/remove"_i18n, ui::guarded(this->alive, [this, url, moved]() {
         if (ui::refuse_read_only()) return;
-        ui::confirm_danger(aurore::getStr("playshelf/titledb/remove_body", source_name(url)), "playshelf/titledb/remove"_i18n,
+        ui::confirm_danger(aurore::getStr("pulka/titledb/remove_body", source_name(url)), "pulka/titledb/remove"_i18n,
                            ui::guarded(this->alive, [url, moved]() {
                                auto urls = config::get().title_sources;
                                std::erase(urls, url);
@@ -653,29 +653,29 @@ void PreferencesTab::show_share()
     const size_t      pinned = peer_flow::pinned().size();
     peer_key->setDetailText(key);
     peer_key->setVisibility(key.empty() ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
-    peers->setDetailText(pinned ? std::to_string(pinned) : "playshelf/peers/none"_i18n);
+    peers->setDetailText(pinned ? std::to_string(pinned) : "pulka/peers/none"_i18n);
     // The line that says why nothing goes from one console to another, there only while the parental controls refuse it.
     const free_comm::State state = free_comm::now();
     const bool             open  = free_comm::allows(state);
     comm->setVisibility(open ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
     if (!open)
-        comm->setDetailText(state == free_comm::State::unreadable ? "playshelf/peers/paused_unreadable"_i18n : "playshelf/peers/paused_restricted"_i18n);
+        comm->setDetailText(state == free_comm::State::unreadable ? "pulka/peers/paused_unreadable"_i18n : "pulka/peers/paused_restricted"_i18n);
     if (!config::get().share_files) {
         share_files->setDetailText("");
         return;
     }
     if (!open) return;
     if (!peer_flow::sharing()) {
-        share_files->setDetailText("playshelf/downloads/share_failed"_i18n);
+        share_files->setDetailText("pulka/downloads/share_failed"_i18n);
         return;
     }
     const size_t held = peer_flow::held_count();
-    const std::string text = held == 0 ? "playshelf/downloads/share_none"_i18n : aurore::getStr("playshelf/downloads/share_held", held);
+    const std::string text = held == 0 ? "pulka/downloads/share_none"_i18n : aurore::getStr("pulka/downloads/share_held", held);
     share_files->setDetailText(text);
     // Who answers on the network: added when somebody does.
     peer_flow::count_nearby(ui::guarded(this->alive, [this, text](size_t n) {
         if (n > 0 && config::get().share_files)
-            share_files->setDetailText(text + " · " + aurore::getStr("playshelf/downloads/share_peers", n));
+            share_files->setDetailText(text + " · " + aurore::getStr("pulka/downloads/share_peers", n));
     }));
 }
 
@@ -684,13 +684,13 @@ void PreferencesTab::show_peers()
     std::vector<ui::Choice> lines;
     for (const auto& [uid, peer] : peer_flow::pinned())
         lines.emplace_back(peer.name.empty() ? uid.substr(0, 8) : peer.name, ui::guarded(this->alive, [this, uid]() { this->peer_sheet(uid); }), "server",
-                           peer.pin.spki ? peer_flow::fingerprint(*peer.pin.spki) : "playshelf/peers/plain"_i18n);
+                           peer.pin.spki ? peer_flow::fingerprint(*peer.pin.spki) : "pulka/peers/plain"_i18n);
     klog::debug("prefs", "trusted consoles: {} listed", lines.size());
     if (lines.empty()) {
-        ui::info("playshelf/peers/none_info"_i18n);
+        ui::info("pulka/peers/none_info"_i18n);
         return;
     }
-    ui::pick_actions("playshelf/peers/row"_i18n, lines, "playshelf/peers/info"_i18n);
+    ui::pick_actions("pulka/peers/row"_i18n, lines, "pulka/peers/info"_i18n);
 }
 
 void PreferencesTab::peer_sheet(const std::string& uid)
@@ -700,14 +700,14 @@ void PreferencesTab::peer_sheet(const std::string& uid)
     if (it == all.end()) return;
     const lantern_app::PinnedPeer& peer = it->second;
     const std::string              name = peer.name.empty() ? uid.substr(0, 8) : peer.name;
-    std::string text = peer.pin.spki ? peer_flow::fingerprint(*peer.pin.spki) : "playshelf/peers/plain"_i18n;
-    if (peer.since > 0) text += "\n" + aurore::getStr("playshelf/peers/since", date::local_time((std::time_t)peer.since, "%Y-%m-%d"));
+    std::string text = peer.pin.spki ? peer_flow::fingerprint(*peer.pin.spki) : "pulka/peers/plain"_i18n;
+    if (peer.since > 0) text += "\n" + aurore::getStr("pulka/peers/since", date::local_time((std::time_t)peer.since, "%Y-%m-%d"));
     std::vector<ui::Choice> lines;
-    lines.emplace_back("playshelf/peers/forget"_i18n, ui::guarded(this->alive, [this, uid, name]() {
+    lines.emplace_back("pulka/peers/forget"_i18n, ui::guarded(this->alive, [this, uid, name]() {
         if (ui::refuse_read_only()) return;
-        ui::confirm_danger(aurore::getStr("playshelf/peers/forget_body", name), "playshelf/peers/forget"_i18n, ui::guarded(this->alive, [this, uid]() {
+        ui::confirm_danger(aurore::getStr("pulka/peers/forget_body", name), "pulka/peers/forget"_i18n, ui::guarded(this->alive, [this, uid]() {
             klog::info("prefs", "a trusted console is forgotten");
-            if (!peer_flow::forget(uid)) ui::error("playshelf/peers/forget_failed"_i18n);
+            if (!peer_flow::forget(uid)) ui::error("pulka/peers/forget_failed"_i18n);
             this->show_share();
         }));
     }), "trash", "", "", ui::Choice::Tone::DANGER);
@@ -750,9 +750,9 @@ void PreferencesTab::refresh()
     popular_online->setOn(cfg.popular_online, false);
     atlas_pictures->setOn(cfg.atlas_pictures, false);
     const size_t put_away = not_interested::games().size();
-    not_interested->setDetailText(!put_away      ? "playshelf/not_interested/none"_i18n
-                                  : put_away == 1 ? "playshelf/installed/count_one"_i18n
-                                                  : aurore::getStr("playshelf/installed/count", put_away));
+    not_interested->setDetailText(!put_away      ? "pulka/not_interested/none"_i18n
+                                  : put_away == 1 ? "pulka/installed/count_one"_i18n
+                                                  : aurore::getStr("pulka/installed/count", put_away));
     this->show_titledb();
     this->show_atlas();
     this->list.sync();

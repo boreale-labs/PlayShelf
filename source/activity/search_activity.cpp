@@ -70,7 +70,7 @@ SearchActivity::SearchActivity(std::string q)
 
 void SearchActivity::ask(const std::string& initial)
 {
-    ui::prompt_text("playshelf/home/search_header"_i18n, initial, 64, [](std::string q) {
+    ui::prompt_text("pulka/home/search_header"_i18n, initial, 64, [](std::string q) {
         if (words_of(q).empty()) {
             klog::debug("search", "empty query: no search");
             return;
@@ -83,11 +83,11 @@ void SearchActivity::ask(const std::string& initial)
 void SearchActivity::onContentAvailable()
 {
     if (auto* frame = dynamic_cast<aurore::AppletFrame*>(this->getContentView()))
-        frame->setTitle(aurore::getStr("playshelf/home/search_title", this->query));
+        frame->setTitle(aurore::getStr("pulka/home/search_title", this->query));
     klog::debug("search", "search screen opened: {} char(s)", this->query.size());
     root->setPadding(10, 72, 32, 72);
     // Y: other words, in place of these.
-    this->getContentView()->registerAction("playshelf/library/search"_i18n, aurore::BUTTON_Y, [this](aurore::View*) {
+    this->getContentView()->registerAction("pulka/library/search"_i18n, aurore::BUTTON_Y, [this](aurore::View*) {
         const std::string was = this->query;
         klog::info("search", "Y: other words asked");
         aurore::Application::popActivity(aurore::TransitionAnimation::NONE, [was]() { SearchActivity::ask(was); });
@@ -160,15 +160,15 @@ void SearchActivity::rebuild()
     if (hits.empty() && own.empty()) {
         klog::debug("search", "nothing found ({} server(s) known)", library::load_servers().size());
         kit::Empty empty = kit::empty("search");
-        empty.title->setText(aurore::getStr("playshelf/home/search_none", this->query));
-        empty.text->setText(library::load_servers().empty() ? "playshelf/home/search_no_server"_i18n
-                                                            : "playshelf/home/search_none_text"_i18n);
+        empty.title->setText(aurore::getStr("pulka/home/search_none", this->query));
+        empty.text->setText(library::load_servers().empty() ? "pulka/home/search_no_server"_i18n
+                                                            : "pulka/home/search_none_text"_i18n);
         box->addView(empty.box);
     }
     if (!hits.empty()) {
-        header(hits.size() >= MAX_RESULTS ? aurore::getStr("playshelf/home/search_many", MAX_RESULTS)
-                          : hits.size() == 1    ? "playshelf/home/search_count_one"_i18n
-                                                : aurore::getStr("playshelf/home/search_count", hits.size()));
+        header(hits.size() >= MAX_RESULTS ? aurore::getStr("pulka/home/search_many", MAX_RESULTS)
+                          : hits.size() == 1    ? "pulka/home/search_count_one"_i18n
+                                                : aurore::getStr("pulka/home/search_count", hits.size()));
         for (const Hit& h : hits) {
             const library::Title&     t = h.pick.title();
             const library::TitleState st = library::state_of(t, h.pick.data->fetch.catalog, *installed);
@@ -177,7 +177,7 @@ void SearchActivity::rebuild()
             cell->setOpens(true);   // opens the game's page
             std::string servers;
             for (const std::string& s : h.servers) servers += (servers.empty() ? "" : ", ") + s;
-            std::string detail = st.base ? "playshelf/library/installed"_i18n : library_flow::size_text(t.size);
+            std::string detail = st.base ? "pulka/library/installed"_i18n : library_flow::size_text(t.size);
             cell->setDetailText(detail + "  ·  " + servers);
             cell->detail->setThemeColor("textColor", st.base ? "cadran/teal" : "cadran/text2");
             const auto   data = h.pick.data;
@@ -194,11 +194,11 @@ void SearchActivity::rebuild()
         }
     }
     if (!own.empty()) {
-        header("playshelf/home/search_console"_i18n);
+        header("pulka/home/search_console"_i18n);
         for (const insights::Played& p : own) {
             auto* cell = new aurore::DetailCell();
             cell->setText(p.name);
-            cell->setDetailText("playshelf/library/installed"_i18n);
+            cell->setDetailText("pulka/library/installed"_i18n);
             cell->detail->setThemeColor("textColor", "cadran/teal");
             cell->registerClickAction([](aurore::View*) { return true; });
             ids.push_back("se_own_" + std::to_string(ids.size()));

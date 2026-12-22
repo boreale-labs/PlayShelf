@@ -167,12 +167,12 @@ void run(const Package& package, install::SignaturePolicy policy)
 {
     if (s_active) {
         klog::info("install", "run: an install is already under way ({})", s_active->name);
-        ui::notify("playshelf/install/busy_install"_i18n, ui::Toast::Refused);
+        ui::notify("pulka/install/busy_install"_i18n, ui::Toast::Refused);
         return;
     }
     if (!download_flow::live().id.empty()) {
         klog::info("install", "run: refused, a download is installing");
-        ui::notify("playshelf/install/busy_downloads"_i18n, ui::Toast::Refused);
+        ui::notify("pulka/install/busy_downloads"_i18n, ui::Toast::Refused);
         return;
     }
     klog::info("install", "installing {}, policy {}", package.name,
@@ -181,7 +181,7 @@ void run(const Package& package, install::SignaturePolicy policy)
     active->name = package.name;
     s_active = active;
     download_flow::show_pill();
-    ui::notify(aurore::getStr("playshelf/install/started", package.name), ui::Toast::Done);
+    ui::notify(aurore::getStr("pulka/install/started", package.name), ui::Toast::Done);
     ui::in_background("install", [package, policy, active]() {
         critical_section::Guard critical("install");   // HOME blocked and the exit held back while this writes
         const Outcome o = install_one(package, policy, active);
@@ -193,22 +193,22 @@ void run(const Package& package, install::SignaturePolicy policy)
             if (o.ok) {
                 klog::info("install", "{} installed, {} byte(s)", package.name, o.written);
                 rebuilt::note(o.programs);
-                ui::notify(aurore::getStr("playshelf/install/done_toast", package.name, mb_text(o.written)), ui::Toast::Done);
+                ui::notify(aurore::getStr("pulka/install/done_toast", package.name, mb_text(o.written)), ui::Toast::Done);
             } else if (cancelled) {
                 klog::info("install", "install cancelled");
-                ui::notify("playshelf/install/cancelled"_i18n);
+                ui::notify("pulka/install/cancelled"_i18n);
             } else if (o.unsigned_content) {
                 klog::info("install", "asking to go on without a Nintendo signature");
                 // A content stored compressed and not signed by Nintendo is a game rebuilt
                 // for the console's own compression: the body says what that costs.
-                ui::confirm(o.compressed_content ? aurore::getStr("playshelf/install/rebuilt_body", o.why)
-                                                 : aurore::getStr("playshelf/install/unsigned_body", o.why),
-                            "playshelf/install/unsigned_confirm"_i18n,
+                ui::confirm(o.compressed_content ? aurore::getStr("pulka/install/rebuilt_body", o.why)
+                                                 : aurore::getStr("pulka/install/unsigned_body", o.why),
+                            "pulka/install/unsigned_confirm"_i18n,
                             [package]() { run(package, install::SignaturePolicy::Off); });
             } else {
                 klog::error("install", "{} failed: {}", package.name, o.why);
                 aurore::Logger::warning("install: {} failed: {}", package.name, o.why);
-                ui::error(aurore::getStr("playshelf/install/failed", package.name), o.why);
+                ui::error(aurore::getStr("pulka/install/failed", package.name), o.why);
             }
             download_flow::kick();   // the pill, and the queue waiting for the install
         });
@@ -228,10 +228,10 @@ void from_url()
         cancel_ask();
         return;
     }
-    ui::prompt_text("playshelf/install/url_header"_i18n, s_last_url, 1024, [](const std::string& url) {
+    ui::prompt_text("pulka/install/url_header"_i18n, s_last_url, 1024, [](const std::string& url) {
         if (!url.starts_with("https://") || url.size() <= 8) {
             klog::warn("install", "address refused: not https ({} char(s))", url.size());
-            ui::error("playshelf/install/https_only"_i18n);
+            ui::error("pulka/install/https_only"_i18n);
             return;
         }
         s_last_url = url;
@@ -248,15 +248,15 @@ bool busy()
 std::string summary()
 {
     if (!s_active) return "";
-    if (!s_active->writing) return aurore::getStr("playshelf/install/pill_preparing", s_active->name);
-    return aurore::getStr("playshelf/install/pill", s_active->name, s_active->shown);
+    if (!s_active->writing) return aurore::getStr("pulka/install/pill_preparing", s_active->name);
+    return aurore::getStr("pulka/install/pill", s_active->name, s_active->shown);
 }
 
 void cancel_ask()
 {
     if (!s_active) return;
     const std::shared_ptr<Active> active = s_active;
-    ui::confirm(aurore::getStr("playshelf/install/cancel_body", active->name), "playshelf/install/cancel_confirm"_i18n,
+    ui::confirm(aurore::getStr("pulka/install/cancel_body", active->name), "pulka/install/cancel_confirm"_i18n,
                 [active]() {
                     if (s_active != active) return;   // it ended meanwhile
                     klog::info("install", "cancel asked");

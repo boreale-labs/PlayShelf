@@ -1,6 +1,6 @@
 // insights_index — Atlas' index.json (schema 1): each file it
 // publishes, the day it was made, its size and the first 16 hex digits of the
-// SHA-256 of its bytes. PlayShelf fetches it once a day and downloads a file
+// SHA-256 of its bytes. Pulka fetches it once a day and downloads a file
 // only when its cached copy's hash differs. Plain C++ for the host tests
 // (tests/library_index).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).

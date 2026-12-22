@@ -154,7 +154,7 @@ void MainActivity::onContentAvailable()
         }
         last_press = now;
         klog::debug("ui", "B pressed once on the sidebar: asking to confirm quit");
-        ui::notify("playshelf/hints/exit_again"_i18n);
+        ui::notify("pulka/hints/exit_again"_i18n);
         return true;
     });
 
@@ -163,7 +163,7 @@ void MainActivity::onContentAvailable()
     // view's wins). And the tabs' badges (notices::Setup::tabs, main.cpp).
     this->notice_listener = NoticeBell::attach(this->getContentView());
 
-    // What PlayShelf makes of the console and its servers: the bell's
+    // What Pulka makes of the console and its servers: the bell's
     // entries, and Home's entry of the sidebar counting the games with
     // something to get.
     this->insights_listener = insights::listen([this]() { this->update_insights(); });
@@ -175,7 +175,7 @@ void MainActivity::onContentAvailable()
     // the header, which shows them). Left out of the footer first when a
     // screen's own keys need its room (Aurore, patch 0020).
     aurore::setHintsOptionalOwner(this->getContentView());
-    this->getContentView()->registerAction("playshelf/quick/hint"_i18n, aurore::BUTTON_BACK, [](aurore::View*) {
+    this->getContentView()->registerAction("pulka/quick/hint"_i18n, aurore::BUTTON_BACK, [](aurore::View*) {
         klog::info("ui", "-: opening the quick settings");
         ui::quick_settings(TabBase::refresh_shown);
         return true;
@@ -190,7 +190,7 @@ void MainActivity::onContentAvailable()
 #endif
 
     // Preferences › Start on: that tab rather than the library; the one
-    // another Boréale homebrew's bell opened PlayShelf at, if any.
+    // another Boréale homebrew's bell opened Pulka at, if any.
     int position = -1;
     if (!app::open_route().empty()) {
         position = tabs::position_of("tab/" + app::open_route());
@@ -214,16 +214,16 @@ void MainActivity::onContentAvailable()
             }
         });
     }
-    // What the other Boréale homebrews read of PlayShelf: its entry in their
+    // What the other Boréale homebrews read of Pulka: its entry in their
     // registry and its bell, once per start (then at each change of the bell).
-    newer_files::notify();   // files a newer PlayShelf wrote, left as they are
+    newer_files::notify();   // files a newer Pulka wrote, left as they are
     registry::write();
     notices::publish();
 
     // A newer version (daily when opted in, and while one is known and not
     // installed: its screen); a build gone back from; then, with nothing
     // else in front, "What's new" after an update, else the monthly
-    // "Support PlayShelf" reminder.
+    // "Support Pulka" reminder.
     update_flow::at_start(this);
     rollback_flow::note_went_back();
     support_flow::at_start(this);
@@ -279,7 +279,7 @@ void MainActivity::update_title()
 {
     auto* frame = dynamic_cast<aurore::AppletFrame*>(this->getContentView());
     if (!frame) return;
-    frame->setTitle("playshelf/title"_i18n);
+    frame->setTitle("pulka/title"_i18n);
     // The header's pill says when the app is read-only, on every screen.
     cadran::refresh_pill();
 }

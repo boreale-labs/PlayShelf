@@ -7,14 +7,14 @@ the site reaches a file of it, the site's own address included (site-url:
 the canonical page, the other languages, the sitemap), and every #anchor an
 id of the page; links out by the rule "liens sortants anonymes" (no referrer
 sent, rel="noreferrer" to a third party, referrerpolicy="strict-origin" to
-*.boreale.dev and github.com/boreale-labs or github.com/JigSawFr) and their UTM tags (utm_source=shelf
+*.boreale.dev and github.com/boreale-labs or github.com/JigSawFr) and their UTM tags (utm_source=pulka
 and a utm_medium to another of our sites, none to anyone else); the
 Content-Security-Policy, no inline script or style; Umami's tracker; no real
 e-mail address. With, for this site:
 - the simulator (simulator/), built apart (web/README.md): not walked, the
   links into it not followed;
 - 404.html, served at any address: its links start from SITE_BASE (a pull
-  request's preview, /PlayShelf/pr-<n>/), not from where the file is;
+  request's preview, /Pulka/pr-<n>/), not from where the file is;
 - a preview (SITE_NOINDEX=1) counts no one: no tracker.
 - the page chrome (library/boreale-site, "The page chrome (v4)"): one header
   with the name's menu and the nav, the call to action (the simulator) before
@@ -37,6 +37,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "library" / "boreale-site"))
 import boreale_site as boreale  # noqa: E402
+import site_entry  # noqa: E402
 from boreale_site import check  # noqa: E402
 
 # A site's catalog may leave a text out: the English one is shown
@@ -50,7 +51,7 @@ def main():
         return 2
     out = Path(sys.argv[1])
     site_url = sys.argv[2].rstrip("/") + "/" if len(sys.argv) > 2 else None
-    site = boreale.Site("playshelf", site_url or os.environ.get("SITE_URL"))
+    site = site_entry.site(site_url or os.environ.get("SITE_URL"))
     problems, count = check.pages(out, site, apart=("simulator",), tracker=os.environ.get("SITE_NOINDEX") != "1",
                                   base=os.environ.get("SITE_BASE"), chrome=True)
     problems += boreale.check_catalogs(ROOT / "site" / "i18n", OPTIONAL)

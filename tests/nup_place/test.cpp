@@ -111,7 +111,7 @@ struct World
         server.body = body;
         lantern::ClientConfig config;
         config.origin = "https://shelf.example.org";
-        config.user_agent = "PlayShelf/test";
+        config.user_agent = "Pulka/test";
         config.platform = "switch";
         config.random = &random;
         config.clock = &clock;

@@ -5,8 +5,8 @@
  * file:line and the expression and aborts, which libFuzzer reports as a crash
  * with the input that caused it. fuzz_utf8_ok() tells whether a string is
  * valid UTF-8 (what util/safe_text.hpp promises of its output). */
-#ifndef PLAYSHELF_TESTS_FUZZ_H
-#define PLAYSHELF_TESTS_FUZZ_H
+#ifndef PULKA_TESTS_FUZZ_H
+#define PULKA_TESTS_FUZZ_H
 
 #include <stddef.h>
 #include <stdint.h>

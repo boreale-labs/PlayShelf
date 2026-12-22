@@ -8,8 +8,8 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(__file__))
 import boreale_shot as b  # noqa: E402
 
-PATH = "site/assets/shots/playshelf.webp"
-REF = "refs/heads/chore/playshelf-shot"
+PATH = "site/assets/shots/pulka.webp"
+REF = "refs/heads/chore/pulka-shot"
 
 
 class GitHub:
@@ -38,7 +38,7 @@ class GitHub:
 
 def offer(github, dry=False):
     with mock.patch.object(b, "gh", github):
-        return b.offer("PlayShelf", "v1.5.0", b"new", dry)
+        return b.offer("Pulka", "v1.5.0", b"new", dry)
 
 
 class Shot(unittest.TestCase):
@@ -62,18 +62,18 @@ class Shot(unittest.TestCase):
         self.assertEqual([(m, w) for m, w, _ in github.writes], [
             ("POST", "git/blobs"), ("POST", "git/trees"), ("POST", "git/commits"), ("POST", "git/refs"), ("POST", "pulls")])
         self.assertEqual(github.writes[2][2]["parents"], ["main-sha"])
-        self.assertEqual(github.writes[4][2]["title"], "chore(site): show PlayShelf 1.5.0 on its card")
+        self.assertEqual(github.writes[4][2]["title"], "chore(site): show Pulka 1.5.0 on its card")
 
     def test_the_open_one_is_brought_up_to_date(self):
         github = GitHub(branch=True, pr=True)
         self.assertEqual(offer(github), "updated https://x/pull/7")
         self.assertEqual([(m, w) for m, w, _ in github.writes][3:], [
-            ("PATCH", "git/refs/heads/chore/playshelf-shot"), ("PATCH", "pulls/7")])
+            ("PATCH", "git/refs/heads/chore/pulka-shot"), ("PATCH", "pulls/7")])
 
     def test_only_a_release_tag(self):
         for tag in ("main", "1.5.0", "v1.5.0-rc1"):
             with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
-                b.main(["x.webp", "out", "--name", "PlayShelf", "--tag", tag])
+                b.main(["x.webp", "out", "--name", "Pulka", "--tag", tag])
 
 
 if __name__ == "__main__":

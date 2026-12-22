@@ -2,10 +2,10 @@
 """Smoke test of the web simulator in a browser (web/README.md).
 
 Serves the built simulator (build-web/simulator/) with the headers threads
-need, opens it in headless Chromium (Playwright) and fails when PlayShelf does
+need, opens it in headless Chromium (Playwright) and fails when Pulka does
 not reach its first screen ("start-up: first screen ready" in its log, which
-the page says in <body data-playshelf="ready">), when the page throws, or
-when what the page does while PlayShelf runs does not work:
+the page says in <body data-pulka="ready">), when the page throws, or
+when what the page does while Pulka runs does not work:
 
 - a page in each kind of start: the Library, a tab of its own (tab=), no
   library server (no_demo=1), without Atmosphère;
@@ -24,11 +24,11 @@ when what the page does while PlayShelf runs does not work:
   share sheet) does not stop it; Full screen: only the screen and the pad,
   and back;
 - the service worker (web/sw.js), served without the headers as GitHub Pages
-  does: it makes the page cross-origin isolated, keeps PlayShelf's files, and
+  does: it makes the page cross-origin isolated, keeps Pulka's files, and
   the simulator starts offline.
 
 Each of them in a process and browser of its own, a few at once
-(WEB_SMOKE_JOBS, the machine's processors by default: PlayShelf runs on the
+(WEB_SMOKE_JOBS, the machine's processors by default: Pulka runs on the
 CPU, WebGL through SwiftShader), and stopped when it takes longer than any
 should (SCENARIO_S): a browser that stopped answering fails its scenario
 rather than the job's timeout.
@@ -36,7 +36,7 @@ rather than the job's timeout.
 The screens are written to <out-dir>/<name>.png (1280x720, the canvas), for
 the pull request's preview comment (.github/workflows/pages.yml), and the
 time each start took to <out-dir>/timings.json. The screens show one frozen
-moment (PLAYSHELF_SIM_NOW) with the focus glow still.
+moment (PULKA_SIM_NOW) with the focus glow still.
 
 Usage: tools/web_smoke.py <simulator-dir> <out-dir>   (needs Playwright for
 Python with Chromium; PLAYWRIGHT_CHROMIUM=<path> for a browser of its own, see chromium_path.py)
@@ -72,7 +72,7 @@ START_S = 120
 # plays for about a minute), with the others on the other cores.
 SCENARIO_S = 300
 # build.json for the service worker's server: a commit in the files' URLs.
-BUILD = {"repo": "boreale-labs/PlayShelf", "sha": "0000000smoke", "ref": "smoke", "title": "", "pr": None}
+BUILD = {"repo": "boreale-labs/Pulka", "sha": "0000000smoke", "ref": "smoke", "title": "", "pr": None}
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -137,7 +137,7 @@ def fail(msg):
 
 
 def log_text(page):
-    """What PlayShelf and the page logged (simulator.js' log lines)."""
+    """What Pulka and the page logged (simulator.js' log lines)."""
     return page.evaluate("logLines.map(([line]) => line).join('\\n')")
 
 
@@ -159,7 +159,7 @@ def open_page(page, query, what, base=None):
     while True:
         left = START_S - (time.time() - t0)
         try:
-            page.wait_for_function("document.body && ['ready', 'error'].includes(document.body.dataset.playshelf)",
+            page.wait_for_function("document.body && ['ready', 'error'].includes(document.body.dataset.pulka)",
                                    timeout=max(left, 1) * 1000)
             break
         except Exception as e:
@@ -171,7 +171,7 @@ def open_page(page, query, what, base=None):
             except Exception:
                 pass
             return False
-    if page.evaluate("document.body.dataset.playshelf") == "error":
+    if page.evaluate("document.body.dataset.pulka") == "error":
         fail(f"{what}: {page.inner_text('#overlay')}")
         print(log_text(page)[-3000:])
         return False
@@ -188,10 +188,10 @@ def shot(page, name):
     # A moment for the screen to settle (Aurore's animations last 300 ms),
     # and as long again as Aurore still holds the input (a screen opening
     # on a busy runner: the footer's hints greyed), up to 5 s; then, two
-    # frames later, the canvas as PlayShelf drew it.
+    # frames later, the canvas as Pulka drew it.
     time.sleep(1.5)
     end = time.time() + 5
-    while time.time() < end and page.evaluate("Module.ccall('playshelf_web_busy', 'number', [], [])"):
+    while time.time() < end and page.evaluate("Module.ccall('pulka_web_busy', 'number', [], [])"):
         time.sleep(0.1)
     page.evaluate("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))")
     data = page.evaluate("canvas.toDataURL('image/png')")
@@ -254,8 +254,8 @@ def tabs(new_page):
             if name == "catalogue":
                 time.sleep(2)   # its catalogue and icons, from the demo server
             shot(page, name)
-        if page.evaluate("document.body.dataset.playshelf") != "ready":
-            fail("tabs: PlayShelf stopped on the way")
+        if page.evaluate("document.body.dataset.pulka") != "ready":
+            fail("tabs: Pulka stopped on the way")
         else:
             print("ok   every tab")
 
@@ -310,7 +310,7 @@ def live(new_page):
         page.fill("[data-name=speed]", "16")
         page.click("#apply")
         if not wait_logged(page, "live: speed=16", 5) or not page.evaluate("window.notReloaded === true"):
-            fail("live: speed from the panel did not reach PlayShelf without a restart")
+            fail("live: speed from the panel did not reach Pulka without a restart")
         elif "speed=16" not in page.url:
             fail(f"live: the URL does not say speed=16 ({page.url})")
         else:
@@ -383,12 +383,12 @@ def japanese(new_page):
 def keep(new_page):
     page = new_page()
     if open_page(page, FIXED + "&keep=1", "keep"):
-        page.evaluate("Module.FS.writeFile('/playshelf_data/smoke_kept', 'kept')")
+        page.evaluate("Module.FS.writeFile('/pulka_data/smoke_kept', 'kept')")
         time.sleep(4)   # the page writes IndexedDB every 3 s
         page.evaluate("saveData()")
         time.sleep(1)
         if open_page(page, FIXED + "&keep=1", "keep (again)"):
-            kept = page.evaluate("Module.FS.readdir('/playshelf_data')")
+            kept = page.evaluate("Module.FS.readdir('/pulka_data')")
             if "smoke_kept" not in kept or "servers.json" not in kept:
                 fail(f"keep: the data folder was not kept across a reload ({kept})")
             else:
@@ -450,10 +450,10 @@ def phone(new_page):
     if max(m["screen"][3], m["dpad"][3], m["face"][3]) > 402:
         problems.append("landscape: the screen or the pad below the screen's bottom")
     # What iOS' share sheet (Add to Home Screen) can leave the page: an error
-    # of a script it may not read. Not PlayShelf's: it goes on.
+    # of a script it may not read. Not Pulka's: it goes on.
     page.evaluate("window.dispatchEvent(new ErrorEvent('error', {message: 'Script error.'}))")
-    if page.evaluate("document.body.dataset.playshelf") == "error":
-        problems.append("a 'Script error.' not of the page's stopped PlayShelf")
+    if page.evaluate("document.body.dataset.pulka") == "error":
+        problems.append("a 'Script error.' not of the page's stopped Pulka")
     # Full screen (Android): only the screen and the pad, then back.
     page.evaluate("document.addEventListener('fullscreenerror', () => { window.smokeRefused = (window.smokeRefused ?? 0) + 1; })")
     if full_screen(page, "#fullscreen", True, problems):
@@ -479,12 +479,12 @@ def service_worker(new_page):
             print("ok   service worker: isolated")
         # Its own cache, named after its scope (web/sw.js).
         cached = sw_page.evaluate(
-            "navigator.serviceWorker.ready.then((r) => caches.open('playshelf-simulator:' + new URL(r.scope).pathname))"
+            "navigator.serviceWorker.ready.then((r) => caches.open('pulka-simulator:' + new URL(r.scope).pathname))"
             ".then((c) => c.keys()).then((k) => k.map((r) => r.url))")
-        if not any("playshelf.wasm?v=" in u for u in cached) or not any("playshelf.data?v=" in u for u in cached):
-            fail(f"service worker: PlayShelf's files are not kept ({cached})")
+        if not any("pulka.wasm?v=" in u for u in cached) or not any("pulka.data?v=" in u for u in cached):
+            fail(f"service worker: Pulka's files are not kept ({cached})")
         else:
-            print("ok   service worker: PlayShelf's files kept")
+            print("ok   service worker: Pulka's files kept")
         sw_context.set_offline(True)
         if open_page(sw_page, FIXED, "offline", PAGES):
             print("ok   offline")

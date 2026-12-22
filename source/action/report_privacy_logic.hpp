@@ -4,7 +4,7 @@
 // which one it was, the same through a whole report, so its lines still read:
 //   <server-1>    the first server of servers.json (its LAN and Internet
 //                 addresses, its name, its uid and its id), <server-2> the next
-//   <source-1>    the first title database the user added (not PlayShelf's own)
+//   <source-1>    the first title database the user added (not Pulka's own)
 //   <time-1>      the first time server the user saved
 //   <console-1>   the uid of a console pinned for sharing files
 //   <server>/...  an address of a server this build does not know (any more):
@@ -43,7 +43,7 @@ std::vector<privacy::Word> words(const Known& known);
 
 // `text`, already through words(), without the hosts words() leaves, the
 // addresses of servers not known, what follows "?" in an address, and the tag
-// of a console user in the name of a save's copy. The public sites PlayShelf
+// of a console user in the name of a save's copy. The public sites Pulka
 // asks (GitHub, Nlib API…) stay. A text already cleaned comes back as it is.
 std::string hide_addresses(const std::string& text, const Known& known);
 

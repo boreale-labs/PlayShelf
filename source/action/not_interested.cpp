@@ -47,7 +47,7 @@ void start()
         return;
     }
     s_newer = library::ids_newer(text);
-    if (s_newer) aurore::Logger::warning("not_interested: {} is from a newer PlayShelf, left as it is", file());
+    if (s_newer) aurore::Logger::warning("not_interested: {} is from a newer Pulka, left as it is", file());
     s_games = library::ids_of(text, MAX_GAMES);
     klog::info("hidden", "loaded {} not-interested games from {} bytes (newer build: {})", s_games.size(), text.size(),
                s_newer);
@@ -67,7 +67,7 @@ void add(uint64_t title_id, const std::string& name)
         s_games.resize(MAX_GAMES);
     }
     klog::info("hidden", "added {:016X} ({} games)", base, s_games.size());
-    ui::notify(aurore::getStr("playshelf/not_interested/added", name), ui::Toast::Done);
+    ui::notify(aurore::getStr("pulka/not_interested/added", name), ui::Toast::Done);
     keep();
 }
 
@@ -79,7 +79,7 @@ void clear()
     }
     klog::info("hidden", "cleared {} games", s_games.size());
     s_games.clear();
-    ui::notify(aurore::getStr("playshelf/not_interested/cleared"), ui::Toast::Done);
+    ui::notify(aurore::getStr("pulka/not_interested/cleared"), ui::Toast::Done);
     keep();
 }
 

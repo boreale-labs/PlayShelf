@@ -3,7 +3,7 @@
 """Draws the pictures of the example theme folder of docs/themes.md
 (docs/examples/themes/nightfall): its backgrounds at night and at dawn, its
 logo in each variant, the picture of a game without a cover
-(playshelf/cover/placeholder), its thumbnail in the palette picker and the
+(pulka/cover/placeholder), its thumbnail in the palette picker and the
 faint pattern of its dialogs. Made here, so that the example has no
 third-party picture.
 

@@ -12,7 +12,7 @@
     iconInterpolation="linear">
 
     <ScrollView
-        title="@i18n/playshelf/dev_build/open"
+        title="@i18n/pulka/dev_build/open"
         icon="@res/img/app_icon.png"
         width="auto"
         height="auto"
@@ -49,7 +49,7 @@
                 <aurore:Label id="db_tab_r" text=" " fontSize="25.5" textColor="@theme/cadran/text3"/>
             </aurore:Box>
             <aurore:Box id="db_list" width="auto" height="auto" axis="column" alignItems="stretch"/>
-            <aurore:DetailCell id="db_sign_in" title="@i18n/playshelf/dev_build/sign_in" marginTop="24"/>
+            <aurore:DetailCell id="db_sign_in" title="@i18n/pulka/dev_build/sign_in" marginTop="24"/>
             <aurore:DetailCell id="db_back" title=" " marginTop="24"/>
             <!-- In a box of its own: a label right under a card would become
                  that card's foot (cadran::List), and how old the list is says

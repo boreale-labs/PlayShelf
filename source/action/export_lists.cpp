@@ -26,21 +26,21 @@ using Make = std::function<table_export::Table(const Words&)>;
 
 // Each column's header, by its key (export_logic): those the app says elsewhere are not said again.
 const std::pair<const char*, const char*> HEADERS[] = {
-    { "name", "playshelf/library/name" },
-    { "title_id", "playshelf/game/title_id" },
-    { "id", "playshelf/export/columns/id" },
-    { "version", "playshelf/export/columns/version" },
-    { "available_version", "playshelf/export/columns/available_version" },
-    { "update_available", "playshelf/export/columns/update_available" },
-    { "dlcs", "playshelf/game/size_dlcs" },
-    { "dlcs_missing", "playshelf/export/columns/dlcs_missing" },
-    { "size_mb", "playshelf/export/columns/size_mb" },
-    { "play_min", "playshelf/export/columns/play_min" },
-    { "last_played", "playshelf/game/last_played" },
-    { "kind", "playshelf/export/columns/kind" },
-    { "count", "playshelf/export/columns/count" },
-    { "installed", "playshelf/library/installed" },
-    { "on_server", "playshelf/export/columns/on_server" },
+    { "name", "pulka/library/name" },
+    { "title_id", "pulka/game/title_id" },
+    { "id", "pulka/export/columns/id" },
+    { "version", "pulka/export/columns/version" },
+    { "available_version", "pulka/export/columns/available_version" },
+    { "update_available", "pulka/export/columns/update_available" },
+    { "dlcs", "pulka/game/size_dlcs" },
+    { "dlcs_missing", "pulka/export/columns/dlcs_missing" },
+    { "size_mb", "pulka/export/columns/size_mb" },
+    { "play_min", "pulka/export/columns/play_min" },
+    { "last_played", "pulka/game/last_played" },
+    { "kind", "pulka/export/columns/kind" },
+    { "count", "pulka/export/columns/count" },
+    { "installed", "pulka/library/installed" },
+    { "on_server", "pulka/export/columns/on_server" },
 };
 
 // A list the user may export.
@@ -56,13 +56,13 @@ struct List
 void save(const List& list)
 {
     Words words;
-    words.title    = "PlayShelf — " + list.label;
-    words.subtitle = aurore::getStr("playshelf/export/subtitle", ui::now_stamp());
+    words.title    = "Pulka — " + list.label;
+    words.subtitle = aurore::getStr("pulka/export/subtitle", ui::now_stamp());
     words.sheet    = list.label;
-    words.yes      = "playshelf/game/yes"_i18n;
-    words.no       = "playshelf/export/no"_i18n;
-    words.update   = "playshelf/export/update"_i18n;
-    words.dlc      = "playshelf/game/size_dlcs"_i18n;
+    words.yes      = "pulka/game/yes"_i18n;
+    words.no       = "pulka/export/no"_i18n;
+    words.update   = "pulka/export/update"_i18n;
+    words.dlc      = "pulka/game/size_dlcs"_i18n;
     std::map<std::string, std::string> headers;
     for (const auto& [key, text] : HEADERS) headers[key] = aurore::getStr(text);
     words.column = [headers = std::move(headers)](const std::string& key) { return headers.at(key); };
@@ -92,31 +92,31 @@ void choose(std::vector<export_logic::Game> shown)
     std::vector<List> lists;
     const size_t      games = shown.size();
     if (!shown.empty())
-        lists.push_back({ "playshelf/tabs/library"_i18n, "export library", "library",
+        lists.push_back({ "pulka/tabs/library"_i18n, "export library", "library",
                           [shown = std::move(shown)](const Words& w) { return export_logic::library_table(shown, w); } });
     size_t missing = 0, wished = 0;
     if (const auto s = insights::now()) {
         std::vector<export_logic::ToGet> rows = to_get(*s);
         missing = rows.size();
         if (!rows.empty())
-            lists.push_back({ "playshelf/export/to_get"_i18n, "export to get", "to_get",
+            lists.push_back({ "pulka/export/to_get"_i18n, "export to get", "to_get",
                               [rows = std::move(rows)](const Words& w) { return export_logic::to_get_table(rows, w); } });
         std::vector<export_logic::Wish> wishes;
         for (const insights::Wished& w : s->wished)
             wishes.push_back({ .name = w.name, .id = w.id, .installed = w.installed, .on_server = w.found.data != nullptr });
         wished = wishes.size();
         if (!wishes.empty())
-            lists.push_back({ "playshelf/home/wishlist"_i18n, "export wishlist", "wishlist",
+            lists.push_back({ "pulka/home/wishlist"_i18n, "export wishlist", "wishlist",
                               [wishes = std::move(wishes)](const Words& w) { return export_logic::wishlist_table(wishes, w); } });
     }
     klog::info("export", "lists offered: {} game(s) shown, {} line(s) to get, {} wished", games, missing, wished);
     if (lists.empty()) {
-        ui::notify("playshelf/export/nothing"_i18n);
+        ui::notify("pulka/export/nothing"_i18n);
         return;
     }
     std::vector<std::string> labels;
     for (const List& l : lists) labels.push_back(l.label);
-    ui::pick("playshelf/export/what"_i18n, labels, 0, [lists = std::move(lists)](int index) {
+    ui::pick("pulka/export/what"_i18n, labels, 0, [lists = std::move(lists)](int index) {
         klog::info("export", "{} chosen", lists[(size_t)index].what);
         save(lists[(size_t)index]);
     });
@@ -128,10 +128,10 @@ void homebrew()
     std::vector<export_logic::Homebrew> rows = export_logic::homebrew_rows(homebrew_flow::book().all(), read ? &read->list : nullptr);
     klog::info("export", "homebrew: {} installed, a catalogue read {}", rows.size(), read != nullptr);
     if (rows.empty()) {
-        ui::notify("playshelf/export/nothing"_i18n);
+        ui::notify("pulka/export/nothing"_i18n);
         return;
     }
-    save({ "playshelf/export/homebrew"_i18n, "export homebrew", "homebrew",
+    save({ "pulka/export/homebrew"_i18n, "export homebrew", "homebrew",
            [rows = std::move(rows)](const Words& w) { return export_logic::homebrew_table(rows, w); } });
 }
 

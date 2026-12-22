@@ -50,7 +50,7 @@ void start()
         return;
     }
     s_newer = library::ids_newer(text);
-    if (s_newer) aurore::Logger::warning("rebuilt: {} is from a newer PlayShelf, left as it is", file());
+    if (s_newer) aurore::Logger::warning("rebuilt: {} is from a newer Pulka, left as it is", file());
     const std::vector<uint64_t> ids = library::ids_of(text, MAX_GAMES);
     s_games.insert(ids.begin(), ids.end());
     library::set_rebuilt(s_games);

@@ -274,7 +274,7 @@ SeedSwapApplied seedswap_apply(const std::string& sd_root, const std::string& fo
                                                          : "not a folder to add";
         return out;
     }
-    const std::string bak = path + ".playshelf.bak";
+    const std::string bak = path + ".pulka.bak";
     if (is_file(path) && !is_file(bak)) {
         std::string err;
         if (!paths::atomic_write(bak, content, &err)) {

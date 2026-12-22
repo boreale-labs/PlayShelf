@@ -2,7 +2,7 @@ name: web
 # A release's run says so: boreale-shot.yml reads it.
 run-name: ${{ inputs.release && format('web for release {0}', inputs.release) || '' }}
 
-# The web simulator (web/README.md): PlayShelf built with Emscripten, with its
+# The web simulator (web/README.md): Pulka built with Emscripten, with its
 # demo library server (tools/web_demo.cpp), then played in headless Chromium
 # (tools/web_smoke.py); and the website (site/README.md) with the simulator in
 # it. For main and for each pull request (there called by build.yml, whose
@@ -97,14 +97,14 @@ jobs:
           "$RUNNER_TEMP/playwright/bin/python" -m playwright install chromium
       - name: The simulator
         env:
-          PLAYSHELF_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-          PLAYSHELF_PR: ${{ github.event.pull_request.number }}
+          PULKA_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          PULKA_PR: ${{ github.event.pull_request.number }}
         run: |
           # After emsdk_env.sh, which unsets EM_CACHE: set before, the ports
           # were built in emsdk's own folder and the cache above stayed empty.
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
           export EM_CACHE="$HOME/.emscripten_cache"
-          make web JOBS="$(nproc)" ART_PYTHON="$RUNNER_TEMP/playwright/bin/python" CMAKE_ARGS="-DPLAYSHELF_WERROR=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"
+          make web JOBS="$(nproc)" ART_PYTHON="$RUNNER_TEMP/playwright/bin/python" CMAKE_ARGS="-DPULKA_WERROR=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"
           ccache --show-stats || true
           test -f build-web/simulator/cjk.otf || { echo "::error::no CJK font in the web build"; exit 1; }
           {
@@ -112,7 +112,7 @@ jobs:
             echo
             echo "| File | Size | Compressed |"
             echo "|---|---|---|"
-            for f in playshelf.wasm playshelf.data playshelf.js cjk.otf; do
+            for f in pulka.wasm pulka.data pulka.js cjk.otf; do
               echo "| \`$f\` | $(du -k "build-web/simulator/$f" | cut -f1) KB | $(gzip -9c "build-web/simulator/$f" | wc -c | awk '{print int($1/1024)}') KB |"
             done
           } >> "$GITHUB_STEP_SUMMARY"

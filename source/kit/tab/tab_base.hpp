@@ -17,7 +17,7 @@ class TabBase : public aurore::Box
 {
   public:
     // `refreshes`: X reads the tab again. Off for a tab that shows only
-    // PlayShelf's own settings and files, which change only from it.
+    // Pulka's own settings and files, which change only from it.
     explicit TabBase(const std::string& xml_res, bool refreshes = true);
     ~TabBase() override;
 

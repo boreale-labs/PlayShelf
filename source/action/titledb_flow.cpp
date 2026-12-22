@@ -302,8 +302,8 @@ void update()
             s_status.running = false;
             s_status.error = first;
             s_status.changed = changed;
-            if (!first.empty()) ui::notify(aurore::getStr("playshelf/titledb/failed_toast", first), ui::Toast::Info);
-            else ui::notify(changed ? "playshelf/titledb/updated"_i18n : "playshelf/titledb/current"_i18n, ui::Toast::Done);
+            if (!first.empty()) ui::notify(aurore::getStr("pulka/titledb/failed_toast", first), ui::Toast::Info);
+            else ui::notify(changed ? "pulka/titledb/updated"_i18n : "pulka/titledb/current"_i18n, ui::Toast::Done);
             tell();
         });
     });

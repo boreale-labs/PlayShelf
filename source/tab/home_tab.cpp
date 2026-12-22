@@ -68,9 +68,9 @@ std::string greeting()
     const std::time_t now = (std::time_t)dev_build_flow::now();
     std::tm           local{};
     localtime_r(&now, &local);
-    if (local.tm_hour >= 5 && local.tm_hour < 12) return "playshelf/home/hello_morning"_i18n;
-    if (local.tm_hour >= 12 && local.tm_hour < 18) return "playshelf/home/hello_afternoon"_i18n;
-    return "playshelf/home/hello_evening"_i18n;
+    if (local.tm_hour >= 5 && local.tm_hour < 12) return "pulka/home/hello_morning"_i18n;
+    if (local.tm_hour >= 12 && local.tm_hour < 18) return "pulka/home/hello_afternoon"_i18n;
+    return "pulka/home/hello_evening"_i18n;
 }
 
 uint32_t date_of(const library::Title& t)
@@ -84,7 +84,7 @@ std::string day_text(uint32_t date, bool brief = false)
 {
     const unsigned d = date % 100, m = date / 100 % 100, y = date / 10000;
     if (m < 1 || m > 12) return std::to_string(y);
-    return aurore::getStr("playshelf/game/date", d, aurore::getStr(std::format("cadran/{}/{}", brief ? "months_short" : "months", m)), y, m);
+    return aurore::getStr("pulka/game/date", d, aurore::getStr(std::format("cadran/{}/{}", brief ? "months_short" : "months", m)), y, m);
 }
 
 // A game's first genre, in the language's words ("" when none known).
@@ -101,7 +101,7 @@ void put_away(aurore::View* view, const insights::Pick& p)
 {
     const uint64_t    game_id = p.title().id;
     const std::string name = p.title().name;
-    view->registerAction("playshelf/not_interested/action"_i18n, aurore::BUTTON_X, [game_id, name](aurore::View*) {
+    view->registerAction("pulka/not_interested/action"_i18n, aurore::BUTTON_X, [game_id, name](aurore::View*) {
         klog::info("home", "X: {:016X} put away (not interested)", game_id);
         not_interested::add(game_id, name);
         return true;
@@ -121,14 +121,14 @@ std::pair<std::string, const char*> reason_text(const library::Reason& r)
         // Much played: its hours first, so a cut line keeps them.
         case Kind::Like:
             if (r.hours >= PLAYED_HOURS)
-                return { aurore::getStr("playshelf/home/because_played", insights::name_of(r.because), r.hours), "cadran/teal" };
+                return { aurore::getStr("pulka/home/because_played", insights::name_of(r.because), r.hours), "cadran/teal" };
             if (!r.traits.empty())
-                return { aurore::getStr("playshelf/home/because_like_traits", insights::name_of(r.because), r.traits), "cadran/teal" };
-            return { aurore::getStr("playshelf/home/because_like", insights::name_of(r.because)), "cadran/teal" };
-        case Kind::Series: return { aurore::getStr("playshelf/home/because_series", r.label), "cadran/teal" };
-        case Kind::Developer: return { aurore::getStr("playshelf/home/because_developer", r.label), "cadran/teal" };
+                return { aurore::getStr("pulka/home/because_like_traits", insights::name_of(r.because), r.traits), "cadran/teal" };
+            return { aurore::getStr("pulka/home/because_like", insights::name_of(r.because)), "cadran/teal" };
+        case Kind::Series: return { aurore::getStr("pulka/home/because_series", r.label), "cadran/teal" };
+        case Kind::Developer: return { aurore::getStr("pulka/home/because_developer", r.label), "cadran/teal" };
         case Kind::Genre: return { nlib_flow::genre_name(r.label), "cadran/text3" };
-        default: return { "playshelf/home/because_popular"_i18n, "cadran/text3" };
+        default: return { "pulka/home/because_popular"_i18n, "cadran/text3" };
     }
 }
 
@@ -223,16 +223,16 @@ void HomeTab::build(bool force)
     }
     this->add_hero(s);
     this->add_tiles(s);
-    this->add_played("playshelf/home/recent"_i18n, "playshelf/home/recent_line"_i18n, s.recent,
+    this->add_played("pulka/home/recent"_i18n, "pulka/home/recent_line"_i18n, s.recent,
                      [](const insights::Played& p) { return installed_flow::play_text(p.game.play_s); });
-    this->add_played("playshelf/home/tonight"_i18n, "playshelf/home/tonight_line"_i18n, s.tonight,
-                     [](const insights::Played& p) { return aurore::getStr("playshelf/game/critics_score", p.figure); });
-    this->add_played("playshelf/home/together"_i18n, "playshelf/home/together_line"_i18n, s.together, [](const insights::Played& p) {
-        return p.figure == (int)std::to_underlying(library::Together::SameScreen) ? "playshelf/filters/mode_same_screen"_i18n
-                                                                                  : "playshelf/filters/mode_coop"_i18n;
+    this->add_played("pulka/home/tonight"_i18n, "pulka/home/tonight_line"_i18n, s.tonight,
+                     [](const insights::Played& p) { return aurore::getStr("pulka/game/critics_score", p.figure); });
+    this->add_played("pulka/home/together"_i18n, "pulka/home/together_line"_i18n, s.together, [](const insights::Played& p) {
+        return p.figure == (int)std::to_underlying(library::Together::SameScreen) ? "pulka/filters/mode_same_screen"_i18n
+                                                                                  : "pulka/filters/mode_coop"_i18n;
     });
     const bool online = config::get().nlib_api;
-    if (online) this->add_banners("playshelf/installed/featured"_i18n, s.to_get, true);
+    if (online) this->add_banners("pulka/installed/featured"_i18n, s.to_get, true);
     // For the player, each with the reason that weighed most; then the
     // games of their series.
     {
@@ -242,7 +242,7 @@ void HomeTab::build(bool force)
             picks.push_back(l.pick);
             why[l.pick.title().id] = l.reason;
         }
-        this->add_covers("playshelf/home/for_you"_i18n, "playshelf/home/for_you_line"_i18n, picks, [why](const Pick& p) {
+        this->add_covers("pulka/home/for_you"_i18n, "pulka/home/for_you_line"_i18n, picks, [why](const Pick& p) {
             const auto it = why.find(p.title().id);
             if (it == why.end()) return Detail{};
             const auto [text, ink] = reason_text(it->second);
@@ -256,7 +256,7 @@ void HomeTab::build(bool force)
             in_series.push_back(l.pick);
             series_of[l.pick.title().id] = l.series;
         }
-        this->add_covers("playshelf/home/series"_i18n, "playshelf/home/series_line"_i18n, in_series, [series_of](const Pick& p) {
+        this->add_covers("pulka/home/series"_i18n, "pulka/home/series_line"_i18n, in_series, [series_of](const Pick& p) {
             const auto it = series_of.find(p.title().id);
             return Detail{ it == series_of.end() ? "" : it->second, "cadran/teal" };
         }, [](GameTile* tile, const Pick& p) { put_away(tile, p); });
@@ -264,25 +264,25 @@ void HomeTab::build(bool force)
     this->add_gaps(s.gaps);
     this->add_wished(s.wished);
     const uint32_t today = day();
-    this->add_covers("playshelf/home/added"_i18n, "playshelf/home/added_line"_i18n, s.added, [today](const Pick& p) {
+    this->add_covers("pulka/home/added"_i18n, "pulka/home/added_line"_i18n, s.added, [today](const Pick& p) {
         const long days = std::max(0L, library::days_between(insights::first_seen(p), today));
-        return Detail{ days == 0 ? "playshelf/home/added_today"_i18n
-                       : days == 1 ? "playshelf/home/added_yesterday"_i18n
-                                   : aurore::getStr("playshelf/home/added_days", days),
+        return Detail{ days == 0 ? "pulka/home/added_today"_i18n
+                       : days == 1 ? "pulka/home/added_yesterday"_i18n
+                                   : aurore::getStr("pulka/home/added_days", days),
                        "cadran/teal" };
     }, [](GameTile* tile, const Pick& p) { put_away(tile, p); });
-    if (online) this->add_banners("playshelf/home/popular"_i18n, s.popular, false, true);
-    this->add_covers("playshelf/home/trending"_i18n, "playshelf/home/trending_line"_i18n, s.trending, [](const Pick& p) {
-        return Detail{ aurore::getStr("playshelf/home/trend", popular_flow::of(p.title().id).trend), "cadran/teal" };
+    if (online) this->add_banners("pulka/home/popular"_i18n, s.popular, false, true);
+    this->add_covers("pulka/home/trending"_i18n, "pulka/home/trending_line"_i18n, s.trending, [](const Pick& p) {
+        return Detail{ aurore::getStr("pulka/home/trend", popular_flow::of(p.title().id).trend), "cadran/teal" };
     }, [](GameTile* tile, const Pick& p) { put_away(tile, p); });
-    this->add_covers("playshelf/home/local"_i18n, "playshelf/home/local_line"_i18n, s.local, [](const Pick& p) {
-        return Detail{ aurore::getStr("playshelf/home/local_share", popular_flow::reach()->share(library::base_of(p.title().id),
+    this->add_covers("pulka/home/local"_i18n, "pulka/home/local_line"_i18n, s.local, [](const Pick& p) {
+        return Detail{ aurore::getStr("pulka/home/local_share", popular_flow::reach()->share(library::base_of(p.title().id),
                                       library::language_of(aurore::Application::getLocale()))),
                        "cadran/teal" };
     }, [](GameTile* tile, const Pick& p) { put_away(tile, p); });
     if (online) {
-        if (s.month.size() >= 3) this->add_banners("playshelf/home/month"_i18n, s.month, false);
-        else this->add_banners("playshelf/home/newest"_i18n, s.newest, false);
+        if (s.month.size() >= 3) this->add_banners("pulka/home/month"_i18n, s.month, false);
+        else this->add_banners("pulka/home/newest"_i18n, s.newest, false);
     }
     this->add_coming(s.coming);
     klog::debug("home", "built: {} row(s), {} cover(s), {} banner(s), {} ms", this->rows.size(), this->tiles.size(), this->cards.size(),
@@ -303,8 +303,8 @@ void HomeTab::build(bool force)
 void HomeTab::add_welcome()
 {
     kit::Empty empty = kit::empty("home");
-    empty.title->setText("playshelf/home/welcome_title"_i18n);
-    empty.text->setText("playshelf/home/welcome_text"_i18n);
+    empty.title->setText("pulka/home/welcome_title"_i18n);
+    empty.text->setText("pulka/home/welcome_text"_i18n);
     auto* row = new aurore::Box(aurore::Axis::ROW);
     row->setMarginTop(20);
     row->setJustifyContent(aurore::JustifyContent::CENTER);
@@ -324,8 +324,8 @@ void HomeTab::add_welcome()
     };
     // Saved: the Catalogue, on its catalogue.
     auto saved = [](const std::string&) { ui::open_tab(tabs::catalogue); };
-    button("playshelf/library/add_server"_i18n, [saved]() { library_flow::add(saved); });
-    button("playshelf/library/discover"_i18n, [saved]() { library_flow::discover(saved); });
+    button("pulka/library/add_server"_i18n, [saved]() { library_flow::add(saved); });
+    button("pulka/library/discover"_i18n, [saved]() { library_flow::discover(saved); });
     kit::wrap(row);
     empty.box->addView(row);
     empty.box->setMarginTop(40);
@@ -340,16 +340,16 @@ void HomeTab::add_hero(const insights::Snapshot& s)
     auto* words = new aurore::Box(aurore::Axis::COLUMN);
     words->setGrow(1);
     words->addView(kit::display(greeting(), 34));
-    std::string line = s.console_games == 1 ? "playshelf/installed/count_one"_i18n
-                                            : aurore::getStr("playshelf/installed/count", s.console_games);
-    if (s.server_games) line += " · " + aurore::getStr("playshelf/home/server_games", s.server_games);
-    if (s.loading) line += " · " + "playshelf/library/loading"_i18n;
+    std::string line = s.console_games == 1 ? "pulka/installed/count_one"_i18n
+                                            : aurore::getStr("pulka/installed/count", s.console_games);
+    if (s.server_games) line += " · " + aurore::getStr("pulka/home/server_games", s.server_games);
+    if (s.loading) line += " · " + "pulka/library/loading"_i18n;
     aurore::Label* under = kit::label(line, 18, "cadran/text2");
     under->setMarginTop(4);
     words->addView(under);
     hero->addView(words);
-    auto* search = new ToolChip("eye", "playshelf/home/search"_i18n);
-    search->set_value("playshelf/home/search_where"_i18n);
+    auto* search = new ToolChip("eye", "pulka/home/search"_i18n);
+    search->set_value("pulka/home/search_where"_i18n);
     search->registerClickAction([](aurore::View*) {
         klog::info("home", "A: search");
         aurore::sync([]() { SearchActivity::ask(); });
@@ -408,34 +408,34 @@ void HomeTab::add_tiles(const insights::Snapshot& s)
             ui::open_tab(tabs::library);
         };
     };
-    tile(std::to_string(s.console_games), "playshelf/home/stat_games"_i18n, "gamepad", "cadran/teal",
+    tile(std::to_string(s.console_games), "pulka/home/stat_games"_i18n, "gamepad", "cadran/teal",
          library_with(library::Filter::State::Any));
     // The updates: all at once, or the Library with those games.
     const auto see_updates = library_with(library::Filter::State::ToUpdate);
-    tile(std::to_string(s.updates), "playshelf/installed/stat_updates"_i18n, "download", s.updates ? "cadran/amber" : "cadran/text2",
+    tile(std::to_string(s.updates), "pulka/installed/stat_updates"_i18n, "download", s.updates ? "cadran/amber" : "cadran/text2",
          [see_updates, n = s.updates]() {
              klog::debug("home", "updates tile: {} update(s)", n);
              if (!n) return see_updates();
-             ui::pick_actions("playshelf/installed/stat_updates"_i18n,
-                              { ui::Choice("playshelf/home/update_all"_i18n, []() {
+             ui::pick_actions("pulka/installed/stat_updates"_i18n,
+                              { ui::Choice("pulka/home/update_all"_i18n, []() {
                                     klog::info("home", "action: update all");
                                     insights::update_all();
                                 }, "download"),
-                                ui::Choice("playshelf/home/see_list"_i18n, see_updates, "list") });
+                                ui::Choice("pulka/home/see_list"_i18n, see_updates, "list") });
          });
-    tile(std::to_string(s.dlcs), "playshelf/installed/stat_dlcs"_i18n, "plus", s.dlcs ? "cadran/amber" : "cadran/text2",
+    tile(std::to_string(s.dlcs), "pulka/installed/stat_dlcs"_i18n, "plus", s.dlcs ? "cadran/amber" : "cadran/text2",
          library_with(library::Filter::State::DlcsMissing));
     // The server's homebrew with an update: only while there is one.
     if (const size_t updates = homebrew_flow::updates_count())
-        tile(std::to_string(updates), "playshelf/home/stat_homebrew"_i18n, "download", "cadran/amber", []() {
+        tile(std::to_string(updates), "pulka/home/stat_homebrew"_i18n, "download", "cadran/amber", []() {
             klog::info("home", "homebrew updates tile opened");
             LibraryTab::preset_homebrew();
             ui::open_tab(tabs::library);
         });
-    tile(std::to_string(s.downloads), "playshelf/home/stat_downloads"_i18n, "history", s.downloads ? "cadran/teal" : "cadran/text2",
+    tile(std::to_string(s.downloads), "pulka/home/stat_downloads"_i18n, "history", s.downloads ? "cadran/teal" : "cadran/text2",
          []() { ui::open_tab(tabs::downloads); });
     if (s.space.known)
-        tile(library_flow::size_text(s.space.free), "playshelf/home/stat_free"_i18n, "folder",
+        tile(library_flow::size_text(s.space.free), "pulka/home/stat_free"_i18n, "folder",
              insights::nearly_full(s.space) ? "cadran/amber" : "cadran/text2", []() { StorageActivity::open(); });
     content->addView(row);
 }
@@ -487,12 +487,12 @@ void HomeTab::add_banners(const std::string& title, const std::vector<Pick>& pic
         if (!genre.empty()) line += (line.empty() ? "" : " · ") + genre;
         card->set_line(line);
         if (to_get)
-            card->set_kicker(st.update_available ? "playshelf/library/update_available"_i18n
-                             : st.dlcs_missing == 1 ? "playshelf/installed/dlcs_missing_one"_i18n
-                                                    : aurore::getStr("playshelf/installed/dlcs_missing", st.dlcs_missing),
+            card->set_kicker(st.update_available ? "pulka/library/update_available"_i18n
+                             : st.dlcs_missing == 1 ? "pulka/installed/dlcs_missing_one"_i18n
+                                                    : aurore::getStr("pulka/installed/dlcs_missing", st.dlcs_missing),
                              "cadran/amber");
         else if (date_of(t) >= recent)
-            card->set_kicker("playshelf/library/new"_i18n, "cadran/teal");
+            card->set_kicker("pulka/library/new"_i18n, "cadran/teal");
         const auto   data = p.data;
         const size_t index = p.index;
         card->registerClickAction([data, index](aurore::View*) {
@@ -628,13 +628,13 @@ void HomeTab::add_wished(const std::vector<insights::Wished>& wished)
 {
     if (wished.empty()) return;
     klog::debug("home", "wishlist row: {} game(s)", wished.size());
-    aurore::Box* row = this->add_row("playshelf/home/wishlist"_i18n, "playshelf/home/wishlist_line"_i18n, GameTile::WIDTH + 64);
+    aurore::Box* row = this->add_row("pulka/home/wishlist"_i18n, "pulka/home/wishlist_line"_i18n, GameTile::WIDTH + 64);
     for (const insights::Wished& w : wished) {
         GameTile* tile = nullptr;
         if (w.found.data) {
             tile = new GameTile();
             tile->set_name(w.name);
-            tile->set_detail(w.installed ? "playshelf/library/installed"_i18n : w.found.data->server.name);
+            tile->set_detail(w.installed ? "pulka/library/installed"_i18n : w.found.data->server.name);
             tile->set_detail_color(w.installed ? "cadran/text3" : "cadran/teal");
             const auto   data = w.found.data;
             const size_t index = w.found.index;
@@ -647,16 +647,16 @@ void HomeTab::add_wished(const std::vector<insights::Wished>& wished)
             this->show_icon(w.id);
         } else {
             // On no server yet: A takes it off the list.
-            tile = this->lone_tile(w.id, w.name, { "playshelf/home/wish_waiting"_i18n, "cadran/text3" });
+            tile = this->lone_tile(w.id, w.name, { "pulka/home/wish_waiting"_i18n, "cadran/text3" });
             const uint64_t    game_id = w.id;
             const std::string name = w.name;
             tile->registerClickAction([game_id, name](aurore::View*) {
                 klog::info("home", "A: wished game {:016X} not on a server yet", game_id);
-                ui::pick_actions(name, { ui::Choice("playshelf/wishlist/remove"_i18n, [game_id, name]() {
+                ui::pick_actions(name, { ui::Choice("pulka/wishlist/remove"_i18n, [game_id, name]() {
                                              klog::info("home", "action: {:016X} off the wishlist", game_id);
                                              wishlist::toggle(game_id, name);
                                          }, "trash") },
-                                 "playshelf/home/wish_waiting_long"_i18n);
+                                 "pulka/home/wish_waiting_long"_i18n);
                 return true;
             });
         }
@@ -668,7 +668,7 @@ void HomeTab::add_coming(const std::vector<insights::Coming>& coming)
 {
     if (coming.empty()) return;
     klog::debug("home", "coming row: {} game(s)", coming.size());
-    aurore::Box* row = this->add_row("playshelf/home/coming"_i18n, "playshelf/home/coming_line"_i18n, GameTile::WIDTH + 64);
+    aurore::Box* row = this->add_row("pulka/home/coming"_i18n, "pulka/home/coming_line"_i18n, GameTile::WIDTH + 64);
     for (const insights::Coming& c : coming) {
         GameTile* tile = this->lone_tile(c.id, c.name, { day_text(c.date, true), "cadran/teal" });
         if (wishlist::has(c.id)) tile->set_badge("heart", "cadran/pink");
@@ -680,7 +680,7 @@ void HomeTab::add_coming(const std::vector<insights::Coming>& coming)
             const bool on = wishlist::has(game_id);
             klog::info("home", "A: {:016X} chosen, on the wishlist {}", game_id, on);
             ui::pick_actions(name,
-                             { ui::Choice(on ? "playshelf/wishlist/remove"_i18n : "playshelf/wishlist/add"_i18n,
+                             { ui::Choice(on ? "pulka/wishlist/remove"_i18n : "pulka/wishlist/add"_i18n,
                                           [game_id, name]() {
                                               klog::info("home", "action: wishlist toggled for {:016X}", game_id);
                                               wishlist::toggle(game_id, name);
@@ -696,7 +696,7 @@ void HomeTab::add_gaps(const std::vector<insights::SeriesGap>& gaps)
 {
     if (gaps.empty()) return;
     klog::debug("home", "series gaps row: {} game(s)", gaps.size());
-    aurore::Box* row = this->add_row("playshelf/home/series_gap"_i18n, "playshelf/home/series_gap_line"_i18n, GameTile::WIDTH + 64);
+    aurore::Box* row = this->add_row("pulka/home/series_gap"_i18n, "pulka/home/series_gap_line"_i18n, GameTile::WIDTH + 64);
     for (const insights::SeriesGap& g : gaps) {
         GameTile* tile = this->lone_tile(g.id, g.name, { g.series, "cadran/teal" });
         if (wishlist::has(g.id)) tile->set_badge("heart", "cadran/pink");
@@ -707,7 +707,7 @@ void HomeTab::add_gaps(const std::vector<insights::SeriesGap>& gaps)
             const bool on = wishlist::has(game_id);
             klog::info("home", "A: {:016X} chosen, on the wishlist {}", game_id, on);
             ui::pick_actions(name,
-                             { ui::Choice(on ? "playshelf/wishlist/remove"_i18n : "playshelf/wishlist/add"_i18n,
+                             { ui::Choice(on ? "pulka/wishlist/remove"_i18n : "pulka/wishlist/add"_i18n,
                                           [game_id, name]() {
                                               klog::info("home", "action: wishlist toggled for {:016X}", game_id);
                                               wishlist::toggle(game_id, name);

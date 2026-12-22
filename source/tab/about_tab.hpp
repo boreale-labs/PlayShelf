@@ -1,4 +1,4 @@
-// AboutTab — the installed PlayShelf and help with it, in boreale-kit's order:
+// AboutTab — the installed Pulka and help with it, in boreale-kit's order:
 // its card (the mark, the name, the version; Ⓐ opens every version's release
 // notes, seven presses of Ⓨ turn the developer tools on), the updates (check
 // now, every day, and how), Help (Help & diagnostics, HelpTab; Developer,

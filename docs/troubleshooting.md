@@ -6,8 +6,8 @@ What to do when a catalogue cannot be read, a server is not found, a download fa
 
 *The catalogue could not be read*, with the reason:
 
-- **Not signed in**: sign in from the question PlayShelf asks or from the server's profile. See [Pairing](servers.md#pairing).
-- **your session was closed**: the server no longer accepts this console, because it was removed there or its access ran out. Sign in again when PlayShelf offers to.
+- **Not signed in**: sign in from the question Pulka asks or from the server's profile. See [Pairing](servers.md#pairing).
+- **your session was closed**: the server no longer accepts this console, because it was removed there or its access ran out. Sign in again when Pulka offers to.
 - **refused (the server's key is not the one pinned)**: the server was reinstalled or given another certificate. Choose *Sign out* in the server's profile, then sign in again after comparing the new key. See [Certificates](servers.md#certificates).
 - **another server than the one that was paired**: the address now answers with another server; check it, or pair again.
 - **the server does not speak Lantern**: the address is not a Lantern server's. A server of another kind needs a [bridge](https://github.com/boreale-labs/lantern-bridge).
@@ -34,7 +34,7 @@ The package says why, with what to do: see [When a download stops](downloads.md#
 
 ## Names or icons are missing
 
-A game known only by its file name takes its name and icon from the title database: *Preferences › Title database › Download*, then **Update now** from time to time. A source that fails says so under *Sources*, with the reason. An icon still missing comes from Nlib API when the console is online and *Icons and game pages from Nlib API* is on; a game it does not know is asked again only once PlayShelf restarts. A source whose version is a date more than 45 days old says *not updated for N days* on its line: it has stopped publishing, so games released since are missing its names (update does not help; Nlib API or the server's own names fill in).
+A game known only by its file name takes its name and icon from the title database: *Preferences › Title database › Download*, then **Update now** from time to time. A source that fails says so under *Sources*, with the reason. An icon still missing comes from Nlib API when the console is online and *Icons and game pages from Nlib API* is on; a game it does not know is asked again only once Pulka restarts. A source whose version is a date more than 45 days old says *not updated for N days* on its line: it has stopped publishing, so games released since are missing its names (update does not help; Nlib API or the server's own names fill in).
 
 ## Sending a report
 
@@ -48,12 +48,12 @@ A crash is saved as a crash file, which the next start says and offers to send.
 
 ## The journal
 
-*Preferences › Logs* sets what PlayShelf writes down while it runs, in one file per start under `logs/sessions/` on the SD card:
+*Preferences › Logs* sets what Pulka writes down while it runs, in one file per start under `logs/sessions/` on the SD card:
 
 - **Level recorded**: *Error*, *Warning* and *Info* (the default) are always offered. *Debug* (the steps, with their durations and codes) and *Verbose* (every exchange and value) appear with developer mode on; turning developer mode off brings the level back to *Info*. A bug report with Debug is far easier to read.
 - **Size of a journal file** (256 KB to 2 MB) and **Older files kept** (1 to 10): a file that reaches its size is closed and a new one starts, the older ones beyond the number kept are deleted.
 - **Reports kept**, **Delete reports after** and **Space for reports**: how many diagnostic reports and crash files stay, by number, age and size.
-- **Open the app's journal** shows this start's lines as a terminal would: the time, a letter for the level (in a colour), the module, the text, the newest at the bottom. **Y** chooses the level shown, **X** the module, the side panel searches, follows the newest lines live (and pauses), jumps to the next error, exports what is shown (as CSV, JSON, XLSX or PDF, in PlayShelf's `exports/` folder on the SD card) or shares it as a GitHub gist; **A** on a line shows it whole.
+- **Open the app's journal** shows this start's lines as a terminal would: the time, a letter for the level (in a colour), the module, the text, the newest at the bottom. **Y** chooses the level shown, **X** the module, the side panel searches, follows the newest lines live (and pauses), jumps to the next error, exports what is shown (as CSV, JSON, XLSX or PDF, in Pulka's `exports/` folder on the SD card) or shares it as a GitHub gist; **A** on a line shows it whole.
 
 The journal never holds a password, a token or a link's query.
 

@@ -21,15 +21,15 @@
             axis="column"
             alignItems="stretch">
 
-            <aurore:Header title="@i18n/playshelf/library/section_server" marginBottom="8"/>
-            <aurore:DetailCell id="sv_name" title="@i18n/playshelf/library/name"/>
-            <aurore:DetailCell id="sv_lan" title="@i18n/playshelf/library/lan_url"/>
-            <aurore:DetailCell id="sv_wan" title="@i18n/playshelf/library/wan_url"/>
-            <aurore:DetailCell id="sv_connection" title="@i18n/playshelf/library/connection"/>
-            <aurore:Header title="@i18n/playshelf/pairing/section" marginTop="24" marginBottom="8"/>
-            <aurore:DetailCell id="sv_pairing" title="@i18n/playshelf/pairing/state"/>
-            <aurore:DetailCell id="sv_save" title="@i18n/playshelf/library/save" marginTop="24"/>
-            <aurore:DetailCell id="sv_delete" title="@i18n/playshelf/library/delete" marginTop="12"/>
+            <aurore:Header title="@i18n/pulka/library/section_server" marginBottom="8"/>
+            <aurore:DetailCell id="sv_name" title="@i18n/pulka/library/name"/>
+            <aurore:DetailCell id="sv_lan" title="@i18n/pulka/library/lan_url"/>
+            <aurore:DetailCell id="sv_wan" title="@i18n/pulka/library/wan_url"/>
+            <aurore:DetailCell id="sv_connection" title="@i18n/pulka/library/connection"/>
+            <aurore:Header title="@i18n/pulka/pairing/section" marginTop="24" marginBottom="8"/>
+            <aurore:DetailCell id="sv_pairing" title="@i18n/pulka/pairing/state"/>
+            <aurore:DetailCell id="sv_save" title="@i18n/pulka/library/save" marginTop="24"/>
+            <aurore:DetailCell id="sv_delete" title="@i18n/pulka/library/delete" marginTop="12"/>
 
         </aurore:Box>
 

@@ -127,7 +127,7 @@ void rebuild_locked()
     }
     // Never in the clear where HTTPS is to be had: the others would be told this console is not what it was.
     if (lantern_app::PeerTls::available() && !open_tls_locked()) return;
-    s_responder = std::make_unique<lantern_app::PeerResponder>(s_book, paths::sd_root(), "PlayShelf", s_clock, s_tls);
+    s_responder = std::make_unique<lantern_app::PeerResponder>(s_book, paths::sd_root(), "Pulka", s_clock, s_tls);
     s_responder->set_enabled(true);
     s_responder->set_allowed(free_comm::allowed);
     s_server = std::make_unique<lantern_app::PeerServer>(*s_responder, lantern::discovery_port, lantern_app::PEER_PORT);
@@ -185,19 +185,19 @@ aurore::View* fingerprint_view(const std::string& what, const std::string& text,
 std::string question_text(const lantern_app::PeerQuestion& q)
 {
     const std::string who = q.name.empty() ? q.host : q.name + " (" + q.host + ")";
-    const char*       key = "playshelf/peers/unprotected";
+    const char*       key = "pulka/peers/unprotected";
     switch (q.state) {
         case lantern::PeerState::known:
-        case lantern::PeerState::first_sight: key = "playshelf/peers/first_sight"; break;
-        case lantern::PeerState::unpinnable: key = "playshelf/peers/unpinnable"; break;
-        case lantern::PeerState::changed: key = "playshelf/peers/changed"; break;
-        case lantern::PeerState::downgraded: key = "playshelf/peers/downgraded"; break;
+        case lantern::PeerState::first_sight: key = "pulka/peers/first_sight"; break;
+        case lantern::PeerState::unpinnable: key = "pulka/peers/unpinnable"; break;
+        case lantern::PeerState::changed: key = "pulka/peers/changed"; break;
+        case lantern::PeerState::downgraded: key = "pulka/peers/downgraded"; break;
         case lantern::PeerState::unprotected: break;
     }
-    std::string text = "playshelf/peers/ask"_i18n + "\n\n" + aurore::getStr(key, who);
-    if (!q.can_pin) text += " " + "playshelf/peers/no_uid"_i18n;
-    if (q.shown) text += "\n\n" + "playshelf/peers/compare"_i18n;
-    return text + "\n\n" + "playshelf/peers/fallback"_i18n;
+    std::string text = "pulka/peers/ask"_i18n + "\n\n" + aurore::getStr(key, who);
+    if (!q.can_pin) text += " " + "pulka/peers/no_uid"_i18n;
+    if (q.shown) text += "\n\n" + "pulka/peers/compare"_i18n;
+    return text + "\n\n" + "pulka/peers/fallback"_i18n;
 }
 
 // On the UI thread. `answer` is written once, by the button chosen.
@@ -209,9 +209,9 @@ void show_question(const lantern_app::PeerQuestion& q, const std::shared_ptr<std
         auto* below = new aurore::Box(aurore::Axis::COLUMN);
         below->setAlignItems(aurore::AlignItems::CENTER);
         if (q.shown)
-            below->addView(fingerprint_view("playshelf/peers/key_now"_i18n, fingerprint(*q.shown), 36, "cadran/text"));
+            below->addView(fingerprint_view("pulka/peers/key_now"_i18n, fingerprint(*q.shown), 36, "cadran/text"));
         if (q.pinned) {
-            aurore::View* before = fingerprint_view("playshelf/peers/key_before"_i18n, fingerprint(*q.pinned), 26, "cadran/text2");
+            aurore::View* before = fingerprint_view("pulka/peers/key_before"_i18n, fingerprint(*q.pinned), 26, "cadran/text2");
             before->setMarginTop(14);
             below->addView(before);
         }
@@ -220,9 +220,9 @@ void show_question(const lantern_app::PeerQuestion& q, const std::shared_ptr<std
         dialog = ui::dialog(question_text(q));
     }
     // The first has the focus: a press too many refuses.
-    dialog->addButton("playshelf/peers/refuse"_i18n, say(lantern::PeerChoice::refuse));
-    dialog->addButton("playshelf/peers/once"_i18n, say(lantern::PeerChoice::trust_once));
-    if (q.can_pin) dialog->addButton("playshelf/peers/pin"_i18n, say(lantern::PeerChoice::pin));
+    dialog->addButton("pulka/peers/refuse"_i18n, say(lantern::PeerChoice::refuse));
+    dialog->addButton("pulka/peers/once"_i18n, say(lantern::PeerChoice::trust_once));
+    if (q.can_pin) dialog->addButton("pulka/peers/pin"_i18n, say(lantern::PeerChoice::pin));
     ui::on_cancel(dialog, say(lantern::PeerChoice::refuse));
     dialog->open();
 }

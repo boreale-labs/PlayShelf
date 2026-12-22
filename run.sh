@@ -1,13 +1,13 @@
 #!/usr/bin/env sh
-# run.sh — build PlayShelf in the devkitPro Docker image, and optionally
+# run.sh — build Pulka in the devkitPro Docker image, and optionally
 # push it to a Switch running hbmenu's netloader (in hbmenu, press Y first).
 #
 # Usage:
-#   ./run.sh                  build only -> ./playshelf.nro
+#   ./run.sh                  build only -> ./pulka.nro
 #   ./run.sh <switch-ip>      build, then nxlink to that IP and stream stdout back
 #   ./run.sh -a <switch-ip>   same
 #   ./run.sh clean            run `make clean` in the container
-#   ./run.sh dist             build the SD-card zip (playshelf.zip)
+#   ./run.sh dist             build the SD-card zip (pulka.zip)
 #
 # Needs Docker. The devkitpro/devkita64 image is pulled automatically on first use,
 # at the digest CI builds the releases with: read from the `image:` line of
@@ -41,7 +41,7 @@ ip=$1
 [ "$ip" = "-a" ] && ip=$2
 
 if [ -z "$ip" ]; then
-    echo ">> built ./playshelf.nro  (no Switch IP given — skipping nxlink)"
+    echo ">> built ./pulka.nro  (no Switch IP given — skipping nxlink)"
     echo "   to push:  ./run.sh <switch-ip>     (open hbmenu and press Y first)"
     exit 0
 fi
@@ -49,4 +49,4 @@ fi
 echo ">> nxlink -> $ip   (press Y in hbmenu if you haven't; Ctrl-C to stop the log)"
 # --network host lets the container (OrbStack's VM) reach the Switch on the LAN
 # and receive the stdout/stderr stream back.
-dkp --network host "$IMG" nxlink -s -a "$ip" playshelf.nro
+dkp --network host "$IMG" nxlink -s -a "$ip" pulka.nro

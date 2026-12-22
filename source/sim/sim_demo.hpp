@@ -12,7 +12,7 @@
 // and the console's first games (dir()/console/, put on the simulated
 // console by start() on a first start).
 // The web simulator packages the folder with the page; the desktop one reads
-// it where `make desktop` made it (PLAYSHELF_DEMO_DIR, CMakeLists.txt),
+// it where `make desktop` made it (PULKA_DEMO_DIR, CMakeLists.txt),
 // its other addresses on the network (util/http's stand-in).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
@@ -24,7 +24,7 @@
 namespace sim_demo
 {
 
-constexpr const char* DEMO_ORIGIN = "https://demo.playshelf.example";
+constexpr const char* DEMO_ORIGIN = "https://demo.pulka.example";
 constexpr const char* INSIGHTS_BASE = "https://cdn.jsdelivr.net/gh/boreale-labs/Atlas@data/";
 constexpr const char* NLIB_BASE = "https://api.nlib.cc/nx/";
 constexpr const char* TITLEDB_URL = "https://nx-meta.nlib.cc/index.json";
@@ -39,7 +39,7 @@ bool serves(const std::string& url);
 
 // The demo's answers, as util/http's functions of the same names give
 // theirs (each "simulated: no connection" for an address it does not
-// serve): its server's at PLAYSHELF_SIM_SPEED KB/s (96 unless set; 0: at
+// serve): its server's at PULKA_SIM_SPEED KB/s (96 unless set; 0: at
 // once), so a download is seen going, the other services' at once.
 [[nodiscard]] http::Result<http::Reply> get(const std::string& url, size_t max_bytes, long timeout_s,
                                             const http::Headers& headers);
@@ -62,9 +62,9 @@ bool call(const std::string& url, const http::Call& c, const http::Headers& head
 
 // At a start, before the servers and the console's games are read, the
 // demo built: on the desktop, its answers in place of the network's
-// (http::set_stand_in). Then, unless PLAYSHELF_SIM_NO_DEMO: its packages,
+// (http::set_stand_in). Then, unless PULKA_SIM_NO_DEMO: its packages,
 // signed with the host tests' key, installed as a console's would
-// (PLAYSHELF_SIM_SIGNED, unless set; the web page sets it itself); and on a
+// (PULKA_SIM_SIGNED, unless set; the web page sets it itself); and on a
 // first start (no servers.json yet):
 // its server in servers.json, sys-patch on the simulated SD card (its
 // packages install without the question a console with no patches gets),

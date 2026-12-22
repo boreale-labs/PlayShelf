@@ -1,7 +1,7 @@
 // filter_sheet — the sheet the Catalogue and the Library filter their games
 // with (library::Filter): a genre and a publisher among those the games'
 // facts know (action/nlib_flow: gathered as games show, so a game not known
-// yet matches none), how many play, the language PlayShelf speaks, what the
+// yet matches none), how many play, the language Pulka speaks, what the
 // console has of them, demos hidden; and the order, for the Library. Each
 // choice applied at once, the sheet open again on it; Clear when one is set.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).

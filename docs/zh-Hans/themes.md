@@ -1,14 +1,14 @@
-<!-- translated from docs/themes.md, sha256 35a194f5636a -->
+<!-- translated from docs/themes.md, sha256 a14e560bbeca -->
 # 主题
 
-PlayShelf 的所有颜色都取自它的主题：先是浅色或深色主题，再在上面叠加一套**配色**。配色可以是 PlayShelf 自己的、随它附带的某一套，或者是你自己的主题：一个颜色文件，或者一个同时带有图片（背景、标志、没有封面的游戏的图片、装饰）的文件夹。更改会立即在所有画面上生效，无需重新启动。
+Pulka 的所有颜色都取自它的主题：先是浅色或深色主题，再在上面叠加一套**配色**。配色可以是 Pulka 自己的、随它附带的某一套，或者是你自己的主题：一个颜色文件，或者一个同时带有图片（背景、标志、没有封面的游戏的图片、装饰）的文件夹。更改会立即在所有画面上生效，无需重新启动。
 
 ## 选择配色
 
 *偏好设置 › 配色*列出：
 
-- **默认**：PlayShelf 自己的颜色，海军蓝或冷白色。
-- 随 PlayShelf 附带的配色：
+- **默认**：Pulka 自己的颜色，海军蓝或冷白色。
+- 随 Pulka 附带的配色：
 
   | 配色 | 主题 | 外观 |
   |---|---|---|
@@ -26,20 +26,20 @@ PlayShelf 的所有颜色都取自它的主题：先是浅色或深色主题，�
 
 季节和节日还有一些粒子，在画面后面轻轻飘动：冬季和圣诞节是雪，春季是花瓣，秋季是树叶，万圣节是余烬，跨年夜是彩纸，情人节是爱心，农历新年是金色的火花（夏季没有）。它们只在允许动态效果时才会移动：当*偏好设置 › 视觉效果*为*减少动态效果*，或为*自动*而主机在手持状态时，配色会不带粒子显示。一分钟内没有按任何按键，它们会淡出并停下，下一次按键时再回来。
 
-同一份列表也在*偏好设置 › 主题*的末尾，以及标题栏的主题按钮中（或按 **−**，然后选择*主题*）。只为一个主题制作的配色（海洋、沙色、高对比度的两套）也会让 PlayShelf 切换到那个主题；为两个主题制作的配色则随*偏好设置 › 主题*变化。之后选择另一个主题时，配色也会随之改变：如果有对应的另一半，就换成它（高对比度浅色和高对比度深色），否则回到“默认”；主题选择器会事先说明是哪一种。这个选择保存在 [`config.json`](../config.md)（`theme_file`）中。
+同一份列表也在*偏好设置 › 主题*的末尾，以及标题栏的主题按钮中（或按 **−**，然后选择*主题*）。只为一个主题制作的配色（海洋、沙色、高对比度的两套）也会让 Pulka 切换到那个主题；为两个主题制作的配色则随*偏好设置 › 主题*变化。之后选择另一个主题时，配色也会随之改变：如果有对应的另一半，就换成它（高对比度浅色和高对比度深色），否则回到“默认”；主题选择器会事先说明是哪一种。这个选择保存在 [`config.json`](../config.md)（`theme_file`）中。
 
 ## 你自己的主题
 
-主题是一个名称以 `.theme` 结尾的小文本文件；如果带有图片，则是一个文件夹，里面有它的文件（名为 `theme.theme`）和它的图片（[见下文](#主题文件夹和图片)）。把它放进 PlayShelf 数据文件夹的 `themes` 文件夹：
+主题是一个名称以 `.theme` 结尾的小文本文件；如果带有图片，则是一个文件夹，里面有它的文件（名为 `theme.theme`）和它的图片（[见下文](#主题文件夹和图片)）。把它放进 Pulka 数据文件夹的 `themes` 文件夹：
 
-- 在主机上：`sd:/config/playshelf/themes/`（请自己创建这个文件夹：PlayShelf 不会创建）；
-- 在桌面模拟器中：`playshelf_data/themes/`，与 `config.json` 放在一起。
+- 在主机上：`sd:/config/pulka/themes/`（请自己创建这个文件夹：Pulka 不会创建）；
+- 在桌面模拟器中：`pulka_data/themes/`，与 `config.json` 放在一起。
 
-然后重新打开*偏好设置 › 配色*：主题会以它的 `name` 出现在列表中。PlayShelf 完全无法读取的文件会被排除在列表之外；无法读取的行会被跳过。无论哪种情况，出错的地方（文件和行）都会写入本次运行的日志（数据文件夹中的 `logs/sessions/`），当某段文字在它的背景上难以阅读时，还会附上警告。
+然后重新打开*偏好设置 › 配色*：主题会以它的 `name` 出现在列表中。Pulka 完全无法读取的文件会被排除在列表之外；无法读取的行会被跳过。无论哪种情况，出错的地方（文件和行）都会写入本次运行的日志（数据文件夹中的 `logs/sessions/`），当某段文字在它的背景上难以阅读时，还会附上警告。
 
 ### 最短的主题
 
-三行：名称、它所基于的主题，以及一个强调色。其余的 PlayShelf 会自己推算（焦点框、开关、按钮、选中的标签页），并保证文字清晰可读。
+三行：名称、它所基于的主题，以及一个强调色。其余的 Pulka 会自己推算（焦点框、开关、按钮、选中的标签页），并保证文字清晰可读。
 
 ```ini
 name = Mint
@@ -77,17 +77,17 @@ danger = #ff6b6b
 - `@include other.inc` 会在该位置读入文件夹中另一个文件的各行（把它命名为 `.inc`，这样它就不会出现在列表中）。
 - 以 `#` 开头的行是注释；后面的行覆盖前面的行。
 
-### PlayShelf 自己的颜色
+### Pulka 自己的颜色
 
 除了 Aurore 的键之外，文件还可以设置加载画面上表盘的颜色：
 
 | 键 | 作用 |
 |---|---|
-| `playshelf/dial/line` | 它的圆环和分钟刻度，绘制得很淡 |
-| `playshelf/dial/track` | 一天的轨道 |
-| `playshelf/dial/teal` | 它的光晕和一天的弧线，很淡 |
+| `pulka/dial/line` | 它的圆环和分钟刻度，绘制得很淡 |
+| `pulka/dial/track` | 一天的轨道 |
+| `pulka/dial/teal` | 它的光晕和一天的弧线，很淡 |
 
-加载画面的其余部分采用主题的背景（或它的背景图片）和文字。PlayShelf 的标志保持它自己的颜色，除非主题带来了自己的标志（见下文）。
+加载画面的其余部分采用主题的背景（或它的背景图片）和文字。Pulka 的标志保持它自己的颜色，除非主题带来了自己的标志（见下文）。
 
 ### 一个文件中的两个主题
 
@@ -102,14 +102,14 @@ background = #f1f4ee
 surface = #ffffff
 text = #1d2a1f
 accent = #2f7d4a
-playshelf/dial/line = #1d2a1f
+pulka/dial/line = #1d2a1f
 
 [dark]
 background = #121a14
 surface = #1a251c
 text = #e6efe7
 accent = #6fcf8f
-playshelf/dial/teal = #6fcf8f
+pulka/dial/teal = #6fcf8f
 ```
 
 ## 主题文件夹和图片
@@ -117,7 +117,7 @@ playshelf/dial/teal = #6fcf8f
 带图片的主题是 `themes/` 中的一个文件夹，以主题命名，里面有它的文件 `theme.theme` 和它的图片（PNG 或 JPEG），放在它旁边或子文件夹中：
 
 ```
-config/playshelf/themes/
+config/pulka/themes/
 ├── mint.theme          # 单个文件
 └── nightfall/          # 主题文件夹
     ├── theme.theme
@@ -138,13 +138,13 @@ config/playshelf/themes/
 
 内容杂乱或很亮的图片需要更浓的薄纱（0.5 到 0.7）。当文字在图片及其薄纱之上难以阅读时，本次运行的日志会发出警告。
 
-**标志、图标和 PlayShelf 的图片**
+**标志、图标和 Pulka 的图片**
 
 | 键 | 作用 |
 |---|---|
-| `logo` | PlayShelf 在标题栏和“关于”中的标记，以及它在加载画面上的图标，适配到它们的方框中 |
+| `logo` | Pulka 在标题栏和“关于”中的标记，以及它在加载画面上的图标，适配到它们的方框中 |
 | `icon.<name>` | 各个画面的图标之一（`settings`、`info`、`gamepad`…：[名称列表](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#logos-and-images)）；`icon.<name>.tint = true` 会绘制白色（或黑色）的形状，并采用图标当前的颜色 |
-| `image.playshelf/cover/placeholder` | 没有封面的游戏的图片（[PlayShelf 自带的图片](#playshelf-自带的图片)） |
+| `image.pulka/cover/placeholder` | 没有封面的游戏的图片（[Pulka 自带的图片](#pulka-自带的图片)） |
 | `preview` | 主题在配色列表中的缩略图，取代它的颜色色板：一张方形图片，至少 72 × 72 |
 
 **装饰**
@@ -161,19 +161,19 @@ config/playshelf/themes/
 
 粒子遵循与季节配色相同的规则（见上文）：它们只在允许动态效果时才会移动，在*减少动态效果*下，或在*自动*下手持时都不会动，并在一分钟没有按任何按键后停下。Aurore 的[主题指南](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#theme-folders-and-pictures)有每一个细节。
 
-### PlayShelf 自带的图片
+### Pulka 自带的图片
 
-主题文件夹（见上文）可以替换 PlayShelf 的这些图片（`image.<key> = file.png`，位于主题的文件夹中，PNG 或 JPEG）：
+主题文件夹（见上文）可以替换 Pulka 的这些图片（`image.<key> = file.png`，位于主题的文件夹中，PNG 或 JPEG）：
 
 | 键 | 作用 | 没有它时 |
 |---|---|---|
-| `playshelf/cover/placeholder` | 没有封面的游戏在游戏库、目录、主页标签页、下载和它的页面中显示的内容：图片填满封面的方框（边缘被裁掉，居中，圆角）；最大 512 × 512 | 封面底板上的一个游戏手柄 |
+| `pulka/cover/placeholder` | 没有封面的游戏在游戏库、目录、主页标签页、下载和它的页面中显示的内容：图片填满封面的方框（边缘被裁掉，居中，圆角）；最大 512 × 512 | 封面底板上的一个游戏手柄 |
 
-主题的 `logo` 取代 PlayShelf 在标题栏和“关于”中的标记，以及它在加载画面上的图标（在同样的光晕之上）。
+主题的 `logo` 取代 Pulka 在标题栏和“关于”中的标记，以及它在加载画面上的图标（在同样的光晕之上）。
 
 ### 一个示例：Nightfall
 
-PlayShelf 的仓库中有一个完整的主题文件夹，一片月光下的夜空和黎明：[`docs/examples/themes/nightfall`](https://github.com/boreale-labs/PlayShelf/tree/main/docs/examples/themes/nightfall)。它的图片由 `tools/make_example_theme.py` 绘制，每张几十 KB：
+Pulka 的仓库中有一个完整的主题文件夹，一片月光下的夜空和黎明：[`docs/examples/themes/nightfall`](https://github.com/boreale-labs/Pulka/tree/main/docs/examples/themes/nightfall)。它的图片由 `tools/make_example_theme.py` 绘制，每张几十 KB：
 
 ```
 nightfall/
@@ -188,16 +188,16 @@ nightfall/
 ```ini
 # Nightfall：docs/themes.md 的示例主题文件夹。它的图片由
 # tools/make_example_theme.py 绘制。把整个文件夹复制到 SD 卡上的
-# config/playshelf/themes/ 中。
+# config/pulka/themes/ 中。
 name = Nightfall
-author = PlayShelf
+author = Pulka
 version = 1.0
 description = A moonlit sky behind every screen, at night or at dawn.
 icon = moon
 
 # 选择器中的缩略图，以及没有封面的游戏的图片
 preview = preview.png
-image.playshelf/cover/placeholder = cover.png
+image.pulka/cover/placeholder = cover.png
 
 # 每个画面后面：图片填满窗口，卡片让它稍微透出来
 background_fit = cover
@@ -231,13 +231,13 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-安装方法：把整个 `nightfall` 文件夹复制到 SD 卡的 `config/playshelf/themes/` 中（`sd:/config/playshelf/themes/nightfall/theme.theme`），然后在*偏好设置 › 配色*中选择 *Nightfall*。它同时支持两个主题：*偏好设置 › 主题*决定显示夜晚还是黎明。要做一个你自己的主题，请把它复制到另一个文件夹名下，修改它的 `name`，并替换图片。
+安装方法：把整个 `nightfall` 文件夹复制到 SD 卡的 `config/pulka/themes/` 中（`sd:/config/pulka/themes/nightfall/theme.theme`），然后在*偏好设置 › 配色*中选择 *Nightfall*。它同时支持两个主题：*偏好设置 › 主题*决定显示夜晚还是黎明。要做一个你自己的主题，请把它复制到另一个文件夹名下，修改它的 `name`，并替换图片。
 
 ## 如果看起来不对
 
-- 配色没有出现在列表中：检查文件是否以 `.theme` 结尾、是否位于 SD 卡的 `config/playshelf/themes/` 中，并查看本次运行的日志，了解 PlayShelf 哪里读不了。
+- 配色没有出现在列表中：检查文件是否以 `.theme` 结尾、是否位于 SD 卡的 `config/pulka/themes/` 中，并查看本次运行的日志，了解 Pulka 哪里读不了。
 - 主题文件夹没有出现在列表中：它的文件必须命名为 `theme.theme`，直接位于文件夹里面；它所指的图片如果不存在，也会让它被排除（日志会说明是哪一张）。
 - 图片没有显示：必须是 PNG 或 JPEG（不是 WebP），位于主题的文件夹之内，并且名称与所写的完全一致（包括字母的大小写）。
 - 没有粒子：只有在*偏好设置 › 视觉效果*为*始终完整*，或为*自动*且在电视上时，它们才会移动，并在一分钟没有按任何按键后暂停。
 - 文字难以阅读：日志会说明是哪个颜色在哪个背景上、差多少；改变这两者之一即可。
-- 回到 PlayShelf 自己的颜色：*偏好设置 › 配色 › 默认*。
+- 回到 Pulka 自己的颜色：*偏好设置 › 配色 › 默认*。

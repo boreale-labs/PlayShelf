@@ -22,7 +22,7 @@ const std::string& dir()
 #ifdef __EMSCRIPTEN__
         const std::string at = "/app/samples/demo";
 #else
-        const std::string at = PLAYSHELF_DEMO_DIR;
+        const std::string at = PULKA_DEMO_DIR;
 #endif
         struct stat st;
         return !at.empty() && ::stat((at + "/lantern/apps.json").c_str(), &st) == 0 ? at : std::string();
@@ -81,7 +81,7 @@ bool size_of(const std::string& path, uint64_t* size)
 // As long as `n` bytes take at the simulated speed.
 void pace(size_t n)
 {
-    const long long kbs = sim_env_int("PLAYSHELF_SIM_SPEED", 96, 0, 1000000);
+    const long long kbs = sim_env_int("PULKA_SIM_SPEED", 96, 0, 1000000);
     if (kbs > 0) std::this_thread::sleep_for(std::chrono::microseconds((long long)n * 1000000 / (kbs * 1024)));
 }
 

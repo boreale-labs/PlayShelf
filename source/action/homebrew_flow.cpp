@@ -155,7 +155,7 @@ const std::string& origin()
 std::string exchange_note()
 {
     if (free_comm::allows(s_comm)) return {};
-    return s_comm == free_comm::State::unreadable ? "playshelf/homebrew/comm_unreadable"_i18n : "playshelf/homebrew/comm_restricted"_i18n;
+    return s_comm == free_comm::State::unreadable ? "pulka/homebrew/comm_unreadable"_i18n : "pulka/homebrew/comm_restricted"_i18n;
 }
 
 namespace
@@ -282,11 +282,11 @@ void fetch_and_place(const std::shared_ptr<const Loaded>& data, size_t index, ho
                 else if (why == DECLINED) klog::info("homebrew", "install declined: not for this console");
                 else klog::error("homebrew", "install failed: {}", why);
                 s_origin.clear();
-                if (why.empty() && !from_peer.empty()) s_origin = aurore::getStr("playshelf/homebrew/origin_peer", from_peer);
+                if (why.empty() && !from_peer.empty()) s_origin = aurore::getStr("pulka/homebrew/origin_peer", from_peer);
                 else if (why.empty() && was_delta)
-                    s_origin = aurore::getStr("playshelf/homebrew/origin_delta", library_flow::size_text(read_remote),
+                    s_origin = aurore::getStr("pulka/homebrew/origin_delta", library_flow::size_text(read_remote),
                                               library_flow::size_text(taken_here + read_remote));
-                if (why.empty() && unsaid) s_origin += (s_origin.empty() ? "" : "\n") + "playshelf/homebrew/console/unsaid"_i18n;
+                if (why.empty() && unsaid) s_origin += (s_origin.empty() ? "" : "\n") + "pulka/homebrew/console/unsaid"_i18n;
                 s_comm = comm;
                 if (why.empty()) {
                     homebrew::Record record = out.record;
@@ -305,9 +305,9 @@ void fetch_and_place(const std::shared_ptr<const Loaded>& data, size_t index, ho
         go();
         return;
     }
-    std::string body = aurore::getStr("playshelf/homebrew/consent_body", item.name);
+    std::string body = aurore::getStr("pulka/homebrew/consent_body", item.name);
     for (const std::string& p : asks) body += "\n" + p;
-    ui::confirm(body, "playshelf/homebrew/consent_yes"_i18n, go, [done]() {
+    ui::confirm(body, "pulka/homebrew/consent_yes"_i18n, go, [done]() {
         klog::info("homebrew", "install declined at the consent");
         end_declined(done);
     });

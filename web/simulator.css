@@ -536,7 +536,7 @@ html:not(.game) .fs-exit { display: none; }
 
 
 /* The menu of Boréale's sites (boreale.css, its marks copied by CMake into
-   marks/), PlayShelf's leading to the website: its privacy and legal
+   marks/), Pulka's leading to the website: its privacy and legal
    notice under the sites, the simulator's own. */
 .sites .sites-legal { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid #22324f; }
 .sites .sites-legal a { display: block; min-height: 0; padding: 8px 10px; color: #a9b6cc; font-size: 14px; }
