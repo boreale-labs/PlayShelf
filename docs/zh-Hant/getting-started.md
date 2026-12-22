@@ -71,7 +71,7 @@ PlayShelf 把設定和資料保存在 `sd:/config/playshelf/`：它的伺服器�
 
 ## 偏好設定
 
-*偏好設定*可以設定語言（主機的語言，或 15 種語言之一）、主題和它的配色（PlayShelf 的、預設的配色，或[你自己的](themes.md)）、文字大小、PlayShelf 啟動時停留的分頁、更新和遊戲資訊資料庫。*與其他 Boréale 自製軟體外觀相同*（預設開啟）會與它們共用語言、主題、文字大小和視覺效果（`config/boreale/prefs.conf`）：PlayShelf 啟動時會採用另一個自製軟體選擇的設定，在這裡做的變更則會在其他軟體下次啟動時生效。每項設定也都在 [`config.json`](../config.md) 中。
+*偏好設定*可以設定語言（主機的語言，或 15 種語言之一）、主題和它的配色（PlayShelf 的、預設的配色，或[你自己的](themes.md)）、文字大小、PlayShelf 啟動時停留的分頁、更新和遊戲資訊資料庫。啟動時顯示開場畫面期間，按 Ⓐ 跳過剩餘部分，按 Ⓑ 退出 PlayShelf。*與其他 Boréale 自製軟體外觀相同*（預設開啟）會與它們共用語言、主題、文字大小和視覺效果（`config/boreale/prefs.conf`）：PlayShelf 啟動時會採用另一個自製軟體選擇的設定，在這裡做的變更則會在其他軟體下次啟動時生效。每項設定也都在 [`config.json`](../config.md) 中。
 
 ![偏好設定](../../images/screenshots/preferences.png)
 

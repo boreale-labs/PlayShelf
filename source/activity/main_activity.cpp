@@ -210,7 +210,7 @@ void MainActivity::onContentAvailable()
         position = tabs::position_of("tab/" + app::open_route());
     } else {
         // A hidden tab never starts the app, unless another homebrew's bell asked for it.
-        const std::string start_tab = sidebar_logic::start_tab(config::get().start_tab, config::get().hidden_tabs);
+        const std::string start_tab = sidebar_logic::start_tab(tabs::SIDEBAR, config::get().start_tab, config::get().hidden_tabs);
         int start = 0;
         for (const char* t : config::START_TABS) {
             if (start_tab == t) break;

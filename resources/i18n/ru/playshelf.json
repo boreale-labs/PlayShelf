@@ -1,11 +1,7 @@
 {
     "title": "PlayShelf",
     "loading": {
-        "tagline": "Ваша библиотека игр прямо на консоли",
-        "step_console": "Проверка консоли…",
-        "step_settings": "Чтение настроек…",
-        "step_screen": "Запуск PlayShelf…",
-        "step_closing": "Возврат в меню HOME…"
+        "tagline": "Ваша библиотека игр прямо на консоли"
     },
     "tabs": {
         "home": "Главная",
@@ -21,14 +17,7 @@
         "exit_again": "Нажмите B ещё раз для выхода"
     },
     "common": {
-        "unavailable": "Недоступно",
         "no_limit": "Без лимита"
-    },
-    "init_error": {
-        "title": "PlayShelf",
-        "headline": "Не удалось открыть то, что нужно PlayShelf на консоли.",
-        "body": "PlayShelf работает только на консоли с кастомной прошивкой (Atmosphère).",
-        "firmware": "Прошивка {} · Atmosphère {} · {}"
     },
     "library": {
         "empty_title": "Сервера библиотеки пока нет",

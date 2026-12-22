@@ -71,7 +71,7 @@ Ein Symbol, das keine von ihnen hat, wird bei der [Nlib API](https://api.nlib.cc
 
 ## Optionen
 
-*Optionen* legt die Sprache fest (die der Konsole oder eine von 15), das Design und seine Palette (die von PlayShelf, eine Vorgabe oder [deine eigene](themes.md)), die Textgröße, den Tab, auf dem PlayShelf startet, die Updates und die Titeldatenbank. *Gleiches Aussehen wie die anderen Boréale-Homebrews* (standardmäßig an) teilt die Sprache, das Design, die Textgröße und die visuellen Effekte mit ihnen (`config/boreale/prefs.conf`): PlayShelf übernimmt beim Start die, die ein anderes Homebrew gewählt hat, und eine Änderung hier erreicht die anderen, wenn sie das nächste Mal starten. Jede Einstellung steht auch in [`config.json`](config.md).
+*Optionen* legt die Sprache fest (die der Konsole oder eine von 15), das Design und seine Palette (die von PlayShelf, eine Vorgabe oder [deine eigene](themes.md)), die Textgröße, den Tab, auf dem PlayShelf startet, die Updates und die Titeldatenbank. Während das Intro beim Start läuft, überspringt Ⓐ den Rest und Ⓑ beendet PlayShelf. *Gleiches Aussehen wie die anderen Boréale-Homebrews* (standardmäßig an) teilt die Sprache, das Design, die Textgröße und die visuellen Effekte mit ihnen (`config/boreale/prefs.conf`): PlayShelf übernimmt beim Start die, die ein anderes Homebrew gewählt hat, und eine Änderung hier erreicht die anderen, wenn sie das nächste Mal starten. Jede Einstellung steht auch in [`config.json`](config.md).
 
 ![Die Optionen](../../images/screenshots/preferences.png)
 

@@ -12,7 +12,7 @@ PlayShelf keeps its settings in `sd:/config/playshelf/config.json` (`./playshelf
 | `effects` | `auto`, `full`, `reduced` | `full` | *Preferences › Visual effects*: `auto` keeps the lighter effects off the dock |
 | `density` | `auto`, `comfortable`, `compact`, `dense` | `auto` | the quick settings' *Density*: how close the screens' pieces stand; `auto` is dense on a compact screen |
 | `rail` | `auto`, `open`, `icons` | `auto` | the sidebar: `auto` shows only its icons while a tab has the focus |
-| `intro` | `true`, `false` | `true` | The loading screen stays 0.8 s at start-up |
+| `intro` | `true`, `false` | `true` | The loading screen stays 0.8 s at start-up: Ⓐ skips the rest, Ⓑ quits PlayShelf |
 | `redraw_on_demand` | `true`, `false` | `true` | The screen is drawn when something changed (and at least once a second) instead of every frame: the same picture for a fraction of the work, so less heat and battery while PlayShelf is open. `false` draws every frame as before. *Frame statistics* leaves it on and counts the frames drawn and skipped (`on-demand on|off` in `frame_stats.txt`). No setting: `config.json` only |
 | `start_tab` | `home`, `library`, `catalogue`, `preferences`, `about` | `home` | *Preferences › Start on* |
 | `hidden_tabs` | list of `library`, `catalogue`, `downloads`, `about` | `[]` | *Preferences › Tabs in the sidebar*: the tabs left out of the sidebar. *Home* and *Preferences* cannot be hidden, what is not in this list is ignored, and a `start_tab` that is hidden starts on `home` |

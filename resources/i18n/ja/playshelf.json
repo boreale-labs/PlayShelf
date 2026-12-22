@@ -1,11 +1,7 @@
 {
     "title": "PlayShelf",
     "loading": {
-        "tagline": "ゲームライブラリを本体で",
-        "step_console": "本体を確認しています…",
-        "step_settings": "設定を読み込んでいます…",
-        "step_screen": "PlayShelfを開いています…",
-        "step_closing": "HOME メニューに戻ります…"
+        "tagline": "ゲームライブラリを本体で"
     },
     "tabs": {
         "home": "ホーム",
@@ -21,14 +17,7 @@
         "exit_again": "もう一度Bで終了"
     },
     "common": {
-        "unavailable": "取得できません",
         "no_limit": "制限なし"
-    },
-    "init_error": {
-        "title": "PlayShelf",
-        "headline": "PlayShelf に必要な機能を本体で開けませんでした。",
-        "body": "PlayShelf はカスタムファームウェア（Atmosphère）で動作する本体でのみ使えます。",
-        "firmware": "ファームウェア {} · Atmosphère {} · {}"
     },
     "library": {
         "empty_title": "ライブラリサーバーがまだありません",

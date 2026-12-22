@@ -1,11 +1,7 @@
 {
     "title": "PlayShelf",
     "loading": {
-        "tagline": "A sua biblioteca de jogos, diretamente na consola",
-        "step_console": "A verificar a consola…",
-        "step_settings": "A ler as definições…",
-        "step_screen": "A abrir o PlayShelf…",
-        "step_closing": "A voltar ao menu HOME…"
+        "tagline": "A sua biblioteca de jogos, diretamente na consola"
     },
     "tabs": {
         "home": "Início",
@@ -21,14 +17,7 @@
         "exit_again": "Prima B novamente para sair"
     },
     "common": {
-        "unavailable": "Indisponível",
         "no_limit": "Sem limite"
-    },
-    "init_error": {
-        "title": "PlayShelf",
-        "headline": "Não foi possível abrir o que o PlayShelf precisa na consola.",
-        "body": "O PlayShelf só funciona numa consola com firmware personalizado (Atmosphère).",
-        "firmware": "Firmware {} · Atmosphère {} · {}"
     },
     "library": {
         "empty_title": "Ainda não há servidor de biblioteca",
