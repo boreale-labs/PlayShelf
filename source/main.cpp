@@ -81,10 +81,10 @@
 #include "util/session_log.hpp"
 #include "util/startup.h"
 #include "view/cover_placeholder.hpp"
-#include "view/loading_dial.hpp"
 #include "view/loading_mark.hpp"
 #include "view/made_in_france.hpp"
 #include "view/notice_bell.hpp"
+#include "view/theme_dial.hpp"
 
 using namespace aurore::literals;
 
@@ -309,7 +309,7 @@ void register_views()
     aurore::Application::registerXMLView("AboutTab",        AboutTab::create);
 
     aurore::Application::registerXMLView("LoadingMark",     LoadingMark::create);
-    aurore::Application::registerXMLView("LoadingDial",     LoadingDial::create);
+    aurore::Application::registerXMLView("LoadingDial",     ThemeDial::create);
     aurore::Application::registerXMLView("LoadingBar",      LoadingBar::create);
     aurore::Application::registerXMLView("CadranIcon",      CadranIcon::create);
     aurore::Application::registerXMLView("CadranDigits",    CadranDigits::create);
@@ -489,7 +489,7 @@ int main(int argc, char* argv[])
 
     // PlayShelf's own theme keys and image slot, before Aurore starts: the
     // theme file the preferences name, read then, knows them.
-    LoadingDial::addColors();
+    ThemeDial::declare();
     CoverPlaceholder::declare();
 
     appearance_flow::apply(false);   // the saved Appearance choice, handed to Aurore as the user's profile
