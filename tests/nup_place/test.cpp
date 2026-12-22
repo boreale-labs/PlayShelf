@@ -234,6 +234,70 @@ void test_plan_names()
     CHECK(under.size() == 1 && under[0].path.ends_with("[v0].nup"));
 }
 
+// The package over several connections: its bytes in order, up to `until`,
+// where it fails or `stop` is set.
+struct Ranges final : install::Source
+{
+    const std::string& body;
+    uint64_t           until;
+    std::atomic<bool>* stop;
+    uint64_t           from = 0;
+
+    explicit Ranges(const std::string& b, uint64_t u = UINT64_MAX, std::atomic<bool>* s = nullptr) : body(b), until(u), stop(s) {}
+    uint64_t      size() const override { return body.size(); }
+    install::Done read(uint64_t, uint8_t*, size_t) override { return install::fail("not asked"); }
+    install::Done stream(uint64_t offset, uint64_t length, const std::function<bool(const uint8_t*, size_t)>& sink) override
+    {
+        from = offset;
+        for (uint64_t at = offset; at < offset + length;) {
+            if (at >= until) {
+                if (stop) *stop = true;
+                return install::fail(stop ? "cancelled" : "HTTP 503");
+            }
+            const uint64_t n = std::min<uint64_t>({ offset + length - at, 60'000, until - at });
+            if (!sink(reinterpret_cast<const uint8_t*>(body.data()) + at, (size_t)n)) return install::fail("stopped");
+            at += n;
+        }
+        return {};
+    }
+};
+
+void test_several_connections()
+{
+    {
+        World  w(pseudo(SIZE, 8));
+        Ranges ranges(w.file);
+        fs::write(w.abs(THREE[0].path + ".part"), w.file.substr(0, 150'000));   // taken up there too
+        CHECK(place_nup(*w.client, w.request, THREE, w.tmp.path(), nullptr, nullptr, &ranges).ok);
+        CHECK(ranges.from == 150'000);
+        CHECK(w.server.ranges.empty());   // nothing left to ask for
+        CHECK(w.read(THREE[0].path) + w.read(THREE[1].path) + w.read(THREE[2].path) == w.file);
+    }
+    {   // What they do not bring comes in one request.
+        World  w(pseudo(SIZE, 9));
+        Ranges ranges(w.file, 500'000);
+        CHECK(place_nup(*w.client, w.request, ONE, w.tmp.path(), nullptr, nullptr, &ranges).ok);
+        CHECK(w.server.ranges.size() == 1 && w.server.ranges[0].starts_with("bytes=500000-"));
+        CHECK(w.read(ONE[0].path) == w.file);
+    }
+    {   // Bytes that are not the package's: nothing of it is left.
+        World             w(pseudo(SIZE, 10));
+        const std::string other = pseudo(SIZE, 11);
+        Ranges            ranges(other);
+        CHECK(!place_nup(*w.client, w.request, ONE, w.tmp.path(), nullptr, nullptr, &ranges).ok);
+        CHECK(!fs::exists(w.abs(ONE[0].path)) && !fs::exists(w.abs(ONE[0].path + ".part")));
+    }
+    {   // A stop: the parts are kept, nothing more is asked.
+        World             w(pseudo(SIZE, 12));
+        std::atomic<bool> stop{ false };
+        Ranges            ranges(w.file, 500'000, &stop);
+        const PlaceResult r = place_nup(*w.client, w.request, THREE, w.tmp.path(), &stop, nullptr, &ranges);
+        CHECK(!r.ok && r.stopped);
+        CHECK(w.server.ranges.empty());
+        CHECK(resumable(THREE, w.tmp.path()) == 500'000);
+    }
+}
+
 PlacedRecord record(int64_t version, std::vector<std::string> files)
 {
     PlacedRecord r;
@@ -363,6 +427,7 @@ int main()
     test_resume();
     test_resume_of_another_file_fails_clean();
     test_stop_keeps_parts();
+    test_several_connections();
     test_plan_that_does_not_fit_is_refused();
     test_resumable_drops_a_set_that_does_not_fit();
     test_plan_names();

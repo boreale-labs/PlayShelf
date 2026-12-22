@@ -252,6 +252,14 @@ nup_place_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 nup_place_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/nup_place: $(LANTERN_LIB)
 
+# The links a package is read over (one, then more beside it), over a scripted server; the Platform is the test's.
+lantern_link_SRC   := source/lantern_app/package.cpp source/lantern_app/nup_place.cpp source/lantern_app/range_source.cpp source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp \
+                      source/lantern_app/credential_store.cpp $(SECRET_BOX) source/install/split_stream.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/lantern_app/system.cpp \
+                      source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_link/test.cpp
+lantern_link_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
+lantern_link_LIBS  := $(LANTERN_LIB) -pthread
+$(TESTOUT)/lantern_link: $(LANTERN_LIB)
+
 # The SD card's file system (FAT32 or exFAT), probed with a 4 GiB file, and what the split setting makes of it.
 sd_fs_SRC := source/lantern_app/sd_fs.cpp $(KIT)/util/paths.cpp tests/sd_fs/test.cpp
 
