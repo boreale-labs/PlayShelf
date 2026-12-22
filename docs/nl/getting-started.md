@@ -71,7 +71,7 @@ Een pictogram dat geen ervan heeft, wordt via internet aan [Nlib API](https://ap
 
 ## Voorkeuren
 
-*Voorkeuren* stelt de taal in (die van de console, of een van 15), het thema en zijn palet (dat van PlayShelf, een voorinstelling of [je eigen](themes.md)), de tekstgrootte, het tabblad waarop PlayShelf start, de updates en de titeldatabase. *Hetzelfde uiterlijk als de andere Boréale-homebrews* (standaard aan) deelt de taal, het thema, de tekstgrootte en de visuele effecten met ze (`config/boreale/prefs.conf`): PlayShelf neemt bij het opstarten over wat een andere homebrew heeft gekozen, en een wijziging die je hier doet, bereikt de andere zodra ze weer starten. Elke instelling staat ook in [`config.json`](config.md).
+*Voorkeuren* stelt de taal in (die van de console, of een van 15), het thema en zijn palet (dat van PlayShelf, een voorinstelling of [je eigen](themes.md)), de tekstgrootte, het tabblad waarop PlayShelf start, de updates en de titeldatabase. Tijdens de intro bij het opstarten slaat Ⓐ de rest over en sluit Ⓑ PlayShelf af. *Hetzelfde uiterlijk als de andere Boréale-homebrews* (standaard aan) deelt de taal, het thema, de tekstgrootte en de visuele effecten met ze (`config/boreale/prefs.conf`): PlayShelf neemt bij het opstarten over wat een andere homebrew heeft gekozen, en een wijziging die je hier doet, bereikt de andere zodra ze weer starten. Elke instelling staat ook in [`config.json`](config.md).
 
 ![De Voorkeuren](../../images/screenshots/preferences.png)
 

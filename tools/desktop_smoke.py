@@ -9,7 +9,7 @@ dies on the way (Aurore throws on unknown XML attributes, missing views,
 …). Screenshots of each screen are written to the output folder.
 
 The "loading" scenario stops the start-up on the loading screen
-(PLAYSHELF_SIM_HOLD_LOADING), at its last step, for its screenshot. Every
+(PLAYSHELF_SIM_HOLD_LOADING), at its last step, for its screenshot, then quits it with Ⓑ. Every
 other scenario waits for the first screen after it, at least 2 s later (the
 intro).
 
@@ -411,9 +411,15 @@ def check_freezes():
             len(found), limit, "; ".join(f"{ms} ms in {stack}" for ms, stack in found[:5])))
 
 
+EXIT_WAIT_S = 20   # the app's own waits at the end are a few seconds at most; a sanitizer build is slower
+
+
 def quit_app():
-    """Closes the window and waits for the app to leave by itself (its journal
-    then ends with the cost line), SIGTERM after 10 s."""
+    """Closes the window, waits for the app to leave by itself (its journal
+    then ends with the cost line) and checks how it ended: a crash while its
+    memory is freed comes after the last line of its journal and leaves every
+    screen right. dbus-run-session hands on the app's status, 128 + N for the
+    signal N (Popen says -N without it)."""
     global _keys
     if _keys is None:
         _keys = _Keys()
@@ -422,9 +428,13 @@ def quit_app():
     if ids:
         _keys.close_window(int(ids[-1]))
     try:
-        proc.wait(10)
+        status = proc.wait(EXIT_WAIT_S)
     except subprocess.TimeoutExpired:
-        print("the app did not leave after its window was closed")
+        fail(f"the app was still running {EXIT_WAIT_S} s after its window was closed")
+    if status < 0 or status > 128:
+        fail(f"the app crashed as it closed (signal {-status if status < 0 else status - 128})")
+    if status:
+        fail(f"the app closed with an error (exit status {status})")
 
 
 # What a scenario's journal may cost (measured 2026-12-16 on a run of this build,
@@ -520,6 +530,13 @@ if intro is None:
 
 if LOADING:
     shot("01_loading")
+    key("Escape")                # Ⓑ quits from the loading screen, named in its hints
+    for _ in range(20):
+        if logged("Exiting..."):
+            break
+        time.sleep(0.1)
+    else:
+        fail("Ⓑ did not quit from the loading screen")
     finish()
 
 if JOURNAL:

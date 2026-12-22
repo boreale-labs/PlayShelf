@@ -88,7 +88,7 @@ errors = []
 warnings = []
 # Names that read the same in every language.
 SAME_IN_EVERY_LANGUAGE = {"about/made_in_france", "tools/update_via_values/appstore", "update/appstore",
-                          "tools/storage_emummc", "tools/storage_sysmmc", "init_error/firmware"}
+                          "tools/storage_emummc", "tools/storage_sysmmc"}
 
 
 def flatten(d, prefix=""):
@@ -225,6 +225,11 @@ for path in code_glob("*.[ch]pp") + code_glob("*.[ch]"):
                 errors.append(f"{path}: the theme key {m.group(1)} is not in docs/themes.md")
             continue
         check_key(m.group(1), path)
+    # The kit reads the few texts each app says itself by its id
+    # (APP_ID "/loading/tagline"); its image slots are named the same way.
+    for m in re.finditer(r'\bAPP_ID\s+"/([A-Za-z0-9_/.-]+)"', text):
+        if m.group(1) in en_keys:
+            used_exact.add(m.group(1))
 
 for path in sorted(glob.glob(f"{ROOT}/resources/xml/**/*.xml", recursive=True)):
     data = open(path, "rb").read()

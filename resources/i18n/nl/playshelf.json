@@ -1,11 +1,7 @@
 {
     "title": "PlayShelf",
     "loading": {
-        "tagline": "Je gamebibliotheek, gewoon op de console",
-        "step_console": "Console controleren…",
-        "step_settings": "Instellingen lezen…",
-        "step_screen": "PlayShelf openen…",
-        "step_closing": "Terug naar het HOME-menu…"
+        "tagline": "Je gamebibliotheek, gewoon op de console"
     },
     "tabs": {
         "home": "Start",
@@ -21,14 +17,7 @@
         "exit_again": "Druk nogmaals op B om af te sluiten"
     },
     "common": {
-        "unavailable": "Niet beschikbaar",
         "no_limit": "Geen limiet"
-    },
-    "init_error": {
-        "title": "PlayShelf",
-        "headline": "Kon niet openen wat PlayShelf op de console nodig heeft.",
-        "body": "PlayShelf werkt alleen op een console met custom firmware (Atmosphère).",
-        "firmware": "Firmware {} · Atmosphère {} · {}"
     },
     "library": {
         "empty_title": "Nog geen bibliotheekserver",

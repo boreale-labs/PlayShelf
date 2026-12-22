@@ -1,11 +1,7 @@
 {
     "title": "PlayShelf",
     "loading": {
-        "tagline": "你的游戏库，就在主机上",
-        "step_console": "正在检查主机…",
-        "step_settings": "正在读取设置…",
-        "step_screen": "正在打开 PlayShelf…",
-        "step_closing": "正在返回 HOME 菜单…"
+        "tagline": "你的游戏库，就在主机上"
     },
     "tabs": {
         "home": "主页",
@@ -21,14 +17,7 @@
         "exit_again": "再按一次B退出"
     },
     "common": {
-        "unavailable": "不可用",
         "no_limit": "无限制"
-    },
-    "init_error": {
-        "title": "PlayShelf",
-        "headline": "无法在主机上打开 PlayShelf 所需的功能。",
-        "body": "PlayShelf 仅适用于运行自定义固件（Atmosphère）的主机。",
-        "firmware": "系统版本{} · Atmosphère {} · {}"
     },
     "library": {
         "empty_title": "还没有游戏库服务器",
