@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 f8de649eee66 -->
+<!-- translated from docs/servers.md, sha256 fa66c9fb736b -->
 # Serveurs de bibliothèque
 
 PlayShelf installe depuis un serveur de bibliothèque que vous faites tourner vous-même, sur un ordinateur ou un NAS, et qui parle [Lantern](https://lantern.boreale.dev) : il lit le catalogue du serveur, puis télécharge les paquets, chacun vérifié d'après la taille et le SHA-256 annoncés par le serveur. Jusqu'à 16 serveurs peuvent être gardés, chacun avec ses adresses.

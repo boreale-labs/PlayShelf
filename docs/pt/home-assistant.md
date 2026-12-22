@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 27be09dda2a3 -->
+<!-- translated from docs/home-assistant.md, sha256 169fa7d79baa -->
 # Home Assistant e o agente Boréale
 
 O PlayShelf pode dizer ao [Home Assistant](https://www.home-assistant.io/) o que está a fazer: as transferências que faltam, a que está em curso, o espaço livre do cartão SD. Fá-lo através do **agente Boréale**, um pequeno programa que corre em segundo plano na consola e mantém uma só ligação ao seu broker MQTT para todos os homebrews Boréale (PlayGuard e PlayShelf, por agora). Cada homebrew acrescenta-lhe as suas próprias informações e ordens; o agente publica por si só as da própria consola.

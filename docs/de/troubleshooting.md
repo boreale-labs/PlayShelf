@@ -1,16 +1,16 @@
 <!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
 # Fehlerbehebung
 
-Was zu tun ist, wenn ein Katalog nicht gelesen werden kann, ein Server nicht gefunden wird, ein Download fehlschlägt oder ein installiertes Spiel nicht startet, und wie du einen Bericht sendest.
+Was zu tun ist, wenn ein Katalog nicht gelesen werden kann, ein Server nicht gefunden wird, ein Download fehlschlägt oder ein installiertes Spiel nicht startet, und wie Sie einen Bericht senden.
 
 ## Der Katalog kann nicht gelesen werden
 
 *Der Katalog konnte nicht gelesen werden*, mit dem Grund:
 
-- **Nicht angemeldet**: Melde dich an, über die Frage, die PlayShelf stellt, oder das Profil des Servers. Siehe [Kopplung](servers.md#kopplung).
-- **Ihre Sitzung wurde geschlossen**: Der Server nimmt diese Konsole nicht mehr an, weil sie dort entfernt wurde oder ihr Zugang abgelaufen ist. Melde dich erneut an, wenn PlayShelf es anbietet.
-- **abgelehnt (der Schlüssel des Servers ist nicht der gepinnte)**: Der Server wurde neu installiert oder hat ein anderes Zertifikat bekommen. Wähle *Abmelden* im Profil des Servers und melde dich erneut an, nachdem du den neuen Schlüssel verglichen hast. Siehe [Zertifikate](servers.md#zertifikate).
-- **ein anderer Server als der gekoppelte**: Die Adresse antwortet jetzt mit einem anderen Server; prüfe sie oder koppele neu.
+- **Nicht angemeldet**: Melden Sie sich an, über die Frage, die PlayShelf stellt, oder das Profil des Servers. Siehe [Kopplung](servers.md#kopplung).
+- **Ihre Sitzung wurde geschlossen**: Der Server nimmt diese Konsole nicht mehr an, weil sie dort entfernt wurde oder ihr Zugang abgelaufen ist. Melden Sie sich erneut an, wenn PlayShelf es anbietet.
+- **abgelehnt (der Schlüssel des Servers ist nicht der gepinnte)**: Der Server wurde neu installiert oder hat ein anderes Zertifikat bekommen. Wählen Sie *Abmelden* im Profil des Servers und melden Sie sich erneut an, nachdem Sie den neuen Schlüssel verglichen haben. Siehe [Zertifikate](servers.md#zertifikate).
+- **ein anderer Server als der gekoppelte**: Die Adresse antwortet jetzt mit einem anderen Server; prüfen Sie sie oder koppeln Sie neu.
 - **der Server spricht kein Lantern**: Die Adresse gehört nicht zu einem Lantern-Server. Ein Server anderer Art braucht eine [Bridge](https://github.com/boreale-labs/lantern-bridge).
 
 **Neu lesen** unter dem Katalog liest ihn noch einmal vom Server.
@@ -21,7 +21,7 @@ Was zu tun ist, wenn ein Katalog nicht gelesen werden kann, ein Server nicht gef
 
 - der Server ist aus oder in einem anderen Netzwerk als die Konsole (ein Gast-WLAN, ein anderes Subnetz);
 - eine Firewall auf dem Computer des Servers blockiert UDP-Port 47115;
-- der Server antwortet nicht auf Discovery: Füge ihn von Hand mit *Server hinzufügen* und seiner `https://`-Adresse hinzu.
+- der Server antwortet nicht auf Discovery: Fügen Sie ihn von Hand mit *Server hinzufügen* und seiner `https://`-Adresse hinzu.
 
 ## Ein Download schlägt fehl
 
@@ -29,7 +29,7 @@ Das Paket sagt, warum, und was zu tun ist: siehe [Wenn ein Download stoppt](down
 
 ## Ein installiertes Spiel startet nicht
 
-- sys-patch oder Sigpatches fehlen oder sind älter als die Firmware der Konsole: Aktualisiere sie.
+- sys-patch oder Sigpatches fehlen oder sind älter als die Firmware der Konsole: Aktualisieren Sie sie.
 - Ein Update oder ein Zusatzinhalt braucht eine neuere Firmware als die der Konsole.
 - Das Basisspiel fehlt: Ein Update oder ein Zusatzinhalt allein startet nicht. Die Seite des Spiels installiert, was fehlt.
 
@@ -42,8 +42,8 @@ Ein Spiel, das nur durch seinen Dateinamen bekannt ist, bekommt seinen Namen und
 *Info › Hilfe & Diagnose*:
 
 - **Diagnosebericht exportieren** speichert einen auf der SD-Karte, zum Anhängen an einen Fehlerbericht. Er enthält nie die Seriennummer der Konsole. Auch nicht die Adressen der Server: Für jede steht eine Marke (`<server-1>`, `<server-2>`…), auch im geteilten Protokoll.
-- **Bericht senden…** legt ihn in einem geheimen Gist deines GitHub-Kontos ab und zeigt seinen Link mit einem QR-Code.
-- Ganz ohne Netzwerk oder Konto kann der Bericht die Konsole als Fotos verlassen: Im Entwicklermodus zeigt *Diagnosebericht anzeigen*, dann **R**, ihn als QR-Codes (vier pro Seite, der Anfang des Logs wird weggelassen, wenn es zu viele würden). Fotografiere jeden Code, in beliebiger Reihenfolge, und führe `python3 tools/decode_report.py photo1.jpg photo2.jpg …` aus (braucht `pip install zxing-cpp pillow zstandard`), um den Bericht wieder zusammenzusetzen; hänge die Datei, die es schreibt, an den Fehlerbericht an.
+- **Bericht senden…** legt ihn in einem geheimen Gist Ihres GitHub-Kontos ab und zeigt seinen Link mit einem QR-Code.
+- Ganz ohne Netzwerk oder Konto kann der Bericht die Konsole als Fotos verlassen: Im Entwicklermodus zeigt *Diagnosebericht anzeigen*, dann **R**, ihn als QR-Codes (vier pro Seite, der Anfang des Logs wird weggelassen, wenn es zu viele würden). Fotografieren Sie jeden Code, in beliebiger Reihenfolge, und führen Sie `python3 tools/decode_report.py photo1.jpg photo2.jpg …` aus (braucht `pip install zxing-cpp pillow zstandard`), um den Bericht wieder zusammenzusetzen; hängen Sie die Datei, die es schreibt, an den Fehlerbericht an.
 
 Ein Absturz wird als Absturzdatei gespeichert, die der nächste Start meldet und zum Senden anbietet.
 

@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 27be09dda2a3 -->
+<!-- translated from docs/home-assistant.md, sha256 169fa7d79baa -->
 # Home Assistant 與 Boréale 代理程式
 
 PlayShelf 可以告訴 [Home Assistant](https://www.home-assistant.io/) 它正在做什麼：剩餘的下載、進行中的下載、SD 卡的剩餘空間。它透過 **Boréale 代理程式**來做到，這是一個在主機背景執行的小程式，為每個 Boréale 自製軟體（目前是 PlayGuard 和 PlayShelf）維持一條連到你的 MQTT broker 的連線。每個自製軟體都為它加入自己的資訊和指令；代理程式則自己發布主機本身的資訊。

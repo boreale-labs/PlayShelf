@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 55d7c49b8798 -->
+<!-- translated from docs/servers.md, sha256 fa66c9fb736b -->
 # ライブラリサーバー
 
 PlayShelf は、コンピューターや NAS で自分で運用している、[Lantern](https://lantern.boreale.dev) に対応したライブラリサーバーからインストールします。サーバーのカタログを読み込み、そこからパッケージをダウンロードし、各パッケージをサーバーが示したサイズと SHA-256 で検証します。最大 16 台のサーバーを保存でき、それぞれに専用のアドレスを持てます。

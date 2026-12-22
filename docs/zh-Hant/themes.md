@@ -1,4 +1,4 @@
-<!-- translated from docs/themes.md, sha256 3ac05abb637c -->
+<!-- translated from docs/themes.md, sha256 35a194f5636a -->
 # 主題
 
 PlayShelf 的每一種顏色都來自它的主題：淺色或深色主題，再在上面套用**配色**。配色可以是 PlayShelf 自己的、隨附的配色之一，或是你自己的主題：一個顏色檔案，或是一個還包含圖片（背景、標誌、沒有封面的遊戲的圖片、裝飾）的資料夾。變更會立即顯示在每個畫面上，不需要重新啟動。

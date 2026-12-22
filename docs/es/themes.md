@@ -1,4 +1,4 @@
-<!-- translated from docs/themes.md, sha256 3ac05abb637c -->
+<!-- translated from docs/themes.md, sha256 35a194f5636a -->
 # Temas
 
 PlayShelf toma todos sus colores de su tema: el tema claro o el oscuro, y encima una **paleta**. La paleta puede ser la propia de PlayShelf, una de las paletas que lo acompañan o un tema tuyo: un archivo de colores, o una carpeta que además trae imágenes (un fondo, un logotipo, la imagen de un juego sin carátula, decoraciones). Un cambio se ve al instante, en todas las pantallas, sin reiniciar.
@@ -26,7 +26,7 @@ Cada fila muestra una muestra de los colores de la paleta, su fondo con su super
 
 Las estaciones y las festividades también tienen unas pocas partículas que flotan suavemente detrás de las pantallas: nieve para Invierno y Navidad, pétalos para Primavera, hojas para Otoño, brasas para Halloween, confeti para Nochevieja, corazones para San Valentín, destellos dorados para el Año Nuevo lunar (ninguna en Verano). Solo se mueven mientras se permite el movimiento: con *Preferencias › Efectos visuales* en *Menos movimiento*, o en *Automático* con la consola en las manos, la paleta se muestra sin ellas. Tras un minuto sin pulsar ningún botón se desvanecen y se detienen, y vuelven con la siguiente pulsación.
 
-La misma lista está al final de *Preferencias › Tema* y del botón de tema de la cabecera (o **−**, y después *Tema*). Una paleta hecha para un solo tema (Océano, Arena, las de alto contraste) también cambia PlayShelf a ese tema; una hecha para los dos sigue *Preferencias › Tema*. Elegir entonces el otro tema cambia también la paleta: a su otra mitad cuando la tiene (Alto contraste claro y Alto contraste oscuro), y si no, vuelve a Predeterminada; el selector de tema indica antes cuál. La elección se guarda en [`config.json`](config.md) (`theme_file`).
+La misma lista está al final de *Preferencias › Tema* y del botón de tema de la cabecera (o **−**, y después *Tema*). Una paleta hecha para un solo tema (Océano, Arena, las de alto contraste) también cambia PlayShelf a ese tema; una hecha para los dos sigue *Preferencias › Tema*. Elegir entonces el otro tema cambia también la paleta: a su otra mitad cuando la tiene (Alto contraste claro y Alto contraste oscuro), y si no, vuelve a Predeterminada; el selector de tema indica antes cuál. La elección se guarda en [`config.json`](../config.md) (`theme_file`).
 
 ## Tus propios temas
 

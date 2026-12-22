@@ -1,4 +1,4 @@
-<!-- translated from docs/downloads.md, sha256 1874ac2b9451 -->
+<!-- translated from docs/downloads.md, sha256 779064e67a31 -->
 # Transferências
 
 A página de um jogo no *Catálogo* acrescenta os seus pacotes às **Transferências**: o seu jogo base, as suas atualizações e os seus conteúdos adicionais, cada um um pacote. São instalados um a seguir ao outro. Cada pacote é instalado à medida que chega, lido do servidor por intervalos assinados (os pedidos `Range` do cliente Lantern): nada é escrito primeiro no cartão SD, por isso não ocupa espaço além da sua instalação. Um pacote obtido antecipadamente (veja abaixo) é lido a partir do seu ficheiro no cartão SD, que o cliente verificou em função do tamanho e do SHA-256 do servidor ao escrevê-lo, e que é eliminado depois de o pacote ser instalado.
@@ -28,6 +28,10 @@ Uma ligação perdida ou um servidor que não consegue responder por agora: o Pl
 
 Um conteúdo que não está assinado pela Nintendo pára o seu pacote: pode ter sido alterado ou danificado. **Instalar mesmo assim** continua, por sua conta e risco.
 
+## Instalar a partir de um URL
+
+*Sobre › Programador › Instalar a partir de um URL* instala um pacote a partir de um endereço HTTPS em segundo plano: nenhum diálogo bloqueia o ecrã, o seletor no cabeçalho mostra *A instalar nome · 34 %* com o resumo das transferências, e um aviso diz quando termina ou falha. Escolha de novo a mesma entrada para cancelar (nada dela fica na consola). Uma instalação de cada vez: a fila das transferências espera por ela, e é recusada enquanto uma transferência está a ser instalada.
+
 ## Pacotes NUP
 
 Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launchers da Switch 2 leem. O PlayShelf nunca o instala: **descarrega-o para a pasta `/Games/` do cartão SD**, e o launcher que instalou (N Launcher, NX2 BreRun…) executa-o.
@@ -35,18 +39,19 @@ Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launcher
 - Ative **Tenho um launcher para pacotes NUP** em *Preferências › Transferências*. Até lá, um NUP aparece no Catálogo como *Precisa de um launcher* e nada é descarregado. Um jogo que o servidor oferece como NUP e como pacote instalável aparece uma só vez, como instalável.
 - O ficheiro é escrito como `/Games/<jogo> [<id>][v<versão>].nup.part` e só é renomeado depois de o seu SHA-256 coincidir com o do servidor: uma transferência interrompida não deixa nada que um launcher tome por um jogo completo e continua de onde parou.
 - Um cartão FAT32 não aceita ficheiros de 4 GiB ou mais. **Dividir os pacotes NUP grandes em partes** está em **Automático** por predefinição: o PlayShelf consulta o cartão uma vez (fixa brevemente um ficheiro temporário em 4 GiB e remove-o) e escreve um pacote maior em partes `….nup.001`, `….nup.002`… num cartão FAT32, e num só ficheiro num exFAT. Se não for possível saber (menos de cerca de 4 GiB livres), usam-se partes. Escolha **Sempre em partes** ou **Nunca (um só ficheiro)** para forçar.
+- **Abrir em…** (na página de um jogo depositado, quando o PlayShelf foi iniciado a partir do menu homebrew) lista os launchers encontrados no cartão (`/switch/seedswap.nro`, `/switch/nx2-flow/nx2-flow.nro`, `/switch/n-launcher/n-launcher.nro`, `/switch/nx2-brerun/nx2-brerun.nro`), fecha o PlayShelf e inicia o que escolher. O NX2 BreRun lê `/Games/` e `/nx2-flow/games/` sozinho, e o nx2-flow lê `/nx2-flow/games/`; para outra pasta, ou para o N Launcher, o PlayShelf diz-lhe que pasta escolher nas definições do próprio launcher (não as escreve). Para o SeedSwap, o PlayShelf propõe adicionar a pasta de depósito a `dump_dirs` em `config/seedswap/config.ini` quando o SeedSwap não a lê: as outras linhas ficam como estão, é guardada uma cópia como `config.ini.playshelf.bak`, e nada é escrito quando o ficheiro é maior do que os 4096 bytes que o SeedSwap lê. O SeedSwap lê os ficheiros `.nup` que estão diretamente numa pasta, não partes (`.nup.001`) nem subpastas.
 - Uma versão mais recente do mesmo jogo só substitui os ficheiros antigos depois de estar completa e verificada. **Remover de Games** (na página do jogo) apaga os ficheiros, nunca os jogos guardados do launcher.
 - A lista do que foi depositado é `sd:/config/playshelf/placed.json`. Nada é instalado: o jogo não está na lista da consola.
 
 ## Definições
 
-Sob a fila, e em [`config.json`](config.md):
+Sob a fila, e em [`config.json`](../config.md):
 
-- A consola nunca entra em suspensão sozinha durante as transferências (nada a definir). *Preferências › Manter a consola ativa* mantém-na acordada enquanto o PlayShelf estiver aberto. Com *Luz do comando*, a luz HOME de um Joy-Con direito ou de um Pro Controller pulsa durante uma transferência e pisca quando uma falhou, até abrir este ecrã; com *Resposta háptica*, o comando vibra quando uma transferência termina ou falha.
+- A consola nunca entra em suspensão sozinha durante as transferências (nada a definir). *Preferências › Manter a consola acordada* mantém-na acordada enquanto o PlayShelf estiver aberto. Com *Luz dos comandos*, a luz HOME de um Joy-Con direito ou de um Pro Controller pulsa durante uma transferência e pisca quando uma falhou, até abrir este ecrã; com *Resposta háptica*, o comando vibra quando uma transferência termina ou falha.
 - **Partilhar homebrews com a rede** (desativado por predefinição): veja [Servidores › Homebrew](servers.md#homebrew).
-- **Ligações por transferência**, de 1 a 8 (4 por predefinição): quantos pedidos *Instalar a partir de um URL* (*Sobre › Ajuda e diagnóstico*) faz ao mesmo tempo, cada um para um bloco de 4 MB do pacote. Os pacotes de um servidor de biblioteca são obtidos por uma só ligação, retomada onde parou.
+- **Ligações por transferência**, de 1 a 8 (4 por predefinição): quantos pedidos *Instalar a partir de um URL* (*Sobre › Programador*) faz ao mesmo tempo, cada um para um bloco de 4 MB do pacote. Os pacotes de um servidor de biblioteca são obtidos por uma só ligação, retomada onde parou.
 - **Transferir antecipadamente**: enquanto um pacote é instalado, o seguinte ou os dois seguintes são obtidos para o cartão SD, quando este tem espaço para eles e para a sua instalação; a sua instalação começa então a partir do ficheiro. Cada um ocupa o dobro do seu tamanho no cartão SD até ser instalado (desativado por predefinição).
-- **Tenho um launcher para pacotes NUP** (desativado por predefinição) e **Dividir os pacotes NUP grandes em partes** (ativado por predefinição): veja *Pacotes NUP* acima.
+- **Tenho um launcher para pacotes NUP** (desativado por predefinição) e **Dividir os pacotes NUP grandes em partes** (Automático por predefinição): veja *Pacotes NUP* acima.
 
 ## Antes da primeira instalação
 

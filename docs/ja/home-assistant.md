@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 27be09dda2a3 -->
+<!-- translated from docs/home-assistant.md, sha256 169fa7d79baa -->
 # Home Assistant と Boréale エージェント
 
 PlayShelf は、していることを [Home Assistant](https://www.home-assistant.io/) に伝えられます。残りのダウンロード、進行中のダウンロード、SD カードの空き容量です。これは **Boréale エージェント** を通して行います。エージェントは本体のバックグラウンドで動く小さなプログラムで、すべての Boréale のホームブリュー（現在は PlayGuard と PlayShelf）のために、MQTT ブローカーへの接続を 1 本保ちます。各ホームブリューが自分の情報と命令を追加し、本体自身の情報はエージェントが自分で公開します。

@@ -7,10 +7,10 @@ Qué hacer cuando no se puede leer un catálogo, no se encuentra un servidor, fa
 
 *No se pudo leer el catálogo*, con el motivo:
 
-- **Sesión no iniciada**: inicie sesión desde la pregunta que hace PlayShelf o desde el perfil del servidor. Vea [Emparejamiento](servers.md#emparejamiento).
-- **tu sesión se cerró**: el servidor ya no acepta esta consola, porque se quitó allí o su acceso venció. Inicie sesión de nuevo cuando PlayShelf lo ofrezca.
-- **rechazada (la clave del servidor no es la fijada)**: el servidor se reinstaló o recibió otro certificado. Elija *Cerrar sesión* en el perfil del servidor e inicie sesión de nuevo, después de comparar la nueva clave. Vea [Certificados](servers.md#certificados).
-- **otro servidor distinto del que se emparejó**: la dirección ahora responde con otro servidor; revísela, o empareje de nuevo.
+- **Sesión no iniciada**: inicia sesión desde la pregunta que hace PlayShelf o desde el perfil del servidor. Consulta [Emparejamiento](servers.md#emparejamiento).
+- **tu sesión se cerró**: el servidor ya no acepta esta consola, porque se quitó allí o su acceso venció. Inicia sesión de nuevo cuando PlayShelf lo ofrezca.
+- **rechazada (la clave del servidor no es la fijada)**: el servidor se reinstaló o recibió otro certificado. Elige *Cerrar sesión* en el perfil del servidor e inicia sesión de nuevo, después de comparar la nueva clave. Consulta [Certificados](servers.md#certificados).
+- **otro servidor distinto del que se emparejó**: la dirección ahora responde con otro servidor; revísala, o empareja de nuevo.
 - **el servidor no habla Lantern**: la dirección no es la de un servidor Lantern. Un servidor de otro tipo necesita un [puente](https://github.com/boreale-labs/lantern-bridge).
 
 **Volver a leer**, bajo el catálogo, lo lee del servidor una vez más.
@@ -21,15 +21,15 @@ Qué hacer cuando no se puede leer un catálogo, no se encuentra un servidor, fa
 
 - el servidor está apagado, o en otra red distinta de la de la consola (un Wi-Fi de invitados, una subred diferente);
 - un firewall en la computadora del servidor bloquea el puerto UDP 47115;
-- el servidor no responde al descubrimiento: agréguelo a mano con *Agregar un servidor* y su dirección `https://`.
+- el servidor no responde al descubrimiento: agrégalo a mano con *Agregar un servidor* y su dirección `https://`.
 
 ## Falla una descarga
 
-El paquete dice por qué, con lo que hay que hacer: vea [Cuando una descarga se detiene](downloads.md#cuando-una-descarga-se-detiene).
+El paquete dice por qué, con lo que hay que hacer: consulta [Cuando una descarga se detiene](downloads.md#cuando-una-descarga-se-detiene).
 
 ## Un juego instalado no inicia
 
-- Faltan sys-patch o sigpatches, o son más antiguos que el firmware de la consola: actualícelos.
+- Faltan sys-patch o sigpatches, o son más antiguos que el firmware de la consola: actualízalos.
 - Una actualización o un contenido adicional necesita un firmware más reciente que el de la consola.
 - Falta el juego base: una actualización o un contenido adicional solos no inician. La página del juego instala lo que falta.
 
@@ -42,8 +42,8 @@ Un juego conocido solo por el nombre de su archivo toma su nombre y su ícono de
 *Información › Ayuda y diagnóstico*:
 
 - **Exportar un informe de diagnóstico** guarda uno en la tarjeta SD, para adjuntarlo a un reporte de error. Nunca contiene el número de serie de la consola. Tampoco las direcciones de los servidores: una marca reemplaza a cada una (`<server-1>`, `<server-2>`…), también en el registro que se comparte.
-- **Enviar un informe…** lo pone en un gist secreto de su cuenta de GitHub y muestra su enlace con un código QR.
-- Sin red ni cuenta alguna, el informe puede salir de la consola en forma de fotografías: en modo desarrollador, *Ver el informe de diagnóstico*, y luego **R** lo muestra como códigos QR (cuatro por página, sin el inicio del registro si fueran demasiados). Fotografíe todos los códigos, en cualquier orden, y ejecute `python3 tools/decode_report.py photo1.jpg photo2.jpg …` (requiere `pip install zxing-cpp pillow zstandard`) para reconstruir el informe; adjunte el archivo que escribe al reporte de error.
+- **Enviar un informe…** lo pone en un gist secreto de tu cuenta de GitHub y muestra su enlace con un código QR.
+- Sin red ni cuenta alguna, el informe puede salir de la consola en forma de fotografías: en modo desarrollador, *Ver el informe de diagnóstico*, y luego **R** lo muestra como códigos QR (cuatro por página, sin el inicio del registro si fueran demasiados). Fotografía todos los códigos, en cualquier orden, y ejecuta `python3 tools/decode_report.py photo1.jpg photo2.jpg …` (requiere `pip install zxing-cpp pillow zstandard`) para reconstruir el informe; adjunta el archivo que escribe al reporte de error.
 
 Un fallo se guarda como un archivo de fallo, que el siguiente inicio indica y ofrece enviar.
 

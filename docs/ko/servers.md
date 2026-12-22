@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 55d7c49b8798 -->
+<!-- translated from docs/servers.md, sha256 fa66c9fb736b -->
 # 라이브러리 서버
 
 PlayShelf는 컴퓨터나 NAS에서 직접 운영하는 [Lantern](https://lantern.boreale.dev) 라이브러리 서버에서 설치합니다. 서버의 카탈로그를 읽은 다음 거기서 패키지를 받으며, 각 패키지는 서버가 알린 크기와 SHA-256으로 확인합니다. 서버는 최대 16개까지, 각각 자기 주소로 보관할 수 있습니다.

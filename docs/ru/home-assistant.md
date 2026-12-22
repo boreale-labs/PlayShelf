@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 27be09dda2a3 -->
+<!-- translated from docs/home-assistant.md, sha256 169fa7d79baa -->
 # Home Assistant и агент Boréale
 
 PlayShelf может сообщать [Home Assistant](https://www.home-assistant.io/), что он делает: сколько загрузок осталось, какая идёт, сколько свободно на SD-карте. Он делает это через **агент Boréale** — небольшую программу, которая работает в фоне на консоли и держит одно соединение с вашим MQTT-брокером для каждого homebrew Boréale (сегодня это PlayGuard и PlayShelf). Каждый homebrew добавляет к нему свою информацию и свои команды; агент сам публикует то, что относится к консоли.
