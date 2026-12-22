@@ -940,5 +940,27 @@
         "paused_unreadable": "Em pausa: controlo parental ilegível",
         "comm_restricted": "O controlo parental desta consola restringe a comunicação com outros: o PlayShelf não dá ficheiros a outras consolas nem os obtém delas.\n\nA partilha recomeça sozinha quando as restrições são levantadas com o PIN ou quando esta é desativada. O seu servidor não é afetado.",
         "comm_unreadable": "Não foi possível ler o controlo parental desta consola. Por precaução, o PlayShelf não dá ficheiros a outras consolas nem os obtém delas.\n\nO seu servidor não é afetado."
+    },
+    "export": {
+        "button": "Exportar",
+        "what": "O que exportar",
+        "subtitle": "Exportado em {}",
+        "nothing": "Ainda não há nada para exportar.",
+        "to_get": "Atualizações e conteúdos por obter",
+        "homebrew": "Homebrew instalado",
+        "no": "Não",
+        "update": "Atualização",
+        "columns": {
+            "id": "Identificador",
+            "version": "Versão",
+            "available_version": "Versão disponível",
+            "update_available": "Atualização disponível",
+            "dlcs_missing": "Conteúdos em falta",
+            "size_mb": "Tamanho (MB)",
+            "play_min": "Tempo de jogo (min)",
+            "kind": "Tipo",
+            "count": "Número de conteúdos",
+            "on_server": "Num servidor"
+        }
     }
 }

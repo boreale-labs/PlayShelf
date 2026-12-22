@@ -46,7 +46,7 @@
   "f_titles_title": "Namen en pictogrammen offline",
   "f_titles_text": "Een titeldatabase op de SD-kaart, uit CyberFoil-DB, NXMeta en Ghostland of uit je eigen bronnen, elk pakket gecontroleerd met zijn SHA-256.",
   "f_library_title": "Je geïnstalleerde games",
-  "f_library_text": "De Bibliotheek laat zien wat er op de console staat en wat de server nieuwer heeft: een update om te installeren, de extra content die nog ontbreekt.",
+  "f_library_text": "De Bibliotheek laat zien wat er op de console staat en wat de server nieuwer heeft: een update om te installeren, de extra content die nog ontbreekt. De lijsten ervan exporteer je naar de SD-kaart als CSV, JSON, XLSX of PDF.",
   "f_updates_title": "Werkt zichzelf bij",
   "f_updates_text": "Een nieuwe versie wordt vanuit de app ter plekke geïnstalleerd, met sphaira of de Homebrew App Store, en de vorige blijft bewaard om naar terug te gaan.",
   "f_themes_title": "Paletten en thema's",

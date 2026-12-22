@@ -60,7 +60,7 @@ PlayShelf keeps its settings in `sd:/config/playshelf/config.json` (`./playshelf
 | `cadran_glow` | `true`, `false` | `true` | *Developer › Background glow* |
 | `library_view` | `grid`, `list` | `grid` | *Library*, Ⓨ: the games as covers or as a list |
 | `dev_builds_order` | `newest`, `number` | `newest` | The order of the pull requests in *Install another build* |
-| `export_format` | `0` (CSV), `1` (JSON), `2` (XLSX), `3` (PDF) | `0` | The format a list (the journal's lines) was last exported in, offered first the next time |
+| `export_format` | `0` (CSV), `1` (JSON), `2` (XLSX), `3` (PDF) | `0` | The format a list (the Library's *Export*, the journal's lines) was last exported in, offered first the next time |
 | `ntp_server` | a host name (253 characters at most) | empty (the pool of the console's region) | The time server picked in *Preferences* › Boréale agent; the agent's own `agent.conf` follows it |
 | `custom_servers` | a list of host names (10 at most) | empty | The time servers the user saved, offered as "Saved servers" in the picker |
 | `logs_keep` | `0`, `5`, `10`, `20`, `50` | `20` | The reports and crash files kept, by number (`0`: no limit) |

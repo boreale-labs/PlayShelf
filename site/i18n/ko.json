@@ -46,7 +46,7 @@
   "f_titles_title": "오프라인에서도 이름과 아이콘",
   "f_titles_text": "SD 카드에 저장되는 타이틀 데이터베이스. CyberFoil-DB, NXMeta, Ghostland 또는 내 소스에서 가져오며, 각 팩은 SHA-256으로 검증합니다.",
   "f_library_title": "설치된 게임",
-  "f_library_text": "라이브러리는 본체에 있는 것과 서버에 더 새로 있는 것, 즉 설치할 업데이트와 아직 없는 추가 콘텐츠를 보여 줍니다.",
+  "f_library_text": "라이브러리는 본체에 있는 것과 서버에 더 새로 있는 것, 즉 설치할 업데이트와 아직 없는 추가 콘텐츠를 보여 줍니다. 목록은 CSV, JSON, XLSX, PDF로 SD 카드에 내보낼 수 있습니다.",
   "f_updates_title": "스스로 업데이트",
   "f_updates_text": "새 릴리스를 앱에서 바로 그 자리에 설치합니다. sphaira나 Homebrew App Store로도 할 수 있고, 이전 버전은 남겨 두어 언제든 되돌릴 수 있습니다.",
   "f_themes_title": "팔레트와 테마",

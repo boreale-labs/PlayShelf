@@ -940,5 +940,27 @@
         "paused_unreadable": "Gepauzeerd: ouderlijk toezicht niet leesbaar",
         "comm_restricted": "Het ouderlijk toezicht van deze console beperkt communicatie met anderen: PlayShelf geeft geen bestanden aan andere consoles en haalt er geen op.\n\nHet delen gaat vanzelf verder zodra de beperkingen met de pincode zijn opgeheven of deze is uitgezet. Je server blijft gewoon werken.",
         "comm_unreadable": "Het ouderlijk toezicht van deze console kon niet worden gelezen. Voor de zekerheid geeft PlayShelf geen bestanden aan andere consoles en haalt het er geen op.\n\nJe server blijft gewoon werken."
+    },
+    "export": {
+        "button": "Exporteren",
+        "what": "Wat exporteren",
+        "subtitle": "Geëxporteerd op {}",
+        "nothing": "Nog niets om te exporteren.",
+        "to_get": "Updates en extra content op te halen",
+        "homebrew": "Geïnstalleerde homebrew",
+        "no": "Nee",
+        "update": "Update",
+        "columns": {
+            "id": "ID",
+            "version": "Versie",
+            "available_version": "Beschikbare versie",
+            "update_available": "Update beschikbaar",
+            "dlcs_missing": "Ontbrekende extra content",
+            "size_mb": "Grootte (MB)",
+            "play_min": "Speeltijd (min)",
+            "kind": "Soort",
+            "count": "Aantal extra content",
+            "on_server": "Op een server"
+        }
     }
 }

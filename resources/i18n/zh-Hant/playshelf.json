@@ -940,5 +940,27 @@
         "paused_unreadable": "已暫停：無法讀取家長監護",
         "comm_restricted": "此主機的家長監護限制了與他人交流：PlayShelf 不會提供檔案給其他主機，也不會從它們取得檔案。\n\n使用 PIN 碼暫時解除限制或關閉此項限制後，分享會自動恢復。你的伺服器不受影響。",
         "comm_unreadable": "無法讀取此主機的家長監護。為安全起見，PlayShelf 不會提供檔案給其他主機，也不會從它們取得檔案。\n\n你的伺服器不受影響。"
+    },
+    "export": {
+        "button": "匯出",
+        "what": "匯出內容",
+        "subtitle": "匯出時間：{}",
+        "nothing": "還沒有可匯出的內容。",
+        "to_get": "可取得的更新和追加內容",
+        "homebrew": "已安裝的自製軟體",
+        "no": "否",
+        "update": "更新",
+        "columns": {
+            "id": "識別碼",
+            "version": "版本",
+            "available_version": "可用版本",
+            "update_available": "有可用更新",
+            "dlcs_missing": "缺少的追加內容",
+            "size_mb": "大小（MB）",
+            "play_min": "遊戲時間（分鐘）",
+            "kind": "類型",
+            "count": "追加內容數量",
+            "on_server": "伺服器上有"
+        }
     }
 }

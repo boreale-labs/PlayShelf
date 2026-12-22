@@ -11,7 +11,8 @@
 // Catalogue tab's (action/library_flow): the shown server's is read when
 // none is yet. Read again when the tab shows and when a download is
 // installed; Ⓧ reads it again. A pill switches to the homebrew of the first
-// server the console has (tab/homebrew_panel), those it has installed.
+// server the console has (tab/homebrew_panel), those it has installed. The
+// last pill exports a list to the SD card (action/export_lists).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -57,6 +58,7 @@ class LibraryTab : public TabBase
     void add_page();
     void pick_filter();
     void pick_kind();
+    void export_list() const;
     void open(size_t i);
     void set_hints();
 
@@ -79,6 +81,7 @@ class LibraryTab : public TabBase
     ToolChip* summary = nullptr;
     ToolChip* filter_cell = nullptr;
     ToolChip* kind_cell = nullptr;
+    ToolChip* export_cell = nullptr;
     AURORE_BIND(aurore::Box,    grid,      "li_grid");
     AURORE_BIND(aurore::Box,    list_box,  "li_list");
     AURORE_BIND(aurore::Button, more,      "li_more");

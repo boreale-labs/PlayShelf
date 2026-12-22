@@ -1227,6 +1227,65 @@ key("Return")
 time.sleep(3)
 shot("18_game_browse")
 key("Escape")
+# The Library's lists exported (its last pill): the homebrew installed in CSV (the Library was left on Homebrew), then
+# the games in PDF and the demo's wishlist in JSON.
+exports = os.path.join(run_dir, "playshelf_data", "exports")
+
+
+def exported(stem, ext, wait=10):
+    """The path of exports/<stem>_<date>.<ext>, waited for `wait` seconds, or a failure."""
+    end = time.time() + wait
+    while time.time() < end:
+        found = glob.glob(os.path.join(exports, f"{stem}_*.{ext}"))
+        if found and os.path.getsize(found[-1]):
+            return found[-1]
+        time.sleep(0.25)
+    fail(f"no {stem} export (.{ext}) in {exports}")
+
+
+def to_library_pills():
+    """From the rail."""
+    key("Up", 10)            # Home, the rail's first
+    key("Down")              # Library
+    key("Right")             # its first pill: games or homebrew
+
+
+to_library_pills()
+key("Right", 4)              # the last pill: Export
+key("Return")
+go_to("CSV (spreadsheet)", "Up")
+key("Return")
+rows = open(exported("homebrew", "csv"), encoding="utf-8-sig").read().splitlines()
+if len(rows) < 2 or "Available version" not in rows[0]:
+    fail(f"the homebrew's export: {rows}")
+key("Escape")
+to_library_pills()
+key("Return")
+go_to("Games", "Up")
+key("Return")
+time.sleep(2)
+key("Escape")
+to_library_pills()
+key("Right", 4)
+shot("19_library_export")
+key("Return")
+go_to("Library", "Up")
+shot("19a_library_export_what")
+key("Return")
+go_to("PDF")
+shot("19b_library_export_format")
+key("Return")
+if not open(exported("library", "pdf"), "rb").read().startswith(b"%PDF-"):
+    fail("the library's export is not a PDF")
+shot("19c_library_exported")
+key("Return")
+go_to("Your wishlist")
+key("Return")
+go_to("JSON", "Up")
+key("Return")
+wished = json.load(open(exported("wishlist", "json"), encoding="utf-8"))
+if wished.get("schema") != 1 or {r.get("on_server") for r in wished.get("rows", [])} != {"yes", "no"}:
+    fail(f"the wishlist's export: {wished}")
 # What the other Boréale homebrews read of PlayShelf: its registry entry and
 # its bell (boreale-link), written once the main screen opened.
 sd = os.path.join(run_dir, "playshelf_data", "sd", "config", "boreale")

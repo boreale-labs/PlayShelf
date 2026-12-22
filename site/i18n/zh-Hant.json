@@ -46,7 +46,7 @@
   "f_titles_title": "離線顯示名稱和圖示",
   "f_titles_text": "SD 卡上的遊戲資訊資料庫，來自 CyberFoil-DB、NXMeta 和 Ghostland 或你自己的來源，每個資料包都以 SHA-256 驗證。",
   "f_library_title": "已安裝的遊戲",
-  "f_library_text": "遊戲庫顯示主機上已有的內容，以及伺服器上較新的內容：可以安裝的更新、仍缺少的追加內容。",
+  "f_library_text": "遊戲庫顯示主機上已有的內容，以及伺服器上較新的內容：可以安裝的更新、仍缺少的追加內容。其中的清單可以匯出到 SD 卡，格式為 CSV、JSON、XLSX 或 PDF。",
   "f_updates_title": "自行更新",
   "f_updates_text": "新版本可在應用程式內直接原地安裝，也可以用 sphaira 或 Homebrew App Store 安裝，並保留上一個版本以便退回。",
   "f_themes_title": "配色與主題",

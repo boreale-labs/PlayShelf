@@ -46,7 +46,7 @@
   "f_titles_title": "Nomes e ícones offline",
   "f_titles_text": "Uma base de dados de títulos no cartão SD, do CyberFoil-DB, NXMeta e Ghostland ou das suas próprias fontes, cada pacote verificado pelo seu SHA-256.",
   "f_library_title": "Os seus jogos instalados",
-  "f_library_text": "A Biblioteca mostra o que a consola tem e o que o servidor tem mais recente: uma atualização por instalar, os conteúdos adicionais que ainda faltam.",
+  "f_library_text": "A Biblioteca mostra o que a consola tem e o que o servidor tem mais recente: uma atualização por instalar, os conteúdos adicionais que ainda faltam. As suas listas exportam-se para o cartão SD em CSV, JSON, XLSX ou PDF.",
   "f_updates_title": "Atualiza-se sozinho",
   "f_updates_text": "Uma nova versão instala-se a partir da app, no mesmo lugar, com o sphaira ou a Homebrew App Store, e a anterior fica guardada para poder voltar atrás.",
   "f_themes_title": "Paletas e temas",

@@ -13,6 +13,7 @@
 #include <aurore/cadran/ui/guarded.hpp>
 
 #include "action/download_flow.hpp"
+#include "action/export_lists.hpp"
 #include "action/library_icons.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
@@ -127,7 +128,10 @@ LibraryTab::LibraryTab()
     kind_cell = new ToolChip("gamepad", "playshelf/library/kind"_i18n);
     bar->addView(kind_cell);
     bar->addView(summary);
+    export_cell = new ToolChip("download", "");
+    export_cell->set_value("playshelf/export/button"_i18n);
     bar->addView(filter_cell);
+    bar->addView(export_cell);
     cadran::kit::wrap(bar);
     summary->registerClickAction([this](aurore::View*) {
         klog::info("library", "A: summary pressed, refresh");
@@ -142,6 +146,11 @@ LibraryTab::LibraryTab()
     kind_cell->registerClickAction([this](aurore::View*) {
         klog::info("library", "A: kind picker");
         this->pick_kind();
+        return true;
+    });
+    export_cell->registerClickAction([this](aurore::View*) {
+        klog::info("library", "A: export, {} view", s_homebrew ? "homebrew" : "games");
+        this->export_list();
         return true;
     });
     more->registerClickAction([this](aurore::View*) {
@@ -494,6 +503,34 @@ void LibraryTab::pick_kind()
                             // Back to the games: those already read, built again.
                             if (!s_homebrew && this->shown_games) this->show_games(this->shown_games);
                         }));
+}
+
+// The games as they are shown (every page, not only the covers built), and what goes with them.
+void LibraryTab::export_list() const
+{
+    if (s_homebrew) {
+        export_lists::homebrew();
+        return;
+    }
+    std::vector<export_logic::Game> games;
+    games.reserve(this->entries.size());
+    for (const Entry& e : this->entries) {
+        const installed_flow::Game& g = *e.game;
+        const library::TitleState   st = state_in(e.data, e.title);
+        export_logic::Game          row;
+        row.name             = e.name;
+        row.id               = g.game.id;
+        row.version          = g.version.empty() ? std::to_string(library::running_version(g.game)) : g.version;
+        row.listed           = e.data != nullptr;
+        row.update_available = st.update_available;
+        row.dlcs_missing     = st.dlcs_missing;
+        row.dlcs             = g.game.dlcs.size();
+        row.size             = g.size;
+        if (g.play_known) row.play_s = g.play_s;
+        if (g.last_played) row.last_played = ui::time_text(g.last_played);
+        games.push_back(std::move(row));
+    }
+    export_lists::choose(std::move(games));
 }
 
 void LibraryTab::pick_filter()

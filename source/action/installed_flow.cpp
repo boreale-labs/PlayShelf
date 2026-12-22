@@ -127,6 +127,7 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done)
                 u64 size = 0;
                 if (core_game_size(g.id, &size)) game.size = size;
                 else klog::verbose("library", "game {:016X}: size not known", g.id);
+                game.play_known = play;
                 CorePlay stats;
                 if (play && core_play_stats(g.id, &stats)) {
                     game.play_s = stats.total_s;

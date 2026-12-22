@@ -940,5 +940,27 @@
         "paused_unreadable": "Paused: parental controls not readable",
         "comm_restricted": "This console's parental controls restrict communicating with others: PlayShelf gives no file to other consoles and takes none from them.\n\nSharing resumes by itself once the restrictions are lifted with the PIN, or this one is turned off. Your server is not affected.",
         "comm_unreadable": "This console's parental controls could not be read. To be safe, PlayShelf gives no file to other consoles and takes none from them.\n\nYour server is not affected."
+    },
+    "export": {
+        "button": "Export",
+        "what": "What to export",
+        "subtitle": "Exported on {}",
+        "nothing": "Nothing to export yet.",
+        "to_get": "Updates and add-ons to get",
+        "homebrew": "Installed homebrew",
+        "no": "No",
+        "update": "Update",
+        "columns": {
+            "id": "ID",
+            "version": "Version",
+            "available_version": "Available version",
+            "update_available": "Update available",
+            "dlcs_missing": "Missing add-ons",
+            "size_mb": "Size (MB)",
+            "play_min": "Play time (min)",
+            "kind": "Type",
+            "count": "Number of add-ons",
+            "on_server": "On a server"
+        }
     }
 }
