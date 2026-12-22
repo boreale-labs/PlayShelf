@@ -10,8 +10,8 @@
 [![status: coming soon](https://img.shields.io/badge/status-coming%20soon-orange)](ROADMAP.md)
 [![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
-[**Try&nbsp;it&nbsp;in&nbsp;your&nbsp;browser**](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=readme) ·
-[**Documentation**](https://pulka.boreale.dev/?utm_source=github&utm_medium=readme) ·
+[**Try&nbsp;it&nbsp;in&nbsp;your&nbsp;browser**](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme) ·
+[**Documentation**](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme) ·
 [**Roadmap**](ROADMAP.md)
 
 <img src="images/screenshots/catalogue.png" alt="The Catalogue" width="100%">
@@ -27,7 +27,7 @@ Until December 2026 it was called PlayShelf. A pulka is the low sled pulled over
 It is built on the same technical base and the same *Cadran* look as [PlayGuard](https://github.com/boreale-labs/PlayGuard).
 
 > [!WARNING]
-> **Coming soon.** Nothing is released yet: the catalogue, the downloads and the title database work in the [web simulator](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=readme), and are still to be checked on a console. **Requires custom firmware (Atmosphère)**; **use at your own risk**.
+> **Coming soon.** Nothing is released yet: the catalogue, the downloads and the title database work in the [web simulator](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme), and are still to be checked on a console. **Requires custom firmware (Atmosphère)**; **use at your own risk**.
 
 > [!IMPORTANT]
 > Pulka installs content you own. It does not support, and will not support, encrypted Tinfoil indexes, Tinfoil's authentication headers or any service that distributes games without the rights to do so.
@@ -45,7 +45,7 @@ It is built on the same technical base and the same *Cadran* look as [PlayGuard]
 - 🔔 **Updates itself** — and tells you what is to do.
 - 🌍 **Everywhere** — every console language, the Cadran look, light and dark themes.
 
-→ Everything else: the [documentation](https://pulka.boreale.dev/?utm_source=github&utm_medium=readme).
+→ Everything else: the [documentation](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme).
 
 <details>
 <summary><b>📸 Screenshots</b></summary>
@@ -74,7 +74,7 @@ It is built on the same technical base and the same *Cadran* look as [PlayGuard]
 
 The real app, against a simulated console and a demo server of made-up games, in your browser:
 
-[Open the simulator](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=readme)
+[Open the simulator](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme)
 
 ## 📦 Install
 
@@ -82,11 +82,11 @@ The real app, against a simulated console and a demo server of made-up games, in
 
 ## 📖 Documentation
 
-**[pulka.boreale.dev](https://pulka.boreale.dev/?utm_source=github&utm_medium=readme)**, in the console's 15 languages:
+**[shelf.boreale.dev](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme)**, in the console's 15 languages:
 
-- 🚀 [Getting started](https://pulka.boreale.dev/docs/getting-started/?utm_source=github&utm_medium=readme)
-- 🖧 [Library servers](https://pulka.boreale.dev/docs/servers/?utm_source=github&utm_medium=readme)
-- 🛠️ [Troubleshooting](https://pulka.boreale.dev/docs/troubleshooting/?utm_source=github&utm_medium=readme)
+- 🚀 [Getting started](https://shelf.boreale.dev/docs/getting-started/?utm_source=github&utm_medium=readme)
+- 🖧 [Library servers](https://shelf.boreale.dev/docs/servers/?utm_source=github&utm_medium=readme)
+- 🛠️ [Troubleshooting](https://shelf.boreale.dev/docs/troubleshooting/?utm_source=github&utm_medium=readme)
 
 The Markdown sources live in [`docs/`](docs/), with the reference pages: [`config.json`](docs/config.md) · [themes](docs/themes.md) · [Home Assistant](docs/home-assistant.md).
 
