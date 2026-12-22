@@ -658,11 +658,22 @@ jobs:
             exit 1
           fi
 
+  # The web simulator, its smoke test and the website (web.yml), here for a
+  # pull request so that `ci-ok` waits for them: a job can only wait for jobs of
+  # its own workflow. Not filtered by `changes`: the site holds the documents.
+  # On main web.yml runs by itself.
+  web:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pages: read   # the site's address
+    uses: ./.github/workflows/web.yml
+
   # The one check the branch ruleset requires: it reports whatever was
   # skipped, and fails if a job failed or was cancelled.
   ci-ok:
     if: always()
-    needs: [ pr-captures, changes, meta, host-tests, host-tests-clang, desktop, draw-budget, switch ]
+    needs: [ pr-captures, changes, meta, host-tests, host-tests-clang, desktop, draw-budget, switch, web ]
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:

@@ -251,6 +251,6 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   build-web/shots` (with `pip install playwright` and `playwright install
   chromium`).
 
-CI (`.github/workflows/web.yml`) builds it for main and for each pull
-request, runs the smoke test and keeps the simulator and its screens as the
+CI (`.github/workflows/web.yml`, called by `build.yml` for a pull request,
+so that `ci-ok` waits for it) builds it for main and for each pull request, runs the smoke test and keeps the simulator and its screens as the
 run's artifacts.

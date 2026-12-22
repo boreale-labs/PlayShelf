@@ -2,9 +2,10 @@ name: pages
 
 # Publishes PlayShelf's website on GitHub Pages (site/README.md), with GitHub
 # Actions as its source (Settings › Pages › Source: GitHub Actions): main's
-# `site` artifact (web.yml) at the root, and each open pull request's in
-# pr-<number>/, with its link in a comment on the pull request (which says
-# the preview is gone once the pull request is closed).
+# `site` artifact (web.yml) at the root, and each open pull request's (web.yml
+# called by build.yml, once that run has ended) in pr-<number>/, with its link
+# in a comment on the pull request (which says the preview is gone once the
+# pull request is closed).
 #
 # It runs where main's workflows run (workflow_run), so
 # the github-pages environment, which deploys from main only, takes it; it
@@ -15,26 +16,33 @@ name: pages
 # pull_request_target on public repositories, so closing does not trigger one).
 on:
   workflow_run:
-    workflows: [ web ]
+    workflows: [ web, build ]
     types: [ completed ]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# One deployment at a time; the newest waiting one publishes everything.
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   deploy:
-    # A web build that failed changes nothing.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # main's site: a web run that failed changes nothing. A pull request's: its
+    # build may have failed elsewhere (the pictures of .pr-captures/ keep it red
+    # during the review), what counts is its `web` jobs, read below.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.name == 'web' && github.event.workflow_run.conclusion == 'success') ||
+      (github.event.workflow_run.name == 'build' && github.event.workflow_run.event == 'pull_request' &&
+       contains(fromJSON('["success", "failure"]'), github.event.workflow_run.conclusion))
+    # One deployment at a time; the newest waiting one publishes everything. On
+    # the job, not the workflow: a run whose job is skipped (above) would take
+    # the place of the one that waits.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
-      actions: read          # the artifacts of web.yml's runs
+      actions: read          # the artifacts of web.yml's and build.yml's runs
       pages: write
       id-token: write
       pull-requests: write   # the link on the pull request
@@ -49,13 +57,16 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          runs="repos/$REPO/actions/workflows/web.yml/runs"
+          runs="repos/$REPO/actions/workflows/web.yml/runs"        # main's
+          pr_runs="repos/$REPO/actions/workflows/build.yml/runs"   # the pull requests'
           mkdir site
           # Runs are listed by branch name alone, whatever repository they
           # come from: a fork can name a branch as one of ours (main, or an
-          # open pull request's) and its pull request's web run would come up
+          # open pull request's) and its pull request's run would come up
           # too. Only runs of this repository are taken.
-          ours=".workflow_runs | map(select(.head_repository.full_name == \"$REPO\")) | .[0].id // empty"
+          ours=".workflow_runs[] | select(.head_repository.full_name == \"$REPO\") | .id"
+          # The simulator, its smoke test and the site's layout all passed.
+          web_passed='[.jobs[] | select(.name | startswith("web / ")) | .conclusion] | length > 0 and all(. == "success")'
           # main's newest site: a push's or a run by hand's, never a pull request's.
           mains=".workflow_runs | map(select(.head_repository.full_name == \"$REPO\" and (.event == \"push\" or .event == \"workflow_dispatch\"))) | .[0].id // empty"
           main=$(gh api -X GET "$runs" -f branch=main -f status=success -f per_page=20 --jq "$mains")
@@ -64,8 +75,8 @@ jobs:
             echo "main: run $main" >> "$GITHUB_STEP_SUMMARY"
           fi
           previews=""
-          # A pull request's newest successful build: the one before its last
-          # push while that one builds, so its preview stays up meanwhile.
+          # A pull request's newest build whose web jobs passed: the one before
+          # its last push while that one builds, so its preview stays up meanwhile.
           # Only pull requests from this repository's branches (never a
           # fork's). Their previews share the site's origin: a pull request's
           # scripts could read and write what main's pages keep in the
@@ -77,11 +88,14 @@ jobs:
                         --jq ".[] | select(.head.repo.full_name == \"$REPO\") | \"\(.number):\(.head.ref)\""); do
             number=${pr%%:*}
             branch=${pr#*:}
-            run=$(gh api -X GET "$runs" -f branch="$branch" -f event=pull_request -f status=success -f per_page=20 \
-                    --jq "$ours")
+            run=""
+            for id in $(gh api -X GET "$pr_runs" -f branch="$branch" -f event=pull_request -f status=completed -f per_page=10 \
+                          --jq "$ours"); do
+              if [ "$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" --jq "$web_passed")" = true ]; then run=$id; break; fi
+            done
             [ -n "$run" ] || continue
             gh run download "$run" -R "$REPO" -n site -D "site/pr-$number"
-            previews="$previews $number"
+            previews="$previews $number:$run"
             echo "pr-$number: run $run" >> "$GITHUB_STEP_SUMMARY"
           done
           touch site/.nojekyll
@@ -92,7 +106,7 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       # The pull request whose build started this run: its comment points to
-      # its preview (one comment, edited at each push).
+      # its preview (one comment, edited at each push), when it is this build's.
       - name: Link on the pull request
         if: >-
           github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
@@ -102,12 +116,13 @@ jobs:
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN: ${{ github.event.workflow_run.id }}
           SITE: ${{ steps.deploy.outputs.page_url }}
           PREVIEWS: ${{ steps.gather.outputs.previews }}
         run: |
           set -euo pipefail
           pr=$(gh api -X GET "repos/$REPO/pulls" -f state=open -f head="${REPO%%/*}:$BRANCH" --jq '.[0].number // empty')
-          [ -n "$pr" ] && [[ " $PREVIEWS " == *" $pr "* ]] || exit 0
+          [ -n "$pr" ] && [[ " $PREVIEWS " == *" $pr:$RUN "* ]] || exit 0
           url="${SITE%/}/pr-$pr/"
           sim="${url}simulator/"
           shots="${sim}shots/"

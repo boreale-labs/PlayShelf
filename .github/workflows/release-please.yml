@@ -69,6 +69,7 @@ jobs:
       id-token: write
       attestations: write
       pull-requests: read
+      pages: read
     uses: ./.github/workflows/build.yml
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
