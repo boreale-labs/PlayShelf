@@ -64,8 +64,12 @@ RENDERER := $(if $(GL),-DAURORE_GRAPHICS=GL3,-DAURORE_GRAPHICS=DEKO3D)
 # the .nsp in its romfs (cmake/bundle_sysmodules.cmake). Needs devkitPro.
 AGENT_DIR := library/boreale-link/agent
 AGENT_VERSION ?= $(shell sed -n 's/^set(VERSION_\(MAJOR\|MINOR\|ALTER\) "\([0-9]*\)").*/\2/p' CMakeLists.txt | paste -sd.)
+# What the agent publishes about itself (library/boreale-link/agent/README.md):
+# its version is PlayShelf's, and the kind of build is the one CI says it is
+# (build.yml's variables); a build made by hand is a "commit".
+AGENT_CHANNEL ?= $(if $(filter 1,$(PLAYSHELF_RELEASE)),release,$(if $(PLAYSHELF_PR),pr,$(if $(filter refs/heads/main,$(GITHUB_REF)),main,commit)))
 agent:
-	@$(MAKE) --no-print-directory -C $(AGENT_DIR) AGENT_VERSION=$(AGENT_VERSION)
+	@$(MAKE) --no-print-directory -C $(AGENT_DIR) AGENT_VERSION=$(AGENT_VERSION) AGENT_SOURCE=playshelf AGENT_CHANNEL=$(AGENT_CHANNEL)
 
 all: agent
 	@cmake -B $(BUILD) -S . -DAURORE_PLATFORM=SWITCH $(RENDERER) $(CMAKE_ARGS)
@@ -444,7 +448,7 @@ $(I18N_COPY)/i18n.cpp: $(I18N_STAMP) | $(TESTOUT)
 # With its string and file helpers (core/util.cpp), and the logger and hooks they log through, as they are.
 i18n_threads_SRC   := $(I18N_COPY)/i18n.cpp library/aurore/library/lib/core/util.cpp library/aurore/library/lib/core/inflate.cpp library/aurore/library/lib/core/logger.cpp library/aurore/library/lib/core/hooks.cpp library/aurore/library/lib/core/profile.cpp tests/i18n_threads/test.cpp
 i18n_threads_FLAGS := -std=c++23 -isystem $(I18N_COPY)/library/include -isystem library/aurore/library/include \
-                      $(addprefix -isystem library/aurore/library/,include/aurore/extern include/aurore/extern/nanovg \
+                      $(addprefix -isystem library/aurore/library/,include/aurore/extern lib/extern/nanovg/src \
                         include/aurore/extern/tinyxml2 lib/extern/tweeny/include lib/extern/yoga) \
                       -DAURORE_RESOURCES='"./"'
 i18n_threads_LIBS  := -pthread

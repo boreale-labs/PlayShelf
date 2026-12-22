@@ -8,7 +8,7 @@
 #include <mutex>
 #include <set>
 
-#include <aurore/extern/nanovg/stb_image.h>
+#include <stb_image.h>
 #include <webp/decode.h>
 
 #include "action/titledb_flow.hpp"

@@ -51,6 +51,7 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PLAYSHELF_SIM_BATTERY_LOW=1` | Not the console: the controllers' battery is low, so the HOME light (Preferences › Controller light) holds back from lighting up |
 | `PLAYSHELF_SIM_KEEP_AWAKE_FAIL=1` | Not the console: the system refuses to turn the automatic sleep off (a system older than 5.0.0), to see the journal say so once |
 | `PLAYSHELF_SIM_HOME_BLOCK_FAIL=1` | Not the console: the system refuses to block the HOME button (applet mode, a system too old), to see the journal say so once while a write is held |
+| `PLAYSHELF_SIM_RESTART_FAIL=1` | Not the console: it refuses to restart when the kit asks it to (the Components screen, once a module that acts at start-up is in place) |
 | `PLAYSHELF_SIM_FREEZE_WATCH=1` | Not the console: the kit's freeze watch runs without the developer mode (a freeze of the UI thread of 250 ms or more is logged `[counted]`, or `[loading]` during the loading scene); the desktop smoke sets it and fails on a counted freeze |
 | `PLAYSHELF_SIM_VERSION=1.0.0:1a2b3c4` | Not the console: the version and commit the header's badge shows (`1.0.0:` for a release), not the build's own, for screenshots that compare |
 | `PLAYSHELF_SIM_RELEASE_PR=653` | Not the console: with `PLAYSHELF_SIM_VERSION`, a build of release pull request #653 (the header's `RC #653` and the "release candidate" part of Developer's build line) |
