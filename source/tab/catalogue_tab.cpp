@@ -96,7 +96,7 @@ void show_detail(GameTile* tile, const library::Title& t, const library::Catalog
     tile->set_badge(nullptr, nullptr);
     tile->set_detail_color("cadran/text3");
     std::string text = library_flow::size_text(t.size);
-    if (t.base < 0) text += " · " + "playshelf/library/no_base"_i18n;
+    if (t.base < 0) text = "playshelf/library/no_base"_i18n;   // alone: both do not fit under a cover
     else if (t.dlcs.size() == 1) text += " · " + "playshelf/library/dlc_count_one"_i18n;
     else if (!t.dlcs.empty()) text += " · " + aurore::getStr("playshelf/library/dlc_count", t.dlcs.size());
     tile->set_detail(text);

@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 4fe5476781a4 -->
+<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
 # 故障排除
 
 目录无法读取、找不到服务器、下载失败，或安装好的游戏无法启动时该怎么办，以及如何发送报告。

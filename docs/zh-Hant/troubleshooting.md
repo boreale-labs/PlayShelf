@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 4fe5476781a4 -->
+<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
 # 疑難排解
 
 目錄無法讀取、找不到伺服器、下載失敗，或已安裝的遊戲無法啟動時該怎麼辦，以及如何傳送報告。

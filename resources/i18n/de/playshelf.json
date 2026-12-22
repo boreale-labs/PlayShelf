@@ -1,7 +1,7 @@
 {
     "title": "PlayShelf",
     "loading": {
-        "tagline": "Deine Spielebibliothek, direkt auf der Konsole"
+        "tagline": "Ihre Spielebibliothek, direkt auf der Konsole"
     },
     "tabs": {
         "home": "Start",
@@ -21,7 +21,7 @@
     },
     "library": {
         "empty_title": "Noch kein Bibliotheksserver",
-        "empty_text": "Füge deinen Lantern-Server hinzu oder suche einen in diesem Netzwerk.",
+        "empty_text": "Fügen Sie Ihren Lantern-Server hinzu oder suchen Sie einen in diesem Netzwerk.",
         "add_server": "Server hinzufügen",
         "edit_server": "Diesen Server ändern",
         "discover": "In diesem Netzwerk suchen",
@@ -58,8 +58,8 @@
         "size_mb": "{} MB",
         "size_gb": "{} GB",
         "no_base": "kein Hauptspiel",
-        "dlc_count": "{} Zusatzinhalte",
-        "dlc_count_one": "1 Zusatzinhalt",
+        "dlc_count": "{} DLC",
+        "dlc_count_one": "1 DLC",
         "install_all": "Alles installieren",
         "base": "Hauptspiel",
         "update": "Update v{}",
@@ -123,15 +123,15 @@
         "state": "Diese Konsole",
         "not_paired": "Nicht angemeldet",
         "paired_state": "Angemeldet",
-        "save_first": "Speichere zuerst den Server und melde dich dann an.",
+        "save_first": "Speichern Sie zuerst den Server und melden Sie sich dann an.",
         "forget": "Abmelden",
-        "forget_body": "Diese Konsole abmelden? Ihr Zugang bleibt in der Geräteliste des Servers, bis du ihn dort entfernst. Für eine neue Anmeldung ist eine neue Freigabe nötig.",
+        "forget_body": "Diese Konsole abmelden? Ihr Zugang bleibt in der Geräteliste des Servers, bis Sie ihn dort entfernen. Für eine neue Anmeldung ist eine neue Freigabe nötig.",
         "needed": "Anmelden",
         "needed_body": "Diese Konsole ist nicht bei {} angemeldet. Jetzt anmelden?",
-        "closed": "deine Sitzung wurde geschlossen",
-        "closed_body": "Deine Sitzung bei {} wurde geschlossen: Der Server akzeptiert diese Konsole nicht mehr. Erneut anmelden?",
+        "closed": "Ihre Sitzung wurde geschlossen",
+        "closed_body": "Ihre Sitzung bei {} wurde geschlossen: Der Server akzeptiert diese Konsole nicht mehr. Erneut anmelden?",
         "again": "Erneut anmelden",
-        "too_many": "Zu viele Anfragen. Versuche es in {} s erneut."
+        "too_many": "Zu viele Anfragen. Versuchen Sie es in {} s erneut."
     },
     "services": {
         "cheats": "Cheats",
@@ -227,8 +227,8 @@
         "go": "Prüfen",
         "heading": "Dateien werden geprüft",
         "ok": "{}: Alle {} Dateien sind intakt.",
-        "bad": "{}: {} von {} Dateien sind beschädigt:\n\n{}\n\nLösche das Spiel und installiere es erneut aus deiner Bibliothek.",
-        "bad_repair": "{}: {} von {} Dateien sind beschädigt:\n\n{}\n\nPlayShelf kann sie löschen und erneut aus deiner Bibliothek installieren ({} MB Download). Jetzt reparieren?",
+        "bad": "{}: {} von {} Dateien sind beschädigt:\n\n{}\n\nLöschen Sie das Spiel und installieren Sie es erneut aus Ihrer Bibliothek.",
+        "bad_repair": "{}: {} von {} Dateien sind beschädigt:\n\n{}\n\nPlayShelf kann sie löschen und erneut aus Ihrer Bibliothek installieren ({} MB Download). Jetzt reparieren?",
         "repair_go": "Reparieren",
         "repair_queued": "{}: Die Reparatur steht in der Download-Warteschlange.",
         "not_here": "{} ist nicht auf der SD-Karte. Nur Spiele auf der SD-Karte können geprüft werden.",
@@ -260,8 +260,8 @@
         "count_one": "1 Spiel",
         "to_get": "{} mit Neuem",
         "version": "v{}",
-        "dlcs_missing": "{} Zusatzinhalte zu holen",
-        "dlcs_missing_one": "1 Zusatzinhalt zu holen",
+        "dlcs_missing": "{} DLC zu holen",
+        "dlcs_missing_one": "1 DLC zu holen",
         "empty_title": "Noch kein Spiel auf dieser Konsole",
         "empty_text": "Die auf dieser Konsole installierten Spiele erscheinen hier. Der Tab Katalog installiert weitere von einem Bibliotheksserver.",
         "not_found": "Kein bisher gelesener Katalog hat dieses Spiel: Seine Updates und Zusatzinhalte erscheinen, sobald im Tab Katalog ein Server gelesen wird, der es hat.",
@@ -389,7 +389,7 @@
     },
     "cadran": {
         "about": {
-            "tagline": "Deine Spielebibliothek auf der Konsole · freie Software (GPLv3)",
+            "tagline": "Ihre Spielebibliothek auf der Konsole · freie Software (GPLv3)",
             "version": "Version {}"
         }
     },
@@ -480,7 +480,7 @@
         "found_same": "Der Katalog nennt noch dieselbe Adresse: {} wird erneut versucht",
         "no_patches_body": "PlayShelf findet auf dieser Konsole weder sys-patch noch sigpatches: Ein ohne sie installiertes Spiel startet möglicherweise nicht.\n\nTrotzdem installieren?",
         "no_patches_go": "Trotzdem installieren",
-        "cheats_body": "Für {} sind Cheats installiert. Das Update ändert die Version des Spiels, deshalb funktionieren sie erst wieder, wenn du die für die neue Version installierst.\n\nUpdate trotzdem installieren?",
+        "cheats_body": "Für {} sind Cheats installiert. Das Update ändert die Version des Spiels, deshalb funktionieren sie erst wieder, wenn Sie die für die neue Version installieren.\n\nUpdate trotzdem installieren?",
         "risk_body": "Games auf einer Konsole zu installieren, die online gehen kann, birgt das Risiko einer Sperre durch Nintendo.\n\n{}\n\nTrotzdem installieren?",
         "risk_online": "• Sie kann die Server von Nintendo erreichen (kein 90DNS oder andere Sperre).",
         "risk_sysmmc": "• Diese Konsole läuft vom internen Speicher, nicht von einer emuMMC.",
@@ -505,12 +505,12 @@
         "help": {
             "network": "Die Verbindung zum Server ist abgebrochen. PlayShelf versucht es von selbst dreimal erneut, dort, wo es aufgehört hat.",
             "server": "Der Server kann gerade nicht antworten. PlayShelf versucht es von selbst dreimal erneut, dort, wo es aufgehört hat.",
-            "auth": "Der Server hat diese Konsole abgelehnt: Koppele sie im Profil des Servers erneut.",
+            "auth": "Der Server hat diese Konsole abgelehnt: Koppeln Sie sie im Profil des Servers erneut.",
             "gone": "Der Server hat das Paket nicht mehr unter dieser Adresse: Es wurde vielleicht umbenannt oder verschoben. PlayShelf kann es im Katalog des Servers erneut suchen.",
-            "certificate": "Der Schlüssel des Servers ist nicht der vertraute. Wurde der Server neu installiert, vergiss seinen Schlüssel in seinem Profil und vertraue ihm dann erneut.",
-            "no_space": "Auf der SD-Karte ist nicht genug freier Speicher für dieses Paket: Gib Speicher frei und versuche es erneut.",
+            "certificate": "Der Schlüssel des Servers ist nicht der vertraute. Wurde der Server neu installiert, vergessen Sie seinen Schlüssel in seinem Profil und vertrauen Sie ihm dann erneut.",
+            "no_space": "Auf der SD-Karte ist nicht genug freier Speicher für dieses Paket: Geben Sie Speicher frei und versuchen Sie es erneut.",
             "corrupt": "Ein Inhalt des Pakets ist nicht so, wie er sein sollte: Die Datei auf dem Server ist vielleicht beschädigt.",
-            "server_gone": "Der Bibliotheksserver dieses Downloads wurde aus PlayShelf entfernt: Entferne den Download oder füge den Server erneut hinzu."
+            "server_gone": "Der Bibliotheksserver dieses Downloads wurde aus PlayShelf entfernt: Entfernen Sie den Download oder fügen Sie den Server erneut hinzu."
         },
         "saves_before_update": "Spielstände vor einem Update kopieren",
         "sd_launcher": "Ich habe einen Launcher für NUP-Pakete",
@@ -550,7 +550,7 @@
         "add_header": "Die Adresse des Manifests (https://…)",
         "not_https": "Nur eine HTTPS-Adresse kann eine Quelle sein.",
         "duplicate": "Diese Quelle ist bereits in der Liste.",
-        "added": "Quelle hinzugefügt: Aktualisiere die Datenbank, um sie zu laden.",
+        "added": "Quelle hinzugefügt: Aktualisieren Sie die Datenbank, um sie zu laden.",
         "restore": "{} wieder hinzufügen",
         "sources_info": "Die erste Quelle, die ein Spiel kennt, benennt es.",
         "up": "Nach oben",
@@ -612,7 +612,7 @@
         "size_dlcs": "Zusatzinhalte",
         "installed": "Installierte Version",
         "eshop": "Seine eShop-Seite",
-        "eshop_caption": "Scanne den Code mit einem Handy",
+        "eshop_caption": "Scannen Sie den Code mit einem Handy",
         "update_line": "Update {} · v{}",
         "installed_size": "{} nach der Installation",
         "sources": "Verfügbar auf",
@@ -731,15 +731,15 @@
         "hello_morning": "Guten Morgen",
         "hello_afternoon": "Guten Tag",
         "hello_evening": "Guten Abend",
-        "server_games": "{} Spiele auf deinen Servern",
+        "server_games": "{} Spiele auf Ihren Servern",
         "stat_games": "Spiele auf der Konsole",
-        "stat_homebrew": "Homebrew-Updates",
+        "stat_homebrew": "Updates für Homebrew",
         "stat_downloads": "Downloads",
-        "newest": "Neu auf deinen Servern",
-        "for_you": "Für dich",
+        "newest": "Neu auf Ihren Servern",
+        "for_you": "Für Sie",
         "for_you_line": "Nach dem, was Sie spielen",
         "welcome_title": "Willkommen bei PlayShelf",
-        "welcome_text": "Füge deinen Bibliotheksserver hinzu, um deine Spiele zu durchsuchen und zu installieren: Neuheiten, was deinen Spielen fehlt und ähnliche Spiele erscheinen hier.",
+        "welcome_text": "Fügen Sie Ihren Bibliotheksserver hinzu, um Ihre Spiele zu durchsuchen und zu installieren: Neuheiten, was Ihren Spielen fehlt und ähnliche Spiele erscheinen hier.",
         "recent": "Zuletzt gespielt",
         "recent_line": "Auf dieser Konsole",
         "tonight": "Für heute Abend",
@@ -778,7 +778,7 @@
         "month": "Neu in diesem Monat",
         "wishlist": "Ihre Wunschliste",
         "wishlist_line": "Auf der Seite eines Spiels hinzugefügt",
-        "wish_waiting": "Nicht auf Ihren Servern",
+        "wish_waiting": "Auf keinem Server",
         "wish_waiting_long": "Noch hat es keiner Ihrer Server: Die Glocke meldet, sobald einer es hat.",
         "coming": "Demnächst",
         "coming_line": "Die Glocke meldet, wenn ein gewünschtes erscheint",
@@ -793,7 +793,7 @@
         "because_popular": "Beliebt",
         "because_played": "{1} Std. {0}",
         "together": "Gemeinsam spielen",
-        "together_line": "Deine Spiele für mehrere an einer Konsole"
+        "together_line": "Ihre Spiele für mehrere an einer Konsole"
     },
     "wishlist": {
         "add": "Zur Wunschliste",
@@ -929,8 +929,8 @@
         "downgraded": "{} hat sie schon, wurde aber mit einem Zertifikat angeheftet und antwortet jetzt unverschlüsselt. Vielleicht gibt sich ein anderes Gerät als sie aus.",
         "unprotected": "{} hat sie schon, aber die Verbindung ist nicht verschlüsselt: Nichts belegt, welche Konsole es ist.",
         "no_uid": "Sie sagt nicht, wer sie ist, und kann daher nicht angeheftet werden.",
-        "compare": "Vergleiche den Fingerabdruck mit dem, den die andere Konsole unter Optionen › Downloads zeigt.",
-        "fallback": "Wenn du ablehnst, kommt die Datei vom Server.",
+        "compare": "Vergleichen Sie den Fingerabdruck mit dem, den die andere Konsole unter Optionen › Downloads zeigt.",
+        "fallback": "Wenn Sie ablehnen, kommt die Datei vom Server.",
         "key_now": "Jetzt gezeigter Fingerabdruck",
         "key_before": "Angehefteter Fingerabdruck",
         "refuse": "Ablehnen",
@@ -940,8 +940,8 @@
         "own_key_info": "{}\n\nWenn eine andere Konsole fragt, ob sie dieser vertrauen soll, muss sie denselben Fingerabdruck zeigen.",
         "row": "Vertrauenswürdige Konsolen",
         "none": "Keine",
-        "none_info": "Keine Konsole ist angeheftet. Hat eine andere Konsole in deinem Netzwerk eine Datei, die du installierst, fragt PlayShelf, ob du ihr vertraust: Hefte sie an, dann erscheint sie hier.",
-        "info": "PlayShelf holt Dateien von ihnen, ohne zu fragen. Wähle eine aus, um sie zu vergessen.",
+        "none_info": "Keine Konsole ist angeheftet. Hat eine andere Konsole in Ihrem Netzwerk eine Datei, die Sie installieren, fragt PlayShelf, ob Sie ihr vertrauen: Heften Sie sie an, dann erscheint sie hier.",
+        "info": "PlayShelf holt Dateien von ihnen, ohne zu fragen. Wählen Sie eine aus, um sie zu vergessen.",
         "plain": "Ohne Zertifikat",
         "since": "Angeheftet am {}",
         "forget": "Diese Konsole vergessen",
@@ -950,7 +950,7 @@
         "exchange": "Austausch mit anderen Konsolen",
         "paused_restricted": "Angehalten: Altersbeschränkungen",
         "paused_unreadable": "Angehalten: Altersbeschränkungen nicht lesbar",
-        "comm_restricted": "Die Altersbeschränkungen dieser Konsole sperren die Kommunikation mit anderen Nutzern: PlayShelf gibt keine Dateien an andere Konsolen weiter und holt keine von ihnen.\n\nDas Teilen läuft von selbst weiter, sobald die Beschränkungen mit der PIN aufgehoben sind oder diese ausgeschaltet ist. Dein Server ist nicht betroffen.",
-        "comm_unreadable": "Die Altersbeschränkungen dieser Konsole konnten nicht gelesen werden. Zur Sicherheit gibt PlayShelf keine Dateien an andere Konsolen weiter und holt keine von ihnen.\n\nDein Server ist nicht betroffen."
+        "comm_restricted": "Die Altersbeschränkungen dieser Konsole sperren die Kommunikation mit anderen Nutzern: PlayShelf gibt keine Dateien an andere Konsolen weiter und holt keine von ihnen.\n\nDas Teilen läuft von selbst weiter, sobald die Beschränkungen mit der PIN aufgehoben sind oder diese ausgeschaltet ist. Ihr Server ist nicht betroffen.",
+        "comm_unreadable": "Die Altersbeschränkungen dieser Konsole konnten nicht gelesen werden. Zur Sicherheit gibt PlayShelf keine Dateien an andere Konsolen weiter und holt keine von ihnen.\n\nIhr Server ist nicht betroffen."
     }
 }

@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 4fe5476781a4 -->
+<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
 # Problemen oplossen
 
 Wat te doen als een catalogus niet kan worden gelezen, een server niet wordt gevonden, een download mislukt of een geïnstalleerde game niet start, en hoe je een rapport verstuurt.

@@ -14,7 +14,7 @@
     },
     "hints": {
         "refresh": "Actualizar",
-        "exit_again": "Presione B de nuevo para salir"
+        "exit_again": "Presiona B de nuevo para salir"
     },
     "common": {
         "no_limit": "Sin límite"
@@ -58,8 +58,8 @@
         "size_mb": "{} MB",
         "size_gb": "{} GB",
         "no_base": "sin juego base",
-        "dlc_count": "{} contenidos adicionales",
-        "dlc_count_one": "1 contenido adicional",
+        "dlc_count": "{} DLC",
+        "dlc_count_one": "1 DLC",
         "install_all": "Instalar todo",
         "base": "Juego base",
         "update": "Actualización v{}",
@@ -86,7 +86,7 @@
         "too_many": "16 servidores como máximo: elimina uno primero.",
         "save_failed": "No se pudieron guardar los servidores",
         "installed": "Instalado",
-        "update_available": "Actualización disponible",
+        "update_available": "Por actualizar",
         "install_missing": "Instalar lo que falta",
         "placed": "En Games",
         "needs_launcher": "Necesita un launcher",
@@ -260,8 +260,8 @@
         "count_one": "1 juego",
         "to_get": "{} con novedades",
         "version": "v{}",
-        "dlcs_missing": "{} contenidos adicionales por obtener",
-        "dlcs_missing_one": "1 contenido adicional por obtener",
+        "dlcs_missing": "{} DLC por obtener",
+        "dlcs_missing_one": "1 DLC por obtener",
         "empty_title": "Aún no hay juegos en esta consola",
         "empty_text": "Aquí aparecen los juegos instalados en esta consola. La pestaña Catálogo instala más desde un servidor de biblioteca.",
         "not_found": "Ningún catálogo leído hasta ahora tiene este juego: sus actualizaciones y contenidos adicionales aparecen cuando se lee en la pestaña Catálogo un servidor que lo tenga.",
@@ -333,7 +333,7 @@
     },
     "dev": {
         "report_title": "Informe de diagnóstico",
-        "enabled": "Modo desarrollador activado: vea Información › Desarrollador.",
+        "enabled": "Modo desarrollador activado: ve a Información › Desarrollador.",
         "cpu_boost": "Aumentar la CPU al instalar",
         "section_install": "Instalación"
     },
@@ -414,7 +414,7 @@
     "downloads": {
         "rebuilt_note": "Reconstruido para la compresión propia de la consola y sin firma de Nintendo: solo funciona con parches de firma (sys-patch), requiere el firmware 12.0.0 o posterior y lleva su actualización integrada.",
         "empty_title": "Aún no hay descargas",
-        "empty_text": "La ficha de un juego, en la Catálogo, agrega aquí sus paquetes; se instalan uno tras otro.",
+        "empty_text": "La ficha de un juego, en el Catálogo, agrega aquí sus paquetes; se instalan uno tras otro.",
         "added": "Agregado a las descargas: {}",
         "already": "Ya está en las descargas",
         "state_waiting": "En espera",
@@ -778,7 +778,7 @@
         "month": "Lanzamientos del mes",
         "wishlist": "Tu lista de deseos",
         "wishlist_line": "Añadidos desde la página de un juego",
-        "wish_waiting": "No está en tus servidores",
+        "wish_waiting": "En ningún servidor",
         "wish_waiting_long": "Ninguno de tus servidores lo tiene aún: la campana te avisará cuando uno lo tenga.",
         "coming": "Próximamente",
         "coming_line": "La campana avisa cuando sale uno deseado",
@@ -831,14 +831,14 @@
         "open_manual": "Abre {} desde el menú de homebrew."
     },
     "homebrew": {
-        "no_server": "Empareje primero un servidor (Catálogo) para ver su homebrew.",
+        "no_server": "Empareja primero un servidor (Catálogo) para ver su homebrew.",
         "reading": "Leyendo el homebrew del servidor…",
         "failed": "No se pudo leer el homebrew: {}",
         "none": "Este servidor no tiene homebrew para esta consola.",
         "none_installed": "Aún no hay ningún homebrew de este servidor instalado en la consola.",
         "count": "{} homebrew en {}",
         "installed": "Instalado",
-        "update_available": "Actualización disponible",
+        "update_available": "Por actualizar",
         "install": "Instalar",
         "update": "Actualizar",
         "reinstall": "Instalar de nuevo",
@@ -852,7 +852,7 @@
         "data_failed": "No se pudieron leer los datos del juego de {}",
         "installing": "Instalando {}…",
         "install_failed": "No se pudo instalar {}",
-        "origin_peer": "Obtenido de {} en su red.",
+        "origin_peer": "Obtenido de {} en tu red.",
         "origin_delta": "Se descargaron {} en lugar de {}.",
         "comm_restricted": "No se preguntó a ninguna otra consola: el control parental restringe la comunicación con otros usuarios.",
         "comm_unreadable": "No se preguntó a ninguna otra consola: no se pudo leer el control parental.",

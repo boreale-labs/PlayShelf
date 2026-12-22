@@ -21,7 +21,7 @@ PlayShelf 可以告訴 [Home Assistant](https://www.home-assistant.io/) 它正�
 
 ## 發布 PlayShelf 的狀態
 
-*偏好設定 › 發布 PlayShelf 的狀態（Boréale 代理程式）*決定 PlayShelf 是否與代理程式交談。關閉時，它保持沉默：沒有下載、沒有剩餘空間、沒有按鈕，它的實體會變成無法使用。代理程式和其他自製軟體不受影響。
+*偏好設定 › 發佈 PlayShelf 的狀態（Boréale 代理程式）*決定 PlayShelf 是否與代理程式交談。關閉時，它保持沉默：沒有下載、沒有剩餘空間、沒有按鈕，它的實體會變成無法使用。代理程式和其他自製軟體不受影響。
 
 ## 須知
 
