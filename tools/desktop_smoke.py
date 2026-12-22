@@ -1171,7 +1171,7 @@ time.sleep(1)
 shot("10_dev_report")
 if not logged("main screen opened"):
     fail("the main screen was never opened")
-# The bell's list (Y on About), the other homebrew's section at its end.
+# The bell's list (Y on About), the other homebrew's section, the recent messages at its end.
 key("Escape")
 key("Escape")
 key("Left")
@@ -1179,9 +1179,13 @@ key("y")
 time.sleep(1)
 if not logged("1 other homebrews", wait=5):
     fail("the bell's list does not read the other homebrew's notices")
-key("Down", 20)
+shot("13_notices")
+go_to("Downloading Star Kart Racers", "Down", 20)
 time.sleep(1)
 shot("13_notices_others")
+key("Down", 20)   # the messages gone by, last
+time.sleep(1)
+shot("13_notices_recent")
 key("Escape")
 # About › Boréale homebrews: PlayShelf, then the made-up Lantern.
 key("Right")

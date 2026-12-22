@@ -421,7 +421,7 @@ agent_conf_SRC    := source/link/agent_conf.cpp $(KIT)/util/paths.cpp tests/agen
 agent_conf_CSRC   := library/boreale-link/source/bl_agent_conf.c library/boreale-link/source/bl_kv.c library/boreale-link/source/bl_log.c
 agent_conf_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
 # The header-only helpers: utf8, emoji, text, json_util.
-config_SRC   := $(KIT)/util/paths.cpp $(KIT)/util/date.cpp $(KIT)/action/notice_logic.cpp source/util/config.cpp tests/config/test.cpp
+config_SRC   := $(KIT)/util/look_extra.cpp $(KIT)/util/paths.cpp $(KIT)/util/date.cpp $(KIT)/action/notice_logic.cpp source/util/config.cpp tests/config/test.cpp
 # The download and its resume: without PLAYSHELF_SIM_DEV_BUILDS the desktop
 # build takes the console's path, here against a fake http::download and
 # http::redirect in the test (-D__SWITCH__ would reach date.cpp's switch.h).

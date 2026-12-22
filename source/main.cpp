@@ -60,6 +60,9 @@
 #endif
 #include "core/sysinfo.h"
 #include "bl_hosver.h"
+#include "action/insights.hpp"
+#include "action/newer_files.hpp"
+#include "activity/insight_notices.hpp"
 #include "tab/about_tab.hpp"
 #include "tab/catalogue_tab.hpp"
 #include "tab/downloads_tab.hpp"
@@ -554,7 +557,12 @@ int main(int argc, char* argv[])
     // own (the games with something to get): the others show theirs.
     notices::start({ .rules = notice_rules::table(),
                      .tabs  = { { tabs::library, "library" }, { tabs::catalogue, "catalogue" },
-                                { tabs::downloads, "downloads" }, { tabs::about, "about" } } });
+                                { tabs::downloads, "downloads" }, { tabs::about, "about" } },
+                     // In another language: PlayShelf's own entries said again.
+                     .refresh = []() {
+                         newer_files::notify();
+                         insight_notices::publish(*insights::now());
+                     } });
 
     // The loading screen first, with nothing slow before it, and drawn at once
     // (no fade: a frame at alpha 0 is a black one). The rest of the start-up
