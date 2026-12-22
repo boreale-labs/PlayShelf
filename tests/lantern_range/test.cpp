@@ -1,9 +1,17 @@
 // source/lantern_app/range_source.cpp over a scripted network that serves a
 // package by Range: a read in the middle, one across the pieces, a stream, a
-// sink that stops it, a read past the end, a server that does not honour Range.
+// sink that stops it, a read past the end, a server that does not honour Range;
+// then over several connections: in order and whole, a cut taken up where it
+// stood, a server that takes fewer of them, one that stays down, a stop in the
+// middle of a piece.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include <atomic>
+#include <chrono>
 #include <cstring>
+#include <map>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "check.h"
@@ -13,13 +21,22 @@ using namespace lantern_app;
 
 namespace
 {
-constexpr uint64_t SIZE = 1'300'000;   // more than two pieces
+constexpr uint64_t SIZE = 1'300'000;
+constexpr uint64_t PIECE = 128 << 10;   // about ten of them
 
 struct Server final : lantern::Transport
 {
     std::string          body;
     bool                 honour = true;
     std::vector<std::string> ranges;
+    // What several connections need. `most_at_once`: a request past it gets a 503. `cut_once`: the requests
+    // that cover those offsets lose their connection there, once. `down`: every request does, at once.
+    int                      most_at_once = 1000, retry_after = 0;
+    std::map<uint64_t, bool> cut_once;
+    std::atomic<bool>        down{false}, slow{false};
+    std::mutex               lock;
+    int                      now = 0, most = 0, busy_answers = 0;
+    uint64_t                 served = 0;
 
     Server()
     {
@@ -32,7 +49,33 @@ struct Server final : lantern::Transport
         std::string range;
         for (const auto& hd : r.headers)
             if (hd.name == "Range") range = std::string(hd.value);
-        ranges.push_back(range);
+        bool refused = false;
+        {
+            const std::lock_guard<std::mutex> g(lock);
+            ranges.push_back(range);
+            most = std::max(most, ++now);
+            refused = now > most_at_once;
+            if (refused) busy_answers++;
+        }
+        const auto answered = refused ? busy(h) : answer(h, range);
+        const std::lock_guard<std::mutex> g(lock);
+        now--;
+        return answered;
+    }
+
+    lantern::Result<void> busy(lantern::ResponseHandler& h)
+    {
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        if (h.on_status(503) && (!retry_after || h.on_header("Retry-After", std::to_string(retry_after)))) {
+            const std::string_view text = "{\"status\": 503, \"title\": \"too many\", \"detail\": \"too many downloads\"}";
+            (void)h.on_body(std::as_bytes(std::span(text)));
+        }
+        return {};
+    }
+
+    lantern::Result<void> answer(lantern::ResponseHandler& h, const std::string& range)
+    {
+        if (down) return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
         uint64_t first = 0, last = SIZE - 1;
         if (range.starts_with("bytes=") && honour) {
             char* dash = nullptr;
@@ -42,8 +85,24 @@ struct Server final : lantern::Transport
         } else if (!h.on_status(200)) {
             return {};
         }
-        const std::span<const std::byte> bytes(reinterpret_cast<const std::byte*>(body.data()) + first, (size_t)(last - first + 1));
-        (void)h.on_body(bytes);
+        for (uint64_t at = first; at <= last;) {
+            uint64_t n = std::min<uint64_t>(last - at + 1, 16 << 10);
+            bool     cut = false;
+            {
+                const std::lock_guard<std::mutex> g(lock);
+                for (auto& [where, done] : cut_once)
+                    if (!done && at <= where && where < at + n) {
+                        done = cut = true;
+                        n = where - at;
+                        break;
+                    }
+                served += n;
+            }
+            if (n && !h.on_body({ reinterpret_cast<const std::byte*>(body.data()) + at, (size_t)n })) return {};
+            if (cut) return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
+            at += n;
+            std::this_thread::sleep_for(slow ? std::chrono::milliseconds(20) : std::chrono::microseconds(100));
+        }
         return {};
     }
 };
@@ -68,11 +127,48 @@ struct World
     Random     random;
     Clock      clock;
     lantern::ServerTrust trust;
+    std::atomic<bool> stop{false};
+    std::atomic<int>  opened{0}, cuts{0};
+    int               most_links = 100;
     RangeSource source;
 
-    World() : source(make(server, random, clock, trust), {"https://shelf.example.org/files/a.nsp", SIZE, std::string(64, 'a'), {}}) {}
+    explicit World(int connections = 1)
+        : source(link(), {"https://shelf.example.org/files/a.nsp", SIZE, std::string(64, 'a'), {}},
+                 { connections,
+                   [this](std::string* why) {
+                       if (opened + 1 >= most_links) {
+                           *why = "refused";
+                           return std::unique_ptr<RangeLink>();
+                       }
+                       opened++;
+                       return link();
+                   },
+                   [this]() { cuts++; }, &stop, PIECE, std::chrono::milliseconds(2) })
+    {
+    }
 
-    static std::unique_ptr<lantern::Client> make(Server& s, Random& r, Clock& c, lantern::ServerTrust& t)
+    std::unique_ptr<RangeLink> link()
+    {
+        auto l = std::make_unique<RangeLink>();
+        l->tap = std::make_unique<RangeTap>(server);
+        l->client = make(*l->tap, random, clock, trust);
+        return l;
+    }
+
+    // The package from `from`, in order; the bytes it gave before `why`.
+    std::string all(uint64_t from, std::string* why = nullptr)
+    {
+        std::string got;
+        const auto  done = source.stream(from, SIZE - from, [&](const uint8_t* p, size_t n) {
+            got.append(reinterpret_cast<const char*>(p), n);
+            return true;
+        });
+        if (why) *why = done ? "" : done.error();
+        else CHECK(done);
+        return got;
+    }
+
+    static std::unique_ptr<lantern::Client> make(lantern::Transport& s, Random& r, Clock& c, lantern::ServerTrust& t)
     {
         lantern::ClientConfig config;
         config.origin = "https://shelf.example.org";
@@ -114,7 +210,7 @@ void test_stream()
         return true;
     }));
     CHECK(got == w.server.body.substr(1000, SIZE - 2000));
-    CHECK(w.server.ranges.size() >= 3);   // pieces of at most 512 KiB
+    CHECK(w.server.ranges.size() >= 3);   // pieces of at most PIECE
 
     size_t calls = 0;
     const auto stopped = w.source.stream(0, SIZE, [&](const uint8_t*, size_t) { return ++calls < 2; });
@@ -129,6 +225,83 @@ void test_no_range()
     // A whole file for a part of it is not taken.
     CHECK(!w.source.read(500, out.data(), out.size()));
 }
+
+void test_parallel()
+{
+    for (int connections : { 2, 4, 8 }) {
+        World w(connections);
+        CHECK(w.all(777) == w.server.body.substr(777));
+        CHECK(w.server.most > 1 && w.server.most <= connections);
+        CHECK(w.opened <= connections - 1);
+        CHECK(w.server.served == SIZE - 777);   // nothing asked twice
+        const RangeStats s = w.source.stats();
+        CHECK(s.bytes == SIZE - 777 && s.retries == 0 && s.connections <= connections && s.fewest == connections);
+    }
+}
+
+void test_cuts()
+{
+    // Three connections lost, one before its first byte: each piece goes on from the byte it reached.
+    World w(4);
+    w.server.cut_once = { { 0, false }, { 300'001, false }, { 900'000, false } };
+    CHECK(w.all(0) == w.server.body);
+    CHECK(w.server.served == SIZE);   // no byte twice
+    const RangeStats s = w.source.stats();
+    CHECK(s.retries == 3 && s.fewest < 4 && w.cuts == 3 && s.bytes == SIZE);
+    // A single connection has it too.
+    World one(1);
+    one.server.cut_once = { { 500'000, false } };
+    CHECK(one.all(0) == one.server.body && one.server.served == SIZE && one.opened == 0);
+}
+
+void test_fewer()
+{
+    // A server that answers 503 past two requests at a time.
+    World w(8);
+    w.server.most_at_once = 2;
+    CHECK(w.all(0) == w.server.body);
+    CHECK(w.server.busy_answers > 0 && w.source.stats().fewest < 8 && w.cuts == 0);
+    // One that takes no other connection at all.
+    World alone(4);
+    alone.most_links = 1;
+    CHECK(alone.all(0) == alone.server.body && alone.server.most == 1 && alone.source.stats().fewest == 1);
+    // One that asks for a long wait: given up at once, with the status the retry reads.
+    World later(4);
+    later.server.most_at_once = 0;
+    later.server.retry_after = 600;
+    std::string why;
+    CHECK(later.all(0, &why).empty() && why.contains("HTTP 503"));
+    CHECK(later.server.busy_answers <= 4);
+}
+
+void test_down()
+{
+    World w(4);
+    w.server.down = true;
+    std::string why;
+    CHECK(w.all(0, &why).empty() && why.contains("connection"));
+    CHECK(w.server.ranges.size() <= 4 * 4);   // each piece tried a few times, no more
+    // Back again: the same source goes on.
+    w.server.down = false;
+    CHECK(w.all(1000) == w.server.body.substr(1000));
+}
+
+void test_stop()
+{
+    World w(4);
+    w.server.slow = true;   // a piece takes 160 ms
+    std::string why;
+    std::thread press([&]() {
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        w.stop = true;
+    });
+    const auto        t = std::chrono::steady_clock::now();
+    const std::string got = w.all(0, &why);
+    press.join();
+    CHECK(why == "cancelled" && w.server.now == 0);
+    CHECK(got == w.server.body.substr(0, got.size()) && got.size() < SIZE);
+    CHECK(std::chrono::steady_clock::now() - t < std::chrono::seconds(2));
+}
 }   // namespace
 
 int main()
@@ -136,5 +309,10 @@ int main()
     test_read();
     test_stream();
     test_no_range();
-    CHECK_DONE("lantern range: a package read by signed ranges passed");
+    test_parallel();
+    test_cuts();
+    test_fewer();
+    test_down();
+    test_stop();
+    CHECK_DONE("lantern range: a package read by signed ranges, over one connection and several, passed");
 }

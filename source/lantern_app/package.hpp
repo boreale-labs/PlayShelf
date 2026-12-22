@@ -48,6 +48,13 @@ struct PackageResult
 std::unique_ptr<lantern::Client> open_client(Platform& platform, const library::Server& server, const std::string& url,
                                              std::string* why);
 
+// The same for a package read by ranges (range_source.hpp). The first link
+// goes over the platform's transport and sets its trust; `another`: one more
+// beside it, from any thread, one at a time.
+struct RangeLink;
+std::unique_ptr<RangeLink> open_link(Platform& platform, const library::Server& server, const std::string& url,
+                                     bool another, std::string* why);
+
 // Fetches `request` from `server` into `path` (created, or taken up where it
 // stands: its bytes are hashed again first). `progress(bytes)` is told as the
 // file grows; `stop` ends the transfer. On success the file is exactly the

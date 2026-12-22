@@ -7,6 +7,8 @@
 #include <cstring>
 #include <map>
 #include <mutex>
+#include <new>
+#include <system_error>
 #include <thread>
 #include <vector>
 
@@ -19,8 +21,8 @@ namespace
 // A piece taken by a connection: its bytes as they arrive.
 struct Piece
 {
-    std::vector<uint8_t> data;
-    size_t               filled = 0;
+    std::vector<uint8_t> data;   // at least `size`: a buffer goes from piece to piece
+    size_t               size = 0, filled = 0;
     bool                 done = false;
 };
 
@@ -30,6 +32,7 @@ struct Shared
     std::mutex                lock;
     std::condition_variable   moved;
     std::map<uint64_t, Piece> held;     // the pieces taken and not handed on yet
+    std::vector<std::vector<uint8_t>> spare;   // the buffers of none
     uint64_t                  next = 0;      // the next piece to take
     uint64_t                  handed = 0;    // the piece being handed on
     std::atomic<bool>         stop{false};
@@ -40,6 +43,29 @@ struct Shared
 // The size of slices handed to the sink: its progress and its pause checked
 // that often.
 constexpr size_t SLICE = 256u << 10;
+
+std::string why_of(const Done& got)
+{
+    return !got && !got.error().empty() ? got.error() : "the range came out short";
+}
+
+// One piece after the other, on this thread, in one buffer.
+Done one_by_one(uint64_t offset, uint64_t length, const RangeFill& fill,
+                const std::function<bool(const uint8_t*, size_t)>& sink, const std::atomic<bool>* cancel,
+                std::vector<uint8_t>& buffer)
+{
+    for (uint64_t at = 0; at < length;) {
+        const size_t n = (size_t)std::min<uint64_t>(buffer.size(), length - at);
+        if (cancel && *cancel) return fail("cancelled");
+        const Done got = fill(offset + at, { buffer.data(), n }, [](size_t) { return true; }, cancel);
+        if (cancel && *cancel) return fail("cancelled");
+        if (!got) return fail(why_of(got));
+        for (size_t sent = 0; sent < n; sent += SLICE)
+            if (!sink(buffer.data() + sent, std::min(SLICE, n - sent))) return fail("stopped");
+        at += n;
+    }
+    return {};
+}
 }   // namespace
 
 Done split_stream(uint64_t offset, uint64_t length, int connections, const RangeFetch& fetch,
@@ -50,18 +76,55 @@ Done split_stream(uint64_t offset, uint64_t length, int connections, const Range
         return {};
     }
     if (!chunk) chunk = SPLIT_CHUNK;
-    connections = std::max(1, std::min(connections, MAX_CONNECTIONS));
-    const uint64_t pieces = (length + chunk - 1) / chunk;
-    if (connections == 1 || pieces < 2) {
-        klog::debug("download", "split stream: {} bytes at {} in one piece ({} connection, {} pieces)", length, offset,
-                    connections, pieces);
+    if (connections <= 1 || length <= chunk) {
+        klog::debug("download", "split stream: {} bytes at {} in one request", length, offset);
         return fetch(offset, length, sink, cancel);
+    }
+    const RangeFill fill = [&fetch](uint64_t at, std::span<uint8_t> out, const std::function<bool(size_t)>& told,
+                                    const std::atomic<bool>* stop) -> Done {
+        size_t     filled = 0;
+        const Done got = fetch(
+            at, out.size(),
+            [&](const uint8_t* data, size_t n) {
+                if (n > out.size() - filled) return false;
+                std::memcpy(out.data() + filled, data, n);
+                filled += n;
+                return told(filled);
+            },
+            stop);
+        if (got && filled != out.size()) return fail("the range came out short");
+        return got;
+    };
+    return split_fill(offset, length, connections, fill, sink, cancel, chunk);
+}
+
+Done split_fill(uint64_t offset, uint64_t length, int connections, const RangeFill& fill,
+                const std::function<bool(const uint8_t*, size_t)>& sink, const std::atomic<bool>* cancel, uint64_t chunk)
+{
+    if (!length) return {};
+    if (!chunk) chunk = SPLIT_CHUNK;
+    const uint64_t pieces = (length + chunk - 1) / chunk;
+    connections = (int)std::min<uint64_t>((uint64_t)std::clamp(connections, 1, MAX_CONNECTIONS), pieces);
+
+    // Every buffer is had before anything is asked: with less memory than
+    // the connections want, there are fewer of them.
+    Shared s;
+    try {
+        s.spare.reserve((size_t)connections);
+        for (int k = 0; k < connections; k++) s.spare.emplace_back((size_t)std::min(chunk, length));
+    } catch (const std::bad_alloc&) {
+        if (s.spare.empty()) return fail("not enough memory for the download");
+        klog::warn("download", "split stream: memory for {} of {} connections", s.spare.size(), connections);
+        connections = (int)s.spare.size();
+    }
+    if (connections == 1) {
+        klog::debug("download", "split stream: {} bytes at {}, {} pieces one by one", length, offset, pieces);
+        return one_by_one(offset, length, fill, sink, cancel, s.spare.front());
     }
     const auto started = std::chrono::steady_clock::now();
     klog::debug("download", "split stream: {} bytes at {} in {} pieces of {} over {} connections", length, offset,
                 pieces, chunk, connections);
 
-    Shared s;
     auto   size_of = [&](uint64_t i) { return (size_t)std::min(chunk, length - i * chunk); };
     auto   worker = [&]() {
         for (;;) {
@@ -69,23 +132,21 @@ Done split_stream(uint64_t offset, uint64_t length, int connections, const Range
             Piece*   p = nullptr;
             {
                 std::unique_lock<std::mutex> l(s.lock);
-                // At most `connections` pieces held, the one handed on included.
+                // At most `connections` pieces held, the one handed on included: as many as there are buffers.
                 s.moved.wait(l, [&]() { return s.stop || s.next >= pieces || s.next < s.handed + (uint64_t)connections; });
                 if (s.stop || s.next >= pieces) return;
                 i = s.next++;
                 p = &s.held[i];
-                p->data.resize(size_of(i));
+                p->data = std::move(s.spare.back());
+                s.spare.pop_back();
+                p->size = size_of(i);
             }
-            size_t     at = 0;
-            const Done got = fetch(
-                offset + i * chunk, p->data.size(),
-                [&](const uint8_t* data, size_t n) {
-                    if (n > p->data.size() - at) return false;
-                    std::memcpy(p->data.data() + at, data, n);
-                    at += n;
+            const Done got = fill(
+                offset + i * chunk, { p->data.data(), p->size },
+                [&](size_t filled) {
                     {
                         const std::lock_guard<std::mutex> g(s.lock);
-                        p->filled = at;
+                        p->filled = std::clamp(filled, p->filled, p->size);
                     }
                     s.moved.notify_all();
                     return !s.stop;
@@ -93,15 +154,15 @@ Done split_stream(uint64_t offset, uint64_t length, int connections, const Range
                 &s.stop);
             {
                 const std::lock_guard<std::mutex> g(s.lock);
-                if (got && at == p->data.size()) {
+                if (got) {
+                    p->filled = p->size;
                     p->done = true;
-                    klog::verbose("download", "split stream: piece {} of {} complete ({} bytes)", i, pieces,
-                                  p->data.size());
+                    klog::verbose("download", "split stream: piece {} of {} complete ({} bytes)", i, pieces, p->size);
                 } else if (!s.stop) {
-                    klog::warn("download", "split stream: piece {} failed after {} of {} bytes: {}", i, at,
-                               p->data.size(), !got ? got.error() : std::string("short"));
+                    klog::warn("download", "split stream: piece {} failed after {} of {} bytes: {}", i, p->filled,
+                               p->size, why_of(got));
                     s.failed = true;
-                    s.error = !got && !got.error().empty() ? got.error() : "the range came out short";
+                    s.error = why_of(got);
                     s.stop = true;
                 }
             }
@@ -109,9 +170,13 @@ Done split_stream(uint64_t offset, uint64_t length, int connections, const Range
         }
     };
     std::vector<std::thread> threads;
-    const uint64_t           count = std::min<uint64_t>((uint64_t)connections, pieces);
-    threads.reserve((size_t)count);
-    for (uint64_t k = 0; k < count; k++) threads.emplace_back(worker);
+    threads.reserve((size_t)connections);
+    try {
+        for (int k = 0; k < connections; k++) threads.emplace_back(worker);
+    } catch (const std::system_error& e) {
+        klog::warn("download", "split stream: {} of {} threads ({})", threads.size(), connections, e.what());
+        if (threads.empty()) return one_by_one(offset, length, fill, sink, cancel, s.spare.front());
+    }
 
     std::string mine;
     bool        ok = true;
@@ -143,7 +208,7 @@ Done split_stream(uint64_t offset, uint64_t length, int connections, const Range
             Piece& p = s.held[d];
             from = p.data.data() + sent;
             n = p.filled - sent;
-            last = p.done && p.filled == p.data.size();
+            last = p.done;
         }
         // The bytes up to `filled` are written: handed on without the lock.
         for (size_t at = 0; ok && at < n; at += SLICE)
@@ -156,7 +221,9 @@ Done split_stream(uint64_t offset, uint64_t length, int connections, const Range
         if (ok && last) {
             {
                 const std::lock_guard<std::mutex> g(s.lock);
-                s.held.erase(s.handed);
+                const auto it = s.held.find(s.handed);
+                s.spare.push_back(std::move(it->second.data));
+                s.held.erase(it);
                 s.handed++;
             }
             sent = 0;

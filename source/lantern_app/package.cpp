@@ -4,6 +4,7 @@
 #include "lantern_app/delta.hpp"
 #include "lantern_app/file_sink.hpp"
 #include "lantern_app/nup_place.hpp"
+#include "lantern_app/range_source.hpp"
 #include "util/klog.hpp"
 
 #include <array>
@@ -63,30 +64,39 @@ std::string without_slash(std::string u)
 }
 }   // namespace
 
-std::unique_ptr<lantern::Client> open_client(Platform& platform, const library::Server& server, const std::string& url,
-                                             std::string* why)
+namespace
+{
+bool on_server(const library::Server& server, const std::string& url, std::string* why)
 {
     // The token goes to the server's own addresses only.
     const std::string origin = origin_of(url);
     const bool        ours = origin == without_slash(origin_of(server.lan_url)) || origin == without_slash(origin_of(server.wan_url));
-    if (origin.empty() || !ours || server.uid.empty()) {
-        *why = "this package is not on a server this console is paired with";
-        klog::warn("download", "package link refused: origin={} ours={} uid={}", !origin.empty(), ours, !server.uid.empty());
-        return nullptr;
-    }
-    klog::debug("download", "package link: opening a client to the server's own address");
+    if (!origin.empty() && ours && !server.uid.empty()) return true;
+    *why = "this package is not on a server this console is paired with";
+    klog::warn("download", "package link refused: origin={} ours={} uid={}", !origin.empty(), ours, !server.uid.empty());
+    return false;
+}
 
-    Env& env = platform.env();
-    env.trust.require_ca();
-    if (const auto kept = platform.store().load(server.uid, {}); kept && *kept && (*kept)->spki) env.trust.pin(*(*kept)->spki);
+void trust_server(lantern::ServerTrust& trust, lantern::CredentialStore& store, const library::Server& server)
+{
+    trust.require_ca();
+    if (const auto kept = store.load(server.uid, {}); kept && *kept && (*kept)->spki) trust.pin(*(*kept)->spki);
+}
+
+// A client over `transport`, its server recognised. `trust`: the transport's,
+// for signing in to pin the key again; null when others use it meanwhile.
+std::unique_ptr<lantern::Client> greet(Env& env, lantern::Transport& transport, lantern::ServerTrust* trust,
+                                       const library::Server& server, const std::string& url, std::string* why)
+{
+    const std::string     origin = origin_of(url);   // outlives config, which only views it
     lantern::ClientConfig config;
     config.origin     = origin;
     config.user_agent = env.user_agent;
     config.platform   = env.platform;
     config.random     = &env.random;
     config.clock      = &env.clock;
-    config.trust      = &env.trust;
-    auto client       = lantern::Client::create(env.transport, config);
+    config.trust      = trust;
+    auto client       = lantern::Client::create(transport, config);
     if (!client) {
         *why = describe(client.error());
         klog::warn("download", "package link: client not created: {}", *why);
@@ -104,6 +114,18 @@ std::unique_ptr<lantern::Client> open_client(Platform& platform, const library::
         klog::warn("download", "package link: {}", *why);
         return nullptr;
     }
+    return link;
+}
+
+std::unique_ptr<lantern::Client> open_over(Platform& platform, lantern::Transport& transport, const library::Server& server,
+                                           const std::string& url, std::string* why)
+{
+    if (!on_server(server, url, why)) return nullptr;
+    klog::debug("download", "package link: opening a client to the server's own address");
+    Env& env = platform.env();
+    trust_server(env.trust, platform.store(), server);
+    auto link = greet(env, transport, &env.trust, server, url, why);
+    if (!link) return nullptr;
     if (sign_in(*link, platform.store(), why) != Status::Ok) {
         klog::warn("download", "package link: sign-in: {}", *why);
         return nullptr;
@@ -111,7 +133,46 @@ std::unique_ptr<lantern::Client> open_client(Platform& platform, const library::
     klog::verbose("download", "package link: signed in");
     return link;
 }
+}   // namespace
 
+std::unique_ptr<lantern::Client> open_client(Platform& platform, const library::Server& server, const std::string& url,
+                                             std::string* why)
+{
+    return open_over(platform, platform.env().transport, server, url, why);
+}
+
+std::unique_ptr<RangeLink> open_link(Platform& platform, const library::Server& server, const std::string& url, bool another,
+                                     std::string* why)
+{
+    auto link = std::make_unique<RangeLink>();
+    if (!another) {
+        link->tap    = std::make_unique<RangeTap>(platform.env().transport);
+        link->client = open_over(platform, *link->tap, server, url, why);
+        return link->client ? std::move(link) : nullptr;
+    }
+    if (!on_server(server, url, why)) return nullptr;
+    auto lane = platform.lane();
+    if (!lane.ok) {
+        *why = "no transport for another connection";
+        return nullptr;
+    }
+    // The platform's trust, when it is shared, stands as the first link set it:
+    // changed now, it would close the connections kept.
+    link->trust     = std::move(lane.trust);
+    link->transport = std::move(lane.transport);
+    if (link->trust) trust_server(*link->trust, platform.store(), server);
+    link->tap    = std::make_unique<RangeTap>(link->transport ? *link->transport : platform.env().transport);
+    link->client = greet(platform.env(), *link->tap, nullptr, server, url, why);
+    if (!link->client) return nullptr;
+    // The first link signed in and was let in: the same access, not asked about again.
+    const auto signed_in = link->client->sign_in(platform.store());
+    if (!signed_in || !*signed_in) {
+        *why = signed_in ? "this console is not signed in to the server" : describe(signed_in.error());
+        klog::warn("download", "package link: sign-in: {}", *why);
+        return nullptr;
+    }
+    return link;
+}
 
 PackageResult fetch_package(Platform& platform, const library::Server& server, const PackageRequest& request,
                             const std::string& path, const std::atomic<bool>* stop,

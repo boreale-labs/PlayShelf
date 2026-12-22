@@ -1,4 +1,4 @@
-<!-- translated from docs/downloads.md, sha256 f41062cffdd0 -->
+<!-- translated from docs/downloads.md, sha256 00dbbeae0b9a -->
 # Transferências
 
 A página de um jogo no *Catálogo* acrescenta os seus pacotes às **Transferências**: o seu jogo base, as suas atualizações e os seus conteúdos adicionais, cada um um pacote. São instalados um a seguir ao outro. Cada pacote é instalado à medida que chega, lido do servidor por intervalos assinados (os pedidos `Range` do cliente Lantern): nada é escrito primeiro no cartão SD, por isso não ocupa espaço além da sua instalação. Um pacote obtido antecipadamente (veja abaixo) é lido a partir do seu ficheiro no cartão SD, que o cliente verificou em função do tamanho e do SHA-256 do servidor ao escrevê-lo, e que é eliminado depois de o pacote ser instalado.
@@ -49,7 +49,7 @@ Sob a fila, e em [`config.json`](../config.md):
 
 - A consola nunca entra em suspensão sozinha durante as transferências (nada a definir). *Preferências › Manter a consola acordada* mantém-na acordada enquanto o Pulka estiver aberto. Com *Luz dos comandos*, a luz HOME de um Joy-Con direito ou de um Pro Controller pulsa durante uma transferência e pisca quando uma falhou, até abrir este ecrã; com *Resposta háptica*, o comando vibra quando uma transferência termina ou falha.
 - **Partilhar homebrews com a rede** (desativado por predefinição): veja [Servidores › Homebrew](servers.md#homebrew).
-- **Ligações por transferência**, de 1 a 8 (4 por predefinição): quantos pedidos *Instalar a partir de um URL* (*Sobre › Programador*) faz ao mesmo tempo, cada um para um bloco de 4 MB do pacote. Os pacotes de um servidor de biblioteca são obtidos por uma só ligação, retomada onde parou.
+- **Ligações por transferência**, de 1 a 8 (4 por predefinição): quantos blocos de um pacote (de 2 MB cada) são obtidos ao mesmo tempo de um servidor de biblioteca. São instalados por ordem, à medida que chegam, e um bloco interrompido continua onde parou. Quando a rede ou o servidor não acompanham, o Pulka abre menos ligações e depois volta à sua definição. Iniciado a partir do álbum, abre duas no máximo.
 - **Transferir antecipadamente**: enquanto um pacote é instalado, o seguinte ou os dois seguintes são obtidos para o cartão SD, quando este tem espaço para eles e para a sua instalação; a sua instalação começa então a partir do ficheiro. Cada um ocupa o dobro do seu tamanho no cartão SD até ser instalado (desativado por predefinição).
 - **Tenho um launcher para pacotes NUP** (desativado por predefinição) e **Dividir os pacotes NUP grandes em partes** (Automático por predefinição): veja *Pacotes NUP* acima.
 

@@ -398,7 +398,12 @@ Done Installer::run()
         }
     if (cancelled()) return stop("cancelled");
     klog::debug("install", "contents written ({} bytes, {} ms), importing tickets", done, took_ms(started));
-    if (const Done r = import_tickets(); !r) return stop("ticket: " + r.error());
+    if (const Done r = import_tickets(); !r) {
+        // Stopped or cut while reading them: every content is written, the
+        // next run finds them in the journal and comes back here.
+        if (pausing() && !cancelled()) return pause();
+        return stop("ticket: " + r.error());
+    }
     for (const TitlePlan& t : titles) {
         const MetaKey key{t.meta.title_id, t.meta.version, t.meta.type};
         metas.push_back(MetaBackup{key, console.get_meta(key)});

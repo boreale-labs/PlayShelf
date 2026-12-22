@@ -626,6 +626,44 @@ void test_pause_resume()
         CHECK(!c.contents.empty());   // the meta content stays
     }
 
+    // The same on the tickets, every content written: paused too, and the
+    // next run has nothing left to write.
+    {
+        struct AtTicket : MemorySource
+        {
+            using MemorySource::MemorySource;
+            std::atomic<bool>* pause = nullptr;
+            Done read(uint64_t offset, uint8_t* out, size_t n) override
+            {
+                if (pause && n == 0x2c0) {
+                    *pause = true;
+                    return fail("cancelled");
+                }
+                return MemorySource::read(offset, out, n);
+            }
+        };
+        const Title       t = application();
+        FakeConsole       c;
+        std::atomic<bool> pause{false};
+        AtTicket          src(nsp(t), 0x1000);
+        src.pause = &pause;
+        Journal          kept;
+        InstallCallbacks cb;
+        cb.pause = &pause;
+        cb.journal = [&](const Journal& j) { kept = j; };
+        Installer  inst(src, *package_open(src), c, test_keys(), {SignaturePolicy::Off, false}, cb);
+        const Done prepared = inst.prepare();
+        const Done ran = prepared ? inst.run() : prepared;
+        CHECK(prepared && !ran && inst.paused() && error_of(ran) == "paused");
+        const size_t written = c.contents.size();
+        CHECK(written >= 3 && c.tickets.empty() && c.app_records.empty());
+        src.pause = nullptr;
+        Installer again(src, *package_open(src), c, test_keys(), {SignaturePolicy::Off, false});
+        again.resume_from(kept);
+        CHECK(again.prepare() && again.bytes_to_write() == 0 && again.run());
+        CHECK(c.contents.size() == written && c.tickets.size() == 1 && c.app_records.size() == 1);
+    }
+
     // A journal whose placeholder went meanwhile (cleaned up): the content
     // is written again from its start.
     {

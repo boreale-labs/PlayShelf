@@ -1,4 +1,4 @@
-<!-- translated from docs/downloads.md, sha256 f41062cffdd0 -->
+<!-- translated from docs/downloads.md, sha256 00dbbeae0b9a -->
 # Downloads
 
 Die Seite eines Spiels im *Katalog* fügt seine Pakete den **Downloads** hinzu: sein Basisspiel, seine Updates und seine Zusatzinhalte, jedes ein Paket. Sie werden eines nach dem anderen installiert. Jedes Paket wird installiert, während es ankommt, vom Server über signierte Bereiche gelesen (die `Range`-Anfragen des Lantern-Clients): Nichts wird zuerst auf die SD-Karte geschrieben, sodass es über seine Installation hinaus keinen Platz braucht. Ein im Voraus geladenes Paket (siehe unten) wird aus seiner Datei auf der SD-Karte gelesen, die der Client beim Schreiben gegen Größe und SHA-256 des Servers geprüft hat und die gelöscht wird, sobald das Paket installiert ist.
@@ -49,7 +49,7 @@ Unter der Warteschlange und in [`config.json`](../config.md):
 
 - Die Konsole geht während Downloads nie von selbst in den Ruhemodus (nichts einzustellen). *Optionen › Konsole wach halten* hält sie wach, solange Pulka läuft. Mit *Controller-Licht* pulsiert die HOME-Leuchte eines rechten Joy-Con oder Pro Controllers während eines Downloads und blinkt bei einem Fehler, bis Sie diesen Bildschirm öffnen; mit *Haptisches Feedback* vibriert der Controller, wenn ein Download fertig ist oder scheitert.
 - **Homebrews im Netzwerk teilen** (standardmäßig aus): siehe [Server › Homebrew](servers.md#homebrew).
-- **Verbindungen pro Download**, 1 bis 8 (standardmäßig 4): wie viele Anfragen *Von einer URL installieren* (*Info › Entwickler*) gleichzeitig stellt, jede für ein 4-MB-Stück des Pakets. Die Pakete eines Bibliotheksservers werden über eine Verbindung geholt und dort fortgesetzt, wo sie stehen blieben.
+- **Verbindungen pro Download**, 1 bis 8 (standardmäßig 4): wie viele Stücke eines Pakets (je 2 MB) gleichzeitig vom Bibliotheksserver geholt werden. Sie werden der Reihe nach installiert, sobald sie ankommen, und ein abgebrochenes Stück geht dort weiter, wo es stehen blieb. Kommt das Netzwerk oder der Server nicht mit, öffnet Pulka weniger Verbindungen und kehrt danach zu Ihrer Einstellung zurück. Aus dem Album gestartet, öffnet es höchstens zwei.
 - **Im Voraus laden**: Während ein Paket installiert wird, werden das nächste oder die nächsten zwei auf die SD-Karte geholt, wenn sie Platz für sie und ihre Installation hat; ihre Installation startet dann aus der Datei. Jedes braucht bis zu seiner Installation seine Größe doppelt auf der SD-Karte (standardmäßig aus).
 - **Ich habe einen Launcher für NUP-Pakete** (standardmäßig aus) und **Große NUP-Pakete in Teile aufteilen** (standardmäßig Automatisch): siehe *NUP-Pakete* oben.
 

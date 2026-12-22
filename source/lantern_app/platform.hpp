@@ -1,8 +1,9 @@
 // The Lantern client's world on this platform: its transport (libcurl on a
 // PC, mbedTLS over the console's sockets on the Switch, none in a browser),
 // the trust that transport applies, random bytes, the time, and the
-// credentials on the SD card. One per operation: it holds a connection
-// and the key it saw, and is not shared between threads.
+// credentials on the SD card. One per operation: it holds its connections
+// and the key it saw, and is not shared between threads, but for lane() and
+// close_idle().
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -37,6 +38,21 @@ class Platform
 
     Env&                      env() { return *env_; }
     lantern::CredentialStore& store() { return sim_store_ ? *sim_store_ : store_; }
+    // For one more request at the same time: a transport of its own with the
+    // trust it applies (still to be set), or neither when env()'s transport
+    // serves several threads at once, each request on a connection of its own
+    // (mbedTLS's). None at all when it could not be made. From any thread.
+    struct Lane
+    {
+        bool                                  ok = false;
+        std::unique_ptr<lantern::ServerTrust> trust;
+        std::unique_ptr<lantern::Transport>   transport;
+    };
+    Lane lane();
+    // The connections kept open between requests are closed: after a cut (the
+    // console slept, the network changed) they may be dead too. From any thread.
+    void close_idle();
+
     // Why the transport could not be made ("" when it was).
     const std::string& problem() const { return problem_; }
 

@@ -9,6 +9,7 @@
 #include <chrono>
 #include <mutex>
 #include <random>
+#include <set>
 #include <thread>
 #include <vector>
 
@@ -149,6 +150,53 @@ void test_failures()
         CHECK(error_of(cancelled) == "cancelled" && srv.now == 0);
     }
 }
+// Pieces written straight into their buffers: in order and whole, no more
+// buffers than connections, the pieces one by one over a single connection.
+void test_fill()
+{
+    const auto body = bytes(1 << 20);
+    for (int connections : { 1, 3, 8, 12 }) {
+        std::mutex                 lock;
+        std::set<const uint8_t*>   buffers;
+        std::vector<uint8_t>       got;
+        int                        now = 0, most = 0;
+        const RangeFill fill = [&](uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& filled,
+                                   const std::atomic<bool>*) -> Done {
+            {
+                const std::lock_guard<std::mutex> g(lock);
+                buffers.insert(out.data());
+                most = std::max(most, ++now);
+            }
+            CHECK(out.size() <= CHUNK);
+            for (size_t at = 0; at < out.size();) {
+                const size_t n = std::min<size_t>(out.size() - at, 9000);
+                std::copy_n(body.begin() + (long)(offset + at), n, out.begin() + (long)at);
+                at += n;
+                std::this_thread::sleep_for(std::chrono::microseconds((offset >> 14) % 90));
+                if (!filled(at)) break;
+            }
+            const std::lock_guard<std::mutex> g(lock);
+            now--;
+            return {};
+        };
+        const uint64_t from = 4321, length = body.size() - 5000;
+        CHECK(split_fill(from, length, connections, fill, [&](const uint8_t* d, size_t n) {
+            got.insert(got.end(), d, d + n);
+            return true;
+        }, nullptr, CHUNK));
+        CHECK(got == std::vector<uint8_t>(body.begin() + (long)from, body.begin() + (long)(from + length)));
+        CHECK(most <= std::min(connections, MAX_CONNECTIONS));
+        CHECK((int)buffers.size() <= std::min(connections, MAX_CONNECTIONS));
+    }
+    // One connection: a stop and a refusal end it as over several.
+    std::atomic<bool> cancel{false};
+    const RangeFill   none = [&](uint64_t, std::span<uint8_t>, const std::function<bool(size_t)>&, const std::atomic<bool>*) -> Done {
+        cancel = true;
+        return {};
+    };
+    CHECK(error_of(split_fill(0, body.size(), 1, none, [](const uint8_t*, size_t) { return true; }, &cancel, CHUNK)) == "cancelled");
+    CHECK(error_of(split_fill(0, body.size(), 1, none, [](const uint8_t*, size_t) { return false; }, nullptr, CHUNK)) == "stopped");
+}
 }   // namespace
 
 int main()
@@ -156,5 +204,6 @@ int main()
     test_in_order();
     test_small();
     test_failures();
+    test_fill();
     return CHECK_DONE("split stream: in order over 1 to 8 connections, a small range, a failure, a refusal and a cancel passed");
 }

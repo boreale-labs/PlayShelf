@@ -4,11 +4,25 @@
 // not hashed whole (the installer reads out of order); the package's contents
 // are checked by the installer, and the transport by TLS and the signatures.
 //
+// A content is read over several connections at once (install/split_stream):
+// pieces of PIECE bytes, handed on in order, at most one held per connection.
+// A piece whose request fails for the network or a busy server is asked again
+// from the byte it reached, over fewer connections; they come back one at a
+// time once pieces pass again. A server that takes one request at a time ends
+// up read that way.
+//
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <functional>
 #include <memory>
+#include <mutex>
+#include <set>
 #include <string>
+#include <vector>
 
 #include "install/package.hpp"
 #include "lantern_app/package.hpp"
@@ -16,20 +30,103 @@
 namespace lantern_app
 {
 
+// A transport that tells a range's bytes as they arrive and gives a request up
+// as soon as it is told to: Client::read_range() does neither.
+class RangeTap final : public lantern::Transport
+{
+  public:
+    explicit RangeTap(lantern::Transport& t) : inner(t) {}
+    lantern::Result<void> send(const lantern::Request& request, lantern::ResponseHandler& handler) override;
+
+    // For the requests that follow: `arrived(bytes)` for each part of a 206's
+    // body once it is in the buffer (false gives up), and what gives up.
+    void watch(std::function<bool(size_t)> arrived, const std::atomic<bool>* stop);
+    void unwatch() { watch(nullptr, nullptr); }
+
+  private:
+    lantern::Transport&         inner;
+    std::function<bool(size_t)> told;
+    const std::atomic<bool>*    stopped = nullptr;
+};
+
+// One connection's client, and what it alone uses. Must not outlive its platform.
+struct RangeLink
+{
+    std::unique_ptr<lantern::ServerTrust> trust;       // a transport of its own's, null when it is the platform's
+    std::unique_ptr<lantern::Transport>   transport;   // null when it is the platform's, shared
+    std::unique_ptr<RangeTap>             tap;
+    std::unique_ptr<lantern::Client>      client;
+};
+
+// How the reading went, for the log.
+struct RangeStats
+{
+    uint64_t bytes = 0;
+    double   network_seconds = 0;   // the streams' time spent waiting for bytes
+    double   write_seconds = 0;     // the streams' time spent in the installer (decrypted, hashed, written)
+    int      connections = 1;       // the most opened
+    int      fewest = 1;            // the fewest allowed after a failure
+    int      retries = 0;           // requests made again
+};
+
 class RangeSource : public install::Source
 {
   public:
-    // `client`: open_client()'s, which must not outlive its platform.
-    RangeSource(std::unique_ptr<lantern::Client> client, PackageRequest request);
+    static constexpr uint64_t PIECE = 2u << 20;   // one request's bytes, at most
 
-    uint64_t                    size() const override { return request.size; }
-    install::Done               read(uint64_t offset, uint8_t* out, size_t n) override;
-    install::Done               stream(uint64_t offset, uint64_t length,
-                                       const std::function<bool(const uint8_t*, size_t)>& sink) override;
+    struct Options
+    {
+        int connections = 1;   // 1 to install::MAX_CONNECTIONS
+        // Another link to the same server (package.hpp, open_link), null with
+        // why not; called on any thread, one call at a time.
+        std::function<std::unique_ptr<RangeLink>(std::string* why)> open = nullptr;
+        // Told when a request was cut: the connections kept idle may be dead too.
+        std::function<void()>     cut = nullptr;
+        const std::atomic<bool>*  stop = nullptr;   // gives up at once, "cancelled"
+        uint64_t                  piece = PIECE;
+        std::chrono::milliseconds pause{500};       // before the first try again, three times more before each next one
+    };
+
+    RangeSource(std::unique_ptr<RangeLink> first, PackageRequest request, Options options);
+
+    uint64_t      size() const override { return request.size; }
+    install::Done read(uint64_t offset, uint8_t* out, size_t n) override;
+    install::Done stream(uint64_t offset, uint64_t length,
+                         const std::function<bool(const uint8_t*, size_t)>& sink) override;
+    RangeStats    stats() const;
 
   private:
-    std::unique_ptr<lantern::Client> client;
-    PackageRequest                   request;
+    // A link in use, and which failure had been seen when it was taken.
+    struct Lease
+    {
+        RangeLink* link = nullptr;
+        int        epoch = 0;
+    };
+    Lease         take(uint64_t offset, const std::atomic<bool>* stop);
+    void          give_back(RangeLink* link);
+    void          passed();
+    void          failed(int epoch, bool refused, const std::string& why);
+    void          grow_later();
+    bool          wait(std::chrono::milliseconds time, const std::atomic<bool>* stop);
+    install::Done fill(uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& told,
+                       const std::atomic<bool>* stop);
+
+    const PackageRequest request;
+    const Options        options;
+
+    mutable std::mutex                      lock;
+    std::condition_variable                 moved;
+    std::vector<std::unique_ptr<RangeLink>> links;   // those opened
+    std::vector<RangeLink*>                 idle;
+    std::set<uint64_t>                      waiting;   // the offsets that want a link: the lowest first
+    int                                     busy = 0;      // links in use or being opened
+    int                                     allowed = 1;   // at most, now
+    int                                     epoch = 0;     // failures that lowered it
+    int                                     clean = 0;     // pieces passed since it moved
+    int                                     grow_after = 8;   // of them before one more is allowed
+    bool                                    grown = false;    // one more was, since the last failure
+    RangeStats                              counts;
+    std::mutex                              opening;   // one link opened at a time
 };
 
 }   // namespace lantern_app
