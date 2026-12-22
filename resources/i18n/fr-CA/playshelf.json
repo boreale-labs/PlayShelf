@@ -1,11 +1,7 @@
 {
     "title": "PlayShelf",
     "loading": {
-        "tagline": "Votre ludothèque, directement sur la console",
-        "step_console": "Vérification de la console…",
-        "step_settings": "Lecture des réglages…",
-        "step_screen": "Ouverture de PlayShelf…",
-        "step_closing": "Retour au menu HOME…"
+        "tagline": "Votre ludothèque, directement sur la console"
     },
     "tabs": {
         "home": "Accueil",
@@ -21,14 +17,7 @@
         "exit_again": "Appuyez de nouveau sur B pour quitter"
     },
     "common": {
-        "unavailable": "Indisponible",
         "no_limit": "Pas de limite"
-    },
-    "init_error": {
-        "title": "PlayShelf",
-        "headline": "Impossible d'ouvrir ce dont PlayShelf a besoin sur la console.",
-        "body": "PlayShelf ne fonctionne que sur une console avec un micrologiciel personnalisé (Atmosphère).",
-        "firmware": "Firmware {} · Atmosphère {} · {}"
     },
     "library": {
         "empty_title": "Pas encore de serveur de bibliothèque",

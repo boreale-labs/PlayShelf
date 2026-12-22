@@ -1,11 +1,7 @@
 {
     "title": "PlayShelf",
     "loading": {
-        "tagline": "Deine Spielebibliothek, direkt auf der Konsole",
-        "step_console": "Konsole wird geprüft…",
-        "step_settings": "Einstellungen werden gelesen…",
-        "step_screen": "PlayShelf wird geöffnet…",
-        "step_closing": "Zurück zum HOME-Menü…"
+        "tagline": "Deine Spielebibliothek, direkt auf der Konsole"
     },
     "tabs": {
         "home": "Start",
@@ -21,14 +17,7 @@
         "exit_again": "Zum Beenden erneut B drücken"
     },
     "common": {
-        "unavailable": "Nicht verfügbar",
         "no_limit": "Kein Limit"
-    },
-    "init_error": {
-        "title": "PlayShelf",
-        "headline": "PlayShelf konnte nicht öffnen, was es auf der Konsole braucht.",
-        "body": "PlayShelf funktioniert nur auf einer Konsole mit Custom Firmware (Atmosphère).",
-        "firmware": "Firmware {} · Atmosphère {} · {}"
     },
     "library": {
         "empty_title": "Noch kein Bibliotheksserver",

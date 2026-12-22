@@ -330,7 +330,6 @@ library_repair_SRC := source/library/repair_plan.cpp tests/library_repair/test.c
 local_backups_SRC := source/saves/local_backups.cpp tests/local_backups/test.cpp
 # What the notification bell holds: its entries, those put away.
 notice_logic_SRC := source/action/notice_logic.cpp tests/notice_logic/test.cpp
-sidebar_logic_SRC := source/action/sidebar_logic.cpp tests/sidebar_logic/test.cpp
 # What must hold before a game is compressed in place (loader and FS patched).
 compress_logic_SRC := $(KIT)/util/paths.cpp $(KIT)/util/patches.cpp source/action/compress_logic.cpp tests/compress_logic/test.cpp
 # How well known the games are, their trend and critics (popular.json, Atlas).
@@ -439,9 +438,6 @@ i18n_threads_LIBS  := -pthread
 no_prices_SRC := $(KIT)/util/paths.cpp source/action/notice_logic.cpp source/util/no_prices.cpp tests/no_prices/test.cpp
 # A cache folder's files past their life, removed.
 cache_purge_SRC := source/util/cache_purge.cpp tests/cache_purge/test.cpp
-
-# The names of the screens in the frame statistics.
-screen_name_logic_SRC := source/action/screen_name_logic.cpp tests/screen_name_logic/test.cpp
 
 # The decoded covers kept in memory, and the size bound of their folder.
 icon_cache_SRC := source/util/icon_cache.cpp tests/icon_cache/test.cpp

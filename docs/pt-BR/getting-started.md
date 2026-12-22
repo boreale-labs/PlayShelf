@@ -71,7 +71,7 @@ Um ícone que nenhuma delas tem é pedido à [Nlib API](https://api.nlib.cc/nx/)
 
 ## Preferências
 
-*Preferências* define o idioma (o do console, ou um dos 15), o tema e a paleta dele (a do PlayShelf, uma predefinida ou [a sua](themes.md)), o tamanho do texto, a aba em que o PlayShelf abre, as atualizações e o banco de dados de títulos. *Mesma aparência dos outros homebrews Boréale* (ativado por padrão) compartilha com eles o idioma, o tema, o tamanho do texto e os efeitos visuais (`config/boreale/prefs.conf`): o PlayShelf adota ao iniciar o que outro homebrew escolheu, e uma mudança feita aqui chega aos outros quando eles iniciarem. Toda configuração também está em [`config.json`](config.md).
+*Preferências* define o idioma (o do console, ou um dos 15), o tema e a paleta dele (a do PlayShelf, uma predefinida ou [a sua](themes.md)), o tamanho do texto, a aba em que o PlayShelf abre, as atualizações e o banco de dados de títulos. Durante a introdução ao iniciar, Ⓐ pula o resto e Ⓑ sai do PlayShelf. *Mesma aparência dos outros homebrews Boréale* (ativado por padrão) compartilha com eles o idioma, o tema, o tamanho do texto e os efeitos visuais (`config/boreale/prefs.conf`): o PlayShelf adota ao iniciar o que outro homebrew escolheu, e uma mudança feita aqui chega aos outros quando eles iniciarem. Toda configuração também está em [`config.json`](config.md).
 
 ![As Preferências](../../images/screenshots/preferences.png)
 

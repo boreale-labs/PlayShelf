@@ -1,11 +1,7 @@
 {
     "title": "PlayShelf",
     "loading": {
-        "tagline": "你的遊戲庫，就在主機上",
-        "step_console": "正在檢查主機…",
-        "step_settings": "正在讀取設定…",
-        "step_screen": "正在開啟 PlayShelf…",
-        "step_closing": "正在返回 HOME 選單…"
+        "tagline": "你的遊戲庫，就在主機上"
     },
     "tabs": {
         "home": "首頁",
@@ -21,14 +17,7 @@
         "exit_again": "再按一次B即可結束"
     },
     "common": {
-        "unavailable": "無法使用",
         "no_limit": "無限制"
-    },
-    "init_error": {
-        "title": "PlayShelf",
-        "headline": "無法在主機上開啟 PlayShelf 所需的功能。",
-        "body": "PlayShelf 僅適用於執行自訂韌體（Atmosphère）的主機。",
-        "firmware": "韌體{} · Atmosphère {} · {}"
     },
     "library": {
         "empty_title": "還沒有遊戲庫伺服器",

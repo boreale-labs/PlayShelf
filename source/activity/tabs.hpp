@@ -7,6 +7,9 @@
 #include <iterator>
 #include <string>
 
+#include "action/sidebar_logic.hpp"
+#include "util/config.hpp"
+
 namespace tabs
 {
 
@@ -30,6 +33,10 @@ constexpr int hideable(int n)
     constexpr int positions[] = { library, catalogue, downloads, about };
     return n >= 0 && n < (int)std::size(positions) ? positions[n] : -1;
 }
+
+// The sidebar as the kit's sidebar_logic takes it: the tabs that may be hidden,
+// and the one to start on when the chosen one is.
+inline constexpr sidebar_logic::Tabs SIDEBAR{ config::HIDEABLE_TABS, "home" };
 
 // The position of the tab named `screen` ("tab/about"), -1 for none.
 inline int position_of(const std::string& screen)

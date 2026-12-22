@@ -1,11 +1,7 @@
 {
     "title": "PlayShelf",
     "loading": {
-        "tagline": "La tua libreria di giochi, direttamente sulla console",
-        "step_console": "Verifica della console…",
-        "step_settings": "Lettura delle impostazioni…",
-        "step_screen": "Apertura di PlayShelf…",
-        "step_closing": "Ritorno al menu HOME…"
+        "tagline": "La tua libreria di giochi, direttamente sulla console"
     },
     "tabs": {
         "home": "Home",
@@ -21,14 +17,7 @@
         "exit_again": "Premi di nuovo B per uscire"
     },
     "common": {
-        "unavailable": "Non disponibile",
         "no_limit": "Nessun limite"
-    },
-    "init_error": {
-        "title": "PlayShelf",
-        "headline": "Impossibile aprire ciò di cui PlayShelf ha bisogno sulla console.",
-        "body": "PlayShelf funziona solo su una console con firmware personalizzato (Atmosphère).",
-        "firmware": "Firmware {} · Atmosphère {} · {}"
     },
     "library": {
         "empty_title": "Ancora nessun server della libreria",

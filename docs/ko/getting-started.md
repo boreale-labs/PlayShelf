@@ -71,7 +71,7 @@ PlayShelf는 설정과 데이터를 `sd:/config/playshelf/`에 보관합니다. 
 
 ## 환경 설정
 
-*환경 설정*에서는 언어(본체의 언어, 또는 15개 중 하나), 테마와 팔레트(PlayShelf의 것, 프리셋, 또는 [직접 만든 것](themes.md)), 글자 크기, PlayShelf가 시작할 탭, 업데이트, 타이틀 데이터베이스를 정합니다. *다른 Boréale 홈브류와 같은 모양*(기본값은 켜짐)은 언어, 테마, 글자 크기, 시각 효과를 그들과 공유합니다(`config/boreale/prefs.conf`). PlayShelf는 시작할 때 다른 홈브루가 고른 것을 가져오고, 여기서 바꾼 것은 다른 홈브루가 다음에 시작할 때 반영됩니다. 모든 설정은 [`config.json`](config.md)에도 있습니다.
+*환경 설정*에서는 언어(본체의 언어, 또는 15개 중 하나), 테마와 팔레트(PlayShelf의 것, 프리셋, 또는 [직접 만든 것](themes.md)), 글자 크기, PlayShelf가 시작할 탭, 업데이트, 타이틀 데이터베이스를 정합니다. 시작할 때 인트로가 나오는 동안 Ⓐ는 나머지를 건너뛰고 Ⓑ는 PlayShelf를 종료합니다. *다른 Boréale 홈브류와 같은 모양*(기본값은 켜짐)은 언어, 테마, 글자 크기, 시각 효과를 그들과 공유합니다(`config/boreale/prefs.conf`). PlayShelf는 시작할 때 다른 홈브루가 고른 것을 가져오고, 여기서 바꾼 것은 다른 홈브루가 다음에 시작할 때 반영됩니다. 모든 설정은 [`config.json`](config.md)에도 있습니다.
 
 ![환경 설정](../../images/screenshots/preferences.png)
 

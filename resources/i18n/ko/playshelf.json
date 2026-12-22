@@ -1,11 +1,7 @@
 {
     "title": "PlayShelf",
     "loading": {
-        "tagline": "나만의 게임 라이브러리를 콘솔에서",
-        "step_console": "본체 확인 중…",
-        "step_settings": "설정 읽는 중…",
-        "step_screen": "PlayShelf 여는 중…",
-        "step_closing": "HOME 메뉴로 돌아가는 중…"
+        "tagline": "나만의 게임 라이브러리를 콘솔에서"
     },
     "tabs": {
         "home": "홈",
@@ -21,14 +17,7 @@
         "exit_again": "B를 한 번 더 누르면 종료합니다"
     },
     "common": {
-        "unavailable": "사용 불가",
         "no_limit": "제한 없음"
-    },
-    "init_error": {
-        "title": "PlayShelf",
-        "headline": "PlayShelf에 필요한 기능을 콘솔에서 열 수 없습니다.",
-        "body": "PlayShelf는 커스텀 펌웨어(Atmosphère)를 실행하는 콘솔에서만 작동합니다.",
-        "firmware": "펌웨어 {} · Atmosphère {} · {}"
     },
     "library": {
         "empty_title": "아직 라이브러리 서버가 없습니다",
