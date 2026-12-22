@@ -11,6 +11,7 @@
 #include "check.h"
 #include "fs.hpp"
 #include "homebrew/install.hpp"
+#include "program_head.hpp"
 #include "temp_dir.hpp"
 #include "util/sha256.hpp"
 #include "util/zip_write.hpp"
@@ -134,6 +135,39 @@ void test_archive()
     CHECK(fs::read(sd + "/atmosphere/contents/x/exefs.nsp") == "p");
 }
 
+// The programs' console is read from the package's own bytes, and a "no"
+// leaves the card and the book as they were.
+void test_console()
+{
+    TempDir            t("hb_console");
+    const std::string  base = "/switch/org.example.demo/", at = base + "org.example.demo.nro";
+    const std::string  pkg = t.path() + "/dl", sd = t.path() + "/sd", stage = t.path() + "/stage";
+    std::vector<Built> seen;
+    bool               yes = false, begun = false;
+    const Suits        suits = [&](const std::vector<Built>& p) { seen = p; return yes; };
+    const Begin        begin = [&](const Record&) { begun = true; return true; };
+
+    const std::string nro = program_head(2) + "rest of the program";
+    fs::write(pkg, nro);
+    const auto single = entry_for("org.example.demo", "1.0", "nro", nro, at);
+    const auto no = install(single, pkg, sd, stage, nullptr, nullptr, begin, suits);
+    CHECK(!no.ok && no.declined && !begun && seen == std::vector<Built>({ Built::Switch2 }) && !fs::exists(sd + at));
+    yes = true;
+    CHECK(install(single, pkg, sd, stage, nullptr, nullptr, begin, suits).ok && begun && fs::read(sd + at) == nro);
+
+    const std::vector<std::pair<std::string, std::string>> files = { { at, program_head() }, { base + "read.me", "text" },
+                                                                     { "/switch/.overlays/demo.ovl", program_head(1) } };
+    const std::string zip = zip_of(files);
+    const auto        consent = [](const std::vector<std::string>&) { return true; };
+    fs::write(pkg, zip);
+    yes = begun = false;
+    const auto kept = install(zip_entry("2.0", files, zip), pkg, sd, stage, nullptr, consent, begin, suits);
+    CHECK(!kept.ok && kept.declined && !begun && seen == std::vector<Built>({ Built::Unmarked, Built::Switch1 }));
+    CHECK(fs::read(sd + at) == nro && !fs::exists(stage + at));
+    yes = true;
+    CHECK(install(zip_entry("2.0", files, zip), pkg, sd, stage, nullptr, consent, begin, suits).ok && fs::read(sd + at) == program_head());
+}
+
 void test_book()
 {
     TempDir     t("hb_book");
@@ -226,6 +260,7 @@ int main()
     test_pending();
     test_sweep();
     test_archive();
+    test_console();
     test_book();
     CHECK_DONE("homebrew install: a single file, the book, uninstall, a wrong package refused");
 }

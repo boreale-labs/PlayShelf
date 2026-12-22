@@ -70,6 +70,10 @@ std::string peer_mode()
     return mode ? mode : "";
 }
 
+// The server's list: with a Switch 2 as the other console, it has the same
+// homebrew for it too.
+std::string homebrew_list() { return sim_demo::dir() + (peer_mode() == "switch2" ? "/lantern/homebrew-switch2.json" : "/lantern/homebrew.json"); }
+
 // What stands for its public key: only its SHA-256 is looked at.
 constexpr std::string_view PEER_KEY = "the demo console's key", PEER_OLD_KEY = "the key it had before";
 
@@ -92,7 +96,7 @@ std::string handshake_with_peers(const std::string& text)
 std::string blob_file(const std::string& sha256, uint64_t* size)
 {
     std::string text;
-    if (!read_file(sim_demo::dir() + "/lantern/homebrew.json", &text)) return "";
+    if (!read_file(homebrew_list(), &text)) return "";
     const auto doc = nlohmann::json::parse(text, nullptr, false);
     if (!doc.is_object() || !doc.contains("items")) return "";
     for (const auto& item : doc["items"]) {
@@ -208,7 +212,7 @@ class DemoTransport final : public lantern::Transport
             return answer(h, 200, body, "application/json");
         }
         if (path == "/api/lantern/v1/homebrew") {
-            if (!read_file(dir + "/lantern/homebrew.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
+            if (!read_file(homebrew_list(), &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             return answer(h, 200, body, "application/json");
         }
         if (path == "/api/lantern/v1/titles") return titles(h, dir, query);
@@ -387,7 +391,7 @@ std::vector<lantern_app::PeerAddress> peers()
     p.host = PEER_HOST;
     p.port = 47116;
     p.base = "/lantern";
-    p.tls  = mode == "new" || mode == "changed";
+    p.tls  = mode == "new" || mode == "changed" || mode == "switch2";
     if (p.tls) p.spki = lantern::Sha256::of(PEER_KEY);
     if (mode == "changed" && !peer_flow::pins().find(p.uid))
         (void)peer_flow::pins().keep(p.uid, { lantern::PeerPinMode::tls, lantern::Sha256::of(PEER_OLD_KEY) }, p.name);

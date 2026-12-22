@@ -95,7 +95,7 @@
   "faq_cfw_q": "本体に必要なものは？",
   "faq_cfw_a": "Atmosphère と、ゲームを起動するための sys-patch または sigpatches です。どちらも見つからない場合、PlayShelf はインストール前に知らせます。",
   "faq_switch2_q": "Switch 2 で動きますか？",
-  "faq_switch2_a": "いいえ。Switch 2 用の Atmosphère はありません。",
+  "faq_switch2_a": "いいえ。Switch 2 用の Atmosphère はありません。Switch 1 では、Switch 2 用のホームブリューを PlayShelf が拒否します。",
   "faq_free_q": "無料ですか？",
   "faq_free_a": "はい。GNU GPL v3 のフリー・オープンソースソフトウェアです。",
   "docs_eyebrow": "ドキュメント",

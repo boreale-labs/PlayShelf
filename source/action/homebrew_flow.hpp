@@ -1,6 +1,7 @@
 // homebrew_flow — what the Homebrew tab does with a server, in the
 // background: its homebrew catalogue read (lantern_app/homebrew_map), kept
-// for this run; a package fetched whole into the data folder and installed
+// for this run; an entry checked to be for this console, a Switch 1 or a
+// Switch 2 (action/homebrew_console); a package fetched whole into the data folder and installed
 // on the SD card (homebrew/install), the paths that need the user's consent
 // asked first; what is installed kept in the book (homebrew.json).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -45,7 +46,8 @@ void on_change(std::function<void()> fn);
 
 // Where the last install's package came from, in words ("Taken from <console>
 // on your network.", "1.2 MB downloaded instead of 14 MB."), empty when it
-// was read whole from the server: for the line that says it was installed.
+// was read whole from the server, and that nothing told which console it is
+// for when it is so: for the line that says it was installed.
 const std::string& origin();
 // Why no other console was asked for it: the parental controls refuse the
 // exchange, or could not be read. "" when they allow it.
@@ -59,10 +61,12 @@ enum class Standing { New, Installed, Update };
 Standing standing(const lantern_app::HomebrewItem& item);
 
 // Installs entry `index` of `data`; `done` on the UI thread with "" or why
-// not. One at a time.
+// not. One at a time. One that is not for this console is said first, and the
+// user may take the server's version that is instead.
 void install(const std::shared_ptr<const Loaded>& data, size_t index, const std::function<void(std::string)>& done);
 bool busy();
-// What `done` gets when the user refused the paths that need consent.
+// What `done` gets when the user refused the paths that need consent, or when
+// the package is not for this console (already said on the screen).
 inline constexpr const char* DECLINED = "declined";
 
 // A port's game data looked for on the SD card, in the background (it hashes

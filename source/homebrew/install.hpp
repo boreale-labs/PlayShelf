@@ -16,6 +16,8 @@
 
 #include <lantern/lantern.hpp>
 
+#include "homebrew/console_check.hpp"
+
 namespace homebrew
 {
 
@@ -51,7 +53,7 @@ class Book
 struct Outcome
 {
     bool                     ok = false;
-    bool                     declined = false;   // the user refused the paths that need consent
+    bool                     declined = false;   // the user refused the paths that need consent, or the console check said no
     std::string              why;
     Record                   record;
     std::vector<std::string> removed;   // files of the old version no longer shipped
@@ -64,12 +66,17 @@ using Consent = std::function<bool(const std::vector<std::string>& paths)>;
 // record to write down as pending; false stops the install (nothing placed).
 using Begin = std::function<bool(const Record& pending)>;
 
+// Asked with what each program (`.nro`, `.ovl`) of the package was built for,
+// read from its checked bytes before any file is placed; false stops the
+// install (nothing placed).
+using Suits = std::function<bool(const std::vector<Built>& programs)>;
+
 // Installs `entry` from `package_file` (fetched whole, its SHA-256 checked
 // again here) under `sd_root`; `staging` is a folder this may empty and use.
 // `old` is the record of the version being replaced, if any.
 Outcome install(const lantern::Homebrew& entry, const std::string& package_file, const std::string& sd_root,
                 const std::string& staging, const Record* old, const Consent& consent,
-                const Begin& begin = nullptr);
+                const Begin& begin = nullptr, const Suits& suits = nullptr);
 
 // What an interrupted install leaves behind, removed at startup (never while
 // one runs): the downloaded `package_file`, the `staging` folder, and the

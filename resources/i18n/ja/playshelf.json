@@ -862,7 +862,17 @@
         "updated_all": "{} updated.",
         "remove_failed": "ホームブリューを削除できませんでした",
         "consent_body": "{} は、コンソールの起動を変えうる場所に書き込みます:",
-        "consent_yes": "それでもインストール"
+        "consent_yes": "それでもインストール",
+        "console": {
+            "refused": "{} は Switch 2 用です\n\nこの本体は Switch 1 のため動作しません。何もインストールされていません。",
+            "this_unknown": "{} は Switch 2 用です\n\nこの本体が Switch 2 かどうかを PlayShelf は判別できません。Switch 1 では動作しません。",
+            "switch1": "{} は Switch 1 用です\n\nこの本体は Switch 2 です。起動しない、またはシステムがクラッシュする可能性があります。",
+            "unmarked": "{} には Switch 2 用の印がありません\n\nSwitch 1 用、または初期の Switch 2 用ツールで作られたものです。この Switch 2 では起動しない、またはシステムがクラッシュする可能性があります。",
+            "unknown": "{} はどの本体用ですか？\n\nPlayShelf は判別できません。Switch 1 用の場合、この Switch 2 では起動しない、またはシステムがクラッシュする可能性があります。",
+            "other": "サーバーにはこの本体用のバージョンもあります： {}。",
+            "install_other": "そのバージョンをインストール",
+            "unsaid": "どの本体用かを PlayShelf は判別できませんでした。"
+        }
     },
     "compress": {
         "action": "このゲームを圧縮",

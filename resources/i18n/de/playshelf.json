@@ -862,7 +862,17 @@
         "updated_all": "{} updated.",
         "remove_failed": "Das Homebrew konnte nicht entfernt werden",
         "consent_body": "{} schreibt an Orte, die den Start der Konsole verändern können:",
-        "consent_yes": "Trotzdem installieren"
+        "consent_yes": "Trotzdem installieren",
+        "console": {
+            "refused": "{} ist für die Switch 2 gemacht\n\nDiese Konsole ist eine Switch 1, auf der es nicht läuft. Es wurde nichts installiert.",
+            "this_unknown": "{} ist für die Switch 2 gemacht\n\nPlayShelf kann nicht erkennen, ob diese Konsole eine ist. Auf einer Switch 1 läuft es nicht.",
+            "switch1": "{} ist für die Switch 1 gemacht\n\nDiese Konsole ist eine Switch 2: Es startet dort vielleicht nicht oder bringt das System zum Absturz.",
+            "unmarked": "{} ist nicht für die Switch 2 gekennzeichnet\n\nEs wurde für die Switch 1 oder mit frühen Switch-2-Werkzeugen gemacht. Auf dieser Switch 2 startet es vielleicht nicht oder bringt das System zum Absturz.",
+            "unknown": "Für welche Konsole ist {} gemacht?\n\nPlayShelf kann es nicht erkennen. Ist es für die Switch 1, startet es auf dieser Switch 2 vielleicht nicht oder bringt das System zum Absturz.",
+            "other": "Der Server hat auch eine Version für diese Konsole: {}.",
+            "install_other": "Diese Version installieren",
+            "unsaid": "PlayShelf konnte nicht erkennen, für welche Konsole es gemacht ist."
+        }
     },
     "compress": {
         "action": "Dieses Spiel komprimieren",

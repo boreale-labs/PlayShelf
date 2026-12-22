@@ -241,7 +241,7 @@
         "new": "Met for the first time",
         "changed": "Its certificate changed",
         "plain": "Not encrypted",
-        "anonymous": "Does not say who it is"
+        "anonymous": "Does not say who it is", "switch2": "A Switch 2 (the server has the homebrew for both)"
       }
     },
     "comm": {

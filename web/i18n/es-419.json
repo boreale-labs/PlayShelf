@@ -241,7 +241,7 @@
         "new": "Vista por primera vez",
         "changed": "Su certificado cambió",
         "plain": "Sin cifrado",
-        "anonymous": "No dice quién es"
+        "anonymous": "No dice quién es", "switch2": "Una Switch 2 (el servidor tiene el homebrew para ambas)"
       }
     },
     "comm": {

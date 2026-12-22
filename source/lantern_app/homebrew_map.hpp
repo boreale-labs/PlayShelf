@@ -39,6 +39,13 @@ constexpr size_t MAX_HOMEBREW = 2000;
 void add_homebrew(HomebrewList& list, std::span<const lantern::Homebrew> entries, const std::string& origin,
                   const std::string& arch);
 
+// The entries of `list` that are the same app as `index` under another id, as
+// a server lists its Switch 1 and Switch 2 versions: the same name and
+// author, case aside, and an author at all; the first MAX_SAME_APP of them.
+// Not a proof: what each was built for is read from its own bytes.
+constexpr size_t MAX_SAME_APP = 4;
+std::vector<size_t> same_app(const HomebrewList& list, size_t index);
+
 // Every page of the catalogue of `client` for `platform`, up to the bounds;
 // an empty string when it was read, else why not.
 std::string fetch_homebrew(lantern::Client& client, const std::string& platform, const std::string& origin,

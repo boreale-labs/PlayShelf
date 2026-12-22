@@ -241,7 +241,7 @@
         "new": "Voor het eerst gezien",
         "changed": "Certificaat gewijzigd",
         "plain": "Niet versleuteld",
-        "anonymous": "Zegt niet wie die is"
+        "anonymous": "Zegt niet wie die is", "switch2": "Een Switch 2 (de server heeft de homebrew voor beide)"
       }
     },
     "comm": {

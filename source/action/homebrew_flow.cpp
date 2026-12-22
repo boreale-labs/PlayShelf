@@ -8,6 +8,7 @@
 
 #include <aurore.hpp>
 
+#include "action/homebrew_console.hpp"
 #include "action/library_flow.hpp"
 #include "action/peer_flow.hpp"
 #include "lantern_app/delta.hpp"
@@ -157,14 +158,20 @@ std::string exchange_note()
     return s_comm == free_comm::State::unreadable ? "playshelf/homebrew/comm_unreadable"_i18n : "playshelf/homebrew/comm_restricted"_i18n;
 }
 
-void install(const std::shared_ptr<const Loaded>& data, size_t index, const std::function<void(std::string)>& done)
+namespace
 {
-    if (s_busy || !data || index >= data->list.items.size()) {
-        klog::warn("homebrew", "install refused: busy {}, data {}, index {}", s_busy, data != nullptr, index);
-        return;
-    }
-    read_book();
-    s_busy = true;
+// Nothing was installed, and the user knows why.
+void end_declined(const std::function<void(std::string)>& done)
+{
+    s_busy = false;
+    done(DECLINED);
+}
+
+// The install itself, on the UI thread, once the entry was checked against
+// `console`; `built` is Unknown when that is still to be read.
+void fetch_and_place(const std::shared_ptr<const Loaded>& data, size_t index, homebrew::Console console, homebrew::Built built,
+                     const std::function<void(std::string)>& done)
+{
     const lantern_app::HomebrewItem item = data->list.items[index];
     const library::Server           server = data->server;
     const homebrew::Record*         old = s_book.find(std::string(item.entry.id));
@@ -180,8 +187,8 @@ void install(const std::shared_ptr<const Loaded>& data, size_t index, const std:
             for (const auto& f : plan->files)
                 if (f.needs_consent) asks.emplace_back(f.path);
     klog::debug("homebrew", "{} path(s) need consent", asks.size());
-    const auto go = [item, server, old_copy, done]() {
-        ui::in_background("homebrew install", [item, server, old_copy, done]() {
+    const auto go = [item, server, old_copy, console, built, done]() {
+        ui::in_background("homebrew install", [item, server, old_copy, console, built, done]() {
             const auto t_start = std::chrono::steady_clock::now();
             lantern_app::Platform platform;
             lantern_app::PackageRequest request;
@@ -226,6 +233,17 @@ void install(const std::shared_ptr<const Loaded>& data, size_t index, const std:
             klog::debug("homebrew", "package fetched: {}, whole {}, {} byte(s) from seeds, {} from ranges, peer {}",
                         got.ok ? "ok" : got.why, got.whole, got.from_seeds, got.from_ranges, from_peer.empty() ? "none" : "yes");
             homebrew::Outcome out;
+            bool              unsaid = false;   // nothing told which console it is for
+            // Its programs again, from the checked bytes: an archive's are only known now.
+            const auto suits = [&](const std::vector<homebrew::Built>& programs) {
+                const homebrew::Built best = homebrew::best_of(programs, console);
+                const homebrew::Fit   fit = homebrew::fit(best, console);
+                // Asked already, and the bytes that came are no worse.
+                if (built != homebrew::Built::Unknown && fit >= homebrew::fit(built, console)) return true;
+                unsaid = best == homebrew::Built::Unknown;
+                if (fit == homebrew::Fit::Ok || fit == homebrew::Fit::Unsaid) return true;
+                return homebrew_console::ask(item.name, best, console) == homebrew_console::Answer::Anyway;
+            };
             if (!got.ok) why = got.why;
             else {
                 out = homebrew::install(item.entry, package_file(), paths::sd_root(), staging_dir(),
@@ -239,8 +257,10 @@ void install(const std::shared_ptr<const Loaded>& data, size_t index, const std:
                                             r.server_uid = uid;
                                             b.put(r);
                                             return b.save(book_file());
-                                        });
-                if (!out.ok) why = out.why;
+                                        },
+                                        suits);
+                if (out.declined) why = DECLINED;
+                else if (!out.ok) why = out.why;
                 klog::debug("homebrew", "files written: {}", out.ok ? "ok" : out.why);
             }
             std::remove(package_file().c_str());
@@ -256,15 +276,17 @@ void install(const std::shared_ptr<const Loaded>& data, size_t index, const std:
                 held_size = (*held)->size;
             }
             aurore::sync([out, why, done, uid = server.uid, held_sha, held_path, held_size, from_peer, taken_here, read_remote,
-                          was_delta, comm]() {
+                          was_delta, unsaid, comm]() {
                 s_busy = false;
                 if (why.empty()) klog::info("homebrew", "install done");
+                else if (why == DECLINED) klog::info("homebrew", "install declined: not for this console");
                 else klog::error("homebrew", "install failed: {}", why);
                 s_origin.clear();
                 if (why.empty() && !from_peer.empty()) s_origin = aurore::getStr("playshelf/homebrew/origin_peer", from_peer);
                 else if (why.empty() && was_delta)
                     s_origin = aurore::getStr("playshelf/homebrew/origin_delta", library_flow::size_text(read_remote),
                                               library_flow::size_text(taken_here + read_remote));
+                if (why.empty() && unsaid) s_origin += (s_origin.empty() ? "" : "\n") + "playshelf/homebrew/console/unsaid"_i18n;
                 s_comm = comm;
                 if (why.empty()) {
                     homebrew::Record record = out.record;
@@ -287,8 +309,47 @@ void install(const std::shared_ptr<const Loaded>& data, size_t index, const std:
     for (const std::string& p : asks) body += "\n" + p;
     ui::confirm(body, "playshelf/homebrew/consent_yes"_i18n, go, [done]() {
         klog::info("homebrew", "install declined at the consent");
-        s_busy = false;   // declined: nothing was done
-        done(DECLINED);
+        end_declined(done);
+    });
+}
+}   // namespace
+
+void install(const std::shared_ptr<const Loaded>& data, size_t index, const std::function<void(std::string)>& done)
+{
+    if (s_busy || !data || index >= data->list.items.size()) {
+        klog::warn("homebrew", "install refused: busy {}, data {}, index {}", s_busy, data != nullptr, index);
+        return;
+    }
+    read_book();
+    s_busy = true;
+    // Is it for this console? Asked before a byte of it is kept.
+    const homebrew::Console console = homebrew_console::here();
+    ui::in_background("homebrew console", [data, index, console, done]() {
+        const auto&                     items = data->list.items;
+        const homebrew_console::Checked checked = homebrew_console::check(data->server, data->list, index, console);
+        size_t                          chosen = index;
+        homebrew::Built                 built = checked.built;
+        bool                            stop = false;
+        // One not read yet is asked about once it is here, if it has to be.
+        if (built != homebrew::Built::Unknown && homebrew::fit(built, console) != homebrew::Fit::Ok) {
+            std::string other;
+            if (checked.other) {
+                const auto& o = items[*checked.other];
+                other = o.version.empty() ? std::string(o.entry.id) : o.version + " (" + std::string(o.entry.id) + ")";
+            }
+            switch (homebrew_console::ask(items[index].name, built, console, other)) {
+            case homebrew_console::Answer::No: stop = true; break;
+            case homebrew_console::Answer::Anyway: break;
+            case homebrew_console::Answer::Other:
+                chosen = *checked.other;
+                built = homebrew::Built::Unknown;   // read again from the bytes that arrive
+                break;
+            }
+        }
+        aurore::sync([data, chosen, console, built, stop, done]() {
+            if (stop) end_declined(done);
+            else fetch_and_place(data, chosen, console, built, done);
+        });
     });
 }
 

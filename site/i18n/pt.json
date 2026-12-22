@@ -95,7 +95,7 @@
   "faq_cfw_q": "De que precisa a consola?",
   "faq_cfw_a": "Do Atmosphère, e de sys-patch ou sigpatches para que os jogos arranquem: o PlayShelf avisa antes de instalar se não encontrar nenhum dos dois.",
   "faq_switch2_q": "Funciona na Switch 2?",
-  "faq_switch2_a": "Não: não existe Atmosphère para a Switch 2.",
+  "faq_switch2_a": "Não: não existe Atmosphère para a Switch 2. Numa Switch 1, o PlayShelf recusa homebrew feito para a Switch 2.",
   "faq_free_q": "É gratuito?",
   "faq_free_a": "Sim: software livre e de código aberto, sob a licença GNU GPL v3.",
   "docs_eyebrow": "Documentação",

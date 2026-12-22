@@ -50,6 +50,20 @@ bool hash_file(const std::string& path, uint64_t* size, std::string* hex)
     return ok;
 }
 
+// What the program at `path` was built for, from its first bytes.
+Built read_built(const std::string& path)
+{
+    FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) {
+        klog::warn("homebrew", "console check: file cannot be opened (errno {})", errno);
+        return Built::Unknown;
+    }
+    std::vector<uint8_t> head(PROGRAM_HEAD);
+    head.resize(std::fread(head.data(), 1, head.size(), f));
+    std::fclose(f);
+    return built_for(head);
+}
+
 bool copy_file(const std::string& from, const std::string& to)
 {
     FILE* in = std::fopen(from.c_str(), "rb");
@@ -193,7 +207,7 @@ void Book::erase(const std::string& id)
 }
 
 Outcome install(const lantern::Homebrew& entry, const std::string& package_file, const std::string& sd_root,
-                const std::string& staging, const Record* old, const Consent& consent, const Begin& begin)
+                const std::string& staging, const Record* old, const Consent& consent, const Begin& begin, const Suits& suits)
 {
     Outcome out;
     const auto t0 = std::chrono::steady_clock::now();
@@ -247,11 +261,27 @@ Outcome install(const lantern::Homebrew& entry, const std::string& package_file,
         return begin(pending);
     };
 
+    // Which console its programs are for: `at` is where each one's bytes are.
+    const auto suited = [&](const std::vector<std::pair<std::string, std::string>>& files) {
+        if (!suits) return true;
+        std::vector<Built> programs;
+        for (const auto& [path, at] : files)
+            if (is_program(path)) {
+                programs.push_back(read_built(at));
+                klog::debug("homebrew", "install: {} is built for {}", path, name(programs.back()));
+            }
+        return suits(programs);
+    };
+
     // Every file, as (path, source); an archive's come from `staging`.
     std::vector<std::pair<std::string, std::string>> moves;
     if (plan->placement == lantern::Placement::single_file) {
         // A copy, so the package stays for a later retry; a fresh name beside the target.
         const std::string target = join(sd_root, str(plan->files[0].path));
+        if (!suited({ { str(plan->files[0].path), package_file } })) {
+            out.declined = true;
+            return fail("not for this console");
+        }
         if (!paths::ensure_dir(parent_of(target))) return fail("a folder could not be made for " + target);
         const std::string part = target + ".part";
         if (!note_pending()) return fail("homebrew.json could not be written");
@@ -288,6 +318,11 @@ Outcome install(const lantern::Homebrew& entry, const std::string& package_file,
                 return fail(name + " is not what the manifest says");
             klog::verbose("homebrew", "install: {} checked ({} bytes)", name, n);
             moves.push_back({ str(f.path), at });
+        }
+        if (!suited(moves)) {
+            (void)save_archive::clear_dir(staging, &why);
+            out.declined = true;
+            return fail("not for this console");
         }
         if (!note_pending()) return fail("homebrew.json could not be written");
         for (const auto& [path, from] : moves)
