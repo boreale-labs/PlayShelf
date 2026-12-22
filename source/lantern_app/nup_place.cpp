@@ -175,6 +175,26 @@ bool hash_prefix(const std::vector<PlaceFile>& plan, const std::string& root, ui
     *out = sha.state();
     return left == 0;
 }
+
+// The package from `state` on, as `ranges` brings it. An error of the sink's
+// only: what the network did not bring is left to ask for otherwise.
+lantern::Result<void> write_ranges(install::Source& ranges, lantern::DownloadState& state, PartSink& sink)
+{
+    lantern::Sha256       sha(state.hash);
+    lantern::Result<void> written;
+    const auto            got = ranges.stream(state.received, ranges.size() - state.received, [&](const uint8_t* data, size_t n) {
+        const std::span<const std::byte> bytes = std::as_bytes(std::span(data, n));
+        written = sink.write(bytes);
+        if (!written) return false;
+        sha.update(bytes);
+        state.received += n;
+        return true;
+    });
+    state.hash = sha.state();
+    if (!got && written)
+        klog::warn("place", "several connections ended at {} of {} bytes: {}", state.received, ranges.size(), got.error());
+    return written;
+}
 }   // namespace
 
 std::string normalize_deposit(std::string_view folder)
@@ -275,7 +295,7 @@ uint64_t resumable(const std::vector<PlaceFile>& plan, const std::string& sd_roo
 
 PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, const std::vector<PlaceFile>& plan,
                       const std::string& sd_root, const std::atomic<bool>* stop,
-                      const std::function<void(uint64_t)>& progress)
+                      const std::function<void(uint64_t)>& progress, install::Source* ranges)
 {
     PlaceResult out;
     const auto  t0 = std::chrono::steady_clock::now();
@@ -318,7 +338,12 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
 
     const lantern::DownloadTarget target{ request.url, request.size, *digest };
     PartSink                      sink(plan, sd_root, stop, progress, have);
-    const auto                    done = client.download(target, state, sink);
+    lantern::Result<void>         done;
+    if (ranges) done = write_ranges(*ranges, state, sink);
+    if (done && stop && stop->load() && state.received < request.size)
+        done = lantern::fail(lantern::Category::usage, "stopped");
+    // What is still missing in one request, then the SHA-256 of the whole.
+    if (done) done = client.download(target, state, sink);
     sink.close();
     if (!done) {
         if (stop && stop->load()) {

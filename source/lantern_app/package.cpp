@@ -174,6 +174,18 @@ std::unique_ptr<RangeLink> open_link(Platform& platform, const library::Server& 
     return link;
 }
 
+std::unique_ptr<RangeSource> open_ranges(Platform& platform, const library::Server& server, const PackageRequest& request,
+                                         std::unique_ptr<RangeLink> first, int connections, const std::atomic<bool>* stop)
+{
+    RangeSource::Options options;
+    options.connections = connections;
+    options.open = [&platform, server, url = request.url](std::string* why) { return open_link(platform, server, url, true, why); };
+    options.cut = [&platform]() { platform.close_idle(); };
+    options.stop = stop;
+    klog::debug("download", "range source ready for {}, up to {} connection(s)", klog::url_label(request.url), connections);
+    return std::make_unique<RangeSource>(std::move(first), request, std::move(options));
+}
+
 PackageResult fetch_package(Platform& platform, const library::Server& server, const PackageRequest& request,
                             const std::string& path, const std::atomic<bool>* stop,
                             const std::function<void(uint64_t)>& progress)
@@ -304,17 +316,19 @@ DeltaResult fetch_package_delta(Platform& platform, const library::Server& serve
 }
 
 PlaceResult place_package(Platform& platform, const library::Server& server, const PackageRequest& request,
-                          const std::vector<PlaceFile>& plan, const std::string& sd_root, const std::atomic<bool>* stop,
-                          const std::function<void(uint64_t)>& progress)
+                          const std::vector<PlaceFile>& plan, const std::string& sd_root, int connections,
+                          const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress)
 {
     PlaceResult out;
-    const auto  client = open_client(platform, server, request.url, &out.why);
-    if (!client) {
+    auto        link = open_link(platform, server, request.url, false, &out.why);
+    if (!link) {
         klog::warn("place", "no link: {}", out.why);
         return out;
     }
     // No peer: what a peer holds is a homebrew's single file (SPEC.md 19.5), not a game.
-    return place_nup(*client, request, plan, sd_root, stop, progress);
+    lantern::Client& client = *link->client;   // the source keeps the link
+    const auto       ranges = open_ranges(platform, server, request, std::move(link), connections, stop);
+    return place_nup(client, request, plan, sd_root, stop, progress, connections > 1 ? ranges.get() : nullptr);
 }
 
 }   // namespace lantern_app
