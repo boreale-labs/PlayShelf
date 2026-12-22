@@ -72,7 +72,20 @@ Done HttpSource::stream(uint64_t offset, uint64_t length, const std::function<bo
         }
         return {};
     };
-    const Done done = split_stream(offset, length, connections, fetch, sink, cancel);
+    uint64_t   given = 0;
+    bool       refused = false;
+    const auto counted = [&](const uint8_t* data, size_t n) {
+        if (!sink(data, n)) return !(refused = true);
+        given += n;
+        return true;
+    };
+    Done done = split_stream(offset, length, connections, fetch, counted, cancel);
+    if (!done && connections > 1 && !refused && !(cancel && cancel->load())) {
+        klog::warn("install", "http stream cut after {} of {} bytes over {} connections: {}; one from now on", given, length,
+                   connections, done.error());
+        connections = 1;
+        done = split_stream(offset + given, length - given, connections, fetch, counted, cancel);
+    }
     if (!done) klog::warn("install", "http stream at {} ended: {}", offset, done.error());
     return done;
 }

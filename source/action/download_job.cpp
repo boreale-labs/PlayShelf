@@ -30,6 +30,14 @@ uint64_t file_size(const std::string& path)
     return ::stat(path.c_str(), &st) == 0 ? (uint64_t)st.st_size : 0;
 }
 
+int connections_here()
+{
+    constexpr int APPLET_CONNECTIONS = 2;
+    SysInfo       info;
+    sysinfo_get(&info);
+    return info.applet_mode ? std::min(config::get().connections, APPLET_CONNECTIONS) : config::get().connections;
+}
+
 namespace
 {
 // A package's source whose transfer, cut short (the network, a busy
@@ -65,17 +73,6 @@ class CutSource : public install::Source
     Control&         control;
     std::string*     reason;
 };
-
-// The connections a download may open here: the setting's, two at most in
-// applet mode (from the Album), where Aurore opens two sessions of the
-// console's network service: a third request would hold up every other.
-int connections_here()
-{
-    constexpr int APPLET_CONNECTIONS = 2;
-    SysInfo       info;
-    sysinfo_get(&info);
-    return info.applet_mode ? std::min(config::get().connections, APPLET_CONNECTIONS) : config::get().connections;
-}
 
 // A package that is not on the SD card: the install reads its file only.
 class LocalOnly : public install::Source

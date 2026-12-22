@@ -2,7 +2,8 @@
 // headers read with Range requests, its contents streamed as they arrive.
 // The server must serve ranges (a 206 for each request), as AeroFoil,
 // Ownfoil and any static file server do. A content streamed over several
-// connections at once (install/split_stream) when asked.
+// connections at once (install/split_stream) when asked: once a request of
+// theirs fails, the rest is read over one, for a server that allows no more.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 

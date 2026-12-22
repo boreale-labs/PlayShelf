@@ -12,6 +12,7 @@
 #include <memory>
 
 #include "action/download_flow.hpp"
+#include "action/download_job.hpp"
 
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/cadran_modal.hpp>
@@ -106,7 +107,7 @@ Outcome install_one(const Package& p, install::SignaturePolicy policy, const std
     klog::debug("install", "install_one: {}, {} header(s), pinned {}, policy {}", klog::url_label(p.url),
                 p.headers.size(),
                 !p.pin.empty(), policy == SignaturePolicy::Require ? "require" : "off");
-    HttpSource src(p.url, p.headers, &active->cancelled, p.pin);
+    HttpSource src(p.url, p.headers, &active->cancelled, p.pin, download_job::connections_here());
     if (const Done opened = src.open(); !opened) {
         klog::warn("install", "source not opened: {}", opened.error());
         out.why = opened.error();
