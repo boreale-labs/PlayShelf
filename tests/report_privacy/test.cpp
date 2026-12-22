@@ -123,6 +123,21 @@ void test_whole_report()
     CHECK(parts[1].content.contains("<console-1> at <lan-ip>:47116, this one <id>, server <server-1>"));
     CHECK(parts[2].content == "{\n \"title_sources\": [\"https://<source-1>\"],\n \"custom_servers\": [\"<time-1>\"],\n \"theme\": \"dark\"\n}\n");
 }
+
+// The agent's journal, sent with the report: an agent from before it hid them
+// itself writes the console id in every name the link gives it.
+void test_agent_journal()
+{
+    std::vector<log_upload::Part> parts = {
+        { "agent.log", "10:00:00.000 D link attempt 1: 192.168.1.20:1883, version 5.0, base home/0a1b2c3d\n"
+                       "10:00:00.100 V mqtt publish homeassistant/device/boreale_0a1b2c3d/config: 9120 B, retained\n"
+                       "10:00:00.200 V mqtt   filter home/0a1b2c3d/playshelf/+/set (qos 1)\n"
+                       "10:00:00.300 D link client bl-0a1b2c3d-link, library shelf.example.org\n" },
+    };
+    outgoing::clean(parts);
+    for (const char* secret : { "0a1b2c3d", "192.168", "example" }) CHECK(!parts[0].content.contains(secret));
+    CHECK(parts[0].content.contains("publish homeassistant/device/boreale_<id>/config: 9120 B, retained"));
+}
 }   // namespace
 
 int main()
@@ -140,5 +155,6 @@ int main()
     test_lines();
     test_kept();
     test_whole_report();
+    test_agent_journal();
     return CHECK_DONE("report_privacy tests passed");
 }
