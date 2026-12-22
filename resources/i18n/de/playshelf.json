@@ -112,7 +112,11 @@
         "shelf_all": "Alle ansehen",
         "shelf_games": "{} Spiele",
         "new": "Neu",
-        "truncated": "Der Server hat nur einen Teil seines Katalogs gesendet."
+        "truncated": "Der Server hat nur einen Teil seines Katalogs gesendet.",
+        "system_warn": "Für ein neueres System herunterladen?\n\nDiese Konsole hat System {}. Das hier ist für ein neueres gemacht und startet vielleicht nicht:\n{}",
+        "system_line": "{} ({} oder neuer)",
+        "system_yes": "Trotzdem herunterladen",
+        "system_refused": "System zu alt\n\nDiese Konsole hat System {}. Das hier braucht ein neueres und wurde nicht hinzugefügt:\n{}"
     },
     "pairing": {
         "section": "Kopplung",
@@ -523,7 +527,8 @@
         "space_hint": "About {} MB are missing. The games played least recently that would free enough: {}. Nothing is removed unless you do it, from Storage.",
         "internal_memory": "Install to the internal memory instead",
         "internal_go": "Install there",
-        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card."
+        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card.",
+        "share_failed": "Start nicht möglich"
     },
     "titledb": {
         "section": "Titeldatenbank",
@@ -906,5 +911,32 @@
             "debug": "Schritte mit Dauer und Codes",
             "verbose": "Jeder Austausch und jeder Wert"
         }
+    },
+    "peers": {
+        "ask": "Diese Datei von einer anderen Konsole holen?",
+        "first_sight": "{} hat sie schon. Diese Konsole hat von dort noch nie eine Datei geholt.",
+        "unpinnable": "{} hat sie schon, aber ihr Zertifikat ist nicht das angekündigte.",
+        "changed": "{} hat sie schon, zeigt aber nicht mehr das angeheftete Zertifikat. Vielleicht wurde die Konsole zurückgesetzt, oder ein anderes Gerät gibt sich als sie aus.",
+        "downgraded": "{} hat sie schon, wurde aber mit einem Zertifikat angeheftet und antwortet jetzt unverschlüsselt. Vielleicht gibt sich ein anderes Gerät als sie aus.",
+        "unprotected": "{} hat sie schon, aber die Verbindung ist nicht verschlüsselt: Nichts belegt, welche Konsole es ist.",
+        "no_uid": "Sie sagt nicht, wer sie ist, und kann daher nicht angeheftet werden.",
+        "compare": "Vergleiche den Fingerabdruck mit dem, den die andere Konsole unter Optionen › Downloads zeigt.",
+        "fallback": "Wenn du ablehnst, kommt die Datei vom Server.",
+        "key_now": "Jetzt gezeigter Fingerabdruck",
+        "key_before": "Angehefteter Fingerabdruck",
+        "refuse": "Ablehnen",
+        "once": "Einmal vertrauen",
+        "pin": "Immer vertrauen (anheften)",
+        "own_key": "Fingerabdruck dieser Konsole",
+        "own_key_info": "{}\n\nWenn eine andere Konsole fragt, ob sie dieser vertrauen soll, muss sie denselben Fingerabdruck zeigen.",
+        "row": "Vertrauenswürdige Konsolen",
+        "none": "Keine",
+        "none_info": "Keine Konsole ist angeheftet. Hat eine andere Konsole in deinem Netzwerk eine Datei, die du installierst, fragt PlayShelf, ob du ihr vertraust: Hefte sie an, dann erscheint sie hier.",
+        "info": "PlayShelf holt Dateien von ihnen, ohne zu fragen. Wähle eine aus, um sie zu vergessen.",
+        "plain": "Ohne Zertifikat",
+        "since": "Angeheftet am {}",
+        "forget": "Diese Konsole vergessen",
+        "forget_body": "{} vergessen?\n\nPlayShelf fragt wieder, bevor es eine Datei von ihr holt.",
+        "forget_failed": "Diese Konsole konnte nicht vergessen werden: Die SD-Karte ließ sich nicht beschreiben."
     }
 }

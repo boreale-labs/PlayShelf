@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <chrono>
+#include <functional>
 #include <mutex>
 
 #include "lantern_app/peers.hpp"
@@ -9,8 +10,16 @@
 namespace lantern_app
 {
 
+namespace
+{
+std::function<std::vector<PeerAddress>()> s_sim;
+}   // namespace
+
+void set_sim_peers(std::function<std::vector<PeerAddress>()> peers) { s_sim = std::move(peers); }
+
 std::vector<PeerAddress> peers_of(const std::string& server_uid)
 {
+    if (s_sim) return s_sim();
     static std::mutex                              lock;
     static std::string                             last_uid;
     static std::vector<PeerAddress>                last;

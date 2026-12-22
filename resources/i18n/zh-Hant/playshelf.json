@@ -112,7 +112,11 @@
         "shelf_all": "查看全部",
         "shelf_games": "{} 款遊戲",
         "new": "新作",
-        "truncated": "伺服器只傳送了目錄的一部分。"
+        "truncated": "伺服器只傳送了目錄的一部分。",
+        "system_warn": "要下載適用於更新系統的內容嗎？\n\n本機系統為 {}。以下內容適用於更新的系統，可能無法啟動：\n{}",
+        "system_line": "{}（{} 或更高）",
+        "system_yes": "仍然下載",
+        "system_refused": "系統版本過低\n\n本機系統為 {}。以下內容需要更新的系統，未加入：\n{}"
     },
     "pairing": {
         "section": "配對",
@@ -523,7 +527,8 @@
         "space_hint": "About {} MB are missing. The games played least recently that would free enough: {}. Nothing is removed unless you do it, from Storage.",
         "internal_memory": "Install to the internal memory instead",
         "internal_go": "Install there",
-        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card."
+        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card.",
+        "share_failed": "無法啟動"
     },
     "titledb": {
         "section": "遊戲資訊資料庫",
@@ -906,5 +911,32 @@
             "debug": "步驟及其耗時與代碼",
             "verbose": "每次交換與每個值"
         }
+    },
+    "peers": {
+        "ask": "從另一台主機取得此檔案？",
+        "first_sight": "{} 已有此檔案。本機從未從它那裡取得過檔案。",
+        "unpinnable": "{} 已有此檔案，但其憑證與它所公布的不符。",
+        "changed": "{} 已有此檔案，但不再出示您固定的憑證。它可能已被重設，或有其他裝置在冒充它。",
+        "downgraded": "{} 已有此檔案，但您固定它時有憑證，現在它的回應卻未加密。可能有其他裝置在冒充它。",
+        "unprotected": "{} 已有此檔案，但其連線未加密：無法證明它是哪台主機。",
+        "no_uid": "它沒有說明自己的身分，因此無法固定。",
+        "compare": "請與另一台主機在「偏好設定 › 下載」中顯示的指紋進行比對。",
+        "fallback": "如果拒絕，檔案將從伺服器取得。",
+        "key_now": "目前出示的指紋",
+        "key_before": "您固定的指紋",
+        "refuse": "拒絕",
+        "once": "僅信任一次",
+        "pin": "一律信任（固定）",
+        "own_key": "本機的指紋",
+        "own_key_info": "{}\n\n當另一台主機詢問是否信任本機時，它必須顯示相同的指紋。",
+        "row": "信任的主機",
+        "none": "無",
+        "none_info": "尚未固定任何主機。當網路中的另一台主機有您要安裝的檔案時，PlayShelf 會詢問是否信任它：固定後，它會顯示在這裡。",
+        "info": "PlayShelf 會直接從它們取得檔案，不再詢問。選擇一台即可將其忘記。",
+        "plain": "無憑證",
+        "since": "固定於 {}",
+        "forget": "忘記此主機",
+        "forget_body": "要忘記 {} 嗎？\n\nPlayShelf 下次從它取得檔案前會再次詢問。",
+        "forget_failed": "無法忘記此主機：無法寫入 SD 卡。"
     }
 }

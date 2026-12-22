@@ -201,12 +201,12 @@ lantern_range_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_range_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/lantern_range: $(LANTERN_LIB)
 # A package put together from an older copy and the ranges that differ.
-lantern_delta_SRC   := source/lantern_app/delta.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_delta/test.cpp
+lantern_delta_SRC   := source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_delta/test.cpp
 lantern_delta_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_delta_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/lantern_delta: $(LANTERN_LIB)
 # Peers found, and a package read from one, over a scripted network.
-lantern_peers_SRC   := source/lantern_app/peers.cpp source/lantern_app/delta.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp \
+lantern_peers_SRC   := source/lantern_app/peers.cpp source/lantern_app/peer_session.cpp source/lantern_app/delta.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp \
                        source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp \
                        $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_peers/test.cpp
 lantern_peers_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
@@ -217,10 +217,14 @@ lantern_ports_SRC   := source/lantern_app/port_data.cpp source/library/catalog.c
 lantern_ports_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_ports_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/lantern_ports: $(LANTERN_LIB)
-# What a peer serves, over loopback.
-lantern_peers_serve_SRC   := source/lantern_app/peer_book.cpp source/lantern_app/peer_service.cpp $(KIT)/util/paths.cpp tests/lantern_peers_serve/test.cpp
-lantern_peers_serve_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
-lantern_peers_serve_LIBS  := $(LANTERN_LIB) -lpthread
+# What a peer serves, over loopback: plain HTTP, and HTTPS as the console has
+# it (libmbedtls-dev), read with the SDK's own mbedTLS transport.
+LANTERN_ADAPTERS := library/lantern-sdk/cpp/adapters
+lantern_peers_serve_SRC   := source/lantern_app/peer_book.cpp source/lantern_app/peer_service.cpp source/lantern_app/peer_tls.cpp source/lantern_app/peer_session.cpp \
+                             $(LANTERN_ADAPTERS)/mbedtls/mbedtls_transport.cpp $(LANTERN_ADAPTERS)/http1/http1.cpp $(LANTERN_ADAPTERS)/http1/tcp.cpp \
+                             $(KIT)/util/paths.cpp tests/lantern_peers_serve/test.cpp
+lantern_peers_serve_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC) -DPLAYSHELF_PEER_TLS -I$(LANTERN_ADAPTERS)/mbedtls -I$(LANTERN_ADAPTERS)/http1
+lantern_peers_serve_LIBS  := $(LANTERN_LIB) -lmbedtls -lmbedx509 -lmbedcrypto -lpthread
 $(TESTOUT)/lantern_peers_serve: $(LANTERN_LIB)
 # The system under the Lantern client: random bytes, the time, the discovery socket.
 lantern_system_SRC   := source/lantern_app/system.cpp tests/lantern_system/test.cpp
@@ -246,7 +250,7 @@ sd_fs_SRC := source/lantern_app/sd_fs.cpp $(KIT)/util/paths.cpp tests/sd_fs/test
 launchers_SRC   := source/lantern_app/launchers.cpp $(KIT)/util/paths.cpp tests/launchers/test.cpp
 
 # An app's whole life: read, installed, updated by a delta from the SD card's copy, removed.
-homebrew_cycle_SRC   := source/lantern_app/delta.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp source/homebrew/install.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_cycle/test.cpp
+homebrew_cycle_SRC   := source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp source/homebrew/install.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_cycle/test.cpp
 homebrew_cycle_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 homebrew_cycle_LIBS  := $(LANTERN_LIB) -lz
 $(TESTOUT)/homebrew_cycle: $(LANTERN_LIB)

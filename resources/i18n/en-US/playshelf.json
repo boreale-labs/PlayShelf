@@ -112,7 +112,11 @@
         "shelf_all": "See all",
         "shelf_games": "{} games",
         "new": "New",
-        "truncated": "The server sent only part of its catalogue."
+        "truncated": "The server sent only part of its catalogue.",
+        "system_warn": "Download for a newer system?\n\nThis console has system {}. These were made for a newer one and may not start:\n{}",
+        "system_line": "{} ({} or later)",
+        "system_yes": "Download anyway",
+        "system_refused": "System too old\n\nThis console has system {}. These need a newer one and were not added:\n{}"
     },
     "pairing": {
         "section": "Pairing",
@@ -523,7 +527,8 @@
         "space_hint": "About {} MB are missing. The games played least recently that would free enough: {}. Nothing is removed unless you do it, from Storage.",
         "internal_memory": "Install to the internal memory instead",
         "internal_go": "Install there",
-        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card."
+        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card.",
+        "share_failed": "Could not start"
     },
     "titledb": {
         "section": "Title database",
@@ -906,5 +911,32 @@
             "debug": "Steps with their durations and codes",
             "verbose": "Every exchange and value"
         }
+    },
+    "peers": {
+        "ask": "Take this file from another console?",
+        "first_sight": "{} has it already. This console has never taken a file from it.",
+        "unpinnable": "{} has it already, but its certificate is not the one it announces.",
+        "changed": "{} has it already, but no longer shows the certificate you pinned. It may have been reset, or another device may be posing as it.",
+        "downgraded": "{} has it already, but you pinned it with a certificate and it now answers without encryption. Another device may be posing as it.",
+        "unprotected": "{} has it already, but its connection is not encrypted: nothing proves which console it is.",
+        "no_uid": "It does not say who it is, so it cannot be pinned.",
+        "compare": "Compare the fingerprint with the one the other console shows in Preferences › Downloads.",
+        "fallback": "If you refuse, the file comes from the server.",
+        "key_now": "Fingerprint shown now",
+        "key_before": "Fingerprint you pinned",
+        "refuse": "Refuse",
+        "once": "Trust once",
+        "pin": "Always trust (pin)",
+        "own_key": "This console's fingerprint",
+        "own_key_info": "{}\n\nWhen another console asks whether to trust this one, it must show the same fingerprint.",
+        "row": "Trusted consoles",
+        "none": "None",
+        "none_info": "No console is pinned. When another console of your network has a file you install, PlayShelf asks whether to trust it: pin it, and it appears here.",
+        "info": "PlayShelf takes files from them without asking. Choose one to forget it.",
+        "plain": "No certificate",
+        "since": "Pinned on {}",
+        "forget": "Forget this console",
+        "forget_body": "Forget {}?\n\nPlayShelf will ask again before it takes a file from it.",
+        "forget_failed": "This console could not be forgotten: the SD card could not be written."
     }
 }

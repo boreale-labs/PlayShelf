@@ -1,10 +1,16 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "action/peer_flow.hpp"
 
+#include <atomic>
+#include <chrono>
+#include <ctime>
 #include <memory>
 #include <mutex>
+#include <thread>
 
 #include <aurore.hpp>
+#include <aurore/cadran/ui/cadran_kit.hpp>
+#include <lantern/tls.hpp>
 
 #include "action/library_flow.hpp"
 #include "lantern_app/peer_book.hpp"
@@ -15,6 +21,9 @@
 #include "util/config.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
+#include "util/secret_box.hpp"
+
+using namespace aurore::literals;
 
 namespace peer_flow
 {
@@ -25,6 +34,8 @@ std::mutex                                    s_lock;
 lantern_app::PeerBook                         s_book;
 bool                                          s_loaded = false;
 lantern_app::SystemClock                      s_clock;
+lantern_app::SystemRandom                     s_random;
+std::shared_ptr<lantern_app::PeerTls>         s_tls;   // kept while the server is rebuilt around another book
 std::unique_ptr<lantern_app::PeerResponder>   s_responder;
 std::unique_ptr<lantern_app::PeerServer>      s_server;
 
@@ -39,18 +50,59 @@ void load_locked()
                 s_book.servers().size(), s_book.held().size(), s_book.newer);
 }
 
-void save_locked()
+bool save_locked()
 {
     if (s_book.newer) {
         klog::warn("peer", "peers.json is from a newer build, not written");
-        return;
+        return false;
     }
     if (!s_book.save(book_file())) {
         aurore::Logger::warning("peers.json could not be written");
         klog::warn("peer", "peers.json could not be written");
-    } else {
-        klog::verbose("peer", "peers.json saved ({} files held)", s_book.held().size());
+        return false;
     }
+    klog::verbose("peer", "peers.json saved ({} files held, {} peers pinned)", s_book.held().size(), s_book.pins().size());
+    return true;
+}
+
+bool new_uid_locked()
+{
+    uint8_t bytes[16] = {};
+    if (!s_random.fill(std::span<uint8_t>(bytes, 16))) {
+        klog::warn("peer", "no random bytes for a new identity, sharing not started");
+        return false;
+    }
+    klog::info("peer", "new peer identity made");
+    s_book.set_uid(lantern_app::uuid_from(bytes));
+    return true;
+}
+
+// The certificate this console serves with, from the key of the book (sealed
+// for this console). A key it cannot open is another console's, on a card that
+// moved: this one is then someone else, with a uid and a key of its own.
+bool open_tls_locked()
+{
+    if (s_tls) return true;
+    if (!s_book.tls_key().empty()) {
+        if (const auto key = secret_box::open(s_book.tls_key())) s_tls = lantern_app::PeerTls::open(*key, s_random);
+        if (s_tls) return true;
+        klog::warn("peer", "the key kept is not this console's, making another identity");
+        if (!new_uid_locked()) return false;
+    }
+    const std::string key = lantern_app::PeerTls::new_key(s_random);
+    const auto        sealed = key.empty() ? std::nullopt : secret_box::seal(key);
+    if (!sealed) {
+        klog::warn("peer", "no key could be made or sealed, sharing not started");
+        return false;
+    }
+    s_tls = lantern_app::PeerTls::open(key, s_random);
+    if (!s_tls) return false;
+    s_book.set_tls_key(*sealed);
+    // A key that could not be kept would be another at the next start, and every console that pinned it would be warned.
+    if (save_locked()) return true;
+    s_book.set_tls_key("");
+    s_tls.reset();
+    return false;
 }
 
 void stop_locked()
@@ -69,17 +121,12 @@ void rebuild_locked()
         return;
     }
     if (s_book.uid().empty()) {
-        uint8_t bytes[16] = {};
-        lantern_app::SystemRandom random;
-        if (!random.fill(std::span<uint8_t>(bytes, 16))) {
-            klog::warn("peer", "no random bytes for a new identity, sharing not started");
-            return;
-        }
-        klog::info("peer", "new peer identity made");
-        s_book.set_uid(lantern_app::uuid_from(bytes));
+        if (!new_uid_locked()) return;
         save_locked();
     }
-    s_responder = std::make_unique<lantern_app::PeerResponder>(s_book, paths::sd_root(), "PlayShelf", s_clock);
+    // Never in the clear where HTTPS is to be had: the others would be told this console is not what it was.
+    if (lantern_app::PeerTls::available() && !open_tls_locked()) return;
+    s_responder = std::make_unique<lantern_app::PeerResponder>(s_book, paths::sd_root(), "PlayShelf", s_clock, s_tls);
     s_responder->set_enabled(true);
     s_server = std::make_unique<lantern_app::PeerServer>(*s_responder, lantern::discovery_port, lantern_app::PEER_PORT);
     const std::string why = s_server->start();
@@ -88,10 +135,152 @@ void rebuild_locked()
         klog::warn("peer", "sharing could not start: {}", why);
         stop_locked();
     } else {
-        klog::info("peer", "sharing started ({} files held, {} servers known)", s_book.held().size(), s_book.servers().size());
+        klog::info("peer", "sharing started ({} files held, {} servers known, https {})", s_book.held().size(), s_book.servers().size(),
+                   s_tls != nullptr);
     }
 }
+
+class BookPins final : public lantern_app::PeerPins
+{
+  public:
+    std::optional<lantern::PeerPin> find(const std::string& uid) override
+    {
+        const std::lock_guard<std::mutex> guard(s_lock);
+        load_locked();
+        const auto it = s_book.pins().find(uid);
+        return it == s_book.pins().end() ? std::nullopt : std::optional<lantern::PeerPin>(it->second.pin);
+    }
+    bool keep(const std::string& uid, const lantern::PeerPin& pin, const std::string& name) override
+    {
+        const std::lock_guard<std::mutex> guard(s_lock);
+        load_locked();
+        const lantern_app::PeerBook before = s_book;
+        if (s_book.pin(uid, { pin, name, (int64_t)std::time(nullptr) }) && save_locked()) {
+            klog::info("peer", "a console was pinned ({} in all)", s_book.pins().size());
+            return true;
+        }
+        s_book = before;
+        return false;
+    }
+    void forget(const std::string& uid) override { peer_flow::forget(uid); }
+};
+
+// One fingerprint of the question, what it is over it.
+aurore::View* fingerprint_view(const std::string& what, const std::string& text, float size, const char* color)
+{
+    auto* box = new aurore::Box(aurore::Axis::COLUMN);
+    box->setAlignItems(aurore::AlignItems::CENTER);
+    auto* label = new aurore::Label();
+    label->setText(what);
+    label->setFontSize(18);
+    label->setThemeColor("textColor", "cadran/text3");
+    label->setMarginBottom(8);
+    box->addView(label);
+    box->addView(cadran::kit::display(text, size, color));
+    return box;
+}
+
+std::string question_text(const lantern_app::PeerQuestion& q)
+{
+    const std::string who = q.name.empty() ? q.host : q.name + " (" + q.host + ")";
+    const char*       key = "playshelf/peers/unprotected";
+    switch (q.state) {
+        case lantern::PeerState::known:
+        case lantern::PeerState::first_sight: key = "playshelf/peers/first_sight"; break;
+        case lantern::PeerState::unpinnable: key = "playshelf/peers/unpinnable"; break;
+        case lantern::PeerState::changed: key = "playshelf/peers/changed"; break;
+        case lantern::PeerState::downgraded: key = "playshelf/peers/downgraded"; break;
+        case lantern::PeerState::unprotected: break;
+    }
+    std::string text = "playshelf/peers/ask"_i18n + "\n\n" + aurore::getStr(key, who);
+    if (!q.can_pin) text += " " + "playshelf/peers/no_uid"_i18n;
+    if (q.shown) text += "\n\n" + "playshelf/peers/compare"_i18n;
+    return text + "\n\n" + "playshelf/peers/fallback"_i18n;
+}
+
+// On the UI thread. `answer` is written once, by the button chosen.
+void show_question(const lantern_app::PeerQuestion& q, const std::shared_ptr<std::atomic<int>>& answer)
+{
+    const auto say = [answer](lantern::PeerChoice c) { return [answer, c]() { *answer = (int)c; }; };
+    aurore::Dialog* dialog = nullptr;
+    if (q.shown || q.pinned) {
+        auto* below = new aurore::Box(aurore::Axis::COLUMN);
+        below->setAlignItems(aurore::AlignItems::CENTER);
+        if (q.shown)
+            below->addView(fingerprint_view("playshelf/peers/key_now"_i18n, fingerprint(*q.shown), 36, "cadran/text"));
+        if (q.pinned) {
+            aurore::View* before = fingerprint_view("playshelf/peers/key_before"_i18n, fingerprint(*q.pinned), 26, "cadran/text2");
+            before->setMarginTop(14);
+            below->addView(before);
+        }
+        dialog = ui::dialog(question_text(q), below);
+    } else {
+        dialog = ui::dialog(question_text(q));
+    }
+    // The first has the focus: a press too many refuses.
+    dialog->addButton("playshelf/peers/refuse"_i18n, say(lantern::PeerChoice::refuse));
+    dialog->addButton("playshelf/peers/once"_i18n, say(lantern::PeerChoice::trust_once));
+    if (q.can_pin) dialog->addButton("playshelf/peers/pin"_i18n, say(lantern::PeerChoice::pin));
+    ui::on_cancel(dialog, say(lantern::PeerChoice::refuse));
+    dialog->open();
+}
 }   // namespace
+
+std::string fingerprint(const lantern::Digest& spki)
+{
+    const auto text = lantern::short_form(spki);
+    return std::string(text.data(), text.size());
+}
+
+bool sharing()
+{
+    const std::lock_guard<std::mutex> guard(s_lock);
+    return s_server != nullptr;
+}
+
+std::string identity()
+{
+    const std::lock_guard<std::mutex> guard(s_lock);
+    return s_server && s_tls ? fingerprint(s_tls->spki()) : std::string();
+}
+
+lantern_app::PeerPins& pins()
+{
+    static BookPins s_pins;
+    return s_pins;
+}
+
+lantern::PeerChoice ask(const lantern_app::PeerQuestion& question)
+{
+    auto answer = std::make_shared<std::atomic<int>>(-1);
+    aurore::sync([question, answer]() { show_question(question, answer); });
+    while (*answer < 0 && !ui::quitting()) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    if (*answer < 0) {
+        klog::debug("peer", "the app quits before an answer: refused");
+        return lantern::PeerChoice::refuse;
+    }
+    return (lantern::PeerChoice)answer->load();
+}
+
+std::map<std::string, lantern_app::PinnedPeer> pinned()
+{
+    const std::lock_guard<std::mutex> guard(s_lock);
+    load_locked();
+    return s_book.pins();
+}
+
+bool forget(const std::string& uid)
+{
+    const std::lock_guard<std::mutex> guard(s_lock);
+    load_locked();
+    const lantern_app::PeerBook before = s_book;
+    if (s_book.unpin(uid) && save_locked()) {
+        klog::info("peer", "a pinned console was forgotten ({} left)", s_book.pins().size());
+        return true;
+    }
+    s_book = before;
+    return false;
+}
 
 void apply()
 {

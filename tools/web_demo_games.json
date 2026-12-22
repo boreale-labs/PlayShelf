@@ -1,5 +1,5 @@
 {
- "_comment": "The web simulator's demo games (web/README.md), all made up: the one table tools/web_demo.cpp (packages, catalogue, Atlas' files, the console's first games) and tools/web_demo_art.py (pictures, Nlib API's answers, the title database) make the demo from. Each game is like a kind of today's best known ones, never one of them: no real game's name, characters, logo or picture. Its title id is its place in the list: 0100DE00000(n)0000, n from 1. `date` is its release; `days` instead, a release that many days from the day of the build (the month's releases, the coming ones). `on_server`: false for a game only the title database knows (coming out soon). `nlib`: false for a game Nlib API knows nothing of (its details, banner and screenshots are left out: the server's title sheet is all its page has). `art`: the scene of its pictures (web_demo_art.py's SCENES). `igdb`: IGDB's players' rating and how many rated it (games.json's igdb_rating). `edition_of`: the game it is an edition of, by its name (editions.json).",
+ "_comment": "The web simulator's demo games (web/README.md), all made up: the one table tools/web_demo.cpp (packages, catalogue, Atlas' files, the console's first games) and tools/web_demo_art.py (pictures, Nlib API's answers, the title database) make the demo from. Each game is like a kind of today's best known ones, never one of them: no real game's name, characters, logo or picture. Its title id is its place in the list: 0100DE00000(n)0000, n from 1. `date` is its release; `days` instead, a release that many days from the day of the build (the month's releases, the coming ones). `on_server`: false for a game only the title database knows (coming out soon). `art`: the scene of its pictures (web_demo_art.py's SCENES). `igdb`: IGDB's players' rating and how many rated it (games.json's igdb_rating). `nlib`: false for a game Nlib API knows nothing of (its details, banner and screenshots are left out: the server's title sheet is all its page has). `edition_of`: the game it is an edition of, by its name (editions.json). `min_system`: the console system its base game and its updates ask for, and whether the packages say so themselves (`PLAYSHELF_SIM_FW=20.5.0` is older).",
  "games": [
   {"name": "Starlight Garden", "date": "2025-03-14", "hues": [0.55, 0.75], "updates": 2, "dlcs": 2,
    "series": "", "studio": "Fennec Games", "genres": ["life simulation"], "categories": ["Simulation", "Adventure"], "players": 1,
@@ -56,7 +56,7 @@
    "score": 28, "trend": 40, "critics": 77, "steam": [4100, 600], "art": "paper",
    "intro": {"en": "Fold a realm. Unfold a war.", "fr": "Pliez un royaume. Dépliez une guerre."},
    "description": {"en": "Build castles of card and armies of origami on a desk-sized map.\nOutwit three rivals before the ink dries.", "fr": "Bâtissez des châteaux de carton et des armées d'origami sur une carte grande comme un bureau.\nDéjouez trois rivaux avant que l'encre ne sèche."}},
-  {"name": "Nightbloom Tactics", "date": "2024-08-28", "hues": [0.75, 0.92], "updates": 1, "dlcs": 1,
+  {"name": "Nightbloom Tactics", "date": "2024-08-28", "hues": [0.75, 0.92], "updates": 1, "dlcs": 1, "min_system": ["22.0.0", true],
    "series": "", "studio": "Ashen Pixel", "genres": ["tactical role-playing", "strategy"], "categories": ["Strategy", "Role-Playing"], "players": 1,
    "score": 35, "trend": 0, "critics": 85, "steam": [15000, 1100], "art": "tactics",
    "intro": {"en": "Every battle grows a flower.", "fr": "Chaque bataille fait pousser une fleur."},
@@ -66,7 +66,7 @@
    "score": 95, "trend": 8, "critics": 96, "art": "sky", "installed": true,
    "intro": {"en": "The islands are falling. Take flight.", "fr": "Les îles tombent. Prenez votre envol."},
    "description": {"en": "Glide between floating islands, build what you need from what you find and free the kingdom's last winds.\nA whole world above the clouds, open from the very first step.", "fr": "Planez entre des îles flottantes, construisez ce qu'il vous faut avec ce que vous trouvez et libérez les derniers vents du royaume.\nTout un monde au-dessus des nuages, ouvert dès le premier pas."}},
-  {"name": "Sky Kingdom: Winds of Dawn", "date": "2017-03-03", "hues": [0.25, 0.42], "updates": 2, "dlcs": 2,
+  {"name": "Sky Kingdom: Winds of Dawn", "date": "2017-03-03", "hues": [0.25, 0.42], "updates": 2, "dlcs": 2, "min_system": ["21.0.0", false],
    "series": "Sky Kingdom", "studio": "Northfox", "genres": ["action-adventure", "open world"], "categories": ["Adventure", "Action", "Role-Playing"], "players": 1,
    "score": 92, "trend": 0, "critics": 97, "art": "sky",
    "intro": {"en": "Wake up. The wind is calling.", "fr": "Réveillez-vous. Le vent vous appelle."},

@@ -112,7 +112,11 @@
         "shelf_all": "Ver tudo",
         "shelf_games": "{} jogos",
         "new": "Novo",
-        "truncated": "O servidor enviou apenas parte do seu catálogo."
+        "truncated": "O servidor enviou apenas parte do seu catálogo.",
+        "system_warn": "Transferir para um sistema mais recente?\n\nEsta consola tem o sistema {}. Isto foi feito para um mais recente e pode não arrancar:\n{}",
+        "system_line": "{} ({} ou posterior)",
+        "system_yes": "Transferir mesmo assim",
+        "system_refused": "Sistema demasiado antigo\n\nEsta consola tem o sistema {}. Isto precisa de um mais recente e não foi adicionado:\n{}"
     },
     "pairing": {
         "section": "Emparelhamento",
@@ -523,7 +527,8 @@
         "space_hint": "About {} MB are missing. The games played least recently that would free enough: {}. Nothing is removed unless you do it, from Storage.",
         "internal_memory": "Install to the internal memory instead",
         "internal_go": "Install there",
-        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card."
+        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card.",
+        "share_failed": "Não foi possível iniciar"
     },
     "titledb": {
         "section": "Base de dados de títulos",
@@ -906,5 +911,32 @@
             "debug": "Os passos, com durações e códigos",
             "verbose": "Cada troca e cada valor"
         }
+    },
+    "peers": {
+        "ask": "Obter este ficheiro de outra consola?",
+        "first_sight": "{} já o tem. Esta consola nunca obteve um ficheiro dela.",
+        "unpinnable": "{} já o tem, mas o seu certificado não é o que anuncia.",
+        "changed": "{} já o tem, mas já não mostra o certificado que fixou. Pode ter sido reposta, ou outro dispositivo pode estar a fazer-se passar por ela.",
+        "downgraded": "{} já o tem, mas fixou-a com um certificado e agora responde sem cifragem. Outro dispositivo pode estar a fazer-se passar por ela.",
+        "unprotected": "{} já o tem, mas a sua ligação não é cifrada: nada prova que consola é.",
+        "no_uid": "Não diz quem é, por isso não pode ser fixada.",
+        "compare": "Compare a impressão digital com a que a outra consola mostra em Preferências › Transferências.",
+        "fallback": "Se recusar, o ficheiro vem do servidor.",
+        "key_now": "Impressão digital mostrada agora",
+        "key_before": "Impressão digital fixada",
+        "refuse": "Recusar",
+        "once": "Confiar uma vez",
+        "pin": "Confiar sempre (fixar)",
+        "own_key": "Impressão digital desta consola",
+        "own_key_info": "{}\n\nQuando outra consola perguntar se deve confiar nesta, tem de mostrar a mesma impressão digital.",
+        "row": "Consolas de confiança",
+        "none": "Nenhuma",
+        "none_info": "Nenhuma consola está fixada. Quando outra consola da sua rede tem um ficheiro que instala, o PlayShelf pergunta se confia nela: fixe-a e ela aparece aqui.",
+        "info": "O PlayShelf obtém ficheiros delas sem perguntar. Escolha uma para a esquecer.",
+        "plain": "Sem certificado",
+        "since": "Fixada em {}",
+        "forget": "Esquecer esta consola",
+        "forget_body": "Esquecer {}?\n\nO PlayShelf volta a perguntar antes de obter um ficheiro dela.",
+        "forget_failed": "Não foi possível esquecer esta consola: não foi possível escrever no cartão SD."
     }
 }

@@ -31,6 +31,8 @@ class PreferencesTab : public TabBase
     void source_sheet(size_t index);
     void show_titledb();
     void show_share();
+    void show_peers();                        // the consoles pinned, on a sheet
+    void peer_sheet(const std::string& uid);  // one of them: what it is known by, and Forget
     void show_agent();
     void show_agent_ntp();
     void show_link_conf();   // the broker's settings on their row   // the Boréale agent's state on its row
@@ -59,6 +61,8 @@ class PreferencesTab : public TabBase
     AURORE_BIND(aurore::DetailCell,  agent_ntp,      "pf_agent_ntp");
     AURORE_BIND(aurore::DetailCell,  link_conf,      "pf_link_conf");
     AURORE_BIND(aurore::BooleanCell, share_files,    "pf_share_files");
+    AURORE_BIND(aurore::DetailCell,  peer_key,       "pf_peer_key");
+    AURORE_BIND(aurore::DetailCell,  peers,          "pf_peers");
     AURORE_BIND(aurore::DetailCell,  connections,    "pf_connections");
     AURORE_BIND(aurore::DetailCell,  prefetch,       "pf_prefetch");
     AURORE_BIND(aurore::DetailCell,  screen_off,     "pf_screen_off");

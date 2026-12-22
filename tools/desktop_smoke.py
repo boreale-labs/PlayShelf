@@ -20,6 +20,11 @@ series row, its Details tab with the reviews' tiles.
 The "nup" scenario places a game the demo serves as a NUP package: the Catalogue says it needs a launcher, Preferences
 declares one, the download puts the file in Games (no .part left, placed.json written) and the game's page says so.
 
+The "peers" scenario installs the demo's homebrew that another console of the network has too (PLAYSHELF_SIM_PEER=new):
+the question with the fingerprint, refused (the file comes from the server), then the console pinned, listed in
+Preferences › Trusted consoles and forgotten there; on an older firmware (PLAYSHELF_SIM_FW), so the Catalogue warns about
+a game made for a newer system and refuses the one whose package states it.
+
 The run fails when the app's freeze watch counted a freeze of the UI thread (250 ms or more locally,
 600 ms or more on a GitHub runner, the loading scene apart); the last lines of the log name where.
 
@@ -30,7 +35,7 @@ change in the journal.
 The "sheet" scenario opens a game the demo server has a title sheet for (SPEC.md § 7): its page with the server's banner, short text and
 the room it takes once installed, its Details tab with its age ratings, another game's Updates tab with the version names.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PLAYSHELF_SIM_*) are passed
 through; the console time is fixed (PLAYSHELF_SIM_NOW, TZ), the focus glow
 still (PLAYSHELF_SIM_STILL_FOCUS) and the header's version badge on one
@@ -61,8 +66,9 @@ ATLAS = SCENARIO == "atlas"
 JOURNAL = SCENARIO == "journal"
 NUP = SCENARIO == "nup"
 HIDDENTABS = SCENARIO == "hiddentabs"
+PEERS = SCENARIO == "peers"
 SHEET = SCENARIO == "sheet"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -150,6 +156,9 @@ else:
 env.setdefault("PLAYSHELF_SIM_SPEED", "0")
 if LOADING:
     env["PLAYSHELF_SIM_HOLD_LOADING"] = "1"
+if PEERS:
+    env.setdefault("PLAYSHELF_SIM_PEER", "new")
+    env.setdefault("PLAYSHELF_SIM_FW", "20.5.0")
 
 log = open(os.path.join(OUT, "app.log"), "w")
 
@@ -455,6 +464,7 @@ JOURNAL_BUDGET = {
     "nup": (180, 12000, None, None),
     "hiddentabs": (300, 16000, None, None),
     "sheet": (200, 12000, None, None),
+    "peers": (360, 24000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -597,6 +607,106 @@ if HIDDENTABS:
     for needle in ("sidebar tab 'library' shown", "sidebar tab 'catalogue' hidden"):
         if needle not in journal:
             fail(f"the journal has no line for: {needle}")
+    finish()
+
+if PEERS:
+    book_path = os.path.join(run_dir, "playshelf_data", "peers.json")
+
+    def pins():
+        return json.load(open(book_path)).get("pins", {}) if os.path.exists(book_path) else {}
+
+    time.sleep(4)
+    key("Down", 2)               # the Catalogue
+    key("Right", 2)              # the pill that switches games and homebrew
+    key("Return")
+    key("Down")                  # Homebrew
+    key("Return")
+    time.sleep(2)
+    key("Down")                  # "Update all": Lamplight, which the other console has too
+    key("Return")
+    time.sleep(2)
+    shot("01_question")
+    if focused() != "Refuse":
+        fail(f"the question does not start on Refuse (the focus on {focused()!r})")
+    key("Return")                # refused: the file comes from the server
+    time.sleep(2)
+    if pins():
+        fail("a refused console was pinned")
+    if focused() != "OK":
+        fail(f"the update did not end after a refusal (the focus on {focused()!r})")
+    key("Return")                # "1 updated."
+    time.sleep(1)
+    key("Down")                  # Lamplight
+    key("Return")
+    time.sleep(1)
+    shot("02_sheet")
+    key("Return")                # Install again: a new install, so a new question
+    time.sleep(2)
+    if focused() != "Refuse":
+        fail(f"the second install did not ask again (the focus on {focused()!r})")
+    go_to("Always trust (pin)", "Up", 3)
+    shot("03_pin")
+    key("Return")
+    time.sleep(2)
+    if len(pins()) != 1:
+        fail(f"{len(pins())} console(s) pinned in peers.json, 1 expected")
+    key("Return")                # the end of the install
+    time.sleep(1)
+    key("Escape")                # the rail
+    key("Down", 2)               # Preferences
+    key("Right")
+    go_to("Trusted consoles", "Down", 60)
+    shot("04_pref_rows")
+    key("Return")
+    time.sleep(1)
+    shot("05_trusted_consoles")
+    key("Return")                # the console: its fingerprint, the date, Forget
+    time.sleep(1)
+    shot("06_console")
+    key("Return")
+    time.sleep(1)
+    shot("07_forget")
+    go_to("Forget this console", "Right", 3)
+    key("Return")
+    time.sleep(1)
+    if pins():
+        fail("the console forgotten in Preferences is still in peers.json")
+    shot("08_forgotten")
+    key("Up")                    # Share homebrew with the network
+    key("Return")
+    time.sleep(2)
+    shot("09_sharing")
+    key("Left", 3)               # the rail
+    key("Up", 2)                 # the Catalogue
+    key("Right", 2)
+    key("Return")
+    key("Up")                    # Games again
+    key("Return")
+    time.sleep(3)
+    key("Down", 2)
+    key("Right", 2)              # Nightbloom Tactics: its package states system 22.0.0
+    key("Return")
+    time.sleep(3)
+    key("Return")                # Install everything: refused with its add-on, nothing queued
+    time.sleep(1)
+    shot("10_system_refused")
+    if focused() != "OK":
+        fail(f"the game made for a newer system was not refused (the focus on {focused()!r})")
+    key("Return")
+    time.sleep(1)
+    key("Down")                  # the next row, from its start
+    key("Right", 4)              # Sky Kingdom: Winds of Dawn: the server worked out it needs 21.0.0
+    key("Return")
+    time.sleep(3)
+    key("Return")                # Install everything: a question, Cancel first
+    time.sleep(1)
+    shot("11_system_warned")
+    if focused() != "Cancel":
+        fail(f"no question before a game that may need a newer system (the focus on {focused()!r})")
+    go_to("Download anyway", "Right", 3)
+    key("Return")
+    time.sleep(2)
+    shot("12_system_accepted")
     finish()
 
 if NUP:

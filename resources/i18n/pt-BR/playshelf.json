@@ -112,7 +112,11 @@
         "shelf_all": "Ver tudo",
         "shelf_games": "{} jogos",
         "new": "Novo",
-        "truncated": "O servidor enviou apenas parte do seu catálogo."
+        "truncated": "O servidor enviou apenas parte do seu catálogo.",
+        "system_warn": "Baixar para um sistema mais novo?\n\nEste console tem o sistema {}. Isto foi feito para um mais novo e pode não iniciar:\n{}",
+        "system_line": "{} ({} ou posterior)",
+        "system_yes": "Baixar mesmo assim",
+        "system_refused": "Sistema antigo demais\n\nEste console tem o sistema {}. Isto precisa de um mais novo e não foi adicionado:\n{}"
     },
     "pairing": {
         "section": "Pareamento",
@@ -523,7 +527,8 @@
         "space_hint": "About {} MB are missing. The games played least recently that would free enough: {}. Nothing is removed unless you do it, from Storage.",
         "internal_memory": "Install to the internal memory instead",
         "internal_go": "Install there",
-        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card."
+        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card.",
+        "share_failed": "Não foi possível iniciar"
     },
     "titledb": {
         "section": "Banco de dados de títulos",
@@ -906,5 +911,32 @@
             "debug": "As etapas, com durações e códigos",
             "verbose": "Cada troca e cada valor"
         }
+    },
+    "peers": {
+        "ask": "Pegar este arquivo de outro console?",
+        "first_sight": "{} já o tem. Este console nunca pegou um arquivo dele.",
+        "unpinnable": "{} já o tem, mas o certificado não é o que ele anuncia.",
+        "changed": "{} já o tem, mas não mostra mais o certificado que você fixou. Ele pode ter sido restaurado, ou outro dispositivo pode estar se passando por ele.",
+        "downgraded": "{} já o tem, mas você o fixou com um certificado e agora ele responde sem criptografia. Outro dispositivo pode estar se passando por ele.",
+        "unprotected": "{} já o tem, mas a conexão não é criptografada: nada prova qual console é.",
+        "no_uid": "Ele não diz quem é, então não pode ser fixado.",
+        "compare": "Compare a impressão digital com a que o outro console mostra em Preferências › Downloads.",
+        "fallback": "Se você recusar, o arquivo vem do servidor.",
+        "key_now": "Impressão digital mostrada agora",
+        "key_before": "Impressão digital fixada",
+        "refuse": "Recusar",
+        "once": "Confiar uma vez",
+        "pin": "Confiar sempre (fixar)",
+        "own_key": "Impressão digital deste console",
+        "own_key_info": "{}\n\nQuando outro console perguntar se deve confiar neste, ele precisa mostrar a mesma impressão digital.",
+        "row": "Consoles confiáveis",
+        "none": "Nenhum",
+        "none_info": "Nenhum console está fixado. Quando outro console da sua rede tem um arquivo que você instala, o PlayShelf pergunta se você confia nele: fixe-o e ele aparece aqui.",
+        "info": "O PlayShelf pega arquivos deles sem perguntar. Escolha um para esquecê-lo.",
+        "plain": "Sem certificado",
+        "since": "Fixado em {}",
+        "forget": "Esquecer este console",
+        "forget_body": "Esquecer {}?\n\nO PlayShelf vai perguntar de novo antes de pegar um arquivo dele.",
+        "forget_failed": "Não foi possível esquecer este console: não foi possível gravar no cartão SD."
     }
 }

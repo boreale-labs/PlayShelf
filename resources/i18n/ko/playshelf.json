@@ -112,7 +112,11 @@
         "shelf_all": "모두 보기",
         "shelf_games": "게임 {}개",
         "new": "신작",
-        "truncated": "서버가 카탈로그의 일부만 보냈습니다."
+        "truncated": "서버가 카탈로그의 일부만 보냈습니다.",
+        "system_warn": "더 새로운 시스템용을 다운로드할까요?\n\n이 본체의 시스템은 {}입니다. 다음은 더 새로운 시스템용이라 실행되지 않을 수 있습니다:\n{}",
+        "system_line": "{} ({} 이상)",
+        "system_yes": "그래도 다운로드",
+        "system_refused": "시스템이 너무 오래됨\n\n이 본체의 시스템은 {}입니다. 다음은 더 새로운 시스템이 필요하여 추가하지 않았습니다:\n{}"
     },
     "pairing": {
         "section": "페어링",
@@ -523,7 +527,8 @@
         "space_hint": "About {} MB are missing. The games played least recently that would free enough: {}. Nothing is removed unless you do it, from Storage.",
         "internal_memory": "Install to the internal memory instead",
         "internal_go": "Install there",
-        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card."
+        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card.",
+        "share_failed": "시작하지 못함"
     },
     "titledb": {
         "section": "타이틀 데이터베이스",
@@ -906,5 +911,32 @@
             "debug": "단계와 소요 시간, 코드",
             "verbose": "모든 교환과 값"
         }
+    },
+    "peers": {
+        "ask": "이 파일을 다른 본체에서 받을까요?",
+        "first_sight": "{}에 이미 있습니다. 이 본체는 그곳에서 파일을 받은 적이 없습니다.",
+        "unpinnable": "{}에 이미 있지만, 인증서가 알려 온 것과 다릅니다.",
+        "changed": "{}에 이미 있지만, 고정한 인증서를 더 이상 보여 주지 않습니다. 초기화되었거나 다른 기기가 사칭하고 있을 수 있습니다.",
+        "downgraded": "{}에 이미 있지만, 인증서와 함께 고정했는데 지금은 암호화 없이 응답합니다. 다른 기기가 사칭하고 있을 수 있습니다.",
+        "unprotected": "{}에 이미 있지만, 연결이 암호화되지 않았습니다. 어느 본체인지 증명할 수 없습니다.",
+        "no_uid": "어느 본체인지 밝히지 않아 고정할 수 없습니다.",
+        "compare": "다른 본체의 환경 설정 › 다운로드에 표시되는 지문과 비교하세요.",
+        "fallback": "거부하면 파일을 서버에서 받습니다.",
+        "key_now": "지금 표시된 지문",
+        "key_before": "고정한 지문",
+        "refuse": "거부",
+        "once": "이번만 신뢰",
+        "pin": "항상 신뢰(고정)",
+        "own_key": "이 본체의 지문",
+        "own_key_info": "{}\n\n다른 본체가 이 본체를 신뢰할지 물을 때 같은 지문이 표시되어야 합니다.",
+        "row": "신뢰하는 본체",
+        "none": "없음",
+        "none_info": "고정한 본체가 없습니다. 네트워크의 다른 본체에 설치할 파일이 있으면 PlayShelf가 신뢰할지 묻습니다. 고정하면 여기에 표시됩니다.",
+        "info": "PlayShelf가 묻지 않고 파일을 받는 본체입니다. 목록에서 지우려면 선택하세요.",
+        "plain": "인증서 없음",
+        "since": "고정한 날짜: {}",
+        "forget": "이 본체 지우기",
+        "forget_body": "{}을(를) 지울까요?\n\nPlayShelf가 다음에 파일을 받기 전에 다시 묻습니다.",
+        "forget_failed": "이 본체를 지우지 못했습니다. SD 카드에 쓸 수 없습니다."
     }
 }

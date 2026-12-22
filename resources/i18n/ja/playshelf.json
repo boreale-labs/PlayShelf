@@ -112,7 +112,11 @@
         "shelf_all": "すべて見る",
         "shelf_games": "{} 本",
         "new": "新作",
-        "truncated": "サーバーはカタログの一部しか送ってきませんでした。"
+        "truncated": "サーバーはカタログの一部しか送ってきませんでした。",
+        "system_warn": "より新しいシステム用のものをダウンロードしますか？\n\nこの本体のシステムは {} です。次のものはより新しいシステム用で、起動しない可能性があります：\n{}",
+        "system_line": "{}（{} 以降）",
+        "system_yes": "それでもダウンロード",
+        "system_refused": "システムが古すぎます\n\nこの本体のシステムは {} です。次のものにはより新しいシステムが必要なため、追加されませんでした：\n{}"
     },
     "pairing": {
         "section": "ペアリング",
@@ -523,7 +527,8 @@
         "space_hint": "About {} MB are missing. The games played least recently that would free enough: {}. Nothing is removed unless you do it, from Storage.",
         "internal_memory": "Install to the internal memory instead",
         "internal_go": "Install there",
-        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card."
+        "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card.",
+        "share_failed": "開始できませんでした"
     },
     "titledb": {
         "section": "タイトルデータベース",
@@ -906,5 +911,32 @@
             "debug": "手順と所要時間、コード",
             "verbose": "すべてのやり取りと値"
         }
+    },
+    "peers": {
+        "ask": "このファイルを別の本体から受け取りますか？",
+        "first_sight": "{} がすでに持っています。この本体は、そこからファイルを受け取ったことがありません。",
+        "unpinnable": "{} がすでに持っていますが、証明書が通知されたものと異なります。",
+        "changed": "{} がすでに持っていますが、固定した証明書を示さなくなりました。初期化されたか、別の機器がなりすましている可能性があります。",
+        "downgraded": "{} がすでに持っていますが、証明書つきで固定したのに、今は暗号化なしで応答しています。別の機器がなりすましている可能性があります。",
+        "unprotected": "{} がすでに持っていますが、接続が暗号化されていません。どの本体なのかを証明するものがありません。",
+        "no_uid": "どの本体かを示さないため、固定できません。",
+        "compare": "相手の本体の「オプション › ダウンロード」に表示されるフィンガープリントと見比べてください。",
+        "fallback": "拒否すると、ファイルはサーバーから受け取ります。",
+        "key_now": "現在のフィンガープリント",
+        "key_before": "固定したフィンガープリント",
+        "refuse": "拒否",
+        "once": "今回だけ信頼",
+        "pin": "常に信頼（固定）",
+        "own_key": "この本体のフィンガープリント",
+        "own_key_info": "{}\n\n別の本体がこの本体を信頼するか尋ねるとき、同じフィンガープリントが表示されていなければなりません。",
+        "row": "信頼する本体",
+        "none": "なし",
+        "none_info": "固定した本体はありません。ネットワーク内の別の本体がインストールするファイルを持っていると、PlayShelfが信頼するかどうかを尋ねます。固定すると、ここに表示されます。",
+        "info": "PlayShelfは確認なしでここからファイルを受け取ります。選ぶと、信頼を取り消せます。",
+        "plain": "証明書なし",
+        "since": "固定した日：{}",
+        "forget": "この本体の信頼を取り消す",
+        "forget_body": "{} の信頼を取り消しますか？\n\n次にファイルを受け取る前に、PlayShelfがもう一度確認します。",
+        "forget_failed": "信頼を取り消せませんでした。SDカードに書き込めません。"
     }
 }

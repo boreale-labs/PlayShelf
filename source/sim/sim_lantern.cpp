@@ -4,11 +4,16 @@
 #include <cctype>
 #include <chrono>
 #include <cstdio>
+#include <ctime>
 #include <string>
 #include <sys/stat.h>
 #include <thread>
 #include <vector>
 
+#include <aurore/extern/nlohmann/json.hpp>
+#include <lantern/lantern.hpp>
+
+#include "action/peer_flow.hpp"
 #include "core/sim_env.h"
 #include "sim/sim_demo.hpp"
 
@@ -52,6 +57,64 @@ std::string header_of(const lantern::Request& r, std::string_view name)
     return "";
 }
 
+// ---- the console beside this one (PLAYSHELF_SIM_PEER)
+
+constexpr const char* PEER_HOST = "192.168.1.24";
+constexpr const char* PEER_UID  = "5b1d7c3e-2f4a-4c86-9e0b-7a6d5c4b3a29";
+
+std::string peer_mode()
+{
+    const char* mode = sim_env("PLAYSHELF_SIM_PEER");
+    return mode ? mode : "";
+}
+
+// What stands for its public key: only its SHA-256 is looked at.
+constexpr std::string_view PEER_KEY = "the demo console's key", PEER_OLD_KEY = "the key it had before";
+
+// The demo server's grants, signed with a key of the demo's.
+constexpr lantern::Ed25519Seed GRANT_SEED{ 0xde, 0x40 };
+
+std::string handshake_with_peers(const std::string& text)
+{
+    auto doc = nlohmann::json::parse(text, nullptr, false);
+    if (!doc.is_object()) return text;
+    lantern::String key;
+    const auto      pub = lantern::ed25519_public_key(GRANT_SEED);
+    lantern::base64_encode(std::span<const std::uint8_t>(pub.data(), pub.size()), key);
+    doc["features"]["peers"] = 1;
+    doc["peers"]             = { { "key", std::string(key.data(), key.size()) }, { "grant_lifetime", 600 } };
+    return doc.dump();
+}
+
+// The demo's homebrew package with this SHA-256: its file under dir().
+std::string blob_file(const std::string& sha256, uint64_t* size)
+{
+    std::string text;
+    if (!read_file(sim_demo::dir() + "/lantern/homebrew.json", &text)) return "";
+    const auto doc = nlohmann::json::parse(text, nullptr, false);
+    if (!doc.is_object() || !doc.contains("items")) return "";
+    for (const auto& item : doc["items"]) {
+        const auto package = item.value("package", nlohmann::json::object());
+        const std::string path = sim_demo::dir() + package.value("file", std::string());
+        if (package.value("sha256", std::string()) == sha256 && size_of(path, size)) return path;
+    }
+    return "";
+}
+
+std::string grant_answer(const std::string& sha256)
+{
+    uint64_t   size   = 0;
+    const auto digest = lantern::digest_from_hex(sha256);
+    if (!digest || blob_file(sha256, &size).empty()) return "";
+    const std::time_t until = std::time(nullptr) + 600;
+    const auto        grant = lantern::make_grant(GRANT_SEED, DEMO_UID, *digest, size, (std::int64_t)until);
+    if (!grant) return "";
+    char expires[32];
+    std::strftime(expires, sizeof expires, "%Y-%m-%dT%H:%M:%SZ", std::gmtime(&until));
+    return nlohmann::json{ { "schema", 1 }, { "sha256", sha256 }, { "size", size },
+                           { "grant", std::string(grant->data(), grant->size()) }, { "expires", expires } }.dump();
+}
+
 class DemoTransport final : public lantern::Transport
 {
   public:
@@ -59,6 +122,7 @@ class DemoTransport final : public lantern::Transport
     {
         const std::string url(r.url);
         const std::string origin = sim_demo::DEMO_ORIGIN;
+        if (!peer_mode().empty() && url.contains(std::string("://") + PEER_HOST + ":")) return peer(r, h, url);
         if (!url.starts_with(origin) || sim_demo::dir().empty())
             return lantern::fail(lantern::Category::transport, "simulated: no connection");
         std::string path = url.substr(origin.size());
@@ -72,6 +136,11 @@ class DemoTransport final : public lantern::Transport
         std::string body;
         if (path == "/.well-known/lantern") {
             if (!read_file(dir + "/lantern/handshake.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
+            return answer(h, 200, peer_mode().empty() ? body : handshake_with_peers(body), "application/json");
+        }
+        if (constexpr std::string_view grants = "/api/lantern/v1/grants/sha256/"; !peer_mode().empty() && path.starts_with(grants)) {
+            body = grant_answer(path.substr(grants.size()));
+            if (body.empty()) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             return answer(h, 200, body, "application/json");
         }
         if (path == "/api/lantern/v1/apps") {
@@ -88,6 +157,23 @@ class DemoTransport final : public lantern::Transport
     }
 
   private:
+    // The other console: its certificate looked at first, as a real transport
+    // has it, then the file.
+    static lantern::Result<void> peer(const lantern::Request& r, lantern::ResponseHandler& h, const std::string& url)
+    {
+        if (url.starts_with("https://") &&
+            (!r.check || !r.check->accept({ reinterpret_cast<const std::uint8_t*>(PEER_KEY.data()), PEER_KEY.size() })))
+            return lantern::fail(lantern::Category::refused, "simulated: the certificate was refused");
+        uint64_t          size = 0;
+        const std::string path = blob_file(url.substr(url.rfind('/') + 1), &size);
+        if (path.empty()) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
+        if (r.method == lantern::Method::head) {
+            (void)(h.on_status(200) && h.on_header("Content-Length", std::to_string(size)));
+            return {};
+        }
+        return file(r, h, path);
+    }
+
     static lantern::Result<void> answer(lantern::ResponseHandler& h, uint16_t status, const std::string& body, const char* type)
     {
         if (!h.on_status(status) || !h.on_header("Content-Type", type)) return {};
@@ -178,6 +264,23 @@ class DemoStore final : public lantern::CredentialStore
 bool available() { return !sim_demo::dir().empty(); }
 
 std::unique_ptr<lantern::Transport> transport() { return std::make_unique<DemoTransport>(); }
+
+std::vector<lantern_app::PeerAddress> peers()
+{
+    const std::string mode = peer_mode();
+    if (mode.empty()) return {};
+    lantern_app::PeerAddress p;
+    p.uid  = mode == "anonymous" ? "" : PEER_UID;
+    p.name = "Noor's Switch";
+    p.host = PEER_HOST;
+    p.port = 47116;
+    p.base = "/lantern";
+    p.tls  = mode == "new" || mode == "changed";
+    if (p.tls) p.spki = lantern::Sha256::of(PEER_KEY);
+    if (mode == "changed" && !peer_flow::pins().find(p.uid))
+        (void)peer_flow::pins().keep(p.uid, { lantern::PeerPinMode::tls, lantern::Sha256::of(PEER_OLD_KEY) }, p.name);
+    return { p };
+}
 
 std::unique_ptr<lantern::CredentialStore> store() { return std::make_unique<DemoStore>(); }
 

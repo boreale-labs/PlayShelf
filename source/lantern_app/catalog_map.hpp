@@ -9,6 +9,7 @@
 #include <map>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <lantern/types.hpp>
@@ -42,5 +43,18 @@ void add_titles(library::Catalog& catalog, std::vector<ServerTitle>& out, std::s
 // The sections of `sections` over the items already in `catalog`; an app id
 // no item has is left out.
 void add_sections(library::Catalog& catalog, const AppIndex& index, std::span<const lantern::Section> sections);
+
+// Whether an item's `min_system` lets it on a console whose system is
+// `device` ("18.1.0"): a floor the server worked out is only warned about, a
+// version the package states itself is refused, and a version that cannot be
+// read (either one) says nothing (SPEC.md L-6.1-6 to L-6.1-9).
+// From the mildest to the strictest.
+enum class SystemFit
+{
+    Ok,
+    Warn,
+    Refuse
+};
+SystemFit system_fit(const library::Item& item, std::string_view device);
 
 }   // namespace lantern_app

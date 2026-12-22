@@ -73,6 +73,31 @@ int main()
         CHECK(c2.items[2].placed() && c2.items[2].version == 65536);
     }
 
+    // The system a package asks for: a floor warns, what the package states refuses, anything unread says nothing.
+    {
+        const auto asking = [](const char* version, bool exact) {
+            lantern::App a = app("m1", "0100ABCD00060000", "base", 0, "/files/m1.nsp");
+            lantern::AppMinSystem want;
+            want.version = version;
+            want.exact = exact;
+            a.min_system = want;
+            library::Catalog c;
+            AppIndex i;
+            add_apps(c, i, std::span<const lantern::App>(&a, 1), "https://shelf.example.org");
+            return c.items.at(0);
+        };
+        CHECK(asking("18.1.0", true).min_system == "18.1.0" && asking("18.1.0", true).min_system_exact);
+        CHECK(system_fit(asking("18.1.0", false), "17.0.2") == SystemFit::Warn);
+        CHECK(system_fit(asking("18.1.0", true), "17.0.2") == SystemFit::Refuse);
+        CHECK(system_fit(asking("18.1.0", true), "18.1.0") == SystemFit::Ok);
+        CHECK(system_fit(asking("9.0.0", true), "18.1.0") == SystemFit::Ok);      // numbers, not text
+        for (const char* bad : { "", "latest", "18.x", "18..1", "1.2.3.4.5" })
+            CHECK(system_fit(asking(bad, true), "1.0.0") == SystemFit::Ok);
+        CHECK(system_fit(asking("18.1.0", true), "?") == SystemFit::Ok);          // this console's is not known
+        CHECK(system_fit(asking("18.1.0", true), "") == SystemFit::Ok);
+        CHECK(system_fit(catalog.items[0], "1.0.0") == SystemFit::Ok);            // the server said nothing
+    }
+
     lantern::Section s;
     s.id = "new";
     s.title = "New games";

@@ -35,6 +35,7 @@
 #include "lantern_app/nup_place.hpp"
 #include "lantern_app/sd_fs.hpp"
 #include "util/config.hpp"
+#include "util/date.hpp"
 #include "util/paths.hpp"
 #include "util/perf.hpp"
 #include "util/splice.hpp"
@@ -301,6 +302,15 @@ PreferencesTab::PreferencesTab()
         peer_flow::apply();
         this->show_share();
     });
+    // What the other consoles show when they ask about this one, to compare.
+    peer_key->registerClickAction([](aurore::View*) {
+        ui::info(aurore::getStr("playshelf/peers/own_key_info", peer_flow::identity()));
+        return true;
+    });
+    peers->registerClickAction([this](aurore::View*) {
+        this->show_peers();
+        return true;
+    });
     // Off until turned on: the storage screen's game menu then offers to
     // compress a game (action/compress_flow).
     compression->init("playshelf/compress/pref"_i18n, config::get().compression, [](bool on) {
@@ -458,7 +468,7 @@ PreferencesTab::PreferencesTab()
     lines.insert(lines.end(), {
         { "pf_tab_library", "shelf" }, { "pf_tab_catalogue", "server" }, { "pf_tab_downloads", "download" }, { "pf_tab_about", "info" },
         { "pf_notices_others", "bell" }, { "pf_link_publish", "upload" }, { "pf_agent", "server" }, { "pf_agent_ntp", "globe" }, { "pf_link_conf", "globe" },
-        { "pf_saves_before_update", "save" }, { "pf_sd_launcher", "folder" }, { "pf_deposit", "folder" }, { "pf_nup_split", "list" }, { "pf_share_files", "upload" }, { "pf_compression", "save" }, { "pf_connections", "server" },
+        { "pf_saves_before_update", "save" }, { "pf_sd_launcher", "folder" }, { "pf_deposit", "folder" }, { "pf_nup_split", "list" }, { "pf_share_files", "upload" }, { "pf_peer_key", "key" }, { "pf_peers", "list" }, { "pf_compression", "save" }, { "pf_connections", "server" },
         { "pf_prefetch", "folder" }, { "pf_screen_off", "eye" },
         { "pf_titledb", "shelf" }, { "pf_title_sources", "list" }, { "pf_nlib_api", "globe" },
         { "pf_popular_online", "bolt" }, { "pf_atlas_pictures", "globe" }, { "pf_atlas_data", "calendar" }, { "pf_not_interested", "eye" },
@@ -625,8 +635,17 @@ void PreferencesTab::show_link_conf()
 
 void PreferencesTab::show_share()
 {
+    const std::string key    = peer_flow::identity();
+    const size_t      pinned = peer_flow::pinned().size();
+    peer_key->setDetailText(key);
+    peer_key->setVisibility(key.empty() ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
+    peers->setDetailText(pinned ? std::to_string(pinned) : "playshelf/peers/none"_i18n);
     if (!config::get().share_files) {
         share_files->setDetailText("");
+        return;
+    }
+    if (!peer_flow::sharing()) {
+        share_files->setDetailText("playshelf/downloads/share_failed"_i18n);
         return;
     }
     const size_t held = peer_flow::held_count();
@@ -637,6 +656,41 @@ void PreferencesTab::show_share()
         if (n > 0 && config::get().share_files)
             share_files->setDetailText(text + " · " + aurore::getStr("playshelf/downloads/share_peers", n));
     }));
+}
+
+void PreferencesTab::show_peers()
+{
+    std::vector<ui::Choice> lines;
+    for (const auto& [uid, peer] : peer_flow::pinned())
+        lines.emplace_back(peer.name.empty() ? uid.substr(0, 8) : peer.name, ui::guarded(this->alive, [this, uid]() { this->peer_sheet(uid); }), "server",
+                           peer.pin.spki ? peer_flow::fingerprint(*peer.pin.spki) : "playshelf/peers/plain"_i18n);
+    klog::debug("prefs", "trusted consoles: {} listed", lines.size());
+    if (lines.empty()) {
+        ui::info("playshelf/peers/none_info"_i18n);
+        return;
+    }
+    ui::pick_actions("playshelf/peers/row"_i18n, lines, "playshelf/peers/info"_i18n);
+}
+
+void PreferencesTab::peer_sheet(const std::string& uid)
+{
+    const auto all = peer_flow::pinned();
+    const auto it  = all.find(uid);
+    if (it == all.end()) return;
+    const lantern_app::PinnedPeer& peer = it->second;
+    const std::string              name = peer.name.empty() ? uid.substr(0, 8) : peer.name;
+    std::string text = peer.pin.spki ? peer_flow::fingerprint(*peer.pin.spki) : "playshelf/peers/plain"_i18n;
+    if (peer.since > 0) text += "\n" + aurore::getStr("playshelf/peers/since", date::local_time((std::time_t)peer.since, "%Y-%m-%d"));
+    std::vector<ui::Choice> lines;
+    lines.emplace_back("playshelf/peers/forget"_i18n, ui::guarded(this->alive, [this, uid, name]() {
+        if (ui::refuse_read_only()) return;
+        ui::confirm_danger(aurore::getStr("playshelf/peers/forget_body", name), "playshelf/peers/forget"_i18n, ui::guarded(this->alive, [this, uid]() {
+            klog::info("prefs", "a trusted console is forgotten");
+            if (!peer_flow::forget(uid)) ui::error("playshelf/peers/forget_failed"_i18n);
+            this->show_share();
+        }));
+    }), "trash", "", "", ui::Choice::Tone::DANGER);
+    ui::pick_actions(name, lines, text);
 }
 
 void PreferencesTab::refresh()
