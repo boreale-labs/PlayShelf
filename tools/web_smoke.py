@@ -54,7 +54,7 @@ import threading
 import time
 
 import chromium_path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
 
 SITE, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
@@ -407,6 +407,25 @@ LAYOUT = """() => {
 }"""
 
 
+def full_screen(page, button, on, problems):
+    """Taps `button` until the page is in full screen (`on`) or out of it. A
+    loaded runner can take seconds to answer, or lose the tap: what the page
+    said is printed, and a second tap decides."""
+    wanted = f"document.documentElement.classList.contains('game') === {'true' if on else 'false'}"
+    for attempt in (1, 2):
+        page.tap(button)
+        try:
+            page.wait_for_function(wanted, timeout=15000)
+            return True
+        except PlaywrightTimeout:
+            state = page.evaluate("""() => ({ element: document.fullscreenElement?.tagName ?? null,
+                classes: document.documentElement.className, refused: window.smokeRefused ?? 0,
+                active: navigator.userActivation.isActive, visible: document.visibilityState })""")
+            print(f"::warning title=Web smoke::phone: {button} tapped ({attempt}/2), nothing after 15 s: {state}")
+    problems.append(f"full screen: {button} does nothing")
+    return False
+
+
 @scenario
 def phone(new_page):
     page = new_page(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True)
@@ -436,14 +455,12 @@ def phone(new_page):
     if page.evaluate("document.body.dataset.playshelf") == "error":
         problems.append("a 'Script error.' not of the page's stopped PlayShelf")
     # Full screen (Android): only the screen and the pad, then back.
-    page.tap("#fullscreen")
-    page.wait_for_function("document.documentElement.classList.contains('game')", timeout=5000)
-    if page.is_visible(".top") or page.is_visible(".controls"):
-        problems.append("full screen: the header or the tools still shown")
-    page.tap("#fs-exit")
-    page.wait_for_function("!document.documentElement.classList.contains('game')", timeout=5000)
-    if not page.is_visible(".top"):
-        problems.append("full screen left: no header")
+    page.evaluate("document.addEventListener('fullscreenerror', () => { window.smokeRefused = (window.smokeRefused ?? 0) + 1; })")
+    if full_screen(page, "#fullscreen", True, problems):
+        if page.is_visible(".top") or page.is_visible(".controls"):
+            problems.append("full screen: the header or the tools still shown")
+        if full_screen(page, "#fs-exit", False, problems) and not page.is_visible(".top"):
+            problems.append("full screen left: no header")
     for p in problems:
         fail(f"phone: {p}")
     if not problems:

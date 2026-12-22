@@ -3,13 +3,13 @@ name: web
 # The web simulator (web/README.md): PlayShelf built with Emscripten, with its
 # demo library server (tools/web_demo.cpp), then played in headless Chromium
 # (tools/web_smoke.py); and the website (site/README.md) with the simulator in
-# it. For main and for each pull request: the `site` artifact, which
-# pages.yml publishes on GitHub Pages (main's at the root, a pull request's in
-# pr-<number>/).
+# it. For main and for each pull request (there called by build.yml, whose
+# `ci-ok` waits for it): the `site` artifact, which pages.yml publishes on
+# GitHub Pages (main's at the root, a pull request's in pr-<number>/).
 on:
   push:
     branches: [ main ]
-  pull_request:
+  workflow_call:
   workflow_dispatch:
     inputs:
       # Given by release-please.yml once a release is out: its site, then its
