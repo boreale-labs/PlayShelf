@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 edf5576b6ee2 -->
+<!-- translated from docs/troubleshooting.md, sha256 4fe5476781a4 -->
 # Risoluzione dei problemi
 
 Che cosa fare quando un catalogo non si legge, un server non si trova, un download non riesce o un gioco installato non si avvia, e come inviare un rapporto.
@@ -35,7 +35,7 @@ Il pacchetto dice perché, con che cosa fare: vedi [Quando un download si ferma]
 
 ## Mancano nomi o icone
 
-Un gioco noto solo dal nome del file prende il suo nome e la sua icona dal database dei titoli: *Preferenze › Database dei titoli › Scarica*, poi **Aggiorna ora** di tanto in tanto. Una fonte che fallisce lo dice sotto *Fonti*, con il motivo. Un'icona ancora mancante viene da Nlib API quando la console è online e *Icone e schede dei giochi da Nlib API* è attivo; un gioco che non conosce viene richiesto di nuovo solo al riavvio di PlayShelf.
+Un gioco noto solo dal nome del file prende il suo nome e la sua icona dal database dei titoli: *Preferenze › Database dei titoli › Scarica*, poi **Aggiorna ora** di tanto in tanto. Una fonte che fallisce lo dice sotto *Fonti*, con il motivo. Un'icona ancora mancante viene da Nlib API quando la console è online e *Icone e schede dei giochi da Nlib API* è attivo; un gioco che non conosce viene richiesto di nuovo solo al riavvio di PlayShelf. Una fonte la cui versione è una data di oltre 45 giorni fa mostra *non aggiornato da N giorni* sulla sua riga: ha smesso di pubblicare, quindi le mancano i nomi dei giochi usciti da allora (aggiornare non serve; suppliscono Nlib API o i nomi del server).
 
 ## Inviare un rapporto
 
@@ -46,5 +46,16 @@ Un gioco noto solo dal nome del file prende il suo nome e la sua icona dal datab
 - Senza alcuna rete o account, il rapporto può lasciare la console sotto forma di fotografie: in modalità sviluppatore, *Mostra il rapporto di diagnostica*, poi **R** lo mostra come codici QR (quattro per pagina, con l'inizio del log tralasciato se sarebbero troppi). Fotografa ogni codice, in qualsiasi ordine, ed esegui `python3 tools/decode_report.py photo1.jpg photo2.jpg …` (richiede `pip install zxing-cpp pillow zstandard`) per ricomporre il rapporto; allega alla segnalazione di bug il file che scrive.
 
 Un crash viene salvato come file di crash, che l'avvio successivo segnala e propone di inviare.
+
+## Il registro
+
+*Preferenze › Registri* stabilisce che cosa PlayShelf annota mentre è in funzione, in un file per ogni avvio sotto `logs/sessions/` sulla scheda SD:
+
+- **Livello registrato**: *Errore*, *Avviso* e *Info* (il predefinito) sono sempre offerti. *Debug* (i passaggi, con durate e codici) e *Dettagliato* (ogni scambio e ogni valore) compaiono con la modalità sviluppatore attiva; disattivandola il livello torna a *Info*. Una segnalazione di bug con Debug è molto più facile da leggere.
+- **Dimensione di un file di registro** (da 256 KB a 2 MB) e **File precedenti conservati** (da 1 a 10): un file che raggiunge la sua dimensione viene chiuso e ne inizia uno nuovo; i più vecchi oltre il numero scelto vengono eliminati.
+- **Rapporti da conservare**, **Elimina i rapporti dopo** e **Spazio per i rapporti**: quanti rapporti di diagnostica e file di crash restano, per numero, età e dimensione.
+- **Apri il registro dell'app** mostra le righe di questo avvio come farebbe un terminale: l'ora, una lettera per il livello (a colori), il modulo, il testo, le più recenti in basso. **Y** sceglie il livello mostrato, **X** il modulo; il pannello laterale cerca, segue le righe più recenti in tempo reale (e mette in pausa), salta all'errore successivo, esporta ciò che è mostrato o lo condivide come gist GitHub; **A** su una riga la mostra per intero.
+
+Il registro non contiene mai una password, un token o i parametri di un link.
 
 Torna al [README](../../README.md).
