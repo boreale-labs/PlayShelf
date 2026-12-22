@@ -7,8 +7,9 @@ Que faire quand un catalogue ne peut pas être lu, qu'un serveur n'est pas trouv
 
 *Le catalogue n'a pas pu être lu*, avec la raison :
 
-- **cette console n'est pas appairée avec le serveur** : appairez-la de nouveau, à la question que pose PlayShelf ou dans le profil du serveur. Voir [L'appairage](servers.md#lappairage).
-- **refusé (la clé du serveur n'est pas celle épinglée)** : le serveur a été réinstallé ou a reçu un autre certificat. Oubliez l'appairage dans le profil du serveur et appairez de nouveau, après avoir comparé la nouvelle clé. Voir [Certificats](servers.md#certificats).
+- **Non connectée** : connectez-vous à la question que pose PlayShelf ou dans le profil du serveur. Voir [L'appairage](servers.md#lappairage).
+- **votre session a été fermée** : le serveur n'accepte plus cette console, parce qu'elle y a été retirée ou que son accès a pris fin. Reconnectez-vous quand PlayShelf le propose.
+- **refusé (la clé du serveur n'est pas celle épinglée)** : le serveur a été réinstallé ou a reçu un autre certificat. Choisissez *Se déconnecter* dans le profil du serveur, puis reconnectez-vous après avoir comparé la nouvelle clé. Voir [Certificats](servers.md#certificats).
 - **un autre serveur que celui qui a été appairé** : l'adresse répond maintenant avec un autre serveur ; vérifiez-la, ou appairez de nouveau.
 - **le serveur ne parle pas Lantern** : l'adresse n'est pas celle d'un serveur Lantern. Un serveur d'un autre genre a besoin d'un [pont](https://github.com/boreale-labs/lantern-bridge).
 

@@ -89,7 +89,7 @@
   "faq_own_q": "遊戲從哪裡來？",
   "faq_own_a": "只來自你自己的伺服器：PlayShelf 不附帶任何遊戲，也不提供任何遊戲來源。它的用途是安裝你自己的備份和自製軟體。",
   "faq_servers_q": "支援哪些伺服器？",
-  "faq_servers_a": "使用 Lantern 協定的伺服器，透過 HTTPS；主機憑一個代碼與每台伺服器配對一次。AeroFoil、Ownfoil 和 JSON 索引需經由 lantern-bridge。",
+  "faq_servers_a": "使用 Lantern 協定的伺服器，透過 HTTPS；主機用手機或邀請碼在每台伺服器上登入一次。AeroFoil、Ownfoil 和 JSON 索引需經由 lantern-bridge。",
   "faq_https_q": "為什麼只用 HTTPS？",
   "faq_https_a": "為了讓目錄、你的密碼和套件在傳輸途中無法被讀取或竄改。你網路中使用自有憑證的伺服器，在你比對其金鑰後只需信任一次；沒有任何關閉驗證的選項。",
   "faq_cfw_q": "主機需要什麼？",

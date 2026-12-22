@@ -14,7 +14,7 @@ O PlayShelf não envia nenhum identificador do console a um servidor.
 - **Nome**: como o Catálogo o mostra.
 - **Nesta rede** e **Pela internet**: os endereços `https://` do servidor, pelo menos um. Só `https://`: o catálogo e os pacotes precisam chegar por uma conexão verificada.
 - **Endereço usado**: **Automático** usa o endereço da rede quando o servidor responde ali, senão o da internet; ou sempre um dos dois.
-- **Pareamento**: se este console está pareado com o servidor. **Salvar** pareia de uma vez um servidor novo.
+- **Entrada**: se este console está conectado ao servidor. **Salvar** já inicia a entrada em um servidor novo.
 
 **Procurar nesta rede** envia uma requisição de descoberta pela rede do console (porta UDP 47115) e lista os servidores Lantern que respondem, para adicionar um com o endereço já preenchido.
 
@@ -22,11 +22,17 @@ O PlayShelf não envia nenhum identificador do console a um servidor.
 
 Um servidor deixa um console entrar depois que uma pessoa concorda do lado do servidor:
 
-1. O PlayShelf pede um código ao servidor e o mostra, com um QR code.
-2. Na página do servidor (o endereço mostrado), digite o código, ou escaneie o QR code com um celular, e entre lá para deixar este console entrar.
+1. O PlayShelf mostra um QR code, o endereço do servidor e um código, com a impressão digital da chave do servidor quando o certificado é próprio.
+2. Escaneie o QR code com um celular, ou abra o endereço e digite o código lá. Entre, confira se o código (e a chave) é o mesmo nas duas telas e deixe este console entrar.
 3. O PlayShelf é avisado e guarda o que o servidor lhe deu: um token, ligado a uma chave que este console criou só para este servidor. Cada requisição é assinada com essa chave, então uma cópia só do token não abre nada.
 
-O token e a chave ficam em `sd:/config/playshelf/lantern.json`, selados para este console (criptografados e autenticados com chaves derivadas das do próprio console): uma cópia do cartão SD não abre nada em outro lugar. *Esquecer o pareamento*, no perfil do servidor, ou excluir o servidor, os apaga; a lista de dispositivos do próprio servidor cabe a você arrumar do lado dele.
+**Nome deste console**, na mesma tela, é o nome com que o servidor o mostra na lista: mude-o ali antes de aprovar. Nenhuma senha é digitada no console.
+
+**Tenho um código de convite** dispensa o celular: digite o código que você recebeu da pessoa que cuida do servidor. Quando o servidor tem um certificado próprio, compare antes a chave mostrada com a dele: o convite só é enviado ao servidor que tem essa chave.
+
+O token e a chave ficam em `sd:/config/playshelf/lantern.json`, selados para este console (criptografados e autenticados com chaves derivadas das do próprio console): uma cópia do cartão SD não abre nada em outro lugar. *Sair*, no perfil do servidor, ou excluir o servidor, os apaga; a lista de dispositivos do próprio servidor cabe a você arrumar do lado dele.
+
+**Sessão encerrada.** Quando o servidor deixa de aceitar este console (porque ele foi retirado da lista de dispositivos, por exemplo), o PlayShelf diz que sua sessão foi encerrada e oferece entrar de novo. O nome, os endereços e as configurações do servidor continuam.
 
 ## O que um servidor oferece
 
@@ -56,7 +62,7 @@ Toda conexão é HTTPS com o certificado verificado; nenhuma configuração desa
 
 - Um servidor com um certificado de uma autoridade conhecida (Let's Encrypt, por exemplo) é aceito como está.
 - Um servidor **na sua rede** com um certificado próprio: o pareamento mostra a impressão digital da chave dele, ao lado do código. Compare-a com a que o servidor mostra; depois de pareado, o servidor só é aceito com essa chave (fixada).
-- Reinstalado, ou com um certificado novo, o servidor mostra outra chave: o PlayShelf a recusa. Esqueça o pareamento no perfil do servidor e pareie de novo, depois de comparar a nova chave.
+- Reinstalado, ou com um certificado novo, o servidor mostra outra chave: o PlayShelf a recusa. Escolha *Sair* no perfil do servidor e entre de novo, depois de comparar a nova chave.
 
 ## Onde os servidores ficam guardados
 

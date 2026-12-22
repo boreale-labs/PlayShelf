@@ -223,6 +223,17 @@
       "label": "Espacio libre para instalaciones (MB)",
       "help": "0: la tarjeta SD está llena y una instalación se detiene en ella."
     },
+    "sign_in": {
+      "label": "Inicio de sesión en el servidor de demostración",
+      "options": {
+        "": "Sesión ya iniciada",
+        "ok": "Aprobado",
+        "pending": "Nunca aprobado",
+        "denied": "Rechazado",
+        "expired": "El código caduca",
+        "closed": "Sesión cerrada por el servidor"
+      }
+    },
     "peer": {
       "label": "Otra consola con el homebrew (par)",
       "options": {

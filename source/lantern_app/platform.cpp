@@ -69,7 +69,7 @@ Platform::Platform()
 {
     if (s_sim.transport) {
         klog::debug("lantern", "platform: simulator transport");
-        transport_ = s_sim.transport();
+        transport_ = s_sim.transport(trust_);
         if (s_sim.store) sim_store_ = s_sim.store();
         env_ = std::make_unique<Env>(Env{ *transport_, trust_, random_, clock_, user_agent(), "switch", "" });
         return;

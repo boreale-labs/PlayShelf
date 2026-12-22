@@ -1,8 +1,8 @@
 // ServerActivity — Library › a server, added or changed (library/servers):
 // its name, its address on this network and over the Internet (https://
 // each, one at least), which one to use (automatic: this network's when it
-// answers), and whether this console is paired with it (A pairs it again or
-// forgets the pairing). Save writes servers.json, then pairs a server that
+// answers), and whether this console is signed in to it (A signs in or
+// signs out). Save writes servers.json, then signs in to a server that
 // is not yet, and runs `saved` with the server's id; Delete, once confirmed,
 // removes it and the console's credentials for it (`saved` with "").
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).

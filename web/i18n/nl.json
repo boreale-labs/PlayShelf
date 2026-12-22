@@ -223,6 +223,17 @@
       "label": "Vrije ruimte voor installaties (MB)",
       "help": "0: de SD-kaart is vol, en een installatie stopt daarop."
     },
+    "sign_in": {
+      "label": "Inloggen bij de demoserver",
+      "options": {
+        "": "Al ingelogd",
+        "ok": "Goedgekeurd",
+        "pending": "Nooit goedgekeurd",
+        "denied": "Geweigerd",
+        "expired": "De code verloopt",
+        "closed": "Sessie gesloten door de server"
+      }
+    },
     "peer": {
       "label": "Een andere console met de homebrew (peer)",
       "options": {

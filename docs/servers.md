@@ -13,7 +13,7 @@ PlayShelf sends no identifier of the console to a server.
 - **Name**: as the Catalogue shows it.
 - **On this network** and **Over the Internet**: the server's `https://` addresses, one of them at least. Only `https://`: the catalogue and the packages must come over a verified connection.
 - **Address used**: **Automatic** uses the network address when the server answers there, else the Internet one; or always one of them.
-- **Pairing**: whether this console is paired with the server. **Save** pairs a new server at once.
+- **Sign-in**: whether this console is signed in to the server. **Save** signs in to a new server at once.
 
 **Find on this network** sends a discovery request on the console's network (UDP port 47115) and lists the Lantern servers that answer, to add one with its address filled in.
 
@@ -21,11 +21,17 @@ PlayShelf sends no identifier of the console to a server.
 
 A server lets a console in once a person has agreed on the server's side:
 
-1. PlayShelf asks the server for a code and shows it, with a QR code.
-2. On the server's page (the address shown), enter the code, or scan the QR code with a phone, and sign in there to let this console in.
+1. PlayShelf shows a QR code, the server's address and a code, with the fingerprint of the server's key when its certificate is its own.
+2. Scan the QR code with a phone, or open the address and enter the code there. Sign in, check that the code (and the key) is the same on both screens, then let this console in.
 3. PlayShelf is told, and keeps what the server gave it: a token, bound to a key this console made for this server only. Every request is signed with that key, so a copy of the token alone opens nothing.
 
-The token and the key are kept in `sd:/config/playshelf/lantern.json`, sealed for this console (encrypted and authenticated with keys derived from the console's own): a copy of the SD card opens nothing elsewhere. *Forget the pairing*, in the server's profile, or deleting the server, erases them; the server's own list of devices is yours to tidy on its side.
+**Name of this console**, on the same screen, is how the server lists it: change it there before you approve. No password is ever typed on the console.
+
+**I have an invitation code** does without the phone: enter the code given to you by the person who runs the server. When the server has a certificate of its own, compare the key shown with theirs first: the invitation is sent only to the server that has that key.
+
+The token and the key are kept in `sd:/config/playshelf/lantern.json`, sealed for this console (encrypted and authenticated with keys derived from the console's own): a copy of the SD card opens nothing elsewhere. *Sign out*, in the server's profile, or deleting the server, erases them; the server's own list of devices is yours to tidy on its side.
+
+**Session closed.** When the server no longer accepts this console (it was removed from the list of devices there, for example), PlayShelf says that your session was closed and offers to sign in again. Your server's name, addresses and settings stay.
 
 ## What a server offers
 
@@ -55,7 +61,7 @@ Every connection is HTTPS with its certificate verified; no setting turns the ch
 
 - A server with a certificate from a known authority (Let's Encrypt, say) is trusted as it is.
 - A server **on your network** with a certificate of its own: pairing shows the fingerprint of its key, next to the code. Compare it with the one the server shows; once paired, the server is trusted with that key alone (pinned).
-- Reinstalled, or given a new certificate, the server shows another key: PlayShelf refuses it. Forget the pairing in the server's profile and pair again, after comparing the new key.
+- Reinstalled, or given a new certificate, the server shows another key: PlayShelf refuses it. Choose *Sign out* in the server's profile, then sign in again after comparing the new key.
 
 ## Where the servers are kept
 

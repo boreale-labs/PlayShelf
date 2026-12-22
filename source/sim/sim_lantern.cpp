@@ -5,6 +5,8 @@
 #include <chrono>
 #include <cstdio>
 #include <ctime>
+#include <mutex>
+#include <optional>
 #include <string>
 #include <sys/stat.h>
 #include <thread>
@@ -115,9 +117,60 @@ std::string grant_answer(const std::string& sha256)
                            { "grant", std::string(grant->data(), grant->size()) }, { "expires", expires } }.dump();
 }
 
+// ---- signing in to the demo (PLAYSHELF_SIM_SIGN_IN)
+
+std::string sign_in_mode()
+{
+    const char* mode = sim_env("PLAYSHELF_SIM_SIGN_IN");
+    return mode ? mode : "";
+}
+
+// What stands for the demo's public key, and the one it had before.
+constexpr std::string_view DEMO_KEY = "the demo server's key";
+constexpr const char*      TOKEN = "demo-token";
+constexpr const char*      CLOSED_TOKEN = "demo-closed-token";
+
+// The access kept for the demo and the questions asked about its code. A
+// transport and a store are made for each operation, on any thread.
+struct SignIn
+{
+    std::mutex                          lock;
+    bool                                started = false;
+    std::optional<lantern::Credentials> kept;
+    int                                 asked = 0;
+    bool                                approved = false;   // a code was: the next one waits, for an invitation
+    bool                                invited = false;
+};
+SignIn& signing()
+{
+    static SignIn s;
+    const std::lock_guard hold(s.lock);
+    if (!s.started) {
+        s.started = true;
+        if (signed_in_at_start()) {
+            lantern::Credentials c;
+            c.token = sign_in_mode().empty() ? TOKEN : CLOSED_TOKEN;
+            s.kept = std::move(c);
+        }
+    }
+    return s;
+}
+
+// The demo's handshake, with the pairing it offers.
+std::string handshake_with_pairing(const std::string& text)
+{
+    auto doc = nlohmann::json::parse(text, nullptr, false);
+    if (!doc.is_object()) return text;
+    doc["features"]["pairing"]    = 1;
+    doc["features"]["signatures"] = 1;
+    return doc.dump();
+}
+
 class DemoTransport final : public lantern::Transport
 {
   public:
+    explicit DemoTransport(lantern::ServerTrust& trust) : trust_(trust) {}
+
     lantern::Result<void> send(const lantern::Request& r, lantern::ResponseHandler& h) override
     {
         const std::string url(r.url);
@@ -125,6 +178,8 @@ class DemoTransport final : public lantern::Transport
         if (!peer_mode().empty() && url.contains(std::string("://") + PEER_HOST + ":")) return peer(r, h, url);
         if (!url.starts_with(origin) || sim_demo::dir().empty())
             return lantern::fail(lantern::Category::transport, "simulated: no connection");
+        if (!trust_.accept({ reinterpret_cast<const std::uint8_t*>(DEMO_KEY.data()), DEMO_KEY.size() }, true))
+            return lantern::fail(lantern::Category::refused, "simulated: the server's key is not the one pinned");
         std::string path = url.substr(origin.size());
         std::string query;
         if (const size_t q = path.find_first_of("?#"); q != std::string::npos) {
@@ -134,10 +189,15 @@ class DemoTransport final : public lantern::Transport
         const std::string dir = sim_demo::dir();
         if (path.contains("..")) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
         std::string body;
+        if (header_of(r, "Authorization").ends_with(CLOSED_TOKEN))
+            return answer(h, 401, "{\"status\": 401, \"code\": \"unauthorized\"}", "application/problem+json");
         if (path == "/.well-known/lantern") {
             if (!read_file(dir + "/lantern/handshake.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
-            return answer(h, 200, peer_mode().empty() ? body : handshake_with_peers(body), "application/json");
+            if (!peer_mode().empty()) body = handshake_with_peers(body);
+            return answer(h, 200, sign_in_mode().empty() ? body : handshake_with_pairing(body), "application/json");
         }
+        if (constexpr std::string_view pairing = "/api/lantern/v1/pairing"; path.starts_with(pairing))
+            return path.size() == pairing.size() ? pair(r, h) : poll(h);
         if (constexpr std::string_view grants = "/api/lantern/v1/grants/sha256/"; !peer_mode().empty() && path.starts_with(grants)) {
             body = grant_answer(path.substr(grants.size()));
             if (body.empty()) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
@@ -157,6 +217,40 @@ class DemoTransport final : public lantern::Transport
     }
 
   private:
+    lantern::ServerTrust& trust_;
+
+    // § 5.2: a code, or an invitation taken (§ 5.5).
+    static lantern::Result<void> pair(const lantern::Request& r, lantern::ResponseHandler& h)
+    {
+        const auto        asked = nlohmann::json::parse(std::string(reinterpret_cast<const char*>(r.body.data()), r.body.size()), nullptr, false);
+        const std::string mode = sign_in_mode();
+        SignIn&           s = signing();
+        const std::lock_guard hold(s.lock);
+        s.asked   = 0;
+        s.invited = asked.is_object() && !asked.value("invitation", std::string()).empty();
+        if (s.invited && mode == "denied") return answer(h, 410, "{\"status\": 410, \"code\": \"gone\"}", "application/problem+json");
+        const std::string page = std::string(sim_demo::DEMO_ORIGIN) + "/pair";
+        return answer(h, 200, nlohmann::json{ { "schema", 1 }, { "code", "KQ4M-7TXD" }, { "verify", page },
+                                              { "verify_complete", page + "?code=KQ4M-7TXD" },
+                                              { "poll", "/api/lantern/v1/pairing/p_demo" }, { "interval", 1 },
+                                              { "expires", mode == "expired" ? 2 : 600 } }.dump(), "application/json");
+    }
+
+    static lantern::Result<void> poll(lantern::ResponseHandler& h)
+    {
+        const std::string mode = sign_in_mode();
+        SignIn&           s = signing();
+        const std::lock_guard hold(s.lock);
+        s.asked++;
+        if (mode == "denied") return answer(h, 410, "{\"status\": 410, \"code\": \"gone\"}", "application/problem+json");
+        if (!s.invited) {
+            if (mode == "pending" || mode == "expired" || s.approved || s.asked < 2) return answer(h, 202, "", "application/json");
+            s.approved = true;
+        }
+        return answer(h, 200, std::string("{\"schema\": 1, \"token\": \"") + TOKEN + "\", \"scopes\": [\"library\"], \"bound\": true}",
+                      "application/json");
+    }
+
     // The other console: its certificate looked at first, as a real transport
     // has it, then the file.
     static lantern::Result<void> peer(const lantern::Request& r, lantern::ResponseHandler& h, const std::string& url)
@@ -249,21 +343,39 @@ class DemoTransport final : public lantern::Transport
 class DemoStore final : public lantern::CredentialStore
 {
   public:
-    lantern::Result<std::optional<lantern::Credentials>> load(std::string_view uid, lantern::Allocator allocator) override
+    lantern::Result<std::optional<lantern::Credentials>> load(std::string_view uid, lantern::Allocator) override
     {
         if (uid != DEMO_UID) return std::optional<lantern::Credentials>{};
-        lantern::Credentials c{allocator};
-        c.token = "demo-token";
-        return std::optional<lantern::Credentials>{std::move(c)};
+        SignIn&               s = signing();
+        const std::lock_guard hold(s.lock);
+        return s.kept;
     }
-    lantern::Result<void> store(std::string_view, const lantern::Credentials&) override { return {}; }
-    lantern::Result<void> erase(std::string_view) override { return {}; }
+    lantern::Result<void> store(std::string_view uid, const lantern::Credentials& c) override
+    {
+        SignIn&               s = signing();
+        const std::lock_guard hold(s.lock);
+        if (uid == DEMO_UID) s.kept = c;
+        return {};
+    }
+    lantern::Result<void> erase(std::string_view uid) override
+    {
+        SignIn&               s = signing();
+        const std::lock_guard hold(s.lock);
+        if (uid == DEMO_UID) s.kept.reset();
+        return {};
+    }
 };
 }   // namespace
 
 bool available() { return !sim_demo::dir().empty(); }
 
-std::unique_ptr<lantern::Transport> transport() { return std::make_unique<DemoTransport>(); }
+std::unique_ptr<lantern::Transport> transport(lantern::ServerTrust& trust) { return std::make_unique<DemoTransport>(trust); }
+
+bool signed_in_at_start()
+{
+    const std::string mode = sign_in_mode();
+    return mode.empty() || mode == "closed";
+}
 
 std::vector<lantern_app::PeerAddress> peers()
 {

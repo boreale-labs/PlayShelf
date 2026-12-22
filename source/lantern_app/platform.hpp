@@ -18,11 +18,12 @@ namespace lantern_app
 {
 
 // The simulators' demo (sim/sim_lantern): in their place, a transport that
-// answers for the demo server and the credentials of its pairing. Set at the
+// answers for the demo server (its key looked at by the trust, as a real one has
+// it) and the credentials of its pairing. Set at the
 // simulator's start; never on a console.
 struct SimHooks
 {
-    std::function<std::unique_ptr<lantern::Transport>()>       transport;
+    std::function<std::unique_ptr<lantern::Transport>(lantern::ServerTrust&)> transport;
     std::function<std::unique_ptr<lantern::CredentialStore>()> store;
 };
 void set_sim(SimHooks hooks);

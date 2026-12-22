@@ -85,19 +85,22 @@ void fetched(const library::Server& server, const std::shared_ptr<Loaded>& l, st
         done(l, "");
         return;
     }
-    if (f.status == lantern_app::Status::NotPaired) {
-        // The server was added, or its credentials were forgotten: pair
-        // again, then read it.
-        klog::info("library", "server not paired: asking to pair");
+    if (f.status == lantern_app::Status::NotPaired || f.status == lantern_app::Status::Closed) {
+        // The server was added, its credentials were forgotten, or it no
+        // longer takes them: sign in again, then read it.
+        const bool closed = f.status == lantern_app::Status::Closed;
+        klog::info("library", "{}: asking to sign in", closed ? "session closed by the server" : "not signed in to the server");
+        const std::string left = aurore::getStr(closed ? "playshelf/pairing/closed" : "playshelf/pairing/not_paired");
         library::Server copy = server;
         if (!f.uid.empty() && copy.uid.empty()) copy.uid = f.uid;
         ui::confirm(
-            aurore::getStr("playshelf/pairing/needed_body", server.name), "playshelf/pairing/needed"_i18n,
-            [copy, done]() {
-                pairing_flow::start(copy, [copy, done](bool paired) {
-                    klog::info("library", "pairing {}", paired ? "done, reading the server again" : "not done");
+            aurore::getStr(closed ? "playshelf/pairing/closed_body" : "playshelf/pairing/needed_body", server.name),
+            aurore::getStr(closed ? "playshelf/pairing/again" : "playshelf/pairing/needed"),
+            [copy, done, left]() {
+                pairing_flow::start(copy, [copy, done, left](bool paired) {
+                    klog::info("library", "sign-in {}", paired ? "done, reading the server again" : "not done");
                     if (!paired) {
-                        done(nullptr, "");
+                        done(nullptr, left);
                         return;
                     }
                     for (const library::Server& s : library::load_servers())
@@ -108,9 +111,9 @@ void fetched(const library::Server& server, const std::shared_ptr<Loaded>& l, st
                     done(nullptr, "");
                 });
             },
-            [done]() {
-                klog::info("library", "pairing declined");
-                done(nullptr, "");
+            [done, left]() {
+                klog::info("library", "sign-in declined");
+                done(nullptr, left);
             });
         return;
     }

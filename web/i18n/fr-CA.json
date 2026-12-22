@@ -223,6 +223,17 @@
       "label": "Espace libre pour les installations (Mo)",
       "help": "0 : la carte SD est pleine, et une installation s'arrête dessus."
     },
+    "sign_in": {
+      "label": "Connexion au serveur de démo",
+      "options": {
+        "": "Déjà connectée",
+        "ok": "Acceptée",
+        "pending": "Jamais acceptée",
+        "denied": "Refusée",
+        "expired": "Le code expire",
+        "closed": "Session fermée par le serveur"
+      }
+    },
     "peer": {
       "label": "Une autre console qui a le homebrew (pair)",
       "options": {

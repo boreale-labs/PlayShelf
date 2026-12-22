@@ -82,6 +82,25 @@ void test_schema()
     CHECK(fs::read(servers_file()) == newer);
 }
 
+void test_device_name()
+{
+    TempDir tmp("library_servers_device", TempDir::Enter);
+    // Made once, and kept before there is any server.
+    const std::string made = load_device_name();
+    CHECK(made.size() == 14 && made.starts_with("PlayShelf ") && load_device_name() == made);
+    Server a;
+    a.id = "a1";
+    a.wan_url = "https://den.example.org";
+    std::string why;
+    CHECK(save_servers({ a }, &why) && load_device_name() == made);
+    CHECK(save_device_name("Den console", &why) && load_device_name() == "Den console");
+    CHECK(load_servers().size() == 1 && load_servers()[0].id == "a1");
+    // A newer file stays as it is.
+    const std::string newer = R"({"schema":3,"device":7,"servers":[]})";
+    fs::write(servers_file(), newer);
+    CHECK(load_device_name().starts_with("PlayShelf ") && !save_device_name("x", &why) && fs::read(servers_file()) == newer);
+}
+
 void test_find()
 {
     Server a;
@@ -101,6 +120,7 @@ int main()
 {
     test_round_trip();
     test_schema();
+    test_device_name();
     test_find();
     CHECK_DONE("library servers: file written and read back, schema 1 carried over once, newer schema untouched passed");
 }

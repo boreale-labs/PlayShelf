@@ -14,7 +14,7 @@ PlayShelf non invia a un server alcun identificativo della console.
 - **Nome**: come lo mostra il Catalogo.
 - **Su questa rete** e **Via Internet**: gli indirizzi `https://` del server, almeno uno. Solo `https://`: il catalogo e i pacchetti devono arrivare tramite una connessione verificata.
 - **Indirizzo usato**: **Automatico** usa l'indirizzo di rete quando il server risponde lì, altrimenti quello Internet; oppure sempre uno dei due.
-- **Abbinamento**: se questa console è abbinata al server. **Salva** abbina subito un nuovo server.
+- **Accesso**: se questa console ha effettuato l'accesso al server. **Salva** avvia subito l'accesso a un nuovo server.
 
 **Cerca su questa rete** invia una richiesta di individuazione sulla rete della console (porta UDP 47115) ed elenca i server Lantern che rispondono, per aggiungerne uno con l'indirizzo già compilato.
 
@@ -22,11 +22,17 @@ PlayShelf non invia a un server alcun identificativo della console.
 
 Un server fa entrare una console una volta che una persona ha dato il suo consenso dal lato del server:
 
-1. PlayShelf chiede un codice al server e lo mostra, con un codice QR.
-2. Nella pagina del server (l'indirizzo mostrato), inserisci il codice, oppure inquadra il codice QR con un telefono, e accedi lì per far entrare questa console.
+1. PlayShelf mostra un codice QR, l'indirizzo del server e un codice, con l'impronta della chiave del server quando il certificato è proprio del server.
+2. Inquadra il codice QR con un telefono, oppure apri l'indirizzo e inserisci lì il codice. Accedi, controlla che il codice (e la chiave) sia lo stesso sui due schermi, poi fai entrare questa console.
 3. PlayShelf viene informato e conserva ciò che il server gli ha dato: un token, legato a una chiave che questa console ha creato solo per questo server. Ogni richiesta è firmata con quella chiave, quindi una copia del solo token non apre nulla.
 
-Il token e la chiave sono conservati in `sd:/config/playshelf/lantern.json`, sigillati per questa console (cifrati e autenticati con chiavi derivate da quelle della console stessa): una copia della scheda SD non apre nulla altrove. *Dimentica l'abbinamento*, nel profilo del server, o l'eliminazione del server, li cancella; la lista dei dispositivi del server stesso spetta a te riordinarla dal suo lato.
+**Nome di questa console**, nella stessa schermata, è il nome con cui il server la elenca: cambialo lì prima di dare il consenso. Sulla console non si digita mai una password.
+
+**Ho un codice d'invito** fa a meno del telefono: inserisci il codice che ti ha dato la persona che gestisce il server. Quando il server ha un certificato proprio, confronta prima la chiave mostrata con la sua: l'invito viene inviato solo al server che ha quella chiave.
+
+Il token e la chiave sono conservati in `sd:/config/playshelf/lantern.json`, sigillati per questa console (cifrati e autenticati con chiavi derivate da quelle della console stessa): una copia della scheda SD non apre nulla altrove. *Esci*, nel profilo del server, o l'eliminazione del server, li cancella; la lista dei dispositivi del server stesso spetta a te riordinarla dal suo lato.
+
+**Sessione chiusa.** Quando il server non accetta più questa console (per esempio perché è stata tolta dalla sua lista dei dispositivi), PlayShelf dice che la tua sessione è stata chiusa e propone di accedere di nuovo. Nome, indirizzi e impostazioni del server restano.
 
 ## Cosa offre un server
 
@@ -56,7 +62,7 @@ Ogni connessione è HTTPS con il certificato verificato; nessuna impostazione di
 
 - Un server con un certificato di un'autorità nota (Let's Encrypt, per esempio) è considerato attendibile così com'è.
 - Un server **sulla tua rete** con un certificato proprio: l'abbinamento mostra l'impronta della sua chiave, accanto al codice. Confrontala con quella che mostra il server; una volta abbinato, il server è considerato attendibile con quella sola chiave (fissata).
-- Se reinstallato, o se riceve un nuovo certificato, il server mostra un'altra chiave: PlayShelf la rifiuta. Dimentica l'abbinamento nel profilo del server e abbina di nuovo, dopo aver confrontato la nuova chiave.
+- Se reinstallato, o se riceve un nuovo certificato, il server mostra un'altra chiave: PlayShelf la rifiuta. Scegli *Esci* nel profilo del server e accedi di nuovo, dopo aver confrontato la nuova chiave.
 
 ## Dove sono conservati i server
 

@@ -35,7 +35,11 @@ change in the journal.
 The "sheet" scenario opens a game the demo server has a title sheet for (SPEC.md § 7): its page with the server's banner, short text and
 the room it takes once installed, its Details tab with its age ratings, another game's Updates tab with the version names.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers]   (needs DISPLAY, xdotool, ImageMagick)
+The "signin" scenario starts with an access the server no longer takes (PLAYSHELF_SIM_SIGN_IN=closed): the question, the
+shared sign-in screen approved by its code, the console signed out from the server's profile, then signed in with an
+invitation, which must not be in the log.
+
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|signin]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PLAYSHELF_SIM_*) are passed
 through; the console time is fixed (PLAYSHELF_SIM_NOW, TZ), the focus glow
 still (PLAYSHELF_SIM_STILL_FOCUS) and the header's version badge on one
@@ -67,8 +71,9 @@ JOURNAL = SCENARIO == "journal"
 NUP = SCENARIO == "nup"
 HIDDENTABS = SCENARIO == "hiddentabs"
 PEERS = SCENARIO == "peers"
+SIGNIN = SCENARIO == "signin"
 SHEET = SCENARIO == "sheet"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "signin"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -159,6 +164,8 @@ if LOADING:
 if PEERS:
     env.setdefault("PLAYSHELF_SIM_PEER", "new")
     env.setdefault("PLAYSHELF_SIM_FW", "20.5.0")
+if SIGNIN:
+    env.setdefault("PLAYSHELF_SIM_SIGN_IN", "closed")   # an access the server no longer takes, then approvals
 
 log = open(os.path.join(OUT, "app.log"), "w")
 
@@ -465,6 +472,7 @@ JOURNAL_BUDGET = {
     "hiddentabs": (300, 16000, None, None),
     "sheet": (200, 12000, None, None),
     "peers": (360, 24000, None, None),
+    "signin": (250, 16000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -607,6 +615,57 @@ if HIDDENTABS:
     for needle in ("sidebar tab 'library' shown", "sidebar tab 'catalogue' hidden"):
         if needle not in journal:
             fail(f"the journal has no line for: {needle}")
+    finish()
+
+# The "signin" scenario: the server closed this console's session; signed in
+# again by the code, signed out from the server's profile, then in again with
+# an invitation.
+if SIGNIN:
+    servers_path = os.path.join(run_dir, "playshelf_data", "servers.json")
+
+    def signed_in():
+        return bool(json.load(open(servers_path))["servers"][0].get("uid"))
+
+    time.sleep(3)                # Home reads the server
+    if focused() != "Cancel":
+        fail(f"a closed session did not ask to sign in again (the focus on {focused()!r})")
+    shot("01_session_closed")
+    key("Right")
+    key("Return")
+    time.sleep(0.4)
+    shot("02_code")              # the code, before the second question approves it
+    time.sleep(6)                # approved, and the screen closed by itself
+    key("Down", 2)               # the Catalogue
+    key("Right")
+    key("Return")                # the server's sheet
+    go_to("Change this server")
+    key("Return")
+    go_to("This console")
+    shot("03_signed_in")
+    key("Return")
+    shot("04_sign_out")
+    key("Right")
+    key("Return")
+    time.sleep(1)
+    if signed_in():
+        fail("signed out, the server still has a uid in servers.json")
+    key("Return")                # sign in again, with an invitation
+    time.sleep(0.4)
+    key("Return")
+    time.sleep(1)
+    subprocess.run(["xdotool", "type", "--delay", "40", "MZ7Q-4KHP-XW2N-8TRD"], env=env)
+    shot("05_invitation")
+    if signed_in():
+        fail("signed in before the invitation was sent")
+    key("Return")
+    time.sleep(1)
+    shot("06_approved")
+    time.sleep(4)
+    if not signed_in():
+        fail("the invitation did not sign this console in")
+    for path in [os.path.join(OUT, "app.log")] + glob.glob(os.path.join(run_dir, "playshelf_data", "logs", "**", "*"), recursive=True):
+        if os.path.isfile(path) and "MZ7Q" in open(path, errors="replace").read().upper():
+            fail("the invitation code is in " + os.path.basename(path))
     finish()
 
 if PEERS:

@@ -223,6 +223,17 @@
       "label": "Spazio libero per le installazioni (MB)",
       "help": "0: la scheda SD è piena e un'installazione si ferma lì."
     },
+    "sign_in": {
+      "label": "Accesso al server demo",
+      "options": {
+        "": "Accesso già effettuato",
+        "ok": "Approvato",
+        "pending": "Mai approvato",
+        "denied": "Rifiutato",
+        "expired": "Il codice scade",
+        "closed": "Sessione chiusa dal server"
+      }
+    },
     "peer": {
       "label": "Un'altra console con l'homebrew (peer)",
       "options": {

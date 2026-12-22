@@ -24,7 +24,7 @@ PlayShelf garde ses réglages et ses données dans `sd:/config/playshelf/` : ses
 
 Le premier démarrage s'ouvre sur l'**Accueil**, qui vous souhaite la bienvenue : il n'y a pas encore de serveur.
 
-- **Ajouter un serveur** : son nom et son adresse `https://` sur votre réseau, sur Internet ou les deux ; puis **appairer** la console avec lui, à partir du code que PlayShelf affiche. Voir [Ajouter un serveur](servers.md#ajouter-un-serveur) et [L'appairage](servers.md#lappairage).
+- **Ajouter un serveur** : son nom et son adresse `https://` sur votre réseau, sur Internet ou les deux ; puis **se connecter** avec son téléphone, à partir du QR code que PlayShelf affiche, ou avec un code d'invitation. Voir [Ajouter un serveur](servers.md#ajouter-un-serveur) et [L'appairage](servers.md#lappairage).
 - **Chercher sur ce réseau** : liste les serveurs Lantern qui répondent sur le réseau de la console, pour en choisir un.
 
 ## Installer un jeu

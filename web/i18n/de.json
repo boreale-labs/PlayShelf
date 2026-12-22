@@ -223,6 +223,17 @@
       "label": "Freier Speicher für Installationen (MB)",
       "help": "0: Die SD-Karte ist voll, und eine Installation bricht daran ab."
     },
+    "sign_in": {
+      "label": "Anmeldung beim Demo-Server",
+      "options": {
+        "": "Bereits angemeldet",
+        "ok": "Freigegeben",
+        "pending": "Nie freigegeben",
+        "denied": "Abgelehnt",
+        "expired": "Der Code läuft ab",
+        "closed": "Sitzung vom Server geschlossen"
+      }
+    },
     "peer": {
       "label": "Eine andere Konsole mit dem Homebrew (Peer)",
       "options": {

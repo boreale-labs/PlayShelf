@@ -223,6 +223,17 @@
       "label": "Espaço livre para instalações (MB)",
       "help": "0: o cartão SD está cheio e uma instalação para nele."
     },
+    "sign_in": {
+      "label": "Entrada no servidor de demonstração",
+      "options": {
+        "": "Já conectado",
+        "ok": "Aprovada",
+        "pending": "Nunca aprovada",
+        "denied": "Recusada",
+        "expired": "O código expira",
+        "closed": "Sessão encerrada pelo servidor"
+      }
+    },
     "peer": {
       "label": "Outro console com o homebrew (par)",
       "options": {
