@@ -27,7 +27,6 @@
 #include "install/console_core.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
-#include "util/cpu_boost.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
 #include "util/title_id.hpp"
@@ -182,7 +181,9 @@ void run_session(const std::shared_ptr<Session>& s)
     s->dialog = std::make_shared<Progress>("playshelf/compress/compressing"_i18n, s->name, &s->cancel);
     ui::in_background("compress-run", [s]() {
         critical_section::Guard critical("compress-run");   // HOME blocked and the exit held back while this writes
-        cpu_boost::Guard boost(config::get().cpu_boost);
+        const aurore::CpuBoostGuard boost(config::get().cpu_boost);   // let go on every way out of the scope
+        klog::debug("compress", "cpu boost {}, {} holder(s)", config::get().cpu_boost ? "on" : "off (setting)",
+                    aurore::Application::getCpuBoostHolders());
         const auto t_start = std::chrono::steady_clock::now();
         const Done d = s->engine->run();
         klog::debug("compress", "run took {} ms: {}",

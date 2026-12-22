@@ -18,7 +18,6 @@
 #include "lantern_app/range_source.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
-#include "util/cpu_boost.hpp"
 #include "util/crypto_backend.hpp"
 #include "util/klog.hpp"
 
@@ -197,7 +196,9 @@ Outcome run(const download::Job& job, const library::Server& server, const std::
     o.total = inst.bytes_to_write();
     klog::info("download", "install starts: {} byte(s) to write", o.total);
     const auto  began = std::chrono::steady_clock::now();
-    cpu_boost::Guard boost(config::get().cpu_boost);
+    const aurore::CpuBoostGuard boost(config::get().cpu_boost);   // let go on every way out of the scope
+    klog::debug("download", "cpu boost {}, {} holder(s)", config::get().cpu_boost ? "on" : "off (setting)",
+                aurore::Application::getCpuBoostHolders());
     const Done ran = inst.run();
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
     // The pace of the install, with what it ran on (Developer › Encryption), to compare settings.
