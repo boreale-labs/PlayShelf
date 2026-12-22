@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
+<!-- translated from docs/troubleshooting.md, sha256 10eaaeb3d35d -->
 # Problemen oplossen
 
 Wat te doen als een catalogus niet kan worden gelezen, een server niet wordt gevonden, een download mislukt of een geïnstalleerde game niet start, en hoe je een rapport verstuurt.
@@ -54,7 +54,7 @@ Een crash wordt opgeslagen als crashbestand, dat de volgende start meldt en aanb
 - **Opgenomen niveau**: *Fout*, *Waarschuwing* en *Info* (de standaard) worden altijd aangeboden. *Debug* (de stappen, met hun duur en codes) en *Uitgebreid* (elke uitwisseling en elke waarde) verschijnen met de ontwikkelaarsmodus aan; zet je die uit, dan gaat het niveau terug naar *Info*. Een bugmelding met Debug is veel makkelijker te lezen.
 - **Grootte van een logbestand** (256 KB tot 2 MB) en **Oudere bestanden bewaard** (1 tot 10): een bestand dat zijn grootte bereikt, wordt gesloten en er begint een nieuw; de oudste boven het gekozen aantal worden verwijderd.
 - **Bewaarde rapporten**, **Rapporten verwijderen na** en **Ruimte voor rapporten**: hoeveel diagnoserapporten en crashbestanden blijven, op aantal, leeftijd en grootte.
-- **Logboek van de app openen** toont de regels van deze start zoals een terminal dat zou doen: de tijd, een letter voor het niveau (in kleur), de module, de tekst, de nieuwste onderaan. **Y** kiest het getoonde niveau, **X** de module; het zijpaneel zoekt, volgt de nieuwste regels live (en pauzeert), springt naar de volgende fout, exporteert wat getoond wordt of deelt het als GitHub-gist; **A** op een regel toont die helemaal.
+- **Logboek van de app openen** toont de regels van deze start zoals een terminal dat zou doen: de tijd, een letter voor het niveau (in kleur), de module, de tekst, de nieuwste onderaan. **Y** kiest het getoonde niveau, **X** de module; het zijpaneel zoekt, volgt de nieuwste regels live (en pauzeert), springt naar de volgende fout, exporteert wat getoond wordt (als CSV, JSON, XLSX of PDF, in de map `exports/` van PlayShelf op de SD-kaart) of deelt het als GitHub-gist; **A** op een regel toont die helemaal.
 
 Het logboek bevat nooit een wachtwoord, een token of de query van een link.
 

@@ -318,7 +318,6 @@
     "prefs": {
         "section_tabs": "Tabs in der Seitenleiste",
         "tabs_note": "Start und Optionen bleiben immer sichtbar. Ein ausgeblendeter Tab behält seine Einstellungen, und eine Benachrichtigung, die ihn öffnet, zeigt ihn bis zum nächsten Start.",
-        "notices_others": "Benachrichtigungen der anderen Boréale-Homebrews",
         "link_publish": "Status von PlayShelf veröffentlichen (Boréale-Agent)",
         "agent_ntp": "Zeitserver",
         "effects_values": {
@@ -349,14 +348,6 @@
     "notices": {
         "newer_files": "Dateien eines neueren PlayShelf",
         "newer_files_detail": "Unverändert gelassen und nicht gelesen: {}. Aktualisieren Sie PlayShelf, um sie zu nutzen.",
-        "title": "Benachrichtigungen",
-        "none": "Nichts erfordert Ihre Aufmerksamkeit.",
-        "read_all": "Alle als gelesen markieren",
-        "seen": "Als gelesen markieren",
-        "section_todo": "Zu erledigen",
-        "section_info": "Zur Information",
-        "hint": "Benachrichtigungen",
-        "hint_count": "Benachrichtigungen ({})",
         "see": "Ansehen",
         "updates_one": "1 Update verfügbar",
         "updates": "{} Updates verfügbar",
@@ -382,10 +373,7 @@
         "trend": "{} ist gerade gefragt",
         "trend_detail": "Auf Wikipedia {} % mehr gelesen als sonst",
         "trend_series": "Aus der Reihe {0} · auf Wikipedia {1} % mehr gelesen als sonst",
-        "day": "{0}. {1}",
-        "open_in": "In {} öffnen",
-        "open_manual": "Öffnen Sie {} über das Homebrew-Menü, um sich darum zu kümmern.",
-        "update_available": "{} {} ist verfügbar"
+        "day": "{0}. {1}"
     },
     "cadran": {
         "about": {

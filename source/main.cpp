@@ -43,8 +43,10 @@
 #include "action/platform_report.hpp"
 #include "action/report_privacy_flow.hpp"
 #include "lantern_app/nup_place.hpp"
+#include "action/notice_rules.hpp"
 #include "action/notices.hpp"
 #include "action/rollback_flow.hpp"
+#include "activity/tabs.hpp"
 #include "activity/init_error_activity.hpp"
 #include "activity/loading_activity.hpp"
 #include "activity/main_activity.hpp"
@@ -58,6 +60,9 @@
 #endif
 #include "core/sysinfo.h"
 #include "bl_hosver.h"
+#include "action/insights.hpp"
+#include "action/newer_files.hpp"
+#include "activity/insight_notices.hpp"
 #include "tab/about_tab.hpp"
 #include "tab/catalogue_tab.hpp"
 #include "tab/downloads_tab.hpp"
@@ -76,7 +81,9 @@
 #include "util/crash_dump.h"
 #include "util/crash_report.hpp"
 #include "util/diagnostics.hpp"
+#include "util/journal_exports.hpp"
 #include "util/no_prices.hpp"
+#include "util/notices_read.hpp"
 #include "util/http.hpp"
 #include "util/migrations.hpp"
 #include "util/paths.hpp"
@@ -441,13 +448,21 @@ int main(int argc, char* argv[])
 
     // The earlier layouts of the data folder (util/migrations.hpp), the
     // build recorded. Step 1: what the eShop prices left (util/no_prices);
-    // it goes with the first release after the one that brings it.
-    migrations::set_latest(1);
+    // step 2: the exported journals to exports/ (util/journal_exports); step
+    // 3: what the bell had read to config.json (util/notices_read). Each goes
+    // with the first release after the one that brings it.
+    migrations::set_latest(3);
     migrations::run(paths::migrations_file(),
                     { { 1, "no_prices",
                         []() {
-                            return no_prices::clean(paths::config_file(), config::SCHEMA, paths::cache_dir(),
-                                                    paths::data_dir() + "/notices_read.txt");
+                            return no_prices::clean(paths::config_file(), config::SCHEMA, paths::cache_dir());
+                        } },
+                      { 2, "journal_exports",
+                        []() { return journal_exports::move(paths::logs_dir() + "/exports", paths::exports_dir()); } },
+                      { 3, "notices_read",
+                        []() {
+                            return notices_read::carry(paths::data_dir() + "/notices_read.txt", paths::config_file(),
+                                                       config::SCHEMA);
                         } } },
                     app::version());
     mark_step(StartupStep_Migrations, "Migrations");
@@ -538,7 +553,18 @@ int main(int argc, char* argv[])
     aurore::Application::getExitEvent()->subscribe([]() { perf::stop_watch(); });
 
     register_views();
-    notices::start();   // what was put away at an earlier start, the kit's news
+    // The bell's entries, before anything sets one. Home has a badge of its
+    // own (the games with something to get): the others show theirs.
+    notices::start({ .rules = notice_rules::table(),
+                     .tabs  = { { tabs::library, "library" }, { tabs::catalogue, "catalogue" },
+                                { tabs::downloads, "downloads" }, { tabs::about, "about" } },
+                     .kind_shown = nullptr,   // every kind is shown
+                     .may_ignore = nullptr,   // nothing to ask before one is ignored
+                     // In another language: PlayShelf's own entries said again.
+                     .refresh = []() {
+                         newer_files::notify();
+                         insight_notices::publish(*insights::now());
+                     } });
 
     // The loading screen first, with nothing slow before it, and drawn at once
     // (no fade: a frame at alpha 0 is a black one). The rest of the start-up

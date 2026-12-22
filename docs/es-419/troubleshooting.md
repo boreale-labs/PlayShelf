@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
+<!-- translated from docs/troubleshooting.md, sha256 10eaaeb3d35d -->
 # Solución de problemas
 
 Qué hacer cuando no se puede leer un catálogo, no se encuentra un servidor, falla una descarga o un juego instalado no inicia, y cómo enviar un informe.
@@ -54,7 +54,7 @@ Un fallo se guarda como un archivo de fallo, que el siguiente inicio indica y of
 - **Nivel registrado**: *Error*, *Advertencia* e *Info* (el predeterminado) se ofrecen siempre. *Depuración* (los pasos, con sus duraciones y códigos) y *Detallado* (cada intercambio y cada valor) aparecen con el modo desarrollador activado; al desactivarlo, el nivel vuelve a *Info*. Un reporte de error con Depuración es mucho más fácil de leer.
 - **Tamaño de un archivo de registro** (de 256 KB a 2 MB) y **Archivos anteriores conservados** (de 1 a 10): un archivo que alcanza su tamaño se cierra y empieza otro; los más antiguos que superan el número elegido se eliminan.
 - **Reportes conservados**, **Borrar reportes después de** y **Espacio para reportes**: cuántos informes de diagnóstico y archivos de fallo se guardan, por número, antigüedad y tamaño.
-- **Abrir el registro de la app** muestra las líneas de este inicio como lo haría una terminal: la hora, una letra para el nivel (en color), el módulo, el texto, lo más reciente abajo. **Y** elige el nivel mostrado, **X** el módulo; el panel lateral busca, sigue las líneas más recientes en vivo (y hace pausa), salta al siguiente error, exporta lo que se muestra o lo comparte como gist de GitHub; **A** sobre una línea la muestra entera.
+- **Abrir el registro de la app** muestra las líneas de este inicio como lo haría una terminal: la hora, una letra para el nivel (en color), el módulo, el texto, lo más reciente abajo. **Y** elige el nivel mostrado, **X** el módulo; el panel lateral busca, sigue las líneas más recientes en vivo (y hace pausa), salta al siguiente error, exporta lo que se muestra (en CSV, JSON, XLSX o PDF, en la carpeta `exports/` de PlayShelf en la tarjeta SD) o lo comparte como gist de GitHub; **A** sobre una línea la muestra entera.
 
 El registro nunca contiene una contraseña, un token ni los parámetros de un enlace.
 

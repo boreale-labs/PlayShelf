@@ -79,6 +79,19 @@ std::string day_text(uint32_t date)
     return aurore::getStr("playshelf/notices/day", d, aurore::getStr(std::format("cadran/months/{}", m)));
 }
 
+// What an entry about these games is about, whatever its words, the order of the
+// list and the language (notices::set's `print`): marked as read, it comes back
+// for other games only.
+template <typename List, typename Of>
+std::string print_of(const List& list, Of of)
+{
+    std::set<std::string> parts;
+    for (const auto& item : list) parts.insert(of(item));
+    std::string out;
+    for (const std::string& part : parts) out += part + ";";
+    return out;
+}
+
 // `one` for 1, else `many` with the count.
 std::string count_text(size_t n, const char* one, const char* many)
 {
@@ -125,7 +138,10 @@ void publish(const insights::Snapshot& s)
         notices::set("new_games", notices::Level::Info,
                      count_text(s.added.size(), "playshelf/notices/new_games_one", "playshelf/notices/new_games"),
                      names(s.added, [](const insights::Pick& p) { return p.title().name; }), see,
-                     []() { ui::open_tab(tabs::home); });
+                     []() { ui::open_tab(tabs::home); },
+                     print_of(s.added, [](const insights::Pick& p) {
+                         return p.title().id ? std::format("{:016x}", p.title().id) : p.title().name;   // no id: its name
+                     }));
     } else
         notices::clear("new_games");
 
@@ -167,7 +183,7 @@ void publish(const insights::Snapshot& s)
             klog::verbose("notices", "wished {:016X} is out (run day {})", w.id, run_day);
             news.insert(id);
             notices::set(id, notices::Level::Info, aurore::getStr("playshelf/notices/out", w.name),
-                         aurore::getStr("playshelf/notices/out_on", day_text(run_day)), data ? see : "", open);
+                         aurore::getStr("playshelf/notices/out_on", day_text(run_day)), data ? see : "", open, std::to_string(run_day));
         }
     }
     for (const std::string& id : s_news)
@@ -209,7 +225,7 @@ void publish(const insights::Snapshot& s)
                 detail = n.why == library::News::Why::Wished ? aurore::getStr("playshelf/notices/trend_detail", n.now)
                                                              : aurore::getStr("playshelf/notices/trend_series", n.series, n.now);
             }
-            notices::set(id, notices::Level::Info, title, detail, found.data ? see : "", open);
+            notices::set(id, notices::Level::Info, title, detail, found.data ? see : "", open, std::to_string(run_day));
         }
         klog::debug("notices", "atlas news: {} notice(s), told book changed {}, newer {}", atlas.size(), changed, s_told_newer);
         if (changed && !s_told_newer) ui::save_later("news", told_file(), s_told.to_json());
@@ -226,18 +242,21 @@ void publish(const insights::Snapshot& s)
         klog::debug("notices", "missing updates notice: {}", s.missing.size());
         notices::set("missing_updates", notices::Level::Info,
                      count_text(s.missing.size(), "playshelf/notices/missing_one", "playshelf/notices/missing"),
-                     names(s.missing, [](const insights::Missing& m) { return m.name; }));
+                     names(s.missing, [](const insights::Missing& m) { return m.name; }), "", nullptr,
+                     print_of(s.missing, [](const insights::Missing& m) { return std::format("{:016x}.{}", m.id, m.newest); }));
     } else
         notices::clear("missing_updates");
 
-    // The SD card nearly full.
+    // The SD card nearly full: ignored or not, over once there is room again.
     if (insights::nearly_full(s.space)) {
         klog::warn("notices", "SD card nearly full: {} free of {} byte(s)", s.space.free, s.space.total);
         notices::set("storage", notices::Level::Action, "playshelf/notices/storage"_i18n,
                      aurore::getStr("playshelf/storage/free_of", library_flow::size_text(s.space.free),
                                   library_flow::size_text(s.space.total)),
                      "playshelf/notices/make_room"_i18n, []() { StorageActivity::open(); });
-    } else
+    } else if (s.space.known)
+        notices::resolved("storage");
+    else
         notices::clear("storage");
 
     // The downloads: installed (until the list is cleared), failed.
@@ -251,9 +270,9 @@ void publish(const insights::Snapshot& s)
     if (done)
         notices::set("downloads_done", notices::Level::Info,
                      count_text(done, "playshelf/notices/downloads_done_one", "playshelf/notices/downloads_done"), "", see,
-                     downloads);
+                     downloads, std::to_string(done));
     else
-        notices::clear("downloads_done");
+        notices::resolved("downloads_done");   // the next ones are told, be they as many
     if (failed)
         notices::set("downloads_failed", notices::Level::Action,
                      count_text(failed, "playshelf/notices/downloads_failed_one", "playshelf/notices/downloads_failed"), "",

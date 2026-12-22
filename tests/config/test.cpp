@@ -15,7 +15,10 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <aurore/extern/nlohmann/json.hpp>
+
 #include "util/config.hpp"
+#include "util/look_extra.hpp"
 #include "util/paths.hpp"
 
 // A save as the app makes one (ui::save_config_now): the content, then the
@@ -37,7 +40,7 @@ static void test_defaults()
     config::load();
     const auto& c = config::get();
     CHECK(c.look.language == "system" && c.look.theme == "dark" && c.look.text_size == "auto" && c.look.effects == "full");
-    CHECK(!c.dev_mode && !c.frame_stats && c.look.glow && c.intro && c.redraw_on_demand && c.support_reminder && c.festive);
+    CHECK(!c.dev_mode && !c.frame_stats && c.look.glow && c.intro && c.redraw_on_demand && c.support_reminder && look_extra::festive(c.look));
     CHECK(c.crypto == "auto" && c.cpu_boost);
     CHECK(c.compress_threads == 1);
     CHECK(!c.compression && c.saves_before_update);   // compression off until turned on; the saves copied before an update
@@ -158,7 +161,7 @@ static void test_fields()
     write_config(R"({"language": "xx", "theme": "blue", "text_size": "huge", "effects": "wild", "density": "tight", "rail": "gone",
                     "log_level": "trace", "log_max_kb": 100, "log_keep_files": 11,
                     "start_tab": "dashboard", "logs_keep": 7, "logs_keep_days": 2, "logs_keep_mb": 3,
-                    "update_via": "ftp", "dev_builds_order": "random", "library_view": "wall", "update_checked": "yesterday",
+                    "update_via": "ftp", "dev_builds_order": "random", "export_format": 4, "library_view": "wall", "update_checked": "yesterday",
                     "update_snooze_version": "1.2.0", "update_snooze_until": "soon",
                     "support_reminded": "2026-13", "seen_version": "1234567890123456789012345678901234567890",
                     "connections": 9, "prefetch": 3, "screen_off_minutes": 31,
@@ -168,7 +171,7 @@ static void test_fields()
     CHECK(c.look.density == "auto" && c.look.rail == "auto");
     CHECK(c.start_tab == "home" && c.logs_keep == 20 && c.logs_keep_days == 0 && c.logs_keep_mb == 0);
     CHECK(c.log_level == "info" && c.log_max_kb == 512 && c.log_keep_files == 3);
-    CHECK(c.update_via.empty() && c.dev_builds_order == "newest" && c.library_view == "grid" && c.update_checked.empty());
+    CHECK(c.update_via.empty() && c.dev_builds_order == "newest" && c.export_format == 0 && c.library_view == "grid" && c.update_checked.empty());
     CHECK(c.update_snooze_version.empty() && c.update_snooze_until.empty());
     CHECK(c.support_reminded.empty() && c.seen_version.empty() && c.connections == 4 && c.prefetch == 0 && c.screen_off_minutes == 0);
     // Only HTTPS, each once, in order.
@@ -246,10 +249,15 @@ static void test_round_trip()
     c.intro = false;
     c.redraw_on_demand = false;
     c.dev_builds_order = "number";
+    c.export_format = 3;
     c.library_view = "list";
+    c.notices_read = { "new_games:0123abcd", "" };   // an empty key is dropped
+    c.notices_acked = { "storage::2026-10-20" };
+    c.notices_ack_remind = false;
+    c.notices_others = false;
     c.support_reminder = false;
-    c.festive = false;
-    c.appearance = "native";
+    look_extra::set_festive(c.look, false);
+    look_extra::set_appearance(c.look, "native");
     c.support_reminded = "2026-10-01";
     c.seen_version = "1.1.0";
     c.crash_seen = "crash_20261024_101010.txt";
@@ -272,12 +280,33 @@ static void test_round_trip()
     CHECK(c.update_via == "inplace" && c.update_daily && c.update_checked == "2026-10-24");
     CHECK(c.update_latest == "1.2.0" && c.update_snooze_version == "1.2.0" && c.update_snooze_until == "2026-11-01");
     CHECK(c.start_tab == "preferences" && c.logs_keep == 50 && c.logs_keep_days == 30 && c.logs_keep_mb == 5);
-    CHECK(!c.intro && !c.redraw_on_demand && c.dev_builds_order == "number" && c.library_view == "list" && !c.support_reminder && !c.festive && c.support_reminded == "2026-10-01");
-    CHECK(c.appearance == "native");
+    CHECK(!c.intro && !c.redraw_on_demand && c.dev_builds_order == "number" && c.export_format == 3 && c.library_view == "list" && !c.support_reminder && !look_extra::festive(c.look) && c.support_reminded == "2026-10-01");
+    CHECK(look_extra::appearance(c.look) == "native");
+    CHECK(c.notices_read.size() == 1 && c.notices_read[0] == "new_games:0123abcd" && c.notices_acked == before.notices_acked);
+    CHECK(!c.notices_ack_remind && !c.notices_others);
     CHECK(c.seen_version == "1.1.0" && c.crash_seen == "crash_20261024_101010.txt" && c.connections == 2 && c.prefetch == 1 && c.screen_off_minutes == 15);
     CHECK(c.title_sources == before.title_sources && !c.nlib_api && !c.popular_online && !c.atlas_pictures);
     std::string text;
     CHECK(paths::read_file(paths::config_file(), text) && text.find("\"schema\": 1") != std::string::npos);
+}
+
+// The kit's own look settings, once keys of config.json: taken over into
+// look_extra, the old keys gone at the next save.
+static void test_look_extra()
+{
+    auto& c = config::get();
+    c = config::Config{};
+    write_config(R"({"schema":1,"festive":false,"appearance":"native"})");
+    config::load();
+    CHECK(!look_extra::festive(c.look) && look_extra::appearance(c.look) == "native");
+    CHECK(save_config());
+    std::string text;
+    CHECK(paths::read_file(paths::config_file(), text));
+    const auto j = nlohmann::json::parse(text);
+    CHECK(!j.contains("festive") && !j.contains("appearance") && j.contains("look_extra"));
+    c = config::Config{};
+    config::load();
+    CHECK(!look_extra::festive(c.look) && look_extra::appearance(c.look) == "native");
 }
 
 // The schema: none counts as 1; a newer one gives the defaults and the file
@@ -412,6 +441,7 @@ int main()
     test_ntp_servers();
     test_nup_split();
     test_round_trip();
+    test_look_extra();
     test_schema();
     test_tmp_recovery();
 

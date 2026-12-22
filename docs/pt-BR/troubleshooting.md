@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
+<!-- translated from docs/troubleshooting.md, sha256 10eaaeb3d35d -->
 # Solução de problemas
 
 O que fazer quando um catálogo não pode ser lido, um servidor não é encontrado, um download falha ou um jogo instalado não inicia, e como enviar um relatório.
@@ -54,7 +54,7 @@ Uma falha é salva como um arquivo de falha, que a próxima inicialização anun
 - **Nível registrado**: *Erro*, *Aviso* e *Info* (o padrão) são sempre oferecidos. *Depuração* (as etapas, com durações e códigos) e *Detalhado* (cada troca e cada valor) aparecem com o modo de desenvolvedor ativado; ao desativá-lo, o nível volta para *Info*. Um relatório de bug com Depuração é muito mais fácil de ler.
 - **Tamanho de um arquivo de registro** (de 256 KB a 2 MB) e **Arquivos anteriores mantidos** (de 1 a 10): um arquivo que atinge o tamanho é fechado e um novo começa; os mais antigos além do número escolhido são excluídos.
 - **Relatórios mantidos**, **Excluir relatórios após** e **Espaço para relatórios**: quantos relatórios de diagnóstico e arquivos de falha ficam, por número, idade e tamanho.
-- **Abrir o registro do app** mostra as linhas desta inicialização como um terminal: a hora, uma letra para o nível (em cores), o módulo, o texto, as mais recentes embaixo. **Y** escolhe o nível exibido, **X** o módulo; o painel lateral busca, acompanha as linhas mais recentes ao vivo (e pausa), pula para o próximo erro, exporta o que é mostrado ou o compartilha como gist do GitHub; **A** em uma linha a mostra por inteiro.
+- **Abrir o registro do app** mostra as linhas desta inicialização como um terminal: a hora, uma letra para o nível (em cores), o módulo, o texto, as mais recentes embaixo. **Y** escolhe o nível exibido, **X** o módulo; o painel lateral busca, acompanha as linhas mais recentes ao vivo (e pausa), pula para o próximo erro, exporta o que é mostrado (em CSV, JSON, XLSX ou PDF, na pasta `exports/` do PlayShelf no cartão SD) ou o compartilha como gist do GitHub; **A** em uma linha a mostra por inteiro.
 
 O registro nunca contém uma senha, um token nem os parâmetros de um link.
 

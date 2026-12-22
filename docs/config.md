@@ -19,11 +19,15 @@ PlayShelf keeps its settings in `sd:/config/playshelf/config.json` (`./playshelf
 | `look_shared` | `true`, `false` | `true` | the language, the theme, the text size and the visual effects shared with the other Boréale homebrews (`config/boreale/prefs.conf`): taken at start-up, written at each change |
 | `link_publish` | `true`, `false` | `true` | *Preferences › Publish PlayShelf's state*: PlayShelf's downloads and free space go to Home Assistant through the Boréale agent when one runs, and its registry file (`config/boreale/apps/playshelf.conf`) says `publish=1`; off, it opens no session with the agent and writes `publish=0` |
 | `notices_others` | `true`, `false` | `true` | the notification bell lists the other Boréale homebrews' notices and counts those to do or failed |
+| `notices_ack_remind` | `true`, `false` | `true` | *Preferences › Count ignored warnings again after 30 days*: a warning ignored in the bell comes back then, not only once it was over |
+| `notices_read` | a list of `id:hash` (200 at most) | `[]` | the bell's entries marked as read, until what they are about changes (another wording or language does not bring them back) |
+| `notices_acked` | a list of `id:what:YYYY-MM-DD` (16 at most) | `[]` | the bell's warnings ignored, and since when |
 | `support_reminder` | `true`, `false` | `true` | "Support PlayShelf" once a month at start-up |
-| `festive` | `true`, `false` | `true` | The kit's seasonal decor (garland, snow, sleigh; lanterns and bats on their dates); Preferences › Seasonal decor |
+| `look_extra` | `{ "schema": 1, "values": { … } }` | no value | The kit's own look settings, by name. A newer `schema` is left as it is, and an unknown name is kept. The older `festive` and `appearance` keys are taken over, then removed at the next save |
+| `look_extra` › `kit/festive` | `on`, `off` | `on` | The kit's seasonal decor (garland, snow, sleigh; lanterns and bats on their dates); Preferences › Seasonal decor |
 | `compression` | `true`, `false` | `false` | *Preferences › Downloads › Compress installed games*: the storage screen's game menu offers *Compress this game* (experimental, SD card games, needs the signature patches) |
 | `keep_awake_always` | `true`, `false` | `false` | The kit's *Preferences › Keep the console awake*: the console's automatic sleep stays off while PlayShelf runs. Downloads hold it off on their own whatever this says. The old `keep_awake` key is dropped at the first start |
-| `appearance` | `aurore`, `native` | `aurore` | The kit's *Preferences › Appearance*: `aurore` is PlayShelf's own look, `native` the platform profile of the system it runs on (Windows, macOS, GNOME…) when Aurore has one. The row is hidden on the console, which has none. A profile id (`windows`, `gnome`…) is kept as written; an unreadable value reads as `aurore` |
+| `look_extra` › `kit/appearance` | `aurore`, `native` | `aurore` | The kit's *Preferences › Appearance*: `aurore` is PlayShelf's own look, `native` the platform profile of the system it runs on (Windows, macOS, GNOME…) when Aurore has one. The row is hidden on the console, which has none. A profile id (`windows`, `gnome`…) is kept as written; an unreadable value reads as `aurore` |
 | `controller_led` | `true`, `false` | `false` | The kit's *Preferences › Controller light*: the HOME light of a right Joy-Con or a Pro Controller shows what PlayShelf is doing (a pulse while a download runs, two flashes when it ended, blinks until seen when it failed, steady when the console must restart). Off until the console test shows it works everywhere |
 | `haptics` | `true`, `false` | `false` | The kit's *Preferences › Haptic feedback*: a short vibration of the controller when a download is done or fails (never on navigation) |
 | `saves_before_update` | `true`, `false` | `true` | *Preferences › Downloads › Copy the saves before an update*: before an update installs, once per game and run, the saves of the console's users are copied to the SD card (the last 3 of each user are kept) |
@@ -56,6 +60,7 @@ PlayShelf keeps its settings in `sd:/config/playshelf/config.json` (`./playshelf
 | `cadran_glow` | `true`, `false` | `true` | *Developer › Background glow* |
 | `library_view` | `grid`, `list` | `grid` | *Library*, Ⓨ: the games as covers or as a list |
 | `dev_builds_order` | `newest`, `number` | `newest` | The order of the pull requests in *Install another build* |
+| `export_format` | `0` (CSV), `1` (JSON), `2` (XLSX), `3` (PDF) | `0` | The format a list (the journal's lines) was last exported in, offered first the next time |
 | `ntp_server` | a host name (253 characters at most) | empty (the pool of the console's region) | The time server picked in *Preferences* › Boréale agent; the agent's own `agent.conf` follows it |
 | `custom_servers` | a list of host names (10 at most) | empty | The time servers the user saved, offered as "Saved servers" in the picker |
 | `logs_keep` | `0`, `5`, `10`, `20`, `50` | `20` | The reports and crash files kept, by number (`0`: no limit) |

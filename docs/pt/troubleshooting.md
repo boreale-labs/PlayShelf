@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
+<!-- translated from docs/troubleshooting.md, sha256 10eaaeb3d35d -->
 # Resolução de problemas
 
 O que fazer quando não é possível ler um catálogo, um servidor não é encontrado, uma transferência falha ou um jogo instalado não arranca, e como enviar um relatório.
@@ -54,7 +54,7 @@ Uma falha é guardada como um ficheiro de falha, que o arranque seguinte indica 
 - **Nível registado**: *Erro*, *Aviso* e *Info* (a predefinição) são sempre oferecidos. *Depuração* (os passos, com as suas durações e códigos) e *Detalhado* (cada troca e cada valor) aparecem com o modo de programador ativo; ao desativá-lo, o nível volta a *Info*. Um relatório de erro com Depuração é muito mais fácil de ler.
 - **Tamanho de um ficheiro de registo** (de 256 KB a 2 MB) e **Ficheiros anteriores guardados** (de 1 a 10): um ficheiro que atinge o seu tamanho é fechado e começa um novo; os mais antigos além do número escolhido são apagados.
 - **Relatórios mantidos**, **Apagar relatórios após** e **Espaço para relatórios**: quantos relatórios de diagnóstico e ficheiros de falha ficam, por número, idade e tamanho.
-- **Abrir o registo da app** mostra as linhas deste arranque como um terminal: a hora, uma letra para o nível (a cores), o módulo, o texto, as mais recentes em baixo. **Y** escolhe o nível mostrado, **X** o módulo; o painel lateral pesquisa, segue as linhas mais recentes em direto (e faz pausa), salta para o erro seguinte, exporta o que é mostrado ou partilha-o como gist do GitHub; **A** numa linha mostra-a por inteiro.
+- **Abrir o registo da app** mostra as linhas deste arranque como um terminal: a hora, uma letra para o nível (a cores), o módulo, o texto, as mais recentes em baixo. **Y** escolhe o nível mostrado, **X** o módulo; o painel lateral pesquisa, segue as linhas mais recentes em direto (e faz pausa), salta para o erro seguinte, exporta o que é mostrado (em CSV, JSON, XLSX ou PDF, na pasta `exports/` do PlayShelf no cartão SD) ou partilha-o como gist do GitHub; **A** numa linha mostra-a por inteiro.
 
 O registo nunca contém uma palavra-passe, um token nem os parâmetros de uma ligação.
 

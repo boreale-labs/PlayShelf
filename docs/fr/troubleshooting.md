@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
+<!-- translated from docs/troubleshooting.md, sha256 10eaaeb3d35d -->
 # Dépannage
 
 Que faire quand un catalogue ne peut pas être lu, qu'un serveur n'est pas trouvé, qu'un téléchargement échoue ou qu'un jeu installé ne démarre pas, et comment envoyer un rapport.
@@ -54,7 +54,7 @@ Un plantage est enregistré dans un fichier de plantage, que le démarrage suiva
 - **Niveau enregistré** : *Erreur*, *Avertissement* et *Info* (par défaut) sont toujours proposés. *Débogage* (les étapes, avec leurs durées et leurs codes) et *Détaillé* (chaque échange et chaque valeur) apparaissent quand le mode développeur est actif ; l'éteindre ramène le niveau à *Info*. Un signalement de bug en Débogage se lit bien mieux.
 - **Taille d'un fichier de journal** (de 256 Ko à 2 Mo) et **Anciens fichiers gardés** (1 à 10) : un fichier qui atteint sa taille est fermé et un nouveau commence, les plus anciens au-delà du nombre gardé sont supprimés.
 - **Rapports conservés**, **Supprimer les rapports après** et **Place pour les rapports** : combien de rapports de diagnostic et de fichiers de plantage restent, par nombre, âge et taille.
-- **Ouvrir le journal de l'application** montre les lignes de ce démarrage comme un terminal : l'heure, une lettre pour le niveau (en couleur), le module, le texte, le plus récent en bas. **Y** choisit le niveau affiché, **X** le module ; le panneau latéral cherche, suit les lignes récentes en direct (et met en pause), saute à l'erreur suivante, exporte ce qui est affiché ou le partage en gist GitHub ; **A** sur une ligne l'affiche en entier.
+- **Ouvrir le journal de l'application** montre les lignes de ce démarrage comme un terminal : l'heure, une lettre pour le niveau (en couleur), le module, le texte, le plus récent en bas. **Y** choisit le niveau affiché, **X** le module ; le panneau latéral cherche, suit les lignes récentes en direct (et met en pause), saute à l'erreur suivante, exporte ce qui est affiché (en CSV, JSON, XLSX ou PDF, dans le dossier `exports/` de PlayShelf sur la carte SD) ou le partage en gist GitHub ; **A** sur une ligne l'affiche en entier.
 
 Le journal ne contient jamais de mot de passe, de jeton ni de requête d'un lien.
 

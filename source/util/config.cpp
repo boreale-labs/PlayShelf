@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #include "util/config.hpp"
+#include "action/notice_logic.hpp"
 #include "util/klog.hpp"
 
 #include <aurore/extern/nlohmann/json.hpp>
@@ -10,6 +11,7 @@
 
 #include "util/date.hpp"
 #include "util/json_util.hpp"
+#include "util/look_extra.hpp"
 #include "util/paths.hpp"
 
 namespace config
@@ -104,6 +106,8 @@ void sanitize(Config& c)
     one_of(c.crypto, { "auto", "software", "hardware" }, "auto");
     one_of(c.update_via, { "", "inplace", "auto", "sphaira", "appstore", "manual" }, "");
     one_of(c.dev_builds_order, { "newest", "number" }, "newest");
+    if (c.export_format < 0 || c.export_format > 3) c.export_format = 0;
+    notice_logic::tidy(c.notices_read, c.notices_acked);
     one_of(c.library_view, { "grid", "list" }, "grid");
     one_of(c.nup_split, { "auto", "always", "never" }, "auto");
     if (c.ntp_server.size() > MAX_HOST) c.ntp_server.clear();
@@ -237,15 +241,18 @@ static void load_shared()
     read_bool(j, "intro", c.intro);
     read_bool(j, "redraw_on_demand", c.redraw_on_demand);
     read_string(j, "dev_builds_order", c.dev_builds_order);
+    read_int(j, "export_format", c.export_format);
     read_string(j, "ntp_server", c.ntp_server);
     if (auto servers = j.find("custom_servers"); servers != j.end() && servers->is_array())
         for (const auto& v : *servers)
             if (v.is_string()) c.custom_servers.push_back(v.get<std::string>());
     read_string(j, "library_view", c.library_view);
     read_bool(j, "support_reminder", c.support_reminder);
-    read_bool(j, "festive", c.festive);
-    read_string(j, "appearance", c.appearance);   // Preferences › Appearance (kit util/appearance normalises it)
+    look_extra::read(j, c.look);   // the kit's own: Seasonal decor, Appearance
     read_bool(j, "notices_others", c.notices_others);
+    read_bool(j, "notices_ack_remind", c.notices_ack_remind);
+    read_strings(j, "notices_read", c.notices_read);
+    read_strings(j, "notices_acked", c.notices_acked);
     read_bool(j, "link_publish", c.link_publish);
     read_bool(j, "look_shared", c.look_shared);
     read_bool(j, "keep_awake_always", c.keep_awake);
@@ -343,13 +350,16 @@ bool snapshot(Snapshot& snap)
     j["intro"]           = s_config.intro;
     j["redraw_on_demand"] = s_config.redraw_on_demand;
     j["dev_builds_order"] = s_config.dev_builds_order;
+    j["export_format"]    = s_config.export_format;
     j["ntp_server"]       = s_config.ntp_server;
     j["custom_servers"]   = s_config.custom_servers;
     j["library_view"] = s_config.library_view;
     j["support_reminder"] = s_config.support_reminder;
-    j["festive"]          = s_config.festive;
-    j["appearance"]       = s_config.appearance;
+    look_extra::write(j, s_config.look);
     j["notices_others"]   = s_config.notices_others;
+    j["notices_ack_remind"] = s_config.notices_ack_remind;
+    j["notices_read"]     = s_config.notices_read;
+    j["notices_acked"]    = s_config.notices_acked;
     j["link_publish"]     = s_config.link_publish;
     j["look_shared"]      = s_config.look_shared;
     j["keep_awake_always"] = s_config.keep_awake;

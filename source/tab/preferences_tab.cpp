@@ -17,7 +17,7 @@
 #include "action/log_prune_flow.hpp"
 #include "action/not_interested.hpp"
 #include "action/ntp_pick_flow.hpp"
-#include "action/notices.hpp"
+#include "action/registry.hpp"
 #include "action/sidebar_logic.hpp"
 #include "activity/main_activity.hpp"
 #include "activity/tabs.hpp"
@@ -201,9 +201,11 @@ PreferencesTab::PreferencesTab()
     look.set_on_change(this->refresher());
     look.add_look(look_box);
     look.add_reminders(reminders_box);
+    look.add_notices(notices_box);   // the reminder of the ignored ones, the other homebrews'
     // The rows go where their boxes stand: cadran::List dresses the column's own lines.
     splice::into_parent(look_box);
     splice::into_parent(reminders_box);
+    splice::into_parent(notices_box);
 
     start_tab->registerClickAction([this](aurore::View*) {
         std::vector<std::string> labels;
@@ -229,20 +231,13 @@ PreferencesTab::PreferencesTab()
     tabs_note->setSingleLine(false);
     tabs_note->setText("playshelf/prefs/tabs_note"_i18n);
 
-    // The other Boréale homebrews' notices in the bell (action/notices).
-    notices_others->init("playshelf/prefs/notices_others"_i18n, config::get().notices_others, [](bool on) {
-        klog::info("prefs", "notices_others: {} -> {}", config::get().notices_others, on);
-        config::get().notices_others = on;
-        ui::save_config();
-        notices::count_others();
-    });
     // PlayShelf's state through the Boréale agent (action/link_flow) and the
-    // registry file that says so (action/notices).
+    // registry file that says so (action/registry).
     link_publish->init("playshelf/prefs/link_publish"_i18n, config::get().link_publish, [](bool on) {
         klog::info("prefs", "link_publish: {} -> {}", config::get().link_publish, on);
         config::get().link_publish = on;
         ui::save_config();
-        notices::write_registry();
+        registry::write();
     });
     // The Boréale agent: boreale-kit's Components screen (its versions, which ones go with this PlayShelf).
     agent->registerClickAction([](aurore::View*) {
@@ -485,7 +480,7 @@ PreferencesTab::PreferencesTab()
     this->list.tiles(tiles, false);
     lines.insert(lines.end(), {
         { "pf_tab_library", "shelf" }, { "pf_tab_catalogue", "server" }, { "pf_tab_downloads", "download" }, { "pf_tab_about", "info" },
-        { "pf_notices_others", "bell" }, { "pf_link_publish", "upload" }, { "pf_agent", "server" }, { "pf_agent_ntp", "globe" }, { "pf_link_conf", "globe" },
+        { "pf_link_publish", "upload" }, { "pf_agent", "server" }, { "pf_agent_ntp", "globe" }, { "pf_link_conf", "globe" },
         { "pf_saves_before_update", "save" }, { "pf_sd_launcher", "folder" }, { "pf_deposit", "folder" }, { "pf_nup_split", "list" }, { "pf_share_files", "upload" }, { "pf_comm", "lock" }, { "pf_peer_key", "key" }, { "pf_peers", "list" }, { "pf_compression", "save" }, { "pf_connections", "server" },
         { "pf_prefetch", "folder" }, { "pf_screen_off", "eye" },
         { "pf_titledb", "shelf" }, { "pf_title_sources", "list" }, { "pf_nlib_api", "globe" },
@@ -727,7 +722,6 @@ void PreferencesTab::refresh()
     start_tab->setDetailText(tab_name(config::START_TABS[index_of(config::START_TABS, cfg.start_tab)]));
     for (auto [cell, tab] : { std::pair{ tab_library, "library" }, { tab_catalogue, "catalogue" }, { tab_downloads, "downloads" }, { tab_about, "about" } })
         cell->setOn(!sidebar_logic::is_hidden(cfg.hidden_tabs, tab), false);
-    notices_others->setOn(cfg.notices_others, false);
     link_publish->setOn(cfg.link_publish, false);
     this->show_agent();
     this->show_agent_ntp();

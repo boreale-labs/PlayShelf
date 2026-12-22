@@ -318,7 +318,6 @@
     "prefs": {
         "section_tabs": "Tabs in the sidebar",
         "tabs_note": "Home and Preferences always stay. A hidden tab keeps its settings, and a notification that opens one shows it until the next start.",
-        "notices_others": "The other Boréale homebrews' notifications",
         "link_publish": "Publish PlayShelf's state (Boréale agent)",
         "agent_ntp": "Time server",
         "effects_values": {
@@ -349,14 +348,6 @@
     "notices": {
         "newer_files": "Files from a newer PlayShelf",
         "newer_files_detail": "Left as they are, not read: {}. Update PlayShelf to use them.",
-        "title": "Notifications",
-        "none": "Nothing needs your attention.",
-        "read_all": "Mark all as read",
-        "seen": "Mark as read",
-        "section_todo": "To do",
-        "section_info": "For information",
-        "hint": "Notifications",
-        "hint_count": "Notifications ({})",
         "see": "See",
         "updates_one": "1 update to get",
         "updates": "{} updates to get",
@@ -382,10 +373,7 @@
         "trend": "{} is trending",
         "trend_detail": "Read {}% more than usual on Wikipedia",
         "trend_series": "In the {0} series · read {1}% more than usual on Wikipedia",
-        "day": "{1} {0}",
-        "open_in": "Open in {}",
-        "open_manual": "Open {} from the homebrew menu to deal with it.",
-        "update_available": "{} {} is available"
+        "day": "{1} {0}"
     },
     "cadran": {
         "about": {

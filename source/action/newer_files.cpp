@@ -64,7 +64,7 @@ void notify()
     std::string joined;
     for (const std::string& n : names) joined += (joined.empty() ? "" : ", ") + n;
     notices::set("newer_files", notices::Level::Info, aurore::getStr("playshelf/notices/newer_files"),
-                 aurore::getStr("playshelf/notices/newer_files_detail", joined));
+                 aurore::getStr("playshelf/notices/newer_files_detail", joined), "", nullptr, joined);
 }
 
 }   // namespace newer_files

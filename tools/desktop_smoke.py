@@ -106,6 +106,18 @@ for rel, text in (
     os.makedirs(os.path.dirname(os.path.join(other_sd, rel)), exist_ok=True)
     open(os.path.join(other_sd, rel), "w").write(text)
 
+# The "journal" scenario also finds a journal exported by an earlier build.
+old_exports = os.path.join(run_dir, "playshelf_data", "logs", "exports")
+OLD_EXPORT = "journal-20261101-101500.txt"
+if JOURNAL:
+    os.makedirs(old_exports, exist_ok=True)
+    open(os.path.join(old_exports, OLD_EXPORT), "w").write("10:15:00 I app: an earlier export\n")
+
+# And what the bell had read, as an earlier build kept it.
+old_read = os.path.join(run_dir, "playshelf_data", "notices_read.txt")
+if JOURNAL:
+    open(old_read, "w").write("schema=1\nkit.update:0123abcd\n")
+
 # The "journal" scenario starts in developer mode with the journal at Verbose,
 # so Preferences › Logs offers every level and the Journal screen has lines.
 if JOURNAL:
@@ -388,8 +400,21 @@ def shot(name):
         fail(f"app exited while showing {name}")
 
 
-def logged(text):
-    return any(text in l for l in log_lines())
+def journal_text():
+    """This start's session journal, where the kit's own lines are (they are not all on the standard output)."""
+    sessions = glob.glob(os.path.join(run_dir, "playshelf_data", "logs", "sessions", "session_*.txt"))
+    return open(max(sessions), errors="replace").read() if sessions else ""
+
+
+def logged(text, wait=0):
+    """Whether the app logged `text`; the journal is written now and then: up to `wait` seconds for it."""
+    end = time.time() + wait
+    while True:
+        if any(text in l for l in log_lines()) or text in journal_text():
+            return True
+        if time.time() >= end:
+            return False
+        time.sleep(0.25)
 
 
 def fail(msg):
@@ -414,8 +439,9 @@ def contact_sheet():
 
 
 # The app's freeze watch (kit perf::start_watch, developer mode, which the smoke
-# turns on) logs "perf: frozen for N ms and counting [counted]" for a UI-thread
-# freeze of 250 ms or more, "[loading]" while the loading scene shows (told, not
+# turns on) logs "perf: frozen for N ms [counted]" once a UI-thread freeze of 250 ms
+# or more is over (N: how long it lasted), "still frozen after N ms, no frame yet
+# [counted]" after 2 s of it, "[loading]" while the loading scene shows (told, not
 # counted). The kit's perf::freeze_summary() counts the first kind: so does this.
 FREEZE_LIMIT_MS = 250
 # A shared CI runner can stall a whole process for a few hundred ms (CPU taken
@@ -425,7 +451,7 @@ FREEZE_LIMIT_MS = 250
 # counts a freeze-only failure. Locally the kit's 250 ms stays the limit.
 # PLAYSHELF_SMOKE_FREEZE_MS overrides both.
 FREEZE_CI_LIMIT_MS = 600
-FROZEN = re.compile(r"frozen for (\d+) ms and counting \[counted\], in: (.*)")
+FROZEN = re.compile(r"frozen for (\d+) ms \[counted\], in: (.*)")
 
 
 def freeze_fail_ms():
@@ -617,6 +643,23 @@ if JOURNAL:
     key("Return")
     shot("07_journal_module_picker")
     key("Escape")
+    # The journal an earlier build exported, moved out of logs/exports/ at start-up.
+    exports = os.path.join(run_dir, "playshelf_data", "exports")
+    if os.listdir(exports) != [OLD_EXPORT] or os.path.exists(old_exports):
+        fail("the journal exported by an earlier build was not moved to exports/")
+    settings = json.load(open(os.path.join(run_dir, "playshelf_data", "config.json")))
+    if os.path.exists(old_read) or settings.get("notices_read") != ["update:0123abcd"]:
+        fail("what the bell had read was not carried over to config.json")
+    go_to("Export what is shown", "Down", 15)
+    key("Return")
+    shot("08_journal_export_formats")   # CSV, JSON, XLSX, PDF: the kit's export
+    key("Down", 3)
+    key("Return")                       # PDF
+    time.sleep(2)
+    shot("09_journal_exported")
+    made = [f for f in os.listdir(exports) if f != OLD_EXPORT]
+    if len(made) != 1 or not made[0].endswith(".pdf") or open(os.path.join(exports, made[0]), "rb").read(5) != b"%PDF-":
+        fail(f"the journal was not exported as a PDF in exports/: {made}")
     key("Escape")
     finish()
 
@@ -1128,17 +1171,21 @@ time.sleep(1)
 shot("10_dev_report")
 if not logged("main screen opened"):
     fail("the main screen was never opened")
-# The bell's list (Y on About), the other homebrew's section at its end.
+# The bell's list (Y on About), the other homebrew's section, the recent messages at its end.
 key("Escape")
 key("Escape")
 key("Left")
 key("y")
 time.sleep(1)
-if not logged("1 other homebrews"):
+if not logged("1 other homebrews", wait=5):
     fail("the bell's list does not read the other homebrew's notices")
-key("Down", 20)
+shot("13_notices")
+go_to("Downloading Star Kart Racers", "Down", 20)
 time.sleep(1)
 shot("13_notices_others")
+key("Down", 20)   # the messages gone by, last
+time.sleep(1)
+shot("13_notices_recent")
 key("Escape")
 # About › Boréale homebrews: PlayShelf, then the made-up Lantern.
 key("Right")

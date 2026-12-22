@@ -27,7 +27,7 @@ constexpr size_t MAX_TITLE_SOURCES = 8;
 
 struct Config : kit_settings::Settings
 {
-    // The look, the update settings, the logs kept and the support reminder: kit_settings::Settings.
+    // The look, the update settings, the logs kept, the bell's memory and the support reminder: kit_settings::Settings.
     bool dev_mode = false;             // developer tools (7 presses on About > Version)
     bool cpu_boost = true;             // Developer › CPU boost while installing (aurore::CpuBoostGuard)
     std::string start_tab = "home";   // tab shown at start-up (main.xml order: START_TABS)
@@ -36,8 +36,7 @@ struct Config : kit_settings::Settings
     bool redraw_on_demand = true;      // the screen is drawn when something changed (and once a second), not every frame (main.cpp)
     std::string library_view = "grid";         // the Library's games: "grid" (covers) or "list" (Ⓨ switches)
 
-    bool        notices_others   = true;   // the other Boréale homebrews' notices in the bell, counted on it
-    bool        link_publish     = true;   // PlayShelf's state goes out through the Boréale agent, the registry file says so (action/link_flow, action/notices)
+    bool        link_publish     = true;   // PlayShelf's state goes out through the Boréale agent, the registry file says so (action/link_flow, action/registry)
     bool        look_shared      = true;   // the look shared with the other Boréale homebrews (action/shared_look)
     bool        share_files = false;   // this console serves its homebrew files to the other consoles of the network (action/peer_flow)
     bool        compression = false;   // the storage screen offers to compress a game (action/compress_flow)

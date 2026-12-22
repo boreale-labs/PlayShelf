@@ -11,6 +11,7 @@
 #include "action/insights.hpp"
 #include "action/newer_files.hpp"
 #include "action/notices.hpp"
+#include "action/registry.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/rollback_flow.hpp"
@@ -26,13 +27,13 @@
 #include "action/sidebar_logic.hpp"
 #include "action/wishlist.hpp"
 #include "activity/insight_notices.hpp"
-#include "activity/notices_activity.hpp"
 #include "activity/tabs.hpp"
 #include "app.hpp"
 #include "tab/tab_base.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
 #include "util/klog.hpp"
+#include "view/notice_bell.hpp"
 
 using namespace aurore::literals;
 
@@ -159,23 +160,8 @@ void MainActivity::onContentAvailable()
 
     // Y: the notification bell's list, from any tab, its count in the
     // footer. A tab with its own Ⓨ shows that one instead (the focused
-    // view's wins).
-    this->getContentView()->registerAction("playshelf/notices/hint"_i18n, aurore::BUTTON_Y, [](aurore::View*) {
-        klog::info("ui", "Y: opening the notices screen");
-        NoticesActivity::open();
-        return true;
-    });
-#if !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
-    // The desktop build: the keyboard has no Ⓨ, so the Y key (smoke test). Not in
-    // a browser, where the page presses Ⓨ itself for the Y key.
-    this->getContentView()->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_Y), [](aurore::View*) {
-        klog::info("ui", "Y key: opening the notices screen");
-        NoticesActivity::open();
-        return true;
-    });
-#endif
-    this->notice_listener = notices::listen([this]() { this->update_notice_hint(); });
-    this->update_notice_hint();
+    // view's wins). And the tabs' badges (notices::Setup::tabs, main.cpp).
+    this->notice_listener = NoticeBell::attach(this->getContentView());
 
     // What PlayShelf makes of the console and its servers: the bell's
     // entries, and Home's entry of the sidebar counting the games with
@@ -231,6 +217,7 @@ void MainActivity::onContentAvailable()
     // What the other Boréale homebrews read of PlayShelf: its entry in their
     // registry and its bell, once per start (then at each change of the bell).
     newer_files::notify();   // files a newer PlayShelf wrote, left as they are
+    registry::write();
     notices::publish();
 
     // A newer version (daily when opted in, and while one is known and not
@@ -250,15 +237,6 @@ MainActivity::~MainActivity()
     insights::unlisten(this->insights_listener);
     homebrew_flow::on_change(nullptr);
     if (aurore::getHintsOptionalOwner() == this->getContentView()) aurore::setHintsOptionalOwner(nullptr);
-}
-
-void MainActivity::update_notice_hint()
-{
-    const int n = notices::action_count() + notices::others_count();
-    klog::verbose("ui", "notice hint: {} notice(s)", n);
-    this->getContentView()->updateActionHint(aurore::BUTTON_Y, n > 0 ? aurore::getStr("playshelf/notices/hint_count", n)
-                                                                    : "playshelf/notices/hint"_i18n);
-    aurore::Application::getGlobalHintsUpdateEvent()->fire();
 }
 
 void MainActivity::update_insights()
