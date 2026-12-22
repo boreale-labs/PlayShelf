@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 4fe5476781a4 -->
+<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
 # トラブルシューティング
 
 カタログを読み込めない、サーバーが見つからない、ダウンロードに失敗する、インストールしたゲームが起動しないときの対処と、レポートの送り方です。
