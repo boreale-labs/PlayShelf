@@ -264,6 +264,13 @@ lantern::PeerChoice ask(const lantern_app::PeerQuestion& question)
     return (lantern::PeerChoice)answer->load();
 }
 
+std::string uid()
+{
+    const std::lock_guard<std::mutex> guard(s_lock);
+    load_locked();
+    return s_book.uid();
+}
+
 std::map<std::string, lantern_app::PinnedPeer> pinned()
 {
     const std::lock_guard<std::mutex> guard(s_lock);

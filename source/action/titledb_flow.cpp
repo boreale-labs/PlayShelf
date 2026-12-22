@@ -170,7 +170,7 @@ bool fetch_pack(const std::string& url, const std::string& path, uint64_t size, 
     }
     // Nothing came: no ranges there, the whole file in one request.
     if (!ok && !got && !write_failed) {
-        aurore::Logger::info("titledb: {} in one request ({})", url, why ? *why : "");
+        aurore::Logger::info("titledb: {} in one request ({})", klog::url_label(url), why ? *why : "");
         return whole();
     }
     return ok;
@@ -290,7 +290,7 @@ void update()
                                               },
                                               &why);
             if (out == titledb::Outcome::Failed) {
-                aurore::Logger::warning("titledb: {}: {}", sources[i], why);
+                aurore::Logger::warning("titledb: {}: {}", klog::url_label(sources[i]), why);
                 if (first.empty()) first = s_stop ? "cancelled" : why;
             }
             klog::info("titledb", "source {}/{}: {}", i + 1, sources.size(),

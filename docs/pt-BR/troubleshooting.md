@@ -41,7 +41,7 @@ Um jogo conhecido só pelo nome do arquivo recebe o nome e o ícone do banco de 
 
 *Sobre › Ajuda e diagnóstico*:
 
-- **Exportar relatório de diagnóstico** salva um no cartão SD, para anexar a um relatório de bug. Ele nunca contém o número de série do console.
+- **Exportar relatório de diagnóstico** salva um no cartão SD, para anexar a um relatório de bug. Ele nunca contém o número de série do console. Nem os endereços dos servidores: uma marca substitui cada um (`<server-1>`, `<server-2>`…), também no registro compartilhado.
 - **Enviar um relatório…** o coloca em um gist secreto da sua conta do GitHub e mostra o link dele com um QR code.
 - Sem rede nem conta alguma, o relatório pode sair do console como fotografias: no modo de desenvolvedor, *Mostrar o relatório de diagnóstico*, depois **R** o mostra como QR codes (quatro por página, o início do log deixado de fora se fossem muitos). Fotografe cada código, em qualquer ordem, e execute `python3 tools/decode_report.py photo1.jpg photo2.jpg …` (precisa de `pip install zxing-cpp pillow zstandard`) para reconstituir o relatório; anexe ao relatório de bug o arquivo que ele grava.
 
