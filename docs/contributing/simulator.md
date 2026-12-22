@@ -38,6 +38,7 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PLAYSHELF_SIM_NO_PLAY=1` | No play time on the console (`sim/sim_play.cpp`; unset, each game's play time, starts and last play are made up from its title id) |
 | `PLAYSHELF_SIM_PASTE=https://gist.github.com/u/ab12` | What GitHub answers to *Send a report…* (`offline` for no network) |
 | `PLAYSHELF_SIM_PEER=new` | Another console of the network that has the demo's homebrew too, so installing *Lamplight* asks whether to trust it (`source/sim/sim_lantern.cpp`): `new` (HTTPS, met for the first time), `changed` (pinned before with another certificate), `plain` (no HTTPS), `anonymous` (no HTTPS and it does not say who it is); none unless set |
+| `PLAYSHELF_SIM_COMM=restricted` | The console's parental control over communicating with others, which refuses the exchange with other consoles (`source/sim/sim_parental.cpp`): `restricted`, `lifted` (restricted, and lifted with the PIN), `unreadable` (the console does not answer, so refused); not restricted unless set |
 | `PLAYSHELF_SIM_REGION=2` | The console region |
 | `PLAYSHELF_SIM_SIGNED=1` | The packages signed with the host tests' key (the demo server's, `tools/web_demo.cpp`) taken as signed by Nintendo: installed without the question an unsigned content asks. Set by the demo unless set (`0`: each install asks) |
 | `PLAYSHELF_SIM_SPEED=96` | How fast the demo library server answers, in KB/s (96 unless set; `0`: at once), so a download is seen going (`source/sim/sim_demo_http.cpp`) |

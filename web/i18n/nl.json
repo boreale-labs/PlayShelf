@@ -232,6 +232,15 @@
         "plain": "Niet versleuteld",
         "anonymous": "Zegt niet wie die is"
       }
+    },
+    "comm": {
+      "label": "Ouderlijk toezicht: communicatie met anderen",
+      "options": {
+        "": "Niet beperkt",
+        "restricted": "Beperkt",
+        "lifted": "Beperkt, opgeheven met de pincode",
+        "unreadable": "Niet leesbaar"
+      }
     }
   },
   "presets": {

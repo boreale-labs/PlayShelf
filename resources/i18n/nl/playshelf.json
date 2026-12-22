@@ -868,6 +868,8 @@
         "install_failed": "{} kon niet worden geïnstalleerd",
         "origin_peer": "Taken from {} on your network.",
         "origin_delta": "{} downloaded instead of {}.",
+        "comm_restricted": "Er is geen andere console gevraagd: het ouderlijk toezicht beperkt communicatie met anderen.",
+        "comm_unreadable": "Er is geen andere console gevraagd: het ouderlijk toezicht kon niet worden gelezen.",
         "installed_ok": "{} is geïnstalleerd.",
         "update_all": "Update all",
         "updating": "Updating {} ({}/{})…",
@@ -948,6 +950,11 @@
         "since": "Vastgezet op {}",
         "forget": "Deze console vergeten",
         "forget_body": "{} vergeten?\n\nPlayShelf vraagt het opnieuw voordat het er een bestand vandaan haalt.",
-        "forget_failed": "Deze console kon niet worden vergeten: schrijven naar de SD-kaart is mislukt."
+        "forget_failed": "Deze console kon niet worden vergeten: schrijven naar de SD-kaart is mislukt.",
+        "exchange": "Uitwisseling met andere consoles",
+        "paused_restricted": "Gepauzeerd door ouderlijk toezicht",
+        "paused_unreadable": "Gepauzeerd: ouderlijk toezicht niet leesbaar",
+        "comm_restricted": "Het ouderlijk toezicht van deze console beperkt communicatie met anderen: PlayShelf geeft geen bestanden aan andere consoles en haalt er geen op.\n\nHet delen gaat vanzelf verder zodra de beperkingen met de pincode zijn opgeheven of deze is uitgezet. Je server blijft gewoon werken.",
+        "comm_unreadable": "Het ouderlijk toezicht van deze console kon niet worden gelezen. Voor de zekerheid geeft PlayShelf geen bestanden aan andere consoles en haalt het er geen op.\n\nJe server blijft gewoon werken."
     }
 }

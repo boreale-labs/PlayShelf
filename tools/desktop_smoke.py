@@ -25,6 +25,10 @@ the question with the fingerprint, refused (the file comes from the server), the
 Preferences › Trusted consoles and forgotten there; on an older firmware (PLAYSHELF_SIM_FW), so the Catalogue warns about
 a game made for a newer system and refuses the one whose package states it.
 
+The "parental" scenario installs the same homebrew with that console there and the parental controls restricting
+communicating with others (PLAYSHELF_SIM_COMM=restricted): no question, the file from the server, the reason at the end;
+then sharing turned on in Preferences, which says it is paused and why.
+
 The run fails when the app's freeze watch counted a freeze of the UI thread (250 ms or more locally,
 600 ms or more on a GitHub runner, the loading scene apart); the last lines of the log name where.
 
@@ -35,7 +39,7 @@ change in the journal.
 The "sheet" scenario opens a game the demo server has a title sheet for (SPEC.md § 7): its page with the server's banner, short text and
 the room it takes once installed, its Details tab with its age ratings, another game's Updates tab with the version names.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PLAYSHELF_SIM_*) are passed
 through; the console time is fixed (PLAYSHELF_SIM_NOW, TZ), the focus glow
 still (PLAYSHELF_SIM_STILL_FOCUS) and the header's version badge on one
@@ -67,8 +71,9 @@ JOURNAL = SCENARIO == "journal"
 NUP = SCENARIO == "nup"
 HIDDENTABS = SCENARIO == "hiddentabs"
 PEERS = SCENARIO == "peers"
+PARENTAL = SCENARIO == "parental"
 SHEET = SCENARIO == "sheet"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -159,6 +164,9 @@ if LOADING:
 if PEERS:
     env.setdefault("PLAYSHELF_SIM_PEER", "new")
     env.setdefault("PLAYSHELF_SIM_FW", "20.5.0")
+if PARENTAL:
+    env.setdefault("PLAYSHELF_SIM_PEER", "new")
+    env.setdefault("PLAYSHELF_SIM_COMM", "restricted")
 
 log = open(os.path.join(OUT, "app.log"), "w")
 
@@ -455,6 +463,7 @@ JOURNAL_BUDGET = {
     "hiddentabs": (300, 16000, None, None),
     "sheet": (200, 12000, None, None),
     "peers": (360, 24000, None, None),
+    "parental": (300, 20000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -690,6 +699,47 @@ if PEERS:
     key("Return")
     time.sleep(2)
     shot("12_system_accepted")
+    finish()
+
+if PARENTAL:
+    time.sleep(4)
+    key("Down", 2)               # the Catalogue
+    key("Right", 2)              # the pill that switches games and homebrew
+    key("Return")
+    key("Down")                  # Homebrew
+    key("Return")
+    time.sleep(2)
+    key("Down", 2)               # Lamplight, which the other console has too
+    key("Return")
+    time.sleep(1)
+    key("Return")                # Update: from the server, with no question
+    time.sleep(2)
+    shot("01_installed")
+    if focused() != "OK":
+        fail(f"the update did not end by itself (the focus on {focused()!r})")
+    sessions = glob.glob(os.path.join(run_dir, "playshelf_data", "logs", "sessions", "session_*.txt"))
+    journal = open(max(sessions), errors="replace").read() if sessions else ""
+    if "other consoles not asked: parental controls " + env["PLAYSHELF_SIM_COMM"] not in journal:
+        fail("the parental controls did not stop the search for other consoles")
+    if "trust: asking about a peer" in journal:
+        fail("a console was offered in spite of the parental controls")
+    key("Return")
+    time.sleep(1)
+    key("Escape")                # the rail
+    key("Down", 2)               # Preferences
+    key("Right")
+    go_to("Share homebrew with the network", "Down", 60)
+    key("Return")
+    time.sleep(1)
+    shot("02_sharing_refused")
+    if focused() != "OK":
+        fail(f"sharing was turned on without a word (the focus on {focused()!r})")
+    key("Return")
+    time.sleep(1)
+    key("Down")                  # the line that says why, there only now
+    shot("03_sharing_paused")
+    if focused() != "Exchange with other consoles":
+        fail(f"Preferences do not say that the exchange is paused (the focus on {focused()!r})")
     finish()
 
 if NUP:

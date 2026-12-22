@@ -868,6 +868,8 @@
         "install_failed": "{} n'a pas pu être installé",
         "origin_peer": "Taken from {} on your network.",
         "origin_delta": "{} downloaded instead of {}.",
+        "comm_restricted": "Aucune autre console n'a été sollicitée : le contrôle parental restreint la communication avec d'autres joueurs.",
+        "comm_unreadable": "Aucune autre console n'a été sollicitée : le contrôle parental n'a pas pu être lu.",
         "installed_ok": "{} est installé.",
         "update_all": "Update all",
         "updating": "Updating {} ({}/{})…",
@@ -948,6 +950,11 @@
         "since": "Épinglée le {}",
         "forget": "Oublier cette console",
         "forget_body": "Oublier {} ?\n\nPlayShelf redemandera avant de prendre un fichier chez elle.",
-        "forget_failed": "Cette console n'a pas pu être oubliée : écriture impossible sur la carte SD."
+        "forget_failed": "Cette console n'a pas pu être oubliée : écriture impossible sur la carte SD.",
+        "exchange": "Échange avec d'autres consoles",
+        "paused_restricted": "En pause : contrôle parental",
+        "paused_unreadable": "En pause : contrôle parental illisible",
+        "comm_restricted": "Le contrôle parental de cette console restreint la communication avec d'autres joueurs : PlayShelf ne donne aucun fichier aux autres consoles et n'en prend aucun chez elles.\n\nLe partage reprend de lui-même dès que les restrictions sont levées avec le code PIN, ou que celle-ci est désactivée. Votre serveur n'est pas concerné.",
+        "comm_unreadable": "Le contrôle parental de cette console n'a pas pu être lu. Par prudence, PlayShelf ne donne aucun fichier aux autres consoles et n'en prend aucun chez elles.\n\nVotre serveur n'est pas concerné."
     }
 }

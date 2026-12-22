@@ -868,6 +868,8 @@
         "install_failed": "無法安裝 {}",
         "origin_peer": "Taken from {} on your network.",
         "origin_delta": "{} downloaded instead of {}.",
+        "comm_restricted": "未詢問其他主機：家長監護限制了與他人交流。",
+        "comm_unreadable": "未詢問其他主機：無法讀取家長監護。",
         "installed_ok": "{} 已安裝。",
         "update_all": "Update all",
         "updating": "Updating {} ({}/{})…",
@@ -948,6 +950,11 @@
         "since": "固定於 {}",
         "forget": "忘記此主機",
         "forget_body": "要忘記 {} 嗎？\n\nPlayShelf 下次從它取得檔案前會再次詢問。",
-        "forget_failed": "無法忘記此主機：無法寫入 SD 卡。"
+        "forget_failed": "無法忘記此主機：無法寫入 SD 卡。",
+        "exchange": "與其他主機交換",
+        "paused_restricted": "已由家長監護暫停",
+        "paused_unreadable": "已暫停：無法讀取家長監護",
+        "comm_restricted": "此主機的家長監護限制了與他人交流：PlayShelf 不會提供檔案給其他主機，也不會從它們取得檔案。\n\n使用 PIN 碼暫時解除限制或關閉此項限制後，分享會自動恢復。您的伺服器不受影響。",
+        "comm_unreadable": "無法讀取此主機的家長監護。為安全起見，PlayShelf 不會提供檔案給其他主機，也不會從它們取得檔案。\n\n您的伺服器不受影響。"
     }
 }

@@ -53,6 +53,7 @@
             <aurore:DetailCell id="pf_deposit" title="@i18n/playshelf/downloads/deposit"/>
             <aurore:DetailCell id="pf_nup_split" title="@i18n/playshelf/downloads/nup_split"/>
             <aurore:BooleanCell id="pf_share_files"/>
+            <aurore:DetailCell id="pf_comm" title="@i18n/playshelf/peers/exchange" visibility="gone"/>
             <aurore:DetailCell id="pf_peer_key" title="@i18n/playshelf/peers/own_key"/>
             <aurore:DetailCell id="pf_peers" title="@i18n/playshelf/peers/row"/>
             <aurore:BooleanCell id="pf_compression"/>

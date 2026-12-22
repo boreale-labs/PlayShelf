@@ -64,8 +64,14 @@ class PeerSession final : private lantern::PeerPinStore, private lantern::PeerPr
     using Ask = std::function<lantern::PeerChoice(const PeerQuestion&)>;
 
     // `ask` is called on the thread of the transfer and may take its time;
-    // none: every peer that is not pinned is refused.
-    PeerSession(PeerPins& pins, Ask ask) : pins_(pins), ask_(std::move(ask)), trust_(*this, this) {}
+    // none: every peer that is not pinned is refused. `allowed` says whether
+    // the console lets it exchange with others (its parental controls), before
+    // a peer is contacted and again after the user's answer, which may come
+    // much later; none: always.
+    PeerSession(PeerPins& pins, Ask ask, std::function<bool()> allowed = {})
+        : pins_(pins), ask_(std::move(ask)), allowed_(std::move(allowed)), trust_(*this, this)
+    {
+    }
 
     // Whether `peer` holds the file of `grant` and may be used for it. A
     // peer closes a connection left waiting while the user thinks: once the
@@ -84,6 +90,7 @@ class PeerSession final : private lantern::PeerPinStore, private lantern::PeerPr
 
     PeerPins&                                  pins_;
     Ask                                        ask_;
+    std::function<bool()>                      allowed_;
     lantern::PeerTrust                         trust_;
     PeerAddress                                peer_;       // the one being asked
     std::map<std::string, lantern::PeerChoice> answers_;    // by key_of()
