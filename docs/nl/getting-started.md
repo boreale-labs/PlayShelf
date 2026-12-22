@@ -24,7 +24,7 @@ PlayShelf bewaart zijn instellingen en gegevens in `sd:/config/playshelf/`: zijn
 
 De eerste start opent op **Start**, dat je welkom heet: er is nog geen server.
 
-- **Server toevoegen**: zijn naam en zijn `https://`-adres op je netwerk, via internet of allebei; **koppel** de console daarna met de server, met de code die PlayShelf toont. Zie [Een server toevoegen](servers.md#een-server-toevoegen) en [Koppeling](servers.md#koppeling).
+- **Server toevoegen**: zijn naam en zijn `https://`-adres op je netwerk, via internet of allebei; **log** daarna **in** met je telefoon, via de QR-code die PlayShelf toont, of met een uitnodigingscode. Zie [Een server toevoegen](servers.md#een-server-toevoegen) en [Koppeling](servers.md#koppeling).
 - **Zoeken op dit netwerk**: toont de Lantern-servers die antwoorden op het netwerk van de console, om er een te kiezen.
 
 ## Een game installeren

@@ -31,7 +31,7 @@ library::Server server()
     s.id = "de0de0de0de0de00";
     s.name = "Demo shelf";
     s.wan_url = DEMO_ORIGIN;
-    s.uid = sim_lantern::DEMO_UID;   // paired already: see sim_lantern
+    if (sim_lantern::signed_in_at_start()) s.uid = sim_lantern::DEMO_UID;   // see sim_lantern
     return s;
 }
 

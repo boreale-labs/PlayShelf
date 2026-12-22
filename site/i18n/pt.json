@@ -89,7 +89,7 @@
   "faq_own_q": "De onde vêm os jogos?",
   "faq_own_a": "Apenas do teu próprio servidor: o PlayShelf não traz nenhum jogo nem nenhuma fonte de jogos. Foi feito para instalar as tuas próprias cópias de segurança e homebrews.",
   "faq_servers_q": "Com que servidores funciona?",
-  "faq_servers_a": "Servidores que falam Lantern, por HTTPS; a consola emparelha uma vez com cada um, com um código. O AeroFoil, o Ownfoil e os índices JSON passam por uma lantern-bridge.",
+  "faq_servers_a": "Servidores que falam Lantern, por HTTPS; a consola inicia sessão uma vez em cada um, com um telemóvel ou um código de convite. O AeroFoil, o Ownfoil e os índices JSON passam por uma lantern-bridge.",
   "faq_https_q": "Porquê apenas HTTPS?",
   "faq_https_a": "Para que o catálogo, a tua palavra-passe e os pacotes não possam ser lidos nem alterados pelo caminho. Um servidor da tua rede com certificado próprio passa a ser de confiança uma única vez, depois de comparares a sua chave; não há nenhuma opção para desligar as verificações.",
   "faq_cfw_q": "De que precisa a consola?",

@@ -1,7 +1,8 @@
 // sim_lantern — the simulators' demo (sim/sim_demo.hpp) as a Lantern server:
 // its handshake and its apps (dir()/lantern/, tools/web_demo.cpp's) and its
 // packages (dir()/files/), served at DEMO_ORIGIN by a Transport of the
-// SDK's, and the pairing that server has already made with this console.
+// SDK's, and the pairing that server has already made with this console, or
+// the sign-in PLAYSHELF_SIM_SIGN_IN asks for.
 // Another console beside it, when PLAYSHELF_SIM_PEER asks for one. Nothing
 // leaves the process.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -11,6 +12,7 @@
 #include <vector>
 
 #include <lantern/credentials.hpp>
+#include <lantern/tls.hpp>
 #include <lantern/transport.hpp>
 
 #include "lantern_app/peers.hpp"
@@ -25,8 +27,15 @@ constexpr const char* DEMO_UID = "d0e0d0e0-0000-4000-8000-00000000d0e0";
 bool available();
 
 // A Transport answering for the demo's origin and refusing every other
-// address as a console without a connection would.
-std::unique_ptr<lantern::Transport> transport();
+// address as a console without a connection would. PLAYSHELF_SIM_SIGN_IN, read
+// at each request: the console starts signed out of the demo, whose answer to a
+// sign-in is "ok" (approved at the second question), "pending" (never),
+// "denied" or "expired"; "closed": it starts with an access the demo no longer
+// takes, then as "ok". An invitation is accepted, but for "denied".
+std::unique_ptr<lantern::Transport> transport(lantern::ServerTrust& trust);
+
+// Whether the console starts with an access to the demo.
+bool signed_in_at_start();
 
 // Credentials for the demo's uid, kept in memory.
 std::unique_ptr<lantern::CredentialStore> store();

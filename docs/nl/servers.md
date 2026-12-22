@@ -14,7 +14,7 @@ PlayShelf stuurt geen enkele identificatie van de console naar een server.
 - **Naam**: zoals de Catalogus hem toont.
 - **Op dit netwerk** en **Via internet**: de `https://`-adressen van de server, minstens een ervan. Alleen `https://`: de catalogus en de pakketten moeten via een geverifieerde verbinding binnenkomen.
 - **Gebruikt adres**: **Automatisch** gebruikt het netwerkadres als de server daar antwoordt, anders dat van internet; of altijd een van beide.
-- **Koppeling**: of deze console met de server is gekoppeld. **Opslaan** koppelt een nieuwe server meteen.
+- **Inloggen**: of deze console bij de server is ingelogd. **Opslaan** start bij een nieuwe server meteen het inloggen.
 
 **Zoeken op dit netwerk** stuurt een ontdekkingsverzoek over het netwerk van de console (UDP-poort 47115) en toont de Lantern-servers die antwoorden, om er een toe te voegen met zijn adres al ingevuld.
 
@@ -22,11 +22,17 @@ PlayShelf stuurt geen enkele identificatie van de console naar een server.
 
 Een server laat een console binnen zodra iemand dat aan de kant van de server heeft goedgekeurd:
 
-1. PlayShelf vraagt de server om een code en toont hem, met een QR-code.
-2. Voer op de pagina van de server (het getoonde adres) de code in, of scan de QR-code met een telefoon, en meld je daar aan om deze console binnen te laten.
+1. PlayShelf toont een QR-code, het adres van de server en een code, met de vingerafdruk van de sleutel van de server als die een eigen certificaat heeft.
+2. Scan de QR-code met een telefoon, of open het adres en voer daar de code in. Log in, controleer of de code (en de sleutel) op beide schermen hetzelfde is en laat deze console dan binnen.
 3. PlayShelf krijgt bericht en bewaart wat de server hem gaf: een token, gebonden aan een sleutel die deze console alleen voor deze server heeft gemaakt. Elk verzoek wordt met die sleutel ondertekend, dus een kopie van alleen het token opent niets.
 
-Het token en de sleutel worden bewaard in `sd:/config/playshelf/lantern.json`, verzegeld voor deze console (versleuteld en geauthenticeerd met sleutels die van die van de console zelf zijn afgeleid): een kopie van de SD-kaart opent elders niets. *Koppeling vergeten*, in het profiel van de server, of het verwijderen van de server, wist ze; de eigen lijst met apparaten van de server ruim je zelf op aan zijn kant.
+**Naam van deze console**, op hetzelfde scherm, is de naam waaronder de server hem in zijn lijst zet: wijzig hem daar voordat je akkoord gaat. Op de console wordt nooit een wachtwoord ingevoerd.
+
+**Ik heb een uitnodigingscode** werkt zonder telefoon: voer de code in die je kreeg van de persoon die de server beheert. Heeft de server een eigen certificaat, vergelijk dan eerst de getoonde sleutel met de zijne: de uitnodiging gaat alleen naar de server die die sleutel heeft.
+
+Het token en de sleutel worden bewaard in `sd:/config/playshelf/lantern.json`, verzegeld voor deze console (versleuteld en geauthenticeerd met sleutels die van die van de console zelf zijn afgeleid): een kopie van de SD-kaart opent elders niets. *Uitloggen*, in het profiel van de server, of het verwijderen van de server, wist ze; de eigen lijst met apparaten van de server ruim je zelf op aan zijn kant.
+
+**Sessie gesloten.** Als de server deze console niet meer accepteert (omdat hij daar bijvoorbeeld uit de lijst met apparaten is gehaald), zegt PlayShelf dat je sessie is gesloten en biedt het aan opnieuw in te loggen. De naam, adressen en instellingen van de server blijven staan.
 
 ## Wat een server aanbiedt
 
@@ -60,7 +66,7 @@ Elke verbinding is HTTPS met een geverifieerd certificaat; geen enkele instellin
 
 - Een server met een certificaat van een bekende autoriteit (Let's Encrypt, bijvoorbeeld) wordt vertrouwd zoals hij is.
 - Een server **op je netwerk** met een eigen certificaat: de koppeling toont de vingerafdruk van zijn sleutel, naast de code. Vergelijk hem met die de server toont; eenmaal gekoppeld wordt de server alleen met die sleutel vertrouwd (gepind).
-- Opnieuw geïnstalleerd, of van een nieuw certificaat voorzien, toont de server een andere sleutel: PlayShelf weigert hem. Vergeet de koppeling in het profiel van de server en koppel opnieuw, na vergelijking van de nieuwe sleutel.
+- Opnieuw geïnstalleerd, of van een nieuw certificaat voorzien, toont de server een andere sleutel: PlayShelf weigert hem. Kies *Uitloggen* in het profiel van de server en log opnieuw in, na vergelijking van de nieuwe sleutel.
 
 ## Waar de servers worden bewaard
 

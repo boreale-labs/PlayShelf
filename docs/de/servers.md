@@ -14,7 +14,7 @@ PlayShelf sendet keine Kennung der Konsole an einen Server.
 - **Name**: so, wie der Katalog ihn zeigt.
 - **In diesem Netzwerk** und **Über das Internet**: die `https://`-Adressen des Servers, mindestens eine davon. Nur `https://`: Der Katalog und die Pakete müssen über eine verifizierte Verbindung kommen.
 - **Verwendete Adresse**: **Automatisch** nimmt die Netzwerkadresse, wenn der Server dort antwortet, sonst die Internetadresse; oder immer eine von beiden.
-- **Kopplung**: ob diese Konsole mit dem Server gekoppelt ist. **Speichern** koppelt einen neuen Server sofort.
+- **Anmeldung**: ob diese Konsole beim Server angemeldet ist. **Speichern** startet bei einem neuen Server sofort die Anmeldung.
 
 **In diesem Netzwerk suchen** sendet eine Discovery-Anfrage ins Netzwerk der Konsole (UDP-Port 47115) und listet die Lantern-Server auf, die antworten, damit du einen mit ausgefüllter Adresse hinzufügen kannst.
 
@@ -22,11 +22,17 @@ PlayShelf sendet keine Kennung der Konsole an einen Server.
 
 Ein Server lässt eine Konsole erst ein, wenn eine Person auf der Seite des Servers zugestimmt hat:
 
-1. PlayShelf fragt den Server nach einem Code und zeigt ihn zusammen mit einem QR-Code.
-2. Gib auf der Seite des Servers (die angezeigte Adresse) den Code ein oder scanne den QR-Code mit einem Handy und melde dich dort an, um diese Konsole einzulassen.
+1. PlayShelf zeigt einen QR-Code, die Adresse des Servers und einen Code, dazu den Fingerabdruck des Serverschlüssels, wenn der Server ein eigenes Zertifikat hat.
+2. Scanne den QR-Code mit einem Handy, oder öffne die Adresse und gib dort den Code ein. Melde dich an, prüfe, ob der Code (und der Schlüssel) auf beiden Bildschirmen gleich ist, und lass diese Konsole dann ein.
 3. PlayShelf wird benachrichtigt und behält, was der Server ihm gegeben hat: ein Token, gebunden an einen Schlüssel, den diese Konsole nur für diesen Server erzeugt hat. Jede Anfrage wird mit diesem Schlüssel signiert, sodass eine Kopie des Tokens allein nichts öffnet.
 
-Das Token und der Schlüssel liegen in `sd:/config/playshelf/lantern.json`, für diese Konsole versiegelt (verschlüsselt und authentifiziert mit Schlüsseln, die aus denen der Konsole abgeleitet sind): Eine Kopie der SD-Karte öffnet anderswo nichts. *Kopplung vergessen* im Profil des Servers oder das Löschen des Servers löscht sie; die Geräteliste des Servers selbst räumst du auf seiner Seite auf.
+**Name dieser Konsole** auf demselben Bildschirm ist der Name, unter dem der Server sie aufführt: Ändere ihn dort, bevor du zustimmst. Auf der Konsole wird nie ein Passwort eingegeben.
+
+**Ich habe eine Einladung** kommt ohne Handy aus: Gib den Code ein, den du von der Person bekommen hast, die den Server betreibt. Hat der Server ein eigenes Zertifikat, vergleiche zuerst den angezeigten Schlüssel mit seinem: Die Einladung wird nur an den Server mit diesem Schlüssel gesendet.
+
+Das Token und der Schlüssel liegen in `sd:/config/playshelf/lantern.json`, für diese Konsole versiegelt (verschlüsselt und authentifiziert mit Schlüsseln, die aus denen der Konsole abgeleitet sind): Eine Kopie der SD-Karte öffnet anderswo nichts. *Abmelden* im Profil des Servers oder das Löschen des Servers löscht sie; die Geräteliste des Servers selbst räumst du auf seiner Seite auf.
+
+**Sitzung geschlossen.** Wenn der Server diese Konsole nicht mehr annimmt (weil sie dort zum Beispiel aus der Geräteliste entfernt wurde), sagt PlayShelf, dass deine Sitzung geschlossen wurde, und bietet an, dich erneut anzumelden. Name, Adressen und Einstellungen des Servers bleiben erhalten.
 
 ## Was ein Server anbietet
 
@@ -60,7 +66,7 @@ Jede Verbindung ist HTTPS mit verifiziertem Zertifikat; keine Einstellung schalt
 
 - Einem Server mit einem Zertifikat einer bekannten Autorität (zum Beispiel Let's Encrypt) wird so vertraut, wie er ist.
 - Bei einem Server **in deinem Netzwerk** mit einem eigenen Zertifikat zeigt die Kopplung neben dem Code den Fingerabdruck seines Schlüssels. Vergleiche ihn mit dem, den der Server zeigt; einmal gekoppelt, wird dem Server nur noch mit diesem Schlüssel vertraut (gepinnt).
-- Wird der Server neu installiert oder bekommt er ein neues Zertifikat, zeigt er einen anderen Schlüssel: PlayShelf lehnt ihn ab. Vergiss die Kopplung im Profil des Servers und koppele neu, nachdem du den neuen Schlüssel verglichen hast.
+- Wird der Server neu installiert oder bekommt er ein neues Zertifikat, zeigt er einen anderen Schlüssel: PlayShelf lehnt ihn ab. Wähle *Abmelden* im Profil des Servers und melde dich erneut an, nachdem du den neuen Schlüssel verglichen hast.
 
 ## Wo die Server gespeichert sind
 

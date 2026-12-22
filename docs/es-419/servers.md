@@ -14,7 +14,7 @@ PlayShelf no envía a un servidor ningún identificador de la consola.
 - **Nombre**: tal como lo muestra el Catálogo.
 - **En esta red** y **Por Internet**: las direcciones `https://` del servidor, al menos una. Solo `https://`: el catálogo y los paquetes deben llegar por una conexión verificada.
 - **Dirección usada**: **Automática** usa la dirección de la red cuando el servidor responde allí, y si no la de Internet; o siempre una de ellas.
-- **Emparejamiento**: si esta consola está emparejada con el servidor. **Guardar** empareja de inmediato un servidor nuevo.
+- **Inicio de sesión**: si esta consola tiene la sesión iniciada en el servidor. **Guardar** inicia sesión de inmediato en un servidor nuevo.
 
 **Buscar en esta red** envía una solicitud de descubrimiento en la red de la consola (puerto UDP 47115) y lista los servidores Lantern que responden, para agregar uno con su dirección ya completada.
 
@@ -22,11 +22,17 @@ PlayShelf no envía a un servidor ningún identificador de la consola.
 
 Un servidor deja entrar a una consola una vez que una persona dio su acuerdo en el lado del servidor:
 
-1. PlayShelf le pide un código al servidor y lo muestra, con un código QR.
-2. En la página del servidor (la dirección que se muestra), ingrese el código, o escanee el código QR con un celular, e inicie sesión allí para dejar entrar a esta consola.
+1. PlayShelf muestra un código QR, la dirección del servidor y un código, con la huella de la clave del servidor cuando su certificado es propio.
+2. Escanee el código QR con un celular, o abra la dirección e ingrese allí el código. Inicie sesión, compruebe que el código (y la clave) sea el mismo en las dos pantallas y deje entrar a esta consola.
 3. PlayShelf recibe el aviso y conserva lo que el servidor le dio: un token, ligado a una clave que esta consola creó solo para este servidor. Cada solicitud se firma con esa clave, así que una copia del token por sí sola no abre nada.
 
-El token y la clave se guardan en `sd:/config/playshelf/lantern.json`, sellados para esta consola (cifrados y autenticados con claves derivadas de las de la propia consola): una copia de la tarjeta SD no abre nada en otro lugar. *Olvidar el emparejamiento*, en el perfil del servidor, o eliminar el servidor, los borra; la lista de dispositivos del propio servidor le toca a usted ordenarla de su lado.
+**Nombre de esta consola**, en la misma pantalla, es el nombre con el que el servidor la muestra en su lista: cámbielo ahí antes de aceptar. En la consola nunca se escribe ninguna contraseña.
+
+**Tengo un código de invitación** evita el celular: ingrese el código que le dio la persona que administra el servidor. Cuando el servidor tiene un certificado propio, compare antes la clave mostrada con la suya: la invitación solo se envía al servidor que tiene esa clave.
+
+El token y la clave se guardan en `sd:/config/playshelf/lantern.json`, sellados para esta consola (cifrados y autenticados con claves derivadas de las de la propia consola): una copia de la tarjeta SD no abre nada en otro lugar. *Cerrar sesión*, en el perfil del servidor, o eliminar el servidor, los borra; la lista de dispositivos del propio servidor le toca a usted ordenarla de su lado.
+
+**Sesión cerrada.** Cuando el servidor deja de aceptar esta consola (porque se quitó de su lista de dispositivos, por ejemplo), PlayShelf dice que su sesión se cerró y ofrece iniciarla de nuevo. El nombre, las direcciones y los ajustes del servidor se conservan.
 
 ## Lo que ofrece un servidor
 
@@ -60,7 +66,7 @@ Cada conexión es HTTPS con su certificado verificado; ningún ajuste desactiva 
 
 - Un servidor con un certificado de una autoridad conocida (Let's Encrypt, por ejemplo) es de confianza tal como está.
 - Un servidor **en su red** con un certificado propio: el emparejamiento muestra la huella de su clave, junto al código. Compárela con la que muestra el servidor; una vez emparejado, el servidor es de confianza solo con esa clave (fijada).
-- Si se reinstala o recibe un certificado nuevo, el servidor muestra otra clave: PlayShelf la rechaza. Olvide el emparejamiento en el perfil del servidor y empareje de nuevo, después de comparar la nueva clave.
+- Si se reinstala o recibe un certificado nuevo, el servidor muestra otra clave: PlayShelf la rechaza. Elija *Cerrar sesión* en el perfil del servidor e inicie sesión de nuevo, después de comparar la nueva clave.
 
 ## Dónde se guardan los servidores
 

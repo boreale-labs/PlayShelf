@@ -51,6 +51,12 @@ std::string         servers_file();
 std::vector<Server> load_servers();
 bool                save_servers(const std::vector<Server>& servers, std::string* why);
 
+// What the servers' own lists call this console ("device" in servers.json):
+// the name the user gave it on the sign-in screen, else "PlayShelf K7QM", made
+// once. Here and not in config.json, which a report sends.
+std::string load_device_name();
+bool        save_device_name(const std::string& name, std::string* why);
+
 // A new server's id: 16 random hex digits.
 std::string new_server_id();
 

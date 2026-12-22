@@ -89,7 +89,7 @@
   "faq_own_q": "게임은 어디서 오나요?",
   "faq_own_a": "내 서버에서만 옵니다. PlayShelf에는 게임도, 게임을 구하는 경로도 들어 있지 않습니다. 내 백업과 홈브루를 설치하기 위해 만든 앱입니다.",
   "faq_servers_q": "어떤 서버에서 작동하나요?",
-  "faq_servers_a": "Lantern을 사용하는 서버(HTTPS)입니다. 콘솔은 코드로 각 서버와 한 번 페어링합니다. AeroFoil, Ownfoil, JSON 색인은 lantern-bridge를 거칩니다.",
+  "faq_servers_a": "Lantern을 사용하는 서버(HTTPS)입니다. 콘솔은 휴대폰이나 초대 코드로 각 서버에 한 번 로그인합니다. AeroFoil, Ownfoil, JSON 색인은 lantern-bridge를 거칩니다.",
   "faq_https_q": "왜 HTTPS만 지원하나요?",
   "faq_https_a": "카탈로그, 비밀번호, 패키지를 도중에 누가 읽거나 바꿀 수 없도록 하기 위해서입니다. 자체 인증서를 쓰는 내 네트워크의 서버는 키를 대조한 뒤 한 번만 신뢰하면 됩니다. 검증을 끄는 옵션은 없습니다.",
   "faq_cfw_q": "본체에는 무엇이 필요한가요?",

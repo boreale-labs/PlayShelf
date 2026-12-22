@@ -14,7 +14,7 @@ PlayShelf n'envoie aucun identifiant de la console à un serveur.
 - **Nom** : tel que le Catalogue l'affiche.
 - **Sur ce réseau** et **Par Internet** : les adresses `https://` du serveur, une au moins. Seulement `https://` : le catalogue et les paquets doivent arriver par une connexion vérifiée.
 - **Adresse utilisée** : **Automatique** prend l'adresse du réseau quand le serveur y répond, sinon celle d'Internet ; ou toujours l'une des deux.
-- **Appairage** : si cette console est appairée avec le serveur. **Enregistrer** appaire tout de suite un nouveau serveur.
+- **Connexion** : si cette console est connectée au serveur. **Enregistrer** lance tout de suite la connexion à un nouveau serveur.
 
 **Chercher sur ce réseau** envoie une demande de découverte sur le réseau de la console (port UDP 47115) et liste les serveurs Lantern qui répondent, pour en ajouter un avec son adresse remplie.
 
@@ -22,11 +22,17 @@ PlayShelf n'envoie aucun identifiant de la console à un serveur.
 
 Un serveur laisse entrer une console quand une personne a donné son accord côté serveur :
 
-1. PlayShelf demande un code au serveur et l'affiche, avec un QR code.
-2. Sur la page du serveur (l'adresse affichée), saisissez le code, ou scannez le QR code avec un téléphone, et connectez-vous pour laisser entrer cette console.
+1. PlayShelf affiche un QR code, l'adresse du serveur et un code, avec l'empreinte de la clé du serveur quand son certificat est à lui.
+2. Scannez le QR code avec un téléphone, ou ouvrez l'adresse et saisissez-y le code. Connectez-vous, vérifiez que le code (et la clé) est le même sur les deux écrans, puis laissez entrer cette console.
 3. PlayShelf en est informé et garde ce que le serveur lui a donné : un jeton, lié à une clé que cette console a faite pour ce serveur seul. Chaque requête est signée avec cette clé : une copie du jeton seul n'ouvre rien.
 
-Le jeton et la clé sont gardés dans `sd:/config/playshelf/lantern.json`, scellés pour cette console (chiffrés et authentifiés avec des clés dérivées de celle de la console) : une copie de la carte SD n'ouvre rien ailleurs. *Oublier l'appairage*, dans le profil du serveur, ou supprimer le serveur, les efface ; la liste des appareils du serveur reste à ranger de son côté.
+**Nom de cette console**, sur le même écran, est le nom sous lequel le serveur la liste : changez-le là avant de donner votre accord. Aucun mot de passe n'est jamais saisi sur la console.
+
+**J'ai un code d'invitation** se passe du téléphone : saisissez le code donné par la personne qui gère le serveur. Quand le serveur a un certificat à lui, comparez d'abord la clé affichée avec la sienne : l'invitation n'est envoyée qu'au serveur qui a cette clé.
+
+Le jeton et la clé sont gardés dans `sd:/config/playshelf/lantern.json`, scellés pour cette console (chiffrés et authentifiés avec des clés dérivées de celle de la console) : une copie de la carte SD n'ouvre rien ailleurs. *Se déconnecter*, dans le profil du serveur, ou supprimer le serveur, les efface ; la liste des appareils du serveur reste à ranger de son côté.
+
+**Session fermée.** Quand le serveur n'accepte plus cette console (elle a été retirée de sa liste d'appareils, par exemple), PlayShelf dit que votre session a été fermée et propose de vous reconnecter. Le nom, les adresses et les réglages du serveur restent.
 
 ## Ce qu'un serveur offre
 
@@ -60,7 +66,7 @@ Toute connexion est en HTTPS avec son certificat vérifié ; aucun réglage ne d
 
 - Un serveur avec un certificat d'une autorité connue (Let's Encrypt, par exemple) est approuvé tel quel.
 - Un serveur **sur votre réseau** avec un certificat à lui : l'appairage montre l'empreinte de sa clé, à côté du code. Comparez-la à celle que le serveur affiche ; une fois appairé, le serveur n'est approuvé qu'avec cette clé (épinglée).
-- Réinstallé, ou doté d'un nouveau certificat, le serveur montre une autre clé : PlayShelf la refuse. Oubliez l'appairage dans le profil du serveur et appairez de nouveau, après avoir comparé la nouvelle clé.
+- Réinstallé, ou doté d'un nouveau certificat, le serveur montre une autre clé : PlayShelf la refuse. Choisissez *Se déconnecter* dans le profil du serveur, puis reconnectez-vous après avoir comparé la nouvelle clé.
 
 ## Où sont gardés les serveurs
 

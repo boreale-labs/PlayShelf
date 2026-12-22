@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <mutex>
 #include <random>
+#include <string>
 #include <sys/stat.h>
 
 #include <aurore/extern/nlohmann/json.hpp>
@@ -198,7 +199,9 @@ bool servers_newer(const std::string& text)
     return root.is_object() && schema_of(root) > SERVERS_SCHEMA;
 }
 
-bool save_servers(const std::vector<Server>& servers, std::string* why)
+namespace
+{
+bool write(const std::vector<Server>* servers, const std::string* device, std::string* why)
 {
     // A newer build's file is left as it is: this one would lose what it
     // cannot read.
@@ -213,13 +216,45 @@ bool save_servers(const std::vector<Server>& servers, std::string* why)
         klog::warn("library", "servers: save failed, cannot create the data folder");
         return false;
     }
-    const bool written = paths::atomic_write(servers_file(), servers_to_json(servers, old), why);
+    std::string text = servers ? servers_to_json(*servers, old) : old;
+    if (device) {
+        // The servers as they are, a schema 1's rewritten by load_servers().
+        json root = json::parse(old.empty() ? servers_to_json({}) : old, nullptr, false);
+        if (!root.is_object()) root = json::parse(servers_to_json({}));
+        root["device"] = *device;
+        text = root.dump(2, ' ', false, json::error_handler_t::replace) + "\n";
+    }
+    const bool written = paths::atomic_write(servers_file(), text, why);
     // After the write, so that a load meanwhile does not keep the old file.
     std::lock_guard lock(s_cache_lock);
     s_cache = {};
-    if (written) klog::info("library", "servers saved: {} servers", servers.size());
-    else klog::warn("library", "servers: write failed ({} servers)", servers.size());
+    if (written) klog::info("library", "servers saved: {}", servers ? std::to_string(servers->size()) + " servers" : "the console's name");
+    else klog::warn("library", "servers: write failed");
     return written;
+}
+}   // namespace
+
+bool save_servers(const std::vector<Server>& servers, std::string* why) { return write(&servers, nullptr, why); }
+
+bool save_device_name(const std::string& name, std::string* why) { return write(nullptr, &name, why); }
+
+std::string load_device_name()
+{
+    std::string text;
+    if (paths::read_file(servers_file(), text)) {
+        const json root = json::parse(text, nullptr, false);
+        if (root.is_object() && schema_of(root) == SERVERS_SCHEMA)
+            if (std::string kept = str(root, "device", 128); !kept.empty()) return kept;
+    }
+    // The pairing codes' symbols: none to mistake for another.
+    static const char  SYMBOLS[] = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    std::random_device rd;
+    std::string        name = "PlayShelf ";
+    for (int i = 0; i < 4; i++) name += SYMBOLS[rd() & 31];
+    std::string why;
+    klog::info("library", "servers: a name made for this console");
+    if (!save_device_name(name, &why)) klog::warn("library", "servers: the console's name is not kept: {}", why);
+    return name;
 }
 
 std::string new_server_id()

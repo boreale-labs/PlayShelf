@@ -62,7 +62,18 @@ void prepare_trust(Env& env, const std::string& uid, lantern::CredentialStore& s
 }
 }   // namespace
 
+bool session_closed(const lantern::Error& e)
+{
+    const lantern::Code code = e.effective_code();
+    return e.status() == 401 && code != lantern::Code::signature_expired && code != lantern::Code::signature_replayed;
+}
+
 std::string describe(const lantern::Error& e)
+{
+    return session_closed(e) ? "the server closed this console's session: sign in again" : plain(e);
+}
+
+std::string plain(const lantern::Error& e)
 {
     const std::string_view cat = lantern::category_name(e.category());
     std::string            out(cat);
@@ -93,6 +104,35 @@ std::string choose(const library::Server& server, Env& env, lantern::CredentialS
     }));
     klog::debug("lantern", "choose endpoint: {} in {} ms", chosen.empty() ? "none" : "picked", ms_since(t0));
     return chosen;
+}
+
+Status sign_in(lantern::Client& client, lantern::CredentialStore& store, std::string* why)
+{
+    const auto signed_in = client.sign_in(store);
+    if (!signed_in) {
+        *why = describe(signed_in.error());
+        return Status::Failed;
+    }
+    if (!*signed_in) {
+        *why = "this console is not signed in to the server";
+        return Status::NotPaired;
+    }
+    // What a server offers depends on who asks (SPEC.md § 4.2): a private one
+    // offers nothing before the token, so its handshake is read again with it.
+    const auto mine = client.handshake();
+    if (!mine) {
+        *why = describe(mine.error());
+        return session_closed(mine.error()) ? Status::Closed : Status::Failed;
+    }
+    if (!*mine) {
+        *why = "the server speaks a newer version of Lantern than this one reads";
+        return Status::Failed;
+    }
+    if ((**mine).account.state == "frozen") {
+        *why = "the server suspended this console's access";
+        return Status::Failed;
+    }
+    return Status::Ok;
 }
 
 Connected connect(const library::Server& server, Env& env, lantern::CredentialStore& store)
@@ -139,6 +179,10 @@ Connected connect(const library::Server& server, Env& env, lantern::CredentialSt
     if (!shake) {
         c.why = describe(shake.error());
         klog::warn("lantern", "connect: handshake failed: {} ({} ms)", c.why, ms_since(t0));
+        // A server of this network with a certificate of its own, never signed
+        // in to: signing in is what shows its key and keeps it.
+        if (server.uid.empty() && c.on_lan && shake.error().category() == lantern::Category::refused)
+            c.status = Status::NotPaired;
         c.client.reset();
         return c;
     }
@@ -148,30 +192,22 @@ Connected connect(const library::Server& server, Env& env, lantern::CredentialSt
         c.client.reset();
         return c;
     }
-    const lantern::Handshake& hs = **shake;
-    c.name = library::display_text(std::string(hs.name), 128);
-    c.uid  = std::string(hs.uid);
+    c.name = library::display_text(std::string((**shake).name), 128);
+    c.uid  = std::string((**shake).uid);
     if (!server.uid.empty() && c.uid != server.uid) {
         c.why = "this is another server than the one that was paired";
         klog::warn("lantern", "connect: {}", c.why);
         c.client.reset();
         return c;
     }
-    klog::verbose("lantern", "connect: handshake peers={} lan={}", hs.peers.has_value(), c.on_lan);
-    const auto signed_in = c.client->sign_in(store);
-    if (!signed_in) {
-        c.why = describe(signed_in.error());
-        klog::warn("lantern", "connect: sign-in failed: {}", c.why);
+    klog::verbose("lantern", "connect: handshake lan={}", c.on_lan);
+    c.status = sign_in(*c.client, store, &c.why);
+    if (c.status != Status::Ok) {
+        klog::warn("lantern", "connect: not signed in: {}", c.why);
         c.client.reset();
         return c;
     }
-    if (!*signed_in) {
-        c.status = Status::NotPaired;
-        c.why    = "this console is not paired with the server";
-        klog::info("lantern", "connect: {}", c.why);
-        c.client.reset();
-        return c;
-    }
+    const lantern::Handshake& hs = *c.client->server();
     if (hs.peers) {
         if (const auto key = lantern::grant_key_of(hs)) {
             char hex[3];
@@ -181,7 +217,6 @@ Connected connect(const library::Server& server, Env& env, lantern::CredentialSt
             }
         }
     }
-    c.status = Status::Ok;
     klog::info("lantern", "connected ({}) in {} ms", c.on_lan ? "lan" : "wan", ms_since(t0));
     klog::debug("lantern", "connect: grant key {}", c.grant_key.empty() ? "none" : "held");
     return c;
@@ -221,6 +256,7 @@ Fetched fetch(const library::Server& server, Env& env, lantern::CredentialStore&
         const auto apps = client.apps(query);
         if (!apps) {
             f.why = describe(apps.error());
+            if (session_closed(apps.error())) f.status = Status::Closed;
             klog::warn("lantern", "fetch: apps page {} failed: {}", page, f.why);
             return f;
         }
@@ -277,16 +313,19 @@ Fetched fetch(const library::Server& server, Env& env, lantern::CredentialStore&
     return f;
 }
 
-lantern::Result<Pairing> begin_pairing(const std::string& endpoint, bool on_lan, const std::string& device, Env& env)
+lantern::Result<Pairing> begin_pairing(const std::string& endpoint, bool on_lan, const PairingAsk& ask, Env& env)
 {
     // A LAN server vouched for by no authority: its key is taken, shown
     // next to the code and pinned once the code is given (§ 5.3).
-    klog::info("lantern", "pairing: begin ({})", on_lan ? "lan, key unverified" : "wan");
-    if (on_lan) env.trust.allow_unverified();
+    const bool take = !ask.key && on_lan && ask.invitation.empty();
+    klog::info("lantern", "pairing: begin ({}, {})", on_lan ? "lan" : "wan",
+               ask.key ? "one key accepted" : take ? "key unverified" : "authorities only");
+    if (ask.key) env.trust.pin(*ask.key);
+    else if (take) env.trust.allow_unverified();
     else env.trust.require_ca();
     auto created = lantern::Client::create(env.transport, config_of(env, without_slash(endpoint)));
     if (!created) {
-        klog::warn("lantern", "pairing: client not created: {}", describe(created.error()));
+        klog::warn("lantern", "pairing: client not created: {}", plain(created.error()));
         return std::unexpected(created.error());
     }
     Pairing p;
@@ -295,7 +334,7 @@ lantern::Result<Pairing> begin_pairing(const std::string& endpoint, bool on_lan,
     p.on_lan   = on_lan;
     const auto shake = p.client->handshake();
     if (!shake) {
-        klog::warn("lantern", "pairing: handshake failed: {}", describe(shake.error()));
+        klog::warn("lantern", "pairing: handshake failed: {}", plain(shake.error()));
         return std::unexpected(shake.error());
     }
     if (!*shake) {
@@ -307,11 +346,12 @@ lantern::Result<Pairing> begin_pairing(const std::string& endpoint, bool on_lan,
 
     const std::string_view scopes[] = {"library", "saves", "cheats", "requests"};
     lantern::PairingOptions opt;
-    opt.device = device;
+    opt.device = ask.device;
+    opt.invitation = ask.invitation;
     opt.scopes = scopes;
     auto started = p.client->start_pairing(opt);
     if (!started) {
-        klog::warn("lantern", "pairing: start refused: {}", describe(started.error()));
+        klog::warn("lantern", "pairing: start refused: {}", plain(started.error()));
         return std::unexpected(started.error());
     }
     p.pairing         = std::move(*started);
@@ -327,7 +367,7 @@ lantern::Result<bool> poll_pairing(Pairing& p, lantern::CredentialStore& store)
 {
     const auto state = p.client->poll_pairing(p.pairing, &store);
     if (!state) {
-        klog::warn("lantern", "pairing: poll failed: {}", describe(state.error()));
+        klog::warn("lantern", "pairing: poll failed: {}", plain(state.error()));
         return std::unexpected(state.error());
     }
     klog::verbose("lantern", "pairing: poll state {}", (int)*state);

@@ -24,7 +24,7 @@ PlayShelf legt seine Einstellungen und seine Daten in `sd:/config/playshelf/` ab
 
 Der erste Start öffnet **Start** mit einer Begrüßung: Es gibt noch keinen Server.
 
-- **Server hinzufügen**: sein Name und seine `https://`-Adresse in deinem Netzwerk, über das Internet oder beides; dann die Konsole mit ihm **koppeln**, anhand des Codes, den PlayShelf zeigt. Siehe [Einen Server hinzufügen](servers.md#einen-server-hinzufügen) und [Kopplung](servers.md#kopplung).
+- **Server hinzufügen**: sein Name und seine `https://`-Adresse in deinem Netzwerk, über das Internet oder beides; dann mit dem Handy **anmelden**, über den QR-Code, den PlayShelf zeigt, oder mit einem Einladungscode. Siehe [Einen Server hinzufügen](servers.md#einen-server-hinzufügen) und [Kopplung](servers.md#kopplung).
 - **In diesem Netzwerk suchen**: listet die Lantern-Server auf, die im Netzwerk der Konsole antworten, zum Auswählen.
 
 ## Ein Spiel installieren

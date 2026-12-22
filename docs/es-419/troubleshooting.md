@@ -7,8 +7,9 @@ Qué hacer cuando no se puede leer un catálogo, no se encuentra un servidor, fa
 
 *No se pudo leer el catálogo*, con el motivo:
 
-- **esta consola no está emparejada con el servidor**: empareje de nuevo, desde la pregunta que hace PlayShelf o desde el perfil del servidor. Vea [Emparejamiento](servers.md#emparejamiento).
-- **rechazada (la clave del servidor no es la fijada)**: el servidor se reinstaló o recibió otro certificado. Olvide el emparejamiento en el perfil del servidor y empareje de nuevo, después de comparar la nueva clave. Vea [Certificados](servers.md#certificados).
+- **Sesión no iniciada**: inicie sesión desde la pregunta que hace PlayShelf o desde el perfil del servidor. Vea [Emparejamiento](servers.md#emparejamiento).
+- **tu sesión se cerró**: el servidor ya no acepta esta consola, porque se quitó allí o su acceso venció. Inicie sesión de nuevo cuando PlayShelf lo ofrezca.
+- **rechazada (la clave del servidor no es la fijada)**: el servidor se reinstaló o recibió otro certificado. Elija *Cerrar sesión* en el perfil del servidor e inicie sesión de nuevo, después de comparar la nueva clave. Vea [Certificados](servers.md#certificados).
 - **otro servidor distinto del que se emparejó**: la dirección ahora responde con otro servidor; revísela, o empareje de nuevo.
 - **el servidor no habla Lantern**: la dirección no es la de un servidor Lantern. Un servidor de otro tipo necesita un [puente](https://github.com/boreale-labs/lantern-bridge).
 

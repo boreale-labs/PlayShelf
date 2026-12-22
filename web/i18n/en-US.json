@@ -223,6 +223,17 @@
       "label": "Free space for installs (MB)",
       "help": "0: the SD card is full, and an install stops on it."
     },
+    "sign_in": {
+      "label": "Signing in to the demo server",
+      "options": {
+        "": "Signed in already",
+        "ok": "Approved",
+        "pending": "Never approved",
+        "denied": "Refused",
+        "expired": "The code expires",
+        "closed": "Session closed by the server"
+      }
+    },
     "peer": {
       "label": "Another console with the homebrew (peer)",
       "options": {

@@ -194,6 +194,12 @@ lantern_session_SRC   := source/lantern_app/session.cpp source/lantern_app/catal
 lantern_session_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_session_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/lantern_session: $(LANTERN_LIB)
+# Signing in to a Lantern server, over a scripted one.
+lantern_sign_in_SRC   := source/lantern_app/sign_in_attempt.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp \
+                         source/library/server.cpp source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_sign_in/test.cpp
+lantern_sign_in_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
+lantern_sign_in_LIBS  := $(LANTERN_LIB)
+$(TESTOUT)/lantern_sign_in: $(LANTERN_LIB)
 # A package read by signed ranges, over a scripted network.
 lantern_range_SRC   := source/lantern_app/range_source.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp \
                        source/library/server.cpp source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_range/test.cpp

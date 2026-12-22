@@ -32,7 +32,7 @@ It is built on the same technical base and the same *Cadran* look as [PlayGuard]
 
 ## ✨ Features
 
-- 📚 **Catalogue** — your server's games, with search, covers and every game's page; a server found on your network or added by hand, then paired once.
+- 📚 **Catalogue** — your server's games, with search, covers and every game's page; a server found on your network or added by hand, then signed in to once, with a phone or an invitation code.
 - ⬇️ **Downloads that keep going** — queued, paused and resumed, NSP, NSZ, XCI and XCZ, checked as they install.
 - 🔒 **Secure by default** — HTTPS everywhere, a certificate trusted only after you compare its key, nothing stored in the clear, no identifier of the console sent.
 - 🏠 **Home** — where the console and its games stand: updates and add-ons to get, what was played lately, suggestions, the room left on the SD card.

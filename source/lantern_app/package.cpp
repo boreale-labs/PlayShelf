@@ -104,9 +104,7 @@ std::unique_ptr<lantern::Client> open_client(Platform& platform, const library::
         klog::warn("download", "package link: {}", *why);
         return nullptr;
     }
-    const auto signed_in = link->sign_in(platform.store());
-    if (!signed_in || !*signed_in) {
-        *why = signed_in ? "this console is not paired with the server" : describe(signed_in.error());
+    if (sign_in(*link, platform.store(), why) != Status::Ok) {
         klog::warn("download", "package link: sign-in: {}", *why);
         return nullptr;
     }

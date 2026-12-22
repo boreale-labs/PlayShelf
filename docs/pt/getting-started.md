@@ -24,7 +24,7 @@ O PlayShelf guarda as suas definições e os seus dados em `sd:/config/playshelf
 
 O primeiro arranque abre em **Início**, que lhe dá as boas-vindas: ainda não há nenhum servidor.
 
-- **Adicionar um servidor**: o seu nome e o seu endereço `https://` na sua rede, na Internet ou em ambas; depois **emparelhe** a consola com ele, a partir do código que o PlayShelf mostra. Veja [Adicionar um servidor](servers.md#adicionar-um-servidor) e [Emparelhamento](servers.md#emparelhamento).
+- **Adicionar um servidor**: o seu nome e o seu endereço `https://` na sua rede, na Internet ou em ambas; depois **inicie sessão** com o telemóvel, a partir do código QR que o PlayShelf mostra, ou com um código de convite. Veja [Adicionar um servidor](servers.md#adicionar-um-servidor) e [Emparelhamento](servers.md#emparelhamento).
 - **Procurar nesta rede**: lista os servidores Lantern que respondem na rede da consola, para escolher um.
 
 ## Instalar um jogo

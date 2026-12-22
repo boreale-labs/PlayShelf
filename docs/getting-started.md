@@ -23,7 +23,7 @@ PlayShelf keeps its settings and its data in `sd:/config/playshelf/`: its server
 
 The first start opens on **Home**, which welcomes you: there is no server yet.
 
-- **Add a server**: its name and its `https://` address on your network, over the Internet or both; then **pair** the console with it, from the code PlayShelf shows. See [Adding a server](servers.md#adding-a-server) and [Pairing](servers.md#pairing).
+- **Add a server**: its name and its `https://` address on your network, over the Internet or both; then **sign in** with your phone, from the QR code PlayShelf shows, or with an invitation code. See [Adding a server](servers.md#adding-a-server) and [Pairing](servers.md#pairing).
 - **Find on this network**: lists the Lantern servers that answer on the console's network, to pick one.
 
 ## Install a game
