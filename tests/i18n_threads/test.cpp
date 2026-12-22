@@ -73,13 +73,13 @@ void test_lookups()
     aurore::loadTranslations(aurore::LOCALE_DEFAULT);
     CHECK("main/hello"_i18n == "Hello");
 
-    aurore::loadTranslations("xx");  // no such folder: English
-    CHECK("main/hello"_i18n == "Hello");
-
     aurore::loadTranslations("pt");  // a packed catalog, the other strings from the plain English one
     CHECK("main/hello"_i18n == "Olá");
     CHECK(aurore::getStr("main/games", 2) == "2 jogos");
     CHECK("main/only_en"_i18n == "English");
+
+    aurore::loadTranslations("xx");  // no such folder: English
+    CHECK("main/hello"_i18n == "Hello");
 }
 
 void test_reads_while_the_language_changes()
