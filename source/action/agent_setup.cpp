@@ -5,6 +5,7 @@
 #include <string>
 
 #include "action/agent_manage_flow.hpp"
+#include "action/component_flow.hpp"
 #include "action/link_flow.hpp"
 #include "core/sim_env.h"
 #include "util/klog.hpp"
@@ -43,6 +44,9 @@ void install()
         klog::debug("agent", "hook link_back");
         link_flow::hold(false);
     };
+    // The texts are in the entries: given again with the main screen, which a
+    // change of language opens anew.
+    component_flow::set({ component_flow::agent_entry(), component_flow::probe_entry() });
 }
 
 }   // namespace agent_setup

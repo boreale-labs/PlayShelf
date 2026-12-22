@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 169fa7d79baa -->
+<!-- translated from docs/home-assistant.md, sha256 abf774118960 -->
 # Home Assistant en de Boréale-agent
 
 PlayShelf kan [Home Assistant](https://www.home-assistant.io/) laten weten wat het doet: de resterende downloads, de lopende download, de vrije ruimte op de SD-kaart. Het doet dat via de **Boréale-agent**, een klein programma dat op de achtergrond op de console draait en één verbinding met je MQTT-broker onderhoudt voor elke Boréale-homebrew (vandaag PlayGuard en PlayShelf). Elke homebrew voegt er zijn eigen informatie en opdrachten aan toe; de agent publiceert zelf die van de console.
@@ -14,10 +14,16 @@ Je hebt een MQTT-broker nodig (de Mosquitto-app van Home Assistant volstaat), de
 ## Instellen vanuit PlayShelf
 
 1. **Voorkeuren › Home Assistant-koppeling**: zet *Verbinden met de broker* aan en geef het adres en de poort van de broker op, *Beveiligde verbinding (TLS)* als hij die gebruikt, en de gebruiker en het wachtwoord die hij verwacht. Deze instellingen worden gedeeld: PlayGuard en de agent lezen hetzelfde bestand (`sd:/config/boreale/link.conf`), dus je stelt ze één keer in.
-2. **Voorkeuren › Boréale-agent**: kies **Installeren**. PlayShelf draagt een kopie van de agent mee, zet hem op de SD-kaart, start hem en controleert of hij antwoordt; als de nieuwe niet antwoordt, wordt de vorige teruggezet. **Starten met de console** houdt hem draaiend na een herstart.
+2. **Voorkeuren › Boréale-agent**, dan nogmaals **Boréale-agent**: kies **Installeren**. PlayShelf draagt een kopie van de agent mee, zet hem op de SD-kaart, start hem en controleert of hij antwoordt; als de nieuwe niet antwoordt, wordt de vorige teruggezet. **Starten met de console** houdt hem draaiend na een herstart.
 3. Voeg in Home Assistant de Boréale-integratie toe: die vindt de console zelf op de broker.
 
-Hetzelfde scherm biedt later **Bijwerken** aan als PlayShelf een nieuwere agent meedraagt, **Nu stoppen** of **Nu starten**, en **Verwijderen**. Stoppen of bijwerken laat de agent de broker netjes verlaten, zodat Home Assistant de console offline ziet gaan in plaats van op een time-out te wachten.
+Dezelfde pagina biedt later **Bijwerken** aan als er een nieuwere agent uit is, **Nu stoppen** of **Nu starten**, **Terug naar de vorige versie** en **Verwijderen**. Stoppen of bijwerken laat de agent de broker netjes verlaten, zodat Home Assistant de console offline ziet gaan in plaats van op een time-out te wachten.
+
+## Welke versie van de agent
+
+De agent heeft eigen versienummers, los van die van PlayShelf. **Nu controleren** en **Elke dag controleren**, op het scherm ervoor, vragen GitHub naar zijn releases; er wordt niets zonder jou geïnstalleerd. PlayShelf biedt alleen een agent aan waarmee het kan praten. **Versies en compatibiliteit** toont de laatste en zegt wanneer PlayShelf eerst moet worden bijgewerkt.
+
+De agent die bij een ontwikkelbuild van PlayShelf hoort, kan van een commit komen en niet van een release: hij wordt dan getoond als `main` met die commit. Hij wordt niet vanzelf bijgewerkt; als er een nieuwere release uit is, installeert **Terug naar de releases** die.
 
 ## De status van PlayShelf publiceren
 

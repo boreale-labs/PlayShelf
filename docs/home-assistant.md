@@ -13,10 +13,16 @@ You need an MQTT broker (the Mosquitto add-on of Home Assistant will do), the [B
 ## Set it up from PlayShelf
 
 1. **Preferences › Home Assistant link**: turn on *Connect to the broker* and give the broker's address and port, *Secure connection (TLS)* if it uses one, and the user and the password it expects. These settings are shared: PlayGuard and the agent read the same file (`sd:/config/boreale/link.conf`), so you set them once.
-2. **Preferences › Boréale agent**: choose **Install**. PlayShelf carries a copy of the agent, puts it on the SD card, starts it and checks that it answers; if the new one does not answer, the previous one is put back. **Start with the console** keeps it running after a restart.
+2. **Preferences › Boréale agent**, then **Boréale agent** again: choose **Install**. PlayShelf carries a copy of the agent, puts it on the SD card, starts it and checks that it answers; if the new one does not answer, the previous one is put back. **Start with the console** keeps it running after a restart.
 3. In Home Assistant, add the Boréale integration: it finds the console on the broker by itself.
 
-The same screen later offers **Update** when PlayShelf carries a newer agent, **Stop now** or **Start now**, and **Remove**. Stopping or updating makes the agent leave the broker cleanly, so Home Assistant sees the console go offline instead of waiting for a timeout.
+The same page later offers **Update** when a newer agent is out, **Stop now** or **Start now**, **Go back to the previous version** and **Remove**. Stopping or updating makes the agent leave the broker cleanly, so Home Assistant sees the console go offline instead of waiting for a timeout.
+
+## Which version of the agent
+
+The agent has its own version numbers, apart from PlayShelf's. **Check now** and **Check every day**, on the screen before, ask GitHub for its releases; nothing is installed without you. PlayShelf only offers an agent it can talk to. **Versions and compatibility** lists the last ones and says when PlayShelf has to be updated first.
+
+The agent that comes with a development build of PlayShelf may be made from a commit, not from a release: it is then shown as `main` and that commit. It is not updated by itself; once a newer release is out, **Go back to the releases** installs it.
 
 ## Publish PlayShelf's state
 

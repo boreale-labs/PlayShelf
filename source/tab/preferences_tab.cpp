@@ -9,7 +9,7 @@
 #include <aurore/cadran/ui/cadran_frame.hpp>
 
 #include "action/changes_flow.hpp"
-#include "activity/agent_activity.hpp"
+#include "action/component_flow.hpp"
 #include "activity/link_conf_activity.hpp"
 #include "activity/log_activity.hpp"
 #include "action/download_flow.hpp"
@@ -244,9 +244,9 @@ PreferencesTab::PreferencesTab()
         ui::save_config();
         notices::write_registry();
     });
-    // The Boréale agent: boreale-kit's screen (install, update, start, stop, remove).
+    // The Boréale agent: boreale-kit's Components screen (its versions, which ones go with this PlayShelf).
     agent->registerClickAction([](aurore::View*) {
-        aurore::Application::pushActivity(new AgentActivity());
+        component_flow::open();
         return true;
     });
     // The time server the agent measures the clock against: the region, then
@@ -427,6 +427,8 @@ PreferencesTab::PreferencesTab()
         ui::pick_actions("playshelf/titledb/atlas_status"_i18n, lines, about);
         return true;
     });
+    // The day's check of the agent's releases, a change made from its screen.
+    this->component_listener = component_flow::changes().listen(ui::guarded(this->alive, [this]() { this->show_agent(); }));
     this->atlas_listener = popular_flow::listen(ui::guarded(this->alive, [this]() { this->show_atlas(); }));
     // Home's suggestions put away (X on one): all of them suggested again.
     not_interested->registerClickAction([this](aurore::View*) {
@@ -495,6 +497,7 @@ PreferencesTab::PreferencesTab()
 
 PreferencesTab::~PreferencesTab()
 {
+    component_flow::changes().unlisten(this->component_listener);
     titledb_flow::unlisten(this->titledb_listener);
     popular_flow::unlisten(this->atlas_listener);
 }
@@ -631,7 +634,7 @@ void PreferencesTab::source_sheet(size_t index)
 void PreferencesTab::show_agent()
 {
     const char* color = "cadran/text2";
-    agent->setDetailText(AgentActivity::summary(&color));
+    if (const auto* e = component_flow::find("agent")) agent->setDetailText(component_flow::summary(*e, &color));
     agent->detail->setThemeColor("textColor", color);
 }
 

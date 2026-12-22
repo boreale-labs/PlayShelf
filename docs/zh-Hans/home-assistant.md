@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 169fa7d79baa -->
+<!-- translated from docs/home-assistant.md, sha256 abf774118960 -->
 # Home Assistant 与 Boréale 代理
 
 PlayShelf 可以告诉 [Home Assistant](https://www.home-assistant.io/) 它在做什么：剩余的下载、正在进行的下载、SD 卡的剩余空间。它通过 **Boréale 代理**来实现，这是一个在主机后台运行的小程序，为所有 Boréale 自制软件（目前是 PlayGuard 和 PlayShelf）保持与你的 MQTT broker 的同一个连接。每个自制软件把自己的信息和指令加进去；代理则自行发布主机本身的信息。
@@ -14,10 +14,16 @@ PlayShelf 可以告诉 [Home Assistant](https://www.home-assistant.io/) 它在�
 ## 从 PlayShelf 中设置
 
 1. **偏好设置 › Home Assistant 连接**：开启*连接到 broker*，并填写 broker 的地址和端口；如果它使用安全连接，则开启*安全连接 (TLS)*；再填写它要求的用户名和密码。这些设置是共享的：PlayGuard 和代理读取同一个文件（`sd:/config/boreale/link.conf`），所以只需设置一次。
-2. **偏好设置 › Boréale 代理**：选择**安装**。PlayShelf 自带一份代理的副本，把它放到 SD 卡上，启动它并检查它是否应答；如果新的没有应答，就会放回之前的那个。**随主机启动**会让它在重启后继续运行。
+2. **偏好设置 › Boréale 代理**，再次选择 **Boréale 代理**：选择**安装**。PlayShelf 自带一份代理的副本，把它放到 SD 卡上，启动它并检查它是否应答；如果新的没有应答，就会放回之前的那个。**随主机启动**会让它在重启后继续运行。
 3. 在 Home Assistant 中添加 Boréale 集成：它会自己在 broker 上找到这台主机。
 
-之后，同一个画面还会提供：PlayShelf 自带了更新的代理时的**更新**、**立即停止**或**立即启动**，以及**移除**。停止或更新会让代理干净地离开 broker，所以 Home Assistant 会看到主机下线，而不是等待超时。
+之后，同一个页面还会提供：有更新的代理发布时的**更新**、**立即停止**或**立即启动**、**回到上一个版本**，以及**移除**。停止或更新会让代理干净地离开 broker，所以 Home Assistant 会看到主机下线，而不是等待超时。
+
+## 代理的版本
+
+代理有自己的版本号，与 PlayShelf 的版本号无关。上一个画面里的**立即检查**和**每天检查**会到 GitHub 查询它的发布版本；没有你的同意，不会安装任何东西。PlayShelf 只提供它能与之通信的代理。**版本与兼容性**列出最近的版本，并说明什么时候要先更新 PlayShelf。
+
+PlayShelf 开发版自带的代理可能来自某个提交，而不是发布版本：这时它显示为 `main` 加上该提交。它不会自行更新；有更新的发布版本时，用**回到正式版本**来安装。
 
 ## 发布 PlayShelf 的状态
 
