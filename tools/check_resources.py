@@ -499,7 +499,8 @@ def is_emoji(cp):
 
 
 notes = [f"{ROOT}/CHANGELOG.md"] + sorted(p for p in glob.glob(f"{ROOT}/.github/release-notes/*.md")
-                                         if not p.endswith("/README.md"))   # how to write them
+                                         # a version's summary; the others are not shown on the console
+                                         if os.path.basename(p)[0].isdigit())
 missing_emoji = {}
 for path in notes:
     for line in read(path).splitlines():

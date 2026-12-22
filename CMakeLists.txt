@@ -401,9 +401,11 @@ set(ASSEMBLE_RESOURCES
     # About shows the latest releases from it (util/changelog.cpp).
     COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/CHANGELOG.md ${MERGED_RESOURCES}/CHANGELOG.md
     # ... and the highlights of the running version from its summary
-    # (view/release_notes.cpp), the full list a press away.
+    # (view/release_notes.cpp), the full list a press away. Not what is only
+    # for the release's page on GitHub.
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/.github/release-notes ${MERGED_RESOURCES}/release-notes
-    COMMAND ${CMAKE_COMMAND} -E remove -f ${MERGED_RESOURCES}/release-notes/README.md ${MERGED_RESOURCES}/img/emoji/README.md
+    COMMAND ${CMAKE_COMMAND} -E remove -f ${MERGED_RESOURCES}/release-notes/README.md ${MERGED_RESOURCES}/release-notes/install.md
+            ${MERGED_RESOURCES}/release-notes/about.md ${MERGED_RESOURCES}/img/emoji/README.md
     # Inside the app, the icon without the name (icon.jpg carries it for the
     # HOME menu; the screens say it): the brand kit's images/icon-512.png.
     COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/images/icon-512.png ${MERGED_RESOURCES}/img/app_icon.png

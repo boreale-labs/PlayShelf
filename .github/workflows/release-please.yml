@@ -3,61 +3,48 @@ name: release-please
 # On every push to main, release-please keeps a "chore(main): release X.Y.Z"
 # pull request up to date (CHANGELOG.md, version in CMakeLists.txt) from the
 # conventional commits. Merging that PR creates the vX.Y.Z tag and the GitHub
-# release; the build below then attaches the .nro / .zip to it. build.yml
-# does not run on tags, hence the direct call.
+# release, a pre-release at first; the build below then attaches the .nro /
+# .zip to it, lays out its page and publishes it. build.yml does not run on
+# tags, hence the direct call.
+#
+# By hand on another branch, or with "dry-run", it only writes in the run's
+# summary what it would do with that branch's configuration.
 on:
   push:
     branches: [ main ]
   # Re-run by hand, e.g. after a failed release.
   workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Only say what it would do (always so on another branch than main)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  pull-requests: read   # the dry run's; the rest is done with the release app's token
 
 jobs:
   release-please:
     runs-on: ubuntu-slim
     timeout-minutes: 10
     outputs:
-      release_created: ${{ steps.release.outputs.release_created || steps.retry.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name || steps.retry.outputs.tag_name }}
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      # A token of the "Boréale Release" GitHub App, not GITHUB_TOKEN: the app
-      # is on the tag ruleset's bypass list (GITHUB_TOKEN cannot create the
-      # vX.Y.Z tag), and its pushes to the release PR trigger the other
-      # workflows, so the required checks report on it.
-      # This token keeps the app's whole installation grant on purpose:
-      # listing what release-please needs by permission-* inputs risks a
-      # missing one stopping a release.
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        id: app-token
+      # Shared by the repositories of the organisation: the release app's token,
+      # a second try after a failure, an error when the app is missing.
+      - uses: boreale-labs/.github/.github/actions/release-please@4d54434b6147c3b9073f744654766576316976db
+        id: release
         with:
-          # The app's client ID (organisation variable RELEASE_APP_CLIENT_ID);
-          # "app-id" is deprecated.
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-      # GitHub's GraphQL API now and then answers "Something went wrong while
-      # executing your query": one more try a minute later rather than a red
-      # main until the next push. release-please reads its state from GitHub
-      # (the release pull request's label, the releases made), so the second
-      # try starts from where the first stopped.
-      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
-        id: release
-        continue-on-error: true
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
-      - name: Wait before trying again
-        if: steps.release.outcome == 'failure'
-        run: sleep 60
-      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
-        id: retry
-        if: steps.release.outcome == 'failure'
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
+          target-branch: ${{ github.ref_name }}
+          dry-run: ${{ inputs.dry-run || github.ref != 'refs/heads/main' }}
+          # Until its files and its page are there (build.yml's release job
+          # publishes it): releases/latest, which the app's update check and
+          # the site's download links read, stays on the previous release.
+          prerelease: "true"
 
   assets:
     needs: release-please
@@ -69,13 +56,20 @@ jobs:
       id-token: write
       attestations: write
       pull-requests: read
+      actions: read
       pages: read
     uses: ./.github/workflows/build.yml
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
     with:
       tag: ${{ needs.release-please.outputs.tag_name }}
+
+  # The two jobs below run once the release is published, even when the build
+  # ended in error after that (the image of the screens that changed missing);
+  # a release that is still a pre-release fails them, and "Re-run failed jobs"
+  # takes them along with the build.
 
   # boreale.dev shows each project's latest version: tell it once the release
   # and its assets are out. A token of the release GitHub App, limited to
@@ -83,7 +77,7 @@ jobs:
   # dispatch needs); if it fails, boreale.dev catches up within a day.
   boreale:
     needs: [ release-please, assets ]
-    if: needs.release-please.outputs.release_created == 'true'
+    if: ${{ !cancelled() && needs.release-please.outputs.release_created == 'true' }}
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
@@ -98,7 +92,11 @@ jobs:
         env:
           BOREALE_TOKEN: ${{ steps.boreale-token.outputs.token }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
+          prerelease=$(gh api "repos/$REPO/releases/tags/$TAG" --jq .prerelease)
+          [ "$prerelease" = false ] || { echo "::error::$TAG is not published (see the assets job)"; exit 1; }
           if [ -z "$BOREALE_TOKEN" ]; then
             echo "No release app token: boreale.dev shows $TAG at its daily build." >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -114,10 +112,11 @@ jobs:
   # Should it fail: Actions › web › Run workflow, the release named.
   screens:
     needs: [ release-please, assets ]
-    if: needs.release-please.outputs.release_created == 'true'
+    if: ${{ !cancelled() && needs.release-please.outputs.release_created == 'true' }}
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
+      contents: read   # whether the release is published
       actions: write   # the workflow_dispatch run
     steps:
       - name: The release's website and screenshots
@@ -126,5 +125,7 @@ jobs:
           REPO: ${{ github.repository }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
         run: |
+          prerelease=$(gh api "repos/$REPO/releases/tags/$TAG" --jq .prerelease)
+          [ "$prerelease" = false ] || { echo "::error::$TAG is not published (see the assets job)"; exit 1; }
           gh workflow run web.yml -R "$REPO" --ref main -f release="$TAG"
           echo "$TAG: its website and screenshots, a web run started" >> "$GITHUB_STEP_SUMMARY"

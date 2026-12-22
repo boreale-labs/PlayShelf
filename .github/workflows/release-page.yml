@@ -1,0 +1,68 @@
+name: release-page
+
+# By hand (Actions › release-page › Run workflow): the page build.yml's release
+# job lays out (library/boreale-kit/tools/release_page.sh), for an existing
+# release. By default it only shows it on the run page; with "apply", it
+# updates the release, e.g. once its .github/release-notes/<version>.md is
+# written. A page laid out before keeps its summary when there is no file for
+# it. It publishes nothing: a pre-release stays one.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release (vX.Y.Z; empty for the latest)
+        type: string
+        required: false
+      apply:
+        description: Update the release (else only show the result)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read         # the release-please run that built it, for the build report
+      pull-requests: read   # the descriptions of its pull requests, for the summary
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/release-notes
+            .gitmodules
+            resources/img/emoji
+            source/app_id.h
+          sparse-checkout-cone-mode: false
+      - name: boreale-kit
+        run: git submodule update --init --depth 1 library/boreale-kit
+      # For the image of the screens that changed; without it the rest of the
+      # page is laid out, and the job's last step says it.
+      - name: ImageMagick
+        continue-on-error: true
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends imagemagick fonts-dejavu-core
+      - name: Release page
+        id: page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          APPLY: ${{ inputs.apply && '--apply' || '' }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+          RELEASE_DISCUSSION_CATEGORY: none   # the repository has no discussions
+        run: |
+          [ -n "$TAG" ] || TAG=$(gh release view --json tagName --jq .tagName)
+          library/boreale-kit/tools/release_page.sh "$TAG" $APPLY
+      - name: The image of the screens that changed is there
+        if: steps.page.outputs.screens == 'missing'
+        run: |
+          echo "::error title=Release page::the image of the screens that changed is missing (see the Release page step)"
+          exit 1

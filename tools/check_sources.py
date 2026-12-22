@@ -14,9 +14,9 @@ Errors:
 - a submodule of library/ (every one .gitmodules lists) pointing at a commit
   that is no `vX.Y.Z` tag of its repository (a release of the app follows the
   releases of its libraries; main may follow a commit).
-  Skipped, with a note, when the tags cannot be listed (no network). With
-  --allow-unreleased-pins (CI, and
-  `make check`) it is a warning;
+  Tags that cannot be listed (no network) are an error too: the pin is not
+  known to be a release. With --allow-unreleased-pins (CI, and `make check`)
+  it is a warning, and tags that cannot be listed a note;
 
 Usage: tools/check_sources.py [--allow-unreleased-pins] [repo-root]
 """
@@ -132,7 +132,11 @@ def check_library_tag(path, url):
     except subprocess.TimeoutExpired:
         tags = None
     if tags is None or tags.returncode != 0:
-        print(f"sources check: the tags of {url} could not be listed, {path}'s pin not checked")
+        message = f"the tags of {url} could not be listed, {path}'s pin not checked"
+        if ALLOW_UNRELEASED_PINS:
+            print("sources check:", message)
+        else:
+            errors.append(message)
         return
     release = re.compile(r"^refs/tags/v\d+\.\d+\.\d+(\^\{\})?$")
     if not any(line.split()[0] == sha for line in tags.stdout.splitlines() if release.match(line.split()[1])):
