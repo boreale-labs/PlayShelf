@@ -18,7 +18,7 @@ root and the others in /<language>/.
   hash, the page says that the English one has changed since. Links between the docs and to the README become the
   site's pages; other files of the repository link to GitHub.
 - The screenshots are the console's in each language when SITE_SCREENSHOTS
-  names the folder tools/site_screenshots.mjs wrote them to (CI), else the
+  names the folder tools/site_screenshots.py wrote them to (CI), else the
   English ones of images/screenshots/.
 - For search engines and AI assistants: absolute links (SITE_URL, the site's
   address), a sitemap (and robots.txt at a domain's root), structured data (JSON-LD), and each page of the
@@ -62,7 +62,7 @@ SITE_URL = SITE.url
 VERSIONS = {}  # the projects' latest releases, for the menu of Boréale's sites (main())
 # A pull request's preview: not for search engines (main's site is the one).
 NOINDEX = os.environ.get("SITE_NOINDEX") == "1"
-# The screenshots of tools/site_screenshots.mjs: <folder>/<language>/<screen>.webp.
+# The screenshots of tools/site_screenshots.py: <folder>/<language>/<screen>.webp.
 SCREENSHOT_DIR = os.environ.get("SITE_SCREENSHOTS", "")
 # The built simulator (CI's build-web/simulator), to say on its buttons how
 # much it downloads; none for a local build.
@@ -1366,7 +1366,7 @@ def main():
                                 hero='    <section class="lost">\n' + "\n".join(blocks) + "\n    </section>\n",
                                 body_class="not-found-page", indexed=False))
     # The site's own files, then what the pages use from the repository and
-    # the screenshots of tools/site_screenshots.mjs.
+    # the screenshots of tools/site_screenshots.py.
     # Afresh: boreale-site's assets would be found twice in a site built before.
     shutil.rmtree(os.path.join(out, "assets"), ignore_errors=True)
     shutil.copytree(os.path.join(ROOT, "site", "assets"), os.path.join(out, "assets"), dirs_exist_ok=True)

@@ -1,4 +1,6 @@
 name: web
+# A release's run says so: boreale-shot.yml reads it.
+run-name: ${{ inputs.release && format('web for release {0}', inputs.release) || '' }}
 
 # The web simulator (web/README.md): PlayShelf built with Emscripten, with its
 # demo library server (tools/web_demo.cpp), then played in headless Chromium
@@ -11,13 +13,22 @@ on:
     branches: [ main ]
   workflow_call:
   workflow_dispatch:
+    inputs:
+      # Given by release-please.yml once a release is out: its site, then its
+      # capture for boreale.dev (boreale-shot.yml, once this run has succeeded).
+      release:
+        description: "The release (v1.0.0) this run is for: offers its capture to boreale.dev; empty otherwise"
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 # A new push to a pull request cancels the build of the commit it replaces.
+# A release's run has a group of its own: in main's, a push made while it
+# waits would take its place.
 concurrency:
-  group: web-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  group: web-${{ github.event_name == 'pull_request' && github.ref || inputs.release || 'main' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -154,13 +165,14 @@ jobs:
       # from the simulator just built: about 40 seconds each, the languages
       # one per processor. Taken again only when what they show can change:
       # the simulator's sources, the submodule, the site's languages, the
-      # script and the versions of Emscripten and Playwright. Otherwise the
-      # last ones are reused (a pull request of docs, of the site's texts, of
-      # CI). Their only difference from one run to the next is the clock.
+      # script and the versions of Emscripten and Playwright, so at every
+      # release: its version is in CMakeLists.txt and on the header's badge.
+      # Otherwise the last ones are reused (a pull request of docs, of the
+      # site's texts, of CI): taken again, they would be the same.
       - name: The screenshots' inputs
         id: shots-inputs
         run: |
-          key=$({ git ls-tree HEAD source resources web library CMakeLists.txt Makefile \
+          key=$({ git ls-tree HEAD source resources web library CMakeLists.txt Makefile .release-please-manifest.json \
                     tools/web_demo.cpp tools/site_screenshots.py
                   ls site/i18n
                   echo "$EMSDK_VERSION $PLAYWRIGHT_VERSION"; } | sha256sum | cut -c1-16)

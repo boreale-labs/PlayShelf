@@ -11,6 +11,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 - A release's short summary, `.github/release-notes/<version>.md`, is shown in the app next to the changelog.
 - release-please runs with a token of the "Boréale Release" GitHub App (organisation variable `RELEASE_APP_CLIENT_ID`; organisation secret `RELEASE_APP_PRIVATE_KEY`; permissions Contents, Pull requests and Issues: write), not `GITHUB_TOKEN`, so its pushes run the required checks and it can create the tag. Without the app, the workflow fails and nothing is released.
 - Once a release and its files are out, boreale.dev is told: the same release app, with a token limited to boreale-labs/boreale (Contents: read and write), sends it a `repository_dispatch`, so its menus show the new version. Without the app, boreale.dev catches up at its daily build.
+- Then the website is built again for the release (`release-please.yml`'s `screens`, a `web.yml` run with its `release` input), its screenshots in every language with the release's version, and `boreale-shot.yml` opens a pull request on boreale-labs/boreale with the new capture of PlayShelf for boreale.dev's home page ([`site/README.md`](../../site/README.md)). It is to look at and merge there; nothing merges it.
 
 ## Development builds
 

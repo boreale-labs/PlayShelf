@@ -600,6 +600,7 @@ check: test
 	python3 tools/check_resources.py .
 	python3 tools/check_sources.py --allow-unreleased-pins .
 	python3 tools/test_pack_catalogs.py
+	python3 tools/test_boreale_shot.py
 	python3 tools/test_carry_agent.py
 	python3 tools/gen_compat.py . $(BUILD)/compat.json
 	REPORT_QR_FIXTURE=$(BUILD)/report_qr.fixture $(BUILD)/host-tests/report_qr >/dev/null
