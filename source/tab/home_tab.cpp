@@ -79,11 +79,12 @@ uint32_t date_of(const library::Title& t)
 }
 
 // "12 November 2026": a day, in the language's words.
-std::string day_text(uint32_t date)
+// `brief`: the month cut short, for a cover's one line.
+std::string day_text(uint32_t date, bool brief = false)
 {
     const unsigned d = date % 100, m = date / 100 % 100, y = date / 10000;
     if (m < 1 || m > 12) return std::to_string(y);
-    return aurore::getStr("playshelf/game/date", d, aurore::getStr(std::format("cadran/months/{}", m)), y, m);
+    return aurore::getStr("playshelf/game/date", d, aurore::getStr(std::format("cadran/{}/{}", brief ? "months_short" : "months", m)), y, m);
 }
 
 // A game's first genre, in the language's words ("" when none known).
@@ -107,6 +108,8 @@ void put_away(aurore::View* view, const insights::Pick& p)
     });
 }
 
+constexpr float    NUMBER_H = 41;       // the line of a stat tile's number, whatever its size
+constexpr float    WORDS_SCALE = 1.1f; // the most the text size enlarges a stat tile's words
 constexpr int      COVER_SIZE = 256;    // IGDB's cover asked for a tile without an icon, a square this size
 constexpr uint32_t PLAYED_HOURS = 10;   // from which a suggestion says the hours played of the game it is like
 
@@ -360,8 +363,8 @@ void HomeTab::add_tiles(const insights::Snapshot& s)
 {
     auto* row = new aurore::Box(aurore::Axis::ROW);
     row->setMargins(20, -6, 4, -6);
-    // A number in the display face, its words under it; A runs `run` once
-    // the click is over.
+    // A number in the display face, its words under it, on two lines when the
+    // tile is too narrow for them; A runs `run` once the click is over.
     auto tile = [row](const std::string& n, const std::string& tile_words, const char* icon_name, const char* ink,
                       std::function<void()> run) {
         auto* box = new aurore::Box(aurore::Axis::COLUMN);
@@ -377,13 +380,19 @@ void HomeTab::add_tiles(const insights::Snapshot& s)
         box->setFocusable(true);
         auto* top = new aurore::Box(aurore::Axis::ROW);
         top->setAlignItems(aurore::AlignItems::CENTER);
-        top->addView(kit::display(n, 34, ink));
+        top->setHeight(NUMBER_H);
+        // A size ("112.4 GB") is longer than a count: smaller, so it stays on one line beside its icon.
+        const auto letters = std::ranges::count_if(n, [](char c) { return ((unsigned char)c & 0xC0) != 0x80; });
+        auto*      number = kit::display(n, letters <= 4 ? 34 : letters <= 8 ? 26 : 22, ink);
+        number->setSingleLine(true);
+        number->setFontScaled(false);   // large already
+        top->addView(number);
         auto* mark = kit::icon(icon_name, 20, ink);
-        mark->setMarginLeft(10);
+        mark->setMarginLeft(letters <= 4 ? 10 : 8);
         top->addView(mark);
         box->addView(top);
-        aurore::Label* l = kit::label(tile_words, 15, "cadran/text3");
-        l->setSingleLine(true);
+        // The largest text size would cut the longest words ("Téléchargements") in two.
+        aurore::Label* l = kit::label(tile_words, 15 * std::min(1.0f, WORDS_SCALE / aurore::Label::getFontScale()), "cadran/text3");
         l->setMarginTop(2);
         box->addView(l);
         box->registerClickAction([run, words = tile_words](aurore::View*) {
@@ -661,7 +670,7 @@ void HomeTab::add_coming(const std::vector<insights::Coming>& coming)
     klog::debug("home", "coming row: {} game(s)", coming.size());
     aurore::Box* row = this->add_row("playshelf/home/coming"_i18n, "playshelf/home/coming_line"_i18n, GameTile::WIDTH + 64);
     for (const insights::Coming& c : coming) {
-        GameTile* tile = this->lone_tile(c.id, c.name, { day_text(c.date), "cadran/teal" });
+        GameTile* tile = this->lone_tile(c.id, c.name, { day_text(c.date, true), "cadran/teal" });
         if (wishlist::has(c.id)) tile->set_badge("heart", "cadran/pink");
         // A: on the wishlist (the bell says when a server has it), or off.
         const uint64_t    game_id = c.id;

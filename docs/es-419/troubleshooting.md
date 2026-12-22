@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 4fe5476781a4 -->
+<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
 # Solución de problemas
 
 Qué hacer cuando no se puede leer un catálogo, no se encuentra un servidor, falla una descarga o un juego instalado no inicia, y cómo enviar un informe.

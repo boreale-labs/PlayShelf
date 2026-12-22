@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 4fe5476781a4 -->
+<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
 # 문제 해결
 
 카탈로그를 읽을 수 없을 때, 서버를 찾을 수 없을 때, 다운로드가 실패했을 때, 설치한 게임이 시작되지 않을 때 어떻게 해야 하는지, 그리고 보고서를 보내는 방법을 설명합니다.

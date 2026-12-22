@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 4fe5476781a4 -->
+<!-- translated from docs/troubleshooting.md, sha256 6033f9a66028 -->
 # Dépannage
 
 Que faire quand un catalogue ne peut pas être lu, qu'un serveur n'est pas trouvé, qu'un téléchargement échoue ou qu'un jeu installé ne démarre pas, et comment envoyer un rapport.
@@ -43,7 +43,7 @@ Un jeu connu seulement par son nom de fichier prend son nom et son icône dans l
 
 - **Exporter un rapport de diagnostic** en enregistre un sur la carte SD, à joindre à un signalement de bug. Il ne contient jamais le numéro de série de la console. Ni les adresses de vos serveurs : une marque remplace chacune (`<server-1>`, `<server-2>`…), dans le journal partagé aussi.
 - **Envoyer un rapport…** le met dans un gist secret de votre compte GitHub et affiche son lien avec un QR code.
-- Sans réseau ni compte, le rapport peut sortir de la console en photos : en mode développeur, *Afficher le rapport de diagnostic*, puis **R** l'affiche en codes QR (quatre par page, le début du journal laissé de côté s'ils étaient trop nombreux). Photographiez chaque code, dans n'importe quel ordre, et lancez `python3 tools/decode_report.py photo1.jpg photo2.jpg …` (demande `pip install zxing-cpp pillow zstandard`) pour reconstituer le rapport ; joignez le fichier obtenu au signalement.
+- Sans réseau ni compte, le rapport peut sortir de la console en photos : en mode développeur, *Voir le rapport de diagnostic*, puis **R** l'affiche en codes QR (quatre par page, le début du journal laissé de côté s'ils étaient trop nombreux). Photographiez chaque code, dans n'importe quel ordre, et lancez `python3 tools/decode_report.py photo1.jpg photo2.jpg …` (demande `pip install zxing-cpp pillow zstandard`) pour reconstituer le rapport ; joignez le fichier obtenu au signalement.
 
 Un plantage est enregistré dans un fichier de plantage, que le démarrage suivant signale et propose d'envoyer.
 
@@ -51,8 +51,8 @@ Un plantage est enregistré dans un fichier de plantage, que le démarrage suiva
 
 *Préférences › Journaux* règle ce que PlayShelf note pendant qu'il tourne, dans un fichier par démarrage sous `logs/sessions/` sur la carte SD :
 
-- **Niveau du journal** : *Erreur*, *Avertissement* et *Info* (par défaut) sont toujours proposés. *Débogage* (les étapes, avec leurs durées et leurs codes) et *Détaillé* (chaque échange et chaque valeur) apparaissent quand le mode développeur est actif ; l'éteindre ramène le niveau à *Info*. Un signalement de bug en Débogage se lit bien mieux.
-- **Taille d'un fichier du journal** (de 256 Ko à 2 Mo) et **Anciennes parties gardées** (1 à 10) : un fichier qui atteint sa taille est fermé et un nouveau commence, les plus anciens au-delà du nombre gardé sont supprimés.
+- **Niveau enregistré** : *Erreur*, *Avertissement* et *Info* (par défaut) sont toujours proposés. *Débogage* (les étapes, avec leurs durées et leurs codes) et *Détaillé* (chaque échange et chaque valeur) apparaissent quand le mode développeur est actif ; l'éteindre ramène le niveau à *Info*. Un signalement de bug en Débogage se lit bien mieux.
+- **Taille d'un fichier de journal** (de 256 Ko à 2 Mo) et **Anciens fichiers gardés** (1 à 10) : un fichier qui atteint sa taille est fermé et un nouveau commence, les plus anciens au-delà du nombre gardé sont supprimés.
 - **Rapports conservés**, **Supprimer les rapports après** et **Place pour les rapports** : combien de rapports de diagnostic et de fichiers de plantage restent, par nombre, âge et taille.
 - **Ouvrir le journal de l'application** montre les lignes de ce démarrage comme un terminal : l'heure, une lettre pour le niveau (en couleur), le module, le texte, le plus récent en bas. **Y** choisit le niveau affiché, **X** le module ; le panneau latéral cherche, suit les lignes récentes en direct (et met en pause), saute à l'erreur suivante, exporte ce qui est affiché ou le partage en gist GitHub ; **A** sur une ligne l'affiche en entier.
 
