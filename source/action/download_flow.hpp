@@ -32,7 +32,7 @@
 
 #include "download/queue.hpp"
 #include "download/recovery.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 
 namespace download_flow
 {
@@ -73,7 +73,7 @@ double retry_in(const download::Job& job);
 // What the user can do about a failed job (download/recovery), besides
 // removing it; and those that need the flow:
 std::vector<download::Remedy> remedies(const download::Job& job);
-std::optional<library::Server> server_of(const download::Job& job);   // the job's server, as servers.json has it
+std::optional<lantern_kit::Server> server_of(const download::Job& job);   // the job's server, as servers.json has it
 void use_other_address(const std::string& id);   // the server's other address (LAN ↔ WAN), then waiting again
 // Its server's catalogue read again, the package found in it (its title at
 // that version): its new address taken, then waiting again.

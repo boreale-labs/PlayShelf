@@ -35,7 +35,7 @@
 #include "core/capabilities.h"
 #include "lantern_app/nup_place.hpp"
 #include "lantern_app/sd_fs.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "util/config.hpp"
 #include "util/date.hpp"
 #include "util/free_comm.hpp"
@@ -657,7 +657,7 @@ void PreferencesTab::show_link_conf()
 void PreferencesTab::show_account()
 {
     std::string names;
-    for (const library::Server& s : library::load_servers())
+    for (const lantern_kit::Server& s : lantern_kit::load_servers())
         if (!s.uid.empty()) names += (names.empty() ? "" : ", ") + s.name;
     klog::verbose("prefs", "account row: {}", names.empty() ? "no server signed in to" : "shown");
     account->setDetailText(names);

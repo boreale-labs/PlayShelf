@@ -23,7 +23,7 @@
 #include "library/installed.hpp"
 #include "library/rows.hpp"
 #include "library/seen.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/listeners.hpp"
@@ -99,7 +99,7 @@ uint32_t date_of(const library::Title& t)
 std::vector<std::shared_ptr<const library_flow::Loaded>> catalogues()
 {
     std::vector<std::shared_ptr<const library_flow::Loaded>> out;
-    for (const library::Server& s : library::load_servers())
+    for (const lantern_kit::Server& s : lantern_kit::load_servers())
         if (auto l = library_flow::loaded(s.id)) out.push_back(std::move(l));
     return out;
 }
@@ -160,10 +160,10 @@ void read_next()
         klog::verbose("insights", "read_next: a catalogue is loading, waiting");
         return;
     }
-    for (const library::Server& s : library::load_servers()) {
+    for (const lantern_kit::Server& s : lantern_kit::load_servers()) {
         if (library_flow::loaded(s.id) || s_tried.contains(s.id)) continue;
         s_tried.insert(s.id);
-        klog::debug("insights", "read_next: catalogue {} of {} asked", s_tried.size(), library::load_servers().size());
+        klog::debug("insights", "read_next: catalogue {} of {} asked", s_tried.size(), lantern_kit::load_servers().size());
         library_flow::load(s, [](const std::shared_ptr<const library_flow::Loaded>&, const std::string&) {
             soon();
             read_next();

@@ -7,6 +7,7 @@
 #include <chrono>
 #include <format>
 #include <aurore.hpp>
+#include <aurore/cadran/util/text.hpp>
 #include <map>
 #include <utility>
 
@@ -21,13 +22,14 @@
 #include "activity/server_activity.hpp"
 #include "install/console_core.hpp"
 #include "lantern_app/catalog_map.hpp"
-#include "lantern_app/discovery.hpp"
-#include "lantern_app/platform.hpp"
+#include "lantern_app/fetch.hpp"
 #include "lantern_app/sd_fs.hpp"
-#include "lantern_app/system.hpp"
+#include "lantern_kit/discovery.hpp"
+#include "lantern_kit/platform.hpp"
+#include "lantern_kit/servers.hpp"
+#include "lantern_kit/system.hpp"
 #include "library/digits.hpp"
 #include "library/installed.hpp"
-#include "library/servers.hpp"
 #include "core/capabilities.h"
 #include "core/sysinfo.h"
 #include "util/config.hpp"
@@ -66,7 +68,7 @@ std::shared_ptr<const Installed> read_installed()
 
 using Done = std::function<void(std::shared_ptr<const Loaded>, std::string)>;
 
-void fetched(const library::Server& server, const std::shared_ptr<Loaded>& l, std::shared_ptr<const Installed> now, const Done& done)
+void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l, std::shared_ptr<const Installed> now, const Done& done)
 {
     s_loading = false;
     s_installed = std::move(now);
@@ -75,7 +77,7 @@ void fetched(const library::Server& server, const std::shared_ptr<Loaded>& l, st
     klog::debug("library", "fetched: status {}, {} item(s), {} title(s), on LAN {}", (int)f.status,
                 f.catalog.items.size(),
                 l->titles.size(), f.on_lan);
-    if (f.status == lantern_app::Status::Ok) {
+    if (f.status == lantern_kit::Status::Ok) {
         klog::info("library", "server read: {} item(s), {} game(s), {}", f.catalog.items.size(), l->titles.size(),
                    f.on_lan ? "on this network" : "remote");
         // The server's own sheets, for the games Nlib API has no facts for.
@@ -85,13 +87,13 @@ void fetched(const library::Server& server, const std::shared_ptr<Loaded>& l, st
         done(l, "");
         return;
     }
-    if (f.status == lantern_app::Status::NotPaired || f.status == lantern_app::Status::Closed) {
+    if (f.status == lantern_kit::Status::NotPaired || f.status == lantern_kit::Status::Closed) {
         // The server was added, its credentials were forgotten, or it no
         // longer takes them: sign in again, then read it.
-        const bool closed = f.status == lantern_app::Status::Closed;
+        const bool closed = f.status == lantern_kit::Status::Closed;
         klog::info("library", "{}: asking to sign in", closed ? "session closed by the server" : "not signed in to the server");
         const std::string left = aurore::getStr(closed ? "pulka/pairing/closed" : "pulka/pairing/not_paired");
-        library::Server copy = server;
+        lantern_kit::Server copy = server;
         if (!f.uid.empty() && copy.uid.empty()) copy.uid = f.uid;
         ui::confirm(
             aurore::getStr(closed ? "pulka/pairing/closed_body" : "pulka/pairing/needed_body", server.name),
@@ -103,7 +105,7 @@ void fetched(const library::Server& server, const std::shared_ptr<Loaded>& l, st
                         done(nullptr, left);
                         return;
                     }
-                    for (const library::Server& s : library::load_servers())
+                    for (const lantern_kit::Server& s : lantern_kit::load_servers())
                         if (s.id == copy.id) {
                             load(s, done);
                             return;
@@ -122,7 +124,7 @@ void fetched(const library::Server& server, const std::shared_ptr<Loaded>& l, st
     done(nullptr, f.why);
 }
 
-void open_editor(const library::Server& server, bool is_new, const std::function<void(const std::string&)>& saved)
+void open_editor(const lantern_kit::Server& server, bool is_new, const std::function<void(const std::string&)>& saved)
 {
     klog::info("library", "server editor opened ({})", is_new ? "new server" : "existing server");
     aurore::Application::pushActivity(new ServerActivity(server, is_new, [saved](const std::string& id) {
@@ -140,7 +142,7 @@ std::vector<Source> sources(uint64_t title_id)
         klog::verbose("library", "sources: no title id");
         return out;
     }
-    for (const library::Server& s : library::load_servers()) {
+    for (const lantern_kit::Server& s : lantern_kit::load_servers()) {
         const auto l = loaded(s.id);
         if (!l) {
             klog::verbose("library", "sources {:016X}: a server is not read yet", title_id);
@@ -209,7 +211,7 @@ bool loading()
     return s_loading;
 }
 
-void load(const library::Server& server, const Done& done)
+void load(const lantern_kit::Server& server, const Done& done)
 {
     s_waiting.push_back(done);
     if (s_loading) {
@@ -227,11 +229,11 @@ void load(const library::Server& server, const Done& done)
     const auto        atlas = popular_flow::signals();
     ui::in_background("library", [server, all, atlas]() {
         const auto            t_start = std::chrono::steady_clock::now();
-        lantern_app::Platform platform;
+        lantern_kit::Platform platform;
         auto                  l = std::make_shared<Loaded>();
         l->server = server;
         l->fetch = lantern_app::fetch(server, platform.env(), platform.store());
-        if (l->fetch.status == lantern_app::Status::Ok) {
+        if (l->fetch.status == lantern_kit::Status::Ok) {
             l->titles = library::group_titles(l->fetch.catalog);
             klog::debug("library", "{} item(s) grouped in {} title(s)", l->fetch.catalog.items.size(),
                         l->titles.size());
@@ -265,12 +267,12 @@ void add(const std::function<void(const std::string&)>& saved)
         klog::info("library", "add server refused: read-only mode");
         return;
     }
-    library::Server s;
-    s.id = library::new_server_id();
+    lantern_kit::Server s;
+    s.id = lantern_kit::new_server_id();
     open_editor(s, true, saved);
 }
 
-void edit(const library::Server& server, const std::function<void(const std::string&)>& saved)
+void edit(const lantern_kit::Server& server, const std::function<void(const std::string&)>& saved)
 {
     open_editor(server, false, saved);
 }
@@ -288,9 +290,9 @@ void discover(const std::function<void(const std::string&)>& saved)
     dialog->open();
     ui::in_background("discovery", [cancel, dialog, saved]() {
         std::string why;
-        std::vector<lantern_app::Found> found;
-        if (auto socket = lantern_app::BroadcastSocket::open()) found = lantern_app::discover(*socket, lantern_app::directed_broadcast().value_or(""));
-        else why = lantern_app::describe(socket.error());
+        std::vector<lantern_kit::Found> found;
+        if (auto socket = lantern_kit::BroadcastSocket::open()) found = lantern_kit::discover(*socket, lantern_kit::directed_broadcast().value_or(""));
+        else why = lantern_kit::describe(socket.error());
         klog::debug("library", "discovery: {} server(s) found{}", found.size(),
                     why.empty() ? "" : ", socket failed: " + why);
         aurore::sync([cancel, dialog, saved, found, why]() {
@@ -307,20 +309,21 @@ void discover(const std::function<void(const std::string&)>& saved)
                 return;
             }
             klog::info("library", "discovery: {} server(s) found", found.size());
-            std::vector<std::string> names, details;
-            for (const lantern_app::Found& d : found) {
-                names.push_back(d.name.empty() ? d.url : d.name);
-                details.push_back(d.url);
+            std::vector<std::string> names, details, icons;
+            for (const lantern_kit::Found& d : found) {
+                names.push_back(d.name.empty() ? text::short_url(d.url) : d.name);
+                details.push_back(text::short_url(d.url));
+                icons.emplace_back("server");
             }
             ui::pick("pulka/library/discover_pick"_i18n, names, 0, [found, saved](int i) {
-                const lantern_app::Found& d = found[(size_t)i];
+                const lantern_kit::Found& d = found[(size_t)i];
                 klog::info("library", "discovered server {} of {} picked", i + 1, found.size());
-                library::Server           s;
-                s.id = library::new_server_id();
+                lantern_kit::Server           s;
+                s.id = lantern_kit::new_server_id();
                 s.name = d.name;
                 s.lan_url = d.url;
                 open_editor(s, true, saved);
-            }, false, details);
+            }, false, details, icons);
         });
     });
 }

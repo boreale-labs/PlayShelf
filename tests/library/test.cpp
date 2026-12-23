@@ -1,12 +1,10 @@
-// source/library/: address resolution, title id kinds, the text a screen
-// shows of a server's, which address of a server is chosen, and whether two
-// addresses are of one origin.
+// source/library/catalog: address resolution, title id kinds, and the text a
+// screen shows of a server's.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <string>
 
 #include "check.h"
 #include "library/catalog.hpp"
-#include "library/server.hpp"
 
 using namespace library;
 
@@ -48,46 +46,11 @@ void test_titles()
     CHECK(display_text("a\xff\xc0\xaf" "b", 20) == "a\xef\xbf\xbd\xef\xbf\xbd\xef\xbf\xbd" "b");   // invalid, overlong
     CHECK(display_text("\xed\xa0\x80", 20) == "\xef\xbf\xbd\xef\xbf\xbd\xef\xbf\xbd");   // a surrogate
 }
-
-
-void test_endpoint()
-{
-    int        asked = 0;
-    const auto yes = [&](const std::string&) { return ++asked > 0; };
-    const auto no = [&](const std::string&) {
-        ++asked;
-        return false;
-    };
-    Endpoints e{"https://192.168.1.20:8443", "https://shelf.example.org", Connection::Auto};
-    CHECK(choose_endpoint(e, yes) == e.lan_url);
-    CHECK(choose_endpoint(e, no) == e.wan_url);
-    e.connection = Connection::Lan;
-    asked = 0;
-    CHECK(choose_endpoint(e, no) == e.lan_url && asked == 0);
-    e.connection = Connection::Wan;
-    CHECK(choose_endpoint(e, yes) == e.wan_url && asked == 0);
-    CHECK(choose_endpoint(Endpoints{"", "https://w", Connection::Lan}, yes) == "https://w");
-    CHECK(choose_endpoint(Endpoints{"https://l", "", Connection::Wan}, yes) == "https://l");
-}
-
-void test_same_origin()
-{
-    CHECK(same_origin("https://shelf.example/api/remote", "https://SHELF.example:443/files/a.nsp"));
-    CHECK(same_origin("https://192.168.1.5:8465/", "https://192.168.1.5:8465/files/a.nsp?x=1"));
-    CHECK(!same_origin("https://192.168.1.5:8465/", "https://192.168.1.5/files/a.nsp"));
-    CHECK(!same_origin("https://shelf.example/", "https://shelf.example.evil/a.nsp"));
-    CHECK(!same_origin("https://shelf.example/", "https://evil@other.example/a.nsp"));
-    CHECK(same_origin("https://shelf.example/", "https://me@shelf.example/a.nsp"));
-    CHECK(!same_origin("https://shelf.example/", "http://shelf.example/a.nsp"));
-    CHECK(!same_origin("", ""));
-}
 }   // namespace
 
 int main()
 {
     test_resolve();
     test_titles();
-    test_endpoint();
-    test_same_origin();
-    CHECK_DONE("library: addresses, title ids, endpoints and origins passed");
+    CHECK_DONE("library: addresses, title ids and shown text passed");
 }

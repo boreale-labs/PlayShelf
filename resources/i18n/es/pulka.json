@@ -26,8 +26,8 @@
         "edit_server": "Cambiar este servidor",
         "about_server": "Acerca de este servidor",
         "discover": "Buscar en esta red",
-        "discovering": "Buscando servidores de biblioteca en esta red…",
-        "discover_none": "Ningún servidor de biblioteca ha respondido en esta red. ¿Está encendido y en la misma red que la consola?",
+        "discovering": "Buscando servidores Lantern en esta red…",
+        "discover_none": "Ningún servidor Lantern ha respondido en esta red. ¿Está encendido y en la misma red que la consola? También puedes escribir su dirección.",
         "discover_failed": "No se ha podido explorar esta red",
         "discover_pick": "Servidores en esta red",
         "server": "Servidor",
@@ -82,7 +82,7 @@
         "delete": "Eliminar este servidor",
         "delete_body": "¿Eliminar {}? Esta consola olvida su emparejamiento con él.",
         "url_header": "La dirección del servidor (https://…)",
-        "https_only": "Solo una dirección https://: el catálogo y los paquetes deben llegar por una conexión verificada.",
+        "https_only": "Esta no es una dirección https://. Pulka solo habla con un servidor por una conexión segura.",
         "need_address": "Al menos una dirección https://, en esta red o por Internet.",
         "too_many": "16 servidores como máximo: elimina uno primero.",
         "save_failed": "No se han podido guardar los servidores",
@@ -129,8 +129,7 @@
         "needed_body": "Esta consola no ha iniciado sesión en {}. ¿Iniciar sesión ahora?",
         "closed": "tu sesión se ha cerrado",
         "closed_body": "Tu sesión en {} se ha cerrado: el servidor ya no acepta esta consola. ¿Iniciar sesión de nuevo?",
-        "again": "Iniciar sesión de nuevo",
-        "too_many": "Demasiadas solicitudes. Inténtalo de nuevo en {} s."
+        "again": "Iniciar sesión de nuevo"
     },
     "services": {
         "cheats": "Trucos",

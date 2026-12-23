@@ -14,8 +14,8 @@
 #include <mutex>
 #include <string>
 
-#include "lantern_app/session.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/session.hpp"
+#include "lantern_kit/servers.hpp"
 #include "util/server_space.hpp"
 
 namespace lantern_app
@@ -36,18 +36,18 @@ class MessagePages
 };
 
 // The newest messages, or with `before` (a message's id) the ones older than it.
-server_space::ConversationReply read_messages(const library::Server& server, Env& env, lantern::CredentialStore& store, MessagePages& pages,
+server_space::ConversationReply read_messages(const lantern_kit::Server& server, lantern_kit::Env& env, lantern::CredentialStore& store, MessagePages& pages,
                                               const std::string& before = "");
 
 // Writes to the people who run the server. `draft.key` is what makes the same
 // text sent again one message.
-server_space::SendReply send_message(const library::Server& server, Env& env, lantern::CredentialStore& store,
+server_space::SendReply send_message(const lantern_kit::Server& server, lantern_kit::Env& env, lantern::CredentialStore& store,
                                      const server_space::Draft& draft);
 
 // Read up to the message `id`, on every device of the account.
-bool mark_read(const library::Server& server, Env& env, lantern::CredentialStore& store, const std::string& id);
+bool mark_read(const lantern_kit::Server& server, lantern_kit::Env& env, lantern::CredentialStore& store, const std::string& id);
 
 // Takes a message out of the person's own view; false, with why.
-bool remove_message(const library::Server& server, Env& env, lantern::CredentialStore& store, const std::string& id, std::string* why);
+bool remove_message(const lantern_kit::Server& server, lantern_kit::Env& env, lantern::CredentialStore& store, const std::string& id, std::string* why);
 
 }   // namespace lantern_app

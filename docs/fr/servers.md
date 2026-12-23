@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 d62348ddfa46 -->
+<!-- translated from docs/servers.md, sha256 2ddde7abc500 -->
 # Serveurs de bibliothèque
 
 Pulka installe depuis un serveur de bibliothèque que vous faites tourner vous-même, sur un ordinateur ou un NAS, et qui parle [Lantern](https://lantern.boreale.dev) : il lit le catalogue du serveur, puis télécharge les paquets, chacun vérifié d'après la taille et le SHA-256 annoncés par le serveur. Jusqu'à 16 serveurs peuvent être gardés, chacun avec ses adresses.
@@ -40,7 +40,7 @@ Le jeton et la clé sont gardés dans `sd:/config/pulka/lantern.json`, scellés 
 
 **Messages**, dans la même pastille quand le serveur en accepte, sert à écrire à ceux qui le gèrent et à lire leurs réponses et leurs annonces. La cloche dit quand il y en a à lire, et l'écran en cherche de nouveaux toutes les 45 secondes tant qu'il est ouvert. Ce sont des textes simples : rien de ce qu'ils contiennent n'ouvre ni n'installe quoi que ce soit. Un message qui n'a pas pu partir reste à l'écran avec la raison, à renvoyer ou à modifier ; en retirer un ne l'enlève que de votre vue. Quand cette console n'a pas encore le droit de les lire, la cloche et l'écran proposent **Se reconnecter**. *Mon compte* est aussi dans *Préférences*, une fois connecté.
 
-**Connectée avant.** À la connexion, Pulka demande au serveur le catalogue, les cheats, les sauvegardes, les demandes, le compte et les messages ; le serveur accorde ce qu'il a et ce que vous acceptez. Un accès ne gagne aucun droit par la suite. Une console connectée avant que Pulka demande le compte marche comme avant, et la cloche propose **Se reconnecter** pour voir le compte ; si vous n'y touchez pas, rien d'autre ne change. Une fois la console reconnectée, son ancien accès est retiré du serveur.
+**Connectée avant.** À la connexion, Pulka demande au serveur le catalogue, les cheats, les sauvegardes, les demandes, le compte et les messages ; le serveur accorde ce qu'il a et ce que vous acceptez. Pulka demande aussi le droit d'y garder des sauvegardes chiffrées, sans s'en servir pour l'instant. Un accès ne gagne aucun droit par la suite. Une console connectée avant que Pulka demande le compte marche comme avant, et la cloche propose **Se reconnecter** pour voir le compte ; si vous n'y touchez pas, rien d'autre ne change. Une fois la console reconnectée, son ancien accès est retiré du serveur.
 
 ## Ce qu'un serveur offre
 

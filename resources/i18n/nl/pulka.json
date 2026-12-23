@@ -26,8 +26,8 @@
         "edit_server": "Deze server wijzigen",
         "about_server": "Over deze server",
         "discover": "Zoeken op dit netwerk",
-        "discovering": "Bibliotheekservers zoeken op dit netwerk…",
-        "discover_none": "Geen enkele bibliotheekserver heeft op dit netwerk geantwoord. Staat hij aan, en op hetzelfde netwerk als de console?",
+        "discovering": "Lantern-servers zoeken op dit netwerk…",
+        "discover_none": "Geen enkele Lantern-server heeft op dit netwerk geantwoord. Staat hij aan, en op hetzelfde netwerk als de console? Je kunt ook zijn adres invoeren.",
         "discover_failed": "Dit netwerk kon niet worden doorzocht",
         "discover_pick": "Servers op dit netwerk",
         "server": "Server",
@@ -82,7 +82,7 @@
         "delete": "Deze server verwijderen",
         "delete_body": "{} verwijderen? Deze console vergeet de koppeling ermee.",
         "url_header": "Het adres van de server (https://…)",
-        "https_only": "Alleen een https://-adres: de catalogus en de pakketten moeten via een gecontroleerde verbinding komen.",
+        "https_only": "Dit is geen https://-adres. Pulka praat alleen via een beveiligde verbinding met een server.",
         "need_address": "Minstens één https://-adres, op dit netwerk of via internet.",
         "too_many": "Maximaal 16 servers: verwijder er eerst een.",
         "save_failed": "De servers konden niet worden opgeslagen",
@@ -129,8 +129,7 @@
         "needed_body": "Deze console is niet ingelogd bij {}. Nu inloggen?",
         "closed": "je sessie is gesloten",
         "closed_body": "Je sessie bij {} is gesloten: de server accepteert deze console niet meer. Opnieuw inloggen?",
-        "again": "Opnieuw inloggen",
-        "too_many": "Te veel verzoeken. Probeer het over {} s opnieuw."
+        "again": "Opnieuw inloggen"
     },
     "services": {
         "cheats": "Cheats",

@@ -16,7 +16,7 @@
 #include "action/titledb_flow.hpp"
 #include "core/saves.h"
 #include "lantern_app/services.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "library/services.hpp"
 #include "library/titles.hpp"
 #include "saves/archive.hpp"
@@ -115,7 +115,7 @@ void install_cheats(const Loaded& l, const std::vector<library::Cheat>& chosen, 
         klog::debug("cheats", "install: nothing done (read-only refusal or {} chosen)", chosen.size());
         return;
     }
-    const library::Server link = l->server;
+    const lantern_kit::Server link = l->server;
     klog::info("cheats", "installing {} cheat build(s)", chosen.size());
     auto                b = busy("pulka/services/cheats_installing"_i18n, false);
     ui::in_background("cheats", [b, link, chosen, after]() {
@@ -152,7 +152,7 @@ void install_cheats(const Loaded& l, const std::vector<library::Cheat>& chosen, 
 
 void view_cheat(const Loaded& l, const library::Cheat& c)
 {
-    const library::Server link = l->server;
+    const lantern_kit::Server link = l->server;
     auto                b = busy("pulka/services/cheat_reading"_i18n, true);
     klog::debug("cheats", "view {:016X} build {}", c.title_id, c.build_id);
     ui::in_background("cheat", [b, link, c]() {
@@ -274,7 +274,7 @@ void open_saves(const Loaded& l, const CoreSaveUser& user, uint64_t only);
 void game_saves(const Loaded& l, const std::shared_ptr<const SaveData>& d, uint64_t title_id);
 
 // On a worker thread: the games `user` has a save of, and the server's backups.
-std::shared_ptr<const SaveData> read_saves(const library::Server& link, const CoreSaveUser& user)
+std::shared_ptr<const SaveData> read_saves(const lantern_kit::Server& link, const CoreSaveUser& user)
 {
     auto d = std::make_shared<SaveData>();
     d->user = user;
@@ -302,7 +302,7 @@ std::string backup_label(const library::SaveBackup& s)
 
 void back_up(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const std::string& note)
 {
-    const library::Server link = l->server;
+    const lantern_kit::Server link = l->server;
     const uint32_t        version = installed_version(title_id);
     klog::info("saves", "backup of {:016X} started (game version {}, note {})", title_id, version, note.empty() ? "no" : "yes");
     auto                  b = busy(aurore::getStr("pulka/services/save_sending", game_name(*l, title_id)), true);
@@ -359,7 +359,7 @@ void restore(const Loaded& l, const CoreSaveUser& user, const library::SaveBacku
         klog::debug("saves", "restore: refused, read-only mode");
         return;
     }
-    const library::Server link = l->server;
+    const lantern_kit::Server link = l->server;
     const std::string   name = game_name(*l, backup.title_id, backup.title_name);
     klog::info("saves", "restore of {:016X} started ({} bytes)", backup.title_id, backup.size);
     auto                b = busy(aurore::getStr("pulka/services/save_restoring", name), false);
@@ -431,7 +431,7 @@ void remove_backup(const Loaded& l, const CoreSaveUser& user, const library::Sav
 {
     ui::confirm_danger(aurore::getStr("pulka/services/save_delete_body", backup_label(backup)),
                        "pulka/services/save_delete"_i18n, [l, user, backup]() {
-                           const library::Server link = l->server;
+                           const lantern_kit::Server link = l->server;
                            klog::info("saves", "deleting a server backup of {:016X}", backup.title_id);
                            auto                b = busy("pulka/services/save_deleting"_i18n, false);
                            ui::in_background("save delete", [b, link, backup, l, user]() {
@@ -539,7 +539,7 @@ void games_with_saves(const Loaded& l, const std::shared_ptr<const SaveData>& d)
 
 void open_saves(const Loaded& l, const CoreSaveUser& user, uint64_t only)
 {
-    const library::Server link = l->server;
+    const lantern_kit::Server link = l->server;
     auto                b = busy("pulka/services/saves_reading"_i18n, true);
     klog::debug("saves", "open saves (game filter {:016X})", only);
     ui::in_background("saves", [b, link, user, only, l]() {
@@ -559,7 +559,7 @@ void open_saves(const Loaded& l, const CoreSaveUser& user, uint64_t only)
 
 void ask_for(const Loaded& l, uint64_t id)
 {
-    const library::Server link = l->server;
+    const lantern_kit::Server link = l->server;
     auto                b = busy("pulka/services/request_sending"_i18n, false);
     klog::info("services", "requesting title {:016X} from the server", id);
     ui::in_background("request", [b, link, id]() {
@@ -628,7 +628,7 @@ std::string status_text(const std::string& status)
 
 bool offered(const library_flow::Loaded& l)
 {
-    return l.fetch.status == lantern_app::Status::Ok && (l.fetch.cheats || l.fetch.saves || l.fetch.requests);
+    return l.fetch.status == lantern_kit::Status::Ok && (l.fetch.cheats || l.fetch.saves || l.fetch.requests);
 }
 
 std::vector<Choice> game_choices(const Loaded& l, uint64_t title_id)
@@ -651,7 +651,7 @@ void cheats(const Loaded& l, uint64_t title_id)
 {
     if (!l) return;
     klog::info("cheats", "opening the cheats of {}", title_id ? title_id::text(title_id) : std::string("all games"));
-    const library::Server link = l->server;
+    const lantern_kit::Server link = l->server;
     auto                b = busy("pulka/services/cheats_reading"_i18n, true);
     ui::in_background("cheats", [b, link, l, title_id]() {
         std::vector<library::Cheat> list;
@@ -725,7 +725,7 @@ void requests(const Loaded& l)
 {
     if (!l) return;
     klog::info("services", "opening the title requests");
-    const library::Server link = l->server;
+    const lantern_kit::Server link = l->server;
     auto                b = busy("pulka/services/requests_reading"_i18n, true);
     ui::in_background("requests", [b, link, l]() {
         std::vector<library::TitleRequest> list;

@@ -30,7 +30,7 @@
 #include "activity/tabs.hpp"
 #include "library/rows.hpp"
 #include "library/seen.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "tab/library_tab.hpp"
 #include "titledb/nlib.hpp"
 #include "ui/ui.hpp"
@@ -145,7 +145,7 @@ bool on_console(const insights::Pick& p)
 std::string key_of(const insights::Snapshot& s)
 {
     std::string key = std::format("{} {} {} {} {} {} {} {} {} {}|", s.console_games, s.server_games, s.updates, s.dlcs,
-                                  s.downloads, s.space.free / 100000000, s.loading, library::load_servers().size(),
+                                  s.downloads, s.space.free / 100000000, s.loading, lantern_kit::load_servers().size(),
                                   popular_flow::size(), config::get().nlib_api) +
                       std::to_string(homebrew_flow::updates_count()) + "|";
     for (const auto* list : { &s.to_get, &s.added, &s.month, &s.newest }) {
@@ -234,7 +234,7 @@ void HomeTab::build(bool force)
     this->charts_chip = nullptr;
     this->generation++;
 
-    if (!s.console_games && library::load_servers().empty()) {
+    if (!s.console_games && lantern_kit::load_servers().empty()) {
         klog::debug("home", "no game and no server: welcome shown");
         return this->add_welcome();
     }

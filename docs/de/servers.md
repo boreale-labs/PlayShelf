@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 d62348ddfa46 -->
+<!-- translated from docs/servers.md, sha256 2ddde7abc500 -->
 # Bibliotheksserver
 
 Pulka installiert von einem Bibliotheksserver, den Sie selbst betreiben, auf einem Computer oder einem NAS, und der [Lantern](https://lantern.boreale.dev) spricht: Es liest den Katalog des Servers und lädt dann die Pakete von dort herunter, jedes geprüft gegen die Größe und die SHA-256, die der Server angekündigt hat. Bis zu 16 Server können gespeichert werden, jeder mit seiner eigenen Adresse.
@@ -40,7 +40,7 @@ Das Token und der Schlüssel liegen in `sd:/config/pulka/lantern.json`, für die
 
 **Nachrichten**, unter derselben Schaltfläche, wenn der Server welche annimmt: Hier schreiben Sie den Betreibern des Servers und lesen ihre Antworten und Ankündigungen. Die Glocke sagt, wenn welche ungelesen sind, und solange der Bildschirm offen ist, sucht er alle 45 Sekunden nach neuen. Es ist reiner Text: Nichts darin öffnet oder installiert etwas. Eine Nachricht, die nicht gesendet werden konnte, bleibt mit dem Grund auf dem Bildschirm und lässt sich erneut senden oder ändern; entfernen Sie eine, verschwindet sie nur aus Ihrer Ansicht. Darf diese Konsole sie noch nicht lesen, bieten die Glocke und der Bildschirm **Erneut anmelden** an. *Mein Konto* steht nach der Anmeldung auch in den *Optionen*.
 
-**Früher angemeldet.** Bei der Anmeldung bittet Pulka den Server um den Katalog, die Cheats, die Spielstände, die Anfragen, das Konto und die Nachrichten; der Server gewährt, was er hat und dem Sie zustimmen. Ein Zugang bekommt später keine Rechte dazu. Eine Konsole, die sich angemeldet hat, bevor Pulka nach dem Konto fragte, funktioniert wie bisher, und die Glocke bietet **Erneut anmelden** an, um das Konto zu sehen; lassen Sie es, ändert sich sonst nichts. Nach der erneuten Anmeldung wird der alte Zugang auf dem Server entzogen.
+**Früher angemeldet.** Bei der Anmeldung bittet Pulka den Server um den Katalog, die Cheats, die Spielstände, die Anfragen, das Konto und die Nachrichten; der Server gewährt, was er hat und dem Sie zustimmen. Pulka bittet auch darum, dort verschlüsselte Sicherungen ablegen zu dürfen, nutzt das aber noch nicht. Ein Zugang bekommt später keine Rechte dazu. Eine Konsole, die sich angemeldet hat, bevor Pulka nach dem Konto fragte, funktioniert wie bisher, und die Glocke bietet **Erneut anmelden** an, um das Konto zu sehen; lassen Sie es, ändert sich sonst nichts. Nach der erneuten Anmeldung wird der alte Zugang auf dem Server entzogen.
 
 ## Was ein Server anbietet
 

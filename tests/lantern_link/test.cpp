@@ -15,6 +15,7 @@
 #include "lantern_app/nup_place.hpp"
 #include "lantern_app/package.hpp"
 #include "lantern_app/range_source.hpp"
+#include "lantern_kit/platform.hpp"
 #include "temp_dir.hpp"
 
 using namespace lantern_app;
@@ -96,7 +97,7 @@ struct Store final : lantern::CredentialStore
 }   // namespace
 
 // The platform's part, as on a PC: a transport for each lane, with its trust.
-namespace lantern_app
+namespace lantern_kit
 {
 Platform::Platform()
 {
@@ -115,13 +116,13 @@ Platform::Lane Platform::lane()
     return lane;
 }
 void Platform::close_idle() {}
-}   // namespace lantern_app
+}   // namespace lantern_kit
 
 namespace
 {
-library::Server shelf()
+lantern_kit::Server shelf()
 {
-    library::Server s;
+    lantern_kit::Server s;
     s.id = "s1";
     s.lan_url = "https://shelf.example.org/";
     s.uid = UID;
@@ -131,7 +132,7 @@ library::Server shelf()
 struct World
 {
     Server   server;
-    Platform platform;
+    lantern_kit::Platform platform;
     World()
     {
         s_server = &server;

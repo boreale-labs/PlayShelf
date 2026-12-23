@@ -14,7 +14,7 @@
 
 #include <aurore/cadran/ui/guarded.hpp>
 
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 
 class ServerActivity : public aurore::Activity
 {
@@ -22,7 +22,7 @@ class ServerActivity : public aurore::Activity
     CONTENT_FROM_XML_RES("activity/server.xml");
 
     // `is_new`: not yet in servers.json (added, or found on this network).
-    ServerActivity(library::Server server, bool is_new, std::function<void(const std::string& id)> saved);
+    ServerActivity(lantern_kit::Server server, bool is_new, std::function<void(const std::string& id)> saved);
 
     void onContentAvailable() override;
 
@@ -36,7 +36,7 @@ class ServerActivity : public aurore::Activity
     // An address asked with the keyboard: kept when https://, "" clears it.
     void ask_url(std::string* url);
 
-    library::Server server;
+    lantern_kit::Server server;
     bool            is_new;
     std::function<void(const std::string&)> saved;
     ui::Alive                               alive = ui::make_alive();

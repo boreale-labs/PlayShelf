@@ -1,0 +1,163 @@
+// Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "lantern_app/fetch.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <utility>
+
+#include "lantern_app/catalog_map.hpp"
+#include "util/klog.hpp"
+
+namespace lantern_app
+{
+using namespace lantern_kit;
+
+namespace
+{
+constexpr uint32_t APPS_PER_PAGE = 200;
+constexpr size_t    MAX_SHEETS = 300;   // games whose sheet is asked after the catalogue (BATCH at a time)
+constexpr size_t    BATCH = 100;        // § 7.2: ids per request
+constexpr int      MAX_PAGES = 1000;   // MAX_ITEMS at APPS_PER_PAGE, with room
+
+long long ms_since(std::chrono::steady_clock::time_point t0)
+{
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+}
+}   // namespace
+
+bool has_scope(std::span<const lantern::String> scopes, std::string_view scope)
+{
+    return std::ranges::any_of(scopes, [&](const lantern::String& s) { return std::string_view(s) == scope; });
+}
+
+bool may_gain_account(const lantern_kit::Server& server, const lantern::Client& client)
+{
+    return client.offers(lantern::Family::account) > 0 && !has_scope(client.server()->account.scopes, "account")
+           && std::ranges::find(server.asked, "account") == server.asked.end();
+}
+
+bool may_gain_messages(const lantern_kit::Server& server, lantern::Client& client)
+{
+    const auto& mine = client.server()->account.scopes;
+    if (client.offers(lantern::Family::messages) == 0 || has_scope(mine, "messages")) return false;
+    if (std::ranges::find(server.asked, "messages") == server.asked.end()) return true;
+    // Asked for and refused, unless the account was given it since.
+    if (client.offers(lantern::Family::account) == 0 || !has_scope(mine, "account")) return false;
+    const auto account = client.account();
+    if (!account) klog::debug("lantern", "messages: the account's rights not read: {}", plain(account.error()));
+    return account && *account && has_scope((**account).scopes, "messages");
+}
+
+Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialStore& store)
+{
+    Fetched f;
+    const auto t0 = std::chrono::steady_clock::now();
+    klog::debug("lantern", "fetch: catalogue start");
+    Connected c = connect(server, env, store);
+    f.status   = c.status;
+    f.why      = c.why;
+    f.endpoint = c.endpoint;
+    f.on_lan   = c.on_lan;
+    f.name     = c.name;
+    f.uid      = c.uid;
+    if (c.status != Status::Ok) {
+        klog::debug("lantern", "fetch: stopped, not connected");
+        return f;
+    }
+    f.status = Status::Failed;
+    lantern::Client& client = *c.client;
+    f.catalog.motd = library::display_text(std::string(client.server()->motd), 512);
+    f.cheats   = client.offers(lantern::Family::cheats) > 0;
+    f.saves    = client.offers(lantern::Family::saves) > 0;
+    f.requests = client.offers(lantern::Family::requests) > 0;
+    f.account  = client.offers(lantern::Family::account) > 0;
+    f.account_again = may_gain_account(server, client);
+    klog::debug("lantern", "fetch: offers cheats={} saves={} requests={} account={} (to sign in again for: {})", f.cheats, f.saves,
+                f.requests, f.account, f.account_again);
+
+    AppIndex index;
+    lantern::AppsQuery query;
+    query.page_size = APPS_PER_PAGE;
+    std::string cursor;
+    for (int page = 0; page < MAX_PAGES; page++) {
+        query.cursor = cursor;
+        const auto p0   = std::chrono::steady_clock::now();
+        const auto apps = client.apps(query);
+        if (!apps) {
+            f.why = describe(apps.error());
+            if (session_closed(apps.error())) f.status = Status::Closed;
+            klog::warn("lantern", "fetch: apps page {} failed: {}", page, f.why);
+            return f;
+        }
+        if (!*apps) {
+            f.why = "the server lists its apps in a newer version than this one reads";
+            klog::warn("lantern", "fetch: {}", f.why);
+            return f;
+        }
+        add_apps(f.catalog, index, (*apps)->items, f.endpoint);
+        klog::verbose("lantern", "fetch: apps page {} -> {} items in {} ms (total {})", page, (*apps)->items.size(),
+                      ms_since(p0), f.catalog.items.size());
+        cursor.assign((*apps)->next);
+        if (cursor.empty() || f.catalog.truncated) break;
+    }
+    if (!cursor.empty()) f.catalog.truncated = true;
+    klog::debug("lantern", "fetch: {} items, truncated={}, {} ms", f.catalog.items.size(), f.catalog.truncated,
+                ms_since(t0));
+
+    if (client.offers(lantern::Family::sections) > 0) {
+        const auto sections = client.sections();
+        if (sections && *sections) {
+            add_sections(f.catalog, index, (*sections)->sections);
+            klog::debug("lantern", "fetch: {} sections", (*sections)->sections.size());
+        } else {
+            klog::warn("lantern", "fetch: sections unavailable, left out");
+        }
+    }
+    // The sheets of the first games (name, publisher, date, genres, icon): a
+    // failure only leaves them out, the catalogue is read.
+    if (client.offers(lantern::Family::titles) > 0) {
+        std::vector<std::string> ids;
+        for (const library::Item& item : f.catalog.items) {
+            if (ids.size() >= MAX_SHEETS) break;
+            char hex[17];
+            std::snprintf(hex, sizeof hex, "%016llx", (unsigned long long)library::base_of(item.title_id));
+            if (std::ranges::find(ids, hex) == ids.end()) ids.emplace_back(hex);
+        }
+        for (size_t at = 0; at < ids.size(); at += BATCH) {
+            std::vector<std::string_view> batch;
+            for (size_t i = at; i < ids.size() && i < at + BATCH; i++) batch.emplace_back(ids[i]);
+            const auto sheets = client.titles(batch);
+            if (!sheets || !*sheets) {
+                klog::warn("lantern", "fetch: sheets batch at {} unavailable, the rest left out", at);
+                break;
+            }
+            add_titles(f.catalog, f.titles, (*sheets)->titles, f.endpoint);
+            klog::verbose("lantern", "fetch: sheets batch at {}: {} of {} asked", at, (*sheets)->titles.size(),
+                          batch.size());
+        }
+        klog::debug("lantern", "fetch: sheets asked for {} games", ids.size());
+    }
+    // How many messages wait: a failure only leaves them out.
+    if (client.offers(lantern::Family::messages) > 0) {
+        f.messages_again = may_gain_messages(server, client);
+        f.messages       = f.messages_again || has_scope(client.server()->account.scopes, "messages");
+        if (f.messages && !f.messages_again) {
+            lantern::PageQuery newest;
+            newest.page_size = 1;
+            const auto page = client.messages(newest);
+            if (page && *page) {
+                f.unread = (int)std::min<uint64_t>((*page)->unread, 9999);
+                if (!(*page)->items.empty()) f.newest_message = std::string((*page)->items.front().id);
+            } else {
+                klog::warn("lantern", "fetch: messages left out: {}", page ? "a newer version" : plain(page.error()));
+            }
+        }
+        klog::debug("lantern", "fetch: messages={} (to sign in again for: {}), {} unread", f.messages, f.messages_again, f.unread);
+    }
+    f.status = Status::Ok;
+    klog::info("lantern", "catalogue fetched: {} items, {} ms", f.catalog.items.size(), ms_since(t0));
+    return f;
+}
+
+}   // namespace lantern_app

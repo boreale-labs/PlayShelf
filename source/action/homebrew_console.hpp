@@ -13,7 +13,7 @@
 
 #include "homebrew/console_check.hpp"
 #include "lantern_app/homebrew_map.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 
 namespace homebrew_console
 {
@@ -29,7 +29,7 @@ struct Checked
 
 // Entry `index` of `list` against `console`. Reads from the network, so never
 // on the UI thread.
-Checked check(const library::Server& server, const lantern_app::HomebrewList& list, size_t index, homebrew::Console console);
+Checked check(const lantern_kit::Server& server, const lantern_app::HomebrewList& list, size_t index, homebrew::Console console);
 
 enum class Answer { No, Anyway, Other };
 

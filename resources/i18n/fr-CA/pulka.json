@@ -26,8 +26,8 @@
         "edit_server": "Modifier ce serveur",
         "about_server": "À propos de ce serveur",
         "discover": "Chercher sur ce réseau",
-        "discovering": "Recherche de serveurs de bibliothèque sur ce réseau…",
-        "discover_none": "Aucun serveur de bibliothèque n'a répondu sur ce réseau. Est-il allumé, et sur le même réseau que la console ?",
+        "discovering": "Recherche de serveurs Lantern sur ce réseau…",
+        "discover_none": "Aucun serveur Lantern n'a répondu sur ce réseau. Est-il allumé, et sur le même réseau que la console ? Vous pouvez aussi saisir son adresse.",
         "discover_failed": "Ce réseau n'a pas pu être exploré",
         "discover_pick": "Serveurs sur ce réseau",
         "server": "Serveur",
@@ -82,7 +82,7 @@
         "delete": "Supprimer ce serveur",
         "delete_body": "Supprimer {} ? Cette console oublie son appairage avec lui.",
         "url_header": "L'adresse du serveur (https://…)",
-        "https_only": "Seulement une adresse https:// : le catalogue et les paquets doivent venir par une connexion vérifiée.",
+        "https_only": "Ce n'est pas une adresse https://. Pulka ne parle à un serveur que par une connexion sécurisée.",
         "need_address": "Au moins une adresse https://, sur ce réseau ou par Internet.",
         "too_many": "16 serveurs au plus : supprimez-en un d'abord.",
         "save_failed": "Les serveurs n'ont pas pu être enregistrés",
@@ -129,8 +129,7 @@
         "needed_body": "Cette console n'est pas connectée à {}. Se connecter maintenant ?",
         "closed": "votre session a été fermée",
         "closed_body": "Votre session sur {} a été fermée : le serveur n'accepte plus cette console. Se reconnecter ?",
-        "again": "Se reconnecter",
-        "too_many": "Trop de demandes. Réessayez dans {} s."
+        "again": "Se reconnecter"
     },
     "services": {
         "cheats": "Cheats",

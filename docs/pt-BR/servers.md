@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 d62348ddfa46 -->
+<!-- translated from docs/servers.md, sha256 2ddde7abc500 -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você mesmo mantém, em um computador ou um NAS, e que fale [Lantern](https://lantern.boreale.dev): ele lê o catálogo do servidor e depois baixa os pacotes dele, cada um conferido com o tamanho e o SHA-256 que o servidor anunciou. Até 16 servidores podem ser guardados, cada um com o seu endereço.
@@ -40,7 +40,7 @@ O token e a chave ficam em `sd:/config/pulka/lantern.json`, selados para este co
 
 **Mensagens**, no mesmo botão quando o servidor as aceita, serve para escrever a quem o administra e ler as respostas e os anúncios. O sino avisa quando há alguma não lida, e a tela procura novas a cada 45 segundos enquanto está aberta. São texto simples: nada nelas abre ou instala coisa alguma. Uma mensagem que não pôde ser enviada fica na tela com o motivo, para enviar de novo ou alterar; remover uma a tira só da sua visão. Se este console ainda não pode lê-las, o sino e a tela oferecem **Entrar de novo**. *Minha conta* também fica nas *Preferências*, depois de entrar.
 
-**Sessão iniciada antes.** Ao entrar, o Pulka pede ao servidor o catálogo, os cheats, os saves, os pedidos, a conta e as mensagens; o servidor concede o que tem e o que você aceita. Um acesso não ganha direitos depois. Um console que entrou antes de o Pulka pedir a conta continua funcionando como antes, e o sino oferece **Entrar de novo** para vê-la; se você não fizer isso, nada mais muda. Depois de entrar de novo, o acesso antigo é retirado do servidor.
+**Sessão iniciada antes.** Ao entrar, o Pulka pede ao servidor o catálogo, os cheats, os saves, os pedidos, a conta e as mensagens; o servidor concede o que tem e o que você aceita. O Pulka também pede para guardar lá backups criptografados, o que ainda não faz. Um acesso não ganha direitos depois. Um console que entrou antes de o Pulka pedir a conta continua funcionando como antes, e o sino oferece **Entrar de novo** para vê-la; se você não fizer isso, nada mais muda. Depois de entrar de novo, o acesso antigo é retirado do servidor.
 
 ## O que um servidor oferece
 

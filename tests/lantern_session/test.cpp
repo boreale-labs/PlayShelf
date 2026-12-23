@@ -1,4 +1,4 @@
-// source/lantern_app/session.cpp over a scripted network: the address chosen
+// source/lantern_app/fetch.cpp, and the kit's session under it, over a scripted network: the address chosen
 // (LAN, else WAN), a server not paired yet, a paired one read page by page
 // (items and sections), another server answering at a known address.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -6,9 +6,11 @@
 #include <map>
 
 #include "check.h"
-#include "lantern_app/session.hpp"
+#include "lantern_app/fetch.hpp"
+#include "lantern_kit/session.hpp"
 
 using namespace lantern_app;
+using namespace lantern_kit;
 
 namespace
 {
@@ -117,9 +119,9 @@ struct World
     Env env{ net, trust, random, clock, "Pulka/test", "switch", "" };
 };
 
-library::Server server(const char* lan, const char* wan, const char* uid)
+Server server(const char* lan, const char* wan, const char* uid)
 {
-    library::Server s;
+    Server s;
     s.id = "0123456789abcdef";
     s.name = "Shelf";
     s.lan_url = lan;
@@ -249,7 +251,7 @@ void test_down_and_no_address()
     World w;
     w.net.respond = [](const std::string&) { return Reply{0, "", true}; };
     CHECK(fetch(server("", "https://wan.example.org", "u-1"), w.env, w.store).status == Status::Failed);
-    library::Server s = server("", "", "u-1");
+    Server s = server("", "", "u-1");
     CHECK(fetch(s, w.env, w.store).why == "the server has no https:// address");
 }
 

@@ -14,14 +14,14 @@
 #include "homebrew/install.hpp"
 #include "lantern_app/homebrew_map.hpp"
 #include "lantern_app/port_data.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 
 namespace homebrew_flow
 {
 
 struct Loaded
 {
-    library::Server           server;
+    lantern_kit::Server           server;
     lantern_app::HomebrewList list;
 };
 
@@ -31,7 +31,7 @@ std::shared_ptr<const Loaded> loaded();
 // Reads `server`'s homebrew; `done` on the UI thread with it, or nullptr and
 // why not. Asked while another read runs, it gets that read's answer (which
 // may be another server's).
-void load(const library::Server& server, const std::function<void(std::shared_ptr<const Loaded>, std::string)>& done);
+void load(const lantern_kit::Server& server, const std::function<void(std::shared_ptr<const Loaded>, std::string)>& done);
 
 // Reads the first paired server's homebrew in the background (the rail's
 // badge counts its updates before the tab is opened); nothing when none.

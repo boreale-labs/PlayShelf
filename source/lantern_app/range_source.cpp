@@ -8,6 +8,8 @@
 
 namespace lantern_app
 {
+using namespace lantern_kit;
+
 namespace
 {
 constexpr int                       TRIES = 4;            // of a request that brings nothing

@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 d62348ddfa46 -->
+<!-- translated from docs/servers.md, sha256 2ddde7abc500 -->
 # Server della libreria
 
 Pulka installa da un server della libreria che gestisci tu, su un computer o un NAS, e che parla [Lantern](https://lantern.boreale.dev): legge il catalogo del server, poi ne scarica i pacchetti, ciascuno verificato rispetto alla dimensione e allo SHA-256 che il server ha annunciato. Si possono conservare fino a 16 server, ciascuno con il proprio indirizzo.
@@ -40,7 +40,7 @@ Il token e la chiave sono conservati in `sd:/config/pulka/lantern.json`, sigilla
 
 **Messaggi**, nello stesso pulsante quando il server li accetta, serve a scrivere a chi lo gestisce e a leggerne le risposte e gli annunci. La campanella avvisa quando ce ne sono da leggere, e la schermata ne cerca di nuovi ogni 45 secondi finché è aperta. Sono testo semplice: niente di ciò che contengono apre o installa qualcosa. Un messaggio che non è partito resta sulla schermata con il motivo, da inviare di nuovo o modificare; rimuoverne uno lo toglie solo dalla tua vista. Se questa console non può ancora leggerli, la campanella e la schermata propongono **Accedi di nuovo**. *Il mio account* è anche nelle *Preferenze*, una volta fatto l'accesso.
 
-**Accesso fatto prima.** All'accesso, Pulka chiede al server il catalogo, i cheat, i salvataggi, le richieste, l'account e i messaggi; il server concede ciò che ha e ciò che accetti. Un accesso non guadagna diritti in seguito. Una console che ha fatto l'accesso prima che Pulka chiedesse l'account continua a funzionare come prima, e la campanella propone **Accedi di nuovo** per vederlo; se lasci stare, non cambia altro. Fatto di nuovo l'accesso, quello vecchio viene ritirato dal server.
+**Accesso fatto prima.** All'accesso, Pulka chiede al server il catalogo, i cheat, i salvataggi, le richieste, l'account e i messaggi; il server concede ciò che ha e ciò che accetti. Pulka chiede anche di potervi conservare backup cifrati, cosa che non fa ancora. Un accesso non guadagna diritti in seguito. Una console che ha fatto l'accesso prima che Pulka chiedesse l'account continua a funzionare come prima, e la campanella propone **Accedi di nuovo** per vederlo; se lasci stare, non cambia altro. Fatto di nuovo l'accesso, quello vecchio viene ritirato dal server.
 
 ## Cosa offre un server
 

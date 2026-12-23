@@ -22,7 +22,7 @@
 #include "kit_text.hpp"
 #include "lantern_app/account.hpp"
 #include "lantern_app/messages.hpp"
-#include "lantern_app/platform.hpp"
+#include "lantern_kit/platform.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/title_id.hpp"
@@ -43,7 +43,7 @@ std::map<std::string, std::string> s_read;
 // stream of the server's events is kept (SPEC.md § 18).
 constexpr int LOOK_EVERY = 45;
 
-server_space::Server known(const library::Server& server)
+server_space::Server known(const lantern_kit::Server& server)
 {
     {
         const std::lock_guard hold(s_lock);
@@ -51,21 +51,21 @@ server_space::Server known(const library::Server& server)
     }
     server_space::Server s;
     s.name    = server.name;
-    s.address = text::short_url(server.lan_url.empty() || server.connection == library::Connection::Wan
+    s.address = text::short_url(server.lan_url.empty() || server.connection == lantern_kit::Connection::Wan
                                     ? (server.wan_url.empty() ? server.lan_url : server.wan_url)
                                     : server.lan_url);
     return s;
 }
 
 // `id`'s entry as servers.json has it now: signing in changed it.
-library::Server current(const library::Server& server)
+lantern_kit::Server current(const lantern_kit::Server& server)
 {
-    const auto all = library::load_servers();
-    if (const library::Server* s = library::find_server(all, server.id)) return *s;
+    const auto all = lantern_kit::load_servers();
+    if (const lantern_kit::Server* s = lantern_kit::find_server(all, server.id)) return *s;
     return server;
 }
 
-void changed_to(const library::Server& server, const Changed& changed, bool signed_in)
+void changed_to(const lantern_kit::Server& server, const Changed& changed, bool signed_in)
 {
     library_flow::forget(server.id);
     if (changed) return changed(signed_in);
@@ -97,30 +97,30 @@ void name_games(server_space::ConversationReply* reply, const library_flow::Load
 bool has_messages(const library_flow::Loaded* data) { return data && data->fetch.messages; }
 }   // namespace
 
-void open(const library::Server& server, Changed changed)
+void open(const lantern_kit::Server& server, Changed changed)
 {
     klog::info("account", "account of a server opened, signed in {}", !server.uid.empty());
     ServerAccountActivity::Service service;
     service.server = known(server);
     service.load   = [server, data = library_flow::loaded(server.id)]() {
-        lantern_app::Platform      platform;
+        lantern_kit::Platform      platform;
         server_space::AccountReply reply = lantern_app::read_account(current(server), platform.env(), platform.store());
         if (reply.account.activity)
             for (server_space::Activity& a : *reply.account.activity) name_game(&a.subject, data.get());
         return reply;
     };
     service.sign_out = [server]() {
-        lantern_app::Platform               platform;
+        lantern_kit::Platform               platform;
         ServerAccountActivity::SignOutReply reply;
-        switch (lantern_app::sign_out(current(server), platform.env(), platform.store(), &reply.detail)) {
-            case lantern_app::SignedOut::Everywhere: reply.how = ServerAccountActivity::SignedOut::EVERYWHERE; break;
-            case lantern_app::SignedOut::HereOnly: reply.how = ServerAccountActivity::SignedOut::HERE_ONLY; break;
-            case lantern_app::SignedOut::Failed: reply.how = ServerAccountActivity::SignedOut::FAILED; break;
+        switch (lantern_kit::sign_out(current(server), platform.env(), platform.store(), &reply.detail)) {
+            case lantern_kit::SignedOut::Everywhere: reply.how = ServerAccountActivity::SignedOut::EVERYWHERE; break;
+            case lantern_kit::SignedOut::HereOnly: reply.how = ServerAccountActivity::SignedOut::HERE_ONLY; break;
+            case lantern_kit::SignedOut::Failed: reply.how = ServerAccountActivity::SignedOut::FAILED; break;
         }
         return reply;
     };
     service.clear_activity = [server](std::string* why) {
-        lantern_app::Platform platform;
+        lantern_kit::Platform platform;
         return lantern_app::clear_activity(current(server), platform.env(), platform.store(), why);
     };
     service.sign_in_again = [server, changed]() { sign_in_again(server, changed); };
@@ -135,17 +135,17 @@ void open(const library::Server& server, Changed changed)
 
 void choose()
 {
-    std::vector<library::Server> signed_in = library::load_servers();
-    std::erase_if(signed_in, [](const library::Server& s) { return s.uid.empty(); });
+    std::vector<lantern_kit::Server> signed_in = lantern_kit::load_servers();
+    std::erase_if(signed_in, [](const lantern_kit::Server& s) { return s.uid.empty(); });
     klog::debug("account", "account asked for: {} server(s) signed in to", signed_in.size());
     if (signed_in.empty()) return;
     if (signed_in.size() == 1) return open(signed_in.front());
     std::vector<ui::Choice> lines;
-    for (const library::Server& s : signed_in) lines.emplace_back(s.name, [s]() { open(s); }, "server");
+    for (const lantern_kit::Server& s : signed_in) lines.emplace_back(s.name, [s]() { open(s); }, "server");
     ui::pick_actions(kit_text::str("account/title"), lines);
 }
 
-void open_messages(const library::Server& server, Changed changed)
+void open_messages(const lantern_kit::Server& server, Changed changed)
 {
     klog::info("account", "messages of a server opened");
     ServerMessagesActivity::Service service;
@@ -154,7 +154,7 @@ void open_messages(const library::Server& server, Changed changed)
     const auto pages = std::make_shared<lantern_app::MessagePages>();
     const auto data  = library_flow::loaded(server.id);
     const auto read  = [server, pages, data](const std::string& before) {
-        lantern_app::Platform           platform;
+        lantern_kit::Platform           platform;
         server_space::ConversationReply reply = lantern_app::read_messages(current(server), platform.env(), platform.store(), *pages, before);
         name_games(&reply, data.get());
         return reply;
@@ -162,13 +162,13 @@ void open_messages(const library::Server& server, Changed changed)
     service.load  = [read]() { return read(""); };
     service.older = read;
     service.send  = [server, data](const server_space::Draft& draft) {
-        lantern_app::Platform   platform;
+        lantern_kit::Platform   platform;
         server_space::SendReply reply = lantern_app::send_message(current(server), platform.env(), platform.store(), draft);
         name_game(&reply.message.about, data.get());
         return reply;
     };
     service.mark_read = [server](const std::string& id) {
-        lantern_app::Platform platform;
+        lantern_kit::Platform platform;
         const bool            done = lantern_app::mark_read(current(server), platform.env(), platform.store(), id);
         if (done)
             aurore::sync([server, id]() {
@@ -178,14 +178,14 @@ void open_messages(const library::Server& server, Changed changed)
         return done;
     };
     service.remove = [server](const std::string& id, std::string* why) {
-        lantern_app::Platform platform;
+        lantern_kit::Platform platform;
         return lantern_app::remove_message(current(server), platform.env(), platform.store(), id, why);
     };
     service.sign_in_again = [server, changed]() { sign_in_again(server, changed); };
     aurore::Application::pushActivity(new ServerMessagesActivity(std::move(service)));
 }
 
-int unread(const library::Server& server)
+int unread(const lantern_kit::Server& server)
 {
     const auto data = library_flow::loaded(server.id);
     if (!data || !data->fetch.messages || server.uid.empty()) return 0;
@@ -193,13 +193,13 @@ int unread(const library::Server& server)
     return it != s_read.end() && it->second == data->fetch.newest_message ? 0 : data->fetch.unread;
 }
 
-void open_server(const library::Server& server, Changed changed)
+void open_server(const lantern_kit::Server& server, Changed changed)
 {
     klog::info("account", "page of a server opened");
     ServerInfoActivity::Service service;
     service.server = known(server);
     service.load   = [server]() {
-        lantern_app::Platform          platform;
+        lantern_kit::Platform          platform;
         const lantern_app::ServerReply read = lantern_app::read_server(current(server), platform.env(), platform.store());
         if (read.got == server_space::Got::OK) {
             const std::lock_guard hold(s_lock);
@@ -216,7 +216,7 @@ void open_server(const library::Server& server, Changed changed)
     aurore::Application::pushActivity(new ServerInfoActivity(std::move(service)));
 }
 
-void sign_in_again(const library::Server& server, Changed changed)
+void sign_in_again(const lantern_kit::Server& server, Changed changed)
 {
     klog::info("account", "signing in again asked");
     pairing_flow::start(current(server), [server, changed](bool signed_in) {
@@ -224,9 +224,9 @@ void sign_in_again(const library::Server& server, Changed changed)
     });
 }
 
-void leave(const library::Server& server, std::function<void()> after)
+void leave(const lantern_kit::Server& server, std::function<void()> after)
 {
-    const library::Server now = current(server);
+    const lantern_kit::Server now = current(server);
     if (now.uid.empty()) {
         klog::debug("account", "leave: not signed in, nothing to tell the server");
         return after();
@@ -238,16 +238,16 @@ void leave(const library::Server& server, std::function<void()> after)
     dialog->setCancelable(false);
     dialog->open();
     ui::in_background("Sign out", [now, dialog, after = std::move(after)]() {
-        lantern_app::Platform        platform;
+        lantern_kit::Platform        platform;
         std::string                  why;
-        const lantern_app::SignedOut how = lantern_app::sign_out(now, platform.env(), platform.store(), &why);
+        const lantern_kit::SignedOut how = lantern_kit::sign_out(now, platform.env(), platform.store(), &why);
         aurore::sync([now, dialog, after, how, why]() {
             dialog->close([now, after, how, why]() {
-                if (how == lantern_app::SignedOut::Failed) return ui::error(kit_text::str("account/sign_out_failed"), why);
+                if (how == lantern_kit::SignedOut::Failed) return ui::error(kit_text::str("account/sign_out_failed"), why);
                 pairing_flow::forget(now);
                 library_flow::forget(now.id);
                 after();
-                if (how == lantern_app::SignedOut::HereOnly)
+                if (how == lantern_kit::SignedOut::HereOnly)
                     ui::notice("alert", ui::Check::Warn, kit_text::str("account/signed_out_here"), kit_text::str("account/signed_out_here_text"));
             });
         });

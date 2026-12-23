@@ -7,7 +7,7 @@
 
 #include "action/account_flow.hpp"
 #include "action/pairing_flow.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 
@@ -17,17 +17,17 @@ namespace
 {
 const char* const CONNECTIONS[] = { "auto", "lan", "wan" };
 
-library::Connection connection_at(int i)
+lantern_kit::Connection connection_at(int i)
 {
-    return i == 1 ? library::Connection::Lan : i == 2 ? library::Connection::Wan : library::Connection::Auto;
+    return i == 1 ? lantern_kit::Connection::Lan : i == 2 ? lantern_kit::Connection::Wan : lantern_kit::Connection::Auto;
 }
 
-int connection_index(library::Connection c)
+int connection_index(lantern_kit::Connection c)
 {
-    return c == library::Connection::Lan ? 1 : c == library::Connection::Wan ? 2 : 0;
+    return c == lantern_kit::Connection::Lan ? 1 : c == lantern_kit::Connection::Wan ? 2 : 0;
 }
 
-std::string connection_text(library::Connection c)
+std::string connection_text(lantern_kit::Connection c)
 {
     return aurore::getStr(std::string("pulka/library/connection_values/") + CONNECTIONS[connection_index(c)]);
 }
@@ -38,7 +38,7 @@ std::string or_none(const std::string& text)
 }
 }   // namespace
 
-ServerActivity::ServerActivity(library::Server s, bool added, std::function<void(const std::string&)> on_saved)
+ServerActivity::ServerActivity(lantern_kit::Server s, bool added, std::function<void(const std::string&)> on_saved)
     : server(std::move(s)), is_new(added), saved(std::move(on_saved))
 {
 }
@@ -124,8 +124,8 @@ void ServerActivity::show_account()
 void ServerActivity::read_access()
 {
     // What signing in or out wrote, and nothing of what is being edited here.
-    const auto all = library::load_servers();
-    if (const library::Server* s = library::find_server(all, this->server.id)) {
+    const auto all = lantern_kit::load_servers();
+    if (const lantern_kit::Server* s = lantern_kit::find_server(all, this->server.id)) {
         this->server.uid   = s->uid;
         this->server.asked = s->asked;
         if (this->server.name.empty()) this->server.name = s->name;
@@ -176,21 +176,21 @@ void ServerActivity::save()
         klog::warn("library", "server save refused: read-only mode");
         return;
     }
-    if (!library::check_server(this->server).empty()) {
-        klog::warn("library", "server save refused: {}", library::check_server(this->server));
+    if (!lantern_kit::check_server(this->server).empty()) {
+        klog::warn("library", "server save refused: {}", lantern_kit::check_server(this->server));
         ui::error("pulka/library/need_address"_i18n);
         return;
     }
     if (this->server.name.empty()) this->server.name = !this->server.lan_url.empty() ? this->server.lan_url : this->server.wan_url;
-    std::vector<library::Server> all = library::load_servers();
+    std::vector<lantern_kit::Server> all = lantern_kit::load_servers();
     bool                         found = false;
-    for (library::Server& s : all)
+    for (lantern_kit::Server& s : all)
         if (s.id == this->server.id) {
             s = this->server;
             found = true;
         }
     if (!found) {
-        if (all.size() >= library::MAX_SERVERS) {
+        if (all.size() >= lantern_kit::MAX_SERVERS) {
             klog::warn("library", "server save refused: {} server(s) is the maximum", all.size());
             ui::error("pulka/library/too_many"_i18n);
             return;
@@ -198,7 +198,7 @@ void ServerActivity::save()
         all.push_back(this->server);
     }
     std::string why;
-    const bool  saved_ok = library::save_servers(all, &why);
+    const bool  saved_ok = lantern_kit::save_servers(all, &why);
     klog::debug("library", "servers saved: {}, {} server(s), new {}", saved_ok ? "ok" : "failed", all.size(), !found);
     if (!saved_ok) {
         klog::error("library", "servers not saved: {}", why);
@@ -208,7 +208,7 @@ void ServerActivity::save()
     klog::info("library", "server {}: {} server(s) now", found ? "updated" : "added", all.size());
     const std::string id = this->server.id;
     auto              done = this->saved;
-    const library::Server paired = this->server;
+    const lantern_kit::Server paired = this->server;
     aurore::Application::popActivity(aurore::TransitionAnimation::FADE, [done, id, paired]() {
         // A server not paired yet is, right away: the person is here.
         if (paired.uid.empty()) pairing_flow::start(paired, [done, id](bool) { if (done) done(id); });
@@ -231,10 +231,10 @@ void ServerActivity::remove()
 
 void ServerActivity::removed()
 {
-    std::vector<library::Server> kept = library::load_servers();
-    std::erase_if(kept, [this](const library::Server& s) { return s.id == this->server.id; });
+    std::vector<lantern_kit::Server> kept = lantern_kit::load_servers();
+    std::erase_if(kept, [this](const lantern_kit::Server& s) { return s.id == this->server.id; });
     std::string why;
-    if (!library::save_servers(kept, &why)) {
+    if (!lantern_kit::save_servers(kept, &why)) {
         klog::error("library", "servers not saved after a removal: {}", why);
         ui::error("pulka/library/save_failed"_i18n, why);
         return;

@@ -42,7 +42,11 @@
 #include "action/log_prefs_flow.hpp"
 #include "action/platform_report.hpp"
 #include "action/report_privacy_flow.hpp"
+#include "install/split_stream.hpp"
 #include "lantern_app/nup_place.hpp"
+#include "lantern_kit/platform.hpp"
+#include "lantern_kit/servers.hpp"
+#include "library/old_servers.hpp"
 #include "action/notice_rules.hpp"
 #include "action/notices.hpp"
 #include "action/rollback_flow.hpp"
@@ -527,6 +531,11 @@ int main(int argc, char* argv[])
     platform_report::log_startup();   // the system, model and firmware, and what this platform lets the app do (kit core/capabilities)
     app_rename::log(renamed);   // what was done at the top, said now that the journal takes lines
     log_lines(tidied);
+    (void)library::carry_old_servers(lantern_kit::servers_file());   // before anything reads it; goes with library/old_servers
+    // What Pulka asks to be allowed when it signs in to a Lantern server: all
+    // it can use. A server ignores the rights it does not know (SPEC.md § 5.2).
+    lantern_kit::set_up({ .scopes = { "library", "saves", "cheats", "requests", "account", "messages" },
+                          .kept_connections = install::MAX_CONNECTIONS });   // one for each link of a download (lantern_app/range_source)
     lantern_app::set_deposit(lantern_app::resolve_deposit(config::get().deposit_dir, sys_capable(SysCap_Installer)));   // where a `nup` is placed (Preferences › Downloads)
     {
         static const char* LOADED[] = { "missing (first start)", "read", "put aside as config.json.bad", "stuck: not written this run", "newer schema: not written this run" };

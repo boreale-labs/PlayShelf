@@ -10,12 +10,14 @@
 #include <sys/stat.h>
 
 #include "lantern_app/file_sink.hpp"
-#include "lantern_app/platform.hpp"
+#include "lantern_kit/platform.hpp"
 #include "library/catalog.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
 {
+using namespace lantern_kit;
+
 namespace
 {
 constexpr uint64_t MAX_UPLOAD = 256u << 20;   // an archive sent from memory: 256 MiB at most
@@ -23,13 +25,13 @@ constexpr uint64_t MAX_UPLOAD = 256u << 20;   // an archive sent from memory: 25
 // A client signed in to the server, with the platform it runs on.
 struct Link
 {
-    explicit Link(const library::Server& server) : connected(connect(server, platform.env(), platform.store())) {}
+    explicit Link(const lantern_kit::Server& server) : connected(connect(server, platform.env(), platform.store())) {}
     Platform  platform;
     Connected connected;
     lantern::Client* client() { return connected.client ? &*connected.client : nullptr; }
 };
 
-std::unique_ptr<Link> open(const library::Server& server, lantern::Family family, std::string* why)
+std::unique_ptr<Link> open(const lantern_kit::Server& server, lantern::Family family, std::string* why)
 {
     klog::debug("lantern", "service link: open family {}", (int)family);
     auto link = std::make_unique<Link>(server);
@@ -100,7 +102,7 @@ lantern::Save save_of(const library::SaveBackup& b)
 }
 }   // namespace
 
-bool list_cheats(const library::Server& server, uint64_t title_id, std::vector<library::Cheat>* out, std::string* why)
+bool list_cheats(const lantern_kit::Server& server, uint64_t title_id, std::vector<library::Cheat>* out, std::string* why)
 {
     klog::debug("lantern", "cheats: list for {}", title_id ? hex_id(title_id) : std::string("all titles"));
     auto link = open(server, lantern::Family::cheats, why);
@@ -138,7 +140,7 @@ bool list_cheats(const library::Server& server, uint64_t title_id, std::vector<l
     return true;
 }
 
-bool fetch_cheat(const library::Server& server, const library::Cheat& cheat, std::string* text, std::string* why)
+bool fetch_cheat(const lantern_kit::Server& server, const library::Cheat& cheat, std::string* text, std::string* why)
 {
     klog::debug("lantern", "cheat: fetch {} for {:016X} ({} bytes)", cheat.id, cheat.title_id, cheat.size);
     auto link = open(server, lantern::Family::cheats, why);
@@ -166,7 +168,7 @@ bool fetch_cheat(const library::Server& server, const library::Cheat& cheat, std
     return true;
 }
 
-bool list_saves(const library::Server& server, std::vector<library::SaveBackup>* out, std::string* why)
+bool list_saves(const lantern_kit::Server& server, std::vector<library::SaveBackup>* out, std::string* why)
 {
     klog::debug("lantern", "saves: list");
     auto link = open(server, lantern::Family::saves, why);
@@ -195,7 +197,7 @@ bool list_saves(const library::Server& server, std::vector<library::SaveBackup>*
     return true;
 }
 
-bool upload_save(const library::Server& server, uint64_t title_id, const std::string& zip_path, const std::string& note,
+bool upload_save(const lantern_kit::Server& server, uint64_t title_id, const std::string& zip_path, const std::string& note,
                  uint32_t game_version, const std::string& profile, const std::function<void(uint64_t, uint64_t)>& progress, const std::atomic<bool>* cancel, std::string* why)
 {
     const uint64_t total = size_of(zip_path);
@@ -241,7 +243,7 @@ bool upload_save(const library::Server& server, uint64_t title_id, const std::st
     return true;
 }
 
-bool download_save(const library::Server& server, const library::SaveBackup& backup, const std::string& zip_path,
+bool download_save(const lantern_kit::Server& server, const library::SaveBackup& backup, const std::string& zip_path,
                    const std::function<void(uint64_t, uint64_t)>& progress, const std::atomic<bool>* cancel, std::string* why)
 {
     klog::info("lantern", "save download: {:016X}, {} bytes", backup.title_id, backup.size);
@@ -268,7 +270,7 @@ bool download_save(const library::Server& server, const library::SaveBackup& bac
     return true;
 }
 
-bool delete_save(const library::Server& server, const library::SaveBackup& backup, std::string* why)
+bool delete_save(const lantern_kit::Server& server, const library::SaveBackup& backup, std::string* why)
 {
     klog::info("lantern", "save delete: {:016X}", backup.title_id);
     auto link = open(server, lantern::Family::saves, why);
@@ -283,7 +285,7 @@ bool delete_save(const library::Server& server, const library::SaveBackup& backu
     return true;
 }
 
-bool list_requests(const library::Server& server, std::vector<library::TitleRequest>* out, std::string* why)
+bool list_requests(const lantern_kit::Server& server, std::vector<library::TitleRequest>* out, std::string* why)
 {
     klog::debug("lantern", "requests: list");
     auto link = open(server, lantern::Family::requests, why);
@@ -309,7 +311,7 @@ bool list_requests(const library::Server& server, std::vector<library::TitleRequ
     return true;
 }
 
-bool request_title(const library::Server& server, uint64_t title_id, std::string* message, std::string* why)
+bool request_title(const lantern_kit::Server& server, uint64_t title_id, std::string* message, std::string* why)
 {
     klog::info("lantern", "request title: {:016X}", title_id);
     auto link = open(server, lantern::Family::requests, why);

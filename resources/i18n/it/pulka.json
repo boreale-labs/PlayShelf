@@ -26,8 +26,8 @@
         "edit_server": "Modifica questo server",
         "about_server": "Informazioni su questo server",
         "discover": "Cerca su questa rete",
-        "discovering": "Ricerca di server della libreria su questa rete…",
-        "discover_none": "Nessun server della libreria ha risposto su questa rete. È acceso e sulla stessa rete della console?",
+        "discovering": "Ricerca di server Lantern su questa rete…",
+        "discover_none": "Nessun server Lantern ha risposto su questa rete. È acceso e sulla stessa rete della console? Puoi anche inserire il suo indirizzo.",
         "discover_failed": "Impossibile esplorare questa rete",
         "discover_pick": "Server su questa rete",
         "server": "Server",
@@ -82,7 +82,7 @@
         "delete": "Elimina questo server",
         "delete_body": "Eliminare {}? Questa console dimentica l'abbinamento con esso.",
         "url_header": "L'indirizzo del server (https://…)",
-        "https_only": "Solo un indirizzo https://: il catalogo e i pacchetti devono arrivare tramite una connessione verificata.",
+        "https_only": "Questo non è un indirizzo https://. Pulka parla con un server solo tramite una connessione sicura.",
         "need_address": "Almeno un indirizzo https://, su questa rete o via Internet.",
         "too_many": "Al massimo 16 server: eliminane prima uno.",
         "save_failed": "Impossibile salvare i server",
@@ -129,8 +129,7 @@
         "needed_body": "Questa console non ha effettuato l'accesso a {}. Accedere ora?",
         "closed": "la tua sessione è stata chiusa",
         "closed_body": "La tua sessione su {} è stata chiusa: il server non accetta più questa console. Accedere di nuovo?",
-        "again": "Accedi di nuovo",
-        "too_many": "Troppe richieste. Riprova tra {} s."
+        "again": "Accedi di nuovo"
     },
     "services": {
         "cheats": "Cheat",

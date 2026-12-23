@@ -1,13 +1,12 @@
 // pairing_flow — signing this console in to a Lantern server, on the kit's
-// sign-in screen (activity/sign_in_activity): a QR code and a code approved on
-// a phone, or an invitation's code. lantern_app/sign_in_attempt does the
-// protocol and keeps what the server gave.
+// screens (action/lantern_sign_in_flow), and what Pulka adds: the bell's
+// entries about that server, and an access a download still reads with.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
 #include <functional>
 
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 
 namespace pairing_flow
 {
@@ -21,10 +20,10 @@ constexpr const char* MESSAGES_NOTICE = "messages.";
 // `server` is in servers.json already. `done(true)` once signed in and the
 // screen closed; `done(false)` when it was left, refused or failed (the
 // person was told).
-void start(const library::Server& server, std::function<void(bool paired)> done);
+void start(const lantern_kit::Server& server, std::function<void(bool paired)> done);
 
 // `server` in servers.json as never signed in to: once its credentials are
 // erased (action/account_flow signs out and tells the server).
-void forget(const library::Server& server);
+void forget(const lantern_kit::Server& server);
 
 }   // namespace pairing_flow

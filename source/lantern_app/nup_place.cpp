@@ -12,12 +12,14 @@
 #include <aurore/extern/nlohmann/json.hpp>
 
 #include "lantern_app/file_sink.hpp"
-#include "lantern_app/session.hpp"
+#include "lantern_kit/session.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
 
 namespace lantern_app
 {
+using namespace lantern_kit;
+
 namespace
 {
 constexpr const char* PART = ".part";

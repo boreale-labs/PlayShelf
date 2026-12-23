@@ -10,7 +10,7 @@
 
 #include <functional>
 
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 
 namespace account_flow
 {
@@ -20,23 +20,23 @@ namespace account_flow
 using Changed = std::function<void(bool signed_in)>;
 
 // "My account" on `server`, with what it lets this console see.
-void open(const library::Server& server, Changed changed = nullptr);
+void open(const lantern_kit::Server& server, Changed changed = nullptr);
 // Which of the servers this console is signed in to: at once when there is one.
 void choose();
 // "Messages" on `server`, written and read (lantern_app/messages).
-void open_messages(const library::Server& server, Changed changed = nullptr);
+void open_messages(const lantern_kit::Server& server, Changed changed = nullptr);
 // How many of them wait, as its catalogue's reading found; 0 once read here.
-int  unread(const library::Server& server);
+int  unread(const lantern_kit::Server& server);
 // "Server": who runs it, its address and key, the way to the account.
-void open_server(const library::Server& server, Changed changed = nullptr);
+void open_server(const lantern_kit::Server& server, Changed changed = nullptr);
 
 // The sign-in screen, for more than the access kept now gives: that one stays
 // until the new one is kept, so leaving the screen changes nothing.
-void sign_in_again(const library::Server& server, Changed changed = nullptr);
+void sign_in_again(const lantern_kit::Server& server, Changed changed = nullptr);
 
 // Before `server` is deleted or given another address: signed out behind a
 // dialog, then `after`, in servers.json too. At once when it is not signed in;
 // never when the credentials could not be erased, which is said.
-void leave(const library::Server& server, std::function<void()> after);
+void leave(const lantern_kit::Server& server, std::function<void()> after);
 
 }   // namespace account_flow
