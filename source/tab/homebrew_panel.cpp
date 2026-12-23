@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <utility>
 
 #include <aurore/cadran/view/tool_chip.hpp>
 
@@ -105,6 +106,26 @@ void HomebrewPanel::show(const lantern_kit::Server& s, const std::string& q, boo
     this->rebuild();
 }
 
+void HomebrewPanel::open(const std::string& id)
+{
+    this->wanted = id;
+    if (this->data) this->open_asked();
+}
+
+void HomebrewPanel::open_asked()
+{
+    if (this->wanted.empty()) return;
+    const std::string id = std::exchange(this->wanted, "");
+    const auto&       items = this->data->list.items;
+    const auto        it = std::ranges::find_if(items, [&id](const auto& item) { return id == std::string_view(item.entry.id); });
+    if (it == items.end()) {
+        klog::info("homebrew", "the homebrew asked is not in the server's list");
+        return ui::info("pulka/notices/message_no_homebrew"_i18n);
+    }
+    // Once the tab has the focus.
+    aurore::sync(ui::guarded(this->alive, [this, index = (size_t)(it - items.begin())]() { this->open_item(index); }));
+}
+
 void HomebrewPanel::reload()
 {
     klog::info("homebrew", "reload of the homebrew list asked, waiting {}", this->waiting);
@@ -142,6 +163,8 @@ void HomebrewPanel::present(const std::shared_ptr<const homebrew_flow::Loaded>& 
     this->why_failed = why;
     this->built_key.clear();
     this->rebuild();
+    if (this->data) this->open_asked();
+    else this->wanted.clear();   // the status line says why
 }
 
 void HomebrewPanel::rebuild()

@@ -249,6 +249,7 @@
       "options": {
         "": "All read",
         "new": "One to read",
+        "rich": "With a picture, buttons and a question",
         "empty": "None yet",
         "busy": "Too many sent",
         "off": "Turned off",

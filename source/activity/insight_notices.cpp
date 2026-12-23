@@ -272,12 +272,6 @@ void publish(const insights::Snapshot& s)
         }
         notices::toggle_or_resolve(true, !title.empty(), std::string(pairing_flow::ACCOUNT_NOTICE) + server.id, notices::Level::Info, title,
                                    detail, kit_text::str("account/again"), [server]() { account_flow::sign_in_again(server); }, print);
-        // The messages that wait, told again for a newer one only.
-        const int unread = account_flow::unread(server);
-        notices::toggle_or_resolve(
-            true, unread > 0, std::string(pairing_flow::MESSAGES_NOTICE) + server.id, notices::Level::Info,
-            aurore::getStr("pulka/notices/messages", server.name), kit_text::str("messages/unread", unread), see,
-            [server]() { account_flow::open_messages(server); }, l->fetch.newest_message);
     }
 
     // The SD card nearly full: ignored or not, over once there is room again.

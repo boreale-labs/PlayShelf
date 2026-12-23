@@ -21,6 +21,7 @@
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/server_backup_flow.hpp"
+#include "action/server_messages_flow.hpp"
 #include "action/services_flow.hpp"
 #include "activity/charts_activity.hpp"
 #include "activity/tabs.hpp"
@@ -45,6 +46,7 @@ size_t        s_order = 0;   // in ORDERS
 std::string   s_section;
 bool          s_homebrew = false;   // the server's homebrew shown, not its games
 size_t        s_horder = 0;         // its order, as HomebrewPanel::Order
+std::string   s_open_homebrew;      // the one whose sheet opens once they are read (show_homebrew)
 library::Filter s_filter;
 CatalogueTab*   s_live = nullptr;   // the one on screen, when there is one
 
@@ -261,6 +263,17 @@ void CatalogueTab::browse(const library::Filter& filter)
     else ui::open_tab(tabs::catalogue);
 }
 
+void CatalogueTab::show_homebrew(const std::string& server_id, const std::string& id)
+{
+    klog::info("catalogue", "a homebrew's sheet asked, tab already shown {}", s_live && s_live->shown());
+    s_server_id = server_id;
+    s_query.clear();
+    s_homebrew = true;
+    s_open_homebrew = id;
+    if (s_live && s_live->shown()) s_live->refresh();
+    else ui::open_tab(tabs::catalogue);
+}
+
 void CatalogueTab::refresh()
 {
     perf::Timed timed("Catalogue refresh");   // the diagnostic report's timings
@@ -292,6 +305,7 @@ void CatalogueTab::refresh()
         // The homebrew in place of the games: nothing of the games' view.
         ui::set_visible_all({ { section_cell, false }, { status, true }, { grid, false }, { more, false } });
         this->homebrew_panel->show(*s, s_query, false, (HomebrewPanel::Order)s_horder);
+        if (!s_open_homebrew.empty()) this->homebrew_panel->open(std::exchange(s_open_homebrew, ""));
         this->list.sync();
         return;
     }
@@ -636,8 +650,8 @@ void CatalogueTab::server_sheet()
             if (server_backup_flow::offered_by(copy))
                 choices.emplace_back("pulka/backup/title"_i18n, [copy, changed]() { server_backup_flow::open(copy, changed); }, "lock",
                                      server_backup_flow::again(copy) ? kit_text::str("account/again") : "", "pulka/library/group_this"_i18n);
-            if (this->shown_data && this->shown_data->fetch.messages) {
-                const int unread = account_flow::unread(copy);
+            if (server_messages_flow::shown(copy)) {
+                const int unread = server_messages_flow::unread(copy);
                 choices.emplace_back(kit_text::str("messages/title"), [copy, changed]() { account_flow::open_messages(copy, changed); }, "bell",
                                      unread > 0 ? kit_text::str("messages/unread", unread) : "", "pulka/library/group_this"_i18n);
             }

@@ -45,6 +45,9 @@ class CatalogueTab : public TabBase, public TypeToFind
     // The Catalogue opened on the games `filter` keeps (a game's sheet: more
     // of its publisher, of its series): the search, section and order cleared.
     static void browse(const library::Filter& filter);
+    // The Catalogue opened on `server_id`'s homebrew, with the sheet of the one
+    // the server lists as `id` (a message's button).
+    static void show_homebrew(const std::string& server_id, const std::string& id);
 
   protected:
     void refresh() override;

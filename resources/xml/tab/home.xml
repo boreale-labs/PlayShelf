@@ -4,7 +4,8 @@
      A greeting and a line; tiles counting the console's games, the updates
      and add-ons to get and the downloads (A on one: that list); the games
      with something to get, the servers' newest games and games like the
-     console's as rows of wide banners and covers. With no server and no
+     console's as rows of wide banners and covers. Above them, a server's
+     message when it is a banner (action/message_flow). With no server and no
      game yet, a welcome to add a server. -->
 
 <aurore:Box
@@ -17,7 +18,7 @@
         grow="1.0">
 
         <aurore:Box
-            id="ho_content"
+            id="ho_page"
             width="auto"
             height="auto"
             axis="column"
@@ -25,7 +26,16 @@
             paddingLeft="@style/aurore/tab_frame/content_padding_sides"
             paddingRight="@style/aurore/tab_frame/content_padding_sides"
             paddingTop="@style/aurore/tab_frame/content_padding_top_bottom"
-            paddingBottom="@style/aurore/tab_frame/content_padding_top_bottom"/>
+            paddingBottom="@style/aurore/tab_frame/content_padding_top_bottom">
+
+            <aurore:Box
+                id="ho_content"
+                width="auto"
+                height="auto"
+                axis="column"
+                alignItems="stretch"/>
+
+        </aurore:Box>
 
     </ScrollView>
 

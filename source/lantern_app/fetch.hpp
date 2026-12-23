@@ -1,7 +1,7 @@
 // What Pulka reads of a Lantern server once connected to it (the kit's
 // lantern_kit/session signs in and keeps the connection): the apps and their
-// sections as a library::Catalog, the games' sheets, how many messages wait,
-// and whether signing in again would give this console more.
+// sections as a library::Catalog, the games' sheets, and
+// whether signing in again would give this console more.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -30,10 +30,7 @@ struct Fetched
     bool            cheats = false, saves = false, requests = false;   // what the server offers besides packages
     bool            account = false;         // the server has an account to show (§ 5.8)
     bool            account_again = false;   // signing in again would let this console read it (may_gain_account)
-    bool            messages = false;        // its messages can be read here (§ 5.9), or could after signing in again
-    bool            messages_again = false;  // they could (may_gain_messages)
-    int             unread = 0;              // the messages not read
-    std::string     newest_message;          // the id of the last one, "" for none
+    bool            messages_again = false;  // the same for its messages (§ 5.9, may_gain_messages)
     app_backup::Offer app_backups = app_backup::Offer::NONE;   // Pulka's own backups there (§ 9.5)
     std::vector<ServerTitle> titles;   // its sheets for the games of the catalogue (the first MAX_SHEETS)
 };

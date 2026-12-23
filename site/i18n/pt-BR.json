@@ -55,6 +55,8 @@
   "more_text": "O que mais vem junto, depois que seus jogos estão no lugar.",
   "more_saves": "Saves e trapaças",
   "more_saves_text": "Um servidor Lantern pode guardar cópias dos seus saves e devolvê-las, e ter as trapaças que o Atmosphère lê. Também pode guardar as configurações e a lista de desejos do Pulka, criptografadas para que só você possa ler.",
+  "more_messages": "Mensagens do seu servidor",
+  "more_messages_text": "Quem o administra pode escrever para você, com uma imagem e botões. Você decide quanto aparece, e nunca sobre um jogo ou uma instalação.",
   "more_homebrew": "Homebrew",
   "more_homebrew_text": "O homebrew do seu servidor é instalado e atualizado como os jogos. O Pulka também se atualiza sozinho.",
   "more_ha": "Home Assistant",

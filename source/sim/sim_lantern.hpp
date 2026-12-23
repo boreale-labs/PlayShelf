@@ -33,7 +33,8 @@ bool available();
 // "denied" or "expired"; "closed": it starts with an access the demo no longer
 // takes, then as "ok"; "early": with one from before Pulka asked for the
 // account, then as "ok". An invitation is accepted, but for "denied".
-// PULKA_SIM_MESSAGES: its messages, all read unless "new" (one is not);
+// PULKA_SIM_MESSAGES: its messages, all read unless "new" (one is not)
+// or "rich" (three are not, with a picture, buttons and a question);
 // "empty" (none yet), "busy" (too many sent: wait two minutes), "off" (it
 // takes none any more), "refused" (not for this access).
 // PULKA_SIM_BACKUPS: it takes Pulka's encrypted backups, kept in <data

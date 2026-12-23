@@ -249,6 +249,7 @@
       "options": {
         "": "Todos leídos",
         "new": "Uno por leer",
+        "rich": "Con imagen, botones y pregunta",
         "empty": "Ninguno todavía",
         "busy": "Demasiados envíos",
         "off": "Desactivados",
