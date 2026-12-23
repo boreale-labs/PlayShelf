@@ -459,7 +459,9 @@ jobs:
   switch:
     needs: meta
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    # An Aurore bump rebuilds nearly everything: 27 minutes, and pkg.devkitpro.org
+    # can take 4 more to answer.
+    timeout-minutes: 45
     container:
       image: devkitpro/devkita64@sha256:1fc388c3a0d34bd2045a6dadcb1020e069d5f876a187fd705de14b4440c00282
       credentials: ${{ (secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '') && fromJSON(format('{{"username":{0},"password":{1}}}', toJSON(secrets.DOCKERHUB_USERNAME), toJSON(secrets.DOCKERHUB_TOKEN))) || fromJSON('{}') }}
