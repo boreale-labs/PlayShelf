@@ -210,8 +210,8 @@
         "request_sent": "申请已发送",
         "request_failed": "无法发送申请",
         "request_open": "等待中",
-        "request_closed": "现已在服务器上",
-        "request_denied": "已拒绝",
+        "request_done": "现已在服务器上",
+        "request_declined": "已拒绝",
         "save_newer_game": "此备份来自较新版本的游戏（{}），高于已安装的版本（{}）：游戏可能无法读取。"
     },
     "check": {

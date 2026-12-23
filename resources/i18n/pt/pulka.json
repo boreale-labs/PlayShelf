@@ -210,8 +210,8 @@
         "request_sent": "Pedido enviado",
         "request_failed": "Não foi possível enviar o pedido",
         "request_open": "Em espera",
-        "request_closed": "Agora no servidor",
-        "request_denied": "Recusado",
+        "request_done": "Agora no servidor",
+        "request_declined": "Recusado",
         "save_newer_game": "Esta cópia foi feita com uma versão do jogo mais recente ({}) do que a instalada ({}): o jogo pode não conseguir lê-la."
     },
     "check": {

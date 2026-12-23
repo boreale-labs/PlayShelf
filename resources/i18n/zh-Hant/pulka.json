@@ -210,8 +210,8 @@
         "request_sent": "申請已傳送",
         "request_failed": "無法傳送申請",
         "request_open": "等待中",
-        "request_closed": "現已在伺服器上",
-        "request_denied": "已拒絕",
+        "request_done": "現已在伺服器上",
+        "request_declined": "已拒絕",
         "save_newer_game": "此備份來自較新版本的遊戲（{}），高於已安裝的版本（{}）：遊戲可能無法讀取。"
     },
     "check": {

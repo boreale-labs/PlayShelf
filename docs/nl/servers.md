@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 9b520460e2bb -->
+<!-- translated from docs/servers.md, sha256 c18d996a2263 -->
 # Bibliotheekservers
 
 Pulka installeert vanaf een bibliotheekserver die je zelf draait, op een computer of een NAS, en die [Lantern](https://lantern.boreale.dev) spreekt: het leest de catalogus van de server en downloadt er dan de pakketten van, elk gecontroleerd aan de hand van de grootte en de SHA-256 die de server heeft opgegeven. Je kunt tot 16 servers bewaren, elk met een eigen adres.
@@ -62,7 +62,7 @@ De catalogus bestaat uit de secties en de games van de server, met hun groottes 
 
 - **Cheats**: de cheats van de server, per game en build. **Installeren** schrijft het bestand van een build op de plek waar Atmosphère ernaar zoekt, `sd:/atmosphere/contents/<title id>/cheats/<build id>.txt`; **Alle builds installeren** schrijft ze allemaal, en Atmosphère laadt degene die bij de versie van de game past. De codes van een build kunnen worden getoond, en een bestand kan worden verwijderd.
 - **Back-ups van savegames**: de saves van een gebruiker (eerst gekozen als de console er meerdere heeft) en de kopieën ervan op de server. **Nu een back-up van deze savegame maken** stuurt de save van de game, met een notitie om hem te herkennen; **Terugzetten op deze console** vervangt de save door een kopie. De save die hij vervangt, wordt eerst op de SD-kaart bewaard, in `sd:/config/pulka/saves/<title id>/`, en teruggezet als er iets misgaat. Een game moet een keer op de console zijn gespeeld om een save te hebben waarin je er een kunt terugzetten.
-- **Aanvragen**: de games die je aan de server hebt gevraagd, en hoe het ermee staat; **Een spel aanvragen** zoekt er een op naam in de titeldatabases, of op zijn title id.
+- **Aanvragen**: de games die je aan de server hebt gevraagd, en hoe het ermee staat: *In afwachting*, *Nu op de server* of *Afgewezen*. Zeggen de beheerders van de server waarom ze een aanvraag hebben afgewezen, dan staan hun woorden erachter; druk op de regel om ze helemaal te lezen. **Een spel aanvragen** zoekt er een op naam in de titeldatabases, of op zijn title id.
 
 Wat iemand mag doen, hangt af van de scopes die de server aan deze console gaf toen hij werd gekoppeld.
 

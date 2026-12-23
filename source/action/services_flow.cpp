@@ -17,6 +17,7 @@
 #include "core/saves.h"
 #include "lantern_app/services.hpp"
 #include "lantern_kit/servers.hpp"
+#include "library/catalog.hpp"
 #include "library/services.hpp"
 #include "library/titles.hpp"
 #include "saves/archive.hpp"
@@ -617,12 +618,54 @@ void search_and_ask(const Loaded& l)
     });
 }
 
-std::string status_text(const std::string& status)
+std::string status_text(const library::TitleRequest& r)
 {
-    if (status == "open") return "pulka/services/request_open"_i18n;
-    if (status == "closed") return "pulka/services/request_closed"_i18n;
-    if (status == "denied") return "pulka/services/request_denied"_i18n;
-    return status;
+    switch (library::request_state(r.status)) {
+        case library::RequestState::Open: return "pulka/services/request_open"_i18n;
+        case library::RequestState::Done: return "pulka/services/request_done"_i18n;
+        case library::RequestState::Declined: return "pulka/services/request_declined"_i18n;
+        case library::RequestState::Other: break;
+    }
+    return r.status;
+}
+
+Choice::Tone status_tone(const library::TitleRequest& r)
+{
+    switch (library::request_state(r.status)) {
+        case library::RequestState::Done: return Choice::Tone::ON;
+        case library::RequestState::Declined: return Choice::Tone::WARN;
+        default: return Choice::Tone::PLAIN;
+    }
+}
+
+using Requests = std::shared_ptr<const std::vector<library::TitleRequest>>;
+void requests_sheet(const Loaded& l, const Requests& list);
+
+// The server's word on a request, whole: a line of the sheet has no room for
+// it. The sheet again then.
+void answer_dialog(const Loaded& l, const Requests& list, const library::TitleRequest& r)
+{
+    klog::debug("services", "answer to the request for {:016X}: {}, {} byte(s)", r.title_id, r.status, r.reason.size());
+    auto* dialog = ui::dialog(game_name(*l, r.title_id, r.title_name) + " · " + status_text(r) + "\n\n" + r.reason);
+    dialog->addButton("hints/ok"_i18n, [l, list]() { requests_sheet(l, list); });
+    dialog->open();
+}
+
+void requests_sheet(const Loaded& l, const Requests& list)
+{
+    std::vector<Choice> choices;
+    choices.emplace_back("pulka/services/request_new"_i18n, [l]() { search_and_ask(l); }, "plus");
+    for (const library::TitleRequest& r : *list) {
+        std::function<void()> open;
+        std::string           detail = status_text(r);
+        if (!r.reason.empty()) {
+            detail += " · " + library::display_text(r.reason, library::MAX_REASON);   // on one line
+            open = [l, list, r]() { answer_dialog(l, list, r); };
+        }
+        choices.emplace_back(game_name(*l, r.title_id, r.title_name), open, "gamepad", detail,
+                             "pulka/services/group_requests"_i18n, status_tone(r));
+    }
+    ui::pick_actions("pulka/services/requests"_i18n, choices, list->empty() ? "pulka/services/requests_none"_i18n : "");
 }
 }   // namespace
 
@@ -738,17 +781,7 @@ void requests(const Loaded& l)
                 ui::error("pulka/services/requests_failed"_i18n, why);
                 return;
             }
-            std::vector<Choice> choices;
-            choices.emplace_back("pulka/services/request_new"_i18n, [l]() { search_and_ask(l); }, "plus");
-            for (const library::TitleRequest& r : list) {
-                const Choice::Tone tone = r.status == "closed" ? Choice::Tone::ON
-                                        : r.status == "denied" ? Choice::Tone::WARN
-                                                               : Choice::Tone::PLAIN;
-                choices.emplace_back(game_name(*l, r.title_id, r.title_name), nullptr, "gamepad", status_text(r.status),
-                                     "pulka/services/group_requests"_i18n, tone);
-            }
-            ui::pick_actions("pulka/services/requests"_i18n, choices,
-                             list.empty() ? "pulka/services/requests_none"_i18n : "");
+            requests_sheet(l, std::make_shared<const std::vector<library::TitleRequest>>(list));
         });
     });
 }

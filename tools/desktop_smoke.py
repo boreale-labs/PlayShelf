@@ -1622,10 +1622,10 @@ if ATLAS:
     key("Return")
     time.sleep(3)
     shot("01_game_atlas")
-    key("Down", 3)               # down the Overview, to its series row
+    key("Down", 4)               # down the Overview, to its series row
     time.sleep(1)
     shot("02_game_series")
-    key("Up", 3)
+    key("Up", 4)
     key("r", 3)                  # R three times: Updates, Add-ons, Details
     time.sleep(1)
     key("Down", 4)
@@ -1732,6 +1732,19 @@ shot("05_light_theme")
 key("Return")                # the picker again, on Light: back to Dark
 key("Down")
 key("Return")
+go_to("Palette", "Right")    # Landscape, which Pulka comes with: its night behind the screens
+key("Return")
+go_to("Landscape", "Down")
+shot("05_palettes")
+key("Return")
+time.sleep(1)
+shot("05_landscape")
+if json.load(open(os.path.join(run_dir, "pulka_data", "config.json"))).get("theme_file") != "@res/themes/landscape/theme.theme":
+    fail("the palette was not set to Landscape")
+key("Return")
+go_to("Default", "Up")
+key("Return")
+time.sleep(1)
 key("Left", 3)
 key("Left")                  # back to the rail
 # Preferences › Boréale agent: the Components screen, then the agent's page.

@@ -1,4 +1,4 @@
-<!-- translated from docs/themes.md, sha256 a14e560bbeca -->
+<!-- translated from docs/themes.md, sha256 178e37a40bad -->
 # Designs
 
 Pulka holt jede Farbe aus seinem Design: dem hellen oder dunklen Design, dann einer **Palette** darüber. Die Palette kann die von Pulka sein, eine der mitgelieferten Paletten oder ein eigenes Design: eine Datei mit Farben oder ein Ordner, der auch Bilder mitbringt (einen Hintergrund, ein Logo, das Bild eines Spiels ohne Cover, Dekorationen). Eine Änderung zeigt sich sofort auf jedem Bildschirm, ohne Neustart.
@@ -12,6 +12,7 @@ Pulka holt jede Farbe aus seinem Design: dem hellen oder dunklen Design, dann ei
 
   | Palette | Design | Wie sie aussieht |
   |---|---|---|
+  | Landschaft | hell und dunkel | Die Nacht der Polarlichter über einem See oder, im hellen Design, seine Morgendämmerung, wie auf den Boréale-Websites, hinter jedem Bildschirm; die Karten lassen sie ein wenig durchscheinen |
   | Hoher Kontrast dunkel | dunkel | Weiß auf Schwarz, ein gelber Fokusring, dicker |
   | Hoher Kontrast hell | hell | Schwarz auf Weiß, ein tiefblauer Fokusring, dicker |
   | Ocean | dunkel | Tiefblau, ein himmelblauer Akzent |

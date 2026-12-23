@@ -27,7 +27,7 @@ Until December 2026 it was called PlayShelf. A pulka is the low sled pulled over
 It is built on the same technical base and the same *Cadran* look as [PlayGuard](https://github.com/boreale-labs/PlayGuard).
 
 > [!WARNING]
-> **Coming soon.** Nothing is released yet: the catalogue, the downloads and the title database work in the [web simulator](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme), and are still to be checked on a console. **Requires custom firmware (Atmosphère)**; **use at your own risk**.
+> **Coming soon.** Nothing is released yet: the catalogue, the downloads and the copies of your saves work in the [web simulator](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme), and are still to be checked on a console. **Requires custom firmware (Atmosphère)**; **use at your own risk**.
 
 > [!IMPORTANT]
 > Pulka installs content you own. It does not support, and will not support, encrypted Tinfoil indexes, Tinfoil's authentication headers or any service that distributes games without the rights to do so.

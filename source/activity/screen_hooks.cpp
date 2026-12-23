@@ -177,6 +177,9 @@ void install_screen_hooks()
         share_look();
         return saved;
     };
+    // The themes Pulka comes with (the kit's looks/landscape), first in the
+    // palette picker after Default.
+    h.app_themes_dir = []() { return std::string("@res/themes"); };
     // The user's own theme files, after Aurore's presets in the palette
     // picker (docs/themes.md): sd:/config/pulka/themes.
     h.themes_dir = []() { return paths::themes_dir(); };

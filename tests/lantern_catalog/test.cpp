@@ -166,5 +166,31 @@ int main()
     CHECK(out[0].facts.rating == std::vector<std::string>({ "PEGI 7" }));
     CHECK(catalog.sheets.at(0x0100ABCD00020000ULL).banner_url.empty());
 
+    // The requests a server lists, as lantern-bridge writes them: how each stands, and the words of a refusal
+    // whole, their lines kept.
+    {
+        const auto listed = lantern::read_title_requests(R"({"schema":1,"requests":[
+          {"id":"r_1","platform":"switch","title_id":"0100ABCD00F00000","name":"Lighthouse Letters","status":"open",
+           "created":"2026-12-22T11:59:13Z","updated":"2026-12-22T11:59:13Z"},
+          {"id":"r_2","platform":"switch","title_id":"0100ABCD00F10000","name":"Harbor Lanterns","status":"done","created":"2026-12-22T11:59:13Z"},
+          {"id":"r_3","platform":"switch","title_id":"0100ABCD00F20000","name":"Quiet Orbit","status":"declined",
+           "created":"2026-12-22T11:59:13Z","reason":"Not for now.\r\nAsk me again after the holidays."},
+          {"id":"r_4","platform":"vita","title_id":"PCSE00001","status":"postponed","created":"2026-12-22T11:59:13Z"}]})");
+        CHECK(listed && *listed && (*listed)->requests.size() == 4);
+        std::vector<library::TitleRequest> r;
+        for (const lantern::TitleRequest& one : (*listed)->requests) r.push_back(title_request(one));
+        CHECK(library::request_state(r[0].status) == library::RequestState::Open && r[0].reason.empty());
+        CHECK(r[0].title_id == 0x0100ABCD00F00000ULL && r[0].title_name == "Lighthouse Letters" && r[0].created == 1797940753);
+        CHECK(library::request_state(r[1].status) == library::RequestState::Done);
+        CHECK(library::request_state(r[2].status) == library::RequestState::Declined);
+        CHECK(r[2].reason == "Not for now.\nAsk me again after the holidays.");
+        // A status from a newer version stays the server's word; another console's title id is no game here.
+        CHECK(library::request_state(r[3].status) == library::RequestState::Other && r[3].status == "postponed" && r[3].title_id == 0);
+        // The longest reason the protocol allows is not cut.
+        lantern::TitleRequest longest;
+        longest.reason = std::string(library::MAX_REASON, 'x');
+        CHECK(title_request(longest).reason.size() == library::MAX_REASON);
+    }
+
     CHECK_DONE("lantern catalogue: kinds, absolute https addresses, sections by app id passed");
 }

@@ -81,6 +81,15 @@
   .more .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(40px, 6vw, 88px); border-bottom: 1px solid var(--line); }
   .more .rows > div:last-child { border-bottom: 0; }
 }
+/* What the sign-in promises: three to a row, as landscape's facts; on a phone,
+   its rows, folded. */
+@media (min-width: 601px) {
+  .guarantees .rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(28px, 4vw, 56px); }
+  .guarantees .rows > div { display: block; padding: 0; border: 0; }
+  .guarantees dd { margin-top: 6px; }
+}
+/* The feed's button: the footer has it too, a phone does without this one. */
+@media (max-width: 600px) { .actions .feed { display: none; } }
 /* The rows whose name leads to the documentation. */
 .rows dt a { color: inherit; text-decoration-color: var(--edge); }
 

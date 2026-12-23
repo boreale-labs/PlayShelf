@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 9b520460e2bb -->
+<!-- translated from docs/servers.md, sha256 c18d996a2263 -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você próprio gere, num computador ou num NAS, e que fale [Lantern](https://lantern.boreale.dev): lê o catálogo do servidor e depois descarrega dele os pacotes, cada um verificado em função do tamanho e do SHA-256 que o servidor anunciou. Podem ser guardados até 16 servidores, cada um com o seu endereço.
@@ -62,7 +62,7 @@ O catálogo são as secções do servidor e os seus jogos, com os seus tamanhos 
 
 - **Cheats**: os cheats do servidor, por jogo e build. **Instalar** escreve o ficheiro de uma build onde o Atmosphère o procura, `sd:/atmosphere/contents/<title id>/cheats/<build id>.txt`; **Instalar todas as builds** escreve-as todas, e o Atmosphère carrega a que corresponde à versão do jogo. Os códigos de uma build podem ser mostrados, e um ficheiro removido.
 - **Cópias dos saves**: os saves de um utilizador (escolhido primeiro quando a consola tem vários) e as cópias deles no servidor. **Fazer agora uma cópia deste save** envia o save do jogo, com uma nota para o distinguir; **Repor nesta consola** substitui o save por uma cópia. O save que ele substitui é guardado primeiro no cartão SD, em `sd:/config/pulka/saves/<title id>/`, e reposto se algo correr mal. Um jogo tem de ter sido jogado uma vez na consola para haver um save onde repor uma cópia.
-- **Pedidos**: os jogos que pediu ao servidor e em que ponto está cada um; **Pedir um jogo** encontra um pelo nome nas bases de dados de títulos, ou pelo seu title id.
+- **Pedidos**: os jogos que pediu ao servidor e em que ponto está cada um: *Em espera*, *Agora no servidor* ou *Recusado*. Quando quem gere o servidor diz porque recusou um pedido, as suas palavras vêm a seguir; prima a linha para as ler por inteiro. **Pedir um jogo** encontra um pelo nome nas bases de dados de títulos, ou pelo seu title id.
 
 O que uma pessoa pode fazer depende dos âmbitos que o servidor deu a esta consola ao emparelhar.
 

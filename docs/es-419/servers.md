@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 9b520460e2bb -->
+<!-- translated from docs/servers.md, sha256 c18d996a2263 -->
 # Servidores de biblioteca
 
 Pulka instala desde un servidor de biblioteca que administras tú, en una computadora o un NAS, y que hable [Lantern](https://lantern.boreale.dev): lee el catálogo del servidor y luego descarga de él los paquetes, cada uno verificado con el tamaño y el SHA-256 que el servidor anunció. Se pueden conservar hasta 16 servidores, cada uno con su propia dirección.
@@ -62,7 +62,7 @@ El catálogo son las secciones del servidor y sus juegos, con sus tamaños y ver
 
 - **Trucos**: los trucos (cheats) del servidor, por juego y build. **Instalar** escribe el archivo de una build donde Atmosphère lo busca, `sd:/atmosphere/contents/<title id>/cheats/<build id>.txt`; **Instalar todas las builds** las escribe todas, y Atmosphère carga la que corresponde a la versión del juego. Se pueden mostrar los códigos de una build y quitar un archivo.
 - **Copias de partidas**: las partidas guardadas de un usuario (se elige primero cuando la consola tiene varios) y las copias que el servidor tiene de ellas. **Hacer ahora una copia de esta partida** envía la partida del juego, con una nota para distinguirla; **Volver a poner en esta consola** reemplaza la partida con una copia. La partida que reemplaza se conserva antes en la tarjeta SD, en `sd:/config/pulka/saves/<title id>/`, y se vuelve a poner si algo sale mal. Un juego debe haberse jugado una vez en la consola para tener una partida donde poner otra.
-- **Peticiones**: los juegos que le pediste al servidor y en qué estado está cada uno; **Pedir un juego** encuentra uno por su nombre en las bases de datos de títulos, o por su title id.
+- **Peticiones**: los juegos que le pediste al servidor y en qué estado está cada uno: *En espera*, *Ya en el servidor* o *Rechazada*. Cuando quienes administran el servidor dicen por qué rechazaron una petición, sus palabras aparecen a continuación; presiona la línea para leerlas completas. **Pedir un juego** encuentra uno por su nombre en las bases de datos de títulos, o por su title id.
 
 Lo que una persona puede hacer depende de los permisos (scopes) que el servidor le dio a esta consola al emparejarse.
 

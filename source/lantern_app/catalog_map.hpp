@@ -16,6 +16,7 @@
 
 #include "library/catalog.hpp"
 #include "library/facts.hpp"
+#include "library/services.hpp"
 
 namespace lantern_app
 {
@@ -44,6 +45,10 @@ void add_titles(library::Catalog& catalog, std::vector<ServerTitle>& out, std::s
 // server's order; an app id no item has is left out. A ranking keeps its word
 // and the day it was counted (SPEC.md § 6.5).
 void add_sections(library::Catalog& catalog, const AppIndex& index, std::span<const lantern::Section> sections);
+
+// A request for a game as the screens read it; the title id is 0 when it is
+// not 16 hex digits (another console's game).
+library::TitleRequest title_request(const lantern::TitleRequest& request);
 
 // Whether an item's `min_system` lets it on a console whose system is
 // `device` ("18.1.0"): a floor the server worked out is only warned about, a

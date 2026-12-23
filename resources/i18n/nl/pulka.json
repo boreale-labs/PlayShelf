@@ -210,8 +210,8 @@
         "request_sent": "Aanvraag verstuurd",
         "request_failed": "De aanvraag kon niet worden verstuurd",
         "request_open": "In afwachting",
-        "request_closed": "Nu op de server",
-        "request_denied": "Afgewezen",
+        "request_done": "Nu op de server",
+        "request_declined": "Afgewezen",
         "save_newer_game": "Deze back-up is gemaakt met een nieuwere versie van het spel ({}) dan de geïnstalleerde ({}): het spel kan hem misschien niet lezen."
     },
     "check": {

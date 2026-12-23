@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 9b520460e2bb -->
+<!-- translated from docs/servers.md, sha256 c18d996a2263 -->
 # Serveurs de bibliothèque
 
 Pulka installe depuis un serveur de bibliothèque que vous faites tourner vous-même, sur un ordinateur ou un NAS, et qui parle [Lantern](https://lantern.boreale.dev) : il lit le catalogue du serveur, puis télécharge les paquets, chacun vérifié d'après la taille et le SHA-256 annoncés par le serveur. Jusqu'à 16 serveurs peuvent être gardés, chacun avec ses adresses.
@@ -62,7 +62,7 @@ Le catalogue, ce sont les sections du serveur et ses jeux, avec leurs tailles et
 
 - **Cheats** : les cheats du serveur, par jeu et par build. **Installer** écrit le fichier d'une build là où Atmosphère le cherche, `sd:/atmosphere/contents/<title id>/cheats/<build id>.txt` ; **Installer toutes les builds** les écrit toutes, et Atmosphère charge celle qui correspond à la version du jeu. Les codes d'une build peuvent être affichés, et un fichier retiré.
 - **Sauvegardes** : les sauvegardes d'un utilisateur (choisi d'abord quand la console en a plusieurs) et leurs copies sur le serveur. **Envoyer une copie de cette sauvegarde** envoie la sauvegarde du jeu, avec une note pour la reconnaître ; **Remettre sur cette console** remplace la sauvegarde par une copie. La sauvegarde remplacée est d'abord gardée sur la carte SD, dans `sd:/config/pulka/saves/<title id>/`, et remise si quoi que ce soit se passe mal. Un jeu doit avoir été lancé une fois sur la console pour avoir une sauvegarde à remplacer.
-- **Demandes** : les jeux que vous avez demandés au serveur et où en est chacun ; **Demander un jeu** en trouve un par son nom dans les bases de titres, ou par son title id.
+- **Demandes** : les jeux que vous avez demandés au serveur et où en est chacun : *En attente*, *Sur le serveur désormais* ou *Refusée*. Quand les personnes qui tiennent le serveur disent pourquoi elles en refusent une, leurs mots suivent ; appuyez sur la ligne pour les lire en entier. **Demander un jeu** en trouve un par son nom dans les bases de titres, ou par son title id.
 
 Ce qu'une personne peut faire dépend des droits que le serveur a donnés à cette console à l'appairage.
 

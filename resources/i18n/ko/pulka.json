@@ -210,8 +210,8 @@
         "request_sent": "요청을 보냈습니다",
         "request_failed": "요청을 보낼 수 없습니다",
         "request_open": "대기 중",
-        "request_closed": "이제 서버에 있음",
-        "request_denied": "거절됨",
+        "request_done": "이제 서버에 있음",
+        "request_declined": "거절됨",
         "save_newer_game": "이 백업은 더 새로운 버전의 게임({})으로 만들어졌습니다. 설치된 버전({})에서는 읽지 못할 수 있습니다."
     },
     "check": {
