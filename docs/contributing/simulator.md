@@ -56,6 +56,7 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PULKA_SIM_FREEZE_WATCH=1` | Not the console: the kit's freeze watch runs without the developer mode (a freeze of the UI thread of 250 ms or more is logged `[counted]`, or `[loading]` during the loading scene); the desktop smoke sets it and fails on a counted freeze |
 | `PULKA_SIM_VERSION=1.0.0:1a2b3c4` | Not the console: the version and commit the header's badge shows (`1.0.0:` for a release), not the build's own, for screenshots that compare |
 | `PULKA_SIM_RELEASE_PR=653` | Not the console: with `PULKA_SIM_VERSION`, a build of release pull request #653 (the header's `RC #653` and the "release candidate" part of Developer's build line) |
+| `PULKA_SIM_NATIVE_PROFILE=switch` | The profile *Preferences › Appearance* offers as the system's own (`switch`, the console's), in place of the desktop's |
 
 The simulated console's games each take 1 to 16 GB (made up from their title id, `sim/sim_games.cpp`) on an SD card of 128 GB with 9.6 GB free: under a tenth, so the notification bell says the card is nearly full.
 
