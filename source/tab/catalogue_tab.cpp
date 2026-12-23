@@ -22,6 +22,7 @@
 #include "action/popular_flow.hpp"
 #include "action/server_backup_flow.hpp"
 #include "action/server_messages_flow.hpp"
+#include "action/server_sharing_flow.hpp"
 #include "action/services_flow.hpp"
 #include "activity/charts_activity.hpp"
 #include "activity/tabs.hpp"
@@ -655,6 +656,9 @@ void CatalogueTab::server_sheet()
                 choices.emplace_back(kit_text::str("messages/title"), [copy, changed]() { account_flow::open_messages(copy, changed); }, "bell",
                                      unread > 0 ? kit_text::str("messages/unread", unread) : "", "pulka/library/group_this"_i18n);
             }
+            if (server_sharing_flow::offered_by(copy))
+                choices.emplace_back(kit_text::str("sharing/title"), [copy]() { server_sharing_flow::open(copy); }, "eye",
+                                     server_sharing_flow::again(copy) ? kit_text::str("account/again") : "", "pulka/library/group_this"_i18n);
             choices.emplace_back("pulka/library/about_server"_i18n, [copy, changed]() { account_flow::open_server(copy, changed); }, "info",
                                  "", "pulka/library/group_this"_i18n);
         }

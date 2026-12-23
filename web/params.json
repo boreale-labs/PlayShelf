@@ -14,6 +14,7 @@
   {"name": "signed", "live": true, "group": "library", "type": "bool"},
   {"name": "sign_in", "group": "library", "type": "select", "options": ["", "ok", "pending", "denied", "expired", "closed", "early"]},
   {"name": "backups", "group": "library", "type": "select", "options": ["", "old", "closed", "off"]},
+  {"name": "sharing", "group": "library", "type": "select", "options": ["", "on"]},
   {"name": "messages", "group": "library", "type": "select", "options": ["", "new", "rich", "empty", "busy", "off", "refused"]},
   {"name": "peer", "live": true, "group": "library", "type": "select", "options": ["", "new", "changed", "plain", "anonymous", "switch2"]},
   {"name": "comm", "live": true, "group": "library", "type": "select", "options": ["", "restricted", "lifted", "unreadable"]},

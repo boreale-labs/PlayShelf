@@ -345,6 +345,7 @@ jobs:
           smoke smoke-account account
           smoke smoke-messages messages
           smoke smoke-server-backup server_backup
+          smoke smoke-server-sharing server_sharing
       # The screens the pull request announces it changes: its description's
       # `Screens:` line (tests/visual/README.md). `none` or no line: none;
       # `any`: every screen; else `scenario/name` patterns.
