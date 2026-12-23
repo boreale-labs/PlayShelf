@@ -1,4 +1,4 @@
-<!-- translated from docs/themes.md, sha256 a14e560bbeca -->
+<!-- translated from docs/themes.md, sha256 178e37a40bad -->
 # Thema's
 
 Pulka haalt elke kleur uit zijn thema: het lichte of donkere thema, en daarover een **palet**. Het palet kan dat van Pulka zelf zijn, een van de paletten die erbij zitten, of een eigen thema: een bestand met kleuren, of een map die ook afbeeldingen meebrengt (een achtergrond, een logo, de afbeelding van een game zonder cover, versieringen). Een wijziging is meteen zichtbaar, op elk scherm, zonder opnieuw te starten.
@@ -12,6 +12,7 @@ Pulka haalt elke kleur uit zijn thema: het lichte of donkere thema, en daarover 
 
   | Palet | Thema | Hoe het eruitziet |
   |---|---|---|
+  | Landschap | licht en donker | De nacht van het noorderlicht boven een meer, of de dageraad ervan op het lichte thema, zoals op de websites van Boréale, achter elk scherm; de kaarten laten er een beetje van doorschijnen |
   | Hoog contrast donker | donker | Wit op zwart, een gele focusring, dikker |
   | Hoog contrast licht | licht | Zwart op wit, een diepblauwe focusring, dikker |
   | Oceaan | donker | Diepblauw, een hemelsblauw accent |

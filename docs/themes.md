@@ -11,6 +11,7 @@ Pulka draws every colour from its theme: the light or dark theme, then a **palet
 
   | Palette | Theme | What it looks like |
   |---|---|---|
+  | Landscape | light and dark | The night of the northern lights over a lake, or its dawn on the light theme, as on Boréale's websites, behind every screen; the cards let a little of it through |
   | High contrast dark | dark | White on black, a yellow focus ring, thicker |
   | High contrast light | light | Black on white, a deep blue focus ring, thicker |
   | Ocean | dark | Deep blue, a sky-blue accent |

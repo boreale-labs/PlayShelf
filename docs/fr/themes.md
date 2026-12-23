@@ -1,4 +1,4 @@
-<!-- translated from docs/themes.md, sha256 a14e560bbeca -->
+<!-- translated from docs/themes.md, sha256 178e37a40bad -->
 # Thèmes
 
 Pulka prend toutes ses couleurs dans son thème : le thème clair ou sombre, puis une **palette** par-dessus. La palette peut être celle de Pulka, l'une de celles qui l'accompagnent, ou un thème à vous : un fichier de couleurs, ou un dossier qui apporte aussi des images (un fond, un logo, l'image d'un jeu sans jaquette, des décorations). Un changement se voit tout de suite, sur tous les écrans, sans redémarrer.
@@ -12,6 +12,7 @@ Pulka prend toutes ses couleurs dans son thème : le thème clair ou sombre, pui
 
   | Palette | Thème | Ce qu'elle donne |
   |---|---|---|
+  | Paysage | clair et sombre | La nuit des aurores boréales au-dessus d'un lac, ou son aube avec le thème clair, comme sur les sites de Boréale, derrière tous les écrans ; les cartes la laissent un peu transparaître |
   | Contraste élevé sombre | sombre | Blanc sur noir, un cadre de sélection jaune, plus épais |
   | Contraste élevé clair | clair | Noir sur blanc, un cadre de sélection bleu profond, plus épais |
   | Océan | sombre | Bleu profond, un accent bleu ciel |
