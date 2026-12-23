@@ -16,6 +16,7 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "action/installed_flow.hpp"
@@ -154,5 +155,8 @@ uint32_t first_seen(const Pick& pick);
 
 // How much room is short: the SD card under a tenth free, or under 4 GB.
 bool nearly_full(const installed_flow::Space& space);
+
+// Why a game is suggested, for the line under its cover, and its ink (a theme key).
+std::pair<std::string, const char*> reason_text(const library::Reason& r);
 
 }   // namespace insights

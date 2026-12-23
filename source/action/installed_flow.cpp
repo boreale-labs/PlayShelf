@@ -195,4 +195,10 @@ Space space()
     return s_space;
 }
 
+std::string version_text(const Game& g)
+{
+    if (!g.version.empty()) return aurore::getStr("pulka/installed/version", g.version);
+    return aurore::getStr("pulka/installed/version", library::running_version(g.game));
+}
+
 }   // namespace installed_flow

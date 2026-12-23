@@ -52,6 +52,9 @@ void remove(uint64_t id, const std::string& name, const std::function<void(std::
 // "12 h played", "40 min played": a game's play time.
 std::string play_text(uint64_t seconds);
 
+// The version a game shows: the console's words ("1.2.0"), else its number.
+std::string version_text(const Game& g);
+
 // The last read's, nullptr before the first.
 std::shared_ptr<const std::vector<Game>> games();
 

@@ -5,6 +5,7 @@
 
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/effects.hpp>
+#include <aurore/cadran/ui/horizon.hpp>
 #include <aurore/cadran/ui/motion.hpp>
 
 #include "ui/ui.hpp"
@@ -20,7 +21,9 @@ constexpr float COVER = GameTile::WIDTH - 2 * MARGIN - 2 * PADDING;   // 144
 
 float GameTile::room()
 {
-    return aurore::Application::contentWidth - aurore::Application::getStyle()["aurore/tab_frame/sidebar_width"] -
+    // A tab has the whole width where it opens on its own screen (activity/tab_screen_activity)
+    const float sidebar = cadran::horizon::wanted() ? 0 : aurore::Application::getStyle()["aurore/tab_frame/sidebar_width"];
+    return aurore::Application::contentWidth - sidebar -
            2 * aurore::Application::getStyle()["aurore/tab_frame/content_padding_sides"];
 }
 

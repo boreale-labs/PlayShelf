@@ -114,6 +114,13 @@ struct GameLines
 };
 GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, const std::vector<ui::Choice>& more = {});
 
+// What the console does not have of a game (indexes in fetch.catalog.items): its base game, its
+// newest update when newer than the one installed, its add-ons; what these weigh; and these added
+// to the downloads, a toast saying how many.
+std::vector<size_t> missing_of(const Loaded& data, size_t index);
+uint64_t            size_of(const Loaded& data, const std::vector<size_t>& items);
+void                take(const Loaded& data, const std::vector<size_t>& items);
+
 // "734 MB", "4,2 GB" (the language's decimal mark): a package's size.
 std::string size_text(uint64_t bytes);
 

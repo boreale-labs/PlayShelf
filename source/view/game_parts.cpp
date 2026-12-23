@@ -11,8 +11,11 @@
 #include <aurore/cadran/ui/live_prefs.hpp>
 #include <aurore/cadran/view/cadran_icon.hpp>
 
+#include "action/installed_flow.hpp"
 #include "action/library_icons.hpp"
+#include "action/popular_flow.hpp"
 #include "titledb/nlib.hpp"
+#include "util/config.hpp"
 #include "util/klog.hpp"
 
 using namespace aurore::literals;
@@ -25,6 +28,7 @@ namespace kit = cadran::kit;
 namespace
 {
 constexpr float HERO_RADIUS = 16;   // the banner's corners
+constexpr int BANNER_W = 854, BANNER_H = 480;
 // A screenshot shown alone: 16:9 above its counter, the picture made that
 // size (a view wider than its picture would draw its edges stretched).
 constexpr int FULL_H = 660, FULL_W = FULL_H * 16 / 9;
@@ -163,6 +167,49 @@ std::string since_day(uint32_t ymd)
     t.tm_isdst = -1;
     const std::time_t at = std::mktime(&t);
     return at < 0 ? date_text(ymd) : since_text((uint64_t)at);
+}
+
+std::string played_text(uint64_t title_id)
+{
+    if (const auto games = installed_flow::games())
+        for (const installed_flow::Game& g : *games)
+            if (g.game.id == title_id && g.play_s) return installed_flow::play_text(g.play_s);
+    return "";
+}
+
+int score_of(uint64_t title_id)
+{
+    if (const int critics = popular_flow::of(title_id).critics) return critics;
+    const library::GameSignals* sig = popular_flow::signals()->find(title_id);
+    if (!sig) return 0;
+    if (sig->igdb.count >= PLAYERS_TRUSTED) return (int)sig->igdb.rating;
+    const uint64_t reviews = sig->steam.positive + sig->steam.negative;
+    return reviews ? (int)(sig->steam.positive * 100 / reviews) : 0;
+}
+
+void banner_of(uint64_t base_id, const std::string& server_url, const library_icons::Done& done)
+{
+    if (!server_url.empty())
+        return library_icons::picture(server_url, BANNER_W, BANNER_H, [base_id, done](const library_icons::Picture& p) {
+            if (p) return done(p);
+            banner_of(base_id, "", done);
+        });
+    if (!base_id) return done(nullptr);
+    // IGDB's wide art, by Atlas' name for it, asked of wsrv.nl (an image cache in the European Union:
+    // it gets the console's address and the picture's, IGDB never does). Only with config
+    // popular_online (the Atlas data) and atlas_pictures.
+    const auto art = [base_id, done]() {
+        const library::GameSignals* sig = popular_flow::signals()->find(base_id);
+        const bool                  allowed = config::get().popular_online && config::get().atlas_pictures;
+        const std::string           url = sig && allowed ? library::art_url(*sig, BANNER_W, BANNER_H) : "";
+        if (url.empty()) return done(nullptr);
+        library_icons::picture(url, BANNER_W, BANNER_H, done);
+    };
+    if (!config::get().nlib_api) return art();
+    library_icons::picture(titledb::nlib_banner_url(base_id), BANNER_W, BANNER_H, [art, done](const library_icons::Picture& p) {
+        if (p) done(p);
+        else art();
+    });
 }
 
 std::string eshop_url(uint64_t nsu_id)

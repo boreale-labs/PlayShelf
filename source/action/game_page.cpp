@@ -10,7 +10,10 @@
 #include "action/services_flow.hpp"
 #include "activity/game_activity.hpp"
 #include "lantern_kit/servers.hpp"
+#include "ui/ui.hpp"
 #include "util/klog.hpp"
+
+using namespace aurore::literals;
 
 namespace game_page
 {
@@ -27,6 +30,8 @@ void open(const std::shared_ptr<const library_flow::Loaded>& data, size_t index)
     GameActivity::Page    page;
     page.name = t.name;
     page.title_id = t.id;
+    page.data = data;
+    page.index = index;
     // An AeroFoil server's own for this game: its cheats, its save backups.
     page.lines = library_flow::game_lines(data, index, services_flow::game_choices(data, t.id));
     page.lines.first_seen = insights::first_seen(insights::Pick{ data, index });
@@ -105,6 +110,103 @@ void open(const std::shared_ptr<const library_flow::Loaded>& data, size_t index)
             if (editions->game_of(other) != editions->game_of(id)) other_of(other, out);
         klog::debug("library", "game page: {} similar title(s) for {:016X}", out.size(), id);
         return out;
+    };
+    GameActivity::show(std::move(page));
+}
+
+namespace
+{
+// The console's icon of a game, else the server's, else the title database's or Nlib API's.
+GameActivity::IconAsk console_icon(uint64_t game_id, const std::shared_ptr<const std::vector<uint8_t>>& own)
+{
+    return [game_id, own](library_icons::Done shown) {
+        if (!own) return library_icons::local(game_id, std::move(shown));
+        library_icons::decode(own, [game_id, shown](const library_icons::Picture& p) {
+            if (p) shown(p);
+            else library_icons::local(game_id, shown);
+        });
+    };
+}
+
+// Deleting it, asked first: its base game, update and add-ons; its saves stay.
+ui::Choice delete_line(uint64_t game_id, const std::string& name, const std::function<void(const Games&)>& deleted)
+{
+    return ui::Choice("pulka/installed/delete"_i18n, [game_id, name, deleted]() {
+        klog::info("library", "action: delete {:016X}", game_id);
+        if (ui::refuse_read_only()) {
+            klog::warn("library", "delete of {:016X} refused: read-only mode", game_id);
+            return;
+        }
+        ui::confirm_danger(aurore::getStr("pulka/installed/delete_body", name), "pulka/installed/delete"_i18n, [game_id, name, deleted]() {
+            klog::info("library", "delete of {:016X} confirmed", game_id);
+            installed_flow::remove(game_id, name, [deleted](const Games& games) {
+                insights::refresh();
+                if (deleted) deleted(games);
+            });
+        });
+    }, "trash", "", "pulka/installed/group_console"_i18n, ui::Choice::Tone::DANGER);
+}
+}   // namespace
+
+void open_console(uint64_t game_id, const std::function<void(const Games&)>& deleted)
+{
+    const Games games = installed_flow::games();
+    const auto  at = games ? std::ranges::find(*games, game_id, [](const installed_flow::Game& g) { return g.game.id; })
+                           : std::vector<installed_flow::Game>::const_iterator{};
+    if (!games || at == games->end()) {
+        klog::warn("library", "game page: {:016X} is not on the console", game_id);
+        return;
+    }
+    const installed_flow::Game& own = *at;
+    const insights::Pick        found = insights::found_of(game_id);
+    klog::info("library", "game page of the console's {:016X}, in a catalogue {}", game_id, found.data != nullptr);
+    GameActivity::Page page;
+    page.name = insights::name_of(game_id, own.name);
+    page.title_id = game_id;
+    page.icon = console_icon(game_id, own.icon);
+    std::vector<ui::Choice> lines{ delete_line(game_id, page.name, deleted) };
+    if (found.data) {
+        // Its server's cheats and save backups, when it is an AeroFoil one.
+        const auto services = services_flow::game_choices(found.data, game_id);
+        lines.insert(lines.end(), services.begin(), services.end());
+        page.lines = library_flow::game_lines(found.data, found.index, lines);
+        page.data = found.data;
+        page.index = found.index;
+    } else {
+        // In no catalogue read: what the console has of it.
+        page.lines.facts = installed_flow::version_text(own);
+        if (own.game.dlcs.size() == 1) page.lines.facts += " · " + "pulka/library/dlc_count_one"_i18n;
+        else if (!own.game.dlcs.empty()) page.lines.facts += " · " + aurore::getStr("pulka/library/dlc_count", own.game.dlcs.size());
+        page.lines.installed = true;
+        page.lines.installed_version = std::max(own.game.version, own.game.update);
+        page.note = "pulka/installed/not_found"_i18n;
+        page.lines.more = std::move(lines);
+    }
+    // More of the console's games of its publisher, of its genre (as far as their facts are known
+    // yet), of its series, each opening its own page.
+    auto others = [games, game_id, deleted](const std::function<bool(uint64_t)>& like) {
+        std::vector<GameActivity::Other> out;
+        for (const installed_flow::Game& g : *games) {
+            const uint64_t other = g.game.id;
+            if (other == game_id || !like(other)) continue;
+            out.push_back({ insights::name_of(other, g.name), console_icon(other, g.icon), [other, deleted]() { open_console(other, deleted); } });
+        }
+        std::ranges::sort(out, {}, [](const GameActivity::Other& o) { return library::fold(o.name); });
+        return out;
+    };
+    page.by_publisher = [others](const std::string& publisher) {
+        return others([&](uint64_t other) { return nlib_flow::facts(other).publisher == publisher; });
+    };
+    page.by_genre = [others](const std::string& genre) {
+        return others([&](uint64_t other) { return std::ranges::contains(nlib_flow::facts(other).categories, genre); });
+    };
+    page.series = [others, game_id]() {
+        const library::GameSignals* mine = popular_flow::signals()->find(game_id);
+        if (!mine) return std::vector<GameActivity::Other>{};
+        return others([&](uint64_t other) {
+            const library::GameSignals* g = popular_flow::signals()->find(other);
+            return g && library::same_series(*mine, *g);
+        });
     };
     GameActivity::show(std::move(page));
 }
