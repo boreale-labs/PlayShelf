@@ -11,6 +11,7 @@
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/cadran_list.hpp>
 #include <aurore/cadran/ui/guarded.hpp>
+#include <aurore/cadran/view/tool_chip.hpp>
 
 #include "action/download_flow.hpp"
 #include "action/export_lists.hpp"
@@ -30,7 +31,6 @@
 #include "util/title_id.hpp"
 #include "view/game_cell.hpp"
 #include "view/game_tile.hpp"
-#include "view/tool_chip.hpp"
 
 using namespace aurore::literals;
 
@@ -410,6 +410,7 @@ void LibraryTab::show_games(std::shared_ptr<const std::vector<installed_flow::Ga
     ui::set_visible(grid, !list);
     ui::set_visible(list_box, list && !this->entries.empty());
     this->icons.clear();
+    this->cells.clear();
     this->grid_row = nullptr;
     this->built = 0;
     this->generation++;
@@ -471,6 +472,7 @@ void LibraryTab::add_page()
             });
             view = tile;
         }
+        this->cells.push_back(view);
         view->registerClickAction([this, at](aurore::View*) {
             this->open(at);
             return true;
@@ -492,6 +494,20 @@ void LibraryTab::add_page()
     // What Nlib API knows of the games just shown, gathered meanwhile (all
     // of them instead when a filter or the order needs it: show_games()).
     if (!needs_facts()) nlib_flow::enrich(shown_ids);
+}
+
+TypeToFind::Rows LibraryTab::find_rows()
+{
+    if (s_homebrew) return this->homebrew_panel->find_rows();
+    Rows found;
+    found.count = (int)this->entries.size();
+    found.text = [this](int i) { return this->entries[(size_t)i].name; };
+    found.view = [this](int i) {
+        while ((size_t)i >= this->cells.size() && this->built < this->entries.size()) this->add_page();
+        return (size_t)i < this->cells.size() ? this->cells[(size_t)i] : nullptr;
+    };
+    found.current = focused_in(this->cells);
+    return found;
 }
 
 void LibraryTab::pick_kind()
@@ -569,10 +585,6 @@ void LibraryTab::set_hints()
         return true;
     };
     this->registerAction(list ? "pulka/installed/as_grid"_i18n : "pulka/installed/as_list"_i18n, aurore::BUTTON_Y, toggle);
-#if !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
-    // The desktop build: the keyboard has no Ⓨ, so the Y key.
-    this->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_Y), toggle);
-#endif
     aurore::Application::getGlobalHintsUpdateEvent()->fire();
 }
 

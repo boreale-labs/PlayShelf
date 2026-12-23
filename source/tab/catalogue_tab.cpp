@@ -11,6 +11,7 @@
 #include <aurore/cadran/ui/cadran_frame.hpp>
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/cadran_modal.hpp>
+#include <aurore/cadran/view/tool_chip.hpp>
 
 #include "action/account_flow.hpp"
 #include "action/charts_flow.hpp"
@@ -29,7 +30,6 @@
 #include "util/klog.hpp"
 #include "util/perf.hpp"
 #include "view/game_tile.hpp"
-#include "view/tool_chip.hpp"
 
 using namespace aurore::literals;
 
@@ -475,6 +475,26 @@ void CatalogueTab::add_page()
     // What Nlib API knows of the games just shown, gathered meanwhile (the
     // ones a filter needs are asked instead: build_grid()).
     if (!needs_facts()) nlib_flow::enrich(shown_ids);
+}
+
+TypeToFind::Rows CatalogueTab::find_rows()
+{
+    if (s_homebrew) return this->homebrew_panel->find_rows();
+    Rows rows;
+    if (!this->shown_data) return rows;
+    // The shelves are all built, a game on each of its genres'; the pages
+    // are built up to the game found.
+    const bool all_built = shelves();
+    rows.count = (int)(all_built ? this->tile_titles.size() : this->selection.size());
+    rows.text = [this, all_built](int i) {
+        return this->shown_data->titles[all_built ? this->tile_titles[(size_t)i] : this->selection[(size_t)i]].name;
+    };
+    rows.view = [this](int i) -> aurore::View* {
+        while ((size_t)i >= this->tiles.size() && this->built < this->selection.size() && !shelves()) this->add_page();
+        return (size_t)i < this->tiles.size() ? this->tiles[(size_t)i] : nullptr;
+    };
+    rows.current = focused_in(this->tiles);
+    return rows;
 }
 
 GameTile* CatalogueTab::make_tile(size_t index)

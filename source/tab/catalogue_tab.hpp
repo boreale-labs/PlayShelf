@@ -14,9 +14,10 @@
 // cache (action/library_icons).
 // A game's items go to the downloads (action/download_flow, the Downloads
 // tab).
-// Its controls are a row of pills (view/tool_chip), the room below them
-// the games'; the last one opens the charts (activity/charts_activity) while
-// there are any. Ⓧ reads the catalogue again. What is chosen stays for this run.
+// Its controls are a row of pills (Aurore's cadran ToolChip), the room below them
+// the games'; the last one opens the charts (activity/charts_activity) while there
+// are any. Ⓧ reads the catalogue again. What is chosen stays for this run.
+// Letters typed on a keyboard go to a game by its name (view/type_to_find).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -30,11 +31,12 @@
 #include "library/servers.hpp"
 #include "tab/homebrew_panel.hpp"
 #include "tab/tab_base.hpp"
+#include "view/type_to_find.hpp"
 
 class GameTile;
 class ToolChip;
 
-class CatalogueTab : public TabBase
+class CatalogueTab : public TabBase, public TypeToFind
 {
   public:
     CatalogueTab();
@@ -46,6 +48,7 @@ class CatalogueTab : public TabBase
 
   protected:
     void refresh() override;
+    Rows find_rows() override;   // letters typed go to a game, or to a homebrew
 
   private:
     // The server shown: the one chosen in this run, else the first.
