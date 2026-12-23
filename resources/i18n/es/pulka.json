@@ -34,7 +34,7 @@
         "kind": "Mostrar",
         "kind_games": "Juegos",
         "search": "Buscar",
-        "search_all": "Todos los juegos",
+        "search_all": "Todos",
         "sort": "Orden",
         "sort_values": {
             "name": "Por nombre",
