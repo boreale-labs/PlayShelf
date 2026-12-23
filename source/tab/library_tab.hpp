@@ -12,7 +12,8 @@
 // none is yet. Read again when the tab shows and when a download is
 // installed; Ⓧ reads it again. A pill switches to the homebrew of the first
 // server the console has (tab/homebrew_panel), those it has installed. The
-// last pill exports a list to the SD card (action/export_lists).
+// last pill exports a list to the SD card (action/export_lists). Letters typed
+// on a keyboard go to a game by its name (view/type_to_find).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -25,11 +26,12 @@
 #include "action/library_flow.hpp"
 #include "tab/homebrew_panel.hpp"
 #include "tab/tab_base.hpp"
+#include "view/type_to_find.hpp"
 
 class GameTile;
 class ToolChip;
 
-class LibraryTab : public TabBase
+class LibraryTab : public TabBase, public TypeToFind
 {
   public:
     LibraryTab();
@@ -43,6 +45,7 @@ class LibraryTab : public TabBase
 
   protected:
     void refresh() override;
+    Rows find_rows() override;   // letters typed go to a game, or to a homebrew
 
   private:
     // A game of the console and where a catalogue has it.
@@ -64,6 +67,7 @@ class LibraryTab : public TabBase
 
     std::shared_ptr<const std::vector<installed_flow::Game>> shown_games;
     std::vector<Entry>     entries;   // by name
+    std::vector<aurore::View*> cells;   // each entry built, in order
     std::vector<library_icons::Done> icons;   // puts an icon on each entry built, in order
     aurore::Box*             grid_row = nullptr;   // covers: the row being filled
     aurore::Box*             rows = nullptr;       // list: the card of rows (in list_box, made once)

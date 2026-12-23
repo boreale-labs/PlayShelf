@@ -365,12 +365,6 @@ void shut_down()
     screen_flow::stop();
     led_flow::shutdown();   // every light out, the restart one stays
     keep_awake::set_always(false);
-#ifdef __SWITCH__
-    // Aurore let every holder of the CPU boost go as it closed, but a download
-    // that reached its install in that moment took it again, with no platform
-    // left to put it back. To go once Aurore refuses the boost after its exit.
-    appletSetCpuBoostMode(ApmCpuBoostMode_Normal);
-#endif
     app::shutdown();
     http::cleanup();
     klog::debug("quit", "background tasks and writes finished, services closed");

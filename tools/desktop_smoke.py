@@ -810,6 +810,8 @@ if ACCOUNT:
     shot("02_limited")           # what this access may read, and signing in again for the rest
     key("Escape")
     line = "Sign in to Demo shelf again to see your account there"
+    key("Left")                  # back to Home: in the Catalogue, Y searches
+    key("Up", 2)
     key("y")                     # the bell
     go_to(line)
     shot("03_bell")
@@ -817,7 +819,9 @@ if ACCOUNT:
     time.sleep(7)                # approved, and the screen closed by itself
     if "account" not in asked():
         fail(f"signed in again, servers.json does not say the account was asked for ({asked()})")
-    shot("04_signed_in_again")   # back on the Catalogue
+    shot("04_signed_in_again")   # back on Home
+    key("Down", 2)               # the Catalogue
+    key("Right")
     key("Return")
     go_to("My account")
     key("Return")

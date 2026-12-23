@@ -12,6 +12,7 @@
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/cadran_list.hpp>
 #include <aurore/cadran/ui/cadran_modal.hpp>
+#include <aurore/cadran/view/tool_chip.hpp>
 
 #include "action/dev_build_flow.hpp"
 #include "action/download_flow.hpp"
@@ -36,7 +37,6 @@
 #include "util/perf.hpp"
 #include "view/banner_card.hpp"
 #include "view/game_tile.hpp"
-#include "view/tool_chip.hpp"
 
 using namespace aurore::literals;
 namespace kit = cadran::kit;
