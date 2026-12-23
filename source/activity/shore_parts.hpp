@@ -98,7 +98,7 @@ class Cover : public aurore::Box
   public:
     Cover(float side, float radius);
     ~Cover() override;
-    void show(uint64_t game_id, const Bytes& own = nullptr);
+    void show_game(uint64_t game_id, const Bytes& own = nullptr);
     // One of a server's address, from the cache, before the others.
     void show_cached(const std::string& url, uint64_t game_id);
 

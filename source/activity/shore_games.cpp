@@ -343,7 +343,7 @@ aurore::Box* ShoreGames::tile(size_t i)
     auto* cover = new shore_parts::Cover(COVER, 14);
     cover->setHighlightCornerRadius(aurore::dp(16));
     cover->setFocusable(true);
-    cover->show(e.id, e.own ? e.own->icon : nullptr);
+    cover->show_game(e.id, e.own ? e.own->icon : nullptr);
     cover->registerClickAction([this, i](aurore::View*) {
         this->point(i);
         this->open_page();

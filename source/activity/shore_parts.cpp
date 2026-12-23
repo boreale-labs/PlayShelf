@@ -181,7 +181,7 @@ Cover::~Cover()
     ++*this->asked;
 }
 
-void Cover::show(uint64_t game_id, const Bytes& own)
+void Cover::show_game(uint64_t game_id, const Bytes& own)
 {
     const int now = ++*this->asked;
     cover_of(game_id, own, [this, now, held = std::weak_ptr<int>(this->asked)](const library_icons::Picture& p) {
@@ -197,7 +197,7 @@ void Cover::show_cached(const std::string& url, uint64_t game_id)
         const auto asked_now = held.lock();
         if (!asked_now || *asked_now != now) return;
         if (p) this->put(p);
-        else if (game_id) this->show(game_id);
+        else if (game_id) this->show_game(game_id);
     }, COVER_PX, COVER_PX);
 }
 

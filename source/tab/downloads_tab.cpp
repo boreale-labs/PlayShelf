@@ -179,7 +179,7 @@ void DownloadsTab::update()
             text->addView(r.timeline);
             r.card->addView(text);
             const std::vector<std::string> ids = r.ids;
-            r.card->registerClickAction([this, ids](aurore::View*) {
+            r.card->registerClickAction([ids](aurore::View*) {
                 klog::info("downloads", "A: download of {} package(s) chosen", ids.size());
                 download_actions::open_game(ids);
                 return true;
