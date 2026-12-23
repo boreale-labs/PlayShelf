@@ -499,15 +499,15 @@ void LibraryTab::add_page()
 TypeToFind::Rows LibraryTab::find_rows()
 {
     if (s_homebrew) return this->homebrew_panel->find_rows();
-    Rows rows;
-    rows.count = (int)this->entries.size();
-    rows.text = [this](int i) { return this->entries[(size_t)i].name; };
-    rows.view = [this](int i) {
+    Rows found;
+    found.count = (int)this->entries.size();
+    found.text = [this](int i) { return this->entries[(size_t)i].name; };
+    found.view = [this](int i) {
         while ((size_t)i >= this->cells.size() && this->built < this->entries.size()) this->add_page();
         return (size_t)i < this->cells.size() ? this->cells[(size_t)i] : nullptr;
     };
-    rows.current = focused_in(this->cells);
-    return rows;
+    found.current = focused_in(this->cells);
+    return found;
 }
 
 void LibraryTab::pick_kind()
