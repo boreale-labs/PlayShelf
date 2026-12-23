@@ -79,6 +79,8 @@ Un ícono que ninguna de ellas tiene se pide a [Nlib API](https://api.nlib.cc/nx
 
 Las *Preferencias* ajustan el idioma (el de la consola, o uno de 15), el tema y su paleta (la de Pulka, una predefinida o [la tuya](themes.md)), el tamaño del texto, la pestaña en que se abre Pulka, las actualizaciones y la base de datos de títulos. Mientras se muestra la intro al iniciar, Ⓐ omite el resto y Ⓑ sale de Pulka. *Mismo aspecto que los otros homebrews de Boréale* (activado de forma predeterminada) comparte con ellos el idioma, el tema, el tamaño del texto y los efectos visuales (`config/boreale/prefs.conf`): Pulka toma al iniciar los que eligió otro homebrew, y un cambio hecho aquí llega a los demás cuando se inician de nuevo. Todos los ajustes también están en [`config.json`](../config.md).
 
+*Preferencias › Apariencia* elige el aspecto: *Boréale*, con su barra lateral, el de la consola, u *Horizon*, que pone toda la aplicación sobre un paisaje, al amanecer con el tema claro y de noche con el oscuro. **L** y **R** pasan entre tres lugares. *Inicio*: la imagen del juego elegido es el cielo, y su carátula y los demás juegos de la lista están en la orilla; arriba y abajo cambian de lista. *Juegos*: todos los de los servidores y de la consola, y al lado lo que le falta al elegido. *Descargas*: un esquiador jala el trineo por la orilla, hasta donde llegó la descarga. **＋** abre todos los ajustes y todas las pestañas en un panel.
+
 ![Las Preferencias](../../images/screenshots/preferences.png)
 
 Volver al [README](../../README.md).

@@ -79,6 +79,8 @@ Ein Symbol, das keine von ihnen hat, wird bei der [Nlib API](https://api.nlib.cc
 
 *Optionen* legt die Sprache fest (die der Konsole oder eine von 15), das Design und seine Palette (die von Pulka, eine Vorgabe oder [Ihre eigene](themes.md)), die Textgröße, den Tab, auf dem Pulka startet, die Updates und die Titeldatenbank. Während das Intro beim Start läuft, überspringt Ⓐ den Rest und Ⓑ beendet Pulka. *Gleiches Aussehen wie die anderen Boréale-Homebrews* (standardmäßig an) teilt die Sprache, das Design, die Textgröße und die visuellen Effekte mit ihnen (`config/boreale/prefs.conf`): Pulka übernimmt beim Start die, die ein anderes Homebrew gewählt hat, und eine Änderung hier erreicht die anderen, wenn sie das nächste Mal starten. Jede Einstellung steht auch in [`config.json`](../config.md).
 
+*Optionen › Erscheinungsbild* wählt das Aussehen: *Boréale* mit seiner Seitenleiste, das der Konsole oder *Horizon*, das die ganze App über eine Landschaft setzt, im hellen Design in der Morgendämmerung, im dunklen bei Nacht. **L** und **R** wechseln zwischen drei Orten. *Start*: Das Bild des gewählten Spiels ist der Himmel, sein Cover und die übrigen Spiele der Liste stehen am Ufer; nach oben und unten wechselt die Liste. *Spiele*: alle Spiele der Server und der Konsole, daneben, was dem gewählten fehlt. *Downloads*: Ein Skiläufer zieht den Schlitten am Ufer entlang, so weit der Download ist. **＋** öffnet alle Einstellungen und alle Tabs in einer Leiste.
+
 ![Die Optionen](../../images/screenshots/preferences.png)
 
 Zurück zum [README](../../README.md).

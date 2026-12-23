@@ -44,7 +44,7 @@ It is built on the same technical base and the same *Cadran* look as [PlayGuard]
 - 🔐 **Encrypted backups** — Pulka's settings and your wishlist, one a day at most, on a Lantern server that cannot read them.
 - 🗂️ **Names and icons offline** — a title database on the SD card, each pack checked.
 - 🔔 **Updates itself** — and tells you what is to do.
-- 🌍 **Everywhere** — every console language, the Cadran look, light and dark themes.
+- 🌍 **Everywhere** — every console language, light and dark themes, the Cadran look or *Horizon*, the whole app over a landscape.
 
 → Everything else: the [documentation](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme).
 

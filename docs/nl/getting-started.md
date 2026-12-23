@@ -79,6 +79,8 @@ Een pictogram dat geen ervan heeft, wordt via internet aan [Nlib API](https://ap
 
 *Voorkeuren* stelt de taal in (die van de console, of een van 15), het thema en zijn palet (dat van Pulka, een voorinstelling of [je eigen](themes.md)), de tekstgrootte, het tabblad waarop Pulka start, de updates en de titeldatabase. Tijdens de intro bij het opstarten slaat Ⓐ de rest over en sluit Ⓑ Pulka af. *Hetzelfde uiterlijk als de andere Boréale-homebrews* (standaard aan) deelt de taal, het thema, de tekstgrootte en de visuele effecten met ze (`config/boreale/prefs.conf`): Pulka neemt bij het opstarten over wat een andere homebrew heeft gekozen, en een wijziging die je hier doet, bereikt de andere zodra ze weer starten. Elke instelling staat ook in [`config.json`](../config.md).
 
+*Voorkeuren › Uiterlijk* kiest het uiterlijk: *Boréale*, met zijn zijbalk, dat van de console, of *Horizon*, dat de hele app boven een landschap zet, bij dageraad met het lichte thema en 's nachts met het donkere. **L** en **R** wisselen tussen drie plekken. *Start*: de afbeelding van het gekozen spel is de lucht, en de cover en de andere spellen van de lijst staan aan de oever; omhoog en omlaag wisselen van lijst. *Spellen*: alle spellen van de servers en de console, met ernaast wat het gekozen spel mist. *Downloads*: een skiër trekt de slee langs de oever, zo ver als de download is. **＋** opent alle instellingen en alle tabbladen in een paneel.
+
 ![De Voorkeuren](../../images/screenshots/preferences.png)
 
 Terug naar de [README](../../README.md).
