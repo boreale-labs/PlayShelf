@@ -97,6 +97,16 @@ def logged(page, text, seconds):
     return False
 
 
+def waited(page, there, seconds=60):
+    """Waits for `there(page)`, and says whether it came."""
+    end = time.time() + seconds
+    while not there(page):
+        if time.time() > end:
+            return False
+        time.sleep(0.25)
+    return True
+
+
 def version():
     """The last release's, for the header's badge; "dev" before the first one."""
     with open(".release-please-manifest.json", encoding="utf-8") as f:
@@ -147,6 +157,18 @@ def sheet(page, edges, seconds=60):
         if time.time() > end:
             return False
         time.sleep(0.25)
+
+
+def asked(page):
+    """Whether a question is up: a box in the middle, whatever its height."""
+    outside, inside, end, beyond = pixels(page, [(x, 360) for x in (270, 290, 990, 1010)])
+    return apart(outside, inside) > 15 and apart(end, beyond) > 15
+
+
+def signing_in(page):
+    """Whether the sign-in is up, its card on the left and no question over it."""
+    ground, card = pixels(page, [(60, 360), (90, 360)])
+    return apart(ground, card) > 15 and not asked(page)
 
 
 def start(browser, base, lang, theme, more, frozen):
@@ -246,8 +268,17 @@ def take(browser, base, lang, theme, out):
 
     page = start(browser, base, lang, theme, "sign_in=pending", frozen=False)
     try:
+        # The server's answer brings the question: pressed before it, the
+        # keys go to the screen under it, and it comes over the sign-in.
+        if not waited(page, asked):
+            raise Wrong("sign_in: no question to sign in")
+        settle(page, 0.8)
         press(page, "right.a")
+        if not waited(page, signing_in, 20):
+            raise Wrong("sign_in: not the sign-in's screen")
         shot(page, "sign_in")
+        if not signing_in(page):
+            raise Wrong("sign_in: something came over it")
     finally:
         page.context.close()
 
