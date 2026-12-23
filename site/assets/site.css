@@ -5,8 +5,6 @@
    its first release, and the documentation. */
 
 .size { font-weight: 400; white-space: nowrap; }
-/* The status under the buttons, however short, not beside them. */
-.hero .actions { max-width: 620px; }
 
 /* ---- A game's way (build_site.py's home_body()): the steps, each with its
    screen. Without site.js, two by two. */
@@ -75,7 +73,6 @@
 
 /* ---- The page not found. */
 .lost { min-height: 52svh; align-content: center; }
-.lost .actions { justify-content: flex-start; }
 .not-found[hidden] { display: none; }
 
 /* ---- The documentation: its pages, the one read, its sections. */
