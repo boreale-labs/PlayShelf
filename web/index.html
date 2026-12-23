@@ -23,62 +23,39 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="format-detection" content="telephone=no">
-  <meta name="theme-color" content="#0e1a33">
-  <!-- Boréale's colours, fonts and the header's two menus (boreale-site's
-       boreale.css, copied by CMake with its fonts/), then the simulator's
-       own look, its light theme on :root. -->
+  <meta name="theme-color" content="#081020">
+  <!-- The page's look is boreale-site's (boreale.css, simulator.css and their
+       landscape/, fonts/ and marks/, copied by CMake), as the menu of
+       Boréale's sites (sites.js, sites.json) and where the menus open
+       (boreale.js). -->
   <link rel="stylesheet" href="boreale.css">
   <link rel="stylesheet" href="simulator.css">
+  <script src="boreale.js" defer></script>
   <!-- The theme before the first paint (theme.js). -->
   <script src="theme.js"></script>
   <!-- Threads need a cross-origin isolated page; GitHub Pages cannot send the
        headers, so this service worker adds them (and reloads once). It also
        keeps Pulka's files for the next visits, and offline. -->
   <script src="sw.js"></script>
-  <!-- Where the header's two menus open (boreale-site's boreale.js). -->
-  <script src="boreale.js" defer></script>
 </head>
 <body>
   <header class="top">
-    <!-- As the website's header (boreale-site's boreale.css): the name opens the
-         menu of Boréale's sites (its "site switcher" block); on the website
-         the simulator is in simulator/, its home one level up. -->
+    <!-- The name opens the menu of Boréale's sites (sites.js fills it); on the
+         website the simulator is in simulator/, its home one level up. -->
     <div class="switcher">
       <button class="brand switch" type="button" popovertarget="sites" aria-label="Pulka · Boréale's projects" id="sites-button">
         <img src="mark.svg" alt="" width="30" height="30">
         <span class="name">Pulka</span>
         <span class="tag" data-i18n="title">Simulator</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div id="sites" class="sites" popover data-i18n-label="sites_label" aria-label="Boréale's projects">
-        <ul>
-          <li><a href="https://boreale.dev/?utm_source=pulka&amp;utm_medium=nav" referrerpolicy="strict-origin" data-site="https://boreale.dev/"><img src="marks/boreale.svg" alt="" width="36" height="36"><span><strong>Boréale</strong><small data-i18n="sites_boreale">Homebrew for the long nights</small></span></a></li>
-        </ul>
-        <p class="sites-title" data-i18n="sites_homebrew">Switch homebrew</p>
-        <ul>
-          <li><a href="https://guard.boreale.dev/?utm_source=pulka&amp;utm_medium=nav" referrerpolicy="strict-origin" data-site="https://guard.boreale.dev/"><img src="marks/playguard.svg" alt="" width="36" height="36"><span><strong>PlayGuard</strong><small data-i18n="sites_playguard">Parental controls, on the console</small></span></a></li>
-          <li><a href="../" id="home-link" aria-current="true"><img src="mark.svg" alt="" width="36" height="36"><span><strong>Pulka</strong><small data-i18n="sites_pulka">Your game library, on the console</small></span><em class="soon" data-i18n="sites_soon">Coming soon</em></a></li>
-        </ul>
-        <p class="sites-title" data-i18n="sites_integrations">Integrations</p>
-        <ul>
-          <li><a href="https://ha.boreale.dev/?utm_source=pulka&amp;utm_medium=nav" referrerpolicy="strict-origin" data-site="https://ha.boreale.dev/"><img src="marks/ha.svg" alt="" width="36" height="36"><span><strong>Home Assistant</strong><small data-i18n="sites_ha">Your homebrews in Home Assistant</small></span></a></li>
-        </ul>
-        <p class="sites-title" data-i18n="sites_libraries">Libraries</p>
-        <ul>
-          <li><a href="https://aurore.boreale.dev/?utm_source=pulka&amp;utm_medium=nav" referrerpolicy="strict-origin" data-site="https://aurore.boreale.dev/"><img src="marks/aurore.svg" alt="" width="36" height="36"><span><strong>Aurore</strong><small data-i18n="sites_aurore">The interface library behind them</small></span></a></li>
-        </ul>
-        <p class="sites-title" data-i18n="sites_open">Open data and protocols</p>
-        <ul>
-          <li><a href="https://atlas.boreale.dev/?utm_source=pulka&amp;utm_medium=nav" referrerpolicy="strict-origin" data-site="https://atlas.boreale.dev/"><img src="marks/atlas.svg" alt="" width="36" height="36"><span><strong>Atlas</strong><small data-i18n="sites_atlas">A map of every game, on every platform</small></span></a></li>
-          <li><a href="https://lantern.boreale.dev/?utm_source=pulka&amp;utm_medium=nav" referrerpolicy="strict-origin" data-site="https://lantern.boreale.dev/"><img src="marks/lantern.svg" alt="" width="36" height="36"><span><strong>Lantern</strong><small data-i18n="sites_lantern">The protocol between servers and consoles</small></span></a></li>
-        </ul>
-        <p class="sites-legal"><a id="legal-link" href="https://boreale.dev/legal/?utm_source=pulka&amp;utm_medium=nav" referrerpolicy="strict-origin" data-i18n="sites_legal">Privacy and legal notice</a></p>
+      <div id="sites" class="sites" popover aria-label="Boréale's projects">
+        <ul><li><a href="../" id="home-link"><img src="marks/pulka.svg" alt="" width="36" height="36"><span><strong>Pulka</strong></span></a></li></ul>
       </div>
     </div>
     <nav class="nav" aria-label="Pulka">
-      <a id="nav-features" href="../#features" data-i18n="nav_features">Features</a>
+      <a id="nav-home" href="../" data-boreale="sim_home">Home</a>
       <a id="nav-install" href="../#install" data-i18n="nav_install">Install</a>
       <a id="nav-docs" href="../docs/getting-started/" data-i18n="nav_docs">Documentation</a>
     </nav>
-    <div class="build" id="build"></div>
     <div class="header-settings">
       <!-- The languages as on the website (tools/build_site.py): a button with
            the language's flag and name (its code on a phone), and under it
@@ -90,13 +67,12 @@
         <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <ul id="languages" class="langs" popover data-i18n-label="language" aria-label="Language"></ul>
-      <!-- The theme: on a phone a short face (its icon), the select over it,
-           unseen, opening the system's list. -->
-      <span class="picker picker-theme"><span class="picker-face" aria-hidden="true"></span>
+      <!-- The theme: its icon, the select over it, unseen, opening the
+           system's list. -->
+      <span class="picker picker-theme" data-i18n-title="theme"><span class="picker-face" aria-hidden="true"></span>
         <select id="theme-select" data-i18n-label="theme"></select></span>
+      <button class="panel-toggle" id="panel-toggle" type="button" aria-controls="panel" aria-expanded="false"><span data-i18n="settings">Settings</span></button>
     </div>
-    <button class="icon-btn panel-toggle" id="panel-toggle" type="button" aria-controls="panel" aria-expanded="true"
-            data-i18n-title="settings" title="Settings">⚙</button>
   </header>
 
   <main class="layout">
@@ -106,7 +82,7 @@
                 aria-label="Pulka"></canvas>
         <div class="overlay" id="overlay">
           <div class="spinner" aria-hidden="true"></div>
-          <p id="status" data-i18n="loading">Loading…</p>
+          <p id="status" role="status" data-i18n="loading">Loading…</p>
           <progress id="progress" hidden></progress>
         </div>
         <div class="toast" id="toast" role="status" hidden></div>
@@ -124,22 +100,23 @@
         <button type="button" class="btn" id="theme-restart" data-i18n="restart">Restart</button>
       </div>
 
+      <!-- What to try first: params.json's `try`, one press each. -->
+      <ul class="try" id="try" data-boreale-label="sim_try" aria-label="To try first"></ul>
+
       <div class="controls">
         <p class="keys" data-i18n-html="keys"></p>
         <div class="control-actions">
-          <button type="button" class="btn ghost" id="pad-toggle" aria-pressed="false" data-i18n="pad">Pad</button>
+          <button type="button" class="btn" id="pad-toggle" aria-pressed="false" data-i18n="pad">Pad</button>
           <!-- Where the browser allows it (not an iPhone's Safari). -->
-          <button type="button" class="btn ghost" id="fullscreen" data-i18n="fullscreen" hidden>Full screen</button>
-          <!-- The tools: in a row on a large screen, behind a button on a phone
-               (simulator.js opens it where there is room). -->
+          <button type="button" class="btn" id="fullscreen" data-i18n="fullscreen" hidden>Full screen</button>
           <details class="tools" id="tools">
-            <summary class="btn ghost" data-i18n="tools">Tools</summary>
+            <summary class="btn" data-i18n="tools">Tools</summary>
             <div class="tool-list">
-              <button type="button" class="btn ghost" id="shot" data-i18n="screenshot">Screenshot</button>
-              <button type="button" class="btn ghost" id="record" aria-pressed="false" data-i18n="record" hidden>Record</button>
-              <button type="button" class="btn ghost" id="steps-copy" data-i18n="steps_copy" data-i18n-title="steps_help">Steps link</button>
-              <button type="button" class="btn ghost" id="tour" data-i18n="tour">Tour</button>
-              <button type="button" class="btn ghost" id="report" data-i18n="report_soon" disabled>Report a problem · soon</button>
+              <button type="button" class="btn" id="tour" data-i18n="tour">Tour</button>
+              <button type="button" class="btn" id="shot" data-i18n="screenshot">Screenshot</button>
+              <button type="button" class="btn" id="record" aria-pressed="false" data-i18n="record" hidden>Record</button>
+              <button type="button" class="btn" id="steps-copy" data-i18n="steps_copy" data-i18n-title="steps_help">Steps link</button>
+              <button type="button" class="btn" id="report" data-i18n="report_soon" disabled>Report a problem · soon</button>
             </div>
           </details>
         </div>
@@ -166,6 +143,7 @@
           </div>
         </div>
       </div>
+      <p class="turn" data-boreale="sim_turn"></p>
     </section>
 
     <aside class="panel" id="panel">
@@ -193,7 +171,7 @@
           <div class="add-other">
             <input id="other-name" placeholder="name" aria-label="name">
             <input id="other-value" placeholder="value" aria-label="value">
-            <button type="button" class="btn ghost" id="other-add" data-i18n="add">Add</button>
+            <button type="button" class="btn" id="other-add" data-i18n="add">Add</button>
           </div>
         </details>
       </div>
@@ -205,13 +183,21 @@
       <div class="panel-actions">
         <button type="button" class="btn primary" id="apply" data-i18n="apply">Apply</button>
         <button type="button" class="btn" id="copy" data-i18n="copy">Copy link</button>
-        <button type="button" class="btn ghost" id="reset" data-i18n="reset">Reset</button>
-        <button type="button" class="btn ghost" id="forget" data-i18n="forget" hidden>Forget the kept state</button>
+        <button type="button" class="btn" id="reset" data-i18n="reset">Reset</button>
+        <button type="button" class="btn" id="forget" data-i18n="forget" hidden>Forget the kept state</button>
       </div>
       <p class="note" data-i18n="note"></p>
     </aside>
   </main>
 
+  <footer class="foot">
+    <p data-boreale="sim_foot">A made-up console: nothing to install, and it all stays in your browser.</p>
+    <a id="foot-install" href="../#install" data-i18n="foot_install">Install Pulka on your Switch</a>
+    <a id="legal-link" href="https://boreale.dev/legal/?utm_source=pulka&amp;utm_medium=footer" referrerpolicy="strict-origin" data-boreale="chrome_legal">Privacy and legal notice</a>
+    <span class="build" id="build"></span>
+  </footer>
+
+  <script src="sites.js"></script>
   <script src="sim_logic.js"></script>
   <script src="simulator.js"></script>
 </body>

@@ -306,6 +306,7 @@ def live(new_page):
     page = new_page()
     if open_page(page, FIXED, "live"):
         page.evaluate("window.notReloaded = true")
+        page.click("#panel-toggle")
         page.evaluate("document.querySelector('[data-group=library]').open = true")
         page.fill("[data-name=speed]", "16")
         page.click("#apply")
@@ -349,6 +350,28 @@ def steps_link(new_page):
             fail(f"report: not a new issue with the steps ({len(url)} characters)")
         else:
             print("ok   report link")
+
+
+# What to try first, under the screen: each link opens its scene and its steps
+# play to their end (the tour has its own scenario).
+@scenario
+def what_to_try(new_page):
+    page = new_page()
+    if not open_page(page, FIXED, "what_to_try"):
+        return
+    tries = page.evaluate("[...document.querySelectorAll('#try a')].map((a) => a.href)")
+    if len(tries) != 4:
+        fail(f"what to try: {len(tries)} scenes")
+    for i, link in enumerate(tries):
+        query = link.split("?", 1)[1]
+        if "tour=1" in query:
+            continue
+        page = new_page()
+        if open_page(page, f"{query}&still_focus=1", f"what_to_try ({i + 1})"):
+            if not wait_logged(page, "steps: done", 90):
+                fail(f"what to try: {query} did not play to its end")
+            shot(page, f"try_{i + 1}")
+    print("ok   what to try first")
 
 
 @scenario
@@ -396,7 +419,7 @@ def keep(new_page):
 
 
 # On a phone: the page laid out for a finger, in portrait and in landscape
-# (web/simulator.css), the pad shown by default on a touch screen.
+# (boreale-site's simulator.css), the pad shown by default on a touch screen.
 LAYOUT = """() => {
   const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
   const small = [...document.querySelectorAll('input, select, textarea')]
@@ -501,7 +524,7 @@ if CHILD:
 
 # The longest first, so that they do not end the run alone. WEB_SMOKE_ONLY:
 # some of them, by name (unlock_error,tour).
-SCENARIOS.sort(key=lambda fn: fn not in (tour, tabs))
+SCENARIOS.sort(key=lambda fn: fn not in (what_to_try, tour, tabs))
 if os.environ.get("WEB_SMOKE_ONLY"):
     SCENARIOS = [fn for fn in SCENARIOS if fn.__name__ in os.environ["WEB_SMOKE_ONLY"].split(",")]
 jobs = max(1, int(os.environ.get("WEB_SMOKE_JOBS") or os.cpu_count() or 2))

@@ -51,7 +51,7 @@ test('a link to another of our sites says it comes from shelf.boreale.dev, no ot
     const ours = u.hostname === 'boreale.dev' || u.hostname.endsWith('.boreale.dev');
     if (ours && u.hostname !== 'shelf.boreale.dev') {
       assert.equal(u.searchParams.get('utm_source'), 'pulka', raw);
-      assert.equal(u.searchParams.get('utm_medium'), 'nav', raw);
+      assert.ok(['nav', 'footer'].includes(u.searchParams.get('utm_medium')), raw);
     } else {
       assert.ok(![...u.searchParams.keys()].some((k) => k.startsWith('utm_')), raw);
     }

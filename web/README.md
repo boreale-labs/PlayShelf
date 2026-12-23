@@ -4,28 +4,21 @@ The desktop simulator (`make desktop`, `source/sim/`), compiled with
 [Emscripten](https://emscripten.org) for a browser: the real Aurore UI
 against a simulated console and a demo library server, to click through a
 change, try a state or show a screen without a build on the console.
-In the website's look: boreale-site's `boreale.css` (Boréale's colours, the
-fonts, the flags, the language menu and the menu of Boréale's sites) and
-`boreale.js` (where those two menus open), copied by CMake from the submodule
-`library/boreale-site` with the fonts it names (`fonts/`: Sora, Figtree,
-JetBrains Mono, the 15 flags cut out of Twemoji's, CC-BY 4.0, and their
-licences, so that Windows shows the flags too), `branding/mark.svg` and the
-sites' marks (`marks/`). `simulator.css`, loaded after it, is the simulator's
-own: its light theme on `:root` (`boreale.css` has a dark look alone; its two
-menus keep the night whatever the theme), its header in Boréale's night (the
-name opening the menu of Boréale's sites, the language button at the height
-of the theme's menu, a short face of them on a phone) and the privacy and
-legal notice under the sites. The language menu is the website's
-(boreale-site's `Site.languages()`), built by `simulator.js`: a button with
-the page's flag and language (its flag and code on a phone, no chevron
-under 420px, its flag alone under 380px), and under it the 15 languages in a
-popover (one column under 420px), each with its flag, the page's marked (Esc or a click elsewhere closes it, the focus back
-on the button; ↓ on the button opens it at the language in use, the arrows,
-Home and End move through it). The menu of Boréale's sites is written in
-`index.html`, the sites of boreale-site's `sites.json` in its order; its
-texts (`sites_*`) are copies of boreale-site's `i18n/` in the simulator's
-`i18n/`, which has no reader of boreale-site's catalogs: a site added there
-is added here too.
+Over the drawn landscape of the website: the console on the lake, what to
+try first under it, the settings out of the way until asked for.
+
+The page's look is boreale-site's, shared with PlayGuard's simulator and
+Aurore's demo and copied by CMake from the submodule `library/boreale-site`:
+`simulator/simulator.css` (both themes, a phone held either way),
+`simulator/sites.js` with `sites.json` (the menu of Boréale's sites and the
+words these pages share, in the 15 languages: nothing to add here when a site
+is), `boreale.css` and `boreale.js`, the `fonts/` (Sora, Figtree, JetBrains
+Mono, the 15 flags cut out of Twemoji's, CC-BY 4.0, and their licences, so
+that Windows shows the flags too), the sites' `marks/` and the `landscape/`;
+`branding/mark.svg` is Pulka's. The language menu lists the 15 languages,
+each with its flag, the page's marked (Esc or a click elsewhere closes it,
+the focus back on the button; ↓ on the button opens it at the language in
+use, the arrows, Home and End move through it); `simulator.js` builds it.
 
 ## The demo library server
 
@@ -123,12 +116,17 @@ simulated console as it starts, and fetches the title database
   which reloads it).
   The page is in the 15 languages of the console, and Pulka always
   starts in the page's.
-- **The theme** is *Dark* by default, as Pulka on a console. The header
-  chooses *Auto* (the browser's) or *Light* instead (kept for the next
-  visits, and put in the URL), and `theme=` in the URL wins over both.
+- **What to try first**, under the screen: `params.json`'s `try`, each a set
+  of variables and the steps that open it (`rec`), with its two texts in
+  `i18n/` (`try_<id>`, `try_<id>_text`): a download resumed, a sign-in with a
+  phone, the saves on the server, the tour.
+- **The theme** is *Auto* by default, the browser's. The header's menu
+  chooses *Light* or *Dark* instead (kept for the next visits, and put in the
+  URL), and `theme=` in the URL wins over both.
   Pulka reads it at start-up: when the system's changes while it runs,
   under *Auto*, the page offers to restart Pulka with it.
-- **The side panel** shows the variables and changes them; **Apply** reloads
+- **The side panel**, closed until **Settings** opens it (kept for the next
+  visits), shows the variables and changes them; **Apply** reloads
   the page with the new URL, so Pulka starts again from a fresh state, and
   **Copy link** gives a link that opens that state. **Presets** set common
   states in one go (a slow network, the SD card full, no server yet…).
@@ -209,7 +207,7 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   `/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc` (Debian and
   Ubuntu's `fonts-noto-cjk`), or `-DPULKA_WEB_CJK_FONT=<file>`; without
   one, the build goes on with a warning and those languages show boxes.
-- The page: `index.html`, `simulator.js`, `simulator.css`; `sim_logic.js`,
+- The page: `index.html`, `simulator.js`; `sim_logic.js`,
   what of it touches neither the page nor Pulka (the languages, the URL,
   the variables, the steps' format), tested with Node (`node --test
   tests/web_page/*.test.js`, CI); `params.json`, the panel's entries;

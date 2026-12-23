@@ -6,9 +6,9 @@
 // same state.
 //
 // The page speaks the console's languages (i18n/<language>.json): the
-// browser's, unless the URL says `lang=`; its theme is dark, as Pulka on
-// a console, or the one chosen in its header (Auto: the browser's) or set by
-// `theme=`. Pulka takes both.
+// browser's, unless the URL says `lang=`; its theme is the system's, as on
+// the website, or the one chosen in its header or set by `theme=`. Pulka
+// takes both.
 //
 // While Pulka runs, the `live` settings change without a restart
 // (source/sim/web_page.cpp), and with `keep` its data folder stays in the browser
@@ -79,6 +79,7 @@ let consoleTheme = 'light';     // what Pulka was started with
 let running = false;            // Pulka's runtime is up: ccall works
 let version = '';               // the build's commit, for the files' URLs
 let buildInfo = null;           // build.json, for a report
+let openedWith = new Map();     // the URL as the page was opened, its steps included
 let startValues = new Map();    // the settings Pulka started with, for a steps link
 
 // ---- Texts ------------------------------------------------------------
@@ -113,8 +114,8 @@ function storedTheme() {
   try { return localStorage.getItem('pulka-theme'); } catch { return null; }
 }
 // What the header chose: the URL's theme, else the one kept from an earlier
-// visit, else dark (Pulka's own default).
-const DEFAULT_THEME = 'dark';
+// visit, else the system's, as on the website.
+const DEFAULT_THEME = 'auto';
 function chosenTheme() {
   const fromUrl = current.get('theme');
   if (THEMES.includes(fromUrl)) return fromUrl;
@@ -135,9 +136,9 @@ function showTheme() {
 }
 
 // The browser's bar (Android) and the home-screen app's, in the page's
-// theme: the header's colour (simulator.css' --surface).
+// theme: the top of the sky (simulator.css' --sky-1).
 function barColour(theme) {
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0e1a33');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#bcd5f2' : '#081020');
 }
 
 function chooseTheme(choice) {
@@ -214,7 +215,7 @@ function fieldFor(p, value) {
     input = el('select', { id, 'data-name': p.name });
     for (const o of p.options) input.append(el('option', { value: o, text: optionText(p, o) }));
     if (value != null && !p.options.includes(value)) input.append(el('option', { value, text: value }));
-    input.value = value ?? '';
+    input.value = value ?? p.default ?? '';
   } else if (p.type === 'datetime') {
     input = el('input', { type: 'datetime-local', id, 'data-name': p.name, 'data-datetime': true });
     input.value = value ? toLocalInput(value) : '';
@@ -254,7 +255,7 @@ function buildOther(values) {
   for (const [name, value] of others) {
     const input = el('input', { 'data-other': name, 'aria-label': name });
     input.value = value;
-    const remove = el('button', { type: 'button', class: 'btn ghost', text: '×', title: t('remove'), 'aria-label': t('remove') });
+    const remove = el('button', { type: 'button', class: 'btn', text: '×', title: t('remove'), 'aria-label': t('remove') });
     remove.addEventListener('click', () => { input.closest('.other-row').remove(); markChanges(); });
     box.append(el('div', { class: 'other-row' }, el('code', { text: name }), input, remove));
   }
@@ -273,7 +274,7 @@ function readForm() {
       const ms = new Date(v).getTime();
       v = Number.isNaN(ms) ? '' : String(Math.round(ms / 1000));
     }
-    if (v !== '') out.set(name, v);
+    if (v !== '' && v !== known.get(name)?.default) out.set(name, v);
   }
   for (const box of $('form').querySelectorAll('[data-multi]')) {
     const chosen = [...box.querySelectorAll('input:checked')].map((i) => i.value);
@@ -283,13 +284,27 @@ function readForm() {
   return out;
 }
 
+// What to try first: params.json's scenes, each a link to this page (the
+// language and the theme kept), the one open marked.
+function buildTry() {
+  const open = toQuery(openedWith);
+  $('try').replaceChildren(...(manifest.try ?? []).map(({ id, params }) => {
+    const values = keepingHeader(() => false);
+    for (const [name, value] of Object.entries(params)) values.set(name, presetValue(name, value));
+    const link = el('a', { href: linkFor(values), 'aria-current': toQuery(values) === open ? 'true' : false },
+      el('strong', { text: t(`try_${id}`) }), el('small', { text: t(`try_${id}_text`) }));
+    return el('li', {}, link);
+  }));
+  $('try').hidden = !manifest.try?.length;
+}
+
 function markChanges() {
   const pending = toQuery(readForm()) !== toQuery(current);
   $('apply').classList.toggle('pending', pending);
   for (const input of $('form').querySelectorAll('[data-name]')) {
     const name = input.dataset.name;
     const field = input.closest('.field');
-    if (field) field.classList.toggle('changed', current.has(name) || (input.type === 'checkbox' ? input.checked : input.value !== ''));
+    if (field) field.classList.toggle('changed', current.has(name) || (input.type === 'checkbox' ? input.checked : input.value !== (known.get(name)?.default ?? '')));
   }
 }
 
@@ -594,16 +609,16 @@ function setUpKeys() {
   });
 }
 
-// The tools under the screen: in a row where there is room, behind a
-// button on a phone (closed again once one is used).
+// The tools' menu: closed again once one is used, by a click elsewhere or Esc.
 function setUpTools() {
   const tools = $('tools');
-  const narrow = matchMedia('(max-width: 600px)');
-  const fit = () => { tools.open = !narrow.matches; };
-  fit();
-  narrow.addEventListener('change', fit);
-  tools.querySelector('.tool-list').addEventListener('click', (e) => {
-    if (narrow.matches && e.target.closest('button')) tools.open = false;
+  const close = () => { tools.open = false; };
+  tools.querySelector('.tool-list').addEventListener('click', (e) => { if (e.target.closest('button') && e.target.id !== 'record') close(); });
+  document.addEventListener('pointerdown', (e) => { if (!tools.contains(e.target)) close(); });
+  tools.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !tools.open) return;
+    close();
+    tools.querySelector('summary').focus();
   });
 }
 
@@ -899,22 +914,17 @@ function translatePage() {
 // folders): its home, and the header's links as on the website.
 // A link to another of Boréale's sites says where the visit comes from, for
 // Umami (workbench's "Mesure d'audience"); the simulator is part of shelf.boreale.dev.
-const SITE_TAGS = 'utm_source=pulka&utm_medium=nav';
+const SITE_TAGS = 'utm_source=pulka&utm_medium=footer';
 
 function homeLink() {
   const home = `${SITE_UP}${language === 'en-US' ? '' : `${language.toLowerCase()}/`}`;
-  $('home-link').href = home;
-  $('nav-features').href = `${home}#features`;
-  $('nav-install').href = `${home}#install`;
+  $('home-link').href = $('nav-home').href = home;
+  $('nav-install').href = $('foot-install').href = `${home}#install`;
   $('nav-docs').href = `${home}docs/getting-started/`;
-  // Boréale's other sites, in French where the page is (they all have it).
-  const french = language.startsWith('fr');
-  for (const link of document.querySelectorAll('#sites [data-site]')) {
-    link.href = `${link.dataset.site}${french ? 'fr/' : ''}?${SITE_TAGS}`;
-  }
+  // Boréale's sites, in the page's language (boreale-site's sites.js).
+  BorealeSites.fill($('sites'), { here: 'pulka', language, home });
   // The privacy and legal notice, boreale.dev's, in the same folder.
   $('legal-link').href = `https://boreale.dev/${language === 'en-US' ? '' : `${language.toLowerCase()}/`}legal/?${SITE_TAGS}`;
-  $('sites-button').setAttribute('aria-label', `Pulka · ${t('sites_label')}`);
 }
 
 // The header's languages, as on the website (boreale-site's Site.languages()):
@@ -1030,13 +1040,23 @@ async function setUpVersions(build) {
 function setUpPanel() {
   const layout = document.querySelector('.layout');
   const toggle = $('panel-toggle');
-  toggle.addEventListener('click', () => {
-    // Narrow, the panel is under the screen: the button goes there.
-    if (matchMedia('(max-width: 900px)').matches) { $('panel').scrollIntoView({ behavior: 'smooth' }); return; }
-    const open = layout.classList.toggle('no-panel') === false;
+  const narrow = matchMedia('(max-width: 900px)');
+  const show = (open) => {
+    layout.classList.toggle('with-panel', open);
     toggle.setAttribute('aria-expanded', String(open));
-    if (open) return;
-    canvas.focus();
+  };
+  // Closed at first: the app, not its settings. Left open, it is on the next
+  // visit too, where it is beside the screen (Apply reloads the page).
+  let kept = null;
+  try { kept = localStorage.getItem('pulka-panel'); } catch { /* storage refused */ }
+  show(kept === '1' && !narrow.matches);
+  toggle.addEventListener('click', () => {
+    const open = !layout.classList.contains('with-panel');
+    show(open);
+    try { localStorage.setItem('pulka-panel', open ? '1' : '0'); } catch { /* storage refused */ }
+    // Narrow, the panel is under the screen: the button goes there.
+    if (open && narrow.matches) $('panel').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (!open) canvas.focus();
   });
   // The panel's tabs (WAI-ARIA's tabs pattern): the one selected takes the
   // Tab key's stop, ← / → (Home / End) move to the others and show them.
@@ -1099,6 +1119,7 @@ function setUpPanel() {
 
 async function main() {
   current = readUrl();
+  openedWith = new Map(current);
   startValues = new Map([...current].filter(([n]) => n !== 'rec' && n !== 'tour'));
   language = SimLogic.consoleLanguage(current.get('lang')) ?? browserLanguage();
   showTheme();
@@ -1122,6 +1143,7 @@ async function main() {
   setUpTools();
   buildPresets();
   buildForm(current);
+  buildTry();
   version = await build;
   if (await dataSaverWaits()) waitForTap();
   else start();

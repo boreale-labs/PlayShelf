@@ -334,7 +334,7 @@ jobs:
     permissions:
       contents: read
       pages: read   # asked by the reusable workflow
-    uses: boreale-labs/boreale-site/.github/workflows/site.yml@fe3d375887680cdbf099ec20fc9ec543b93a492b # main, library/boreale-site's commit
+    uses: boreale-labs/boreale-site/.github/workflows/site.yml@71b64c50a7628bb293447ac75b8784b97ab8f1cd # main, library/boreale-site's commit
     with:
       library_only: true
       download_artifact: site
@@ -343,6 +343,6 @@ jobs:
       browsers: '["chromium", "firefox", "webkit"]'
       layout_timeout_minutes: 20
       skip: '["simulator"]'
-      skip_page: '["404.html"]'
+      skip_page: '["404.html", "*/404.html"]'
       axe_english: true
       wide: '["", "docs/config/", "docs/servers/", "docs/downloads/", "changelog/"]'

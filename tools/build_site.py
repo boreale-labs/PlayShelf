@@ -481,7 +481,7 @@ def home_title(t):
 
 
 def page(t, lang, to_root, path, title, body, description=None, body_class="", full_title=None, structured=(),
-         markdown_url=None, indexed=True, hero=""):
+         markdown_url=None, indexed=True, hero="", lost=""):
     """A whole page: `path` is its place under the language's folder ('' or 'docs/x/').
     The header and the `hero` stand on the sky, over the place Pulka's home
     page opens on or, on any other page, over a quieter one."""
@@ -518,7 +518,8 @@ def page(t, lang, to_root, path, title, body, description=None, body_class="", f
     umami = "" if NOINDEX else f"  {SITE.audience(to_root)}\n"
     # The English home page, where boreale-site's lang.js sends a first visit
     # on to the browser's language.
-    first_visit = " data-first-visit" if lang == "en-US" and opens else ""
+    # The root's 404.html (`lost`, the site's path) sends to its language's.
+    first_visit = " data-first-visit" if lang == "en-US" and opens else f' data-lost="{lost}"' if lost else ""
     return f"""<!doctype html>
 <html lang="{html_lang}" data-lang="{code}"{first_visit}>
 <head>
@@ -1276,22 +1277,22 @@ def main():
     # search engines' and AI assistants' alike, is welcome.
     if urlsplit(SITE_URL).path == "/":
         write(out, "robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n")
-    # GitHub Pages serves 404.html at any path: its links start from the
-    # site's root (SITE_BASE, the path of SITE_URL by default).
-    t = Texts("en-US", version)
+    # GitHub Pages serves the root's 404.html, the English one, at any path:
+    # its links start from the site's root (SITE_BASE, the site's address'
+    # path by default), and boreale-site's lang.js
+    # sends the visitor to the 404.html of the address' language (/fr/…),
+    # else of the one chosen, else of the browser's. Under the sky, as the
+    # home page's hero.
     base_url = os.environ.get("SITE_BASE") or urlsplit(SITE_URL).path
-    # Its text in every language, the English one shown: boreale-site's
-    # lang.js shows the one of the address' folder (/fr/…), else the one
-    # chosen, else the browser's.
-    blocks = []
-    for lang, folder, _, html_lang in LANGUAGES:
-        tl = Texts(lang, version)
-        blocks.append(f'      <div class="not-found" data-lang="{folder or lang}" lang="{html_lang}"{" hidden" if lang != "en-US" else ""}>'
-                      f'<h1>{tl("not_found_title")}</h1><p class="lede">{tl("not_found_text")}</p>'
-                      f'<p class="actions"><a class="button primary" href="{base_url}{f"{folder}/" if folder else ""}">{tl("home")}</a></p></div>')
-    write(out, "404.html", page(t, "en-US", base_url, "", t("not_found_title"), "",
-                                hero='    <section class="hero hero-inner lost">\n' + "\n".join(blocks) + "\n    </section>\n",
-                                body_class="not-found-page", indexed=False))
+    for lang, folder, _, _ in LANGUAGES:
+        t = Texts(lang, version)
+        base = f"{folder}/" if folder else ""
+        write(out, f"{base}404.html", page(t, lang, base_url, "", t("not_found_title"), "",
+              hero=f"""    <section class="hero hero-inner lost">
+      <h1>{t("not_found_title")}</h1><p class="lede">{t("not_found_text")}</p>
+      <p class="actions"><a class="button primary" href="{base_url}{base}">{t("home")}</a></p>
+    </section>
+""", body_class="not-found-page", indexed=False, lost=base_url if not folder else ""))
     # The site's own files, then what the pages use from the repository and
     # the screenshots of tools/site_screenshots.py.
     # Afresh: boreale-site's assets would be found twice in a site built before.
