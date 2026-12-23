@@ -52,8 +52,10 @@ FIXED = f"now={NOW}&still_focus=1&no_festive=1&tab=catalogue"
 # The demo server's speed, in KB/s: its games are about 0.2 MB, so one stays in progress while its picture is taken.
 SPEED = 10
 START_S = 120
-# The top and bottom of two sheets: the games with a save, four of them, then
-# the copies of Moss & Mortar's (source/sim/sim_server_saves.cpp).
+# The top and bottom of three sheets: the server's menu once it has said what it
+# offers (a shorter one before), the games with a save, four of them, then the
+# copies of Moss & Mortar's (source/sim/sim_server_saves.cpp).
+SERVER_MENU = (72, 646)
 SAVES_LIST = (300, 646)
 SAVES_SHEET = (154, 646)
 TRIES = 3
@@ -131,7 +133,7 @@ def rail(page):
     return marked[0][0]
 
 
-def sheet(page, edges, seconds=20):
+def sheet(page, edges, seconds=60):
     """Waits for the sheet whose top and bottom are at `edges`, and says
     whether it came: not the box that waits for the server, which A closes,
     nor a sheet with fewer lines, which is shorter. Read to the right of the
@@ -191,10 +193,17 @@ def take(browser, base, lang, theme, out):
     page = start(browser, base, lang, theme, f"speed={SPEED}", frozen=True)
     try:
         press(page, "right")
-        shot(page, "catalogue")
         # The server's menu, its line about the saves, then the third game that has some;
-        # back to the menu's button.
+        # back to the menu's button. The menu does not change while it is open: on a slow
+        # machine, opened again until the server has answered.
+        end = time.time() + 60
         press(page, "a")
+        while not sheet(page, SERVER_MENU, 2):
+            if time.time() > end:
+                raise Wrong("saves: the server's menu without them")
+            press(page, "b")
+            settle(page, 1)
+            press(page, "a")
         settle(page, 0.8)
         press(page, "down*6.a")
         if not sheet(page, SAVES_LIST):
@@ -204,8 +213,8 @@ def take(browser, base, lang, theme, out):
         if not sheet(page, SAVES_SHEET):
             raise Wrong("saves: another game's")
         shot(page, "saves")
-        press(page, "b*2")
-        settle(page, 0.8)
+        press(page, "b")
+        shot(page, "catalogue")
         # Each tab from the sidebar, and into its page; Home down to its row of
         # ideas for the evening, below the games played last.
         for name, steps in (("library", "left.up.right"), ("home", "left.up.right.down*3"), ("preferences", "left.down*4.right")):
