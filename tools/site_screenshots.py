@@ -24,7 +24,13 @@ own (a console not signed in yet), and the real clock: the time left to approve
 it is counted from the browser's, which a frozen one would falsify; the
 picture leaves the footer and its clock out.
 
-Usage: tools/site_screenshots.py <simulator-dir> <out-dir> [language…] [--png] [--part=<n>/<parts>]
+--clips films two of them instead, a few silent seconds of the screen in use
+(site_shots.CLIPS), into <out-dir>/<language>/<screen>-<theme>.mp4 and
+-phone-<theme>.mp4. They are filmed in real time, which CI's machines cannot
+follow: by hand, into site/assets/clips/, when one of the two screens changes.
+Needs boreale-site's tools/clips.py (the submodule), Pillow and ffmpeg.
+
+Usage: tools/site_screenshots.py <simulator-dir> <out-dir> [language…] [--png] [--clips] [--part=<n>/<parts>]
 (the site's languages, site/i18n/*.json, by default; needs Playwright for
 Python with Chromium; PLAYWRIGHT_CHROMIUM=<path> for a browser of its own, see chromium_path.py).
 The languages are taken SITE_SCREENSHOT_JOBS at a time (the processors, by
@@ -58,6 +64,9 @@ START_S = 120
 SERVER_MENU = (72, 646)
 SAVES_LIST = (300, 646)
 SAVES_SHEET = (154, 646)
+# The second download's bar: where it starts, just past where it stands until
+# the game itself begins to be written, and near its first package's end.
+SECOND_BAR = [(240, 304), (338, 304), (770, 304)]
 TRIES = 3
 # The demo server's answers, read on a thread that shares the processor with
 # SwiftShader: past a minute on a slow machine of the CI, four pages at once.
@@ -170,6 +179,14 @@ def asked(page):
     return apart(outside, inside) > 15 and apart(end, beyond) > 15
 
 
+def under_way(page):
+    """Whether the second download's game has begun to be written: on pause
+    before that, it would start again instead of going on. For about a
+    second: the demo's games are small, the rest then comes at once."""
+    start, begun, end = pixels(page, SECOND_BAR)
+    return apart(start, begun) <= 15 and apart(start, end) > 15
+
+
 def signing_in(page):
     """Whether the sign-in is up, its card on the left and no question over it."""
     ground, card = pixels(page, [(60, 360), (90, 360)])
@@ -203,6 +220,72 @@ def cut(page, box):
     return base64.b64decode(data.split(",", 1)[1])
 
 
+def press(page, steps):
+    page.evaluate("(s) => runSteps(s)", steps)
+
+
+def queue(page):
+    """From the first game's sheet to the Downloads, that game installed, the
+    second one coming in and two waiting."""
+    # Installed, which goes back to the catalogue; then three others of its
+    # row (not the third, a package for another launcher).
+    press(page, "a")
+    for steps in ("right.a", "right*2.a", "right.a"):
+        settle(page, 0.8)
+        press(page, steps)
+        settle(page)
+        press(page, "a")
+    settle(page, 0.8)
+    press(page, "left*5.down.right")
+    # The first one was the sheet's game, then. Its packages are named in
+    # the page's language: their version alone is waited for.
+    if not logged(page, "v65536 installed", 90):
+        raise Wrong("game_sheet: the demo game was not installed")
+
+
+def open_sign_in(page):
+    # The server's answer brings the question: pressed before it, the
+    # keys go to the screen under it, and it comes over the sign-in.
+    if not waited(page, asked):
+        raise Wrong("sign_in: no question to sign in")
+    settle(page, 0.8)
+    press(page, "right.a")
+    if not waited(page, signing_in, 20):
+        raise Wrong("sign_in: not the sign-in's screen")
+
+
+def film(browser, base, lang, theme, out):
+    """The clips in `lang` and `theme` (site_shots.CLIPS)."""
+    sys.path.append(os.path.join("library", "boreale-site", "tools"))
+    import clips
+
+    films = {}
+    for name, more in (("paused", f"speed={SPEED}"), ("sign_in", "sign_in=ok")):
+        page = start(browser, base, lang, theme, more, frozen=name == "paused")
+        try:
+            if name == "paused":
+                settle(page, 2)   # the catalogue
+                press(page, "right.down")
+                settle(page, 0.8)
+                press(page, "a")
+                settle(page, 2.5)
+                queue(page)
+                if not waited(page, under_way, 30):
+                    raise Wrong("paused: the second download never got going")
+                press(page, "x")
+                settle(page, 4)
+            else:
+                open_sign_in(page)
+            films[name] = clips.record(page, site_shots.CLIPS[name]["seconds"], site_shots.CLIPS[name]["steps"])
+        finally:
+            page.context.close()
+    for name, frames in films.items():
+        for phone, box in enumerate(site_shots.SCREENS[name]):
+            clips.write(site_shots.played(name, frames), os.path.join(out, lang, site_shots.file(name, theme, bool(phone), clip=True)),
+                        box[2:], [(0, box)])
+    print(f"site screenshots: {lang} {theme}: {', '.join(films)} filmed", flush=True)
+
+
 def keep_wrong(page, lang, theme):
     """The page as it is and its log, for the wrong screen a machine of the CI saw."""
     os.makedirs(WRONG, exist_ok=True)
@@ -215,9 +298,6 @@ def keep_wrong(page, lang, theme):
 def take(browser, base, lang, theme, out):
     """The screens in `lang` and `theme`, all of them or an exception."""
     shots = {}
-
-    def press(page, steps):
-        page.evaluate("(s) => runSteps(s)", steps)
 
     def shot(page, name, seconds=1.5):
         settle(page, seconds)
@@ -260,20 +340,7 @@ def take(browser, base, lang, theme, out):
             shot(page, name)
         press(page, "left.up*2.right.down.a")
         shot(page, "game_sheet", 2.5)
-        # Installed, which goes back to the catalogue; then three others of its
-        # row (not the third, a package for another launcher).
-        press(page, "a")
-        for steps in ("right.a", "right*2.a", "right.a"):
-            settle(page, 0.8)
-            press(page, steps)
-            settle(page)
-            press(page, "a")
-        settle(page, 0.8)
-        press(page, "left*5.down.right")
-        # The first one was the sheet's game, then. Its packages are named in
-        # the page's language: their version alone is waited for.
-        if not logged(page, "v65536 installed", 90):
-            raise Wrong("game_sheet: the demo game was not installed")
+        queue(page)
         # Its toast gone (3 s), the next one well under way.
         shot(page, "downloads", 5.5)
         # All of them on pause.
@@ -287,14 +354,7 @@ def take(browser, base, lang, theme, out):
 
     page = start(browser, base, lang, theme, "sign_in=pending", frozen=False)
     try:
-        # The server's answer brings the question: pressed before it, the
-        # keys go to the screen under it, and it comes over the sign-in.
-        if not waited(page, asked):
-            raise Wrong("sign_in: no question to sign in")
-        settle(page, 0.8)
-        press(page, "right.a")
-        if not waited(page, signing_in, 20):
-            raise Wrong("sign_in: not the sign-in's screen")
+        open_sign_in(page)
         shot(page, "sign_in")
         if not signing_in(page):
             raise Wrong("sign_in: something came over it")
@@ -311,7 +371,7 @@ def take(browser, base, lang, theme, out):
     print(f"site screenshots: {lang} {theme}: {len(shots)} pictures", flush=True)
 
 
-def run(base, lang, theme, out):
+def run(base, lang, theme, out, clips):
     """One language in one theme, in a Playwright and a browser of its own (a
     worker process): SwiftShader's GPU process can stop answering after a
     few starts in one browser. True when every screen was taken; a start that
@@ -323,7 +383,7 @@ def run(base, lang, theme, out):
                     executable_path=chromium_path.executable(p),
                     args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
                 try:
-                    take(browser, base, lang, theme, out)
+                    (film if clips else take)(browser, base, lang, theme, out)
                     return True
                 finally:
                     browser.close()
@@ -348,7 +408,7 @@ def main():
     jobs = max(1, int(os.environ.get("SITE_SCREENSHOT_JOBS") or os.cpu_count() or 1))
     # Spawned, not forked: a fork of this process would copy the server's thread.
     with concurrent.futures.ProcessPoolExecutor(min(jobs, len(runs)), mp_context=multiprocessing.get_context("spawn")) as pool:
-        done = list(pool.map(run, *zip(*[(base, lang, theme, out) for lang, theme in runs])))
+        done = list(pool.map(run, *zip(*[(base, lang, theme, out, "--clips" in sys.argv) for lang, theme in runs])))
     failed = done.count(False)
     if "--png" in sys.argv and "en-US" in langs and not failed:
         from PIL import Image

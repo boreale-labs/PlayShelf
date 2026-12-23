@@ -360,7 +360,8 @@ def screenshot(lang, name, theme="light", phone=False):
 
 def shot(t, lang, to_root, name, assets, **options):
     """A screen of the console in the page, in the visitor's theme, a phone's
-    own cut of it (tools/site_shots.py). landscape.shot()'s options."""
+    own cut of it, the way to it in the simulator and, for the ones filmed, the
+    clip of it in use (tools/site_shots.py). landscape.shot()'s options."""
     def address(theme, phone=False):
         path = screenshot(lang, name, theme, phone)
         assets.add(path)
@@ -371,6 +372,10 @@ def shot(t, lang, to_root, name, assets, **options):
         address("light"), t(f"shot_{name}_alt", escape=False), *site_shots.size(name),
         dark=address("dark") if localized else None,
         phone=(address("light", True), address("dark", True), *site_shots.size(name, True)) if localized else None,
+        clip=[f"{to_root}assets/clips/{lang}/{site_shots.file(name, theme, phone, clip=True)}" for phone in (False, True) for theme in site_shots.THEMES]
+        if localized and name in site_shots.CLIPS else None,
+        live=f"{to_root}simulator/?lang={lang}&{site_shots.LIVE[name]}" if name in site_shots.LIVE else None,
+        catalog={key: t(key) for key in ("shot_try", "shot_watch", "shot_stop")},
         **options)
 
 
