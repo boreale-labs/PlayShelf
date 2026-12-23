@@ -89,6 +89,13 @@
         "about": "Info"
       }
     },
+    "look": {
+      "label": "Uiterlijk",
+      "options": {
+        "horizon": "Horizon",
+        "boreale": "Boréale"
+      }
+    },
     "keep": {
       "label": "Staat bewaren tussen bezoeken",
       "help": "De gegevens van Pulka (instellingen, servers, downloads) en wat de gesimuleerde console heeft geïnstalleerd blijven in deze browser; de console-instellingen van dit paneel tellen dan alleen bij een eerste start."

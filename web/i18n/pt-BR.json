@@ -89,6 +89,13 @@
         "about": "Sobre"
       }
     },
+    "look": {
+      "label": "Aparência",
+      "options": {
+        "horizon": "Horizonte",
+        "boreale": "Boréale"
+      }
+    },
     "keep": {
       "label": "Manter o estado entre visitas",
       "help": "Os dados do Pulka (configurações, servidores, downloads) e o que o console simulado instalou ficam neste navegador; as configurações de console deste painel só contam então na primeira inicialização."

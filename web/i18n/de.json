@@ -89,6 +89,13 @@
         "about": "Info"
       }
     },
+    "look": {
+      "label": "Erscheinungsbild",
+      "options": {
+        "horizon": "Horizont",
+        "boreale": "Boréale"
+      }
+    },
     "keep": {
       "label": "Zustand zwischen Besuchen behalten",
       "help": "Die Daten von Pulka (Einstellungen, Server, Downloads) und was die simulierte Konsole installiert hat, bleiben in diesem Browser; die Konsolen-Einstellungen dieses Bereichs gelten dann nur beim ersten Start."

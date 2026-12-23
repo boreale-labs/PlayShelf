@@ -89,6 +89,13 @@
         "about": "About"
       }
     },
+    "look": {
+      "label": "Appearance",
+      "options": {
+        "horizon": "Horizon",
+        "boreale": "Boréale"
+      }
+    },
     "keep": {
       "label": "Keep the state between visits",
       "help": "Pulka's data (its settings, servers and downloads) and what the simulated console has installed stay in this browser; the console settings of this panel then count for a first start only."

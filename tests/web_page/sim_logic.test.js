@@ -75,7 +75,8 @@ test('the variables and config.json Pulka starts with', () => {
   ]);
   const { env, config } = L.startEnvironment(values, known, 'fr', 'light');
   // The page's language and theme, not the URL's: the page already chose.
-  assert.deepEqual(config, { language: 'fr', theme: 'light', start_tab: 'catalogue' });
+  // The look the page opens in, where the URL names none.
+  assert.deepEqual(config, { language: 'fr', theme: 'light', start_tab: 'catalogue', look_extra: look('horizon') });
   assert.equal(env.PULKA_SIM_APPLET, '1');
   assert.equal(env.PULKA_SIM_EMUMMC, undefined);
   assert.equal(env.PULKA_SIM_FW, '20.5.0');
@@ -85,6 +86,29 @@ test('the variables and config.json Pulka starts with', () => {
   for (const own of ['REC', 'KEEP']) assert.equal(env[`PULKA_SIM_${own}`], undefined, own);
   assert.equal(L.envValue(known.get('applet'), 'off'), '');
   assert.equal(L.envName('dev_builds'), 'PULKA_SIM_DEV_BUILDS');
+});
+
+const look = (value) => ({ schema: 1, values: { 'kit/appearance': value } });
+
+test('the look: the URL\'s, else the one kept, else the page\'s', () => {
+  const start = (query) => {
+    const values = new Map(Object.entries(query));
+    return { values, config: L.startEnvironment(values, known, 'en-US', 'dark').config };
+  };
+  assert.deepEqual(start({ look: 'boreale' }).config.look_extra, look('boreale'));
+  const merged = (kept, query) => {
+    const { values, config } = start(query);
+    return L.mergeConfig(kept, config, values, known);
+  };
+  const kept = { pin: 'x', look_extra: { schema: 1, values: { 'kit/appearance': 'mosaique', other: 1 } } };
+  assert.deepEqual(merged(kept, {}).look_extra, kept.look_extra);
+  assert.equal(merged(kept, {}).pin, 'x');
+  // Chosen in the URL: over the kept one, its neighbours left alone.
+  assert.deepEqual(merged(kept, { look: 'horizon' }).look_extra.values, { 'kit/appearance': 'horizon', other: 1 });
+  assert.deepEqual(merged({ pin: 'x' }, {}).look_extra, look('horizon'));
+  // A newer schema is left as it is.
+  const newer = { look_extra: { schema: 2, values: { a: 1 } } };
+  assert.deepEqual(merged(newer, { look: 'horizon' }).look_extra, newer.look_extra);
 });
 
 test('steps: read before any is played', () => {

@@ -89,6 +89,13 @@
         "about": "Informazioni"
       }
     },
+    "look": {
+      "label": "Aspetto",
+      "options": {
+        "horizon": "Orizzonte",
+        "boreale": "Boréale"
+      }
+    },
     "keep": {
       "label": "Conserva lo stato tra le visite",
       "help": "I dati di Pulka (impostazioni, server, download) e ciò che la console simulata ha installato restano in questo browser; le impostazioni della console di questo pannello valgono allora solo al primo avvio."

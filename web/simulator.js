@@ -448,7 +448,7 @@ function mountKept(m, config) {
     try { kept = JSON.parse(m.FS.readFile(`${DATA}/config.json`, { encoding: 'utf8' })); } catch { /* first run */ }
     // A newer Pulka's file is left as it is (it reads the defaults).
     if (!(kept?.schema > CONFIG_SCHEMA)) {
-      m.FS.writeFile(`${DATA}/config.json`, JSON.stringify({ ...kept, ...config, schema: CONFIG_SCHEMA }));
+      m.FS.writeFile(`${DATA}/config.json`, JSON.stringify({ ...SimLogic.mergeConfig(kept ?? {}, config, current, known), schema: CONFIG_SCHEMA }));
     }
     setInterval(saveData, 3000);
     addEventListener('pagehide', saveData);
@@ -599,6 +599,7 @@ function setUpKeys() {
     held.delete(e.code);
     press(button, false);
   });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('blur', () => { for (const b of held.values()) press(b, false); held.clear(); });
   canvas.addEventListener('pointerdown', (e) => {
     canvas.focus();

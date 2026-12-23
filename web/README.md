@@ -120,6 +120,10 @@ simulated console as it starts, and fetches the title database
   of variables and the steps that open it (`rec`), with its two texts in
   `i18n/` (`try_<id>`, `try_<id>_text`): a download resumed, a sign-in with a
   phone, the saves on the server, the tour.
+- **The look** (`look=`: `horizon`, `boreale`) is Horizon unless the URL
+  says otherwise (`default` in `params.json`), written into the simulated
+  `config.json` as Pulka keeps it (`look_extra`). With *Keep the state*, the
+  look chosen in Pulka stays.
 - **The theme** is *Auto* by default, the browser's. The header's menu
   chooses *Light* or *Dark* instead (kept for the next visits, and put in the
   URL), and `theme=` in the URL wins over both.

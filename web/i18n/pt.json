@@ -89,6 +89,13 @@
         "about": "Sobre"
       }
     },
+    "look": {
+      "label": "Aspeto",
+      "options": {
+        "horizon": "Horizonte",
+        "boreale": "Boréale"
+      }
+    },
     "keep": {
       "label": "Guardar o estado entre visitas",
       "help": "Os dados do Pulka (definições, servidores, transferências) e o que a consola simulada instalou ficam neste navegador; as definições de consola deste painel só contam então no primeiro arranque."

@@ -89,6 +89,13 @@
         "about": "À propos"
       }
     },
+    "look": {
+      "label": "Apparence",
+      "options": {
+        "horizon": "Horizon",
+        "boreale": "Boréale"
+      }
+    },
     "keep": {
       "label": "Conserver l’état entre les visites",
       "help": "Les données de Pulka (réglages, serveurs, téléchargements) et ce que la console simulée a installé restent dans ce navigateur; les réglages de console de ce panneau ne comptent alors qu'au premier lancement."
