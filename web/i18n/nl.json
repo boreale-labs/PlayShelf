@@ -231,7 +231,19 @@
         "pending": "Nooit goedgekeurd",
         "denied": "Geweigerd",
         "expired": "De code verloopt",
-        "closed": "Sessie gesloten door de server"
+        "closed": "Sessie gesloten door de server",
+        "early": "Aangemeld door een eerdere versie"
+      }
+    },
+    "messages": {
+      "label": "Berichten van de demoserver",
+      "options": {
+        "": "Allemaal gelezen",
+        "new": "Eén ongelezen",
+        "empty": "Nog geen",
+        "busy": "Te veel verzonden",
+        "off": "Uitgeschakeld",
+        "refused": "Niet voor deze toegang"
       }
     },
     "peer": {

@@ -231,7 +231,19 @@
         "pending": "Nunca aprobado",
         "denied": "Rechazado",
         "expired": "El código caduca",
-        "closed": "Sesión cerrada por el servidor"
+        "closed": "Sesión cerrada por el servidor",
+        "early": "Sesión iniciada por una versión anterior"
+      }
+    },
+    "messages": {
+      "label": "Mensajes del servidor de demostración",
+      "options": {
+        "": "Todos leídos",
+        "new": "Uno por leer",
+        "empty": "Ninguno todavía",
+        "busy": "Demasiados envíos",
+        "off": "Desactivados",
+        "refused": "No para este acceso"
       }
     },
     "peer": {

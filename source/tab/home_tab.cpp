@@ -271,7 +271,7 @@ void HomeTab::build(bool force)
                                    : aurore::getStr("pulka/home/added_days", days),
                        "cadran/teal" };
     }, [](GameTile* tile, const Pick& p) { put_away(tile, p); });
-    if (online) this->add_banners("pulka/home/popular"_i18n, s.popular, false, true);
+    if (online) this->add_banners("pulka/home/popular"_i18n, s.popular, false, true, "pulka/home/popular_line"_i18n);
     this->add_covers("pulka/home/trending"_i18n, "pulka/home/trending_line"_i18n, s.trending, [](const Pick& p) {
         return Detail{ aurore::getStr("pulka/home/trend", popular_flow::of(p.title().id).trend), "cadran/teal" };
     }, [](GameTile* tile, const Pick& p) { put_away(tile, p); });
@@ -465,11 +465,11 @@ aurore::Box* HomeTab::add_row(const std::string& title, const std::string& line,
     return row;
 }
 
-void HomeTab::add_banners(const std::string& title, const std::vector<Pick>& picks, bool to_get, bool suggested)
+void HomeTab::add_banners(const std::string& title, const std::vector<Pick>& picks, bool to_get, bool suggested, const std::string& under)
 {
     if (picks.empty()) return;
     klog::debug("home", "banners \"{}\": {} pick(s), showing at most {}", title, picks.size(), BANNERS);
-    aurore::Box*     row = this->add_row(title, "", CARD_H + 16);
+    aurore::Box*     row = this->add_row(title, under, CARD_H + 16);
     const auto     installed = library_flow::installed();
     const uint32_t recent = day(-365);
     const int      gen = this->generation;

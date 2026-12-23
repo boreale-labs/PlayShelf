@@ -231,7 +231,19 @@
         "pending": "Nie freigegeben",
         "denied": "Abgelehnt",
         "expired": "Der Code läuft ab",
-        "closed": "Sitzung vom Server geschlossen"
+        "closed": "Sitzung vom Server geschlossen",
+        "early": "Von einer früheren Version angemeldet"
+      }
+    },
+    "messages": {
+      "label": "Nachrichten des Demo-Servers",
+      "options": {
+        "": "Alle gelesen",
+        "new": "Eine ungelesen",
+        "empty": "Noch keine",
+        "busy": "Zu viele gesendet",
+        "off": "Ausgeschaltet",
+        "refused": "Nicht für diesen Zugang"
       }
     },
     "peer": {

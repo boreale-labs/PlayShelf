@@ -503,10 +503,10 @@ int main(int argc, char** argv)
           "\"software\": {\"name\": \"DemoShelf\", \"version\": \"1.0.0\"}, "
           "\"about\": {\"provider\": \"Camille\", \"text\": \"The family's made-up games.\", "
           "\"website\": {\"url\": \"https://shelf.example.org\", \"external\": true}, \"account_url\": \"https://shelf.example.org/account\"}, "
-          "\"account\": {\"name\": \"Noor\", \"state\": \"active\", \"scopes\": [\"library\", \"account\"]}, "
-          "\"limits\": {\"page_size\": 200, \"activity_days\": 30}, "
+          "\"account\": {\"name\": \"Noor\", \"state\": \"active\", \"scopes\": [\"library\", \"account\", \"messages\"]}, "
+          "\"limits\": {\"page_size\": 200, \"activity_days\": 30, \"message_size\": 1024}, "
           "\"features\": {\"library\": 1, \"titles\": 1, \"changes\": 0, \"sections\": 0, \"homebrew\": 1, \"deltas\": 1, \"saves\": 0, "
-          "\"cheats\": 0, \"requests\": 0, \"pairing\": 0, \"account\": 1}}\n");
+          "\"cheats\": 0, \"requests\": 0, \"pairing\": 0, \"account\": 1, \"messages\": 1}}\n");
     // Each served game's title sheet (the demo server answers /titles?ids= from these).
     mkdir((out + "/lantern/titles").c_str(), 0755);
     for (size_t k = 0; k < games.size(); k++)

@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 9603ed66c04b -->
+<!-- translated from docs/servers.md, sha256 d62348ddfa46 -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você próprio gere, num computador ou num NAS, e que fale [Lantern](https://lantern.boreale.dev): lê o catálogo do servidor e depois descarrega dele os pacotes, cada um verificado em função do tamanho e do SHA-256 que o servidor anunciou. Podem ser guardados até 16 servidores, cada um com o seu endereço.
@@ -38,7 +38,9 @@ O token e a chave ficam guardados em `sd:/config/pulka/lantern.json`, selados pa
 
 **A minha conta**, no botão **Servidor** do *Catálogo* quando o servidor tem contas, ou **Esta consola** no perfil do servidor, mostra o que o servidor diz de si: o seu nome lá e o que pode fazer, os seus dispositivos e a sua atividade recente, que pode apagar. A página de conta do servidor abre-se no seu telemóvel com um código QR, e **Terminar sessão** também está lá. **Acerca deste servidor**, no mesmo botão, mostra o endereço do servidor, o seu software, a sua chave e o que ele diz de si próprio.
 
-**Sessão iniciada antes.** Ao iniciar sessão, o Pulka pede ao servidor o catálogo, os cheats, os dados guardados, os pedidos, a conta e as mensagens (ainda não têm ecrã no Pulka); o servidor concede o que tem e o que aceitar. Um acesso não ganha direitos depois. Uma consola que iniciou sessão antes de o Pulka pedir a conta continua a funcionar como antes, e o sino propõe **Iniciar sessão de novo** para a ver; se não o fizer, nada mais muda. Depois de iniciar sessão de novo, o acesso antigo é retirado do servidor.
+**Mensagens**, no mesmo botão quando o servidor as aceita, serve para escrever a quem o gere e ler as suas respostas e anúncios. O sino avisa quando há alguma por ler, e o ecrã procura novas a cada 45 segundos enquanto está aberto. São texto simples: nada nelas abre ou instala seja o que for. Uma mensagem que não pôde ser enviada fica no ecrã com o motivo, para enviar de novo ou alterar; remover uma retira-a só da sua vista. Se esta consola ainda não as pode ler, o sino e o ecrã propõem **Iniciar sessão de novo**. *A minha conta* também está nas *Preferências*, depois de iniciar sessão.
+
+**Sessão iniciada antes.** Ao iniciar sessão, o Pulka pede ao servidor o catálogo, os cheats, os dados guardados, os pedidos, a conta e as mensagens; o servidor concede o que tem e o que aceitar. Um acesso não ganha direitos depois. Uma consola que iniciou sessão antes de o Pulka pedir a conta continua a funcionar como antes, e o sino propõe **Iniciar sessão de novo** para a ver; se não o fizer, nada mais muda. Depois de iniciar sessão de novo, o acesso antigo é retirado do servidor.
 
 ## O que um servidor oferece
 

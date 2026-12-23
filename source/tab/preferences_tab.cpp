@@ -8,6 +8,7 @@
 
 #include <aurore/cadran/ui/cadran_frame.hpp>
 
+#include "action/account_flow.hpp"
 #include "action/changes_flow.hpp"
 #include "action/component_flow.hpp"
 #include "activity/link_conf_activity.hpp"
@@ -34,6 +35,7 @@
 #include "core/capabilities.h"
 #include "lantern_app/nup_place.hpp"
 #include "lantern_app/sd_fs.hpp"
+#include "library/servers.hpp"
 #include "util/config.hpp"
 #include "util/date.hpp"
 #include "util/free_comm.hpp"
@@ -254,6 +256,11 @@ PreferencesTab::PreferencesTab()
     // The broker's settings every Boréale homebrew shares (link.conf): boreale-kit's screen.
     link_conf->registerClickAction([](aurore::View*) {
         aurore::Application::pushActivity(new LinkConfActivity());
+        return true;
+    });
+    // The account on each server signed in to, the Catalogue's "My account" too.
+    account->registerClickAction([](aurore::View*) {
+        account_flow::choose();
         return true;
     });
     // How downloads run: the connections of one,
@@ -480,7 +487,7 @@ PreferencesTab::PreferencesTab()
     this->list.tiles(tiles, false);
     lines.insert(lines.end(), {
         { "pf_tab_library", "shelf" }, { "pf_tab_catalogue", "server" }, { "pf_tab_downloads", "download" }, { "pf_tab_about", "info" },
-        { "pf_link_publish", "upload" }, { "pf_agent", "server" }, { "pf_agent_ntp", "globe" }, { "pf_link_conf", "globe" },
+        { "pf_link_publish", "upload" }, { "pf_agent", "server" }, { "pf_agent_ntp", "globe" }, { "pf_link_conf", "globe" }, { "pf_account", "user" },
         { "pf_saves_before_update", "save" }, { "pf_sd_launcher", "folder" }, { "pf_deposit", "folder" }, { "pf_nup_split", "list" }, { "pf_share_files", "upload" }, { "pf_comm", "lock" }, { "pf_peer_key", "key" }, { "pf_peers", "list" }, { "pf_compression", "save" }, { "pf_connections", "server" },
         { "pf_prefetch", "folder" }, { "pf_screen_off", "eye" },
         { "pf_titledb", "shelf" }, { "pf_title_sources", "list" }, { "pf_nlib_api", "globe" },
@@ -647,6 +654,16 @@ void PreferencesTab::show_link_conf()
     link_conf->detail->setThemeColor("textColor", color);
 }
 
+void PreferencesTab::show_account()
+{
+    std::string names;
+    for (const library::Server& s : library::load_servers())
+        if (!s.uid.empty()) names += (names.empty() ? "" : ", ") + s.name;
+    klog::verbose("prefs", "account row: {}", names.empty() ? "no server signed in to" : "shown");
+    account->setDetailText(names);
+    account->setVisibility(names.empty() ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
+}
+
 void PreferencesTab::show_share()
 {
     const std::string key    = peer_flow::identity();
@@ -726,6 +743,7 @@ void PreferencesTab::refresh()
     this->show_agent();
     this->show_agent_ntp();
     this->show_link_conf();
+    this->show_account();
     saves_before_update->setOn(cfg.saves_before_update, false);
     sd_launcher->setOn(cfg.sd_launcher, false);
     deposit->setDetailText(lantern_app::resolve_deposit(cfg.deposit_dir, sys_capable(SysCap_Installer)));

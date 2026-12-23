@@ -231,7 +231,19 @@
         "pending": "Mai approvato",
         "denied": "Rifiutato",
         "expired": "Il codice scade",
-        "closed": "Sessione chiusa dal server"
+        "closed": "Sessione chiusa dal server",
+        "early": "Accesso fatto da una versione precedente"
+      }
+    },
+    "messages": {
+      "label": "Messaggi del server demo",
+      "options": {
+        "": "Tutti letti",
+        "new": "Uno da leggere",
+        "empty": "Ancora nessuno",
+        "busy": "Troppi invii",
+        "off": "Disattivati",
+        "refused": "Non per questo accesso"
       }
     },
     "peer": {

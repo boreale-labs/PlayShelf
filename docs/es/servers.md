@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 9603ed66c04b -->
+<!-- translated from docs/servers.md, sha256 d62348ddfa46 -->
 # Servidores de biblioteca
 
 Pulka instala desde un servidor de biblioteca que gestionas tú, en un ordenador o un NAS, y que hable [Lantern](https://lantern.boreale.dev): lee el catálogo del servidor y después descarga de él los paquetes, cada uno comprobado con el tamaño y el SHA-256 que el servidor anunció. Se pueden guardar hasta 16 servidores, cada uno con su propia dirección.
@@ -38,7 +38,9 @@ El token y la clave se guardan en `sd:/config/pulka/lantern.json`, sellados para
 
 **Mi cuenta**, en el botón **Servidor** del *Catálogo* cuando el servidor tiene cuentas, o **Esta consola** en el perfil del servidor, muestra lo que el servidor dice de ti: tu nombre allí y lo que puedes hacer, tus dispositivos y tu actividad reciente, que puedes borrar. La página de cuenta del servidor se abre en tu teléfono con un código QR, y **Cerrar sesión** también está ahí. **Acerca de este servidor**, en el mismo botón, muestra la dirección del servidor, su software, su clave y lo que dice de sí mismo.
 
-**Sesión iniciada antes.** Al iniciar sesión, Pulka pide al servidor el catálogo, los trucos, las partidas guardadas, las peticiones, la cuenta y los mensajes (aún no tienen pantalla en Pulka); el servidor concede lo que tiene y lo que aceptas. Un acceso no gana derechos después. Una consola que inició sesión antes de que Pulka pidiera la cuenta sigue funcionando como antes, y la campana ofrece **Iniciar sesión de nuevo** para verla; si no lo haces, nada más cambia. Una vez iniciada la sesión de nuevo, su acceso anterior se retira del servidor.
+**Mensajes**, en el mismo botón cuando el servidor los acepta, sirve para escribir a quienes lo gestionan y leer sus respuestas y anuncios. La campana avisa cuando hay alguno por leer, y la pantalla busca nuevos cada 45 segundos mientras está abierta. Son texto simple: nada de lo que contienen abre ni instala nada. Un mensaje que no se pudo enviar se queda en la pantalla con el motivo, para enviarlo de nuevo o cambiarlo; quitar uno solo lo elimina de tu vista. Si esta consola aún no puede leerlos, la campana y la pantalla ofrecen **Iniciar sesión de nuevo**. *Mi cuenta* también está en *Preferencias*, una vez iniciada la sesión.
+
+**Sesión iniciada antes.** Al iniciar sesión, Pulka pide al servidor el catálogo, los trucos, las partidas guardadas, las peticiones, la cuenta y los mensajes; el servidor concede lo que tiene y lo que aceptas. Un acceso no gana derechos después. Una consola que inició sesión antes de que Pulka pidiera la cuenta sigue funcionando como antes, y la campana ofrece **Iniciar sesión de nuevo** para verla; si no lo haces, nada más cambia. Una vez iniciada la sesión de nuevo, su acceso anterior se retira del servidor.
 
 ## Qué ofrece un servidor
 

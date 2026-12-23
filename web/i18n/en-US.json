@@ -231,7 +231,19 @@
         "pending": "Never approved",
         "denied": "Refused",
         "expired": "The code expires",
-        "closed": "Session closed by the server"
+        "closed": "Session closed by the server",
+        "early": "Signed in by an earlier version"
+      }
+    },
+    "messages": {
+      "label": "Messages of the demo server",
+      "options": {
+        "": "All read",
+        "new": "One to read",
+        "empty": "None yet",
+        "busy": "Too many sent",
+        "off": "Turned off",
+        "refused": "Not for this access"
       }
     },
     "peer": {

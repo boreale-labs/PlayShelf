@@ -42,6 +42,7 @@
             <aurore:DetailCell id="pf_agent" title="@i18n/kit/agent/title" opens="true"/>
             <aurore:DetailCell id="pf_agent_ntp" title="@i18n/pulka/prefs/agent_ntp"/>
             <aurore:DetailCell id="pf_link_conf" title="@i18n/kit/link/title" opens="true"/>
+            <aurore:DetailCell id="pf_account" title="@i18n/kit/account/title" opens="true" visibility="gone"/>
             <aurore:Header title="@i18n/pulka/prefs/section_tabs" marginTop="24" marginBottom="8"/>
             <aurore:BooleanCell id="pf_tab_library"/>
             <aurore:BooleanCell id="pf_tab_catalogue"/>

@@ -3,7 +3,8 @@
 // and signing out, which the server is told of (lantern_app/account). A
 // console that signed in before Pulka asked for the account keeps its access
 // as it is: its account's screen, and the bell (activity/insight_notices),
-// offer to sign in again. UI thread only.
+// offer to sign in again. Its messages with the people who run the server too
+// (activity/server_messages_activity). UI thread only.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -20,6 +21,12 @@ using Changed = std::function<void(bool signed_in)>;
 
 // "My account" on `server`, with what it lets this console see.
 void open(const library::Server& server, Changed changed = nullptr);
+// Which of the servers this console is signed in to: at once when there is one.
+void choose();
+// "Messages" on `server`, written and read (lantern_app/messages).
+void open_messages(const library::Server& server, Changed changed = nullptr);
+// How many of them wait, as its catalogue's reading found; 0 once read here.
+int  unread(const library::Server& server);
 // "Server": who runs it, its address and key, the way to the account.
 void open_server(const library::Server& server, Changed changed = nullptr);
 
