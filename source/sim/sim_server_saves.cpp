@@ -5,15 +5,19 @@
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
+#include <initializer_list>
 #include <mutex>
 #include <span>
+#include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
+
+#include <zlib.h>
 
 #include <aurore/extern/nlohmann/json.hpp>
 
 #include "core/local_time.h"
-#include "saves/archive.hpp"
 #include "util/paths.hpp"
 #include "util/sha256.hpp"
 
@@ -68,16 +72,34 @@ std::string made_up(size_t size, uint32_t seed)
     return out;
 }
 
-// The archive of a save made of one such file.
+// The archive of a save made of one such file, stored as it is (nothing in it
+// compresses). Made in memory: in a browser, each read or write of a file waits
+// for the page's thread, and packing the five saves in files took 20 s on a
+// loaded machine.
 std::string archive(size_t size, uint32_t seed)
 {
-    const std::string dir = paths::cache_dir() + "/demo_save", zip = paths::cache_dir() + "/demo_save.zip";
-    std::string       bytes, why;
-    if (paths::ensure_dir(dir) && paths::atomic_write(dir + "/progress.sav", made_up(size, seed)) && save_archive::zip_dir(dir, zip, nullptr, &why))
-        (void)paths::read_file(zip, bytes);
-    std::remove(zip.c_str());
-    if (save_archive::clear_dir(dir, &why)) std::remove(dir.c_str());
-    return bytes;
+    const std::string name = "progress.sav", data = made_up(size, seed);
+    const uint32_t    crc = (uint32_t)crc32(0, reinterpret_cast<const Bytef*>(data.data()), (uInt)data.size());
+    const auto        put = [](std::string& out, std::initializer_list<std::pair<uint32_t, int>> fields) {
+        for (const auto& [value, bytes] : fields)
+            for (int i = 0; i < bytes; i++) out += (char)(value >> (8 * i));
+    };
+    // What the file's own header and its line in the directory both say:
+    // version 2.0, no flag, stored, 1980-01-01, sizes, no extra field.
+    std::string both;
+    put(both, { { 20, 2 }, { 0, 2 }, { 0, 2 }, { 0, 2 }, { 0x21, 2 }, { crc, 4 }, { (uint32_t)size, 4 }, { (uint32_t)size, 4 },
+                { (uint32_t)name.size(), 2 }, { 0, 2 } });
+    std::string out;
+    put(out, { { 0x04034b50, 4 } });
+    out += both + name + data;
+    const uint32_t at = (uint32_t)out.size();
+    put(out, { { 0x02014b50, 4 }, { 20, 2 } });
+    out += both;
+    put(out, { { 0, 2 }, { 0, 2 }, { 0, 2 }, { 0, 4 }, { 0, 4 } });
+    out += name;
+    const uint32_t directory = (uint32_t)out.size() - at;
+    put(out, { { 0x06054b50, 4 }, { 0, 2 }, { 0, 2 }, { 1, 2 }, { 1, 2 }, { directory, 4 }, { at, 4 }, { 0, 2 } });
+    return out;
 }
 
 // The notes are how far the game was: the same in every language.
