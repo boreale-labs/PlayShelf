@@ -474,6 +474,20 @@ def logged(text, wait=0):
         time.sleep(0.25)
 
 
+def read_json(path):
+    """A file Pulka writes meanwhile: it removes the old one before it renames
+    the new one (paths::atomic_write, for the card's FAT), so waited for."""
+    end = time.time() + 5
+    while True:
+        try:
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)
+        except FileNotFoundError:
+            if time.time() > end:
+                raise
+            time.sleep(0.05)
+
+
 def fail(msg):
     print("SMOKE FAILED:", msg)
     print("\n".join(log_lines()[-60:]))
@@ -799,7 +813,7 @@ if SIGNIN:
     servers_path = os.path.join(run_dir, "pulka_data", "servers.json")
 
     def signed_in():
-        return bool(json.load(open(servers_path))["servers"][0].get("uid"))
+        return bool(read_json(servers_path)["servers"][0].get("uid"))
 
     time.sleep(3)                # Home reads the server
     if focused() != "Cancel":
@@ -853,7 +867,7 @@ if ACCOUNT:
     servers_path = os.path.join(run_dir, "pulka_data", "servers.json")
 
     def asked():
-        return json.load(open(servers_path))["servers"][0].get("asked", [])
+        return read_json(servers_path)["servers"][0].get("asked", [])
 
     time.sleep(3)                # Home reads the server
     if focused() in ("Cancel", "Sign in again"):
@@ -938,12 +952,12 @@ if MESSAGES:
         poster once this server is allowed it, an answer and its game."""
         data_dir = os.path.join(run_dir, "pulka_data")
         settings_file = os.path.join(data_dir, "sd", "config", "boreale", "messages.json")
-        uid = json.load(open(os.path.join(data_dir, "servers.json"), encoding="utf-8"))["servers"][0]["uid"]
+        uid = read_json(os.path.join(data_dir, "servers.json"))["servers"][0]["uid"]
 
         def told():
             if not os.path.exists(settings_file):
                 return []
-            return [m for s in json.load(open(settings_file, encoding="utf-8")).get("servers", {}).values() for m in s.get("told", [])]
+            return [m for s in read_json(settings_file).get("servers", {}).values() for m in s.get("told", [])]
 
         def start(name, most, then, wait="message(s): poster", **more):
             os.makedirs(os.path.dirname(settings_file), exist_ok=True)
@@ -1195,7 +1209,7 @@ if SERVER_SHARING:
         return there()
 
     def servers():
-        return json.load(open(os.path.join(data_dir, "servers.json"), encoding="utf-8"))["servers"]
+        return read_json(os.path.join(data_dir, "servers.json"))["servers"]
 
     def accept(question):
         """The question that comes by itself, and "Turn it all on"."""
