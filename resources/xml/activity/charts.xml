@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Home › Charts: the rankings of the servers' games
+     (action/charts_flow). The charts there are in a column, those of a
+     source together; beside it, the chosen one's games as numbered covers.
+     Built by source/activity/charts_activity.cpp. -->
+
+<aurore:AppletFrame
+    iconInterpolation="linear">
+
+    <aurore:Box
+        id="ch_root"
+        title="@i18n/pulka/charts/title"
+        icon="@res/img/app_icon.png"
+        width="auto"
+        height="auto"
+        axis="row"
+        alignItems="stretch"
+        grow="1.0">
+
+        <!-- "cadran_list": this screen dresses itself. Cadran would give the sides of the
+             screen to its first scrolled column, and both are inside them already. -->
+        <ScrollView
+            id="cadran_list"
+            width="240"
+            height="auto"
+            shrink="0"
+            marginRight="16">
+
+            <aurore:Box id="ch_nav" width="auto" height="auto" axis="column" alignItems="stretch"
+                paddingTop="10" paddingBottom="24"/>
+
+        </ScrollView>
+
+        <ScrollView
+            id="ch_frame"
+            width="auto"
+            height="auto"
+            grow="1.0"
+            shrink="1.0">
+
+            <aurore:Box id="ch_games" width="auto" height="auto" axis="column" alignItems="stretch"
+                paddingTop="10" paddingBottom="24">
+
+                <!-- What the chart ranks, and the filters. -->
+                <aurore:Box id="ch_head" width="auto" height="auto" axis="row" alignItems="flexStart">
+                    <aurore:Box width="auto" height="auto" axis="column" alignItems="stretch" grow="1.0" shrink="1.0"
+                        marginLeft="8">
+                        <aurore:Label id="ch_line" text=" " fontSize="17" textColor="@theme/cadran/text2"/>
+                        <aurore:Label id="ch_about" text=" " fontSize="15" marginTop="3"
+                            textColor="@theme/cadran/text3"/>
+                    </aurore:Box>
+                </aurore:Box>
+                <aurore:Box id="ch_grid" width="auto" height="auto" axis="column" alignItems="flexStart"
+                    marginTop="4"/>
+                <aurore:Button id="ch_more" style="default" text="@i18n/pulka/library/show_more" marginTop="16"
+                    width="320" alignSelf="center"/>
+
+            </aurore:Box>
+
+        </ScrollView>
+
+    </aurore:Box>
+
+</aurore:AppletFrame>

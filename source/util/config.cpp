@@ -108,6 +108,8 @@ void sanitize(Config& c)
     one_of(c.dev_builds_order, { "newest", "number" }, "newest");
     if (c.export_format < 0 || c.export_format > 3) c.export_format = 0;
     notice_logic::tidy(c.notices_read, c.notices_acked);
+    // Any chart's id is kept: one this console cannot show now leaves its place to another one (action/charts_flow).
+    if (c.home_chart.empty() || c.home_chart.size() > MAX_HOME_CHART) c.home_chart = "atlas/score";
     one_of(c.library_view, { "grid", "list" }, "grid");
     one_of(c.nup_split, { "auto", "always", "never" }, "auto");
     if (c.ntp_server.size() > MAX_HOST) c.ntp_server.clear();
@@ -246,6 +248,7 @@ static void load_shared()
     if (auto servers = j.find("custom_servers"); servers != j.end() && servers->is_array())
         for (const auto& v : *servers)
             if (v.is_string()) c.custom_servers.push_back(v.get<std::string>());
+    read_string(j, "home_chart", c.home_chart);
     read_string(j, "library_view", c.library_view);
     read_bool(j, "support_reminder", c.support_reminder);
     look_extra::read(j, c.look);   // the kit's own: Seasonal decor, Appearance
@@ -353,6 +356,7 @@ bool snapshot(Snapshot& snap)
     j["export_format"]    = s_config.export_format;
     j["ntp_server"]       = s_config.ntp_server;
     j["custom_servers"]   = s_config.custom_servers;
+    j["home_chart"] = s_config.home_chart;
     j["library_view"] = s_config.library_view;
     j["support_reminder"] = s_config.support_reminder;
     look_extra::write(j, s_config.look);

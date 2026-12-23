@@ -242,4 +242,49 @@ std::string summary(const library::Filter& f)
     return out;
 }
 
+bool needs_facts(const library::Filter& f)
+{
+    return !f.genre.empty() || !f.publisher.empty() || !f.language.empty() || f.players || f.hide_demos;
+}
+
+library::Selection selection(const library::Filter& filter, const std::shared_ptr<const library_flow::Loaded>& data,
+                             const std::shared_ptr<const library_flow::Installed>& installed)
+{
+    library::Selection pick;
+    pick.filter = filter;
+    pick.facts = [](uint64_t title_id) { return nlib_flow::facts(title_id); };
+    pick.state = [data, installed](const library::Title& t) { return library::state_of(t, data->fetch.catalog, *installed); };
+    // Atlas' scores and traits, for the Best... sorts and the series and studio filters.
+    const auto signals = popular_flow::signals();
+    pick.score = [signals](uint64_t title_id, library::Sort sort) {
+        const uint64_t base = library::base_of(title_id);
+        switch (sort) {
+            case library::Sort::BestKnown: return popular_flow::of(base).score;
+            case library::Sort::BestReviewed: return popular_flow::of(base).critics;
+            case library::Sort::BestRated: {
+                const library::GameSignals* g = signals->find(base);
+                return g ? library::players_rating(*g) : 0;
+            }
+            default: return 0;
+        }
+    };
+    // A search also finds a game by its series or its developers.
+    pick.related = [signals](uint64_t title_id) {
+        const library::GameSignals* g = signals->find(library::base_of(title_id));
+        return g ? library::related_names(*g) : std::string();
+    };
+    pick.traits = [signals](uint64_t title_id, const library::Filter& asked) {
+        const library::GameSignals* g = signals->find(library::base_of(title_id));
+        auto has = [](const std::vector<library::Trait>& traits, const std::string& label) {
+            return std::ranges::any_of(traits, [&label](const library::Trait& t) { return t.label == label; });
+        };
+        auto has_id = [](const std::vector<library::Trait>& traits, const std::string& wanted) {
+            return std::ranges::any_of(traits, [&wanted](const library::Trait& t) { return t.id == wanted; });
+        };
+        return g && (asked.series.empty() || has(g->series, asked.series)) && (asked.studio.empty() || has(g->developers, asked.studio)) &&
+               (asked.mode.empty() || has_id(g->modes, asked.mode)) && (asked.theme.empty() || has(g->themes, asked.theme));
+    };
+    return pick;
+}
+
 }   // namespace filter_sheet

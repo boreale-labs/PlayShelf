@@ -40,7 +40,7 @@
   "home/search_count": ["nl"],
   "home/search_count_one": ["nl"],
   "home/stat_downloads": ["de", "nl", "pt-BR"],
-  "home/trending": ["nl"],
+  "charts/names/trending": ["nl"],
   "installed/count": ["nl"],
   "installed/count_one": ["nl"],
   "library/connection_values/wan": ["de", "es", "es-419", "fr", "fr-CA", "it", "nl", "pt", "pt-BR"],

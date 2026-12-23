@@ -14,12 +14,14 @@
 #include <aurore/cadran/view/tool_chip.hpp>
 
 #include "action/account_flow.hpp"
+#include "action/charts_flow.hpp"
 #include "action/download_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/library_icons.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/services_flow.hpp"
+#include "activity/charts_activity.hpp"
 #include "activity/tabs.hpp"
 #include "kit_text.hpp"
 #include "library/servers.hpp"
@@ -65,9 +67,7 @@ library::Sort sort_of()
 // as games show): the ones not known yet are asked meanwhile.
 bool needs_facts()
 {
-    const library::Filter& f = s_filter;
-    return !f.genre.empty() || !f.publisher.empty() || !f.language.empty() || f.players || f.hide_demos ||
-           sort_of() == library::Sort::Publisher || shelves();
+    return filter_sheet::needs_facts(s_filter) || sort_of() == library::Sort::Publisher || shelves();
 }
 
 // The homebrew's orders, as HomebrewPanel::Order: by name, the updates first, the largest first.
@@ -160,7 +160,9 @@ CatalogueTab::CatalogueTab()
     sort_cell = new ToolChip("list", "pulka/library/sort"_i18n);
     filter_cell = new ToolChip("tools", "pulka/filters/row"_i18n);
     section_cell = new ToolChip("folder", "pulka/library/section"_i18n);
-    for (ToolChip* c : { server_cell, kind_cell, search_cell, sort_cell, filter_cell, section_cell }) bar->addView(c);
+    charts_cell = new ToolChip("activity", "");
+    charts_cell->set_value("pulka/charts/title"_i18n);
+    for (ToolChip* c : { server_cell, kind_cell, search_cell, sort_cell, filter_cell, section_cell, charts_cell }) bar->addView(c);
     cadran::kit::wrap(bar);
     server_cell->registerClickAction([this](aurore::View*) {
         klog::info("catalogue", "A: server menu");
@@ -194,6 +196,15 @@ CatalogueTab::CatalogueTab()
         this->pick_section();
         return true;
     });
+    charts_cell->registerClickAction([](aurore::View*) {
+        klog::info("catalogue", "A: charts");
+        ChartsActivity::open();
+        return true;
+    });
+    // The charts come once insights are made.
+    this->insights_listener = insights::listen(ui::guarded(this->alive, [this]() {
+        if (this->shown()) this->show_charts();
+    }));
     more->registerClickAction([this](aurore::View*) {
         // The focus stays on the button's place: the first new cover takes it.
         const size_t first = this->built;
@@ -232,6 +243,7 @@ CatalogueTab::~CatalogueTab()
     if (s_live == this) s_live = nullptr;
     download_flow::unlisten(this->downloads_listener);
     nlib_flow::unlisten(this->nlib_listener);
+    insights::unlisten(this->insights_listener);
 }
 
 void CatalogueTab::browse(const library::Filter& filter)
@@ -260,6 +272,7 @@ void CatalogueTab::refresh()
     ui::set_visible_all({ { empty_box, !s }, { server_cell, s != nullptr }, { kind_cell, s != nullptr },
                           { search_cell, s != nullptr }, { sort_cell, s != nullptr },
                           { filter_cell, s != nullptr && !s_homebrew }, { homebrew, s && s_homebrew } });
+    this->show_charts();
     if (!s) {
         klog::debug("catalogue", "no server: empty state shown");
         ui::set_visible_all({ { section_cell, false }, { status, false }, { grid, false }, { more, false } });
@@ -288,6 +301,11 @@ void CatalogueTab::refresh()
     this->build_grid(false);
     this->show_status();
     this->list.sync();
+}
+
+void CatalogueTab::show_charts()
+{
+    ui::set_visible(charts_cell, this->server() && !s_homebrew && !charts_flow::lists()->empty());
 }
 
 void CatalogueTab::load(bool again)
@@ -404,45 +422,11 @@ void CatalogueTab::build_grid(bool force)
 
 std::vector<size_t> CatalogueTab::select() const
 {
-    const auto* data = this->shown_data.get();
+    const auto& data = this->shown_data;
     if (!data) return {};
-    const auto         installed = this->built_installed;
-    library::Selection pick;
-    pick.filter = s_filter;
-    pick.facts = [](uint64_t title_id) { return nlib_flow::facts(title_id); };
-    pick.state = [data, installed](const library::Title& t) { return library::state_of(t, data->fetch.catalog, *installed); };
-    // Atlas' scores and traits, for the Best... sorts and the series and studio filters.
-    const auto signals = popular_flow::signals();
-    pick.score = [signals](uint64_t title_id, library::Sort sort) {
-        const uint64_t base = library::base_of(title_id);
-        switch (sort) {
-            case library::Sort::BestKnown: return popular_flow::of(base).score;
-            case library::Sort::BestReviewed: return popular_flow::of(base).critics;
-            case library::Sort::BestRated: {
-                const library::GameSignals* g = signals->find(base);
-                return g ? library::players_rating(*g) : 0;
-            }
-            default: return 0;
-        }
-    };
-    // A search also finds a game by its series or its developers.
-    pick.related = [signals](uint64_t title_id) {
-        const library::GameSignals* g = signals->find(library::base_of(title_id));
-        return g ? library::related_names(*g) : std::string();
-    };
-    pick.traits = [signals](uint64_t title_id, const library::Filter& asked) {
-        const library::GameSignals* g = signals->find(library::base_of(title_id));
-        auto has = [](const std::vector<library::Trait>& traits, const std::string& label) {
-            return std::ranges::any_of(traits, [&label](const library::Trait& t) { return t.label == label; });
-        };
-        auto has_id = [](const std::vector<library::Trait>& traits, const std::string& wanted) {
-            return std::ranges::any_of(traits, [&wanted](const library::Trait& t) { return t.id == wanted; });
-        };
-        return g && (asked.series.empty() || has(g->series, asked.series)) && (asked.studio.empty() || has(g->developers, asked.studio)) &&
-               (asked.mode.empty() || has_id(g->modes, asked.mode)) && (asked.theme.empty() || has(g->themes, asked.theme));
-    };
     const bool sections = data->fetch.catalog.sections.size() > 1;
-    return library::select_titles(data->titles, s_query, sort_of(), sections ? s_section : "", pick);
+    return library::select_titles(data->titles, s_query, sort_of(), sections ? s_section : "",
+                                  filter_sheet::selection(s_filter, data, this->built_installed));
 }
 
 void CatalogueTab::ask_facts()

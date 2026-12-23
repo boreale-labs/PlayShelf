@@ -38,7 +38,7 @@
   "f_security_title": "Secure by default",
   "f_security_text": "HTTPS only, certificates always verified; a server of your network with a certificate of its own trusted once you have compared its key; passwords sealed for the console; nothing taken from another console of your network until you trust it, nor given to or taken from one while the parental controls restrict communicating with others.",
   "f_home_title": "Where your games stand",
-  "f_home_text": "“{{app:tabs/home}}”: the updates your servers have for the console's games, the games played lately, suggestions each with its reason, the best known games and trends, a wishlist, the SD card's room, and a bell for what is to do.",
+  "f_home_text": "“{{app:tabs/home}}”: the updates your servers have for the console's games, the games played lately, suggestions each with its reason, charts (best known, trending, best rated, hidden gems), a wishlist, the SD card's room, and a bell for what is to do.",
   "f_lan_title": "Found on your network",
   "f_lan_text": "“{{app:library/discover}}” lists the Lantern servers of your network; a server can have an address at home and one over the Internet.",
   "f_services_title": "More from a Lantern server",

@@ -15,7 +15,7 @@ intro).
 
 The "atlas" scenario lets the demo's Atlas files come (the other scenarios turn them off, PULKA_SIM_NO_ATLAS) and
 opens, in the Catalogue ordered by the best known, the game the demo's Atlas says most of: its sheet with the score, its
-series row, its Details tab with the reviews' tiles.
+series row, its Details tab with the reviews' tiles; then the charts, from Home's row of them.
 
 The "nup" scenario places a game the demo serves as a NUP package: the Catalogue says it needs a launcher, Preferences
 declares one, the download puts the file in Games (no .part left, placed.json written) and the game's page says so.
@@ -1156,6 +1156,32 @@ if ATLAS:
     key("Down", 5)
     time.sleep(1)
     shot("08_game_reviews_more")
+    # The charts: Home's one row of them (its covers' Y), the screen's column, its games, one opened and back.
+    key("Escape")                # back to the Catalogue
+    key("Escape")                # to the rail
+    key("Up", 2)                 # Home
+    time.sleep(1)
+    key("Right")
+    key("Down", 9)               # down to the charts' row
+    time.sleep(1)
+    shot("09_home_chart")
+    key("y")
+    time.sleep(2)
+    key("Down", 3)               # past Trending and the critics', to the players'
+    time.sleep(1)
+    shot("10_charts")
+    key("Right")                 # into its games
+    key("Down")
+    shot("11_charts_game")
+    key("Return")
+    time.sleep(2)
+    key("Escape")
+    key("Escape")                # back to Home, whose row is now the chart looked at last
+    time.sleep(2)
+    shot("12_home_chart_chosen")
+    saved = json.load(open(os.path.join(run_dir, "pulka_data", "config.json"))).get("home_chart")
+    if saved != "atlas/players":
+        fail(f"the chart looked at last is not kept for Home: {saved!r}")
     finish()
 
 ready = [l for l in log_lines() if "start-up: first screen ready after" in l]

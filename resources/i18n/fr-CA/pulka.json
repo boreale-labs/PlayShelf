@@ -760,14 +760,6 @@
         "added_today": "Aujourd'hui",
         "added_yesterday": "Hier",
         "added_days": "Il y a {} jours",
-        "popular": "Les plus connus, sur vos serveurs",
-        "popular_line": "D'après Atlas",
-        "trending": "Tendances",
-        "trending_line": "Plus lus sur Wikipédia ces derniers temps",
-        "local": "Populaires dans votre langue",
-        "local_line": "Très lus sur Wikipédia dans votre langue",
-        "local_share": "{} % en français",
-        "trend": "+{} %",
         "month": "Sorties du mois",
         "wishlist": "Votre liste de souhaits",
         "wishlist_line": "Ajoutés depuis la page d'un jeu",
@@ -787,6 +779,41 @@
         "because_played": "{1} h de {0}",
         "together": "À plusieurs",
         "together_line": "Vos jeux à plusieurs sur une même console"
+    },
+    "charts": {
+        "title": "Classements",
+        "all": "Tous les classements",
+        "atlas": "D'après Atlas",
+        "about": "Jeux de vos serveurs",
+        "about_day": "Jeux de vos serveurs · données d'Atlas du {}",
+        "names": {
+            "score": "Meilleur score Atlas",
+            "trending": "Tendances",
+            "critics": "Mieux notés (critiques)",
+            "players": "Mieux notés (joueurs)",
+            "gems": "Pépites",
+            "local": "Dans votre langue"
+        },
+        "lines": {
+            "score": "La notoriété d'un jeu, pas sa qualité",
+            "trending": "Plus lus sur Wikipédia ces derniers temps",
+            "critics": "La note des critiques, sur 100",
+            "players": "La note des joueurs d'IGDB, sur 100",
+            "gems": "Très bien notés par les joueurs, peu connus",
+            "local": "Très lus sur Wikipédia dans votre langue"
+        },
+        "values": {
+            "score": "{} / 100",
+            "trending": "+{} %",
+            "critics": "Critiques {}",
+            "players": "Joueurs {}",
+            "gems": "Joueurs {}",
+            "local": "{} % en français"
+        },
+        "none_kept": "Aucun jeu de ce classement ne passe les filtres",
+        "none_kept_text": "Changez les filtres ou effacez-les pour le voir en entier.",
+        "empty_title": "Pas encore de classement",
+        "empty_text": "Un classement demande au moins trois jeux de vos serveurs qu'Atlas connaît, et les données d'Atlas activées dans les Préférences."
     },
     "wishlist": {
         "add": "Ajouter à la liste de souhaits",

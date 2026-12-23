@@ -43,6 +43,8 @@ library::Renown of(uint64_t base_id);
 int share_below(int score);
 // The games known (0 before the file is read).
 size_t size();
+// The day popular.json was made ("2026-12-21"), "" before it is read.
+std::string popular_day();
 // A game's name as Atlas' games.json tells it (titledb's), "" when unknown:
 // for one no server, title database or Nlib API names (UI thread).
 std::string name_of(uint64_t base_id);

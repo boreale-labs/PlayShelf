@@ -38,7 +38,7 @@
   "f_security_title": "Seguro por defecto",
   "f_security_text": "Solo HTTPS, con los certificados siempre verificados; un servidor de tu red con certificado propio pasa a ser de confianza una vez comparada su clave; las contraseñas quedan selladas para la consola; nada se toma de otra consola de tu red hasta que confías en ella, ni se intercambia nada con ella mientras el control parental restringe la comunicación con otros usuarios.",
   "f_home_title": "Cómo están tus juegos",
-  "f_home_text": "«{{app:tabs/home}}»: las actualizaciones que tus servidores tienen para los juegos de la consola, los juegos jugados recientemente, sugerencias cada una con su motivo, los juegos más conocidos y tendencias, una lista de deseos, el espacio de la tarjeta SD y una campana para lo que queda por hacer.",
+  "f_home_text": "«{{app:tabs/home}}»: las actualizaciones que tus servidores tienen para los juegos de la consola, los juegos jugados recientemente, sugerencias cada una con su motivo, clasificaciones (más conocidos, tendencias, mejor calificados, joyas ocultas), una lista de deseos, el espacio de la tarjeta SD y una campana para lo que queda por hacer.",
   "f_lan_title": "Encontrado en tu red",
   "f_lan_text": "«{{app:library/discover}}» muestra los servidores Lantern de tu red; un servidor puede tener una dirección en casa y otra por Internet.",
   "f_services_title": "Más de un servidor Lantern",
