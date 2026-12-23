@@ -19,6 +19,7 @@
 
 #include "action/homebrew_flow.hpp"
 #include "library/servers.hpp"
+#include "view/type_to_find.hpp"
 
 class GameTile;
 class ToolChip;
@@ -48,6 +49,8 @@ class HomebrewPanel
     void reload();
     // How many entries the console has (what the last show() was given).
     size_t count() const { return this->shown_count; }
+    // Its tiles, for the letters typed in the tab.
+    TypeToFind::Rows find_rows();
 
   private:
     void load();

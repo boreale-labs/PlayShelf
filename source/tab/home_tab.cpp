@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdint>
 #include <ctime>
 #include <format>
 #include <map>
@@ -12,6 +13,7 @@
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/cadran_list.hpp>
 #include <aurore/cadran/ui/cadran_modal.hpp>
+#include <aurore/cadran/view/tool_chip.hpp>
 
 #include "action/dev_build_flow.hpp"
 #include "action/download_flow.hpp"
@@ -36,7 +38,6 @@
 #include "util/perf.hpp"
 #include "view/banner_card.hpp"
 #include "view/game_tile.hpp"
-#include "view/tool_chip.hpp"
 
 using namespace aurore::literals;
 namespace kit = cadran::kit;
@@ -363,10 +364,18 @@ void HomeTab::add_tiles(const insights::Snapshot& s)
 {
     auto* row = new aurore::Box(aurore::Axis::ROW);
     row->setMargins(20, -6, 4, -6);
+    // Beside a side list as wide as the Switch's own, a row holds three of them: six would cut the
+    // free room's size and the words.
+    const size_t per_row = cadran::dresses_screens() ? SIZE_MAX : 3;
     // A number in the display face, its words under it, on two lines when the
     // tile is too narrow for them; A runs `run` once the click is over.
-    auto tile = [row](const std::string& n, const std::string& tile_words, const char* icon_name, const char* ink,
+    auto tile = [this, &row, per_row](const std::string& n, const std::string& tile_words, const char* icon_name, const char* ink,
                       std::function<void()> run) {
+        if (row->getChildren().size() == per_row) {
+            content->addView(row);
+            row = new aurore::Box(aurore::Axis::ROW);
+            row->setMargins(8, -6, 4, -6);
+        }
         auto* box = new aurore::Box(aurore::Axis::COLUMN);
         box->setGrow(1);
         box->setWidth(0);

@@ -5,13 +5,14 @@
 #include <cctype>
 #include <chrono>
 
+#include <aurore/cadran/view/tool_chip.hpp>
+
 #include "action/library_flow.hpp"
 #include "action/library_icons.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
 #include "view/game_tile.hpp"
-#include "view/tool_chip.hpp"
 
 using namespace aurore::literals;
 
@@ -264,6 +265,17 @@ GameTile* HomebrewPanel::make_tile(size_t index)
 }
 
 // The sheet of an entry: what it is, then what can be done with it.
+TypeToFind::Rows HomebrewPanel::find_rows()
+{
+    TypeToFind::Rows rows;
+    if (!this->data) return rows;
+    rows.count = (int)std::min(this->tiles.size(), this->entries.size());
+    rows.text = [this](int i) { return std::string(this->data->list.items[this->entries[(size_t)i]].name); };
+    rows.view = [this](int i) -> aurore::View* { return this->tiles[(size_t)i]; };
+    rows.current = focused_in(this->tiles);
+    return rows;
+}
+
 void HomebrewPanel::open_item(size_t index)
 {
     if (!this->data || index >= this->data->list.items.size()) {
