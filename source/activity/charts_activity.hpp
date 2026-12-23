@@ -1,8 +1,10 @@
 // ChartsActivity — the rankings of the servers' games (action/charts_flow),
 // opened from Home's row and the Catalogue. The charts there are in a column
-// at the left, those of a source together: the focus on one, or a tap, shows
-// its games, as covers with their number, the figure they are ranked by and
-// a mark when the console has them; the last one looked at is Home's. What a
+// at the left, those of a source together under its name (a server, then
+// Atlas): the focus on one, or a tap, shows its games, as covers with their
+// number, the figure they are ranked by (a server gives none) and a mark
+// when the console has them; the last one looked at is Home's. A server
+// without a chart yet has a line that says what it takes. What a
 // chart ranks is said above its games (Atlas' score is how widely known a
 // game is, not how good). Y: the Catalogue's filters, which hide games and
 // leave the others their number. A on a game: its page.

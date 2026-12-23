@@ -56,7 +56,6 @@ library::Item item(uint64_t id, uint32_t version, const std::string& version_nam
     i.name         = "Star Kart";
     i.url          = "https://shelf.example.org/srv-7f3a/file.nsp";
     i.icon_url     = "https://192.0.2.17/icon.png";
-    i.section      = "Attic Shelf";
     i.title_id     = id;
     i.version      = version;
     i.has_version  = true;

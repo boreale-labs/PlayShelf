@@ -31,7 +31,7 @@
   "way_4": "Vind het terug op de console",
   "way_4_text": "De ‘{{app:tabs/library}}’ toont wat er geïnstalleerd is en markeert wat je server nieuwer heeft.",
   "stands_title": "Zet aan en zie wat er nieuw is",
-  "stands_text": "‘{{app:tabs/home}}’ vat alles samen: de updates en DLC die op je games wachten, wat je laatst speelde en de vrije ruimte op de SD-kaart. Het stelt zelfs een game voor vanavond voor, en zegt waarom.",
+  "stands_text": "‘{{app:tabs/home}}’ vat alles samen: de updates en DLC die op je games wachten, wat je laatst speelde en de vrije ruimte op de SD-kaart. Het stelt zelfs een game voor vanavond voor, en zegt waarom. En als je server meetelt, zie je ook welke games daar het meest worden gespeeld.",
   "safe_title": "Geen wachtwoord typen op de console",
   "safe_text": "Scan een code met je telefoon en keur de console daar goed. Die krijgt eigen toegang tot je server, die je op elk moment kunt intrekken.",
   "safe_encrypted": "Altijd versleuteld",

@@ -574,6 +574,7 @@ class DemoTransport final : public lantern::Transport
             if (!peer_mode().empty()) body = handshake_with_peers(body);
             body = early ? handshake_without_account(body) : handshake_with_backups(body, may_back_up);
             if (telemetry::offered()) body = telemetry::handshake(body);
+            if (telemetry::ranks()) body = telemetry::ranking_handshake(body);
             return answer(h, 200, sign_in_mode().empty() && backups_mode() != "old" ? body : handshake_with_pairing(body), "application/json");
         }
         if (constexpr std::string_view pairing = "/api/lantern/v1/pairing"; path.starts_with(pairing))
@@ -583,6 +584,9 @@ class DemoTransport final : public lantern::Transport
             if (body.empty()) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             return answer(h, 200, body, "application/json");
         }
+        // To an access of an account only (L-5.10-55).
+        if (path == "/api/lantern/v1/sections" && telemetry::ranks() && header_of(r, "Authorization").contains(' '))
+            return answer(h, 200, telemetry::sections(), "application/json");
         if (path == "/api/lantern/v1/apps") {
             if (!read_file(dir + "/lantern/apps.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             return answer(h, 200, body, "application/json");

@@ -104,7 +104,7 @@ void open(const lantern_kit::Server& server, Changed changed)
         lantern_kit::Platform               platform;
         ServerAccountActivity::SignOutReply reply;
         const lantern_kit::Server           now = current(server);
-        lantern_kit::Sharing::forget(now.uid);   // nothing more is sent from now on
+        reply.shared = lantern_kit::Sharing::forget(now.uid);   // nothing more is sent from now on
         switch (lantern_kit::sign_out(now, platform.env(), platform.store(), &reply.detail)) {
             case lantern_kit::SignedOut::Everywhere:
                 // The access withdrawn, the server erased what it shared.

@@ -41,7 +41,8 @@
             "best_known": "Bekendste eerst",
             "best_reviewed": "Best beoordeeld door critici",
             "best_rated": "Best beoordeeld door spelers",
-            "shelves": "Op genre, als schappen"
+            "shelves": "Op genre, als schappen",
+            "section": "In de volgorde van de sectie"
         },
         "section": "Sectie",
         "section_all": "Alle secties",
@@ -796,7 +797,11 @@
             "critics": "Best beoordeeld (critici)",
             "players": "Best beoordeeld (spelers)",
             "gems": "Verborgen parels",
-            "local": "In je taal"
+            "local": "In je taal",
+            "most-played": "Meest gespeeld",
+            "rising": "In opkomst",
+            "most-installed": "Meest geïnstalleerd",
+            "most-downloaded": "Meest gedownload"
         },
         "lines": {
             "score": "Hoe bekend een game is, niet hoe goed",
@@ -804,7 +809,11 @@
             "critics": "Het cijfer van de critici, op 100",
             "players": "Het cijfer van de spelers op IGDB, op 100",
             "gems": "Geliefd bij spelers, weinig bekend",
-            "local": "Veel gelezen op Wikipedia in je taal"
+            "local": "Veel gelezen op Wikipedia in je taal",
+            "most-played": "Hier door de meeste mensen gespeeld, over vier weken",
+            "rising": "Hier door meer mensen gespeeld dan in de vier weken ervoor",
+            "most-installed": "Wat de meeste mensen op hun console hebben",
+            "most-downloaded": "Hier door de meeste mensen gedownload, over vier weken"
         },
         "values": {
             "score": "{} / 100",
@@ -817,7 +826,13 @@
         "none_kept": "Geen game van deze ranglijst past bij de filters",
         "none_kept_text": "Wijzig of wis de filters om hem helemaal te zien.",
         "empty_title": "Nog geen ranglijst",
-        "empty_text": "Een ranglijst heeft minstens drie games van je servers nodig die Atlas kent, en de Atlas-gegevens ingeschakeld in Voorkeuren."
+        "empty_text": "Een ranglijst heeft minstens drie games van je servers nodig die Atlas kent, en de Atlas-gegevens ingeschakeld in Voorkeuren.",
+        "server": "Op {}",
+        "about_server": "Geteld door deze server, onder de mensen die ermee instemden",
+        "about_server_day": "Geteld door deze server op {}, onder de mensen die ermee instemden",
+        "server_none": "Deze server maakt eens per week eigen ranglijsten",
+        "server_none_text": "Een game komt in een ranglijst als genoeg mensen die ermee instemden hem hebben, spelen of downloaden, en een ranglijst heeft drie games nodig. Accounts die hier nodig zijn voor een game: {0}. Om ook jouw games mee te tellen: '{1}', in Voorkeuren.",
+        "place": "Nr. {}"
     },
     "wishlist": {
         "add": "Op verlanglijst",

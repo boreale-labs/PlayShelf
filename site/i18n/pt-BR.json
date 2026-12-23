@@ -31,7 +31,7 @@
   "way_4": "Encontre no console",
   "way_4_text": "A “{{app:tabs/library}}” lista o que está instalado e marca o que o seu servidor tem de mais novo.",
   "stands_title": "Ligue e veja o que há de novo",
-  "stands_text": "“{{app:tabs/home}}” resume tudo: as atualizações e DLCs à espera dos seus jogos, o que você jogou por último e o espaço livre no cartão SD. Até sugere um jogo para hoje à noite, e diz por quê.",
+  "stands_text": "“{{app:tabs/home}}” resume tudo: as atualizações e DLCs à espera dos seus jogos, o que você jogou por último e o espaço livre no cartão SD. Até sugere um jogo para hoje à noite, e diz por quê. E, se o seu servidor os contar, mostra os jogos mais jogados nele.",
   "safe_title": "Nenhuma senha para digitar no console",
   "safe_text": "Escaneie um código com o celular e autorize o console por lá. Ele recebe um acesso só dele ao seu servidor, que você pode retirar quando quiser.",
   "safe_encrypted": "Sempre criptografado",

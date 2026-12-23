@@ -31,7 +31,7 @@
   "way_4": "Retrouvez-le sur la console",
   "way_4_text": "La « {{app:tabs/library}} » liste ce qui est installé et signale ce que votre serveur a de plus récent.",
   "stands_title": "Allumez, et voyez ce qui est nouveau",
-  "stands_text": "« {{app:tabs/home}} » résume tout : les mises à jour et les DLC qui attendent vos jeux, vos dernières parties, la place qui reste sur la carte SD. Il propose même un jeu pour ce soir, et dit pourquoi.",
+  "stands_text": "« {{app:tabs/home}} » résume tout : les mises à jour et les DLC qui attendent vos jeux, vos dernières parties, la place qui reste sur la carte SD. Il propose même un jeu pour ce soir, et dit pourquoi. Et si votre serveur les compte, il montre les jeux auxquels on y joue le plus.",
   "safe_title": "Aucun mot de passe à taper sur la console",
   "safe_text": "Scannez un code avec votre téléphone et autorisez la console depuis celui-ci. Elle reçoit son propre accès à votre serveur, que vous pouvez retirer quand vous voulez.",
   "safe_encrypted": "Toujours chiffré",

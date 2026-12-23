@@ -67,7 +67,7 @@ int main()
         newer.format = "nup";
         const std::vector<lantern::App> two = { nsp, twin, alone, newer };
         add_apps(c2, i2, two, "https://shelf.example.org");
-        CHECK(c2.items.size() == 3 && !i2.contains("n2"));
+        CHECK(c2.items.size() == 3 && i2.at("n2") == i2.at("n1"));   // a section that names the nup finds the package
         CHECK(c2.items[0].format == "nsp" && !c2.items[0].placed());
         CHECK(c2.items[1].format == "nup" && c2.items[1].placed() && i2.at("n3") == 1);
         CHECK(c2.items[2].placed() && c2.items[2].version == 65536);
@@ -104,7 +104,22 @@ int main()
     s.apps = { "a2", "a1", "missing" };
     add_sections(catalog, index, std::span<const lantern::Section>(&s, 1));
     CHECK(catalog.sections.size() == 1 && catalog.sections[0].items == std::vector<size_t>({ 1, 0 }));
-    CHECK(catalog.items[0].section == "new" && catalog.items[1].section == "new" && catalog.items[2].section.empty());
+    CHECK(catalog.sections[0].kind.empty() && catalog.sections[0].calculated.empty());
+    // A ranking keeps its word and its day; one of a later version is a shelf with its title.
+    lantern::Section ranked;
+    ranked.id = "r1";
+    ranked.title = "Les plus joués";
+    ranked.kind = "most-played";
+    ranked.calculated = "2026-12-21";
+    ranked.apps = { "a1", "a2" };
+    lantern::Section later = ranked;
+    later.id = "r2";
+    later.kind = "most-finished";
+    const std::vector<lantern::Section> two = { ranked, later };
+    add_sections(catalog, index, two);
+    CHECK(catalog.sections.size() == 3 && catalog.sections[1].kind == "most-played" && catalog.sections[1].calculated == "2026-12-21");
+    CHECK(catalog.sections[1].items == std::vector<size_t>({ 0, 1 }));
+    CHECK(catalog.sections[2].kind.empty() && catalog.sections[2].title == "Les plus joués");
 
     // A server's sheets: the facts, and the icon on the items of the game.
     lantern::Title t;

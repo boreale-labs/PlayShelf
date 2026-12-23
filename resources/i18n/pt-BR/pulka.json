@@ -41,7 +41,8 @@
             "best_known": "Mais conhecidos",
             "best_reviewed": "Melhor avaliados pela crítica",
             "best_rated": "Melhor avaliados pelos jogadores",
-            "shelves": "Por gênero, em prateleiras"
+            "shelves": "Por gênero, em prateleiras",
+            "section": "Na ordem da seção"
         },
         "section": "Seção",
         "section_all": "Todas as seções",
@@ -796,7 +797,11 @@
             "critics": "Favoritos da crítica",
             "players": "Favoritos dos jogadores",
             "gems": "Joias escondidas",
-            "local": "No seu idioma"
+            "local": "No seu idioma",
+            "most-played": "Mais jogados",
+            "rising": "Em alta",
+            "most-installed": "Mais instalados",
+            "most-downloaded": "Mais baixados"
         },
         "lines": {
             "score": "Quão conhecido um jogo é, não quão bom ele é",
@@ -804,7 +809,11 @@
             "critics": "A nota da crítica, de 0 a 100",
             "players": "A nota dos jogadores do IGDB, de 0 a 100",
             "gems": "Adorados pelos jogadores, pouco conhecidos",
-            "local": "Muito lidos na Wikipédia no seu idioma"
+            "local": "Muito lidos na Wikipédia no seu idioma",
+            "most-played": "Os que mais pessoas jogaram aqui, em quatro semanas",
+            "rising": "Jogados aqui por mais pessoas do que nas quatro semanas anteriores",
+            "most-installed": "Os que mais pessoas têm no console",
+            "most-downloaded": "Os que mais pessoas baixaram aqui, em quatro semanas"
         },
         "values": {
             "score": "{} / 100",
@@ -817,7 +826,13 @@
         "none_kept": "Nenhum jogo deste ranking passa pelos filtros",
         "none_kept_text": "Mude os filtros ou limpe-os para vê-lo inteiro.",
         "empty_title": "Ainda não há rankings",
-        "empty_text": "Um ranking precisa de pelo menos três jogos dos seus servidores que o Atlas conheça, e dos dados do Atlas ativados nas Preferências."
+        "empty_text": "Um ranking precisa de pelo menos três jogos dos seus servidores que o Atlas conheça, e dos dados do Atlas ativados nas Preferências.",
+        "server": "Em {}",
+        "about_server": "Contado por este servidor, entre as pessoas que aceitaram",
+        "about_server_day": "Contado por este servidor em {}, entre as pessoas que aceitaram",
+        "server_none": "Este servidor faz seus próprios rankings, uma vez por semana",
+        "server_none_text": "Um jogo entra em um ranking quando pessoas suficientes que aceitaram isso têm, jogam ou baixam o jogo, e um ranking precisa de três jogos. Contas necessárias aqui para um jogo: {0}. Para contar também os seus: “{1}”, nas Preferências.",
+        "place": "Nº {}"
     },
     "wishlist": {
         "add": "Adicionar à lista de desejos",

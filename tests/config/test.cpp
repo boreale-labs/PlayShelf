@@ -171,7 +171,7 @@ static void test_fields()
     CHECK(c.look.density == "auto" && c.look.rail == "auto");
     CHECK(c.start_tab == "home" && c.logs_keep == 20 && c.logs_keep_days == 0 && c.logs_keep_mb == 0);
     CHECK(c.log_level == "info" && c.log_max_kb == 512 && c.log_keep_files == 3);
-    CHECK(c.update_via.empty() && c.dev_builds_order == "newest" && c.export_format == 0 && c.library_view == "grid" && c.home_chart == "atlas/score" && c.update_checked.empty());
+    CHECK(c.update_via.empty() && c.dev_builds_order == "newest" && c.export_format == 0 && c.library_view == "grid" && c.home_chart.empty() && c.update_checked.empty());
     CHECK(c.update_snooze_version.empty() && c.update_snooze_until.empty());
     CHECK(c.support_reminded.empty() && c.seen_version.empty() && c.connections == 4 && c.prefetch == 0 && c.screen_off_minutes == 0);
     // Only HTTPS, each once, in order.
@@ -183,7 +183,7 @@ static void test_fields()
     CHECK(c.home_chart == "server/most-downloaded");
     write_config("{\"home_chart\": \"" + std::string(config::MAX_HOME_CHART + 1, 'x') + "\"}");
     config::load();
-    CHECK(c.home_chart == "atlas/score");
+    CHECK(c.home_chart.empty());
 
     // Hidden tabs: only the ones that can be, once each, in the sidebar's order; Home and Preferences stay.
     write_config(R"({"hidden_tabs": ["about", "home", "catalogue", "catalogue", "preferences", "nowhere", 7]})");

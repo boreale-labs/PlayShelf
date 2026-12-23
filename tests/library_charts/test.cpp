@@ -36,6 +36,11 @@ int main()
     CHECK(std::string(chart_word(Chart::Critics)) == "critics" && std::string(chart_word(Chart::Players)) == "players");
     CHECK(std::string(chart_word(Chart::Gems)) == "gems" && std::string(chart_word(Chart::Local)) == "local");
     CHECK(std::size(CHARTS) == 6);
+    // A server's are the specification's, found by them; anything else is a shelf.
+    CHECK(server_chart("most-played") == Chart::MostPlayed && server_chart("rising") == Chart::Rising);
+    CHECK(server_chart("most-installed") == Chart::MostInstalled && server_chart("most-downloaded") == Chart::MostDownloaded);
+    CHECK(!server_chart("") && !server_chart("score") && !server_chart("most-finished"));
+    for (const Chart c : SERVER_CHARTS) CHECK(chart_value(c, game(1, "a", 90, 90, 90, 90, 90)) == 0);
 
     // The thresholds, on both sides of each.
     CHECK(chart_value(Chart::Score, game(1, "a", 20)) == 20 && chart_value(Chart::Score, game(1, "a", 19)) == 0);

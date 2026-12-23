@@ -41,7 +41,8 @@
             "best_known": "Più conosciuti",
             "best_reviewed": "Meglio recensiti dalla critica",
             "best_rated": "Meglio valutati dai giocatori",
-            "shelves": "Per genere, a scaffali"
+            "shelves": "Per genere, a scaffali",
+            "section": "Nell'ordine della sezione"
         },
         "section": "Sezione",
         "section_all": "Tutte le sezioni",
@@ -796,7 +797,11 @@
             "critics": "Preferiti dalla critica",
             "players": "Preferiti dai giocatori",
             "gems": "Perle nascoste",
-            "local": "Nella tua lingua"
+            "local": "Nella tua lingua",
+            "most-played": "Più giocati",
+            "rising": "In crescita",
+            "most-installed": "Più installati",
+            "most-downloaded": "Più scaricati"
         },
         "lines": {
             "score": "Quanto è noto un gioco, non quanto è bello",
@@ -804,7 +809,11 @@
             "critics": "Il voto della critica, su 100",
             "players": "Il voto dei giocatori di IGDB, su 100",
             "gems": "Molto apprezzati dai giocatori, poco noti",
-            "local": "Molto letti su Wikipedia nella tua lingua"
+            "local": "Molto letti su Wikipedia nella tua lingua",
+            "most-played": "Giocati qui da più persone, in quattro settimane",
+            "rising": "Giocati qui da più persone rispetto alle quattro settimane precedenti",
+            "most-installed": "Quelli che più persone hanno sulla console",
+            "most-downloaded": "Scaricati qui da più persone, in quattro settimane"
         },
         "values": {
             "score": "{} / 100",
@@ -817,7 +826,13 @@
         "none_kept": "Nessun gioco di questa classifica supera i filtri",
         "none_kept_text": "Cambia i filtri o cancellali per vederla intera.",
         "empty_title": "Ancora nessuna classifica",
-        "empty_text": "Una classifica richiede almeno tre giochi dei tuoi server che Atlas conosce, e i dati di Atlas attivati nelle Preferenze."
+        "empty_text": "Una classifica richiede almeno tre giochi dei tuoi server che Atlas conosce, e i dati di Atlas attivati nelle Preferenze.",
+        "server": "Su {}",
+        "about_server": "Contato da questo server, tra le persone che hanno accettato",
+        "about_server_day": "Contato da questo server il {}, tra le persone che hanno accettato",
+        "server_none": "Questo server crea classifiche proprie, una volta a settimana",
+        "server_none_text": "Un gioco entra in una classifica quando abbastanza persone che hanno accettato lo hanno, ci giocano o lo scaricano, e una classifica richiede tre giochi. Account necessari qui per un gioco: {0}. Per contare anche i tuoi: «{1}», nelle Preferenze.",
+        "place": "N. {}"
     },
     "wishlist": {
         "add": "Aggiungi alla lista dei desideri",

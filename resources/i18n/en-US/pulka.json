@@ -41,7 +41,8 @@
             "best_known": "Best known",
             "best_reviewed": "Best reviewed by critics",
             "best_rated": "Best rated by players",
-            "shelves": "By genre, as shelves"
+            "shelves": "By genre, as shelves",
+            "section": "In the section's order"
         },
         "section": "Section",
         "section_all": "Every section",
@@ -796,7 +797,11 @@
             "critics": "Best rated by critics",
             "players": "Best rated by players",
             "gems": "Hidden gems",
-            "local": "In your language"
+            "local": "In your language",
+            "most-played": "Most played",
+            "rising": "Rising",
+            "most-installed": "Most installed",
+            "most-downloaded": "Most downloaded"
         },
         "lines": {
             "score": "How widely known a game is, not how good it is",
@@ -804,7 +809,11 @@
             "critics": "What critics gave them, out of 100",
             "players": "What IGDB's players gave them, out of 100",
             "gems": "Loved by players, known by few",
-            "local": "Much read on Wikipedia in your language"
+            "local": "Much read on Wikipedia in your language",
+            "most-played": "What the most people played here, over four weeks",
+            "rising": "Played here by more people than the four weeks before",
+            "most-installed": "What the most people have on their console",
+            "most-downloaded": "What the most people downloaded here, over four weeks"
         },
         "values": {
             "score": "{} / 100",
@@ -817,7 +826,13 @@
         "none_kept": "No game of this chart passes the filters",
         "none_kept_text": "Change the filters or clear them to see it whole.",
         "empty_title": "No chart yet",
-        "empty_text": "A chart takes at least three games of your servers that Atlas knows, and Atlas data turned on in Preferences."
+        "empty_text": "A chart takes at least three games of your servers that Atlas knows, and Atlas data turned on in Preferences.",
+        "server": "On {}",
+        "about_server": "Counted by this server, among the people who agreed to it",
+        "about_server_day": "Counted by this server on {}, among the people who agreed to it",
+        "server_none": "This server makes charts of its own, once a week",
+        "server_none_text": "A game enters a chart when enough people who agreed to it have it, play it or download it, and a chart takes three games. Accounts it takes here for a game: {0}. To count yours too: “{1}”, in Preferences.",
+        "place": "No. {}"
     },
     "wishlist": {
         "add": "Add to wishlist",

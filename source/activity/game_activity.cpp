@@ -14,6 +14,7 @@
 #include "action/installed_flow.hpp"
 #include "action/library_icons.hpp"
 #include "action/nlib_flow.hpp"
+#include "action/charts_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/wishlist.hpp"
 #include "library/catalog.hpp"
@@ -632,6 +633,9 @@ void GameActivity::fill_details_tab()
         tiles.push_back(score_tile(std::format("{} %", below), "pulka/game/renown_rank"_i18n, "pulka/game/tile_renown"_i18n,
                                    "cadran/text2", "cadran/surf2"));
     }
+    // Its place in the servers' own charts.
+    for (const charts_flow::Place& p : charts_flow::places_of(this->page.title_id))
+        tiles.push_back(score_tile(aurore::getStr("pulka/charts/place", p.number), p.title, p.source, "cadran/teal", "cadran/teal_soft"));
     std::vector<aurore::Box*> tile_rows;
     if (!tiles.empty()) {
         auto* row = new aurore::Box(aurore::Axis::ROW);

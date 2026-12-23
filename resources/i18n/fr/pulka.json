@@ -41,7 +41,8 @@
             "best_known": "Les plus connus",
             "best_reviewed": "Les mieux notés par la critique",
             "best_rated": "Les mieux notés par les joueurs",
-            "shelves": "Par genre, en rayons"
+            "shelves": "Par genre, en rayons",
+            "section": "Dans l'ordre de la section"
         },
         "section": "Section",
         "section_all": "Toutes les sections",
@@ -796,7 +797,11 @@
             "critics": "Mieux notés (critiques)",
             "players": "Mieux notés (joueurs)",
             "gems": "Pépites",
-            "local": "Dans votre langue"
+            "local": "Dans votre langue",
+            "most-played": "Les plus joués",
+            "rising": "En hausse",
+            "most-installed": "Les plus installés",
+            "most-downloaded": "Les plus téléchargés"
         },
         "lines": {
             "score": "La notoriété d'un jeu, pas sa qualité",
@@ -804,7 +809,11 @@
             "critics": "La note des critiques, sur 100",
             "players": "La note des joueurs d'IGDB, sur 100",
             "gems": "Très bien notés par les joueurs, peu connus",
-            "local": "Très lus sur Wikipédia dans votre langue"
+            "local": "Très lus sur Wikipédia dans votre langue",
+            "most-played": "Joués ici par le plus de personnes, sur quatre semaines",
+            "rising": "Joués ici par plus de personnes que les quatre semaines d'avant",
+            "most-installed": "Ce que le plus de personnes ont sur leur console",
+            "most-downloaded": "Téléchargés ici par le plus de personnes, sur quatre semaines"
         },
         "values": {
             "score": "{} / 100",
@@ -817,7 +826,13 @@
         "none_kept": "Aucun jeu de ce classement ne passe les filtres",
         "none_kept_text": "Changez les filtres ou effacez-les pour le voir en entier.",
         "empty_title": "Pas encore de classement",
-        "empty_text": "Un classement demande au moins trois jeux de vos serveurs qu'Atlas connaît, et les données d'Atlas activées dans les Préférences."
+        "empty_text": "Un classement demande au moins trois jeux de vos serveurs qu'Atlas connaît, et les données d'Atlas activées dans les Préférences.",
+        "server": "Sur {}",
+        "about_server": "Compté par ce serveur, parmi les personnes qui l'ont accepté",
+        "about_server_day": "Compté par ce serveur le {}, parmi les personnes qui l'ont accepté",
+        "server_none": "Ce serveur fait ses propres classements, une fois par semaine",
+        "server_none_text": "Un jeu entre dans un classement quand assez de personnes qui l'ont accepté l'ont, y jouent ou le téléchargent, et un classement demande trois jeux. Comptes qu'il faut ici pour un jeu : {0}. Pour compter aussi les vôtres : « {1} », dans les Préférences.",
+        "place": "N° {}"
     },
     "wishlist": {
         "add": "Ajouter à la liste de souhaits",

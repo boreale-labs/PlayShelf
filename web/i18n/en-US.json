@@ -251,6 +251,9 @@
         "on": "Everything a console may share"
       }
     },
+    "rankings": {
+      "label": "The demo server's own charts"
+    },
     "messages": {
       "label": "Messages of the demo server",
       "options": {

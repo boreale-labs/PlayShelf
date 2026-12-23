@@ -41,7 +41,8 @@
             "best_known": "Bekannteste zuerst",
             "best_reviewed": "Von der Kritik am besten bewertet",
             "best_rated": "Von Spielern am besten bewertet",
-            "shelves": "Nach Genre, als Regale"
+            "shelves": "Nach Genre, als Regale",
+            "section": "In der Reihenfolge des Bereichs"
         },
         "section": "Bereich",
         "section_all": "Alle Bereiche",
@@ -796,7 +797,11 @@
             "critics": "Bestnoten der Kritik",
             "players": "Bestnoten der Spieler",
             "gems": "Geheimtipps",
-            "local": "In Ihrer Sprache"
+            "local": "In Ihrer Sprache",
+            "most-played": "Meistgespielt",
+            "rising": "Im Aufwind",
+            "most-installed": "Meistinstalliert",
+            "most-downloaded": "Meistgeladen"
         },
         "lines": {
             "score": "Wie bekannt ein Spiel ist, nicht wie gut",
@@ -804,7 +809,11 @@
             "critics": "Die Wertung der Kritik, von 100",
             "players": "Die Wertung der IGDB-Spieler, von 100",
             "gems": "Von Spielern geliebt, wenig bekannt",
-            "local": "Auf Wikipedia viel gelesen, in Ihrer Sprache"
+            "local": "Auf Wikipedia viel gelesen, in Ihrer Sprache",
+            "most-played": "Hier von den meisten Personen gespielt, über vier Wochen",
+            "rising": "Hier von mehr Personen gespielt als in den vier Wochen davor",
+            "most-installed": "Was die meisten Personen auf ihrer Konsole haben",
+            "most-downloaded": "Hier von den meisten Personen heruntergeladen, über vier Wochen"
         },
         "values": {
             "score": "{} / 100",
@@ -817,7 +826,13 @@
         "none_kept": "Kein Spiel dieser Rangliste passt zu den Filtern",
         "none_kept_text": "Ändern oder löschen Sie die Filter, um sie ganz zu sehen.",
         "empty_title": "Noch keine Rangliste",
-        "empty_text": "Eine Rangliste braucht mindestens drei Spiele Ihrer Server, die Atlas kennt, und die in den Optionen aktivierten Atlas-Daten."
+        "empty_text": "Eine Rangliste braucht mindestens drei Spiele Ihrer Server, die Atlas kennt, und die in den Optionen aktivierten Atlas-Daten.",
+        "server": "Auf {}",
+        "about_server": "Von diesem Server gezählt, unter den Personen, die zugestimmt haben",
+        "about_server_day": "Von diesem Server gezählt am {}, unter den Personen, die zugestimmt haben",
+        "server_none": "Dieser Server erstellt einmal pro Woche eigene Ranglisten",
+        "server_none_text": "Ein Spiel kommt in eine Rangliste, wenn genug Personen, die zugestimmt haben, es besitzen, spielen oder herunterladen, und eine Rangliste braucht drei Spiele. Nötige Konten pro Spiel auf diesem Server: {0}. Damit auch Ihre Spiele zählen: „{1}“ in den Optionen.",
+        "place": "Nr. {}"
     },
     "wishlist": {
         "add": "Zur Wunschliste",

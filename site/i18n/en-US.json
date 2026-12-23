@@ -31,7 +31,7 @@
   "way_4": "Find it on the console",
   "way_4_text": "The “{{app:tabs/library}}” lists what is installed, and marks what your server has that is newer.",
   "stands_title": "Turn it on and see what is new",
-  "stands_text": "“{{app:tabs/home}}” sums it all up: the updates and add-ons waiting for your games, what you played lately, and the room left on the SD card. It even suggests a game for tonight, and says why.",
+  "stands_text": "“{{app:tabs/home}}” sums it all up: the updates and add-ons waiting for your games, what you played lately, and the room left on the SD card. It even suggests a game for tonight, and says why. And when your server counts them, it shows the games most played there.",
   "safe_title": "No password to type on the console",
   "safe_text": "Scan a code with your phone and approve the console from there. It gets its own access to your server, which you can take back whenever you want.",
   "safe_encrypted": "Always encrypted",

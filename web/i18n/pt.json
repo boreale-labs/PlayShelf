@@ -251,6 +251,9 @@
         "on": "Tudo o que uma consola pode partilhar"
       }
     },
+    "rankings": {
+      "label": "Classificações próprias do servidor de demonstração"
+    },
     "messages": {
       "label": "Mensagens do servidor de demonstração",
       "options": {

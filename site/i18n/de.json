@@ -31,7 +31,7 @@
   "way_4": "Auf der Konsole wiederfinden",
   "way_4_text": "„{{app:tabs/library}}“ listet auf, was installiert ist, und markiert, was Ihr Server Neueres hat.",
   "stands_title": "Einschalten und sehen, was neu ist",
-  "stands_text": "„{{app:tabs/home}}“ fasst alles zusammen: Updates und DLCs, die auf Ihre Spiele warten, zuletzt Gespieltes und den freien Platz auf der SD-Karte. Sogar ein Spiel für heute Abend wird vorgeschlagen, mit Begründung.",
+  "stands_text": "„{{app:tabs/home}}“ fasst alles zusammen: Updates und DLCs, die auf Ihre Spiele warten, zuletzt Gespieltes und den freien Platz auf der SD-Karte. Sogar ein Spiel für heute Abend wird vorgeschlagen, mit Begründung. Und wenn Ihr Server mitzählt, sehen Sie auch die dort meistgespielten Spiele.",
   "safe_title": "Kein Passwort auf der Konsole eintippen",
   "safe_text": "Scannen Sie einen Code mit dem Handy und geben Sie die Konsole dort frei. Sie erhält einen eigenen Zugang zu Ihrem Server, den Sie jederzeit wieder entziehen können.",
   "safe_encrypted": "Immer verschlüsselt",

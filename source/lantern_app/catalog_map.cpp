@@ -5,6 +5,7 @@
 #include <set>
 
 #include <lantern/system.hpp>
+#include <lantern/telemetry.hpp>
 
 #include "util/klog.hpp"
 
@@ -48,10 +49,11 @@ void add_apps(library::Catalog& catalog, AppIndex& index, std::span<const lanter
     std::set<std::string> installable;
     for (const lantern::App& app : apps)
         if (app.format != "nup") installable.insert(twin_key(app));
-    size_t twins = 0;
+    std::vector<std::pair<std::string, std::string>> twins;   // the nups left out: their id and the package's key
+    std::map<std::string, size_t>                    kept;    // the installable packages' items, by key
     for (const lantern::App& app : apps) {
         if (app.format == "nup" && installable.contains(twin_key(app))) {
-            twins++;
+            twins.emplace_back(std::string(app.id), twin_key(app));
             klog::verbose("library", "a nup left out: the same game is offered as an installable package");
             continue;
         }
@@ -81,10 +83,14 @@ void add_apps(library::Catalog& catalog, AppIndex& index, std::span<const lanter
             item.min_system_exact = app.min_system->exact;
         }
         index[std::string(app.id)] = catalog.items.size();
+        if (app.format != "nup") kept.try_emplace(twin_key(app), catalog.items.size());
         catalog.items.push_back(std::move(item));
     }
+    // A section that names the nup means the same game.
+    for (const auto& [id, key] : twins)
+        if (const auto it = kept.find(key); it != kept.end()) index[id] = it->second;
     klog::debug("library", "apps mapped: {} of {} kept, {} skipped (bad id or url), {} nup(s) left out for an installable twin",
-                catalog.items.size() - before, apps.size(), (size_t)catalog.skipped - skipped_before, twins);
+                catalog.items.size() - before, apps.size(), (size_t)catalog.skipped - skipped_before, twins.size());
 }
 
 void add_sections(library::Catalog& catalog, const AppIndex& index, std::span<const lantern::Section> sections)
@@ -101,9 +107,13 @@ void add_sections(library::Catalog& catalog, const AppIndex& index, std::span<co
                 continue;
             }
             out.items.push_back(it->second);
-            if (catalog.items[it->second].section.empty()) catalog.items[it->second].section = out.id;
         }
-        klog::verbose("library", "section \"{}\": {} apps", out.id, out.items.size());
+        // One of a later version is a shelf like another, with its title (L-6.5-2).
+        if (const auto ranking = lantern::ranking_of(s)) {
+            out.kind       = std::string(lantern::ranking_word(*ranking));
+            out.calculated = library::display_text(std::string(s.calculated), 10);
+        }
+        klog::verbose("library", "section \"{}\": {} apps, ranking \"{}\"", out.id, out.items.size(), out.kind);
         catalog.sections.push_back(std::move(out));
     }
     klog::debug("library", "sections mapped: {} sections, {} app references unknown", sections.size(), unknown);

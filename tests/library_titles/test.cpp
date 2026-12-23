@@ -10,7 +10,7 @@ using namespace library;
 
 namespace
 {
-Item item(const std::string& name, uint64_t id, uint32_t version, uint64_t size, const std::string& section = "s")
+Item item(const std::string& name, uint64_t id, uint32_t version, uint64_t size)
 {
     Item it;
     it.name = name;
@@ -19,7 +19,6 @@ Item item(const std::string& name, uint64_t id, uint32_t version, uint64_t size,
     it.version = version;
     it.kind = id ? kind_of(id) : Kind::Unknown;
     it.size = size;
-    it.section = section;
     return it;
 }
 
@@ -33,16 +32,23 @@ const Title* find(const std::vector<Title>& titles, uint64_t id)
 void test_group()
 {
     Catalog c;
-    c.items.push_back(item("Aster Update [0100000000010800][v65536].nsp", 0x0100000000010800, 65536, 10, "updates"));
+    c.items.push_back(item("Aster Update [0100000000010800][v65536].nsp", 0x0100000000010800, 65536, 10));
     c.items.push_back(item("Aster [0100000000010000][v0].nsp", 0x0100000000010000, 0, 1000));
-    c.items.push_back(item("Aster Update 2 [0100000000010800][v131072].nsp", 0x0100000000010800, 131072, 20, "updates"));
+    c.items.push_back(item("Aster Update 2 [0100000000010800][v131072].nsp", 0x0100000000010800, 131072, 20));
     c.items.push_back(item("Aster DLC B", 0x0100000000011002, 0, 5));
     c.items.push_back(item("Aster DLC A", 0x0100000000011001, 0, 5));
     c.items.push_back(item("homebrew.nsp", 0, 0, 7));
     c.items.push_back(item("Comet Update [0100000000020800][v65536].nsz", 0x0100000000020800, 65536, 3));
+    // Two sections share a game: it is in both, at its first item's place in each.
+    c.sections.push_back({ "updates", "Updates", { 6, 2, 0 }, "", "" });
+    c.sections.push_back({ "ranked", "Most played", { 1, 6 }, "most-played", "2026-12-21" });
 
     const std::vector<Title> titles = group_titles(c);
     CHECK(titles.size() == 3);
+    CHECK(select_titles(titles, "", Sort::Name, "updates") == std::vector<size_t>({ 0, 2 }));
+    CHECK(select_titles(titles, "", Sort::Section, "updates") == std::vector<size_t>({ 2, 0 }));   // the server's order
+    CHECK(select_titles(titles, "", Sort::Section, "ranked") == std::vector<size_t>({ 0, 2 }));
+    CHECK(select_titles(titles, "", Sort::Section) == std::vector<size_t>({ 0, 2, 1 }));   // no section: by name
     const Title* aster = find(titles, 0x0100000000010000);
     if (!CHECK(aster)) return;
     CHECK(aster->name == "Aster");
@@ -51,7 +57,7 @@ void test_group()
     CHECK(latest_update(*aster) == 2);
     CHECK(aster->dlcs == std::vector<size_t>({4, 3}));
     CHECK(aster->size == 1040);
-    CHECK(aster->sections == std::vector<std::string>({"updates", "s"}));
+    CHECK((aster->sections == std::map<std::string, size_t>{ { "updates", 1 }, { "ranked", 0 } }));
 
     const Title* comet = find(titles, 0x0100000000020000);
     if (!CHECK(comet)) return;
@@ -101,18 +107,18 @@ void test_select()
     t[0].name = "Bravo";
     t[0].size = 10;
     t[0].id = 0x0100000000010000;
-    t[0].sections = {"a"};
+    t[0].sections = { { "a", 0 } };
     t[1].name = "alpha";
     t[1].size = 30;
-    t[1].sections = {"b"};
+    t[1].sections = { { "b", 0 } };
     t[2].name = "Écho";
     t[2].size = 20;
     t[2].id = 0x0100000000030000;
-    t[2].sections = {"a", "b"};
+    t[2].sections = { { "a", 0 }, { "b", 0 } };
     t[3].name = "Delta";
     t[3].id = 0x01006F8002326000;
     t[3].size = 20;
-    t[3].sections = {"b"};
+    t[3].sections = { { "b", 0 } };
 
     CHECK(select_titles(t, "", Sort::Name) == std::vector<size_t>({1, 0, 3, 2}));
     CHECK(select_titles(t, "", Sort::Largest) == std::vector<size_t>({1, 3, 2, 0}));

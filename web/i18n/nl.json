@@ -251,6 +251,9 @@
         "on": "Alles wat een console kan delen"
       }
     },
+    "rankings": {
+      "label": "Eigen ranglijsten van de demoserver"
+    },
     "messages": {
       "label": "Berichten van de demoserver",
       "options": {

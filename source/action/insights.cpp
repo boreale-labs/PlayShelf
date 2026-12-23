@@ -187,6 +187,7 @@ void make()
     const auto  all = catalogues();
     klog::debug("insights", "make: start, {} catalogue(s) read", all.size());
     for (const auto& l : all) note_seen(*l);
+    s.servers = all;
     const auto  installed = library_flow::installed();
     const auto  games = installed_flow::games();
     s.loading = library_flow::loading();

@@ -40,6 +40,13 @@ bool inside(aurore::View* view, aurore::View* parent)
     return false;
 }
 
+// The one Home shows, else a server's line that says why there is none.
+const charts_flow::List* first_of(const std::vector<charts_flow::List>& lists)
+{
+    const charts_flow::List* shown = charts_flow::shown(lists);
+    return shown || lists.empty() ? shown : &lists.front();
+}
+
 library::TitleState state_of(const insights::Pick& p)
 {
     return library::state_of(p.title(), p.data->fetch.catalog, *library_flow::installed());
@@ -85,7 +92,7 @@ void ChartsActivity::onContentAvailable()
     });
 
     this->lists = charts_flow::lists();
-    if (const charts_flow::List* first = charts_flow::shown(*this->lists)) this->selected = first->id();
+    if (const charts_flow::List* first = first_of(*this->lists)) this->selected = first->id();
     this->refresh();
     for (const auto& [id, view] : this->lines)
         if (id == this->selected) aurore::Application::giveFocus(view);
@@ -113,8 +120,8 @@ void ChartsActivity::refresh()
 {
     this->lists = charts_flow::lists();
     if (!this->list()) {
-        const charts_flow::List* other = charts_flow::shown(*this->lists);
-        klog::debug("charts", "chart \"{}\" is not there: {}", this->selected, other ? other->id() : "none");
+        const charts_flow::List* other = first_of(*this->lists);
+        klog::debug("charts", "the chart shown is not there any more: {}", other ? "another one" : "none left");
         this->selected = other ? other->id() : "";
     }
     this->build_nav();
@@ -124,7 +131,7 @@ void ChartsActivity::refresh()
 void ChartsActivity::build_nav()
 {
     std::string key;
-    for (const charts_flow::List& l : *this->lists) key += l.id() + "\n";
+    for (const charts_flow::List& l : *this->lists) key += l.id() + "\n" + l.server + "\n";
     if (key == this->nav_key && !this->lines.empty()) return;
     this->nav_key = key;
     klog::debug("charts", "column built: {} chart(s)", this->lists->size());
@@ -147,7 +154,7 @@ void ChartsActivity::build_nav()
             aurore::sync(ui::guarded(this->alive, [this, id]() { this->show(id); }));
         });
         view->registerClickAction([this, id](aurore::View*) {
-            klog::info("charts", "A: chart {}", id);
+            klog::info("charts", "A: chart {}", id.substr(id.find('/') + 1));
             this->show(id);
             if (!this->tiles.empty()) aurore::Application::giveFocus(this->tiles.front());
             return true;
@@ -163,10 +170,10 @@ void ChartsActivity::build_nav()
 void ChartsActivity::show(const std::string& id)
 {
     if (id == this->selected || !charts_flow::find(*this->lists, id)) return;
-    klog::debug("charts", "chart shown: {}", id);
+    klog::debug("charts", "chart shown: {}", id.substr(id.find('/') + 1));
     this->selected = id;
     for (const auto& [of, view] : this->lines) view->set_active(of == id);
-    charts_flow::choose(id);
+    if (!this->list()->waits) charts_flow::choose(id);
     this->build_grid();
     frame->setContentOffsetY(0, false);
 }
@@ -237,13 +244,14 @@ void ChartsActivity::build_grid()
     while (this->tiles.size() < std::min(wanted, this->places.size()));
     if (this->places.empty()) {
         kit::Empty empty = kit::empty("list");
-        empty.title->setText(of ? "pulka/charts/none_kept"_i18n : "pulka/charts/empty_title"_i18n);
-        empty.text->setText(of ? "pulka/charts/none_kept_text"_i18n : "pulka/charts/empty_text"_i18n);
+        const bool waits = of && of->waits;
+        empty.title->setText(of && !waits ? "pulka/charts/none_kept"_i18n : "pulka/charts/empty_title"_i18n);
+        empty.text->setText(waits ? charts_flow::empty_text(*of) : of ? "pulka/charts/none_kept_text"_i18n : "pulka/charts/empty_text"_i18n);
         empty.box->setMarginTop(20);
         empty.box->setAlignSelf(aurore::AlignSelf::STRETCH);
         grid->addView(empty.box);
     }
-    klog::debug("charts", "games built: {}, {} of {} kept, {} cover(s), {} ms", this->selected, now.size(), of ? of->games.size() : 0,
+    klog::debug("charts", "games built: {}, {} of {} kept, {} cover(s), {} ms", this->selected.substr(this->selected.find('/') + 1), now.size(), of ? of->games.size() : 0,
                 this->tiles.size(),
                 std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count());
     // From the column, → goes to the games, not to the filters above them.
@@ -279,7 +287,7 @@ GameTile* ChartsActivity::make_tile(const charts_flow::List& of, size_t place)
     tile->set_name(t.name);
     tile->set_rank(place + 1);
     tile->set_detail(charts_flow::value_text(of, entry));
-    tile->set_detail_color("cadran/teal");
+    tile->set_detail_color(charts_flow::value_ink(of, entry));
     if (st.base) tile->set_badge(st.update_available ? "download" : "check", st.update_available ? "cadran/amber" : "cadran/teal");
     const insights::Pick pick = entry.pick;
     tile->registerClickAction([pick, place](aurore::View*) {
@@ -313,7 +321,7 @@ void ChartsActivity::ask_facts() const
 void ChartsActivity::pick_filter()
 {
     const charts_flow::List* of = this->list();
-    if (!of) return;
+    if (!of || of->waits) return;
     std::vector<uint64_t> ids;
     for (const charts_flow::Entry& e : of->games) ids.push_back(e.pick.title().id);
     // Each choice builds the covers again under the sheet: the focus comes back to the pill, which stays.

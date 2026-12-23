@@ -20,6 +20,13 @@ bool down();
 // The handshake `text` with the offer and its limits.
 std::string handshake(const std::string& text);
 
+// PULKA_SIM_RANKINGS=1: the server gives its four rankings, and a shelf with a game of theirs (§ 6.5). Without it, one
+// that asks to share says that it ranks games and has no list yet.
+bool ranks();
+// The handshake `text` with its sections, and what /v1/sections answers.
+std::string ranking_handshake(const std::string& text);
+std::string sections();
+
 struct Answer
 {
     int         status = 404;

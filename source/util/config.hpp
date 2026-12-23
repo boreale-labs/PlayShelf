@@ -34,7 +34,7 @@ struct Config : kit_settings::Settings
     std::vector<std::string> hidden_tabs;   // sidebar tabs the user hid (Preferences › Tabs in the sidebar): ids of HIDEABLE_TABS
     bool intro = true;                 // the loading screen stays 0.8 s at start-up (activity/loading_activity.hpp)
     bool redraw_on_demand = true;      // the screen is drawn when something changed (and once a second), not every frame (main.cpp)
-    std::string home_chart = "atlas/score";    // the chart Home shows, the last one looked at (action/charts_flow): "atlas/" and its word
+    std::string home_chart;                    // the chart Home shows, the last one looked at (action/charts_flow): its source ("atlas", a server's id), "/" and its word; "": the first
     std::string library_view = "grid";         // the Library's games: "grid" (covers) or "list" (Ⓨ switches)
 
     bool        link_publish     = true;   // Pulka's state goes out through the Boréale agent, the registry file says so (action/link_flow, action/registry)

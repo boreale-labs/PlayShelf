@@ -172,11 +172,11 @@ C := library/aurore/library/lib/cadran
 SECRET_BOX := $(KIT)/util/secret_box.cpp $(KIT)/util/aes.cpp $(KIT)/sim/sim_device_key.cpp
 # The Lantern SDK (library/lantern-sdk, a submodule), built once for the host
 # suites: its client library as a static archive, no curl or mbedtls adapter
-# (the suites script the transport).
+# (the suites script the transport). Built again when the submodule moves.
 LANTERN_HOST := $(BUILD)/lantern-host
 LANTERN_LIB  := $(LANTERN_HOST)/liblantern.a
 LANTERN_INC  := -isystem library/lantern-sdk/cpp/include
-$(LANTERN_LIB):
+$(LANTERN_LIB): $(wildcard library/lantern-sdk/cpp/CMakeLists.txt library/lantern-sdk/cpp/src/*.cpp library/lantern-sdk/cpp/include/lantern/*.hpp)
 	@mkdir -p $(BUILD)
 	@test -f library/lantern-sdk/cpp/CMakeLists.txt || { echo "the Lantern SDK is missing: run git submodule update --init"; exit 1; }
 	cmake -S library/lantern-sdk/cpp -B $(LANTERN_HOST) -DCMAKE_BUILD_TYPE=Release -DLANTERN_BUILD_TESTS=OFF -DLANTERN_BUILD_EXAMPLES=OFF -DLANTERN_INSTALL=OFF -DLANTERN_CURL=OFF -DLANTERN_MBEDTLS=OFF > $(LANTERN_HOST).log 2>&1 || { cat $(LANTERN_HOST).log; exit 1; }

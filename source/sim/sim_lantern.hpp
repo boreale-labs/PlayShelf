@@ -42,7 +42,7 @@ bool available();
 // thing) or "old" (the console signed in before Pulka asked for them; signing
 // in again gives the right).
 // PULKA_SIM_SHARING=on: it asks what the console may share
-// (sim_lantern_telemetry).
+// (sim_lantern_telemetry). PULKA_SIM_RANKINGS=1: it has its own rankings.
 std::unique_ptr<lantern::Transport> transport(lantern::ServerTrust& trust);
 
 // Whether the console starts with an access to the demo.
