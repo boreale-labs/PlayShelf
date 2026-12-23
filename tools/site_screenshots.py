@@ -24,11 +24,12 @@ own (a console not signed in yet), and the real clock: the time left to approve
 it is counted from the browser's, which a frozen one would falsify; the
 picture leaves the footer and its clock out.
 
-Usage: tools/site_screenshots.py <simulator-dir> <out-dir> [language…] [--png]
+Usage: tools/site_screenshots.py <simulator-dir> <out-dir> [language…] [--png] [--part=<n>/<parts>]
 (the site's languages, site/i18n/*.json, by default; needs Playwright for
 Python with Chromium; PLAYWRIGHT_CHROMIUM=<path> for a browser of its own, see chromium_path.py).
 The languages are taken SITE_SCREENSHOT_JOBS at a time (the processors, by
-default), each in a process and a browser of its own.
+default), each in a process and a browser of its own. --part takes one part of
+them, for as many machines as there are parts (web.yml).
 """
 import base64
 import concurrent.futures
@@ -236,6 +237,8 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_address[1]}/"
     runs = [(lang, theme) for lang in langs for theme in site_shots.THEMES]
+    for part, parts in (a[len("--part="):].split("/") for a in sys.argv if a.startswith("--part=")):
+        runs = runs[int(part) - 1::int(parts)]
     jobs = max(1, int(os.environ.get("SITE_SCREENSHOT_JOBS") or os.cpu_count() or 1))
     # Spawned, not forked: a fork of this process would copy the server's thread.
     with concurrent.futures.ProcessPoolExecutor(min(jobs, len(runs)), mp_context=multiprocessing.get_context("spawn")) as pool:
