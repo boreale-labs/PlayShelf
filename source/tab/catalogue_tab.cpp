@@ -53,8 +53,9 @@ CatalogueTab*   s_live = nullptr;   // the one on screen, when there is one
 
 // The orders, as library::Sort's, then the shelves: a row of covers a
 // genre, by name.
-const char* const ORDERS[] = { "name", "newest", "largest", "publisher", "best_known", "best_reviewed", "best_rated", "shelves" };
+const char* const ORDERS[] = { "name", "newest", "largest", "publisher", "best_known", "best_reviewed", "best_rated", "shelves", "section" };
 constexpr size_t  SHELVES = 7;
+constexpr size_t  IN_SECTION = 8;   // the server's own order, with a section chosen only
 constexpr size_t  SHELF_MAX = 12;   // covers a shelf, "See all" after them
 
 bool shelves()
@@ -64,7 +65,16 @@ bool shelves()
 
 library::Sort sort_of()
 {
+    if (s_order == IN_SECTION) return library::Sort::Section;
     return shelves() ? library::Sort::Name : (library::Sort)s_order;
+}
+
+// A section is shown in the server's order until another one is chosen.
+void choose_section(const std::string& id)
+{
+    s_section = id;
+    if (!id.empty()) s_order = IN_SECTION;
+    else if (s_order == IN_SECTION) s_order = 0;
 }
 
 // A filter or an order that needs the games' facts (Nlib API's, gathered
@@ -255,7 +265,7 @@ void CatalogueTab::browse(const library::Filter& filter)
     // A tab is made again when it opens: it reads these.
     klog::info("catalogue", "browse with a filter, tab already shown {}", s_live && s_live->shown());
     s_query.clear();
-    s_section.clear();
+    choose_section("");
     s_order = 0;
     s_homebrew = false;
     s_filter = filter;
@@ -393,7 +403,7 @@ void CatalogueTab::build_grid(bool force)
     if (sections) {
         std::string name = "pulka/library/section_all"_i18n;
         for (const library::Section& sec : data->fetch.catalog.sections)
-            if (sec.id == s_section) name = sec.title;
+            if (sec.id == s_section) name = charts_flow::section_text(sec);
         section_cell->set_value(name);
         section_cell->set_active(!s_section.empty());
     }
@@ -628,7 +638,7 @@ void CatalogueTab::server_sheet()
                                  klog::info("catalogue", "another server chosen");
                                  s_server_id = other;
                                  this->why_failed.clear();
-                                 s_section.clear();
+                                 choose_section("");
                                  this->refresh();
                              }),
                              "server", "", "pulka/library/group_servers"_i18n);
@@ -699,7 +709,8 @@ void CatalogueTab::pick_sort()
         return;
     }
     std::vector<std::string> labels;
-    for (size_t i = 0; i < std::size(ORDERS); i++) labels.push_back(order_text(i));
+    const size_t orders = s_section.empty() ? IN_SECTION : std::size(ORDERS);
+    for (size_t i = 0; i < orders; i++) labels.push_back(order_text(i));
     ui::pick("pulka/library/sort"_i18n, labels, (int)s_order, ui::guarded(this->alive, [this](int i) {
                  klog::info("catalogue", "sort order {} -> {}", s_order, i);
                  s_order = (size_t)i;
@@ -731,12 +742,12 @@ void CatalogueTab::pick_section()
     int                      selected = 0;
     for (const library::Section& sec : data->fetch.catalog.sections) {
         if (sec.id == s_section) selected = (int)ids.size();
-        labels.push_back(sec.title.empty() ? sec.id : sec.title);
+        labels.push_back(charts_flow::section_text(sec));
         ids.push_back(sec.id);
     }
     ui::pick("pulka/library/section"_i18n, labels, selected, ui::guarded(this->alive, [this, ids](int i) {
                  klog::info("catalogue", "section {} chosen", i);
-                 s_section = ids[(size_t)i];
+                 choose_section(ids[(size_t)i]);
                  this->refresh();
              }));
 }
@@ -775,7 +786,7 @@ void CatalogueTab::after_saved(const std::string& saved_id)
     klog::info("catalogue", "server saved or removed: {}", saved_id.empty() ? "removed" : "saved");
     s_server_id = saved_id;
     this->why_failed.clear();
-    s_section.clear();
+    choose_section("");
     this->refresh();
 }
 

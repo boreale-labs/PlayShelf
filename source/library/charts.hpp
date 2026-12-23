@@ -3,7 +3,9 @@
 // widely known each is, read more lately, what critics and players gave it,
 // the well rated and little known, those much read in the console's
 // language. Which games enter each one, their order and the figure each
-// shows; the thresholds are here, so they are tested.
+// shows; the thresholds are here, so they are tested. A server's own charts
+// come made (a section of its catalogue, SPEC.md § 6.5): only their words
+// are here.
 //
 // Plain C++ for the host tests (tests/library_charts).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -12,7 +14,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "library/popular.hpp"
@@ -21,12 +25,16 @@
 namespace library
 {
 
-// In the order the screen lists them.
-enum class Chart : uint8_t { Score, Trending, Critics, Players, Gems, Local };
+// In the order the screen lists them: Atlas', then a server's.
+enum class Chart : uint8_t { Score, Trending, Critics, Players, Gems, Local, MostPlayed, Rising, MostInstalled, MostDownloaded };
 constexpr Chart CHARTS[] = { Chart::Score, Chart::Trending, Chart::Critics, Chart::Players, Chart::Gems, Chart::Local };
 
-// A chart's word in the i18n keys and in config.json ("score").
+constexpr Chart SERVER_CHARTS[] = { Chart::MostPlayed, Chart::Rising, Chart::MostInstalled, Chart::MostDownloaded };
+
+// A chart's word in the i18n keys and in config.json ("score"); a server's is the specification's ("most-played").
 const char* chart_word(Chart chart);
+// The chart a section of this kind is (Section::kind), nothing for a shelf.
+std::optional<Chart> server_chart(std::string_view kind);
 
 constexpr int    CHART_SCORE = 20;      // the least score worth ranking
 constexpr int    CHART_TREND = 25;      // read a quarter more than before, at least
@@ -54,7 +62,7 @@ struct Ranked
 // IGDB players' rating of a game, 0..100; 0 when none, or fewer than IGDB_TRUSTED voted.
 int igdb_rating(const GameSignals& game);
 
-// The figure `chart` ranks a game by, 0 when the game is not in it.
+// The figure `chart` ranks a game by, 0 when the game is not in it (a server says none of its own).
 int chart_value(Chart chart, const ChartGame& game);
 
 // The games of `chart`, the first one first: by its figure, then the better known, then by name. One for a game

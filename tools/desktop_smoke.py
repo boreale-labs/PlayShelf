@@ -62,7 +62,11 @@ The "server_sharing" scenario starts signed in to a server that asks what the co
 the question, nothing sent before it, "Turn it all on" and what then left; the setting from Preferences, one thing stopped;
 the server deleted, its access and what was shared withdrawn there too; then a start again, the server gone silent.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|account|messages|server_backup|server_sharing]   (needs DISPLAY, xdotool, ImageMagick)
+The "server_charts" scenario has a server that ranks its games (PULKA_SIM_RANKINGS=1): Home's row on its most played, its
+four charts above Atlas' ones, each with its own, a game's page with its places, a section of the Catalogue in the server's
+order; the light theme; then a server that asks to count games and has no list yet, which says why.
+
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|account|messages|server_backup|server_sharing|server_charts]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -103,8 +107,9 @@ ACCOUNT = SCENARIO == "account"
 MESSAGES = SCENARIO == "messages"
 SERVER_BACKUP = SCENARIO == "server_backup"
 SERVER_SHARING = SCENARIO == "server_sharing"
+SERVER_CHARTS = SCENARIO == "server_charts"
 SHEET = SCENARIO == "sheet"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account", "messages", "server_backup", "server_sharing"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account", "messages", "server_backup", "server_sharing", "server_charts"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -221,7 +226,7 @@ env.setdefault("PULKA_SIM_VERSION", "1.0.0:1a2b3c4")
 # No network: the update check answers at once.
 env.setdefault("PULKA_SIM_LATEST", "offline")
 # Atlas' files are not fetched either: Home shows the demo's, not the ones of the day (the "atlas" scenario has the demo's).
-if ATLAS:
+if ATLAS or SERVER_CHARTS:
     env.setdefault("PULKA_SIM_NO_SHIPPED_ATLAS", "1")    # the demo's files are older than the shipped ones: they would be turned away
 else:
     env.setdefault("PULKA_SIM_NO_ATLAS", "1")
@@ -247,6 +252,9 @@ if SERVER_BACKUP:
 
 if SERVER_SHARING:
     env.setdefault("PULKA_SIM_SHARING", "on")
+
+if SERVER_CHARTS:
+    env.setdefault("PULKA_SIM_RANKINGS", "1")
 
 if CONSOLE:
     env.setdefault("PULKA_SIM_PEER", "switch2")
@@ -466,6 +474,20 @@ def logged(text, wait=0):
         time.sleep(0.25)
 
 
+def read_json(path):
+    """A file Pulka writes meanwhile: it removes the old one before it renames
+    the new one (paths::atomic_write, for the card's FAT), so waited for."""
+    end = time.time() + 5
+    while True:
+        try:
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)
+        except FileNotFoundError:
+            if time.time() > end:
+                raise
+            time.sleep(0.05)
+
+
 def fail(msg):
     print("SMOKE FAILED:", msg)
     print("\n".join(log_lines()[-60:]))
@@ -577,6 +599,7 @@ JOURNAL_BUDGET = {
     "messages": (300, 20000, None, None),
     "server_backup": (400, 28000, None, None),
     "server_sharing": (400, 28000, None, None),
+    "server_charts": (300, 20000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -790,7 +813,7 @@ if SIGNIN:
     servers_path = os.path.join(run_dir, "pulka_data", "servers.json")
 
     def signed_in():
-        return bool(json.load(open(servers_path))["servers"][0].get("uid"))
+        return bool(read_json(servers_path)["servers"][0].get("uid"))
 
     time.sleep(3)                # Home reads the server
     if focused() != "Cancel":
@@ -844,7 +867,7 @@ if ACCOUNT:
     servers_path = os.path.join(run_dir, "pulka_data", "servers.json")
 
     def asked():
-        return json.load(open(servers_path))["servers"][0].get("asked", [])
+        return read_json(servers_path)["servers"][0].get("asked", [])
 
     time.sleep(3)                # Home reads the server
     if focused() in ("Cancel", "Sign in again"):
@@ -929,12 +952,12 @@ if MESSAGES:
         poster once this server is allowed it, an answer and its game."""
         data_dir = os.path.join(run_dir, "pulka_data")
         settings_file = os.path.join(data_dir, "sd", "config", "boreale", "messages.json")
-        uid = json.load(open(os.path.join(data_dir, "servers.json"), encoding="utf-8"))["servers"][0]["uid"]
+        uid = read_json(os.path.join(data_dir, "servers.json"))["servers"][0]["uid"]
 
         def told():
             if not os.path.exists(settings_file):
                 return []
-            return [m for s in json.load(open(settings_file, encoding="utf-8")).get("servers", {}).values() for m in s.get("told", [])]
+            return [m for s in read_json(settings_file).get("servers", {}).values() for m in s.get("told", [])]
 
         def start(name, most, then, wait="message(s): poster", **more):
             os.makedirs(os.path.dirname(settings_file), exist_ok=True)
@@ -1186,7 +1209,7 @@ if SERVER_SHARING:
         return there()
 
     def servers():
-        return json.load(open(os.path.join(data_dir, "servers.json"), encoding="utf-8"))["servers"]
+        return read_json(os.path.join(data_dir, "servers.json"))["servers"]
 
     def accept(question):
         """The question that comes by itself, and "Turn it all on"."""
@@ -1516,6 +1539,90 @@ if SHEET:
     time.sleep(1)
     shot("03_game_updates")
     finish()
+
+if SERVER_CHARTS:
+    def home_chart():
+        return json.load(open(os.path.join(run_dir, "pulka_data", "config.json"), encoding="utf-8")).get("home_chart")
+
+    time.sleep(6)                # the catalogue, then the demo's Atlas files
+    key("Right")
+    key("Down", 9)               # Home's row of charts: nothing was looked at yet, so the server's most played
+    time.sleep(1)
+    shot("01_home_chart")
+    key("y")
+    time.sleep(2)
+    shot("02_most_played")
+    key("Down")
+    time.sleep(1)
+    shot("03_rising")
+    key("Down", 2)               # the most installed, then the most downloaded
+    time.sleep(1)
+    shot("04_most_downloaded")
+    if not (home_chart() or "").endswith("/most-downloaded"):
+        fail(f"the server's four charts are not the first, or the last one looked at is not kept for Home: {home_chart()!r}")
+    key("Down")                  # Atlas' first
+    time.sleep(1)
+    shot("05_atlas")
+    if home_chart() != "atlas/score":
+        fail(f"Atlas' charts do not follow the server's: {home_chart()!r}")
+    key("Up", 4)
+    time.sleep(1)
+    key("Right")
+    key("Return")                # its first game
+    time.sleep(3)
+    key("l")                     # L: Details, the last tab
+    time.sleep(1)
+    go_to("Installed version")   # just below the figures and places
+    time.sleep(1)
+    shot("06_game_places")
+    key("Escape")
+    key("Escape")                # Home
+    time.sleep(1)
+    key("Escape")                # the rail
+    key("Down", 2)               # the Catalogue
+    key("Right")
+    key("Right", 5)              # its last chip but Charts: the section
+    key("Return")
+    time.sleep(1)
+    shot("07_sections")
+    key("Down")                  # the first of them, a shelf of the server's own
+    key("Return")
+    time.sleep(2)
+    shot("08_section_order")
+    if not logged("section 1 chosen"):
+        fail("no section of the server was chosen")
+
+    def next_starts():
+        """The same lists in the light theme, then a server that has none yet."""
+        global log, proc
+        file = os.path.join(run_dir, "pulka_data", "config.json")
+        for name, ranks in (("09_light", True), ("10_no_list_yet", False)):
+            config = json.load(open(file, encoding="utf-8"))
+            config.update({ "theme": "light", "home_chart": "" })
+            json.dump(config, open(file, "w", encoding="utf-8"))
+            if not ranks:
+                del env["PULKA_SIM_RANKINGS"]
+                env["PULKA_SIM_SHARING"] = "on"
+            log = open(os.path.join(OUT, "app.log"), "w")
+            proc = subprocess.Popen(cmd, cwd=run_dir, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+            if not logged("start-up: first screen ready", 30):
+                fail("no other start")
+            time.sleep(6)
+            if not ranks:
+                key("Escape")    # its question on sharing: later
+                time.sleep(1)
+            key("Right")
+            key("Down", 9)       # Home's charts
+            key("y")
+            time.sleep(2)
+            if not ranks:
+                key("Up", 6)     # Atlas' list is the one open: the server's line is above
+                time.sleep(1)
+            shot(name)
+            stop_app(signal.SIGTERM)
+            proc.wait(5)
+
+    finish(next_starts)
 
 if ATLAS:
     time.sleep(6)                # the demo's Atlas files come (action/popular_flow.cpp), and the rows they change

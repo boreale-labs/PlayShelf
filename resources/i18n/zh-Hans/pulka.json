@@ -41,7 +41,8 @@
             "best_known": "按知名度",
             "best_reviewed": "按评论家评分",
             "best_rated": "按玩家评分",
-            "shelves": "按类型分架"
+            "shelves": "按类型分架",
+            "section": "按分区的顺序"
         },
         "section": "分区",
         "section_all": "全部分区",
@@ -796,7 +797,11 @@
             "critics": "评论家高分",
             "players": "玩家高分",
             "gems": "冷门佳作",
-            "local": "你的语言中的热门"
+            "local": "你的语言中的热门",
+            "most-played": "最多人玩",
+            "rising": "上升中",
+            "most-installed": "最多人安装",
+            "most-downloaded": "最多人下载"
         },
         "lines": {
             "score": "表示游戏的知名度，而不是好坏",
@@ -804,7 +809,11 @@
             "critics": "评论家评分，满分 100",
             "players": "IGDB 玩家评分，满分 100",
             "gems": "玩家评价很高，但知道的人不多",
-            "local": "在你的语言的维基百科上阅读较多"
+            "local": "在你的语言的维基百科上阅读较多",
+            "most-played": "四周内在此服务器上玩的人最多的游戏",
+            "rising": "在此玩的人比之前四周更多的游戏",
+            "most-installed": "最多人主机上装有的游戏",
+            "most-downloaded": "四周内在此下载的人最多的游戏"
         },
         "values": {
             "score": "{} / 100",
@@ -817,7 +826,13 @@
         "none_kept": "此排行榜中没有符合筛选条件的游戏",
         "none_kept_text": "更改或清除筛选条件即可查看完整排行榜。",
         "empty_title": "还没有排行榜",
-        "empty_text": "排行榜至少需要服务器上三款 Atlas 认识的游戏，并在偏好设置中开启 Atlas 数据。"
+        "empty_text": "排行榜至少需要服务器上三款 Atlas 认识的游戏，并在偏好设置中开启 Atlas 数据。",
+        "server": "服务器：{}",
+        "about_server": "由此服务器在已同意的人中统计",
+        "about_server_day": "由此服务器在已同意的人中统计（{}）",
+        "server_none": "此服务器每周制作一次自己的排行榜",
+        "server_none_text": "当足够多已同意的人拥有、游玩或下载某款游戏时，它就会上榜；一个排行榜需要三款游戏。此处一款游戏所需的账户数：{0}。要把你的游戏也计入，请前往偏好设置中的“{1}”。",
+        "place": "第 {} 名"
     },
     "wishlist": {
         "add": "加入愿望单",

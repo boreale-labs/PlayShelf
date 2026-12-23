@@ -108,6 +108,7 @@ struct Snapshot
     std::vector<Pick>    added;      // new on a server (library/seen), the latest first
     std::vector<Pick>    newest;     // the servers' newest games the console has not
     std::vector<Pick>    month;      // released in the last month, the console has not
+    std::vector<std::shared_ptr<const library_flow::Loaded>> servers;   // the catalogues read, the servers' order
     std::vector<Pick>    games;      // every game of the servers, each once (its first server's), demos aside: action/charts_flow ranks them
     std::vector<Suggested> like;     // for the console's player, from every signal (library/recommend)
     std::vector<InSeries>  series;   // in the series of the console's games, the most played's first

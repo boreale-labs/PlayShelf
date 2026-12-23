@@ -309,6 +309,7 @@ def numbers(n):
 # put after it: from the code's own list where there is one, else written
 # out here, next to where the code counts them. A new prefix, or a value the
 # list gains, needs its keys; a key no value names is reported unused.
+SERVER_CHARTS = ("most-played", "rising", "most-installed", "most-downloaded")
 DYNAMIC_KEYS = {
     # The code's lists (the days, months, languages, themes and text sizes
     # are Aurore's Cadran's, in its own cadran.json).
@@ -322,7 +323,8 @@ DYNAMIC_KEYS = {
     # Atlas' charts: a name, a line and a value each.
     "charts/names/": returned_by("source/library/charts.cpp", "chart_word"),
     "charts/lines/": returned_by("source/library/charts.cpp", "chart_word"),
-    "charts/values/": returned_by("source/library/charts.cpp", "chart_word"),
+    # A server gives no figure with its own.
+    "charts/values/": [w for w in returned_by("source/library/charts.cpp", "chart_word") if w not in SERVER_CHARTS],
     "languages/": array_of("source/titledb/nlib.hpp", "NLIB_LANGUAGES"),
     "library/connection_values/": array_of("source/activity/server_activity.cpp", "CONNECTIONS"),
     # A failed download's cause: every cause's name but those the Downloads

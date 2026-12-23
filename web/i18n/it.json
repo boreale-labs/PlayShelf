@@ -251,6 +251,9 @@
         "on": "Tutto ciò che una console può condividere"
       }
     },
+    "rankings": {
+      "label": "Classifiche proprie del server demo"
+    },
     "messages": {
       "label": "Messaggi del server demo",
       "options": {

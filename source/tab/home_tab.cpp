@@ -531,8 +531,9 @@ void HomeTab::add_chart()
         return true;
     });
     this->charts_chip = all;
-    this->add_covers(charts_flow::title(*chart), charts_flow::line(*chart), picks, [lists, chart, places](const Pick& p) {
-        return Detail{ charts_flow::value_text(*chart, chart->games[places.at(p.title().id)]), "cadran/teal" };
+    this->add_covers(charts_flow::title(*chart), charts_flow::source_text(*chart) + " · " + charts_flow::line(*chart), picks, [lists, chart, places](const Pick& p) {
+        const charts_flow::Entry& e = chart->games[places.at(p.title().id)];
+        return Detail{ charts_flow::value_text(*chart, e), charts_flow::value_ink(*chart, e) };
     }, [this, places](GameTile* tile, const Pick& p) {
         tile->set_rank(places.at(p.title().id) + 1);
         if (on_console(p)) tile->set_badge("check", "cadran/teal");

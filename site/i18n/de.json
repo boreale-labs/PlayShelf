@@ -42,7 +42,7 @@
   "saves_old": "Nichts verlieren",
   "saves_old_text": "Bevor Pulka einen Spielstand ersetzt, bleibt der alte auf der SD-Karte.",
   "stands_title": "Was spielen wir heute Abend?",
-  "stands_text": "„{{app:tabs/home}}“ schlägt ein Spiel vor und sagt, warum.",
+  "stands_text": "„{{app:tabs/home}}“ schlägt ein Spiel vor und sagt, warum. Und wenn Ihr Server mitzählt, sehen Sie auch die dort meistgespielten Spiele.",
   "safe_title": "Ihr Handy öffnet die Tür",
   "safe_text": "Code scannen, Konsole freigeben. Kein Passwort mit dem Controller eintippen, und den Zugang entziehen Sie, wann Sie möchten.",
   "safe_encrypted": "Immer verschlüsselt",

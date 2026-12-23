@@ -29,11 +29,12 @@ struct Title
     std::vector<size_t> updates;          // newest first
     std::vector<size_t> dlcs;             // by name
     uint64_t            size = 0;         // every item's
-    std::vector<std::string> sections;    // the ids of the sections its items are in
+    std::map<std::string, size_t> sections;   // the sections its items are in, by id: its place in each (its first item's)
 };
 
 // BestKnown, BestReviewed and BestRated: by one of Atlas' scores (`Selection::score`), the best first.
-enum class Sort : uint8_t { Name, Newest, Largest, Publisher, BestKnown, BestReviewed, BestRated };
+// Section: the server's own order of the section asked for (by name without one).
+enum class Sort : uint8_t { Name, Newest, Largest, Publisher, BestKnown, BestReviewed, BestRated, Section };
 
 std::vector<Title> group_titles(const Catalog& catalog);
 

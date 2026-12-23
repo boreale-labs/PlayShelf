@@ -33,7 +33,7 @@ LIVE = {
     "game_sheet": "tab=catalogue&rec=w40.right.down.w5.a",
     "downloads": _QUEUED,
     "paused": f"{_QUEUED}.w10.x",
-    "saves": "tab=catalogue&rec=w40.right.a.w15.down*6.a.w20.down*2.a",
+    "saves": "tab=catalogue&rec=w40.right.a.w15.down*12.up*3.a.w20.down*2.a",
     "library": "tab=library&rec=w20.right",
     "sign_in": "tab=catalogue&sign_in=pending&rec=w50.right.a",
 }

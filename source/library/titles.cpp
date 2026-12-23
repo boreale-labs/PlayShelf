@@ -86,6 +86,7 @@ std::vector<Title> group_titles(const Catalog& catalog)
     std::vector<Title>          titles;
     std::map<uint64_t, size_t>  by_id;
     const auto& items = catalog.items;
+    std::vector<size_t>         title_of(items.size());
     for (size_t i = 0; i < items.size(); i++) {
         const Item& it = items[i];
         Title*      t = nullptr;
@@ -109,9 +110,12 @@ std::vector<Title> group_titles(const Catalog& catalog)
         else if (t->base < 0 || items[(size_t)t->base].version < it.version) t->base = (long)i;
         else t->dlcs.push_back(i);
         t->size += it.size;
-        if (!std::ranges::contains(t->sections, it.section))
-            t->sections.push_back(it.section);
+        title_of[i] = (size_t)(t - titles.data());
     }
+    // A game can be in several sections.
+    for (const Section& s : catalog.sections)
+        for (size_t place = 0; place < s.items.size(); place++)
+            titles[title_of[s.items[place]]].sections.try_emplace(s.id, place);
 
     for (Title& t : titles) {
         std::sort(t.updates.begin(), t.updates.end(),
@@ -140,10 +144,15 @@ std::vector<size_t> select_titles(const std::vector<Title>& titles, const std::s
     std::vector<std::string> names(titles.size()), publishers(titles.size());
     std::vector<uint32_t>    dates(titles.size());
     std::vector<int>         figures(titles.size(), 0);
+    std::vector<size_t>      places(titles.size(), 0);
     const bool               best = sort == Sort::BestKnown || sort == Sort::BestReviewed || sort == Sort::BestRated;
     for (size_t i = 0; i < titles.size(); i++) {
         const Title& t = titles[i];
-        if (!section.empty() && !std::ranges::contains(t.sections, section)) continue;
+        if (!section.empty()) {
+            const auto in = t.sections.find(section);
+            if (in == t.sections.end()) continue;
+            places[i] = in->second;
+        }
         names[i] = fold(t.name);
         if (!q.empty() && !names[i].contains(q) && !(by_id && t.id && hex16(t.id).find(q) != std::string::npos) &&
             !(q.size() >= 3 && selection.related && t.id && fold(selection.related(t.id)).contains(q)))
@@ -170,6 +179,7 @@ std::vector<size_t> select_titles(const std::vector<Title>& titles, const std::s
         const Title& y = titles[b];
         if (sort == Sort::Newest && dates[a] != dates[b]) return dates[a] > dates[b];
         if (best && figures[a] != figures[b]) return figures[a] > figures[b];
+        if (sort == Sort::Section && places[a] != places[b]) return places[a] < places[b];
         if (sort == Sort::Largest && x.size != y.size) return x.size > y.size;
         if (sort == Sort::Publisher && publishers[a] != publishers[b]) {
             // Those with no publisher known last.

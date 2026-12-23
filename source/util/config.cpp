@@ -109,7 +109,7 @@ void sanitize(Config& c)
     if (c.export_format < 0 || c.export_format > 3) c.export_format = 0;
     notice_logic::tidy(c.notices_read, c.notices_acked);
     // Any chart's id is kept: one this console cannot show now leaves its place to another one (action/charts_flow).
-    if (c.home_chart.empty() || c.home_chart.size() > MAX_HOME_CHART) c.home_chart = "atlas/score";
+    if (c.home_chart.size() > MAX_HOME_CHART) c.home_chart.clear();
     one_of(c.library_view, { "grid", "list" }, "grid");
     one_of(c.nup_split, { "auto", "always", "never" }, "auto");
     if (c.ntp_server.size() > MAX_HOST) c.ntp_server.clear();

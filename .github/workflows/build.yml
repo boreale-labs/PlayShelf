@@ -251,7 +251,8 @@ jobs:
   desktop:
     needs: meta
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    # Without a compiler cache (a submodule moved) the build takes 16 minutes, the smoke scenarios 13.
+    timeout-minutes: 45
     permissions:
       contents: read
       # The pull request's description, for its Screens: line.
@@ -346,6 +347,7 @@ jobs:
           smoke smoke-messages messages
           smoke smoke-server-backup server_backup
           smoke smoke-server-sharing server_sharing
+          smoke smoke-server-charts server_charts
       # The screens the pull request announces it changes: its description's
       # `Screens:` line (tests/visual/README.md). `none` or no line: none;
       # `any`: every screen; else `scenario/name` patterns.

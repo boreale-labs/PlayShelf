@@ -41,8 +41,9 @@ struct ServerTitle
 void add_titles(library::Catalog& catalog, std::vector<ServerTitle>& out, std::span<const lantern::Title> titles,
                 const std::string& origin);
 
-// The sections of `sections` over the items already in `catalog`; an app id
-// no item has is left out.
+// The sections of `sections` over the items already in `catalog`, each in the
+// server's order; an app id no item has is left out. A ranking keeps its word
+// and the day it was counted (SPEC.md § 6.5).
 void add_sections(library::Catalog& catalog, const AppIndex& index, std::span<const lantern::Section> sections);
 
 // A request for a game as the screens read it; the title id is 0 when it is

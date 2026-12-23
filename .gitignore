@@ -31,3 +31,4 @@ __pycache__/
 # .NET build outputs (tests/oracle/ncadump)
 /tests/oracle/ncadump/bin
 /tests/oracle/ncadump/obj
+/shots-wrong/
