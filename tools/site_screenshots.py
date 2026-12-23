@@ -52,7 +52,10 @@ FIXED = f"now={NOW}&still_focus=1&no_festive=1&tab=catalogue"
 # The demo server's speed, in KB/s: its games are about 0.2 MB, so one stays in progress while its picture is taken.
 SPEED = 10
 START_S = 120
-SAVES_SHEET = (154, 646)   # the top and bottom of the saves' sheet, for Moss & Mortar (source/sim/sim_server_saves.cpp)
+# The top and bottom of two sheets: the games with a save, four of them, then
+# the copies of Moss & Mortar's (source/sim/sim_server_saves.cpp).
+SAVES_LIST = (300, 646)
+SAVES_SHEET = (154, 646)
 TRIES = 3
 # The sidebar's icons, closed: the middle of each tab's on the canvas.
 RAIL = {"home": 116, "library": 172, "catalogue": 228, "downloads": 284, "preferences": 352, "about": 408}
@@ -128,13 +131,19 @@ def rail(page):
     return marked[0][0]
 
 
-def saves_sheet(page):
-    """Whether the sheet of the saves is the one its cut is made for: its top
-    and bottom edges where they are for a game with three copies on the server
-    (the demo's others have fewer, so a shorter sheet)."""
-    top, bottom = SAVES_SHEET
-    above, head, foot, below = pixels(page, [(640, y) for y in (top - 6, top + 6, bottom - 6, bottom + 6)])
-    return apart(above, head) > 15 and apart(foot, below) > 15 and apart(head, foot) <= 15
+def sheet(page, edges, seconds=20):
+    """Waits for the sheet whose top and bottom are at `edges`, and says
+    whether it came: not the box that waits for the server, which A closes,
+    nor a sheet with fewer lines, which is shorter."""
+    top, bottom = edges
+    end = time.time() + seconds
+    while True:
+        above, head, foot, below = pixels(page, [(640, y) for y in (top - 6, top + 6, bottom - 6, bottom + 6)])
+        if apart(above, head) > 15 and apart(foot, below) > 15 and apart(head, foot) <= 15:
+            return True
+        if time.time() > end:
+            return False
+        time.sleep(0.25)
 
 
 def start(browser, base, lang, theme, more, frozen):
@@ -187,14 +196,12 @@ def take(browser, base, lang, theme, out):
         press(page, "a")
         settle(page, 0.8)
         press(page, "down*6.a")
-        settle(page, 2)   # read from the server
+        if not sheet(page, SAVES_LIST):
+            raise Wrong("saves: not the list of the games with a save")
+        settle(page, 0.8)
         press(page, "down*2.a")
-        end = time.time() + 8
-        settle(page)
-        while not saves_sheet(page) and time.time() < end:
-            settle(page, 0.5)
-        if not saves_sheet(page):
-            raise Wrong("saves: another line, or another game")
+        if not sheet(page, SAVES_SHEET):
+            raise Wrong("saves: another game's")
         shot(page, "saves")
         press(page, "b*2")
         settle(page, 0.8)
