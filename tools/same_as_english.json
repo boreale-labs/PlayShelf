@@ -71,5 +71,7 @@
   "titledb/nxmeta": "*",
   "titledb/sources": ["fr", "fr-CA"],
   "titledb/sources_count": ["fr", "fr-CA"],
-  "tools/section_system": ["de"]
+  "tools/section_system": ["de"],
+  "shore/notices": ["fr", "fr-CA"],
+  "shore/update_named": ["de", "nl"]
 }

@@ -9,6 +9,7 @@
 #include "action/homebrew_flow.hpp"
 #include "action/peer_flow.hpp"
 #include "action/insights.hpp"
+#include "action/installed_flow.hpp"
 #include "action/newer_files.hpp"
 #include "action/notices.hpp"
 #include "action/registry.hpp"
@@ -17,6 +18,7 @@
 #include "action/rollback_flow.hpp"
 #include "action/titledb_flow.hpp"
 #include <aurore/cadran/ui/cadran_frame.hpp>
+#include <aurore/cadran/ui/horizon.hpp>
 #include <aurore/cadran/view/tab_badge.hpp>
 
 #include "action/server_messages_flow.hpp"
@@ -30,6 +32,8 @@
 #include "action/wishlist.hpp"
 #include "activity/insight_notices.hpp"
 #include "activity/message_links.hpp"
+#include "activity/shore_home.hpp"
+#include "activity/tab_screen_activity.hpp"
 #include "activity/tabs.hpp"
 #include "app.hpp"
 #include "tab/tab_base.hpp"
@@ -112,12 +116,25 @@ void MainActivity::apply_hidden_tabs()
     }
     s_revealed.clear();
     klog::info("ui", "sidebar: {} hidden tab(s)", config::get().hidden_tabs.size());
+    if (s_live->shore) return;   // its sheet reads them each time it opens
     apply_hidden(s_live->getView("main_tabs"));
 }
 
 aurore::View* MainActivity::createContentView()
 {
-    return aurore::View::createFromXMLResource("activity/main.xml");
+    if (!cadran::horizon::wanted()) return aurore::View::createFromXMLResource("activity/main.xml");
+    this->shore = shore_home::make([this](bool first) {   // B quits from Home, goes back to it from elsewhere
+        this->getContentView()->updateActionHint(aurore::BUTTON_B, aurore::getStr(first ? "hints/exit" : "hints/back"));
+        aurore::Application::getGlobalHintsUpdateEvent()->fire();
+    });
+    return this->shore;
+}
+
+void MainActivity::show_tabs()
+{
+    apply_hidden(this->getView("main_tabs"));
+    // The frame after the design boards.
+    cadran::style_frame(dynamic_cast<aurore::AppletFrame*>(this->getContentView()), this->getView("main_tabs"));
 }
 
 void MainActivity::onContentAvailable()
@@ -140,13 +157,13 @@ void MainActivity::onContentAvailable()
     this->update_title();
     s_live = this;
     s_revealed.clear();
-    apply_hidden(this->getView("main_tabs"));
-    // The frame after the design boards.
-    cadran::style_frame(dynamic_cast<aurore::AppletFrame*>(this->getContentView()), this->getView("main_tabs"));
+    if (!this->shore) this->show_tabs();
 
     // B on the sidebar quits (the tabs themselves send B back to the sidebar),
     // but only when pressed twice within 2 s: one stray B never closes the app.
-    this->getContentView()->registerAction("hints/exit"_i18n, aurore::BUTTON_B, [](aurore::View*) {
+    this->getContentView()->registerAction("hints/exit"_i18n, aurore::BUTTON_B, [this](aurore::View*) {
+        // From another place of the shore, back to Home first
+        if (this->shore && this->shore->place_shown() != shore_home::PLAY) return this->shore->show_place(shore_home::PLAY);
         static aurore::Time last_press = 0;
         const aurore::Time now = aurore::getCPUTimeUsec();
         if (last_press && now - last_press < 2000000) {
@@ -208,15 +225,7 @@ void MainActivity::onContentAvailable()
         if (start > 0 && start < (int)(sizeof(config::START_TABS) / sizeof(config::START_TABS[0]))) position = tabs::of(start);
     }
     klog::debug("ui", "start tab position {}", position);
-    if (position > 0) {
-        aurore::sync([this, position]() {
-            auto* frame = dynamic_cast<aurore::TabFrame*>(this->getView("main_tabs"));
-            if (frame && ui::on_top(this)) {
-                reveal_if_hidden(frame, position);
-                frame->focusTab(position);
-            }
-        });
-    }
+    if (position > 0) this->start_on(position);
     // What the other Boréale homebrews read of Pulka: its entry in their
     // registry and its bell, once per start (then at each change of the bell).
     newer_files::notify();   // files a newer Pulka wrote, left as they are
@@ -242,6 +251,18 @@ void MainActivity::onContentAvailable()
     this->minute_timer.start();
 }
 
+void MainActivity::start_on(int position)
+{
+    aurore::sync([this, position]() {
+        if (!ui::on_top(this)) return;
+        if (this->shore) return this->open_tab(position);
+        auto* frame = dynamic_cast<aurore::TabFrame*>(this->getView("main_tabs"));
+        if (!frame) return;
+        reveal_if_hidden(frame, position);
+        frame->focusTab(position);
+    });
+}
+
 MainActivity::~MainActivity()
 {
     klog::debug("ui", "main screen closed");
@@ -264,6 +285,7 @@ void MainActivity::update_insights()
 // homebrew with an update.
 void MainActivity::update_home_badge()
 {
+    if (this->shore) return this->shore->refresh();   // it says what there is to get
     auto* frame   = this->getView("main_tabs");
     auto* sidebar = frame ? dynamic_cast<aurore::Sidebar*>(frame->getView("aurore/tab_frame/sidebar")) : nullptr;
     if (!sidebar) return;
@@ -273,6 +295,14 @@ void MainActivity::update_home_badge()
 
 void MainActivity::open_tab(int position, const std::string& row)
 {
+    if (this->shore) {
+        const std::string place = shore_home::place_of(position, row);
+        klog::info("ui", "opening tab {} row \"{}\", place '{}'", position, row, place);
+        aurore::sync([this, position, row, place]() {
+            if (place.empty() || !this->shore->show_place(place)) TabScreenActivity::open(position, row);
+        });
+        return;
+    }
     auto* frame = dynamic_cast<aurore::TabFrame*>(this->getView("main_tabs"));
     if (!frame) return;
     klog::info("ui", "opening tab {} row \"{}\"", position, row);
@@ -303,6 +333,11 @@ void MainActivity::onResume()
 {
     klog::debug("ui", "main screen resumed");
     ui::keep_focus(this);
+    if (this->shore) {
+        this->shore->refresh();
+        // The console's games may have changed meanwhile: an install, a deletion, a game played
+        installed_flow::read([](const std::shared_ptr<const std::vector<installed_flow::Game>>&) { insights::refresh(); });
+    }
     // Once the focus is back here, and what came over it gone.
     aurore::sync([held = std::weak_ptr<bool>(this->alive)]() {
         if (held.expired()) return;

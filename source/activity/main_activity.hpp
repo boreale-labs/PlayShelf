@@ -1,5 +1,7 @@
 // MainActivity — root screen: a TabFrame (sidebar of tabs) described in
-// resources/xml/activity/main.xml. The tabs live in source/tab/.
+// resources/xml/activity/main.xml. The tabs live in source/tab/. Under the
+// "horizon" look, three places on a shore instead (activity/shore_home), and
+// the tabs each on a screen of their own.
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -7,10 +9,15 @@
 
 #include <aurore.hpp>
 
+namespace horizon_home
+{
+class HorizonHome;
+}
+
 class MainActivity : public aurore::Activity
 {
   public:
-    // activity/main.xml.
+    // activity/main.xml, or the places on the shore.
     aurore::View* createContentView() override;
 
     void onContentAvailable() override;
@@ -31,6 +38,7 @@ class MainActivity : public aurore::Activity
     static void apply_hidden_tabs();
 
   private:
+    horizon_home::HorizonHome* shore = nullptr;   // the content under the horizon look
     // The notification bell: Y opens its list, the footer says how many
     // entries are to do.
     int  notice_listener = 0;
@@ -43,4 +51,6 @@ class MainActivity : public aurore::Activity
     void update_insights();
     // Home's badge: the games with something to get and the homebrew with an update.
     void update_home_badge();
+    void show_tabs();        // the sidebar as it starts
+    void start_on(int position);
 };
