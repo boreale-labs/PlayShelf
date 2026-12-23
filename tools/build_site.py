@@ -41,6 +41,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
@@ -383,15 +384,6 @@ def themed(body, lang, to_root, assets):
     return re.sub(rf'<img [^>]*src="{re.escape(to_root)}assets/(images/screenshots/{re.escape(lang)}/[\w-]+-light\.webp)"[^>]*>', picture, body)
 
 
-def social_image(lang):
-    """The preview image of `lang`'s pages (og:image) under assets/: its own
-    when SITE_SCREENSHOTS has it, else the repository's
-    (.github/readme/social-preview.png, published as this path)."""
-    if SCREENSHOT_DIR and os.path.exists(os.path.join(SCREENSHOT_DIR, lang, "social.png")):
-        return f"images/screenshots/{lang}/social.png"
-    return "images/social-preview.png"
-
-
 def back_to_readme(text):
     """Without the docs' "Back to the README." (GitHub's way back, not the
     site's): the sentence that ends with the link to the README, in any language."""
@@ -477,6 +469,11 @@ def json_ld(data):
     return f'  <script type="application/ld+json">\n{text}\n  </script>\n'
 
 
+def home_title(t):
+    """The home page's title, which the share image says too (boreale-site's tools/share_images.py)."""
+    return f"Pulka — {t('hero_title', escape=False)}"
+
+
 def page(t, lang, to_root, path, title, body, description=None, body_class="", full_title=None, structured=(),
          markdown_url=None, indexed=True, hero=""):
     """A whole page: `path` is its place under the language's folder ('' or 'docs/x/').
@@ -531,11 +528,7 @@ def page(t, lang, to_root, path, title, body, description=None, body_class="", f
   <meta property="og:locale" content="{OG_LOCALES[code]}">
   <meta property="og:title" content="{html.escape(full_title)}">
   <meta property="og:description" content="{description}">
-  <meta property="og:image" content="{SITE_URL}assets/{social_image(code)}">
-  <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="Pulka">
-  <meta name="twitter:card" content="summary_large_image">
+{textwrap.indent(SITE.share_image(code, home_title(t)), "  ")}
 {landscape.theme(to_root if opens else None)}
   <link rel="icon" href="{to_root}assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{to_root}assets/apple-touch-icon.png">
@@ -954,7 +947,7 @@ def software(t, lang, version, url):
         "license": "https://www.gnu.org/licenses/gpl-3.0.html",
         "isAccessibleForFree": True,
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-        "image": f"{SITE_URL}assets/{social_image(lang)}",
+        "image": f"{SITE_URL}assets/social/{lang}.jpg",
         "screenshot": [f"{SITE_URL}assets/{screenshot(lang, s)}" for s in WAY],
         "featureList": [t(f"{key}_text", escape=False) for key in ("way_1", "way_2", "way_3", "way_4", "stands", "safe")],
         "inLanguage": [hl for _, _, _, hl in LANGUAGES],
@@ -1191,17 +1184,16 @@ def main():
     if RELEASE_DOCS:
         compare_release()
     os.makedirs(out, exist_ok=True)
-    assets = {"images/social-preview.png"}
+    assets = set()
     pages = 0
     md_langs = markdown_langs()
     for lang, folder, _, html_lang in LANGUAGES:
         t = Texts(lang, version)
         base = f"{folder}/" if folder else ""
         to_root = "../" if folder else ""
-        assets.add(social_image(lang))
         write(out, f"{base}index.html", page(t, lang, to_root, "", "", home_body(t, lang, to_root, assets), body_class="home",
                                              hero=home_hero(t, lang, to_root),
-                                             full_title=f"Pulka — {t('hero_title', escape=False)}",
+                                             full_title=home_title(t),
                                              structured=home_data(t, lang, version)))
         descriptions, markdown, index = {}, [], []
         for name, _ in DOCS:
@@ -1319,8 +1311,6 @@ def main():
         os.makedirs(os.path.dirname(os.path.join(out, "assets", path)), exist_ok=True)
         if path in RELEASE_FILES:
             source = RELEASE_FILES[path]
-        elif path == "images/social-preview.png":
-            source = os.path.join(ROOT, ".github", "readme", "social-preview.png")
         elif path.startswith("images/screenshots/") and path.count("/") == 3:
             source = os.path.join(SCREENSHOT_DIR, *path.split("/")[2:])
         else:
