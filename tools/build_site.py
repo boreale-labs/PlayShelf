@@ -635,8 +635,8 @@ def home_body(t, lang, to_root, assets):
           {picture(name, frame='console')}
         </li>""" for n, name in enumerate(WAY, 1))
     servers = t("servers_text").replace("Lantern Bridge", f'<a href="{BRIDGE_URL}{lang_dir(lang)}">Lantern Bridge</a>', 1)
-    more = landscape.rows((f'<a href="{home}docs/{page_name}/">{t(f"more_{key}")}</a>', t(f"more_{key}_text"))
-                          for key, page_name in MORE.items())
+    more = landscape.rows([(f'<a href="{home}docs/{page_name}/">{t(f"more_{key}")}</a>', t(f"more_{key}_text"))
+                          for key, page_name in MORE.items()], phone="swipe")
     questions = "\n".join(
         f'        <details id="faq-{q}"><summary>{t(f"faq_{q}_q")}</summary><p>{t(f"faq_{q}_a")}</p></details>' for q in FAQ)
     return f"""    <section class="section" aria-label="{t('facts_label')}">
@@ -666,7 +666,7 @@ def home_body(t, lang, to_root, assets):
     <section id="servers" class="section split">
       <div class="section-head"><h2>{t('servers_title')}</h2><p>{servers}</p>
         <p class="actions"><a class="button" href="{home}docs/servers/">{t('servers_guide')}</a></p></div>
-      {landscape.rows((t(f"servers_{key}"), t(f"servers_{key}_text")) for key in ("lantern", "others", "folders", "several"))}
+      {landscape.rows([(t(f"servers_{key}"), t(f"servers_{key}_text")) for key in ("lantern", "others", "folders", "several")], phone="fold")}
     </section>
 
     <section class="section more">
