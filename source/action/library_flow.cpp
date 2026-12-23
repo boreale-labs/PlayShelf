@@ -535,6 +535,66 @@ std::string remove_placed(uint64_t title_id)
     return why;
 }
 
+namespace
+{
+// What the console has, and what was placed under /Games/ for a launcher: both count as "there".
+std::shared_ptr<const Installed> there()
+{
+    auto merged = std::make_shared<Installed>(*installed());
+    for (const auto& [id, version] : placed()) {
+        auto& v = (*merged)[id];
+        v = std::max(v, version);
+    }
+    return merged;
+}
+
+// What `have` lacks of a game: the base game, its newest update (when newer than the one installed), its add-ons.
+struct Lacking
+{
+    std::vector<size_t> all, dlcs;
+    bool                latest = false;   // the newest update is one of them
+};
+
+Lacking lacking(const library::Title& t, const library::Catalog& catalog, const Installed& have)
+{
+    Lacking out;
+    const library::TitleState st = library::state_of(t, catalog, have);
+    if (t.base >= 0 && !st.base) out.all.push_back((size_t)t.base);
+    const long latest = library::latest_update(t);
+    out.latest = latest >= 0 && !library::is_installed(catalog.items[(size_t)latest], have) && (!st.base || st.update_available);
+    if (out.latest) out.all.push_back((size_t)latest);
+    for (size_t i : t.dlcs)
+        if (!library::is_installed(catalog.items[i], have)) out.dlcs.push_back(i);
+    out.all.insert(out.all.end(), out.dlcs.begin(), out.dlcs.end());
+    return out;
+}
+}   // namespace
+
+std::vector<size_t> missing_of(const Loaded& data, size_t index)
+{
+    if (index >= data.titles.size()) return {};
+    return lacking(data.titles[index], data.fetch.catalog, *there()).all;
+}
+
+uint64_t size_of(const Loaded& data, const std::vector<size_t>& items)
+{
+    uint64_t n = 0;
+    for (size_t i : items) n += data.fetch.catalog.items[i].size;
+    return n;
+}
+
+void take(const Loaded& data, const std::vector<size_t>& items)
+{
+    klog::info("library", "action chosen: install {} item(s)", items.size());
+    const size_t nups = std::ranges::count_if(items, [&](size_t i) { return data.fetch.catalog.items[i].placed(); });
+    const auto [added, asked] = install(data, items);
+    if (added) ui::notify(aurore::getStr("pulka/downloads/added", added));
+    else if (asked) return;   // a dialog says why
+    else if (!sys_capable(SysCap_Installer) && nups < items.size()) ui::notify("pulka/library/install_unavailable"_i18n);
+    else if (nups && !launcher_declared()) ui::notify("pulka/library/nup_needs_launcher"_i18n);
+    else if (!items.empty()) ui::notify("pulka/downloads/already"_i18n);
+}
+
 GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, const std::vector<ui::Choice>& more)
 {
     GameLines out;
@@ -545,26 +605,9 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
     const library::Title&             t = data->titles[index];
     const std::vector<library::Item>& items = data->fetch.catalog.items;
     using Choice = ui::Choice;
-    // What the console has, and what was placed under /Games/ for a launcher: both count as "there".
-    auto merged = std::make_shared<Installed>(*installed());
-    for (const auto& [id, version] : placed()) {
-        auto& v = (*merged)[id];
-        v = std::max(v, version);
-    }
-    const std::shared_ptr<const Installed> have = merged;
+    const std::shared_ptr<const Installed> have = there();
     const bool launcher = launcher_declared();
-    auto       add = [data, launcher](const std::vector<size_t>& chosen) {
-        return [data, chosen, launcher]() {
-            klog::info("library", "action chosen: install {} item(s)", chosen.size());
-            const size_t nups = std::ranges::count_if(chosen, [&](size_t i) { return data->fetch.catalog.items[i].placed(); });
-            const auto [added, asked] = install(*data, chosen);
-            if (added) ui::notify(aurore::getStr("pulka/downloads/added", added));
-            else if (asked) return;   // a dialog says why
-            else if (!sys_capable(SysCap_Installer) && nups < chosen.size()) ui::notify("pulka/library/install_unavailable"_i18n);
-            else if (nups && !launcher) ui::notify("pulka/library/nup_needs_launcher"_i18n);
-            else if (!chosen.empty()) ui::notify("pulka/downloads/already"_i18n);
-        };
-    };
+    auto       add = [data](const std::vector<size_t>& chosen) { return [data, chosen]() { take(*data, chosen); }; };
     const library::TitleState st = library::state_of(t, data->fetch.catalog, *have);
     // Its line's end: its size, or that the console has it.
     auto line = [&](std::vector<Choice>& to, size_t i, const char* icon, const std::string& label) {
@@ -577,33 +620,21 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
         return has;
     };
 
-    // Everything at once, what the console does not have of it: the base
-    // game, its newest update (when newer than the one installed), its
-    // add-ons.
-    std::vector<size_t> missing, dlcs_missing;
-    if (t.base >= 0 && !st.base) missing.push_back((size_t)t.base);
-    const long latest = library::latest_update(t);
-    const bool latest_missing = latest >= 0 && !library::is_installed(items[(size_t)latest], *have) &&
-                                (!st.base || st.update_available);
-    if (latest_missing) missing.push_back((size_t)latest);
-    for (size_t i : t.dlcs)
-        if (!library::is_installed(items[i], *have)) dlcs_missing.push_back(i);
-    missing.insert(missing.end(), dlcs_missing.begin(), dlcs_missing.end());
-    auto size_of = [&](const std::vector<size_t>& chosen) {
-        uint64_t n = 0;
-        for (size_t i : chosen) n += items[i].size;
-        return n;
-    };
+    // Everything at once, what the console does not have of it.
+    const Lacking              lack = lacking(t, data->fetch.catalog, *have);
+    const std::vector<size_t>& missing = lack.all;
+    const std::vector<size_t>& dlcs_missing = lack.dlcs;
+    const long                 latest = library::latest_update(t);
     if (missing.size() > 1 || (st.base && !missing.empty()))
         out.main.emplace_back(st.base ? "pulka/library/install_missing"_i18n : "pulka/library/install_all"_i18n,
-                              add(missing), "download", size_text(size_of(missing)));
+                              add(missing), "download", size_text(size_of(*data, missing)));
     if (t.base >= 0) {
         line(out.main, (size_t)t.base, "gamepad", "pulka/library/base"_i18n);
         out.base_size = items[(size_t)t.base].size;
     }
 
     // Its updates: the newest at once when the console has an older one.
-    if (latest_missing && st.base)
+    if (lack.latest && st.base)
         out.updates.emplace_back("pulka/game/install_latest"_i18n, add({ (size_t)latest }), "download",
                                  size_text(items[(size_t)latest].size));
     for (size_t i : t.updates) {
@@ -627,7 +658,7 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
     // Its add-ons: the missing ones at once, when there are several.
     if (dlcs_missing.size() > 1)
         out.dlcs.emplace_back("pulka/game/install_missing_dlcs"_i18n, add(dlcs_missing), "download",
-                              size_text(size_of(dlcs_missing)));
+                              size_text(size_of(*data, dlcs_missing)));
     for (size_t i : t.dlcs) {
         if (line(out.dlcs, i, "plus", library::clean_name(items[i].name))) out.dlcs_installed++;
         out.dlcs_size += items[i].size;

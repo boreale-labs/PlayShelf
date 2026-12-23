@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "action/library_icons.hpp"
 #include <aurore.hpp>
 #include <aurore/cadran/ui/guarded.hpp>
 #include <aurore/cadran/ui/ui.hpp>
@@ -81,6 +82,21 @@ std::string date_text(uint32_t ymd);
 std::string since_text(uint64_t when);
 // The same for a day (YYYYMMDD); "" when 0.
 std::string since_day(uint32_t ymd);
+
+constexpr uint64_t PLAYERS_TRUSTED = 20;   // IGDB ratings below which the players' rating is not shown
+
+// How long the console played it ("12 h played"), "" when never.
+std::string played_text(uint64_t title_id);
+
+// The one score worth a chip: the critics' when there is one, else the
+// players' (IGDB, from enough of them), else Steam's share of positive
+// reviews. 0 when none.
+int score_of(uint64_t title_id);
+
+// The game's wide picture, 854 x 480 at most: its server's own (`server_url`,
+// "" none), else Nlib API's, else IGDB's by Atlas' name for it. `done` on the UI
+// thread, with nullptr when there is none.
+void banner_of(uint64_t base_id, const std::string& server_url, const library_icons::Done& done);
 
 // Its eShop page: ec.nintendo.com sends a phone to the shop of the country
 // Pulka's language is spoken in.

@@ -78,6 +78,7 @@
 #include "ui/festive_overlay.hpp"
 #include "action/led_flow.hpp"
 #include "action/critical_section_flow.hpp"
+#include "util/appearance.hpp"
 #include "util/keep_awake.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
@@ -98,6 +99,7 @@
 #include "view/cover_placeholder.hpp"
 #include "view/loading_mark.hpp"
 #include "view/made_in_france.hpp"
+#include "view/horizon_scene.hpp"
 #include "view/notice_bell.hpp"
 #include "view/theme_dial.hpp"
 
@@ -352,6 +354,7 @@ void register_views()
     aurore::Application::registerXMLView("CadranDigits",    CadranDigits::create);
 
     NoticeBell::install();   // the bell goes in the header's row at the right
+    horizon_scene::install_headers();
     dev_hooks::install();    // the Profiler's counters and the Inspector's panel
 }
 
@@ -561,6 +564,7 @@ int main(int argc, char* argv[])
     ThemeDial::declare();
     CoverPlaceholder::declare();
 
+    appearance_flow::set_home_looks({ appearance::HORIZON });   // its main screen on a shore (activity/shore_home)
     appearance_flow::apply(false);   // the saved Appearance choice, handed to Aurore as the user's profile
 
     if (!aurore::Application::init()) {

@@ -1,0 +1,376 @@
+// Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "activity/shore_play.hpp"
+
+#include <algorithm>
+#include <format>
+#include <utility>
+
+#include <aurore/cadran/ui/guarded.hpp>
+#include <aurore/cadran/ui/mosaic.hpp>
+
+#include "action/charts_flow.hpp"
+#include "action/download_flow.hpp"
+#include "action/game_page.hpp"
+#include "action/nlib_flow.hpp"
+#include "activity/search_activity.hpp"
+#include "activity/shore_home.hpp"
+#include "activity/storage_activity.hpp"
+#include "lantern_kit/servers.hpp"
+#include "library/titles.hpp"
+#include "tab/tab_base.hpp"
+#include "ui/ui.hpp"
+#include "util/klog.hpp"
+#include "util/perf.hpp"
+#include "view/game_parts.hpp"
+
+using namespace aurore::literals;
+namespace scene_ = horizon_scene;
+
+namespace
+{
+constexpr float  SHORE = 432;                       // the banner's
+constexpr float  KEYS_TOP = 312, NAMES_TOP = 450, COVERS_TOP = 454;
+constexpr float  NAMES_H = 34;
+constexpr float  HEAD_ROOM = 760;
+constexpr size_t MOST = 6;                          // covers of a list, before the tile that says how many more
+
+// The list shown last, for this run.
+std::string s_list;
+
+bool installed(uint64_t id)
+{
+    return library_flow::installed()->contains(id);
+}
+
+// What of a game may be got from its server, and only an update of it.
+struct Offer
+{
+    std::vector<size_t> items;
+    bool                update_only = false;
+};
+
+Offer offer_of(const insights::Pick& found, bool on_console)
+{
+    Offer o;
+    if (!found.data) return o;
+    o.items = library_flow::missing_of(*found.data, found.index);
+    o.update_only = on_console && o.items.size() == 1 && (long)o.items.front() == library::latest_update(found.title());
+    return o;
+}
+
+// Words a finger can press: in a box, since Aurore looks for a touch in the
+// boxes and in what takes the focus, and a label is neither
+aurore::Box* pressed(aurore::Label* words, std::function<void()> run)
+{
+    auto* box = new aurore::Box();
+    box->setAlignItems(aurore::AlignItems::CENTER);
+    box->addView(words);
+    box->addGestureRecognizer(new aurore::TapGestureRecognizer([run = std::move(run)](aurore::TapGestureStatus status, aurore::Sound* sound) {
+        if (status.state != aurore::GestureState::END) return;
+        if (sound) *sound = aurore::SOUND_FOCUS_CHANGE;
+        aurore::sync(run);   // it may remove the view touched
+    }));
+    return box;
+}
+}   // namespace
+
+ShorePlay::ShorePlay(shore_parts::Home screen, horizon_scene::Canvas& laid, horizon_scene::Scene& behind)
+    : home(std::move(screen)), canvas(laid), scene(behind), sky(behind, SHORE, [this]() { this->wear(); })
+{
+    this->refresh();
+}
+
+ShorePlay::~ShorePlay()
+{
+    *this->alive = false;
+}
+
+std::vector<ShorePlay::List> ShorePlay::read() const
+{
+    const auto        snap = insights::now();
+    std::vector<List> out;
+    const auto lacks = [](const insights::Pick& found) { return found.data ? library_flow::missing_of(*found.data, found.index).size() : 0; };
+    const auto played = [&](const insights::Played& p, std::string line) {
+        return Item{ p.game.game.id, p.name, std::move(line), p.found, p.game.icon, true, lacks(p.found) };
+    };
+    const auto served = [&](const insights::Pick& p, std::string line) {
+        const bool here = installed(p.title().id);
+        return Item{ p.title().id, p.title().name, std::move(line), p, nullptr, here, here ? lacks(p) : 0 };
+    };
+    const auto add = [&out](const char* id, const std::string& name, std::vector<Item> items) {
+        if (!items.empty()) out.push_back({ id, name, std::move(items) });
+    };
+    const auto first = [](const auto& from, const auto& make) {
+        std::vector<Item> items;
+        for (size_t i = 0; i < from.size() && i < MOST; i++) items.push_back(make(from[i]));
+        return items;
+    };
+
+    add("recent", "pulka/home/recent"_i18n, first(snap->recent, [&](const insights::Played& p) {
+        std::string line = p.game.play_s ? installed_flow::play_text(p.game.play_s) : "";
+        if (const std::string when = game_parts::since_text(p.game.last_played); !when.empty())
+            line += (line.empty() ? "" : " · ") + aurore::getStr("pulka/shore/last_played", when);
+        return played(p, line);
+    }));
+    add("tonight", "pulka/home/tonight"_i18n, first(snap->tonight, [&](const insights::Played& p) {
+        return played(p, "pulka/home/tonight_line"_i18n + " · " + aurore::getStr("pulka/game/critics_score", p.figure));
+    }));
+    add("like", "pulka/home/for_you"_i18n, first(snap->like, [&](const insights::Suggested& s) {
+        return served(s.pick, insights::reason_text(s.reason).first);
+    }));
+    if (const auto charts = charts_flow::lists(); const charts_flow::List* chart = charts_flow::shown(*charts)) {
+        std::vector<Item> items;
+        for (size_t i = 0; i < chart->games.size() && i < MOST; i++)
+            items.push_back(served(chart->games[i].pick, charts_flow::title(*chart) + " · " + aurore::getStr("pulka/charts/place", i + 1)));
+        add("charts", "pulka/charts/title"_i18n, std::move(items));
+    }
+    // What a console with nothing played yet still has to show
+    if (out.size() < 4)
+        add("newest", "pulka/home/newest"_i18n, first(snap->added.empty() ? snap->newest : snap->added, [&](const insights::Pick& p) {
+            const library::Facts f = nlib_flow::facts(p.title().id);
+            return served(p, f.publisher);
+        }));
+    return out;
+}
+
+void ShorePlay::refresh()
+{
+    perf::Timed timed("Home refresh");   // the diagnostic report's timings
+    const auto snap = insights::now();
+    if (!snap->console_games && lantern_kit::load_servers().empty()) {
+        if (!this->welcoming || !this->head) this->welcome();
+        return;
+    }
+    std::vector<List> now = this->read();
+    std::string       told = std::format("{} {} {}|", snap->server_games, snap->space.free / 100000000, snap->updates);
+    for (const List& list : now) {
+        told += list.id + ":";
+        for (const Item& item : list.items) told += std::format("{:x}.{}.{},", item.id, item.installed, item.lacking);
+    }
+    if (this->covers && told == this->key) return;
+    klog::debug("home", "shore: {} list(s), {} game(s) on the servers, {} update(s)", now.size(), snap->server_games, snap->updates);
+    const uint64_t    game = this->chosen() ? this->chosen()->id : 0;
+    const std::string list = this->at < this->lists.size() ? this->lists[this->at].id : s_list;
+    this->key = std::move(told);
+    this->lists = std::move(now);
+    const auto same = std::ranges::find(this->lists, list, &List::id);
+    this->at = same == this->lists.end() ? 0 : (size_t)(same - this->lists.begin());
+
+    if (!this->covers || this->welcoming) {
+        const bool focused = this->canvas.isChildFocused();
+        this->canvas.clearViews();
+        this->welcoming = false;
+        this->head = this->canvas.headline(scene_::Headline::Kind::NAME);
+        this->head->set_room(HEAD_ROOM);
+        this->keys = this->canvas.row(KEYS_TOP);
+        this->to_get = new shore_parts::KeyPill(aurore::BUTTON_X, [this]() { this->get(); });
+        this->page = new shore_parts::KeyPill(aurore::BUTTON_A, [this]() { this->open_page(); });
+        this->keys->addView(this->to_get);
+        this->keys->addView(this->page);
+        this->covers = new CoverRow();
+        this->canvas.put(this->covers, COVERS_TOP);
+        this->covers->setPositionRight(0);
+        this->covers->on_choose = [this]() { this->show_game(); };
+        this->covers->on_open = [this]() { this->open_page(); };
+        this->names = new horizon_parts::Actions();   // over the covers: a finger reaches them
+        this->names->setHeight(aurore::dp(NAMES_H));
+        this->names->setGap(aurore::dp(26));
+        this->canvas.put(this->names, NAMES_TOP);
+        this->names->setPositionLeft(aurore::dp(scene_::SIDES + CoverRow::NEXT));
+        if (focused) aurore::Application::giveFocus(this->covers);
+    }
+    this->set_keys();   // − says how many updates there are
+    this->show_lists();
+    // Back on the game it was on
+    if (game && this->at < this->lists.size()) {
+        const auto& items = this->lists[this->at].items;
+        const auto  it = std::ranges::find(items, game, &Item::id);
+        if (it != items.end())
+            for (long n = it - items.begin(); n > 0; n--) this->covers->step(1);
+    }
+    this->show_game();
+}
+
+void ShorePlay::welcome()
+{
+    klog::debug("home", "shore: no game and no server, welcome shown");
+    this->canvas.clearViews();
+    this->welcoming = true;
+    this->lists.clear();
+    this->covers = nullptr;
+    this->sky.show(0);
+    this->head = this->canvas.headline(scene_::Headline::Kind::NAME);
+    this->head->set_room(900);
+    this->head->set("pulka/home/welcome_title"_i18n, "", "");
+    aurore::Label* text = scene_::words("pulka/home/welcome_text"_i18n, 21, "cadran/text2");
+    text->setShrinkToFit(false);
+    text->setSingleLine(false);
+    text->setMaxWidth(aurore::dp(760));
+    text->setMaxHeight(aurore::View::AUTO);
+    text->setMarginTop(aurore::dp(12));
+    this->head->addView(text);
+    this->canvas.house();
+    aurore::Box* row = this->canvas.row(530);
+    const auto   saved = [](const std::string&) { insights::refresh(); };
+    row->addView(shore_parts::filled("add_server", "server", "pulka/library/add_server"_i18n, [saved]() { library_flow::add(saved); }));
+    row->addView(scene_::button("discover", "search", "pulka/library/discover"_i18n, [saved]() { library_flow::discover(saved); }));
+}
+
+const ShorePlay::Item* ShorePlay::chosen() const
+{
+    if (!this->covers || this->at >= this->lists.size() || this->covers->on_more()) return nullptr;
+    const auto& items = this->lists[this->at].items;
+    return this->covers->chosen() < items.size() ? &items[this->covers->chosen()] : nullptr;
+}
+
+void ShorePlay::show_lists()
+{
+    this->names->reset();
+    for (size_t i = 0; i < this->lists.size(); i++) {
+        const bool     on = i == this->at;
+        aurore::Label* name = scene_::words(this->lists[i].name, on ? 24 : 19, on ? "cadran/text" : "cadran/text2", on);
+        name->setMaxWidth(aurore::dp(420));
+        if (on)
+            this->names->add(name);
+        else
+            this->names->add(pressed(name, ui::guarded(this->alive, [this, i]() { this->change_list((int)i - (int)this->at); })));
+    }
+    this->names->add(scene_::spacer());
+    const installed_flow::Space space = insights::now()->space;
+    this->room = nullptr;
+    if (space.known) {
+        const bool full = insights::nearly_full(space);
+        this->room = pressed(scene_::words(aurore::getStr("pulka/shore/free", library_flow::size_text(space.free)), 18, full ? "cadran/amber" : "cadran/text2"),
+                             []() { StorageActivity::open(); });
+        this->names->add(this->room);
+        this->names->may_go({ this->room });
+    }
+    // The names furthest from the one shown go next
+    for (size_t i = this->lists.size(); i-- > 0;)
+        if (i != this->at) this->names->may_go({ this->names->getChildren()[i] });
+    this->show_covers();
+}
+
+void ShorePlay::show_covers()
+{
+    std::vector<CoverRow::Cover> pictures;
+    if (this->at < this->lists.size())
+        for (const Item& item : this->lists[this->at].items)
+            pictures.push_back({ [id = item.id, icon = item.icon](library_icons::Done done) { shore_parts::cover_of(id, icon, std::move(done)); },
+                                 item.installed && item.lacking > 0 });
+    const auto   snap = insights::now();
+    const size_t shown = pictures.size();
+    const size_t games = std::max(snap->server_games, snap->console_games);
+    const bool   more = games > shown;
+    this->covers->set(std::move(pictures), 0, more ? std::format("+{}", games - shown) : "",
+                      snap->server_games ? "pulka/shore/more_server"_i18n : "pulka/shore/more_console"_i18n);
+}
+
+bool ShorePlay::change_list(int by)
+{
+    const long to = (long)this->at + by;
+    if (!by || to < 0 || to >= (long)this->lists.size()) return false;
+    klog::info("home", "shore: list '{}'", this->lists[(size_t)to].id);
+    this->at = (size_t)to;
+    s_list = this->lists[this->at].id;
+    this->show_lists();
+    this->show_game();
+    return true;
+}
+
+void ShorePlay::show_game()
+{
+    const Item* item = this->chosen();
+    this->details.cancel();
+    if (!item) {
+        const auto snap = insights::now();
+        this->head->set("pulka/shore/all_games"_i18n,
+                        snap->server_games ? aurore::getStr("pulka/home/server_games", snap->server_games) : "",
+                        snap->loading ? "pulka/library/loading"_i18n : "");
+        this->to_get->set("");
+        this->page->set("pulka/shore/see"_i18n);
+        this->sky.show(0);
+        this->wear();
+        return;
+    }
+    const library::Facts f = nlib_flow::facts(item->id);
+    std::string          about = f.publisher;
+    for (const std::string& g : f.categories)
+        if (g != "Other") {
+            about += (about.empty() ? "" : " · ") + nlib_flow::genre_name(g);
+            break;
+        }
+    this->head->set(item->name, about, item->line);
+    const Offer offer = offer_of(item->found, item->installed);
+    const char* words = !item->installed ? "pulka/shore/install" : offer.update_only ? "pulka/shore/update" : "pulka/shore/complete";
+    this->to_get->set(offer.items.empty() ? "" : aurore::getStr(words, library_flow::size_text(library_flow::size_of(*item->found.data, offer.items))));
+    this->page->set("pulka/shore/page"_i18n);
+    this->sky.show(item->id);
+    this->wear();
+    // Its introduction, once the choice rests on it
+    this->details.run([this, id = item->id]() {
+        nlib_flow::details(id, ui::guarded(this->alive, [this, id](const std::shared_ptr<const titledb::Details>& d) {
+            const Item* now = this->chosen();
+            if (d && !d->intro.empty() && now && now->id == id) this->head->set(now->name, d->intro, now->line);
+        }));
+    });
+}
+
+// Light words over a banner, whatever the theme; the theme's own under the shore.
+void ShorePlay::wear()
+{
+    for (aurore::View* view : { (aurore::View*)this->head, (aurore::View*)this->keys })
+        if (view) horizon_parts::wear_night(view, this->scene.night());
+    if (*this->home) (*this->home)->dress_bar();
+}
+
+void ShorePlay::set_keys()
+{
+    CoverRow* row = this->covers;
+    row->registerAction("", aurore::BUTTON_NAV_UP, [this](aurore::View*) { return this->change_list(-1); }, true);
+    row->registerAction("", aurore::BUTTON_NAV_DOWN, [this](aurore::View*) { return this->change_list(1); }, true);
+    row->registerAction("pulka/shore/install_short"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
+        this->get();
+        return true;
+    }, true);
+    row->registerAction("pulka/home/search"_i18n, aurore::BUTTON_Y, [](aurore::View*) {
+        klog::info("home", "Y: search");
+        aurore::sync([]() { SearchActivity::ask(); });
+        return true;
+    });
+    const auto minus = [](aurore::View*) {
+        const size_t updates = insights::now()->updates;
+        klog::info("home", "-: {} update(s) to get", updates);
+        if (updates) insights::update_all();
+        else ui::quick_settings(TabBase::refresh_shown);
+        return true;
+    };
+    const size_t updates = insights::now()->updates;
+    row->registerAction(updates ? aurore::getStr("pulka/shore/update_all", updates) : "pulka/quick/hint"_i18n, aurore::BUTTON_BACK, minus);
+#if !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
+    row->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_MINUS), minus);
+#endif
+}
+
+void ShorePlay::open_games()
+{
+    if (*this->home) (*this->home)->show_place(shore_home::GAMES);
+}
+
+void ShorePlay::open_page()
+{
+    const Item* item = this->chosen();
+    if (!item) return aurore::sync(ui::guarded(this->alive, [this]() { this->open_games(); }));   // its views go with it
+    klog::info("home", "A: page of {:016X}", item->id);
+    if (item->installed) game_page::open_console(item->id);
+    else if (item->found.data) game_page::open(item->found.data, item->found.index);
+}
+
+void ShorePlay::get()
+{
+    const Item* item = this->chosen();
+    const Offer offer = item ? offer_of(item->found, item->installed) : Offer{};
+    klog::info("home", "X: {} thing(s) to get of {:016X}", offer.items.size(), item ? item->id : 0);
+    if (offer.items.empty()) return;
+    library_flow::take(*item->found.data, offer.items);
+}

@@ -397,6 +397,9 @@ set(ASSEMBLE_RESOURCES
     COMMAND ${CMAKE_COMMAND} -E remove_directory ${MERGED_RESOURCES}/img/gallery
     COMMAND ${CMAKE_COMMAND} -E remove -f ${MERGED_RESOURCES}/img/tiles.png ${MERGED_RESOURCES}/img/demo_icon.jpg
             ${MERGED_RESOURCES}/img/aurore_96.png ${MERGED_RESOURCES}/img/aurore_256.png
+    # The landscape and the font of the Horizon appearance (the kit's looks/README.md).
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${BOREALE_KIT}/../looks/horizon/img ${MERGED_RESOURCES}/img
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${BOREALE_KIT}/../looks/horizon/font ${MERGED_RESOURCES}/font
     # The palette Landscape, its pictures with it.
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${BOREALE_KIT}/../looks/landscape ${MERGED_RESOURCES}/themes/landscape
     # The kit's own strings (kit.json of every language), then ours on top.

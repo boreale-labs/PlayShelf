@@ -115,26 +115,6 @@ void put_away(aurore::View* view, const insights::Pick& p)
 constexpr float    NUMBER_H = 41;       // the line of a stat tile's number, whatever its size
 constexpr float    WORDS_SCALE = 1.1f; // the most the text size enlarges a stat tile's words
 constexpr int      COVER_SIZE = 256;    // IGDB's cover asked for a tile without an icon, a square this size
-constexpr uint32_t PLAYED_HOURS = 10;   // from which a suggestion says the hours played of the game it is like
-
-// Why a game is suggested, under its cover.
-std::pair<std::string, const char*> reason_text(const library::Reason& r)
-{
-    using Kind = library::Reason::Kind;
-    switch (r.kind) {
-        // Much played: its hours first, so a cut line keeps them.
-        case Kind::Like:
-            if (r.hours >= PLAYED_HOURS)
-                return { aurore::getStr("pulka/home/because_played", insights::name_of(r.because), r.hours), "cadran/teal" };
-            if (!r.traits.empty())
-                return { aurore::getStr("pulka/home/because_like_traits", insights::name_of(r.because), r.traits), "cadran/teal" };
-            return { aurore::getStr("pulka/home/because_like", insights::name_of(r.because)), "cadran/teal" };
-        case Kind::Series: return { aurore::getStr("pulka/home/because_series", r.label), "cadran/teal" };
-        case Kind::Developer: return { aurore::getStr("pulka/home/because_developer", r.label), "cadran/teal" };
-        case Kind::Genre: return { nlib_flow::genre_name(r.label), "cadran/text3" };
-        default: return { "pulka/home/because_popular"_i18n, "cadran/text3" };
-    }
-}
 
 bool on_console(const insights::Pick& p)
 {
@@ -267,7 +247,7 @@ void HomeTab::build(bool force)
         this->add_covers("pulka/home/for_you"_i18n, "pulka/home/for_you_line"_i18n, picks, [why](const Pick& p) {
             const auto it = why.find(p.title().id);
             if (it == why.end()) return Detail{};
-            const auto [text, ink] = reason_text(it->second);
+            const auto [text, ink] = insights::reason_text(it->second);
             return Detail{ text, ink };
         }, [](GameTile* tile, const Pick& p) {
             put_away(tile, p);

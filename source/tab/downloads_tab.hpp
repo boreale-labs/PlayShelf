@@ -55,8 +55,6 @@ class DownloadsTab : public TabBase
     // removed), else their lines set in place (the focus stays where it is).
     void update();
     void fill(Row& row);
-    void open_game(const std::vector<std::string>& ids);
-    void open_job(const std::string& job_id);
     void set_hints();
 
     std::vector<Row> rows;

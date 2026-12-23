@@ -611,4 +611,23 @@ bool nearly_full(const installed_flow::Space& space)
     return space.known && space.total && (space.free * 10 < space.total || space.free < 4000000000ULL);
 }
 
+std::pair<std::string, const char*> reason_text(const library::Reason& r)
+{
+    constexpr uint32_t PLAYED_HOURS = 10;   // from which a suggestion says the hours played of the game it is like
+    using Kind = library::Reason::Kind;
+    switch (r.kind) {
+        // Much played: its hours first, so a cut line keeps them.
+        case Kind::Like:
+            if (r.hours >= PLAYED_HOURS)
+                return { aurore::getStr("pulka/home/because_played", name_of(r.because), r.hours), "cadran/teal" };
+            if (!r.traits.empty())
+                return { aurore::getStr("pulka/home/because_like_traits", name_of(r.because), r.traits), "cadran/teal" };
+            return { aurore::getStr("pulka/home/because_like", name_of(r.because)), "cadran/teal" };
+        case Kind::Series: return { aurore::getStr("pulka/home/because_series", r.label), "cadran/teal" };
+        case Kind::Developer: return { aurore::getStr("pulka/home/because_developer", r.label), "cadran/teal" };
+        case Kind::Genre: return { nlib_flow::genre_name(r.label), "cadran/text3" };
+        default: return { "pulka/home/because_popular"_i18n, "cadran/text3" };
+    }
+}
+
 }   // namespace insights

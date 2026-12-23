@@ -15,6 +15,7 @@
 
 #include "action/download_flow.hpp"
 #include "action/export_lists.hpp"
+#include "action/game_page.hpp"
 #include "action/library_icons.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
@@ -52,13 +53,6 @@ std::vector<std::shared_ptr<const library_flow::Loaded>> catalogues()
     for (const lantern_kit::Server& s : lantern_kit::load_servers())
         if (auto l = library_flow::loaded(s.id)) out.push_back(std::move(l));
     return out;
-}
-
-// The version a game shows: the console's words ("1.2.0"), else its number.
-std::string version_text(const installed_flow::Game& g)
-{
-    if (!g.version.empty()) return aurore::getStr("pulka/installed/version", g.version);
-    return aurore::getStr("pulka/installed/version", library::running_version(g.game));
 }
 
 // What a catalogue has of the game that the console has not.
@@ -431,7 +425,7 @@ void LibraryTab::add_page()
         shown_ids.push_back(e.game->game.id);
         // What stands out: something to get (amber), else its version.
         const library::TitleState st = state_in(e.data, e.title);
-        std::string               detail = version_text(*e.game);
+        std::string               detail = installed_flow::version_text(*e.game);
         // Ordered by play: how much, unless something is to get.
         if ((s_order == Order::MostPlayed || s_order == Order::RecentlyPlayed) && e.game->play_s)
             detail = installed_flow::play_text(e.game->play_s);
@@ -594,109 +588,9 @@ void LibraryTab::open(size_t i)
         klog::debug("library", "open {} ignored: only {} game(s)", i, this->entries.size());
         return;
     }
-    const Entry&      e = this->entries[i];
-    const uint64_t    game_id = e.game->game.id;
-    klog::info("library", "A: game {:016X} opened, in a catalogue {}", game_id, e.data != nullptr);
-    const std::string name = e.name;
-    // Deleting it, asked first: its base game, update and add-ons; its
-    // saves stay.
-    std::vector<ui::Choice> lines;
-    lines.emplace_back("pulka/installed/delete"_i18n,
-                      ui::guarded(this->alive, [this, game_id, name]() {
-                          klog::info("library", "action: delete {:016X}", game_id);
-                          if (ui::refuse_read_only()) {
-                              klog::warn("library", "delete of {:016X} refused: read-only mode", game_id);
-                              return;
-                          }
-                          ui::confirm_danger(aurore::getStr("pulka/installed/delete_body", name), "pulka/installed/delete"_i18n,
-                                             ui::guarded(this->alive, [this, game_id, name]() {
-                                                 klog::info("library", "delete of {:016X} confirmed", game_id);
-                                                 installed_flow::remove(game_id, name, ui::guarded(this->alive,
-                                                     [this](const std::shared_ptr<const std::vector<installed_flow::Game>>& games) {
-                                                         this->show_games(games);
-                                                     }));
-                                             }));
-                      }),
-                      "trash", "", "pulka/installed/group_console"_i18n, ui::Choice::Tone::DANGER);
-    GameActivity::Page page;
-    page.name = name;
-    page.title_id = game_id;
-    if (e.data) {
-        // Its server's cheats and save backups, when it is an AeroFoil one.
-        const auto services = services_flow::game_choices(e.data, game_id);
-        lines.insert(lines.end(), services.begin(), services.end());
-        page.lines = library_flow::game_lines(e.data, (size_t)e.title, lines);
-    } else {
-        // In no catalogue read: what the console has of it.
-        const library::InstalledGame& g = e.game->game;
-        page.lines.facts = version_text(*e.game);
-        if (g.dlcs.size() == 1) page.lines.facts += " · " + "pulka/library/dlc_count_one"_i18n;
-        else if (!g.dlcs.empty()) page.lines.facts += " · " + aurore::getStr("pulka/library/dlc_count", g.dlcs.size());
-        page.lines.installed = true;
-        page.lines.installed_version = std::max(e.game->game.version, e.game->game.update);
-        page.note = "pulka/installed/not_found"_i18n;
-        page.lines.more = std::move(lines);
-    }
-    // More of the console's games of its publisher and of its genre (as
-    // far as their facts are known yet), each opening its own page.
-    struct Owned
-    {
-        uint64_t                                    id;
-        std::string                                 name;
-        std::shared_ptr<const std::vector<uint8_t>> icon;
-    };
-    std::vector<Owned> console;
-    for (size_t k = 0; k < this->entries.size(); k++)
-        if (k != i) console.push_back({ this->entries[k].game->game.id, this->entries[k].name, this->entries[k].game->icon });
-    auto others = [weak = ui::Weak(this->alive), this, console](const std::function<bool(uint64_t, const library::Facts&)>& like) {
-        std::vector<GameActivity::Other> out;
-        for (const Owned& o : console) {
-            if (!like(o.id, nlib_flow::facts(o.id))) continue;
-            const uint64_t other = o.id;
-            const auto     bytes = o.icon;
-            out.push_back({ o.name,
-                            [other, bytes](library_icons::Done shown) {
-                                if (!bytes) return library_icons::local(other, std::move(shown));
-                                library_icons::decode(bytes, [other, shown](const library_icons::Picture& p) {
-                                    if (p) shown(p);
-                                    else library_icons::local(other, shown);
-                                });
-                            },
-                            [weak, this, other]() {
-                                const ui::Alive held = weak.lock();
-                                if (!held || !*held) return;
-                                for (size_t k = 0; k < this->entries.size(); k++)
-                                    if (this->entries[k].game->game.id == other) return this->open(k);
-                            } });
-        }
-        return out;
-    };
-    page.by_publisher = [others](const std::string& publisher) {
-        return others([&](uint64_t, const library::Facts& f) { return f.publisher == publisher; });
-    };
-    page.by_genre = [others](const std::string& genre) {
-        return others([&](uint64_t, const library::Facts& f) {
-            return std::ranges::contains(f.categories, genre);
-        });
-    };
-    page.series = [others, game_id]() {
-        const library::GameSignals* mine = popular_flow::signals()->find(game_id);
-        if (!mine) return std::vector<GameActivity::Other>{};
-        return others([&](uint64_t other, const library::Facts&) {
-            const library::GameSignals* g = popular_flow::signals()->find(other);
-            return g && library::same_series(*mine, *g);
-        });
-    };
-    // Its cover as the Library shows it: the console's icon, else the
-    // server's, else the title database's or Nlib API's.
-    const std::shared_ptr<const std::vector<uint8_t>> own = e.game->icon;
-    const auto ask = [game_id](library_icons::Done shown) { library_icons::local(game_id, std::move(shown)); };
-    page.icon = [own, ask](library_icons::Done shown) {
-        if (!own) return ask(std::move(shown));
-        library_icons::decode(own, [ask, shown](const library_icons::Picture& p) {
-            if (p) shown(p);
-            else ask(shown);
-        });
-    };
-    GameActivity::show(std::move(page));
+    const Entry& e = this->entries[i];
+    klog::info("library", "A: game {:016X} opened, in a catalogue {}", e.game->game.id, e.data != nullptr);
+    game_page::open_console(e.game->game.id, ui::guarded(this->alive, [this](const std::shared_ptr<const std::vector<installed_flow::Game>>& games) {
+        this->show_games(games);
+    }));
 }

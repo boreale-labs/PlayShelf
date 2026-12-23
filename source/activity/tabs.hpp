@@ -50,4 +50,17 @@ inline int position_of(const std::string& screen)
     return -1;
 }
 
+// The tab at a position, by its name in pulka/tabs/ ("about").
+constexpr const char* name_of(int position)
+{
+    switch (position) {
+        case library: return "library";
+        case catalogue: return "catalogue";
+        case downloads: return "downloads";
+        case preferences: return "preferences";
+        case about: return "about";
+        default: return "home";
+    }
+}
+
 }   // namespace tabs
