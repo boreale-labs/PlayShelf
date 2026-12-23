@@ -1,47 +1,45 @@
-// Pulka's website (site/README.md): the lightbox, the search, the copy
-// buttons. The aurora, the header's row of links, the cards' glow and the
-// reveal are boreale-site's chrome.js. The language (kept from the header's
-// menu, a first visit in the browser's, the page not found's text) is its
-// lang.js, where the header's two menus open its boreale.js, loaded beside it.
+// Pulka's website (site/README.md): a game's way on the home page, and the
+// documentation's search, larger screenshots and copy buttons. The header that
+// follows the page is boreale-site's chrome.js; its two menus open with its
+// boreale.js, and the language (kept from the menu, a first visit in the
+// browser's, the page not found's text) is its lang.js.
 'use strict';
 
 (function () {
-  // The way back to the top, far down any page.
-  const toTop = document.querySelector('.to-top');
-  let ticking = false;
-  const scrolled = () => {
-    ticking = false;
-    toTop.hidden = scrollY < innerHeight * 2;
-  };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(scrolled); } }, { passive: true });
-
-  // The gallery on a phone, a row to scroll: a dot for each screen, the one
-  // in view lit.
-  const gallery = document.querySelector('.gallery');
-  if (gallery && 'IntersectionObserver' in window) {
-    const figures = [...gallery.querySelectorAll(':scope > figure:not(.gallery-stage)')];
-    const dots = document.createElement('div');
-    dots.className = 'gallery-dots';
-    dots.setAttribute('aria-hidden', 'true');
-    dots.append(...figures.map(() => document.createElement('span')));
-    gallery.after(dots);
-    const sync = () => { dots.hidden = gallery.scrollWidth <= gallery.clientWidth; };
-    addEventListener('resize', sync);
-    sync();
-    const seen = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) {
-          for (const d of dots.children) d.classList.remove('on');
-          dots.children[figures.indexOf(e.target)].classList.add('on');
-        }
-      }
-    }, { root: gallery, threshold: 0.6 });
-    for (const f of figures) seen.observe(f);
+  // A game's way (site.css's .way): where there is room, one console whose
+  // screen is the chosen step's, each step's name a button. Nothing moves by
+  // itself.
+  const way = document.querySelector('.way');
+  if (way) {
+    const wide = matchMedia('(min-width: 760px)');
+    const steps = [...way.children];
+    const names = steps.map((step) => step.querySelector('h3').textContent);
+    const buttons = [];
+    const choose = (at) => steps.forEach((step, i) => {
+      step.classList.toggle('on', i === at);
+      buttons[i]?.setAttribute('aria-pressed', String(i === at));
+    });
+    const lay = () => {
+      way.classList.toggle('live', wide.matches);
+      steps.forEach((step, i) => {
+        const title = step.querySelector('h3');
+        if (!wide.matches) { title.textContent = names[i]; return; }
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = names[i];
+        button.addEventListener('click', () => choose(i));
+        buttons[i] = button;
+        title.replaceChildren(button);
+      });
+      choose(Math.max(0, steps.findIndex((step) => step.classList.contains('on'))));
+    };
+    wide.addEventListener('change', lay);
+    lay();
   }
 
-  // A table wider than its column scrolls on its own: reachable with the
-  // keyboard (Tab, then the arrows) while it does.
-  const tables = [...document.querySelectorAll('.table')];
+  // A table wider than its column, a phone's row of steps: what scrolls on its
+  // own is reachable with the keyboard (Tab, then the arrows) while it does.
+  const tables = [...document.querySelectorAll('.table, .way')];
   const scrollable = () => {
     for (const t of tables) {
       if (t.scrollWidth > t.clientWidth + 1) t.tabIndex = 0;
@@ -60,46 +58,6 @@
       const mb = Math.max(1, Math.round(Number(size.dataset.bytes) / 1e6));
       size.textContent = `· ${new Intl.NumberFormat(document.documentElement.lang, { style: 'unit', unit: 'megabyte' }).format(mb)}`;
     } catch { /* no size then */ }
-  }
-
-  // Tabs: the panels' names become buttons, one panel shown at a time;
-  // without this script, every panel under its name.
-  for (const tabs of document.querySelectorAll('.tabs')) {
-    const panels = [...tabs.querySelectorAll(':scope > .tab-panel')];
-    const list = document.createElement('div');
-    list.className = 'tab-list';
-    list.setAttribute('role', 'tablist');
-    const buttons = panels.map((panel, i) => {
-      const title = panel.querySelector('.tab-title');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.id = `${panel.id}-tab`;
-      button.textContent = title.textContent;
-      button.setAttribute('role', 'tab');
-      button.setAttribute('aria-controls', panel.id);
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', button.id);
-      title.hidden = true;
-      button.addEventListener('click', () => select(i, false));
-      return button;
-    });
-    const select = (n, focus) => {
-      buttons.forEach((b, i) => {
-        b.setAttribute('aria-selected', String(i === n));
-        b.tabIndex = i === n ? 0 : -1;
-        panels[i].hidden = i !== n;
-      });
-      if (focus) buttons[n].focus();
-    };
-    // The arrows from one tab to the next, as for any tab list.
-    list.addEventListener('keydown', (e) => {
-      const i = buttons.indexOf(document.activeElement);
-      if (e.key === 'ArrowRight') select((i + 1) % buttons.length, true);
-      if (e.key === 'ArrowLeft') select((i - 1 + buttons.length) % buttons.length, true);
-    });
-    list.append(...buttons);
-    tabs.prepend(list);
-    select(0, false);
   }
 
   // Dates (a release's) as the page's language writes them.
@@ -132,7 +90,7 @@
   addEventListener('hashchange', reveal);
   reveal();
 
-  // A screenshot larger (the gallery's, the documentation's): the others of
+  // The documentation's screenshots, larger: the others of
   // its row with the arrows or a swipe, down or Esc to close.
   const box = document.querySelector('.lightbox');
   if (box && typeof box.showModal === 'function') {
@@ -144,8 +102,7 @@
     let at = 0;
     const show = () => {
       const figure = group[at];
-      // The screenshot shown (a page could have more than one image).
-      const img = [...figure.querySelectorAll('img')].find((i) => getComputedStyle(i).display !== 'none');
+      const img = figure.querySelector('img');
       big.src = img.currentSrc || img.src;
       big.alt = img.alt;
       caption.textContent = figure.querySelector('figcaption')?.textContent || '';
@@ -154,20 +111,17 @@
     };
     const step = (by) => { if (group[at + by]) { at += by; show(); } };
     const open = (figure) => {
-      // The gallery's large screen is the one chosen in its strip.
-      if (figure.classList.contains('gallery-stage')) figure = figure.parentElement.querySelector(':scope > figure.on');
-      group = [...figure.parentElement.children].filter((f) => f.tagName === 'FIGURE' && !f.classList.contains('gallery-stage'));
+      group = [...figure.parentElement.children];
       at = group.indexOf(figure);
       show();
       box.showModal();
     };
     document.addEventListener('click', (e) => {
-      const figure = e.target.closest('.gallery figure, .shots figure');
-      if (!figure || !e.target.closest('a, img') || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
+      const figure = e.target.closest('.shots figure');
+      if (!figure || !e.target.closest('img')) return;
       open(figure);
     });
-    // The documentation's screenshots are not links: a key opens them too.
+    // They are not links: a key opens them too.
     for (const img of document.querySelectorAll('.shots img')) {
       img.tabIndex = 0;
       img.setAttribute('role', 'button');
@@ -355,83 +309,4 @@
     });
     search.hidden = false;
   }
-})();
-
-// The documentation: once the header is scrolled away, a slim bar at the top
-// (the way home, the page's name, the search, the light reading); and the
-// light reading itself, kept as pulka-reading (reading.js sets it before the
-// first paint).
-(function () {
-  const root = document.documentElement;
-  const toggles = [...document.querySelectorAll('.reading-toggle')];
-  const shown = () => toggles.forEach((b) => b.setAttribute('aria-pressed', String(root.dataset.reading === 'light')));
-  for (const b of toggles) {
-    b.addEventListener('click', () => {
-      const light = root.dataset.reading !== 'light';
-      if (light) root.dataset.reading = 'light'; else delete root.dataset.reading;
-      try { localStorage.setItem('pulka-reading', light ? 'light' : 'night'); } catch { /* storage refused */ }
-      shown();
-    });
-  }
-  shown();
-
-  const bar = document.querySelector('.doc-bar');
-  const sky = document.querySelector('.sky');
-  if (!bar || !sky || !('IntersectionObserver' in window)) return;
-  bar.hidden = false;
-  new IntersectionObserver((entries) => {
-    bar.classList.toggle('on', !entries[entries.length - 1].isIntersecting);
-  }).observe(sky);
-  bar.querySelector('.doc-bar-search').addEventListener('click', () => {
-    const input = document.querySelector('.doc-search input');
-    if (!input) return;
-    window.scrollTo({ top: 0 });
-    input.focus();
-  });
-})();
-
-// The showcase (site.css's block of the same name): the screens on a wide
-// screen, the one chosen large over a strip of the others.
-(function () {
-  const gallery = document.querySelector('.gallery');
-  if (!gallery) return;
-  const figures = [...gallery.querySelectorAll(':scope > figure')];
-  if (figures.length < 2) return;
-  const stage = document.createElement('figure');
-  stage.className = 'gallery-stage';
-  const link = document.createElement('a');
-  const img = document.createElement('img');
-  img.width = 1280;
-  img.height = 720;
-  link.append(img);
-  const caption = document.createElement('figcaption');
-  const name = document.createElement('strong');
-  const what = document.createElement('span');
-  caption.append(name, what);
-  stage.append(link, caption);
-  const choose = (figure) => {
-    const shot = figure.querySelector('img');
-    for (const f of figures) f.classList.toggle('on', f === figure);
-    link.href = figure.querySelector('a').href;
-    img.src = shot.currentSrc || shot.src;
-    img.alt = shot.alt;
-    name.textContent = figure.querySelector('figcaption')?.textContent || '';
-    // The alt says the screen's name first: once is enough.
-    const rest = shot.alt.startsWith(name.textContent) ? shot.alt.slice(name.textContent.length).replace(/^\s*[:：]\s*/, '') : shot.alt;
-    what.textContent = rest.charAt(0).toUpperCase() + rest.slice(1);
-  };
-  choose(figures[0]);
-  gallery.style.setProperty('--count', figures.length);
-  gallery.prepend(stage);
-  gallery.classList.add('staged');
-  const wide = matchMedia('(min-width: 861px)');
-  // On a wide screen, a screen of the strip comes up large; elsewhere (the
-  // row of a phone) it opens full screen, as before.
-  gallery.addEventListener('click', (e) => {
-    const figure = e.target.closest('figure');
-    if (!wide.matches || !figure || figure === stage || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault();
-    e.stopPropagation();
-    choose(figure);
-  });
 })();

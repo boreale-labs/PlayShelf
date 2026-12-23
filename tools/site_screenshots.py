@@ -1,23 +1,28 @@
 #!/usr/bin/env python3
-"""The website's screenshots (site/README.md): the screens of its gallery
-and documentation, taken from the web simulator in headless Chromium in each
-language of the site, in the dark theme the site shows, as
-<out-dir>/<language>/<screen>-dark.webp (1280x720, the canvas).
+"""The website's screenshots (site/README.md): the app's screens its pages
+show (tools/site_shots.py), taken from the web simulator in headless Chromium in
+each language of the site, in the light and the dark theme, whole and as a phone
+shows them: <out-dir>/<language>/<screen>-<theme>.webp and
+<out-dir>/<language>/<screen>-phone-<theme>.webp, cut out of the 1280x720 canvas.
 tools/build_site.py uses them when SITE_SCREENSHOTS names <out-dir>; without
 them, the site has the English ones of images/screenshots/, which this
-script also makes (--png: the English screens in the light theme too, as
-<out-dir>/en-US/<screen>.webp and images/screenshots/<screen>.png).
+script also makes (--png: images/screenshots/<screen>.png, from the English
+screens in the light theme).
 
 The console is the smoke test's (tools/web_smoke.py): the same moment (the
 footer's clock too), the focus still, the demo library server, no Christmas
-decor whatever the day; a game of it installed on the way, so the Library and
-the Downloads show it. The badge says the last release's version
-(.release-please-manifest.json; 1.0.0 before the first one).
+decor whatever the day. Four of its games are queued on the way, on a slow
+network, so the Downloads show one installed, one coming in and two waiting. The
+badge says the last release's version (.release-please-manifest.json), "dev"
+before the first one: no picture shows a version nobody can install.
 
 A tab is taken with the focus in its page: on the sidebar, it is open and
 covers the page's left side. Which tab it is, and the sidebar closed, are read
 in the picture (rail()): a press missed or one too many is a start taken
-again, never a screen under its neighbour's name.
+again, never a screen under its neighbour's name. The sign-in has a start of its
+own (a console not signed in yet), and the real clock: the time left to approve
+it is counted from the browser's, which a frozen one would falsify; the
+picture leaves the footer and its clock out.
 
 Usage: tools/site_screenshots.py <simulator-dir> <out-dir> [language…] [--png]
 (the site's languages, site/i18n/*.json, by default; needs Playwright for
@@ -38,12 +43,13 @@ import threading
 import time
 
 import chromium_path
+import site_shots
 from playwright.sync_api import sync_playwright
 
-# The gallery's screens, in the order they are taken: each from the one before.
-SCREENS = ["catalogue", "game_sheet", "downloads", "library", "preferences"]
 NOW = 1791471600   # tools/web_smoke.py's
-FIXED = f"now={NOW}&still_focus=1&no_festive=1&tab=catalogue&speed=0"
+FIXED = f"now={NOW}&still_focus=1&no_festive=1&tab=catalogue"
+# The demo server's speed, in KB/s: its games are about 0.2 MB, so one stays in progress while its picture is taken.
+SPEED = 10
 START_S = 120
 TRIES = 3
 # The sidebar's icons, closed: the middle of each tab's on the canvas.
@@ -85,10 +91,10 @@ def logged(page, text, seconds):
 
 
 def version():
-    """The last release's, for the header's badge."""
+    """The last release's, for the header's badge; "dev" before the first one."""
     with open(".release-please-manifest.json", encoding="utf-8") as f:
         last = json.load(f)["."]
-    return "1.0.0" if last == "0.0.0" else last
+    return "dev" if last == "0.0.0" else last
 
 
 def rail(page):
@@ -114,51 +120,88 @@ def rail(page):
     return marked[0][0]
 
 
-def take(browser, base, lang, theme, out):
-    """The screens in `lang` and `theme`, all of them or an exception."""
+def start(browser, base, lang, theme, more, frozen):
+    """The simulator's page, its first screen up."""
     context = browser.new_context(viewport={"width": 1600, "height": 1000}, locale=lang, timezone_id="UTC",
                                   bypass_csp=True)
     page = context.new_page()
-    try:
+    if frozen:
         # The footer's clock follows the browser's.
         page.clock.install(time=NOW)
         page.clock.resume()
-        page.goto(f"{base}?{FIXED}&version={version()}:&lang={lang}&theme={theme}")
-        page.wait_for_function("document.body && document.body.dataset.pulka === 'ready'", timeout=START_S * 1000)
-        shots = {}
+    page.goto(f"{base}?{FIXED}&version={version()}:&lang={lang}&theme={theme}&{more}")
+    page.wait_for_function("document.body && document.body.dataset.pulka === 'ready'", timeout=START_S * 1000)
+    time.sleep(2)   # the catalogue and its icons, from the demo server
+    return page
 
-        def shot(name, seconds=1.5):
-            settle(page, seconds)
-            if name in RAIL and rail(page) != name:
-                raise Wrong(f"{name}: the sidebar is open, or on another tab ({rail(page)})")
-            data = page.evaluate("canvas.toDataURL('image/webp', 0.9)")
-            shots[name] = base64.b64decode(data.split(",", 1)[1])
 
-        time.sleep(2)   # the catalogue and its icons, from the demo server
-        page.evaluate("(s) => runSteps(s)", "right")
-        shot("catalogue")
-        page.evaluate("(s) => runSteps(s)", "down.a")
-        shot("game_sheet")
-        page.evaluate("(s) => runSteps(s)", "a")
-        # The sheet was the game's, then. Its packages are named in the page's
-        # language: their version alone is waited for.
-        if not logged(page, "v65536 installed", 60):
+def cut(page, box):
+    """A part of the canvas, as a WebP."""
+    data = page.evaluate("""([x, y, w, h]) => {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        c.getContext('2d').drawImage(canvas, x, y, w, h, 0, 0, w, h);
+        return c.toDataURL('image/webp', 0.9);
+    }""", list(box))
+    return base64.b64decode(data.split(",", 1)[1])
+
+
+def take(browser, base, lang, theme, out):
+    """The screens in `lang` and `theme`, all of them or an exception."""
+    shots = {}
+
+    def press(page, steps):
+        page.evaluate("(s) => runSteps(s)", steps)
+
+    def shot(page, name, seconds=1.5):
+        settle(page, seconds)
+        if name in RAIL and rail(page) != name:
+            raise Wrong(f"{name}: the sidebar is open, or on another tab ({rail(page)})")
+        for phone, box in enumerate(site_shots.SCREENS[name]):
+            shots[site_shots.file(name, theme, bool(phone))] = cut(page, box)
+
+    page = start(browser, base, lang, theme, f"speed={SPEED}", frozen=True)
+    try:
+        press(page, "right")
+        shot(page, "catalogue")
+        # Each tab from the sidebar, and into its page.
+        for name, steps in (("library", "left.up.right"), ("home", "left.up.right"), ("preferences", "left.down*4.right")):
+            press(page, steps)
+            shot(page, name)
+        press(page, "left.up*2.right.down.a")
+        shot(page, "game_sheet", 2.5)
+        # Installed, which goes back to the catalogue; then three others of its
+        # row (not the third, a package for another launcher).
+        press(page, "a")
+        for steps in ("right.a", "right*2.a", "right.a"):
+            settle(page, 0.8)
+            press(page, steps)
+            settle(page)
+            press(page, "a")
+        settle(page, 0.8)
+        press(page, "left*5.down.right")
+        # The first one was the sheet's game, then. Its packages are named in
+        # the page's language: their version alone is waited for.
+        if not logged(page, "v65536 installed", 90):
             raise Wrong("game_sheet: the demo game was not installed")
-        # Its toast gone (3 s), then each tab from the sidebar, and into its page.
-        page.evaluate("(s) => runSteps(s)", "b.left.down.right")
-        shot("downloads", 5)
-        page.evaluate("(s) => runSteps(s)", "left.up*2.right")
-        shot("library")
-        page.evaluate("(s) => runSteps(s)", "left.down*3.right")
-        shot("preferences")
-        suffix = "-dark" if theme == "dark" else ""
-        os.makedirs(os.path.join(out, lang), exist_ok=True)
-        for name, data in shots.items():
-            with open(os.path.join(out, lang, f"{name}{suffix}.webp"), "wb") as f:
-                f.write(data)
-        print(f"site screenshots: {lang} {theme}: {len(shots)} screens", flush=True)
+        # Its toast gone (3 s), the next one well under way.
+        shot(page, "downloads", 5.5)
     finally:
-        context.close()
+        page.context.close()
+
+    page = start(browser, base, lang, theme, "sign_in=pending", frozen=False)
+    try:
+        press(page, "right.a")
+        shot(page, "sign_in")
+    finally:
+        page.context.close()
+
+    os.makedirs(os.path.join(out, lang), exist_ok=True)
+    for name, data in shots.items():
+        with open(os.path.join(out, lang, name), "wb") as f:
+            f.write(data)
+    print(f"site screenshots: {lang} {theme}: {len(shots)} pictures", flush=True)
 
 
 def run(base, lang, theme, out):
@@ -192,18 +235,16 @@ def main():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=site))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_address[1]}/"
-    # The light theme only for the English PNGs.
-    runs = [(lang, theme) for lang in langs
-            for theme in (("dark", "light") if lang == "en-US" and "--png" in sys.argv else ("dark",))]
+    runs = [(lang, theme) for lang in langs for theme in site_shots.THEMES]
     jobs = max(1, int(os.environ.get("SITE_SCREENSHOT_JOBS") or os.cpu_count() or 1))
     # Spawned, not forked: a fork of this process would copy the server's thread.
     with concurrent.futures.ProcessPoolExecutor(min(jobs, len(runs)), mp_context=multiprocessing.get_context("spawn")) as pool:
         done = list(pool.map(run, *zip(*[(base, lang, theme, out) for lang, theme in runs])))
     failed = done.count(False)
-    if "--png" in sys.argv and os.path.exists(os.path.join(out, "en-US", f"{SCREENS[0]}.webp")):
+    if "--png" in sys.argv and "en-US" in langs and not failed:
         from PIL import Image
-        for name in SCREENS:
-            Image.open(os.path.join(out, "en-US", f"{name}.webp")).save(
+        for name in site_shots.SCREENS:
+            Image.open(os.path.join(out, "en-US", site_shots.file(name, "light"))).save(
                 os.path.join("images", "screenshots", f"{name}.png"), optimize=True)
         print("site screenshots: images/screenshots/*.png written")
     server.shutdown()

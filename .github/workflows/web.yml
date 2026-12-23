@@ -160,10 +160,10 @@ jobs:
             echo "SITE_BASE=/${pages#*://*/}${PR:+pr-$PR/}"
             echo "SITE_NOINDEX=${PR:+1}"
           } | tee -a "$GITHUB_ENV"
-      # The website's screenshots, each screen of its gallery in each of its
-      # languages, in the dark theme the site shows (tools/site_screenshots.py),
-      # from the simulator just built: about 40 seconds each, the languages
-      # one per processor. Taken again only when what they show can change:
+      # The website's screenshots, each screen its pages show in each of its
+      # languages and in both themes, whole and as a phone shows it
+      # (tools/site_screenshots.py), from the simulator just built: about 20
+      # seconds for a language's theme, one per processor. Taken again only when what they show can change:
       # the simulator's sources, the submodule, the site's languages, the
       # script and the versions of Emscripten and Playwright, so at every
       # release: its version is in CMakeLists.txt and on the header's badge.
@@ -173,7 +173,7 @@ jobs:
         id: shots-inputs
         run: |
           key=$({ git ls-tree HEAD source resources web library CMakeLists.txt Makefile .release-please-manifest.json \
-                    tools/web_demo.cpp tools/site_screenshots.py
+                    tools/web_demo.cpp tools/site_screenshots.py tools/site_shots.py
                   ls site/i18n
                   echo "$EMSDK_VERSION $PLAYWRIGHT_VERSION"; } | sha256sum | cut -c1-16)
           echo "key=site-shots-$key" >> "$GITHUB_OUTPUT"
@@ -244,7 +244,8 @@ jobs:
   # reusable workflow, which pins Playwright and axe-core): no page wider than
   # the screen on a phone, a tablet or a desktop, no target under 24px, no
   # field iOS zooms into, no script that throws, nothing axe finds against
-  # WCAG 2.2 AA. Every page on an iPhone; the widest (the home page, three of
+  # WCAG 2.2 AA, in the light and the dark theme and in the three engines
+  # (axe in Chromium). Every page on an iPhone; the widest (the home page, three of
   # the documentation's, the changelog) in each language on the four other
   # screens; axe on the English pages and each language's home page. Not the
   # simulator (built apart, its own smoke test) nor 404.html (built for
@@ -256,13 +257,14 @@ jobs:
     permissions:
       contents: read
       pages: read   # asked by the reusable workflow
-    uses: boreale-labs/boreale-site/.github/workflows/site.yml@cc706c1da4118d9b23fbca64fc1c94a59406b3f6 # v1.3.0
+    uses: boreale-labs/boreale-site/.github/workflows/site.yml@c86d6de9d60e55095b17da13f445760fcb25e646 # main, library/boreale-site's commit
     with:
       library_only: true
       download_artifact: site
       download_path: out
       directory: out
-      layout_timeout_minutes: 5
+      browsers: '["chromium", "firefox", "webkit"]'
+      layout_timeout_minutes: 20
       skip: '["simulator"]'
       skip_page: '["404.html"]'
       axe_english: true
