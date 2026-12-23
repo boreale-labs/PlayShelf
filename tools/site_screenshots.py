@@ -243,7 +243,7 @@ def take(browser, base, lang, theme, out):
         settle(page, 0.8)
         # Counted from the end, where the list stops: the line about the messages, above
         # it, comes with a later answer, and the menu is as tall without it.
-        press(page, "down*12.up*2.a")
+        press(page, "down*12.up*3.a")
         if not sheet(page, SAVES_LIST):
             raise Wrong("saves: not the list of the games with a save")
         settle(page, 0.8)
