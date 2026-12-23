@@ -20,6 +20,7 @@
 #include "action/ntp_pick_flow.hpp"
 #include "action/registry.hpp"
 #include "action/server_backup_flow.hpp"
+#include "action/server_sharing_flow.hpp"
 #include "action/sidebar_logic.hpp"
 #include "activity/main_activity.hpp"
 #include "activity/tabs.hpp"
@@ -270,6 +271,11 @@ PreferencesTab::PreferencesTab()
         server_backup_flow::choose();
         return true;
     });
+    sharing->registerClickAction([](aurore::View*) {
+        klog::info("prefs", "A: shared with a server");
+        server_sharing_flow::choose();
+        return true;
+    });
     // How downloads run: the connections of one,
     // the packages fetched ahead, the screen turned off.
     // On: an update's saves are copied to the SD card first (action/download_flow).
@@ -494,7 +500,7 @@ PreferencesTab::PreferencesTab()
     this->list.tiles(tiles, false);
     lines.insert(lines.end(), {
         { "pf_tab_library", "shelf" }, { "pf_tab_catalogue", "server" }, { "pf_tab_downloads", "download" }, { "pf_tab_about", "info" },
-        { "pf_link_publish", "upload" }, { "pf_agent", "server" }, { "pf_agent_ntp", "globe" }, { "pf_link_conf", "globe" }, { "pf_account", "user" }, { "pf_backups", "lock" },
+        { "pf_link_publish", "upload" }, { "pf_agent", "server" }, { "pf_agent_ntp", "globe" }, { "pf_link_conf", "globe" }, { "pf_account", "user" }, { "pf_sharing", "eye" }, { "pf_backups", "lock" },
         { "pf_saves_before_update", "save" }, { "pf_sd_launcher", "folder" }, { "pf_deposit", "folder" }, { "pf_nup_split", "list" }, { "pf_share_files", "upload" }, { "pf_comm", "lock" }, { "pf_peer_key", "key" }, { "pf_peers", "list" }, { "pf_compression", "save" }, { "pf_connections", "server" },
         { "pf_prefetch", "folder" }, { "pf_screen_off", "eye" },
         { "pf_titledb", "shelf" }, { "pf_title_sources", "list" }, { "pf_nlib_api", "globe" },
@@ -684,6 +690,15 @@ void PreferencesTab::show_backups()
     backups_note->setVisibility(shown);
 }
 
+void PreferencesTab::show_sharing()
+{
+    const std::vector<lantern_kit::Server> servers = server_sharing_flow::offering();
+    const bool again = std::ranges::any_of(servers, server_sharing_flow::again);
+    sharing->setDetailText(again ? kit_text::str("account/again") : "");
+    sharing->detail->setThemeColor("textColor", again ? "cadran/amber" : "cadran/text2");
+    sharing->setVisibility(servers.empty() ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
+}
+
 void PreferencesTab::show_share()
 {
     const std::string key    = peer_flow::identity();
@@ -765,6 +780,7 @@ void PreferencesTab::refresh()
     this->show_link_conf();
     this->show_account();
     this->show_backups();
+    this->show_sharing();
     saves_before_update->setOn(cfg.saves_before_update, false);
     sd_launcher->setOn(cfg.sd_launcher, false);
     deposit->setDetailText(lantern_app::resolve_deposit(cfg.deposit_dir, sys_capable(SysCap_Installer)));

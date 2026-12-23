@@ -244,6 +244,13 @@
         "off": "Desativados"
       }
     },
+    "sharing": {
+      "label": "O que o servidor de demonstração pede que o console compartilhe",
+      "options": {
+        "": "Nada",
+        "on": "Tudo o que um console pode compartilhar"
+      }
+    },
     "messages": {
       "label": "Mensagens do servidor de demonstração",
       "options": {

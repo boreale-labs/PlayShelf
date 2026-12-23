@@ -21,6 +21,7 @@
 #include "core/local_time.h"
 #include "core/sim_env.h"
 #include "sim/sim_demo.hpp"
+#include "sim/sim_lantern_telemetry.hpp"
 #include "sim/sim_rich_messages.hpp"
 #include "util/paths.hpp"
 #include "util/sha256.hpp"
@@ -509,7 +510,7 @@ class DemoTransport final : public lantern::Transport
         const std::string url(r.url);
         const std::string origin = sim_demo::DEMO_ORIGIN;
         if (!peer_mode().empty() && url.contains(std::string("://") + PEER_HOST + ":")) return peer(r, h, url);
-        if (!url.starts_with(origin) || sim_demo::dir().empty())
+        if (!url.starts_with(origin) || sim_demo::dir().empty() || telemetry::down())
             return lantern::fail(lantern::Category::transport, "simulated: no connection");
         if (!trust_.accept({ reinterpret_cast<const std::uint8_t*>(DEMO_KEY.data()), DEMO_KEY.size() }, true))
             return lantern::fail(lantern::Category::refused, "simulated: the server's key is not the one pinned");
@@ -534,6 +535,7 @@ class DemoTransport final : public lantern::Transport
                     const std::lock_guard hold(account().lock);
                     account().cleared = true;
                 }
+                if (rest == "/devices/current") telemetry::withdraw();
                 return answer(h, 204, "", "application/json");
             }
             if (r.method == lantern::Method::patch && !early) {
@@ -561,10 +563,17 @@ class DemoTransport final : public lantern::Transport
             const Answer a = may_back_up ? backups_answer(r, path.substr(backups.size())) : problem(403, "forbidden");
             return answer(h, a.status, a.body, a.status >= 400 ? "application/problem+json" : a.body.starts_with("{") ? "application/json" : "application/octet-stream");
         }
+        if (constexpr std::string_view shared = "/api/lantern/v1/telemetry"; telemetry::offered() && !early && path.starts_with(shared)) {
+            const std::string sent(reinterpret_cast<const char*>(r.body.data()), r.body.size());
+            const auto        a = telemetry::handle(r.method == lantern::Method::put ? "PUT" : r.method == lantern::Method::delete_ ? "DELETE" : "GET",
+                                                    path.substr(shared.size()), sent);
+            return answer(h, (uint16_t)a.status, a.body, a.status < 400 ? "application/json" : "application/problem+json");
+        }
         if (path == "/.well-known/lantern") {
             if (!read_file(dir + "/lantern/handshake.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             if (!peer_mode().empty()) body = handshake_with_peers(body);
             body = early ? handshake_without_account(body) : handshake_with_backups(body, may_back_up);
+            if (telemetry::offered()) body = telemetry::handshake(body);
             return answer(h, 200, sign_in_mode().empty() && backups_mode() != "old" ? body : handshake_with_pairing(body), "application/json");
         }
         if (constexpr std::string_view pairing = "/api/lantern/v1/pairing"; path.starts_with(pairing))

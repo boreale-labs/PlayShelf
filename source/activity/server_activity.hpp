@@ -4,7 +4,7 @@
 // answers), and whether this console is signed in to it (A signs in, or
 // opens the account, where it signs out). Save writes servers.json, then signs in to a server that
 // is not yet, and runs `saved` with the server's id; Delete, once confirmed,
-// signs out of it, then removes it (`saved` with "").
+// closes this screen, signs out of it, then removes it (`saved` with "").
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -32,7 +32,6 @@ class ServerActivity : public aurore::Activity
     void show_account();
     void read_access();   // the uid as servers.json has it now
     void remove();
-    void removed();       // signed out of it: gone from servers.json
     // An address asked with the keyboard: kept when https://, "" clears it.
     void ask_url(std::string* url);
 
