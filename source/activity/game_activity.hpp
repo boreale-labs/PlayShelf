@@ -55,6 +55,9 @@ class GameActivity : public aurore::Activity
         std::string             note;           // a line under its facts ("" none)
         library_flow::GameLines lines;          // its tabs' lines and numbers
         IconAsk                 icon;           // nullptr: no icon to ask for
+        // Its catalogue, and where it is in it; nullptr for a game no server read has.
+        std::shared_ptr<const library_flow::Loaded> data;
+        size_t                                      index = 0;
         // More games of a publisher, of a genre (Nlib API's English word):
         // the caller's, nullptr for none.
         std::function<std::vector<Other>(const std::string& publisher)> by_publisher;
@@ -67,7 +70,10 @@ class GameActivity : public aurore::Activity
         // The other games of its series (Atlas' Wikidata id) the caller has.
         std::function<std::vector<Other>()> series;
     };
+    // Its page: this one, or the one on a shore under the horizon look (activity/shore_page),
+    // which leads to this one for all it does not say.
     static void show(Page page);
+    static void show_whole(Page page);
 
     explicit GameActivity(Page shown) : page(std::move(shown)) {}
     ~GameActivity() override;

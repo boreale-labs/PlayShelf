@@ -8,6 +8,7 @@
 
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/cadran_list.hpp>
+#include <aurore/cadran/ui/horizon.hpp>
 #include <aurore/cadran/ui/live_prefs.hpp>
 #include <aurore/cadran/view/cadran_icon.hpp>
 
@@ -17,6 +18,7 @@
 #include "action/charts_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/wishlist.hpp"
+#include "activity/shore_page.hpp"
 #include "library/catalog.hpp"
 #include "lantern_kit/servers.hpp"
 #include "tab/catalogue_tab.hpp"
@@ -40,35 +42,18 @@ namespace kit = cadran::kit;
 constexpr float ICON = 112;
 constexpr int      SHOTS_PER_ROW = 3;
 constexpr size_t   MAX_OTHERS = 12;        // games in a row of more like it
-constexpr uint64_t PLAYERS_TRUSTED = 20;   // IGDB ratings below which the players' rating is not shown
-
-// How long the console played it ("12 h played"), "" when never.
-std::string played_text(uint64_t title_id)
-{
-    if (const auto games = installed_flow::games())
-        for (const installed_flow::Game& g : *games)
-            if (g.game.id == title_id && g.play_s) return installed_flow::play_text(g.play_s);
-    return "";
-}
-
-// The one score worth a chip: the critics' when there is one, else the
-// players' (IGDB, from enough of them), else Steam's share of positive
-// reviews. 0 when none.
-int score_of(uint64_t title_id)
-{
-    if (const int critics = popular_flow::of(title_id).critics) return critics;
-    const library::GameSignals* sig = popular_flow::signals()->find(title_id);
-    if (!sig) return 0;
-    if (sig->igdb.count >= PLAYERS_TRUSTED) return (int)sig->igdb.rating;
-    const uint64_t reviews = sig->steam.positive + sig->steam.negative;
-    return reviews ? (int)(sig->steam.positive * 100 / reviews) : 0;
-}
 
 enum Tab : size_t { OVERVIEW, UPDATES, DLCS, DETAILS };
 
 }   // namespace
 
 void GameActivity::show(Page page)
+{
+    if (cadran::horizon::wanted()) return ShorePage::show(std::move(page));
+    show_whole(std::move(page));
+}
+
+void GameActivity::show_whole(Page page)
 {
     klog::info("game", "opening game {:016X}, installed {}, {} update(s), {} DLC(s)", page.title_id, page.lines.installed,
                page.lines.update_count, page.lines.dlc_count);
@@ -411,27 +396,11 @@ void GameActivity::show_details(std::shared_ptr<const titledb::Details> d)
     // Its banner, over the page once it came.
     ui::Weak weak(this->alive);
     if (this->server_banner) return;   // its server's picture came first: kept
-    library_icons::picture(titledb::nlib_banner_url(base), 854, 480, [this, weak, base](const library_icons::Picture& p) {
+    game_parts::banner_of(base, "", [this, weak](const library_icons::Picture& p) {
         const ui::Alive held = weak.lock();
-        if (!held || !*held || this->server_banner) return;
-        if (library_icons::show(banner, p)) {
-            banner->setVisibility(aurore::Visibility::VISIBLE);
-            this->over_banner();
-            return;
-        }
-        // No banner from Nlib API: IGDB's wide art, by Atlas' name for it, asked of wsrv.nl (an
-        // image cache in the European Union: it gets the console's address and the picture's,
-        // IGDB never does). Only with config popular_online (the Atlas data) and atlas_pictures.
-        if (!config::get().popular_online || !config::get().atlas_pictures) return;
-        const library::GameSignals* sig = popular_flow::signals()->find(base);
-        const std::string           url = sig ? library::art_url(*sig, 854, 480) : "";
-        if (url.empty()) return;
-        library_icons::picture(url, 854, 480, [this, weak](const library_icons::Picture& art) {
-            const ui::Alive again = weak.lock();
-            if (!again || !*again || !library_icons::show(banner, art)) return;
-            banner->setVisibility(aurore::Visibility::VISIBLE);
-            this->over_banner();
-        });
+        if (!held || !*held || this->server_banner || !library_icons::show(banner, p)) return;
+        banner->setVisibility(aurore::Visibility::VISIBLE);
+        this->over_banner();
     });
 }
 
