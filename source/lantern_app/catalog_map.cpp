@@ -165,4 +165,16 @@ SystemFit system_fit(const library::Item& item, std::string_view device)
     return SystemFit::Ok;
 }
 
+library::TitleRequest title_request(const lantern::TitleRequest& request)
+{
+    library::TitleRequest out;
+    out.id = std::string(request.id);
+    hex16(std::string(request.title_id), &out.title_id);
+    out.title_name = library::display_text(std::string(request.name), 128);
+    out.status     = library::display_text(std::string(request.status), 32);
+    out.reason     = library::display_lines(std::string(request.reason), library::MAX_REASON);
+    out.created    = library::posix_time(std::string(request.created));
+    return out;
+}
+
 }   // namespace lantern_app

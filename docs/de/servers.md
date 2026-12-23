@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 9b520460e2bb -->
+<!-- translated from docs/servers.md, sha256 c18d996a2263 -->
 # Bibliotheksserver
 
 Pulka installiert von einem Bibliotheksserver, den Sie selbst betreiben, auf einem Computer oder einem NAS, und der [Lantern](https://lantern.boreale.dev) spricht: Es liest den Katalog des Servers und lädt dann die Pakete von dort herunter, jedes geprüft gegen die Größe und die SHA-256, die der Server angekündigt hat. Bis zu 16 Server können gespeichert werden, jeder mit seiner eigenen Adresse.
@@ -62,7 +62,7 @@ Der Katalog besteht aus den Bereichen und Spielen des Servers, mit ihren Größe
 
 - **Cheats**: die Cheats des Servers, nach Spiel und Build. **Installieren** schreibt die Datei eines Builds dorthin, wo Atmosphère sie sucht, `sd:/atmosphere/contents/<title id>/cheats/<build id>.txt`; **Alle Builds installieren** schreibt alle, und Atmosphère lädt den, der zur Version des Spiels passt. Die Codes eines Builds können angezeigt und eine Datei entfernt werden.
 - **Spielstand-Sicherungen**: die Spielstände eines Benutzers (zuerst gewählt, wenn die Konsole mehrere hat) und die Kopien des Servers davon. **Diesen Spielstand jetzt sichern** sendet den Spielstand des Spiels, mit einer Notiz zur Unterscheidung; **Auf diese Konsole zurückspielen** ersetzt den Spielstand durch eine Kopie. Der Spielstand, den sie ersetzt, wird zuvor auf der SD-Karte aufbewahrt, in `sd:/config/pulka/saves/<title id>/`, und zurückgespielt, falls etwas schiefgeht. Ein Spiel muss einmal auf der Konsole gespielt worden sein, damit es einen Spielstand gibt, in den man einen zurückspielen kann.
-- **Anfragen**: die Spiele, die Sie beim Server angefragt haben, und wie es um jedes steht; **Ein Spiel anfragen** findet eines anhand seines Namens in den Titeldatenbanken oder seiner Title-ID.
+- **Anfragen**: die Spiele, die Sie beim Server angefragt haben, und wie es um jedes steht: *Wartet*, *Jetzt auf dem Server* oder *Abgelehnt*. Sagen die Betreiber des Servers, warum sie eine Anfrage abgelehnt haben, folgen ihre Worte; drücken Sie auf die Zeile, um sie ganz zu lesen. **Ein Spiel anfragen** findet eines anhand seines Namens in den Titeldatenbanken oder seiner Title-ID.
 
 Was eine Person tun darf, hängt von den Scopes ab, die der Server dieser Konsole bei der Kopplung gegeben hat.
 

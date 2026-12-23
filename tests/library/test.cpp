@@ -44,6 +44,9 @@ void test_titles()
     CHECK(display_text("\xc3\xa9t\xc3\xa9", 4) == "\xc3\xa9t");
     CHECK(display_text("ab\xe2\x82", 10) == "ab\xef\xbf\xbd\xef\xbf\xbd");   // an unfinished sequence replaced
     CHECK(display_text("a\xff\xc0\xaf" "b", 20) == "a\xef\xbf\xbd\xef\xbf\xbd\xef\xbf\xbd" "b");   // invalid, overlong
+    // Several lines: their breaks kept (a web form's too), each line as above, the whole at most `max` bytes.
+    CHECK(display_lines("one\r\ntwo\tb\n\nthree", 100) == "one\ntwo b\n\nthree");
+    CHECK(display_lines("one\ntwo", 5) == "one\nt" && display_lines("one\ntwo", 3) == "one" && display_lines("", 9).empty());
     CHECK(display_text("\xed\xa0\x80", 20) == "\xef\xbf\xbd\xef\xbf\xbd\xef\xbf\xbd");   // a surrogate
 }
 }   // namespace

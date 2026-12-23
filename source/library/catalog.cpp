@@ -45,6 +45,21 @@ std::string display_text(const std::string& s, size_t max)
     return out;
 }
 
+std::string display_lines(const std::string& s, size_t max)
+{
+    std::string out;
+    size_t      at = 0;
+    while (at < s.size() && out.size() < max) {
+        const size_t end = std::min(s.find('\n', at), s.size());
+        const size_t text = end > at && s[end - 1] == '\r' ? end - 1 : end;   // a web form ends its lines with \r\n
+        const std::string line = display_text(s.substr(at, text - at), max - out.size());
+        out += line;
+        if (end < s.size() && out.size() < max) out += '\n';
+        at = end + 1;
+    }
+    return out;
+}
+
 std::string resolve(const std::string& base, const std::string& ref)
 {
     auto https = [](const std::string& u) { return u.size() > 8 && u.starts_with("https://") ? u : std::string(); };

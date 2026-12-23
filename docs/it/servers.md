@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 9b520460e2bb -->
+<!-- translated from docs/servers.md, sha256 c18d996a2263 -->
 # Server della libreria
 
 Pulka installa da un server della libreria che gestisci tu, su un computer o un NAS, e che parla [Lantern](https://lantern.boreale.dev): legge il catalogo del server, poi ne scarica i pacchetti, ciascuno verificato rispetto alla dimensione e allo SHA-256 che il server ha annunciato. Si possono conservare fino a 16 server, ciascuno con il proprio indirizzo.
@@ -62,7 +62,7 @@ Il catalogo è fatto dalle sezioni del server e dai suoi giochi, con le loro dim
 
 - **Cheat**: i cheat del server, per gioco e per build. **Installa** scrive il file di una build dove Atmosphère lo cerca, `sd:/atmosphere/contents/<title id>/cheats/<build id>.txt`; **Installa tutte le build** le scrive tutte, e Atmosphère carica quella che corrisponde alla versione del gioco. I codici di una build si possono mostrare, e un file si può rimuovere.
 - **Copie dei salvataggi**: i salvataggi di un utente (scelto prima quando la console ne ha diversi) e le copie che ne ha il server. **Copia ora questo salvataggio** invia il salvataggio del gioco, con una nota per riconoscerlo; **Rimetti su questa console** sostituisce il salvataggio con una copia. Il salvataggio sostituito viene prima conservato sulla scheda SD, in `sd:/config/pulka/saves/<title id>/`, e rimesso a posto se qualcosa va storto. Un gioco deve essere stato giocato almeno una volta sulla console perché ci sia un salvataggio in cui metterne uno.
-- **Richieste**: i giochi che hai richiesto al server e a che punto è ciascuno; **Richiedi un gioco** ne trova uno dal nome nei database dei titoli, o dal suo title id.
+- **Richieste**: i giochi che hai richiesto al server e a che punto è ciascuno: *In attesa*, *Ora sul server* o *Rifiutata*. Quando chi gestisce il server dice perché ha rifiutato una richiesta, le sue parole seguono; premi la riga per leggerle per intero. **Richiedi un gioco** ne trova uno dal nome nei database dei titoli, o dal suo title id.
 
 Ciò che una persona può fare dipende dagli ambiti (scope) che il server ha dato a questa console quando si è abbinata.
 

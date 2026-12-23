@@ -12,6 +12,14 @@
 namespace library
 {
 
+RequestState request_state(std::string_view status)
+{
+    if (status == "open") return RequestState::Open;
+    if (status == "done") return RequestState::Done;
+    if (status == "declined") return RequestState::Declined;
+    return RequestState::Other;
+}
+
 bool backup_is_newer(const SaveBackup& backup, uint32_t installed_version)
 {
     return backup.game_version != 0 && installed_version != 0 && backup.game_version > installed_version;

@@ -184,7 +184,7 @@ $(LANTERN_LIB):
 # The kit's connection to a server (lantern_kit/, its suites are the kit's), under Pulka's own reading of it.
 LANTERN_SESSION := $(KIT)/lantern_kit/session.cpp $(KIT)/lantern_kit/backup_offer.cpp $(KIT)/lantern_kit/server.cpp $(C)/util/safe_text.cpp
 # Lantern's apps and sections as the neutral catalogue.
-lantern_catalog_SRC   := source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp tests/lantern_catalog/test.cpp
+lantern_catalog_SRC   := source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/services.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_catalog/test.cpp
 lantern_catalog_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_catalog_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/lantern_catalog: $(LANTERN_LIB)
