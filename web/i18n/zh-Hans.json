@@ -231,7 +231,19 @@
         "pending": "始终未批准",
         "denied": "拒绝",
         "expired": "代码过期",
-        "closed": "会话被服务器关闭"
+        "closed": "会话被服务器关闭",
+        "early": "由早期版本登录"
+      }
+    },
+    "messages": {
+      "label": "演示服务器的消息",
+      "options": {
+        "": "全部已读",
+        "new": "一条未读",
+        "empty": "暂无",
+        "busy": "发送过多",
+        "off": "已关闭",
+        "refused": "此访问权限不可用"
       }
     },
     "peer": {

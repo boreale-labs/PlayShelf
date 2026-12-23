@@ -231,7 +231,19 @@
         "pending": "Jamais acceptée",
         "denied": "Refusée",
         "expired": "Le code expire",
-        "closed": "Session fermée par le serveur"
+        "closed": "Session fermée par le serveur",
+        "early": "Connectée par une version d'avant"
+      }
+    },
+    "messages": {
+      "label": "Messages du serveur de démo",
+      "options": {
+        "": "Tous lus",
+        "new": "Un à lire",
+        "empty": "Aucun",
+        "busy": "Trop d'envois",
+        "off": "Désactivés",
+        "refused": "Pas pour cet accès"
       }
     },
     "peer": {

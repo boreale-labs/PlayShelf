@@ -50,7 +50,10 @@ invitation, which must not be in the log.
 The "account" scenario starts signed in from before the account was asked for (PULKA_SIM_SIGN_IN=early): the bell's line,
 the account as the server gives it then, signed in again from there, the whole account, then the server's own page.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|account]   (needs DISPLAY, xdotool, ImageMagick)
+The "messages" scenario starts with a message of the demo server not read (PULKA_SIM_MESSAGES=new): the bell's line, the
+messages, the earlier ones, one written and one removed, then nothing left for the bell, and the account from Preferences.
+
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|account|messages]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -86,8 +89,9 @@ PARENTAL = SCENARIO == "parental"
 CONSOLE = SCENARIO == "console"
 SIGNIN = SCENARIO == "signin"
 ACCOUNT = SCENARIO == "account"
+MESSAGES = SCENARIO == "messages"
 SHEET = SCENARIO == "sheet"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account", "messages"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -204,6 +208,8 @@ if SIGNIN:
     env.setdefault("PULKA_SIM_SIGN_IN", "closed")   # an access the server no longer takes, then approvals
 if ACCOUNT:
     env.setdefault("PULKA_SIM_SIGN_IN", "early")    # an access from before the account was asked for, then approvals
+if MESSAGES:
+    env.setdefault("PULKA_SIM_MESSAGES", "new")
 
 if CONSOLE:
     env.setdefault("PULKA_SIM_PEER", "switch2")
@@ -531,6 +537,7 @@ JOURNAL_BUDGET = {
     "console": (300, 20000, None, None),
     "signin": (250, 16000, None, None),
     "account": (250, 16000, None, None),
+    "messages": (300, 20000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -810,6 +817,7 @@ if ACCOUNT:
     shot("02_limited")           # what this access may read, and signing in again for the rest
     key("Escape")
     line = "Sign in to Demo shelf again to see your account there"
+    key("Escape")                # the rail: on the Catalogue itself, Ⓨ searches
     key("y")                     # the bell
     go_to(line)
     shot("03_bell")
@@ -818,6 +826,7 @@ if ACCOUNT:
     if "account" not in asked():
         fail(f"signed in again, servers.json does not say the account was asked for ({asked()})")
     shot("04_signed_in_again")   # back on the Catalogue
+    key("Right")
     key("Return")
     go_to("My account")
     key("Return")
@@ -829,6 +838,49 @@ if ACCOUNT:
     key("Return")
     time.sleep(1)
     shot("06_server")
+    finish()
+
+# The "messages" scenario: one not read, from the bell; an answer to it, one
+# removed, and the account's line in Preferences.
+if MESSAGES:
+    line = "Messages to read on Demo shelf"
+    time.sleep(3)                # Home reads the server
+    key("y")                     # the bell
+    go_to(line)
+    shot("01_bell")
+    key("Return")
+    time.sleep(1.5)
+    shot("02_messages")
+    key("Return")                # it opens on the line to write one
+    time.sleep(0.5)
+    subprocess.run(["xdotool", "type", "--delay", "40", "It works now, thank you"], env=env)
+    key("Return")
+    time.sleep(1.5)
+    shot("03_sent")
+    if "message sent" not in journal_text():
+        fail("the message was not sent")
+    key("Up")
+    key("x")                     # the one just written, taken out of this view
+    shot("04_remove")
+    key("Right")
+    key("Return")
+    time.sleep(1)
+    key("Up", 2)
+    shot("05_important")
+    key("Escape")
+    time.sleep(1)
+    key("y")
+    if line in journal_text().split("message sent")[-1]:
+        fail("read, the messages are still on the bell")
+    shot("06_bell_read")
+    key("Escape")
+    key("Down", 4)               # Preferences
+    key("Right")
+    go_to("My account", "Down", 60)
+    shot("07_preferences")
+    key("Return")
+    time.sleep(1.5)
+    shot("08_account")
     finish()
 
 if PEERS:

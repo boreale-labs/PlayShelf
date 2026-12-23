@@ -7,17 +7,21 @@
 #include <mutex>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <aurore.hpp>
 #include <aurore/cadran/util/text.hpp>
 
 #include "action/insights.hpp"
 #include "action/library_flow.hpp"
+#include "action/notices.hpp"
 #include "action/pairing_flow.hpp"
 #include "activity/server_account_activity.hpp"
 #include "activity/server_info_activity.hpp"
+#include "activity/server_messages_activity.hpp"
 #include "kit_text.hpp"
 #include "lantern_app/account.hpp"
+#include "lantern_app/messages.hpp"
 #include "lantern_app/platform.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -31,6 +35,13 @@ namespace
 // picture at once on the next screen.
 std::mutex                                  s_lock;
 std::map<std::string, server_space::Server> s_known;
+
+// The last message said read on each server, by its id. UI thread only.
+std::map<std::string, std::string> s_read;
+
+// Seconds between two looks for new messages while their screen is open: no
+// stream of the server's events is kept (SPEC.md § 18).
+constexpr int LOOK_EVERY = 45;
 
 server_space::Server known(const library::Server& server)
 {
@@ -63,19 +74,27 @@ void changed_to(const library::Server& server, const Changed& changed, bool sign
     library_flow::load(current(server), [](const std::shared_ptr<const library_flow::Loaded>&, const std::string&) { insights::refresh(); });
 }
 
-// The games the server gave only the title id of, by their name in its
-// catalogue (`data`, null when it was not read).
-void name_games(server_space::Account* account, const library_flow::Loaded* data)
+// A game the server gave only the title id of, by its name in its catalogue
+// (`data`, null when it was not read).
+void name_game(std::string* subject, const library_flow::Loaded* data)
 {
-    if (!account->activity || !data) return;
-    for (server_space::Activity& a : *account->activity) {
-        if (a.subject.size() != 16) continue;
-        std::string id = a.subject;
-        for (char& c : id) c = (char)std::toupper((unsigned char)c);
-        for (const library::Title& t : data->titles)
-            if (!t.name.empty() && title_id::text(t.id) == id) a.subject = t.name;
-    }
+    if (!data || subject->size() != 16) return;
+    std::string id = *subject;
+    for (char& c : id) c = (char)std::toupper((unsigned char)c);
+    for (const library::Title& t : data->titles)
+        if (!t.name.empty() && title_id::text(t.id) == id) {
+            *subject = t.name;
+            return;
+        }
 }
+
+void name_games(server_space::ConversationReply* reply, const library_flow::Loaded* data)
+{
+    for (server_space::Message& m : reply->conversation.messages) name_game(&m.about, data);
+}
+
+// Whether this console may read its messages, or could by signing in again.
+bool has_messages(const library_flow::Loaded* data) { return data && data->fetch.messages; }
 }   // namespace
 
 void open(const library::Server& server, Changed changed)
@@ -86,7 +105,8 @@ void open(const library::Server& server, Changed changed)
     service.load   = [server, data = library_flow::loaded(server.id)]() {
         lantern_app::Platform      platform;
         server_space::AccountReply reply = lantern_app::read_account(current(server), platform.env(), platform.store());
-        name_games(&reply.account, data.get());
+        if (reply.account.activity)
+            for (server_space::Activity& a : *reply.account.activity) name_game(&a.subject, data.get());
         return reply;
     };
     service.sign_out = [server]() {
@@ -108,7 +128,69 @@ void open(const library::Server& server, Changed changed)
         pairing_flow::forget(server);
         changed_to(server, changed, false);
     };
+    if (has_messages(library_flow::loaded(server.id).get()))
+        service.open_messages = [server, changed]() { open_messages(server, changed); };
     aurore::Application::pushActivity(new ServerAccountActivity(std::move(service)));
+}
+
+void choose()
+{
+    std::vector<library::Server> signed_in = library::load_servers();
+    std::erase_if(signed_in, [](const library::Server& s) { return s.uid.empty(); });
+    klog::debug("account", "account asked for: {} server(s) signed in to", signed_in.size());
+    if (signed_in.empty()) return;
+    if (signed_in.size() == 1) return open(signed_in.front());
+    std::vector<ui::Choice> lines;
+    for (const library::Server& s : signed_in) lines.emplace_back(s.name, [s]() { open(s); }, "server");
+    ui::pick_actions(kit_text::str("account/title"), lines);
+}
+
+void open_messages(const library::Server& server, Changed changed)
+{
+    klog::info("account", "messages of a server opened");
+    ServerMessagesActivity::Service service;
+    service.server = known(server);
+    service.every  = LOOK_EVERY;
+    const auto pages = std::make_shared<lantern_app::MessagePages>();
+    const auto data  = library_flow::loaded(server.id);
+    const auto read  = [server, pages, data](const std::string& before) {
+        lantern_app::Platform           platform;
+        server_space::ConversationReply reply = lantern_app::read_messages(current(server), platform.env(), platform.store(), *pages, before);
+        name_games(&reply, data.get());
+        return reply;
+    };
+    service.load  = [read]() { return read(""); };
+    service.older = read;
+    service.send  = [server, data](const server_space::Draft& draft) {
+        lantern_app::Platform   platform;
+        server_space::SendReply reply = lantern_app::send_message(current(server), platform.env(), platform.store(), draft);
+        name_game(&reply.message.about, data.get());
+        return reply;
+    };
+    service.mark_read = [server](const std::string& id) {
+        lantern_app::Platform platform;
+        const bool            done = lantern_app::mark_read(current(server), platform.env(), platform.store(), id);
+        if (done)
+            aurore::sync([server, id]() {
+                s_read[server.id] = id;
+                notices::resolved(std::string(pairing_flow::MESSAGES_NOTICE) + server.id);
+            });
+        return done;
+    };
+    service.remove = [server](const std::string& id, std::string* why) {
+        lantern_app::Platform platform;
+        return lantern_app::remove_message(current(server), platform.env(), platform.store(), id, why);
+    };
+    service.sign_in_again = [server, changed]() { sign_in_again(server, changed); };
+    aurore::Application::pushActivity(new ServerMessagesActivity(std::move(service)));
+}
+
+int unread(const library::Server& server)
+{
+    const auto data = library_flow::loaded(server.id);
+    if (!data || !data->fetch.messages || server.uid.empty()) return 0;
+    const auto it = s_read.find(server.id);
+    return it != s_read.end() && it->second == data->fetch.newest_message ? 0 : data->fetch.unread;
 }
 
 void open_server(const library::Server& server, Changed changed)
@@ -127,6 +209,10 @@ void open_server(const library::Server& server, Changed changed)
     };
     if (const auto data = library_flow::loaded(server.id); data && data->fetch.account)
         service.open_account = [server, changed]() { open(server, changed); };
+    if (has_messages(library_flow::loaded(server.id).get())) {
+        service.open_messages = [server, changed]() { open_messages(server, changed); };
+        service.unread        = unread(server);
+    }
     aurore::Application::pushActivity(new ServerInfoActivity(std::move(service)));
 }
 

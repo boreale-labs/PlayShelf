@@ -101,6 +101,7 @@ void forget(const library::Server& server)
     const bool  saved = library::save_servers(all, &why);
     if (!saved) klog::error("pairing", "signed out, servers.json not saved: {}", why);
     notices::resolved(std::string(ACCOUNT_NOTICE) + server.id);
+    notices::resolved(std::string(MESSAGES_NOTICE) + server.id);
 }
 
 }   // namespace pairing_flow

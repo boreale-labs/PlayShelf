@@ -8,6 +8,7 @@
 
 #include <lantern/activity.hpp>
 
+#include "lantern_app/answers.hpp"
 #include "library/catalog.hpp"
 #include "util/klog.hpp"
 
@@ -17,28 +18,8 @@ namespace
 {
 using server_space::Got;
 
-// The scopes whose absence hides something Pulka shows. Not "messages": it has
-// no screen for them yet.
-constexpr std::string_view SHOWN[] = { "library", "saves", "cheats", "requests", "account" };
-
-std::string text(const lantern::String& s) { return std::string(std::string_view(s)); }
-
-Got got_of(const Connected& c)
-{
-    switch (c.status) {
-        case Status::Ok: return Got::OK;
-        case Status::NotPaired:
-        case Status::Closed: return Got::SIGNED_OUT;
-        default: return c.unreachable ? Got::UNREACHABLE : Got::FAILED;
-    }
-}
-
-Got got_of(const lantern::Error& e)
-{
-    if (session_closed(e)) return Got::SIGNED_OUT;
-    if (unreachable(e)) return Got::UNREACHABLE;
-    return e.status() == 403 ? Got::NOT_ALLOWED : Got::FAILED;
-}
+// The scopes whose absence hides something Pulka shows.
+constexpr std::string_view SHOWN[] = { "library", "saves", "cheats", "requests", "account", "messages" };
 
 int age_of(const std::optional<lantern::RatingCap>& cap) { return cap && cap->age ? (int)std::min<uint64_t>(*cap->age, 99) : 0; }
 
@@ -168,7 +149,7 @@ server_space::AccountReply read_account(const library::Server& server, Env& env,
             SHOWN, [&](std::string_view s) { return has_scope(d.scopes, s) && !has_scope(d.device.scopes, s); });
         read_lists(*c.client, &a);
     } else {
-        a.limited = may_gain_account(server, *c.client);
+        a.limited = may_gain_account(server, *c.client) || may_gain_messages(server, *c.client);
     }
     klog::info("lantern", "account read, signing in again would show more: {}", a.limited);
     return r;

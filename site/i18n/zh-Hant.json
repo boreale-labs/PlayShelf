@@ -42,7 +42,7 @@
   "f_lan_title": "在你的網路中找到",
   "f_lan_text": "「{{app:library/discover}}」會列出你網路中的 Lantern 伺服器；一台伺服器可以同時有家中位址和網際網路位址。",
   "f_services_title": "Lantern 伺服器的更多功能",
-  "f_services_text": "把金手指安裝到 Atmosphère 讀取的位置，把存檔備份到伺服器並還原，還能向伺服器請求想要的遊戲。還能檢視你在伺服器上的帳戶：你的裝置和最近活動。",
+  "f_services_text": "把金手指安裝到 Atmosphère 讀取的位置，把存檔備份到伺服器並還原，還能向伺服器請求想要的遊戲。還能檢視你在伺服器上的帳戶：你的裝置和最近活動。還能與伺服器管理者互傳訊息。",
   "f_titles_title": "離線顯示名稱和圖示",
   "f_titles_text": "SD 卡上的遊戲資訊資料庫，來自 CyberFoil-DB、NXMeta 和 Ghostland 或你自己的來源，每個資料包都以 SHA-256 驗證。",
   "f_library_title": "已安裝的遊戲",
