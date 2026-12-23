@@ -15,6 +15,7 @@
 #include "lantern_kit/platform.hpp"
 #include "lantern_kit/servers.hpp"
 #include "sim/sim_lantern.hpp"
+#include "sim/sim_server_saves.hpp"
 #include "sim/sim_demo.hpp"
 #include "titledb/store.hpp"
 #include "util/http.hpp"
@@ -122,6 +123,7 @@ void start()
     if (!lantern_kit::save_servers({ server() }, &why)) std::fprintf(stderr, "demo: no server (%s)\n", why.c_str());
     sys_patch();
     seed_console();
+    sim_server_saves::seed_console();
 }
 
 }   // namespace sim_demo

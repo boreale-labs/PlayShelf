@@ -11,10 +11,12 @@ WHOLE = (0, 0, 1280, 720)
 # A screen: (its part shown, the part a phone shows, where the whole would be
 # too small to read), each (x, y, width, height).
 SCREENS = {
-    "home": (WHOLE, (96, 84, 632, 552)),
+    "home": (WHOLE, (100, 380, 460, 272)),
     "catalogue": (WHOLE, (150, 205, 505, 441)),
     "game_sheet": (WHOLE, (60, 96, 632, 552)),
     "downloads": (WHOLE, (108, 92, 632, 552)),
+    "paused": (WHOLE, (110, 224, 560, 230)),
+    "saves": (WHOLE, (214, 408, 600, 236)),
     "library": (WHOLE, (96, 84, 632, 552)),
     "preferences": (WHOLE, (96, 84, 632, 552)),
     "sign_in": ((52, 86, 1176, 432), (64, 172, 740, 336)),

@@ -12,8 +12,8 @@ screens in the light theme).
 The console is the smoke test's (tools/web_smoke.py): the same moment (the
 footer's clock too), the focus still, the demo library server, no Christmas
 decor whatever the day. Four of its games are queued on the way, on a slow
-network, so the Downloads show one installed, one coming in and two waiting. The
-badge says the last release's version (.release-please-manifest.json), "dev"
+network, so the Downloads show one installed, one coming in and two waiting, then
+all on pause. The badge says the last release's version (.release-please-manifest.json), "dev"
 before the first one: no picture shows a version nobody can install.
 
 A tab is taken with the focus in its page: on the sidebar, it is open and
@@ -52,6 +52,7 @@ FIXED = f"now={NOW}&still_focus=1&no_festive=1&tab=catalogue"
 # The demo server's speed, in KB/s: its games are about 0.2 MB, so one stays in progress while its picture is taken.
 SPEED = 10
 START_S = 120
+SAVES_SHEET = (154, 646)   # the top and bottom of the saves' sheet, for Moss & Mortar (source/sim/sim_server_saves.cpp)
 TRIES = 3
 # The sidebar's icons, closed: the middle of each tab's on the canvas.
 RAIL = {"home": 116, "library": 172, "catalogue": 228, "downloads": 284, "preferences": 352, "about": 408}
@@ -98,27 +99,42 @@ def version():
     return "dev" if last == "0.0.0" else last
 
 
-def rail(page):
-    """The tab whose icon the closed sidebar highlights; None when it is open
-    or there is none. Beside each icon, the highlight's colour or the
-    sidebar's; to the right of the closed sidebar, neither a highlight."""
-    points = page.evaluate("""(rows) => {
+def pixels(page, points):
+    """The colours of the canvas at `points`, (x, y) each."""
+    return page.evaluate("""(points) => {
         const c = document.createElement('canvas');
         c.width = 1280;
         c.height = 720;
         const g = c.getContext('2d');
         g.drawImage(canvas, 0, 0, 1280, 720);
-        const at = (x, y) => Array.from(g.getImageData(x, y, 1, 1).data.slice(0, 3));
-        return rows.map((y) => [at(30, y + 18), at(90, y + 18)]);
-    }""", list(RAIL.values()))
+        return points.map(([x, y]) => Array.from(g.getImageData(x, y, 1, 1).data.slice(0, 3)));
+    }""", [list(p) for p in points])
 
-    def apart(a, b):
-        return sum(abs(x - y) for x, y in zip(a, b))
+
+def apart(a, b):
+    return sum(abs(x - y) for x, y in zip(a, b))
+
+
+def rail(page):
+    """The tab whose icon the closed sidebar highlights; None when it is open
+    or there is none. Beside each icon, the highlight's colour or the
+    sidebar's; to the right of the closed sidebar, neither a highlight."""
+    colours = pixels(page, [(x, y + 18) for y in RAIL.values() for x in (30, 90)])
+    points = list(zip(colours[::2], colours[1::2]))
     plain = [sorted(p[0][i] for p in points)[len(points) // 2] for i in range(3)]
     marked = [(name, p) for name, p in zip(RAIL, points) if apart(p[0], plain) > 15]
     if len(marked) != 1 or apart(*marked[0][1]) <= 15:
         return None
     return marked[0][0]
+
+
+def saves_sheet(page):
+    """Whether the sheet of the saves is the one its cut is made for: its top
+    and bottom edges where they are for a game with three copies on the server
+    (the demo's others have fewer, so a shorter sheet)."""
+    top, bottom = SAVES_SHEET
+    above, head, foot, below = pixels(page, [(640, y) for y in (top - 6, top + 6, bottom - 6, bottom + 6)])
+    return apart(above, head) > 15 and apart(foot, below) > 15 and apart(head, foot) <= 15
 
 
 def start(browser, base, lang, theme, more, frozen):
@@ -166,8 +182,25 @@ def take(browser, base, lang, theme, out):
     try:
         press(page, "right")
         shot(page, "catalogue")
-        # Each tab from the sidebar, and into its page.
-        for name, steps in (("library", "left.up.right"), ("home", "left.up.right"), ("preferences", "left.down*4.right")):
+        # The server's menu, its line about the saves, then the third game that has some;
+        # back to the menu's button.
+        press(page, "a")
+        settle(page, 0.8)
+        press(page, "down*6.a")
+        settle(page, 2)   # read from the server
+        press(page, "down*2.a")
+        end = time.time() + 8
+        settle(page)
+        while not saves_sheet(page) and time.time() < end:
+            settle(page, 0.5)
+        if not saves_sheet(page):
+            raise Wrong("saves: another line, or another game")
+        shot(page, "saves")
+        press(page, "b*2")
+        settle(page, 0.8)
+        # Each tab from the sidebar, and into its page; Home down to its row of
+        # ideas for the evening, below the games played last.
+        for name, steps in (("library", "left.up.right"), ("home", "left.up.right.down*3"), ("preferences", "left.down*4.right")):
             press(page, steps)
             shot(page, name)
         press(page, "left.up*2.right.down.a")
@@ -188,6 +221,9 @@ def take(browser, base, lang, theme, out):
             raise Wrong("game_sheet: the demo game was not installed")
         # Its toast gone (3 s), the next one well under way.
         shot(page, "downloads", 5.5)
+        # All of them on pause.
+        press(page, "x")
+        shot(page, "paused", 4)
     finally:
         page.context.close()
 
