@@ -97,7 +97,7 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' 
 # The home page's walk from the server to the console: its steps' screens, in order.
 WAY = ["catalogue", "game_sheet", "downloads", "library"]
 # What else it does, a line each, with the page of the documentation about it.
-MORE = {"saves": "servers", "messages": "servers", "homebrew": "servers", "ha": "home-assistant", "look": "themes"}
+MORE = {"homebrew": "servers", "messages": "servers", "ha": "home-assistant", "look": "themes"}
 FAQ = ["what", "own", "cfw", "switch2", "https", "name"]
 # Until the first release, where it stands: what works, what is under way
 # and what comes next, as the README's warning says it.
@@ -470,8 +470,9 @@ def json_ld(data):
 
 
 def home_title(t):
-    """The home page's title, which the share image says too (boreale-site's tools/share_images.py)."""
-    return f"Pulka — {t('hero_title', escape=False)}"
+    """The home page's title in the browser's tab, a search and a shared link: Pulka's tagline, which the
+    share image says too (boreale-site's tools/share_images.py). The page itself opens on `hero_title`."""
+    return f"Pulka — {t('tagline', escape=False)}"
 
 
 def page(t, lang, to_root, path, title, body, description=None, body_class="", full_title=None, structured=(),
@@ -613,7 +614,7 @@ def home_install(t, home):
         <h2>{t('soon_title')}</h2>
         <div class="section-head"><p>{t('soon_text')}</p>
           <p class="actions"><a class="button" href="{REPO_URL}">{t('follow_cta')}</a>
-            <a class="button" href="{SITE_URL}releases.atom">{t('releases_feed')}</a></p></div>
+            <a class="button feed" href="{SITE_URL}releases.atom">{t('releases_feed')}</a></p></div>
       </div>
       <ol class="road">
 {road}
@@ -624,7 +625,8 @@ def home_install(t, home):
 
 def home_body(t, lang, to_root, assets):
     """The home page under its opening: what to know first, the way of a game
-    from the server to the console, what it does for you, what it works with,
+    from the server to the console, what it does for you (a download that goes
+    on, one's saves, an idea for tonight, the sign-in), what it works with,
     where it stands, the questions, and the way in again."""
     home = f"{to_root}{lang_dir(lang)}"
     picture = lambda name, **options: shot(t, lang, to_root, name, assets, **options)
@@ -650,17 +652,30 @@ def home_body(t, lang, to_root, assets):
       </ol>
     </section>
 
-    <section class="section split middle">
+    <section class="section split flip middle">
+      <div class="section-head"><h2>{t('resume_title')}</h2><p>{t('resume_text')}</p></div>
+      {picture('paused')}
+    </section>
+
+    <section id="saves" class="section">
+      <div class="split middle">
+        <div class="section-head"><h2>{t('saves_title')}</h2><p>{t('saves_text')}</p></div>
+        {picture('saves')}
+      </div>
+      {landscape.facts(((t(f"saves_{key}"), t(f"saves_{key}_text")) for key in ("keep", "back", "old")), phone="swipe")}
+    </section>
+
+    <section class="section split flip middle">
       <div class="section-head"><h2>{t('stands_title')}</h2><p>{t('stands_text')}</p></div>
       {picture('home')}
     </section>
 
     <section class="section">
-      <div class="split flip middle">
+      <div class="split middle">
         <div class="section-head"><h2>{t('safe_title')}</h2><p>{t('safe_text')}</p></div>
         {picture('sign_in')}
       </div>
-      {landscape.facts((t(f"safe_{key}"), t(f"safe_{key}_text")) for key in ("encrypted", "checked", "private"))}
+      <div class="guarantees">{landscape.rows(((t(f"safe_{key}"), t(f"safe_{key}_text")) for key in ("encrypted", "checked", "private")), phone="fold")}</div>
     </section>
 
     <section id="servers" class="section split">
@@ -670,7 +685,7 @@ def home_body(t, lang, to_root, assets):
     </section>
 
     <section class="section more">
-      <div class="section-head"><h2>{t('more_title')}</h2><p>{t('more_text')}</p></div>
+      <h2>{t('more_title')}</h2>
       {more}
     </section>
 
@@ -949,7 +964,7 @@ def software(t, lang, version, url):
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "image": f"{SITE_URL}assets/social/{lang}.jpg",
         "screenshot": [f"{SITE_URL}assets/{screenshot(lang, s)}" for s in WAY],
-        "featureList": [t(f"{key}_text", escape=False) for key in ("way_1", "way_2", "way_3", "way_4", "stands", "safe")],
+        "featureList": [t(f"{key}_text", escape=False) for key in ("way_1", "way_2", "way_3", "way_4", "resume", "saves", "stands", "safe")],
         "inLanguage": [hl for _, _, _, hl in LANGUAGES],
         "author": {"@type": "Person", "name": "JigSawFr", "url": "https://github.com/JigSawFr"},
         "sameAs": [REPO_URL],

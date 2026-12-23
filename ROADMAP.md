@@ -16,7 +16,7 @@ Pulka is **coming soon**: there is no release to install yet. The same
 three steps are on the [website](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme)
 (keep them in step with `ROADMAP` in `tools/build_site.py`).
 
-- **Done**: the catalogue, the downloads and the title database, working in the
+- **Done**: the catalogue, the downloads and the copies of your saves, working in the
   [web simulator](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme).
 - **In progress**: checking them on a real console.
 - **Next**: a first release you can install.

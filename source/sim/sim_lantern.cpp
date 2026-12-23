@@ -23,6 +23,7 @@
 #include "sim/sim_demo.hpp"
 #include "sim/sim_lantern_telemetry.hpp"
 #include "sim/sim_rich_messages.hpp"
+#include "sim/sim_server_saves.hpp"
 #include "util/paths.hpp"
 #include "util/sha256.hpp"
 
@@ -200,7 +201,7 @@ std::string handshake_without_account(const std::string& text)
 // The rights of an access, and of the account (which `old` ones do not have all of).
 nlohmann::json rights(bool backups)
 {
-    nlohmann::json out = { "library", "account", "messages" };
+    nlohmann::json out = { "library", "saves", "account", "messages" };
     if (backups) out.push_back("app_backups");
     return out;
 }
@@ -218,6 +219,7 @@ std::string handshake_with_backups(const std::string& text, bool may)
     auto doc = nlohmann::json::parse(text, nullptr, false);
     if (!doc.is_object()) return text;
     doc["features"]["app_backups"] = may ? 1 : 0;
+    doc["features"]["saves"]       = 1;
     doc["account"]["scopes"]       = rights(may);
     if (may) doc["limits"].update({ { "app_backup_size", 8388608 }, { "app_backups_kept", 10 }, { "app_backups_new", backups_mode() != "closed" } });
     if (messages_mode() == "rich") doc["limits"].update(rich::limits());
@@ -562,6 +564,12 @@ class DemoTransport final : public lantern::Transport
         if (constexpr std::string_view backups = "/api/lantern/v1/app-backups"; path.starts_with(backups)) {
             const Answer a = may_back_up ? backups_answer(r, path.substr(backups.size())) : problem(403, "forbidden");
             return answer(h, a.status, a.body, a.status >= 400 ? "application/problem+json" : a.body.starts_with("{") ? "application/json" : "application/octet-stream");
+        }
+        if (constexpr std::string_view saves = "/api/lantern/v1/saves"; path.starts_with(saves)) {
+            const std::string rest = path.substr(saves.size());
+            const auto        a = early ? sim_server_saves::Answer{ 403, "{\"status\": 403, \"code\": \"forbidden\"}" } : sim_server_saves::answer(r, rest);
+            const bool        archive = a.status == 200 && !rest.empty();
+            return answer(h, a.status, a.body, a.status >= 400 ? "application/problem+json" : archive ? "application/zip" : "application/json");
         }
         if (constexpr std::string_view shared = "/api/lantern/v1/telemetry"; telemetry::offered() && !early && path.starts_with(shared)) {
             const std::string sent(reinterpret_cast<const char*>(r.body.data()), r.body.size());

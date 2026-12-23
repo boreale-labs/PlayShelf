@@ -1529,10 +1529,10 @@ if ATLAS:
     key("Return")
     time.sleep(3)
     shot("01_game_atlas")
-    key("Down", 3)               # down the Overview, to its series row
+    key("Down", 4)               # down the Overview, to its series row
     time.sleep(1)
     shot("02_game_series")
-    key("Up", 3)
+    key("Up", 4)
     key("r", 3)                  # R three times: Updates, Add-ons, Details
     time.sleep(1)
     key("Down", 4)

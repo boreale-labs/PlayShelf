@@ -12,8 +12,8 @@ screens in the light theme).
 The console is the smoke test's (tools/web_smoke.py): the same moment (the
 footer's clock too), the focus still, the demo library server, no Christmas
 decor whatever the day. Four of its games are queued on the way, on a slow
-network, so the Downloads show one installed, one coming in and two waiting. The
-badge says the last release's version (.release-please-manifest.json), "dev"
+network, so the Downloads show one installed, one coming in and two waiting, then
+all on pause. The badge says the last release's version (.release-please-manifest.json), "dev"
 before the first one: no picture shows a version nobody can install.
 
 A tab is taken with the focus in its page: on the sidebar, it is open and
@@ -52,6 +52,12 @@ FIXED = f"now={NOW}&still_focus=1&no_festive=1&tab=catalogue"
 # The demo server's speed, in KB/s: its games are about 0.2 MB, so one stays in progress while its picture is taken.
 SPEED = 10
 START_S = 120
+# The top and bottom of three sheets: the server's menu once it has said what it
+# offers (a shorter one before), the games with a save, four of them, then the
+# copies of Moss & Mortar's (source/sim/sim_server_saves.cpp).
+SERVER_MENU = (72, 646)
+SAVES_LIST = (300, 646)
+SAVES_SHEET = (154, 646)
 TRIES = 3
 # The sidebar's icons, closed: the middle of each tab's on the canvas.
 RAIL = {"home": 116, "library": 172, "catalogue": 228, "downloads": 284, "preferences": 352, "about": 408}
@@ -91,6 +97,16 @@ def logged(page, text, seconds):
     return False
 
 
+def waited(page, there, seconds=60):
+    """Waits for `there(page)`, and says whether it came."""
+    end = time.time() + seconds
+    while not there(page):
+        if time.time() > end:
+            return False
+        time.sleep(0.25)
+    return True
+
+
 def version():
     """The last release's, for the header's badge; "dev" before the first one."""
     with open(".release-please-manifest.json", encoding="utf-8") as f:
@@ -98,27 +114,61 @@ def version():
     return "dev" if last == "0.0.0" else last
 
 
-def rail(page):
-    """The tab whose icon the closed sidebar highlights; None when it is open
-    or there is none. Beside each icon, the highlight's colour or the
-    sidebar's; to the right of the closed sidebar, neither a highlight."""
-    points = page.evaluate("""(rows) => {
+def pixels(page, points):
+    """The colours of the canvas at `points`, (x, y) each."""
+    return page.evaluate("""(points) => {
         const c = document.createElement('canvas');
         c.width = 1280;
         c.height = 720;
         const g = c.getContext('2d');
         g.drawImage(canvas, 0, 0, 1280, 720);
-        const at = (x, y) => Array.from(g.getImageData(x, y, 1, 1).data.slice(0, 3));
-        return rows.map((y) => [at(30, y + 18), at(90, y + 18)]);
-    }""", list(RAIL.values()))
+        return points.map(([x, y]) => Array.from(g.getImageData(x, y, 1, 1).data.slice(0, 3)));
+    }""", [list(p) for p in points])
 
-    def apart(a, b):
-        return sum(abs(x - y) for x, y in zip(a, b))
+
+def apart(a, b):
+    return sum(abs(x - y) for x, y in zip(a, b))
+
+
+def rail(page):
+    """The tab whose icon the closed sidebar highlights; None when it is open
+    or there is none. Beside each icon, the highlight's colour or the
+    sidebar's; to the right of the closed sidebar, neither a highlight."""
+    colours = pixels(page, [(x, y + 18) for y in RAIL.values() for x in (30, 90)])
+    points = list(zip(colours[::2], colours[1::2]))
     plain = [sorted(p[0][i] for p in points)[len(points) // 2] for i in range(3)]
     marked = [(name, p) for name, p in zip(RAIL, points) if apart(p[0], plain) > 15]
     if len(marked) != 1 or apart(*marked[0][1]) <= 15:
         return None
     return marked[0][0]
+
+
+def sheet(page, edges, seconds=60):
+    """Waits for the sheet whose top and bottom are at `edges`, and says
+    whether it came: not the box that waits for the server, which A closes,
+    nor a sheet with fewer lines, which is shorter. Read to the right of the
+    covers: under the veil, one can be nearly the dark theme's sheet."""
+    top, bottom = edges
+    end = time.time() + seconds
+    while True:
+        above, head, foot, below = pixels(page, [(1040, y) for y in (top - 6, top + 6, bottom - 6, bottom + 6)])
+        if apart(above, head) > 15 and apart(foot, below) > 15 and apart(head, foot) <= 15:
+            return True
+        if time.time() > end:
+            return False
+        time.sleep(0.25)
+
+
+def asked(page):
+    """Whether a question is up: a box in the middle, whatever its height."""
+    outside, inside, end, beyond = pixels(page, [(x, 360) for x in (270, 290, 990, 1010)])
+    return apart(outside, inside) > 15 and apart(end, beyond) > 15
+
+
+def signing_in(page):
+    """Whether the sign-in is up, its card on the left and no question over it."""
+    ground, card = pixels(page, [(60, 360), (90, 360)])
+    return apart(ground, card) > 15 and not asked(page)
 
 
 def start(browser, base, lang, theme, more, frozen):
@@ -165,9 +215,31 @@ def take(browser, base, lang, theme, out):
     page = start(browser, base, lang, theme, f"speed={SPEED}", frozen=True)
     try:
         press(page, "right")
+        # The server's menu, its line about the saves, then the third game that has some;
+        # back to the menu's button. The menu does not change while it is open: on a slow
+        # machine, opened again until the server has answered.
+        end = time.time() + 60
+        press(page, "a")
+        while not sheet(page, SERVER_MENU, 2):
+            if time.time() > end:
+                raise Wrong("saves: the server's menu without them")
+            press(page, "b")
+            settle(page, 1)
+            press(page, "a")
+        settle(page, 0.8)
+        press(page, "down*6.a")
+        if not sheet(page, SAVES_LIST):
+            raise Wrong("saves: not the list of the games with a save")
+        settle(page, 0.8)
+        press(page, "down*2.a")
+        if not sheet(page, SAVES_SHEET):
+            raise Wrong("saves: another game's")
+        shot(page, "saves")
+        press(page, "b")
         shot(page, "catalogue")
-        # Each tab from the sidebar, and into its page.
-        for name, steps in (("library", "left.up.right"), ("home", "left.up.right"), ("preferences", "left.down*4.right")):
+        # Each tab from the sidebar, and into its page; Home down to its row of
+        # ideas for the evening, below the games played last.
+        for name, steps in (("library", "left.up.right"), ("home", "left.up.right.down*3"), ("preferences", "left.down*4.right")):
             press(page, steps)
             shot(page, name)
         press(page, "left.up*2.right.down.a")
@@ -188,13 +260,25 @@ def take(browser, base, lang, theme, out):
             raise Wrong("game_sheet: the demo game was not installed")
         # Its toast gone (3 s), the next one well under way.
         shot(page, "downloads", 5.5)
+        # All of them on pause.
+        press(page, "x")
+        shot(page, "paused", 4)
     finally:
         page.context.close()
 
     page = start(browser, base, lang, theme, "sign_in=pending", frozen=False)
     try:
+        # The server's answer brings the question: pressed before it, the
+        # keys go to the screen under it, and it comes over the sign-in.
+        if not waited(page, asked):
+            raise Wrong("sign_in: no question to sign in")
+        settle(page, 0.8)
         press(page, "right.a")
+        if not waited(page, signing_in, 20):
+            raise Wrong("sign_in: not the sign-in's screen")
         shot(page, "sign_in")
+        if not signing_in(page):
+            raise Wrong("sign_in: something came over it")
     finally:
         page.context.close()
 
