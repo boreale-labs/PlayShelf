@@ -29,9 +29,9 @@
 .way p { color: var(--muted); }
 /* A phone: a row to swipe through, the next step showing at its edge. */
 @media (max-width: 759px) {
-  .way { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(84%, 420px); gap: 16px; margin-inline: calc(var(--gutter-l) * -1) calc(var(--gutter-r) * -1); padding: 2px var(--gutter-r) 40px var(--gutter-l); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter-l) var(--gutter-r); scrollbar-width: none; }
+  .way { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(84%, 420px); gap: 16px; margin-inline: calc(var(--gutter-l) * -1) calc(var(--gutter-r) * -1); padding: 2px var(--gutter-r) 16px var(--gutter-l); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter-l) var(--gutter-r); scrollbar-width: none; }
   .way::-webkit-scrollbar { display: none; }
-  .way > li { grid-template-rows: auto 1fr; gap: 20px; scroll-snap-align: start; }
+  .way > li { grid-template-rows: auto 1fr; gap: 24px; scroll-snap-align: start; }
   .way .shot { order: -1; }
 }
 /* site.js: one console, its screen the chosen step's, the steps in a row under
@@ -69,7 +69,7 @@
 .road .road-now:not(:last-child)::after { background: repeating-linear-gradient(90deg, var(--muted) 0 6px, transparent 6px 14px); }
 @media (max-width: 760px) {
   .road { grid-template-columns: minmax(0, 1fr); }
-  .road li { padding: 0 0 30px 38px; }
+  .road li { padding: 0 0 18px 38px; }
   .road li:last-child { padding-bottom: 0; }
   .road li::before { top: 4px; }
   .road li:not(:last-child)::after { inset: 22px auto -4px 8px; width: 2px; height: auto; }
@@ -88,6 +88,7 @@
   .guarantees .rows > div { display: block; padding: 0; border: 0; }
   .guarantees dd { margin-top: 6px; }
 }
+@media (max-width: 600px) { .section > .guarantees { margin-top: 34px; } }   /* clear of the picture's buttons */
 /* The feed's button: the footer has it too, a phone does without this one. */
 @media (max-width: 600px) { .actions .feed { display: none; } }
 /* The rows whose name leads to the documentation. */

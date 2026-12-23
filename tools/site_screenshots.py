@@ -4,6 +4,8 @@ show (tools/site_shots.py), taken from the web simulator in headless Chromium in
 each language of the site, in the light and the dark theme, whole and as a phone
 shows them: <out-dir>/<language>/<screen>-<theme>.webp and
 <out-dir>/<language>/<screen>-phone-<theme>.webp, cut out of the 1280x720 canvas.
+Two of them are filmed too, a few silent seconds of the screen in use
+(site_shots.CLIPS: the same names in .mp4, with boreale-site's tools/clips.py and ffmpeg).
 tools/build_site.py uses them when SITE_SCREENSHOTS names <out-dir>; without
 them, the site has the English ones of images/screenshots/, which this
 script also makes (--png: images/screenshots/<screen>.png, from the English
@@ -43,9 +45,11 @@ import sys
 import threading
 import time
 
-import chromium_path
-import site_shots
-from playwright.sync_api import sync_playwright
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "library", "boreale-site", "tools"))
+import chromium_path  # noqa: E402
+import clips  # noqa: E402
+import site_shots  # noqa: E402
+from playwright.sync_api import sync_playwright  # noqa: E402
 
 NOW = 1791471600   # tools/web_smoke.py's
 FIXED = f"now={NOW}&still_focus=1&no_festive=1&tab=catalogue"
@@ -58,6 +62,9 @@ START_S = 120
 SERVER_MENU = (72, 646)
 SAVES_LIST = (300, 646)
 SAVES_SHEET = (154, 646)
+# The second download's bar: where it starts, just past where it stands until
+# the game itself begins to be written, and near its first package's end.
+SECOND_BAR = [(240, 304), (338, 304), (770, 304)]
 TRIES = 3
 # The sidebar's icons, closed: the middle of each tab's on the canvas.
 RAIL = {"home": 116, "library": 172, "catalogue": 228, "downloads": 284, "preferences": 352, "about": 408}
@@ -165,6 +172,14 @@ def asked(page):
     return apart(outside, inside) > 15 and apart(end, beyond) > 15
 
 
+def under_way(page):
+    """Whether the second download's game has begun to be written: on pause
+    before that, it would start again instead of going on. For about a
+    second: the demo's games are small, the rest then comes at once."""
+    start, begun, end = pixels(page, SECOND_BAR)
+    return apart(start, begun) <= 15 and apart(start, end) > 15
+
+
 def signing_in(page):
     """Whether the sign-in is up, its card on the left and no question over it."""
     ground, card = pixels(page, [(60, 360), (90, 360)])
@@ -200,7 +215,7 @@ def cut(page, box):
 
 def take(browser, base, lang, theme, out):
     """The screens in `lang` and `theme`, all of them or an exception."""
-    shots = {}
+    shots, films = {}, {}
 
     def press(page, steps):
         page.evaluate("(s) => runSteps(s)", steps)
@@ -211,6 +226,9 @@ def take(browser, base, lang, theme, out):
             raise Wrong(f"{name}: the sidebar is open, or on another tab ({rail(page)})")
         for phone, box in enumerate(site_shots.SCREENS[name]):
             shots[site_shots.file(name, theme, bool(phone))] = cut(page, box)
+
+    def film(page, name):
+        films[name] = clips.record(page, site_shots.CLIPS[name]["seconds"], site_shots.CLIPS[name]["steps"])
 
     page = start(browser, base, lang, theme, f"speed={SPEED}", frozen=True)
     try:
@@ -260,33 +278,45 @@ def take(browser, base, lang, theme, out):
             raise Wrong("game_sheet: the demo game was not installed")
         # Its toast gone (3 s), the next one well under way.
         shot(page, "downloads", 5.5)
-        # All of them on pause.
+        # All of them on pause, the second one where it can be taken up again.
+        if not waited(page, under_way, 30):
+            raise Wrong("paused: the second download never got going")
         press(page, "x")
         shot(page, "paused", 4)
+        film(page, "paused")
     finally:
         page.context.close()
 
-    page = start(browser, base, lang, theme, "sign_in=pending", frozen=False)
-    try:
-        # The server's answer brings the question: pressed before it, the
-        # keys go to the screen under it, and it comes over the sign-in.
-        if not waited(page, asked):
-            raise Wrong("sign_in: no question to sign in")
-        settle(page, 0.8)
-        press(page, "right.a")
-        if not waited(page, signing_in, 20):
-            raise Wrong("sign_in: not the sign-in's screen")
-        shot(page, "sign_in")
-        if not signing_in(page):
-            raise Wrong("sign_in: something came over it")
-    finally:
-        page.context.close()
+    # The picture of a sign-in that waits, then the clip of one approved.
+    for answer in ("pending", "ok"):
+        page = start(browser, base, lang, theme, f"sign_in={answer}", frozen=False)
+        try:
+            # The server's answer brings the question: pressed before it, the
+            # keys go to the screen under it, and it comes over the sign-in.
+            if not waited(page, asked):
+                raise Wrong("sign_in: no question to sign in")
+            settle(page, 0.8)
+            press(page, "right.a")
+            if not waited(page, signing_in, 20):
+                raise Wrong("sign_in: not the sign-in's screen")
+            if answer == "ok":
+                film(page, "sign_in")
+                continue
+            shot(page, "sign_in")
+            if not signing_in(page):
+                raise Wrong("sign_in: something came over it")
+        finally:
+            page.context.close()
 
     os.makedirs(os.path.join(out, lang), exist_ok=True)
     for name, data in shots.items():
         with open(os.path.join(out, lang, name), "wb") as f:
             f.write(data)
-    print(f"site screenshots: {lang} {theme}: {len(shots)} pictures", flush=True)
+    for name, frames in films.items():
+        for phone, box in enumerate(site_shots.SCREENS[name]):
+            clips.write(site_shots.played(name, frames), os.path.join(out, lang, site_shots.file(name, theme, bool(phone), clip=True)), box[2:], [(0, box)])
+    filmed = ", ".join(f"{name} {len(frames) / site_shots.CLIPS[name]['seconds']:.0f} fps" for name, frames in films.items())
+    print(f"site screenshots: {lang} {theme}: {len(shots)} pictures; {filmed}", flush=True)
 
 
 def run(base, lang, theme, out):

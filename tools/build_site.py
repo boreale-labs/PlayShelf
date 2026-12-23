@@ -348,11 +348,11 @@ def rewrite_links(body, source, lang, to_root, assets):
     return body
 
 
-def screenshot(lang, name, theme="light", phone=False):
+def screenshot(lang, name, theme="light", phone=False, clip=False):
     """The screenshot `name` under assets/: the console's in `lang` and
     `theme` when SITE_SCREENSHOTS has it, else the English one of
-    images/screenshots/, whole and in the light theme."""
-    file = site_shots.file(name, theme, phone)
+    images/screenshots/, whole and in the light theme. `clip`: the film of it."""
+    file = site_shots.file(name, theme, phone, clip)
     if SCREENSHOT_DIR and os.path.exists(os.path.join(SCREENSHOT_DIR, lang, file)):
         return f"images/screenshots/{lang}/{file}"
     return f"images/screenshots/{name}.png"
@@ -360,9 +360,10 @@ def screenshot(lang, name, theme="light", phone=False):
 
 def shot(t, lang, to_root, name, assets, **options):
     """A screen of the console in the page, in the visitor's theme, a phone's
-    own cut of it (tools/site_shots.py). landscape.shot()'s options."""
-    def address(theme, phone=False):
-        path = screenshot(lang, name, theme, phone)
+    own cut of it, the way to it in the simulator and, for the ones filmed, the
+    clip of it in use (tools/site_shots.py). landscape.shot()'s options."""
+    def address(theme, phone=False, clip=False):
+        path = screenshot(lang, name, theme, phone, clip)
         assets.add(path)
         return f"{to_root}assets/{path}"
 
@@ -371,6 +372,10 @@ def shot(t, lang, to_root, name, assets, **options):
         address("light"), t(f"shot_{name}_alt", escape=False), *site_shots.size(name),
         dark=address("dark") if localized else None,
         phone=(address("light", True), address("dark", True), *site_shots.size(name, True)) if localized else None,
+        clip=[address(theme, phone, clip=True) for phone in (False, True) for theme in site_shots.THEMES]
+        if localized and name in site_shots.CLIPS else None,
+        live=f"{to_root}simulator/?lang={lang}&{site_shots.LIVE[name]}" if name in site_shots.LIVE else None,
+        catalog={key: t(key) for key in ("shot_try", "shot_watch", "shot_stop")},
         **options)
 
 

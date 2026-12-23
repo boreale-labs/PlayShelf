@@ -161,8 +161,8 @@ jobs:
           retention-days: 14
 
   # The website's screenshots, each screen its pages show in each of its
-  # languages and in both themes, whole and as a phone shows it
-  # (tools/site_screenshots.py), from the simulator just built. SwiftShader
+  # languages and in both themes, whole and as a phone shows it, and two of
+  # them filmed in use (tools/site_screenshots.py), from the simulator just built. SwiftShader
   # draws them, on the processor: about 7 minutes for four at once, a language
   # in a theme each, so the 30 are shared between machines.
   screenshots:
@@ -178,17 +178,22 @@ jobs:
       # Playwright's version: Aurore's file, as above.
       - name: Playwright
         run: |
-          git submodule update --init --depth 1 library/aurore
+          git submodule update --init --depth 1 library/aurore library/boreale-site
           grep -E '^PLAYWRIGHT_VERSION=' library/aurore/tools/versions.env >> "$GITHUB_ENV"
           source <(grep -E '^PLAYWRIGHT_VERSION=' library/aurore/tools/versions.env)
           python3 -m venv "$RUNNER_TEMP/playwright"
-          "$RUNNER_TEMP/playwright/bin/pip" install -q "playwright==$PLAYWRIGHT_VERSION"
+          "$RUNNER_TEMP/playwright/bin/pip" install -q "playwright==$PLAYWRIGHT_VERSION" pillow
           sudo "$RUNNER_TEMP/playwright/bin/python" -m playwright install-deps chromium
           "$RUNNER_TEMP/playwright/bin/python" -m playwright install chromium
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: simulator
           path: build-web
+      # The clips (boreale-site's tools/clips.py).
+      - name: ffmpeg
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg
       - name: The website's screenshots
         timeout-minutes: 20
         run: |
@@ -327,7 +332,7 @@ jobs:
     permissions:
       contents: read
       pages: read   # asked by the reusable workflow
-    uses: boreale-labs/boreale-site/.github/workflows/site.yml@e589f515a24169a7372965cd3f0051bafc492d91 # main, library/boreale-site's commit
+    uses: boreale-labs/boreale-site/.github/workflows/site.yml@fe3d375887680cdbf099ec20fc9ec543b93a492b # main, library/boreale-site's commit
     with:
       library_only: true
       download_artifact: site
