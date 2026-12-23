@@ -161,7 +161,7 @@ static void test_fields()
     write_config(R"({"language": "xx", "theme": "blue", "text_size": "huge", "effects": "wild", "density": "tight", "rail": "gone",
                     "log_level": "trace", "log_max_kb": 100, "log_keep_files": 11,
                     "start_tab": "dashboard", "logs_keep": 7, "logs_keep_days": 2, "logs_keep_mb": 3,
-                    "update_via": "ftp", "dev_builds_order": "random", "export_format": 4, "library_view": "wall", "update_checked": "yesterday",
+                    "update_via": "ftp", "dev_builds_order": "random", "export_format": 4, "library_view": "wall", "home_chart": 7, "update_checked": "yesterday",
                     "update_snooze_version": "1.2.0", "update_snooze_until": "soon",
                     "support_reminded": "2026-13", "seen_version": "1234567890123456789012345678901234567890",
                     "connections": 9, "prefetch": 3, "screen_off_minutes": 31,
@@ -171,11 +171,19 @@ static void test_fields()
     CHECK(c.look.density == "auto" && c.look.rail == "auto");
     CHECK(c.start_tab == "home" && c.logs_keep == 20 && c.logs_keep_days == 0 && c.logs_keep_mb == 0);
     CHECK(c.log_level == "info" && c.log_max_kb == 512 && c.log_keep_files == 3);
-    CHECK(c.update_via.empty() && c.dev_builds_order == "newest" && c.export_format == 0 && c.library_view == "grid" && c.update_checked.empty());
+    CHECK(c.update_via.empty() && c.dev_builds_order == "newest" && c.export_format == 0 && c.library_view == "grid" && c.home_chart == "atlas/score" && c.update_checked.empty());
     CHECK(c.update_snooze_version.empty() && c.update_snooze_until.empty());
     CHECK(c.support_reminded.empty() && c.seen_version.empty() && c.connections == 4 && c.prefetch == 0 && c.screen_off_minutes == 0);
     // Only HTTPS, each once, in order.
     CHECK(c.title_sources == (std::vector<std::string>{ "https://b/m.json", "https://c/m.json" }));
+
+    // The chart of Home: another version's, or a source's this one does not have, is kept; one too long is not.
+    write_config(R"({"home_chart": "server/most-downloaded"})");
+    config::load();
+    CHECK(c.home_chart == "server/most-downloaded");
+    write_config("{\"home_chart\": \"" + std::string(config::MAX_HOME_CHART + 1, 'x') + "\"}");
+    config::load();
+    CHECK(c.home_chart == "atlas/score");
 
     // Hidden tabs: only the ones that can be, once each, in the sidebar's order; Home and Preferences stay.
     write_config(R"({"hidden_tabs": ["about", "home", "catalogue", "catalogue", "preferences", "nowhere", 7]})");
@@ -251,6 +259,7 @@ static void test_round_trip()
     c.dev_builds_order = "number";
     c.export_format = 3;
     c.library_view = "list";
+    c.home_chart = "atlas/gems";
     c.notices_read = { "new_games:0123abcd", "" };   // an empty key is dropped
     c.notices_acked = { "storage::2026-10-20" };
     c.notices_ack_remind = false;
@@ -280,7 +289,7 @@ static void test_round_trip()
     CHECK(c.update_via == "inplace" && c.update_daily && c.update_checked == "2026-10-24");
     CHECK(c.update_latest == "1.2.0" && c.update_snooze_version == "1.2.0" && c.update_snooze_until == "2026-11-01");
     CHECK(c.start_tab == "preferences" && c.logs_keep == 50 && c.logs_keep_days == 30 && c.logs_keep_mb == 5);
-    CHECK(!c.intro && !c.redraw_on_demand && c.dev_builds_order == "number" && c.export_format == 3 && c.library_view == "list" && !c.support_reminder && !look_extra::festive(c.look) && c.support_reminded == "2026-10-01");
+    CHECK(!c.intro && !c.redraw_on_demand && c.dev_builds_order == "number" && c.export_format == 3 && c.library_view == "list" && c.home_chart == "atlas/gems" && !c.support_reminder && !look_extra::festive(c.look) && c.support_reminded == "2026-10-01");
     CHECK(look_extra::appearance(c.look) == "native");
     CHECK(c.notices_read.size() == 1 && c.notices_read[0] == "new_games:0123abcd" && c.notices_acked == before.notices_acked);
     CHECK(!c.notices_ack_remind && !c.notices_others);

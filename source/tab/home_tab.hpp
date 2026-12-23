@@ -10,8 +10,9 @@
 // banners, games for the console's player (library/recommend: like the games
 // played most, in their series, by their studios, in their genres; each
 // with its reason) and the next ones in the console's series, the wishlist,
-// the games new on the servers, the servers' best known and most read lately
-// games (action/popular_flow), the month's releases (else the newest) and
+// the games new on the servers, a chart of the servers' games (the last one
+// looked at: action/charts_flow; Y on it, or its pill, opens them all:
+// activity/charts_activity), the month's releases (else the newest) and
 // the games coming out soon. A on a game: its page (action/game_page); X on
 // a suggestion: not interested (action/not_interested). With no server and no game, a welcome to add
 // a server or find one.
@@ -23,6 +24,7 @@
 #include <string>
 #include <vector>
 
+#include "action/charts_flow.hpp"
 #include "action/insights.hpp"
 #include "tab/tab_base.hpp"
 
@@ -53,21 +55,22 @@ class HomeTab : public TabBase
     void add_welcome();
     void add_hero(const insights::Snapshot& s);
     void add_tiles(const insights::Snapshot& s);
-    // `suggested`: picked for the player, X puts one away. `under`: a line
-    // beside the title.
-    void add_banners(const std::string& title, const std::vector<Pick>& picks, bool to_get, bool suggested = false,
-                     const std::string& under = "");
-    // `each`: anything more on each cover (an action).
+    void add_banners(const std::string& title, const std::vector<Pick>& picks, bool to_get);
+    // The first games of the chart to show.
+    void add_chart();
+    void open_charts();
+    // `each`: anything more on each cover (an action). `end`: a view at the
+    // end of the title's line.
     void add_covers(const std::string& title, const std::string& line, const std::vector<Pick>& picks,
                     const std::function<Detail(const Pick&)>& detail,
-                    const std::function<void(GameTile*, const Pick&)>& each = {});
+                    const std::function<void(GameTile*, const Pick&)>& each = {}, aurore::View* end = nullptr);
     // A row of the console's games, each with its own detail line.
     void add_played(const std::string& title, const std::string& line, const std::vector<insights::Played>& games,
                     const std::function<std::string(const insights::Played&)>& detail);
     void add_wished(const std::vector<insights::Wished>& wished);
     void add_coming(const std::vector<insights::Coming>& coming);
     void add_gaps(const std::vector<insights::SeriesGap>& gaps);
-    aurore::Box* add_row(const std::string& title, const std::string& line, float height);
+    aurore::Box* add_row(const std::string& title, const std::string& line, float height, aurore::View* end = nullptr);
     // A cover for a game known by its title id alone (no catalogue has it).
     GameTile* lone_tile(uint64_t id, const std::string& name, const Detail& detail);
     // A cover's icon: its catalogue's, else the title databases' or Nlib
@@ -81,6 +84,8 @@ class HomeTab : public TabBase
     std::vector<std::pair<std::string, aurore::Box*>> rows;
     int                      generation = 0;   // the rows' build: a picture for an older one is freed
     int                      insights_listener = 0;
+    aurore::View*            charts_chip = nullptr;   // the chart's pill, when there is one
+    bool                     in_charts = false;       // the charts are open: the focus comes back to that pill
 
     AURORE_BIND(aurore::Box, content, "ho_content");
 };

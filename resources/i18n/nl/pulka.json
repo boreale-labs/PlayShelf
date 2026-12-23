@@ -760,14 +760,6 @@
         "added_today": "Vandaag",
         "added_yesterday": "Gisteren",
         "added_days": "{} dagen geleden",
-        "popular": "Bekendst op je servers",
-        "popular_line": "Volgens Atlas",
-        "trending": "Trending",
-        "trending_line": "Onlangs meer gelezen op Wikipedia",
-        "local": "Populair in je taal",
-        "local_line": "Veel gelezen op Wikipedia in je taal",
-        "local_share": "{} % in je taal",
-        "trend": "+{}%",
         "month": "Deze maand verschenen",
         "wishlist": "Je verlanglijst",
         "wishlist_line": "Toegevoegd vanaf de pagina van een game",
@@ -787,6 +779,41 @@
         "because_played": "{1} uur {0}",
         "together": "Samen spelen",
         "together_line": "Je games voor meerdere spelers op één console"
+    },
+    "charts": {
+        "title": "Ranglijsten",
+        "all": "Alle ranglijsten",
+        "atlas": "Volgens Atlas",
+        "about": "Games van je servers",
+        "about_day": "Games van je servers · Atlas-gegevens van {}",
+        "names": {
+            "score": "Hoogste Atlas-score",
+            "trending": "Trending",
+            "critics": "Best beoordeeld (critici)",
+            "players": "Best beoordeeld (spelers)",
+            "gems": "Verborgen parels",
+            "local": "In je taal"
+        },
+        "lines": {
+            "score": "Hoe bekend een game is, niet hoe goed",
+            "trending": "Onlangs meer gelezen op Wikipedia",
+            "critics": "Het cijfer van de critici, op 100",
+            "players": "Het cijfer van de spelers op IGDB, op 100",
+            "gems": "Geliefd bij spelers, weinig bekend",
+            "local": "Veel gelezen op Wikipedia in je taal"
+        },
+        "values": {
+            "score": "{} / 100",
+            "trending": "+{}%",
+            "critics": "Critici {}",
+            "players": "Spelers {}",
+            "gems": "Spelers {}",
+            "local": "{} % in je taal"
+        },
+        "none_kept": "Geen game van deze ranglijst past bij de filters",
+        "none_kept_text": "Wijzig of wis de filters om hem helemaal te zien.",
+        "empty_title": "Nog geen ranglijst",
+        "empty_text": "Een ranglijst heeft minstens drie games van je servers nodig die Atlas kent, en de Atlas-gegevens ingeschakeld in Voorkeuren."
     },
     "wishlist": {
         "add": "Op verlanglijst",

@@ -34,6 +34,7 @@ struct Config : kit_settings::Settings
     std::vector<std::string> hidden_tabs;   // sidebar tabs the user hid (Preferences › Tabs in the sidebar): ids of HIDEABLE_TABS
     bool intro = true;                 // the loading screen stays 0.8 s at start-up (activity/loading_activity.hpp)
     bool redraw_on_demand = true;      // the screen is drawn when something changed (and once a second), not every frame (main.cpp)
+    std::string home_chart = "atlas/score";    // the chart Home shows, the last one looked at (action/charts_flow): "atlas/" and its word
     std::string library_view = "grid";         // the Library's games: "grid" (covers) or "list" (Ⓨ switches)
 
     bool        link_publish     = true;   // Pulka's state goes out through the Boréale agent, the registry file says so (action/link_flow, action/registry)
@@ -56,8 +57,8 @@ struct Config : kit_settings::Settings
     // neither a server nor the title databases have (action/library_icons)
     // and for a game's page: its details, banner, screenshots (action/nlib_flow).
     bool nlib_api = true;
-    // Home's popular games: popular.json fetched again once a day (else the
-    // one Pulka came with).
+    // Atlas' files (the charts, the suggestions) fetched again once a day; off,
+    // the ones Pulka came with, and no chart.
     bool popular_online = true;
     // IGDB's wide picture on a game's page, asked of wsrv.nl (only with popular_online too).
     bool atlas_pictures = true;
@@ -72,6 +73,7 @@ constexpr int    SCHEMA             = 1;
 // The time server (kit_settings ntp_server) and the ones saved (custom_servers): a DNS name, ten at most.
 constexpr size_t MAX_HOST           = 253;
 constexpr size_t MAX_CUSTOM_SERVERS = 10;
+constexpr size_t MAX_HOME_CHART     = 128;   // home_chart: a source and the chart's word
 // The languages Pulka is translated into, after "system" (the console's
 // own): Aurore's Cadran's (ui::LANGUAGES), each with
 // resources/i18n/<code>/pulka.json here. tools/check_resources.py

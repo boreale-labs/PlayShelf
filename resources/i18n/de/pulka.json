@@ -760,14 +760,6 @@
         "added_today": "Heute",
         "added_yesterday": "Gestern",
         "added_days": "Vor {} Tagen",
-        "popular": "Am bekanntesten auf Ihren Servern",
-        "popular_line": "Laut Atlas",
-        "trending": "Im Trend",
-        "trending_line": "Zuletzt öfter auf Wikipedia gelesen",
-        "local": "Beliebt in Ihrer Sprache",
-        "local_line": "Auf Wikipedia viel gelesen, in Ihrer Sprache",
-        "local_share": "{} % in Ihrer Sprache",
-        "trend": "+{} %",
         "month": "Neu in diesem Monat",
         "wishlist": "Ihre Wunschliste",
         "wishlist_line": "Auf der Seite eines Spiels hinzugefügt",
@@ -787,6 +779,41 @@
         "because_played": "{1} Std. {0}",
         "together": "Gemeinsam spielen",
         "together_line": "Ihre Spiele für mehrere an einer Konsole"
+    },
+    "charts": {
+        "title": "Ranglisten",
+        "all": "Alle Ranglisten",
+        "atlas": "Laut Atlas",
+        "about": "Spiele Ihrer Server",
+        "about_day": "Spiele Ihrer Server · Atlas-Daten vom {}",
+        "names": {
+            "score": "Höchster Atlas-Wert",
+            "trending": "Im Trend",
+            "critics": "Bestnoten der Kritik",
+            "players": "Bestnoten der Spieler",
+            "gems": "Geheimtipps",
+            "local": "In Ihrer Sprache"
+        },
+        "lines": {
+            "score": "Wie bekannt ein Spiel ist, nicht wie gut",
+            "trending": "Zuletzt öfter auf Wikipedia gelesen",
+            "critics": "Die Wertung der Kritik, von 100",
+            "players": "Die Wertung der IGDB-Spieler, von 100",
+            "gems": "Von Spielern geliebt, wenig bekannt",
+            "local": "Auf Wikipedia viel gelesen, in Ihrer Sprache"
+        },
+        "values": {
+            "score": "{} / 100",
+            "trending": "+{} %",
+            "critics": "Kritik {}",
+            "players": "Spieler {}",
+            "gems": "Spieler {}",
+            "local": "{} % in Ihrer Sprache"
+        },
+        "none_kept": "Kein Spiel dieser Rangliste passt zu den Filtern",
+        "none_kept_text": "Ändern oder löschen Sie die Filter, um sie ganz zu sehen.",
+        "empty_title": "Noch keine Rangliste",
+        "empty_text": "Eine Rangliste braucht mindestens drei Spiele Ihrer Server, die Atlas kennt, und die in den Optionen aktivierten Atlas-Daten."
     },
     "wishlist": {
         "add": "Zur Wunschliste",

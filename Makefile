@@ -384,6 +384,8 @@ library_digits_SRC := source/library/digits.cpp tests/library_digits/test.cpp
 library_also_SRC := source/library/also.cpp source/library/signals.cpp tests/library_also/test.cpp
 # Which games Home's Atlas rows pick: Tonight's pick, in your language, missing from your series.
 library_rows_SRC := source/library/rows.cpp source/library/reach.cpp source/library/recommend.cpp source/library/popular.cpp source/library/seen.cpp source/library/signals.cpp tests/library_rows/test.cpp
+# The rankings of the Charts screen and of Home's row, made of Atlas' data.
+library_charts_SRC := source/library/charts.cpp source/library/catalog.cpp source/library/facts.cpp source/library/popular.cpp source/library/signals.cpp source/library/titles.cpp tests/library_charts/test.cpp
 # When each game was first seen on a server; the wishlist's ids.
 library_seen_SRC := source/library/seen.cpp tests/library_seen/test.cpp
 # A game's save as a zip archive, and back.

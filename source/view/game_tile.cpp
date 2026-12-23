@@ -113,6 +113,28 @@ void GameTile::set_badge(const char* icon_name, const char* ink)
     this->cover->addView(this->badge);
 }
 
+void GameTile::set_rank(size_t place)
+{
+    constexpr float HEIGHT = 28;
+    auto* chip = new aurore::Box(aurore::Axis::ROW);
+    chip->setPositionType(aurore::PositionType::ABSOLUTE);
+    chip->setPositionTop(6);
+    chip->setPositionLeft(6);
+    chip->setHeight(HEIGHT);
+    chip->setMinWidth(HEIGHT);
+    chip->setPaddingLeft(8);
+    chip->setPaddingRight(8);
+    chip->setCornerRadius(8);
+    chip->setThemeColor("backgroundColor", "aurore/background");
+    chip->setAlignItems(aurore::AlignItems::CENTER);
+    chip->setJustifyContent(aurore::JustifyContent::CENTER);
+    aurore::Label* number = cadran::kit::label(std::to_string(place), 16);
+    number->setSingleLine(true);
+    number->setFontScaled(false);   // the chip keeps its size on the cover
+    chip->addView(number);
+    this->cover->addView(chip);
+}
+
 void GameTile::set_icon(const uint8_t* rgba, int width, int height)
 {
     this->icon->setImageFromRGBA(rgba, width, height);

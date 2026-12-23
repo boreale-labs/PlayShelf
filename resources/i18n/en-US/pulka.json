@@ -760,14 +760,6 @@
         "added_today": "Today",
         "added_yesterday": "Yesterday",
         "added_days": "{} days ago",
-        "popular": "Best known on your servers",
-        "popular_line": "According to Atlas",
-        "trending": "Trending",
-        "trending_line": "Read more on Wikipedia lately",
-        "local": "Popular in your language",
-        "local_line": "Much read on Wikipedia in your language",
-        "local_share": "{} % in your language",
-        "trend": "+{} %",
         "month": "Out this month",
         "wishlist": "Your wishlist",
         "wishlist_line": "Added from a game's page",
@@ -787,6 +779,41 @@
         "because_played": "{1} h of {0}",
         "together": "Play together",
         "together_line": "Your games for several players on one console"
+    },
+    "charts": {
+        "title": "Charts",
+        "all": "All charts",
+        "atlas": "According to Atlas",
+        "about": "Games of your servers",
+        "about_day": "Games of your servers · Atlas data of {}",
+        "names": {
+            "score": "Top Atlas score",
+            "trending": "Trending",
+            "critics": "Best rated by critics",
+            "players": "Best rated by players",
+            "gems": "Hidden gems",
+            "local": "In your language"
+        },
+        "lines": {
+            "score": "How widely known a game is, not how good it is",
+            "trending": "Read more on Wikipedia lately",
+            "critics": "What critics gave them, out of 100",
+            "players": "What IGDB's players gave them, out of 100",
+            "gems": "Loved by players, known by few",
+            "local": "Much read on Wikipedia in your language"
+        },
+        "values": {
+            "score": "{} / 100",
+            "trending": "+{} %",
+            "critics": "Critics {}",
+            "players": "Players {}",
+            "gems": "Players {}",
+            "local": "{} % in your language"
+        },
+        "none_kept": "No game of this chart passes the filters",
+        "none_kept_text": "Change the filters or clear them to see it whole.",
+        "empty_title": "No chart yet",
+        "empty_text": "A chart takes at least three games of your servers that Atlas knows, and Atlas data turned on in Preferences."
     },
     "wishlist": {
         "add": "Add to wishlist",

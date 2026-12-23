@@ -42,7 +42,7 @@ struct File
     std::string published() const { return std::string(FOLDER) + name; }
 };
 
-// popular.json and games.json ship (Home's popular rows and the names of the
+// popular.json and games.json ship (the charts and the names of the
 // games nothing else names, offline); similar.json (megabytes) and
 // editions.json are only fetched.
 File<library::PopularBook> s_popular{ "popular.json", true };
@@ -246,6 +246,11 @@ bool fetching()
 size_t size()
 {
     return s_popular.book->size();
+}
+
+std::string popular_day()
+{
+    return s_popular.book->generated();
 }
 
 std::string name_of(uint64_t base_id)

@@ -1,6 +1,6 @@
 // rows — which games Home's Atlas rows pick, apart from the screens that
 // show them: Tonight's pick (the console's games hardly played and well
-// rated), Popular in your language (much read in the console's language)
+// rated), what is much read in a language (the chart "In your language")
 // and Missing from your series (a series the console has games of, the
 // games no server has). The thresholds are here, so they are tested.
 //
@@ -41,7 +41,7 @@ double tonight_quality(uint64_t play_s, uint32_t launches, const Renown& renown,
 enum class Together : uint8_t { None, Coop, SameScreen };
 Together together_of(const GameSignals& game);
 
-// Popular in your language: a share of a game's readers of this much (in percent) at least.
+// Much read in a language: a share of a game's readers of this much (in percent) at least.
 constexpr int LOCAL_SHARE = 30;
 
 // Whether a game is much read in `language` (a code such as "fr"): never in an empty one, nor in English,

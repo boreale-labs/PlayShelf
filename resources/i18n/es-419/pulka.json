@@ -34,7 +34,7 @@
         "kind": "Mostrar",
         "kind_games": "Juegos",
         "search": "Buscar",
-        "search_all": "Todos los juegos",
+        "search_all": "Todos",
         "sort": "Orden",
         "sort_values": {
             "name": "Por nombre",
@@ -760,14 +760,6 @@
         "added_today": "Hoy",
         "added_yesterday": "Ayer",
         "added_days": "Hace {} días",
-        "popular": "Los más conocidos en tus servidores",
-        "popular_line": "Según Atlas",
-        "trending": "Tendencias",
-        "trending_line": "Más leídos en Wikipedia últimamente",
-        "local": "Populares en tu idioma",
-        "local_line": "Muy leídos en Wikipedia en tu idioma",
-        "local_share": "{} % en tu idioma",
-        "trend": "+{} %",
         "month": "Lanzamientos del mes",
         "wishlist": "Tu lista de deseos",
         "wishlist_line": "Añadidos desde la página de un juego",
@@ -787,6 +779,41 @@
         "because_played": "{1} h de {0}",
         "together": "Para jugar juntos",
         "together_line": "Tus juegos para varios en una misma consola"
+    },
+    "charts": {
+        "title": "Clasificaciones",
+        "all": "Todas las clasificaciones",
+        "atlas": "Según Atlas",
+        "about": "Juegos de tus servidores",
+        "about_day": "Juegos de tus servidores · datos de Atlas del {}",
+        "names": {
+            "score": "Mejor puntaje Atlas",
+            "trending": "Tendencias",
+            "critics": "Favoritos de la crítica",
+            "players": "Favoritos de los jugadores",
+            "gems": "Joyas ocultas",
+            "local": "En tu idioma"
+        },
+        "lines": {
+            "score": "Qué tan conocido es un juego, no qué tan bueno es",
+            "trending": "Más leídos en Wikipedia últimamente",
+            "critics": "La calificación de la crítica, sobre 100",
+            "players": "La calificación de los jugadores de IGDB, sobre 100",
+            "gems": "Muy bien valorados por los jugadores, poco conocidos",
+            "local": "Muy leídos en Wikipedia en tu idioma"
+        },
+        "values": {
+            "score": "{} / 100",
+            "trending": "+{} %",
+            "critics": "Crítica {}",
+            "players": "Jugadores {}",
+            "gems": "Jugadores {}",
+            "local": "{} % en tu idioma"
+        },
+        "none_kept": "Ningún juego de esta clasificación pasa los filtros",
+        "none_kept_text": "Cambia los filtros o bórralos para verla completa.",
+        "empty_title": "Aún no hay clasificaciones",
+        "empty_text": "Una clasificación necesita al menos tres juegos de tus servidores que Atlas conozca, y los datos de Atlas activados en Preferencias."
     },
     "wishlist": {
         "add": "Añadir a la lista de deseos",

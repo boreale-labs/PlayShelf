@@ -760,14 +760,6 @@
         "added_today": "Hoje",
         "added_yesterday": "Ontem",
         "added_days": "Há {} dias",
-        "popular": "Os mais conhecidos nos seus servidores",
-        "popular_line": "Segundo o Atlas",
-        "trending": "Em alta",
-        "trending_line": "Mais lidos na Wikipédia ultimamente",
-        "local": "Populares no seu idioma",
-        "local_line": "Muito lidos na Wikipédia no seu idioma",
-        "local_share": "{} % no seu idioma",
-        "trend": "+{}%",
         "month": "Lançamentos do mês",
         "wishlist": "Sua lista de desejos",
         "wishlist_line": "Adicionados pela página de um jogo",
@@ -787,6 +779,41 @@
         "because_played": "{1} h de {0}",
         "together": "Para jogar juntos",
         "together_line": "Seus jogos para vários em um só console"
+    },
+    "charts": {
+        "title": "Rankings",
+        "all": "Todos os rankings",
+        "atlas": "Segundo o Atlas",
+        "about": "Jogos dos seus servidores",
+        "about_day": "Jogos dos seus servidores · dados do Atlas de {}",
+        "names": {
+            "score": "Maior pontuação Atlas",
+            "trending": "Em alta",
+            "critics": "Favoritos da crítica",
+            "players": "Favoritos dos jogadores",
+            "gems": "Joias escondidas",
+            "local": "No seu idioma"
+        },
+        "lines": {
+            "score": "Quão conhecido um jogo é, não quão bom ele é",
+            "trending": "Mais lidos na Wikipédia ultimamente",
+            "critics": "A nota da crítica, de 0 a 100",
+            "players": "A nota dos jogadores do IGDB, de 0 a 100",
+            "gems": "Adorados pelos jogadores, pouco conhecidos",
+            "local": "Muito lidos na Wikipédia no seu idioma"
+        },
+        "values": {
+            "score": "{} / 100",
+            "trending": "+{}%",
+            "critics": "Crítica {}",
+            "players": "Jogadores {}",
+            "gems": "Jogadores {}",
+            "local": "{} % no seu idioma"
+        },
+        "none_kept": "Nenhum jogo deste ranking passa pelos filtros",
+        "none_kept_text": "Mude os filtros ou limpe-os para vê-lo inteiro.",
+        "empty_title": "Ainda não há rankings",
+        "empty_text": "Um ranking precisa de pelo menos três jogos dos seus servidores que o Atlas conheça, e dos dados do Atlas ativados nas Preferências."
     },
     "wishlist": {
         "add": "Adicionar à lista de desejos",

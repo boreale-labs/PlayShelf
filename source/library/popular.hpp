@@ -1,8 +1,8 @@
 // popular — how well known each game is, whether it is talked about more
 // these days and what critics gave it, from popular.json (made every week by
 // Atlas, https://github.com/boreale-labs/Atlas, from Wikidata and
-// Wikipedia's pageviews): Home's "Best known on your servers" and "Trending"
-// rows, a game page's critics' score. A score from 0 to 100, the change of its
+// Wikipedia's pageviews): the charts (library/charts), a game page's
+// critics' score. A score from 0 to 100, the change of its
 // readers last month in percent, and the critics' score (0 to 100).
 //
 // Plain C++ for the host tests (tests/library_popular).

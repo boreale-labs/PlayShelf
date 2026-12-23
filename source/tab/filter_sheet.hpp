@@ -9,10 +9,13 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
+#include "action/library_flow.hpp"
 #include "library/facts.hpp"
+#include "library/titles.hpp"
 
 namespace filter_sheet
 {
@@ -39,5 +42,15 @@ void open(library::Filter* filter, std::vector<uint64_t> games, States states, O
 
 // What is set, in a few words ("Adventure · Northfox · +1"; "" for nothing).
 std::string summary(const library::Filter& filter);
+
+// Whether the filter asks for what Nlib API knows of the games (gathered as
+// they show): the ones not known yet are left out until asked.
+bool needs_facts(const library::Filter& filter);
+
+// What library::select_titles asks to keep the games of `data` that `filter`
+// keeps: their facts, what the console has of them (`installed`), Atlas'
+// scores for the Best… sorts, its series, developers, modes and themes.
+library::Selection selection(const library::Filter& filter, const std::shared_ptr<const library_flow::Loaded>& data,
+                             const std::shared_ptr<const library_flow::Installed>& installed);
 
 }   // namespace filter_sheet
