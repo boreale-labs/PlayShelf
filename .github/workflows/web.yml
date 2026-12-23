@@ -39,17 +39,14 @@ jobs:
     # then) took 38 minutes before the smoke test; the caches, saved once a
     # run succeeds, bring the next ones down to minutes.
     timeout-minutes: 90
-    permissions:
-      contents: read
-      pages: read   # the site's address (a custom domain, once it has one)
+    outputs:
+      shots-key: ${{ steps.shots-inputs.outputs.key }}
+      shots-cached: ${{ steps.shots.outputs.cache-hit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Aurore and boreale-link for the simulator, boreale-site for the
-          # website (library/boreale-site, what Boréale's sites share).
+          # Aurore, boreale-link and boreale-kit for the simulator.
           submodules: true
-          # The history, without old files' contents: the website's
-          # documentation of the latest release comes out of its tag.
           fetch-depth: 0
           filter: blob:none
       # Aurore's drawing library, a submodule of its own with stb in one of its own (SDL3 is Emscripten's).
@@ -85,12 +82,11 @@ jobs:
       # games' pictures in Chromium through Playwright, saved with Pillow
       # (tools/web_demo_art.py: a venv that sees the system's Pillow);
       # Japanese, Korean and Chinese drawn with a CJK font cut out of Noto
-      # Sans CJK with fontTools (library/boreale-kit/tools/web_cjk_font.py); the website's
-      # documentation is Markdown (tools/build_site.py).
+      # Sans CJK with fontTools (library/boreale-kit/tools/web_cjk_font.py).
       - name: Dependencies
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends libzstd-dev zlib1g-dev fonts-noto-cjk python3-fonttools python3-markdown python3-pil ccache
+          sudo apt-get install -y -q --no-install-recommends libzstd-dev zlib1g-dev fonts-noto-cjk python3-fonttools python3-pil ccache
           python3 -m venv --system-site-packages "$RUNNER_TEMP/playwright"
           "$RUNNER_TEMP/playwright/bin/pip" install -q "playwright==$PLAYWRIGHT_VERSION"
           sudo "$RUNNER_TEMP/playwright/bin/python" -m playwright install-deps chromium
@@ -133,6 +129,123 @@ jobs:
           if [ -f build-web/shots/timings.json ]; then
             { echo; echo "Starts (s): $(python3 -c 'import json; print(", ".join(f"{k} {v}" for k, v in json.load(open("build-web/shots/timings.json")).items()))')"; } >> "$GITHUB_STEP_SUMMARY"
           fi
+      # The website's screenshots (the job below) are taken again only when what
+      # they show can change: the simulator's sources, the submodule, the
+      # site's languages, the scripts and the versions of Emscripten and
+      # Playwright, so at every release: its version is in CMakeLists.txt and
+      # on the header's badge. Otherwise the last ones are reused (a pull
+      # request of docs, of the site's texts, of CI): taken again, they would
+      # be the same.
+      - name: The screenshots' inputs
+        id: shots-inputs
+        run: |
+          key=$({ git ls-tree HEAD source resources web library CMakeLists.txt Makefile .release-please-manifest.json \
+                    tools/web_demo.cpp tools/site_screenshots.py tools/site_shots.py
+                  ls site/i18n
+                  echo "$EMSDK_VERSION $PLAYWRIGHT_VERSION"; } | sha256sum | cut -c1-16)
+          echo "key=site-shots-$key" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: shots
+        with:
+          path: shots
+          key: ${{ steps.shots-inputs.outputs.key }}
+          lookup-only: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: simulator
+          path: |
+            build-web/simulator
+            build-web/shots
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # The website's screenshots, each screen its pages show in each of its
+  # languages and in both themes, whole and as a phone shows it
+  # (tools/site_screenshots.py), from the simulator just built. SwiftShader
+  # draws them, on the processor: about 7 minutes for four at once, a language
+  # in a theme each, so the 30 are shared between machines.
+  screenshots:
+    needs: simulator
+    if: needs.simulator.outputs.shots-cached != 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        part: [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Playwright's version: Aurore's file, as above.
+      - name: Playwright
+        run: |
+          git submodule update --init --depth 1 library/aurore
+          grep -E '^PLAYWRIGHT_VERSION=' library/aurore/tools/versions.env >> "$GITHUB_ENV"
+          source <(grep -E '^PLAYWRIGHT_VERSION=' library/aurore/tools/versions.env)
+          python3 -m venv "$RUNNER_TEMP/playwright"
+          "$RUNNER_TEMP/playwright/bin/pip" install -q "playwright==$PLAYWRIGHT_VERSION"
+          sudo "$RUNNER_TEMP/playwright/bin/python" -m playwright install-deps chromium
+          "$RUNNER_TEMP/playwright/bin/python" -m playwright install chromium
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: simulator
+          path: build-web
+      - name: The website's screenshots
+        timeout-minutes: 20
+        run: |
+          "$RUNNER_TEMP/playwright/bin/python" -u tools/site_screenshots.py build-web/simulator shots --part=${{ matrix.part }}/${{ strategy.job-total }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-shots-${{ matrix.part }}
+          path: shots
+          retention-days: 1
+
+  # The website, with the simulator and the screenshots in it: the `site`
+  # artifact.
+  website:
+    needs: [ simulator, screenshots ]
+    # The screenshots are skipped when they are reused.
+    if: ${{ !cancelled() && needs.simulator.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.screenshots.result) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read   # the site's address (a custom domain, once it has one)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # boreale-site (library/boreale-site, what Boréale's sites share),
+          # and the app's texts the site quotes.
+          submodules: true
+          # The history, without old files' contents: the website's
+          # documentation of the latest release comes out of its tag.
+          fetch-depth: 0
+          filter: blob:none
+      # The website's documentation is Markdown (tools/build_site.py).
+      - name: Dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends python3-markdown python3-pil
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: simulator
+          path: build-web
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: needs.screenshots.result == 'skipped'
+        with:
+          path: shots
+          key: ${{ needs.simulator.outputs.shots-key }}
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.screenshots.result == 'success'
+        with:
+          pattern: site-shots-*
+          path: shots
+          merge-multiple: true
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: needs.screenshots.result == 'success'
+        with:
+          path: shots
+          key: ${{ needs.simulator.outputs.shots-key }}
       # The site's address, as GitHub Pages serves it: its custom domain
       # when it has one, else <owner>.github.io/<repo>/; a pull request's
       # preview in its pr-<number>/. The pages' absolute links (canonical,
@@ -160,42 +273,6 @@ jobs:
             echo "SITE_BASE=/${pages#*://*/}${PR:+pr-$PR/}"
             echo "SITE_NOINDEX=${PR:+1}"
           } | tee -a "$GITHUB_ENV"
-      # The website's screenshots, each screen of its gallery in each of its
-      # languages, in the dark theme the site shows (tools/site_screenshots.py),
-      # from the simulator just built: about 40 seconds each, the languages
-      # one per processor. Taken again only when what they show can change:
-      # the simulator's sources, the submodule, the site's languages, the
-      # script and the versions of Emscripten and Playwright, so at every
-      # release: its version is in CMakeLists.txt and on the header's badge.
-      # Otherwise the last ones are reused (a pull request of docs, of the
-      # site's texts, of CI): taken again, they would be the same.
-      - name: The screenshots' inputs
-        id: shots-inputs
-        run: |
-          key=$({ git ls-tree HEAD source resources web library CMakeLists.txt Makefile .release-please-manifest.json \
-                    tools/web_demo.cpp tools/site_screenshots.py
-                  ls site/i18n
-                  echo "$EMSDK_VERSION $PLAYWRIGHT_VERSION"; } | sha256sum | cut -c1-16)
-          echo "key=site-shots-$key" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: shots
-        with:
-          path: shots
-          key: ${{ steps.shots-inputs.outputs.key }}
-      - name: The website's screenshots
-        if: steps.shots.outputs.cache-hit != 'true'
-        timeout-minutes: 20
-        run: |
-          "$RUNNER_TEMP/playwright/bin/python" -u tools/site_screenshots.py build-web/simulator shots
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: steps.shots.outputs.cache-hit != 'true'
-        with:
-          path: shots
-          key: ${{ steps.shots-inputs.outputs.key }}
-      - name: The website's screenshots, reused
-        if: steps.shots.outputs.cache-hit == 'true'
-        run: |
-          echo "The website's screenshots: reused (nothing they show has changed)." >> "$GITHUB_STEP_SUMMARY"
       - name: The website, the simulator in it
         env:
           REPO: ${{ github.repository }}
@@ -230,21 +307,13 @@ jobs:
           path: out
           include-hidden-files: true   # .nojekyll
           retention-days: 30
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: simulator
-          path: |
-            build-web/simulator
-            build-web/shots
-          if-no-files-found: ignore
-          retention-days: 14
 
   # The website's layout (boreale-site's tools/site_layout.py, run by its
   # reusable workflow, which pins Playwright and axe-core): no page wider than
   # the screen on a phone, a tablet or a desktop, no target under 24px, no
   # field iOS zooms into, no script that throws, nothing axe finds against
-  # WCAG 2.2 AA. Every page on an iPhone; the widest (the home page, three of
+  # WCAG 2.2 AA, in the light and the dark theme and in the three engines
+  # (axe in Chromium). Every page on an iPhone; the widest (the home page, three of
   # the documentation's, the changelog) in each language on the four other
   # screens; axe on the English pages and each language's home page. Not the
   # simulator (built apart, its own smoke test) nor 404.html (built for
@@ -252,17 +321,20 @@ jobs:
   # failure fails the run, so pages.yml (which publishes the runs that
   # succeeded) leaves the site out.
   layout:
-    needs: simulator
+    needs: website
+    # Said here too: the screenshots skipped above would skip this one.
+    if: ${{ !cancelled() && needs.website.result == 'success' }}
     permissions:
       contents: read
       pages: read   # asked by the reusable workflow
-    uses: boreale-labs/boreale-site/.github/workflows/site.yml@cc706c1da4118d9b23fbca64fc1c94a59406b3f6 # v1.3.0
+    uses: boreale-labs/boreale-site/.github/workflows/site.yml@137becf8d257d5d3acaa49fe1028b1cc147a20c5 # main, library/boreale-site's commit
     with:
       library_only: true
       download_artifact: site
       download_path: out
       directory: out
-      layout_timeout_minutes: 5
+      browsers: '["chromium", "firefox", "webkit"]'
+      layout_timeout_minutes: 20
       skip: '["simulator"]'
       skip_page: '["404.html"]'
       axe_english: true

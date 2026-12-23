@@ -17,9 +17,9 @@ root and the others in /<language>/.
   (library/boreale-site/tools/doc_stamp.py writes it): when the English page no longer has that
   hash, the page says that the English one has changed since. Links between the docs and to the README become the
   site's pages; other files of the repository link to GitHub.
-- The screenshots are the console's in each language when SITE_SCREENSHOTS
-  names the folder tools/site_screenshots.py wrote them to (CI), else the
-  English ones of images/screenshots/.
+- The screenshots are the console's in each language and theme when
+  SITE_SCREENSHOTS names the folder tools/site_screenshots.py wrote them to
+  (CI), else the English ones of images/screenshots/, in the light theme.
 - For search engines and AI assistants: absolute links (SITE_URL, the site's
   address), a sitemap (and robots.txt at a domain's root), structured data (JSON-LD), and each page of the
   documentation in Markdown next to it, listed in llms.txt (llms-full.txt has
@@ -30,6 +30,7 @@ root and the others in /<language>/.
 
 Usage: tools/build_site.py <out-dir> [repo-root]          (needs Python-Markdown)
 """
+import functools
 import gzip
 import hashlib
 import html
@@ -50,9 +51,13 @@ import markdown
 # audience (Umami), the common texts and assets.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "library", "boreale-site"))
 import boreale_site as boreale  # noqa: E402
-from boreale_site import OG_LOCALES, folder as lang_dir  # noqa: E402
+from boreale_site import OG_LOCALES, folder as lang_dir, landscape  # noqa: E402
+
+import site_scene  # noqa: E402
+import site_shots  # noqa: E402
 
 REPO_URL = "https://github.com/boreale-labs/Pulka"
+BRIDGE_URL = "https://bridge.lantern.boreale.dev/"
 # The site, by its entry in boreale-site's sites.json; its address (SITE_URL,
 # https://shelf.boreale.dev/ by default) for the links that must be absolute
 # (the canonical page, the other languages, the preview image, the sitemap,
@@ -62,7 +67,7 @@ SITE_URL = SITE.url
 VERSIONS = {}  # the projects' latest releases, for the menu of Boréale's sites (main())
 # A pull request's preview: not for search engines (main's site is the one).
 NOINDEX = os.environ.get("SITE_NOINDEX") == "1"
-# The screenshots of tools/site_screenshots.py: <folder>/<language>/<screen>.webp.
+# The screenshots of tools/site_screenshots.py: <folder>/<language>/, named by tools/site_shots.py.
 SCREENSHOT_DIR = os.environ.get("SITE_SCREENSHOTS", "")
 # The built simulator (CI's build-web/simulator), to say on its buttons how
 # much it downloads; none for a local build.
@@ -88,58 +93,14 @@ DOC_FOLDERS = {"fr-CA": "fr"}
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        f"font-src 'self'; connect-src 'self' {boreale.UMAMI_GATEWAY}; object-src 'none'; base-uri 'none'; "
        "form-action 'none'")
-# The gallery's screens (tools/site_screenshots.py), the first one the home page's.
-SCREENSHOTS = ["catalogue", "game_sheet", "downloads", "library", "preferences"]
-# The screenshots in each language: the gallery's, which the documentation shows too.
-LOCALIZED_SHOTS = SCREENSHOTS
-FAQ = ["what", "own", "servers", "https", "cfw", "switch2", "free"]
-FEATURES = ["catalogue", "downloads", "security", "home", "lan", "services", "titles", "library", "updates", "themes",
-            "languages"]
-# The three the home page puts first, each with the screen it shows (the
-# security, which has no screen of its own, its shield large instead); the
-# others in a shorter list under them.
-FEATURED = {"catalogue": "catalogue", "downloads": "downloads", "security": None}
-# Each feature's icon: a line drawing on a 24px grid, in the text's colour.
-ICONS = {
-    "catalogue": '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>'
-                 '<rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-    "downloads": '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/>',
-    "security": '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',
-    "lan": '<path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a5.5 5.5 0 0 1 8 0"/><circle cx="12" cy="19" r="1"/>'
-           '<path d="M2 9a14.5 14.5 0 0 1 20 0"/>',
-    "titles": '<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/>',
-    "library": '<path d="M4 20V5M9 20V5M14 20 17 5l3.5.7-3 15"/><path d="M3 20h18"/>',
-    "updates": '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/>',
-    "languages": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/>',
-    "home": '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
-    "services": '<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>'
-                '<path d="M8 7.5h.01M8 16.5h.01"/>',
-    "themes": '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17'
-              'a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/>'
-              '<circle cx="15" cy="7.5" r="1"/>',
-}
-
-
-# The console's two sides around the home page's screen (site.css's .device):
-# a stick and a cross on the left, the four buttons and a stick on the right;
-# a handheld of our own, no maker's.
-DEVICE_GRIPS = (
-    '<svg class="grip grip-l" viewBox="0 0 140 470" aria-hidden="true">'
-    '<path d="M86 44h20"/><circle class="stick" cx="70" cy="128" r="34"/><circle class="cap" cx="70" cy="128" r="22"/>'
-    '<circle cx="70" cy="262" r="12"/><circle cx="70" cy="330" r="12"/><circle cx="36" cy="296" r="12"/><circle cx="104" cy="296" r="12"/></svg>'
-    '<svg class="grip grip-r" viewBox="0 0 140 470" aria-hidden="true">'
-    '<path d="M34 44h20M44 34v20"/><circle cx="70" cy="92" r="12"/><circle cx="70" cy="160" r="12"/><circle cx="36" cy="126" r="12"/><circle cx="104" cy="126" r="12"/>'
-    '<circle class="stick" cx="70" cy="300" r="34"/><circle class="cap" cx="70" cy="300" r="22"/></svg>')
-# Until the first release, the home page's status: what works, what is
-# under way and what comes next, as the README's warning says it.
+# The home page's walk from the server to the console: its steps' screens, in order.
+WAY = ["catalogue", "game_sheet", "downloads", "library"]
+# What else it does, a line each, with the page of the documentation about it.
+MORE = {"saves": "servers", "homebrew": "servers", "ha": "home-assistant", "look": "themes"}
+FAQ = ["what", "own", "cfw", "switch2", "https", "name"]
+# Until the first release, where it stands: what works, what is under way
+# and what comes next, as the README's warning says it.
 ROADMAP = ["done", "now", "next"]
-
-
-def icon(name, cls="icon"):
-    return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>')
-
-SUN_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>')
 
 ROOT = "."
 APP_TEXTS = {}
@@ -372,7 +333,7 @@ def rewrite_links(body, source, lang, to_root, assets):
         if path == "README.md":
             return f"{to_root}{lang_dir(lang)}{anchor}"
         # The console's in the page's language: main's only (a release keeps its own).
-        if not DOCSET.tag and path.startswith("images/screenshots/") and name[:-4] in LOCALIZED_SHOTS:
+        if not DOCSET.tag and path.startswith("images/screenshots/") and name[:-4] in site_shots.SCREENS:
             path = screenshot(lang, name[:-4])
         if path.startswith("images/"):
             asset = DOCSET.asset(path)
@@ -386,14 +347,40 @@ def rewrite_links(body, source, lang, to_root, assets):
     return body
 
 
-def screenshot(lang, name):
-    """The screenshot `name` under assets/: the console's in `lang` when
-    SITE_SCREENSHOTS has it, in its dark theme as the site is (its light one
-    when there is no dark one), else the English one of images/screenshots/."""
-    for file in (f"{name}-dark.webp", f"{name}.webp"):
-        if SCREENSHOT_DIR and os.path.exists(os.path.join(SCREENSHOT_DIR, lang, file)):
-            return f"images/screenshots/{lang}/{file}"
+def screenshot(lang, name, theme="light", phone=False):
+    """The screenshot `name` under assets/: the console's in `lang` and
+    `theme` when SITE_SCREENSHOTS has it, else the English one of
+    images/screenshots/, whole and in the light theme."""
+    file = site_shots.file(name, theme, phone)
+    if SCREENSHOT_DIR and os.path.exists(os.path.join(SCREENSHOT_DIR, lang, file)):
+        return f"images/screenshots/{lang}/{file}"
     return f"images/screenshots/{name}.png"
+
+
+def shot(t, lang, to_root, name, assets, **options):
+    """A screen of the console in the page, in the visitor's theme, a phone's
+    own cut of it (tools/site_shots.py). landscape.shot()'s options."""
+    def address(theme, phone=False):
+        path = screenshot(lang, name, theme, phone)
+        assets.add(path)
+        return f"{to_root}assets/{path}"
+
+    localized = address("light").endswith(".webp")   # else the repository's only picture of it
+    return landscape.shot(
+        address("light"), t(f"shot_{name}_alt", escape=False), *site_shots.size(name),
+        dark=address("dark") if localized else None,
+        phone=(address("light", True), address("dark", True), *site_shots.size(name, True)) if localized else None,
+        **options)
+
+
+def themed(body, lang, to_root, assets):
+    """The documentation's screenshots of the console, each in the visitor's theme."""
+    def picture(m):
+        light = m.group(1)
+        dark = light.replace("-light.webp", "-dark.webp")
+        assets.add(dark)
+        return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{to_root}assets/{dark}">{m.group(0)}</picture>')
+    return re.sub(rf'<img [^>]*src="{re.escape(to_root)}assets/(images/screenshots/{re.escape(lang)}/[\w-]+-light\.webp)"[^>]*>', picture, body)
 
 
 def social_image(lang):
@@ -403,15 +390,6 @@ def social_image(lang):
     if SCREENSHOT_DIR and os.path.exists(os.path.join(SCREENSHOT_DIR, lang, "social.png")):
         return f"images/screenshots/{lang}/social.png"
     return "images/social-preview.png"
-
-
-def gallery_image(t, lang, to_root, name, lazy=True):
-    """A screenshot of the gallery. The home page's first one is not lazy:
-    it is in view at once."""
-    # A sentence saying what the screen shows (its name is the caption).
-    alt = t(f"shot_{name}_alt")
-    loading = ' loading="lazy"' if lazy else ""
-    return f'<img src="{to_root}assets/{screenshot(lang, name)}" alt="{alt}" width="1280" height="720"{loading}>'
 
 
 def back_to_readme(text):
@@ -469,6 +447,7 @@ def render_doc(page, lang, to_root, assets):
     # site shows otherwise, such as screenshots in the page's language.
     body = re.sub(r"<!-- github-only[^>]*-->\s*<p>.*?</p>\s*", "", body, flags=re.S)
     body = re.sub(r"<table>.*?</table>", screenshot_table, body, flags=re.S)
+    body = themed(body, lang, to_root, assets)
     body = re.sub(r"<table>", '<div class="table"><table>', body).replace("</table>", "</table></div>")
     return html.unescape(title), body, md.toc_tokens, translated, source
 
@@ -501,8 +480,8 @@ def json_ld(data):
 def page(t, lang, to_root, path, title, body, description=None, body_class="", full_title=None, structured=(),
          markdown_url=None, indexed=True, hero=""):
     """A whole page: `path` is its place under the language's folder ('' or 'docs/x/').
-    The header stands on the sky (site.css), with the home page's `hero`
-    under it and its aurora behind both (site.js)."""
+    The header and the `hero` stand on the sky, over the place Pulka's home
+    page opens on or, on any other page, over a quieter one."""
     code, folder, _, html_lang = next(l for l in LANGUAGES if l[0] == lang)
     description = description or t("meta_description")
     head = []
@@ -518,25 +497,14 @@ def page(t, lang, to_root, path, title, body, description=None, body_class="", f
     if NOINDEX or not indexed:
         head.append('  <meta name="robots" content="noindex">')
     home = f"{to_root}{lang_dir(lang)}"
-    # A page of the documentation: once the header is scrolled away, a slim
-    # bar at the top with the way home, the page's name, the search and the
-    # light reading (site.js).
-    doc_bar = ""
-    if '<div class="doc">' in body:
-        doc_bar = (f'  <div class="doc-bar" hidden><div class="doc-bar-inner">'
-                   f'<a class="doc-bar-home" href="{home}" aria-label="Pulka"><img src="{to_root}assets/marks/pulka.svg" alt="" width="24" height="24"><span>Pulka</span></a>'
-                   f'<span class="doc-bar-title">{html.escape(title)}</span>'
-                   f'<button class="doc-bar-search" type="button" aria-label="{t("search_placeholder")}">'
-                   f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'
-                   f'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>'
-                   f'{reading_toggle(t)}</div></div>\n')
+    opens = "home" in body_class.split()   # on the scene
     full_title = full_title or ("Pulka" if not title else f"{title} · Pulka")
     head_extra = "\n".join(head)
-    nav_links = [("nav_features", f"{home}#features"), ("nav_install", f"{home}#install"),
-                 ("nav_docs", f"{home}docs/getting-started/")]
-    brand = f'<img src="{to_root}assets/marks/pulka.svg" alt="" width="34" height="34"><span>Pulka</span>'
-    footer = SITE.footer(
-        lang, t, to_root,
+    nav_links = [("nav_features", f"{home}#features"), ("nav_servers", f"{home}#servers"),
+                 ("nav_install" if changelog_releases() else "nav_status", f"{home}#install"),
+                 ("nav_docs", f"{home}docs/getting-started/", {"aria-current": "page"} if path.startswith("docs/") else {})]
+    footer = landscape.footer(
+        SITE, lang, t, to_root,
         columns=[(t("docs_title"), [(t(f"doc_{p}"), f"{home}docs/{p}/") for p, s in DOCS if s == "guide"]),
                  ("Pulka", [("GitHub", REPO_URL), (t("footer_changelog"), f"{home}changelog/"),
                                 (t("releases_feed"), f"{SITE_URL}releases.atom"),
@@ -547,7 +515,7 @@ def page(t, lang, to_root, path, title, body, description=None, body_class="", f
     umami = "" if NOINDEX else f"  {SITE.audience(to_root)}\n"
     # The English home page, where boreale-site's lang.js sends a first visit
     # on to the browser's language.
-    first_visit = " data-first-visit" if lang == "en-US" and path == "" and "home" in body_class.split() else ""
+    first_visit = " data-first-visit" if lang == "en-US" and opens else ""
     return f"""<!doctype html>
 <html lang="{html_lang}" data-lang="{code}"{first_visit}>
 <head>
@@ -568,7 +536,7 @@ def page(t, lang, to_root, path, title, body, description=None, body_class="", f
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="Pulka">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0b1424">
+{landscape.theme(to_root if opens else None)}
   <link rel="icon" href="{to_root}assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{to_root}assets/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Pulka">
@@ -578,32 +546,31 @@ def page(t, lang, to_root, path, title, body, description=None, body_class="", f
   <link rel="sitemap" type="application/xml" href="{SITE_URL}sitemap.xml">
   <link rel="alternate" type="application/atom+xml" title="Pulka releases" href="{SITE_URL}releases.atom">
 {"".join(json_ld(d) for d in structured)}
-  <script src="{to_root}assets/reading.js"></script>
+  <script src="{to_root}assets/moved.js"></script>
   <script src="{to_root}assets/lang.js"></script>
   <link rel="preload" href="{to_root}assets/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{to_root}assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{to_root}assets/boreale.css">
-  <link rel="stylesheet" href="{to_root}assets/chrome.css">
+  <link rel="stylesheet" href="{to_root}assets/landscape.css">
   <link rel="stylesheet" href="{to_root}assets/site.css">
   <script src="{to_root}assets/chrome.js" defer></script>
 {umami}</head>
 <body class="{body_class}">
   {SITE.skip(t)}
-{doc_bar}  {SITE.sky(home=bool(hero), veils=body_class != 'not-found-page')}
-  {SITE.header(lang, t, to_root, path, links=nav_links, cta=("nav_simulator", f"{to_root}simulator/?lang={code}"),
-               github=REPO_URL, label="Pulka", latest=VERSIONS, home=home, brand=brand)}
+  {landscape.sky() if opens else SITE.sky()}
+  {landscape.header(SITE, lang, t, to_root, path, links=nav_links, cta=("nav_simulator", f"{to_root}simulator/?lang={code}"),
+                    github=REPO_URL, label="Pulka", latest=VERSIONS, home=home)}
 {hero}  </div>
   <main id="main">
 {body}
   </main>
   {footer}
-  <dialog class="lightbox" aria-label="{t('screens_title')}">
+  <dialog class="lightbox" aria-label="{t('screens')}">
     <figure><img alt=""><figcaption></figcaption></figure>
     <button type="button" class="lightbox-close" aria-label="{t('close')}"></button>
     <button type="button" class="lightbox-prev" aria-label="{t('previous')}"></button>
     <button type="button" class="lightbox-next" aria-label="{t('next')}"></button>
   </dialog>
-  <a class="to-top" href="#main" aria-label="{t('back_to_top')}" hidden></a>
   <script src="{to_root}assets/boreale.js"></script>
   <script src="{to_root}assets/site.js"></script>
 </body>
@@ -611,177 +578,136 @@ def page(t, lang, to_root, path, title, body, description=None, body_class="", f
 """
 
 
-def hero_title(t):
-    """The home page's title, its end in the aurora's gradient (site.css):
-    `hero_em`, the words of `hero_title` to colour, where the catalog has them."""
-    title, em = t("hero_title"), t("hero_em")
-    if em and em in title:
-        return title.replace(em, f"<em>{em}</em>", 1)
-    return title
-
-
-def whole_items(text):
-    """A line of items ("a · b · c") whose items each stay whole, a line
-    breaking only after a separator (site.css: `span` in nowrap)."""
-    items = text.split(" · ")
-    return " ".join(f"<span>{item}{'&nbsp;·' if i < len(items) - 1 else ''}</span>" for i, item in enumerate(items))
-
-
-def home_body(t, lang, to_root):
-    """The home page: its hero (under the header, on the sky), and the rest."""
-    code = lang
-    def feature(key, featured=False, shot=None):
-        # A featured one shows the top of its screen, fading into the card,
-        # or its icon large when it has none.
-        glimpse = (f'<img class="card-shot" src="{to_root}assets/{screenshot(lang, shot)}" alt="" width="1280" height="720" loading="lazy">'
-                   if shot else f'<span class="card-emblem">{icon(key, "emblem")}</span>' if featured else "")
-        return (f'      <li class="card{" card-featured" if featured else ""}">{icon(key)}'
-                f'<h3>{t(f"f_{key}_title")}</h3><p>{t(f"f_{key}_text")}</p>{glimpse}</li>')
-    featured = "\n".join(feature(k, True, FEATURED[k]) for k in FEATURES if k in FEATURED)
-    others = "\n".join(feature(k) for k in FEATURES if k not in FEATURED)
+def try_button(t, lang, to_root):
+    """The simulator, and what it downloads (site.js writes the size)."""
     weight = simulator_size()
     size = f' <span class="size" data-bytes="{weight}"></span>' if weight else ""
-    shots = "\n".join(
-        f'      <figure><a href="{to_root}assets/{screenshot(lang, s)}">{gallery_image(t, lang, to_root, s)}</a>'
-        f'<figcaption>{t(f"shot_{s}")}</figcaption></figure>'
-        for s in SCREENSHOTS)
-    faq = "\n".join(
-        f'      <details id="faq-{q}"><summary>{t(f"faq_{q}_q")}</summary><p>{t(f"faq_{q}_a")}</p></details>'
-        for q in FAQ)
-    docs = docs_list(t, lang, to_root, None)
-    home = f"{to_root}{lang_dir(lang)}"
-    # The latest release and its date, or none yet: the download is the
-    # releases' page until there is one.
+    return f'<a class="button primary" href="{to_root}simulator/?lang={lang}">{t("try")}{size}</a>'
+
+
+def home_hero(t, lang, to_root):
+    """The home page's opening, and the place it stands over (tools/site_scene.py)."""
+    return f"""    <section class="hero">
+      <h1>{t('hero_title')}</h1>
+      <p class="lede">{t('hero_text')}</p>
+      <p class="actions">{try_button(t, lang, to_root)}
+        <a class="button" href="#features">{t('hero_more')}</a>
+        <small>{t('hero_simulator') if changelog_releases() else t('hero_soon')}</small></p>
+    </section>
+    {landscape.scene(site_scene.PLACE, t('scene_label', escape=False))}
+"""
+
+
+def home_install(t, home):
+    """How to install the latest release; until there is one, where Pulka
+    stands and how to follow it."""
     releases = changelog_releases()
     if releases:
         version, date, _ = releases[0]
-        released = (f'<a href="{REPO_URL}/releases/latest">{t("download")}</a>'
-                    f' · <a href="{home}changelog/#v{version}"><time class="release-date" datetime="{date}">{date}</time></a>')
-    else:
-        released = t("no_release")
-    # Until the first release, Pulka is a work in progress: a badge over
-    # the title, a callout before the rest, the way to follow it rather than
-    # to install it, and the install's steps marked as to come.
-    wip = not releases
-    # Its items each kept whole, a line breaking between them only where
-    # the pill cannot hold them on one (a long translation on a small phone).
-    status = f'<p class="status"><span>{whole_items(t("status_wip"))}</span></p>' if wip else ""
-    second = (f'<a class="button" href="{REPO_URL}">{t("follow_cta")}</a>' if wip
-              else f'<a class="button" href="#install">{t("install_cta")}</a>')
-    # Then one panel says where it stands: not usable yet, what works, what
-    # is under way and what comes next, and, quieter, that it is for one's
-    # own content only (a callout of its own once released).
-    roadmap = "\n".join(
-        f'          <li class="roadmap-{step}"><span class="roadmap-state">{t(f"roadmap_{step}")}</span>'
-        f' <span>{t(f"roadmap_{step}_text")}</span></li>'
-        for step in ROADMAP)
-    notice = (f"""    <section class="project-status" aria-labelledby="project-status">
-      <div class="project-status-head">
-        <p class="eyebrow">{t('project_status_eyebrow')}</p>
-        <h2 id="project-status">{t('project_status_title')}</h2>
-        <p>{t('wip_text')}</p>
-      </div>
-      <div class="project-status-road">
-        <h3>{t('roadmap_title')}</h3>
-        <ol class="roadmap">
-{roadmap}
-        </ol>
-      </div>
-      <p class="project-status-own"><strong>{t('own_title')}</strong> {t('own_text')}</p>
+        steps = landscape.steps((t(f"install_{n}"), t(f"install_{n}_text")) for n in (1, 2, 3))
+        return f"""    <section id="install" class="section split">
+      <div class="section-head"><h2>{t('install_title')}</h2><p>{t('install_text')}</p>
+        <p class="actions"><a class="button" href="{REPO_URL}/releases/latest">{t('download')}</a>
+          <a class="button" href="{home}docs/getting-started/">{t('install_guide')}</a>
+          <small><a href="{home}changelog/#v{version}"><time class="release-date" datetime="{date}">{date}</time></a></small></p></div>
+      {steps}
     </section>
-""" if wip else
-              f'    <aside class="callout warning wide"><p><strong>{t("own_title")}</strong> {t("own_text")}</p></aside>\n')
-    install_note = f'\n        <p class="install-soon">{t("install_soon")}</p>' if wip else ""
-    return f"""    <section class="hero">
-      <div class="hero-text">
-        {status}
-        <p class="eyebrow">{whole_items(t('hero_eyebrow'))}</p>
-        <h1>{hero_title(t)}</h1>
-        <p class="sub">{whole_items(t('hero_sub'))}</p>
-        <p>{t('hero_text')}</p>
-        <div class="actions">
-          <a class="button primary" href="{to_root}simulator/?lang={code}">{t('try')}{size}</a>
-          {second}
-        </div>
-        <p class="source">{released}</p>
+"""
+    road = "\n".join(f'        <li class="road-{step}"><strong>{t(f"roadmap_{step}")}</strong> <span>{t(f"roadmap_{step}_text")}</span></li>'
+                     for step in ROADMAP)
+    return f"""    <section id="install" class="section">
+      <div class="split">
+        <h2>{t('soon_title')}</h2>
+        <div class="section-head"><p>{t('soon_text')}</p>
+          <p class="actions"><a class="button" href="{REPO_URL}">{t('follow_cta')}</a>
+            <a class="button" href="{SITE_URL}releases.atom">{t('releases_feed')}</a></p></div>
       </div>
-      <!-- The Catalogue on a console's screen: a handheld drawn by site.css
-           (.device), leaning towards the text on a wide screen. -->
-      <div class="device">
-      {DEVICE_GRIPS}
-      <div class="hero-shot">
-        <a href="{to_root}assets/{screenshot(lang, SCREENSHOTS[0])}">{gallery_image(t, lang, to_root, SCREENSHOTS[0], lazy=False)}</a>
-      </div>
-      </div>
-    </section>
-""", f"""{notice}
-    <section id="features" class="section">
-      <p class="eyebrow">{t('features_eyebrow')}</p>
-      <h2>{t('features_title')}</h2>
-      <ul class="cards">
-{featured}
-      </ul>
-      <h3 class="more-title">{t('features_more')}</h3>
-      <ul class="cards cards-small">
-{others}
-      </ul>
-    </section>
-
-    <section id="screens" class="section">
-      <p class="eyebrow">{t('screens_eyebrow')}</p>
-      <h2>{t('screens_title')}</h2>
-      <div class="gallery">
-{shots}
-      </div>
-    </section>
-
-    <section id="simulator" class="section band">
-      <div>
-        <p class="eyebrow">{t('simulator_eyebrow')}</p>
-        <h2>{t('simulator_title')}</h2>
-        <p>{t('simulator_text')}</p>
-      </div>
-      <a class="button primary" href="{to_root}simulator/?lang={code}">{t('simulator_button')}{size}</a>
-    </section>
-
-    <section id="install" class="section columns">
-      <div>
-        <p class="eyebrow">{t('install_eyebrow_soon') if wip else t('install_eyebrow')}</p>
-        <h2>{t('install_title')}</h2>{install_note}
-        <ol class="steps">
-          <li>{t('install_1')}</li>
-          <li>{t('install_2')}{f' <a href="{REPO_URL}/releases/latest">{t("download")}</a>' if releases else ""}</li>
-          <li>{t('install_3')}</li>
-        </ol>
-      </div>
-      <div>
-        <p class="eyebrow">{t('start_eyebrow')}</p>
-        <h2>{t('start_title')}</h2>
-        <ol class="steps">
-          <li>{t('start_1')}</li>
-          <li>{t('start_2')}</li>
-          <li>{t('start_3')}</li>
-        </ol>
-        <p><a href="{home}docs/getting-started/">{t('start_link')}</a></p>
-      </div>
-    </section>
-
-    <section id="faq" class="section">
-      <p class="eyebrow">{t('faq_eyebrow')}</p>
-      <h2>{t('faq_title')}</h2>
-      <div class="faq">
-{faq}
-      </div>
-    </section>
-
-    <section id="docs" class="section">
-      <p class="eyebrow">{t('docs_eyebrow')}</p>
-      <h2>{t('docs_title')}</h2>
-{docs}
+      <ol class="road">
+{road}
+      </ol>
     </section>
 """
 
 
+def home_body(t, lang, to_root, assets):
+    """The home page under its opening: what to know first, the way of a game
+    from the server to the console, what it does for you, what it works with,
+    where it stands, the questions, and the way in again."""
+    home = f"{to_root}{lang_dir(lang)}"
+    picture = lambda name, **options: shot(t, lang, to_root, name, assets, **options)
+    # The four screens, each with its step; site.js makes them one console,
+    # each step its button, where there is room for it.
+    way = "\n".join(f"""        <li>
+          <div class="way-words"><h3>{t(f'way_{n}')}</h3><p>{t(f'way_{n}_text')}</p></div>
+          {picture(name, frame='console')}
+        </li>""" for n, name in enumerate(WAY, 1))
+    servers = t("servers_text").replace("Lantern Bridge", f'<a href="{BRIDGE_URL}{lang_dir(lang)}">Lantern Bridge</a>', 1)
+    more = landscape.rows((f'<a href="{home}docs/{page_name}/">{t(f"more_{key}")}</a>', t(f"more_{key}_text"))
+                          for key, page_name in MORE.items())
+    questions = "\n".join(
+        f'        <details id="faq-{q}"><summary>{t(f"faq_{q}_q")}</summary><p>{t(f"faq_{q}_a")}</p></details>' for q in FAQ)
+    return f"""    <section class="section" aria-label="{t('facts_label')}">
+      {landscape.facts((t(f"fact_{key}"), t(f"fact_{key}_text")) for key in ("needs", "games", "price"))}
+    </section>
+
+    <section id="features" class="section">
+      <div class="section-head way-head"><h2>{t('way_title')}</h2><p>{t('way_text')}</p></div>
+      <ol class="way">
+{way}
+      </ol>
+    </section>
+
+    <section class="section split middle">
+      <div class="section-head"><h2>{t('stands_title')}</h2><p>{t('stands_text')}</p></div>
+      {picture('home')}
+    </section>
+
+    <section class="section">
+      <div class="split flip middle">
+        <div class="section-head"><h2>{t('safe_title')}</h2><p>{t('safe_text')}</p></div>
+        {picture('sign_in')}
+      </div>
+      {landscape.facts((t(f"safe_{key}"), t(f"safe_{key}_text")) for key in ("encrypted", "checked", "private"))}
+    </section>
+
+    <section id="servers" class="section split">
+      <div class="section-head"><h2>{t('servers_title')}</h2><p>{servers}</p>
+        <p class="actions"><a class="button" href="{home}docs/servers/">{t('servers_guide')}</a></p></div>
+      {landscape.rows((t(f"servers_{key}"), t(f"servers_{key}_text")) for key in ("lantern", "others", "folders", "several"))}
+    </section>
+
+    <section class="section more">
+      <div class="section-head"><h2>{t('more_title')}</h2><p>{t('more_text')}</p></div>
+      {more}
+    </section>
+
+{home_install(t, home)}
+    <section id="faq" class="section split">
+      <h2>{t('faq_title')}</h2>
+      <div class="questions">
+{questions}
+      </div>
+    </section>
+
+    <div class="ground">
+      <section class="section">
+        <div class="section-head"><h2>{t('close_title')}</h2><p>{t('close_text')}</p></div>
+        <p class="actions">{try_button(t, lang, to_root)}
+          <a class="button" href="{home}docs/getting-started/">{t('close_docs')}</a></p>
+      </section>
+    </div>
+"""
+
+
+def inner_hero(title):
+    """The opening of any page but the home page: its title, on the sky."""
+    return f'''    <section class="hero hero-inner">
+      <h1>{html.escape(title)}</h1>
+    </section>
+'''
+
+
+@functools.cache
 def simulator_size():
     """What a first visit to the simulator downloads, compressed as GitHub
     Pages sends it (bytes; 0 without a built simulator): Pulka, its data
@@ -797,16 +723,9 @@ def simulator_size():
     return total
 
 
-def reading_toggle(t):
-    """The documentation on a light ground or on the night (site.js, kept as
-    pulka-reading; reading.js sets it before the first paint)."""
-    return (f'<button class="reading-toggle" type="button" aria-pressed="false" aria-label="{t("reading_light")}">{SUN_ICON}'
-            f'<span>{t("reading_light")}</span></button>')
-
-
 def docs_search(t, lang, to_root):
     """The documentation's search box: site.js shows it, and searches docs/search.json."""
-    return (f'      <div class="doc-search" hidden><input type="search" placeholder="{t("search_placeholder")}"'
+    return (f'      <div class="doc-search" hidden><input type="search" placeholder="{html.escape(app_text(lang, "library/search"))}"'
             f' aria-label="{t("search_placeholder")}" aria-controls="doc-results" autocomplete="off"'
             f' autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"'
             f' data-index="{to_root}{lang_dir(lang)}docs/search.json" data-none="{t("search_none")}">'
@@ -959,13 +878,11 @@ def doc_body(t, lang, to_root, page_name, assets):
         description = description[:177].rsplit(" ", 1)[0] + "…"
     return title, translated, description, body, f"""    <div class="doc">
       <nav class="doc-nav" aria-label="{t('docs_title')}">
-        {reading_toggle(t)}
 {versions}
 {docs_search(t, lang, to_root) if DOCSET.prefix == "docs/" else ""}
 {docs_list(t, lang, to_root, page_name)}
       </nav>
       <article class="prose" data-copy="{t('copy')}" data-copied="{t('copied')}">
-        <h1>{html.escape(title)}</h1>
 {note}{shown}
         <nav class="pager" aria-label="{t('docs_title')}">{pager}</nav>
         <p class="edit"><a href="{REPO_URL}/blob/{DOCSET.tag or 'main'}/{source}">{t('doc_on_github')}</a></p>
@@ -1038,8 +955,8 @@ def software(t, lang, version, url):
         "isAccessibleForFree": True,
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "image": f"{SITE_URL}assets/{social_image(lang)}",
-        "screenshot": [f"{SITE_URL}assets/{screenshot(lang, s)}" for s in SCREENSHOTS],
-        "featureList": [t(f"f_{key}_title", escape=False) for key in FEATURES],
+        "screenshot": [f"{SITE_URL}assets/{screenshot(lang, s)}" for s in WAY],
+        "featureList": [t(f"{key}_text", escape=False) for key in ("way_1", "way_2", "way_3", "way_4", "stands", "safe")],
         "inLanguage": [hl for _, _, _, hl in LANGUAGES],
         "author": {"@type": "Person", "name": "JigSawFr", "url": "https://github.com/JigSawFr"},
         "sameAs": [REPO_URL],
@@ -1084,7 +1001,7 @@ def llms_txt(t, version, descriptions, full_docs=None):
         "# Pulka", "",
         f"> {p('meta_description')}", "",
         p("hero_text"), "",
-        f"- {p('own_title')} {p('own_text')}",
+        f"- {p('faq_own_a')}",
         f"- {p('faq_cfw_a')}",
         (f"- Latest release: {version} — {REPO_URL}/releases/latest (`pulka.zip`, to extract at the root of the SD card)."
          if changelog_releases() else f"- No release yet: {REPO_URL}/releases"),
@@ -1156,7 +1073,7 @@ def changelog_body(t, lang):
     note = "" if lang == "en-US" else f'      <p class="callout note">{t("changelog_english")}</p>\n'
     parts = [unreleased_body(t, lang)] if UNRELEASED else []
     if not changelog_releases():
-        parts.append(f'      <p>{t("no_release")}</p>')
+        parts.append(f'      <p>{t("soon_text")}</p>\n      <p class="actions"><a class="button" href="{REPO_URL}">{t("follow_cta")}</a></p>')
     for i, (version, date, body) in enumerate(changelog_releases()):
         notes = (f'{body.replace("<h4>", "<h3>").replace("</h4>", "</h3>")}\n'
                  f'      <p><a href="{REPO_URL}/releases/tag/v{version}">GitHub · v{version}</a></p>')
@@ -1177,10 +1094,9 @@ def changelog_body(t, lang):
              f'        <input id="since-version" type="text" inputmode="decimal" autocomplete="off" autocorrect="off"'
              f' spellcheck="false" enterkeyhint="done" placeholder="1.0.0">\n'
              f'        <p class="since-result" aria-live="polite"></p>\n      </div>\n')
-    return f"""    <section class="section narrow">
+    return f"""    <section class="section narrow page">
       <article class="prose">
-        <h1>{t('footer_changelog')}</h1>
-{note}{since}{chr(10).join(parts)}
+{note}{since if changelog_releases() else ""}{chr(10).join(parts)}
         <p class="edit"><a href="{SITE_URL}releases.atom">Atom</a> · <a href="{REPO_URL}/blob/main/CHANGELOG.md">CHANGELOG.md</a></p>
       </article>
     </section>
@@ -1282,10 +1198,9 @@ def main():
         t = Texts(lang, version)
         base = f"{folder}/" if folder else ""
         to_root = "../" if folder else ""
-        assets.update(screenshot(lang, s) for s in SCREENSHOTS)
         assets.add(social_image(lang))
-        hero, body = home_body(t, lang, to_root)
-        write(out, f"{base}index.html", page(t, lang, to_root, "", "", body, body_class="home", hero=hero,
+        write(out, f"{base}index.html", page(t, lang, to_root, "", "", home_body(t, lang, to_root, assets), body_class="home",
+                                             hero=home_hero(t, lang, to_root),
                                              full_title=f"Pulka — {t('hero_title', escape=False)}",
                                              structured=home_data(t, lang, version)))
         descriptions, markdown, index = {}, [], []
@@ -1303,7 +1218,7 @@ def main():
             # A page not translated yet is named in the reader's language (its sidebar's name).
             shown = title if translated else t(f"doc_{name}", escape=False)
             write(out, f"{base}docs/{name}/index.html",
-                  page(t, lang, doc_root, f"docs/{name}/", shown, body, description=html.escape(description),
+                  page(t, lang, doc_root, f"docs/{name}/", shown, body, description=html.escape(description), hero=inner_hero(shown),
                        structured=doc_data(t, lang, name, shown, description, translated),
                        markdown_url=f"{SITE_URL}{lang_dir(md_lang)}docs/{name}.md"))
             # The Markdown of each page, in the languages it is written in.
@@ -1319,7 +1234,8 @@ def main():
         index += other_entries(t)
         write(out, f"{base}docs/search.json", json.dumps(index, ensure_ascii=False, separators=(",", ":")))
         write(out, f"{base}changelog/index.html",
-              page(t, lang, to_root + "../", "changelog/", t("footer_changelog", escape=False), changelog_body(t, lang)))
+              page(t, lang, to_root + "../", "changelog/", t("footer_changelog", escape=False), changelog_body(t, lang),
+                   hero=inner_hero(t("footer_changelog", escape=False))))
         pages += 1
         # Each version at its own address, the one docs/ does not show beside
         # it: main's (docs/dev/) and the latest release's (docs/<tag>/, its
@@ -1334,7 +1250,7 @@ def main():
                     shown = title if translated else t(f"doc_{name}", escape=False)
                     write(out, f"{base}{docset.prefix}{name}/index.html",
                           page(t, lang, to_root + "../../../", f"{docset.prefix}{name}/", f"{shown} · {label}",
-                               body, description=html.escape(description), indexed=False))
+                               body, hero=inner_hero(shown), description=html.escape(description), indexed=False))
                     pages += 1
             DOCSET = DEV_DOCS
         if lang in md_langs:
@@ -1359,11 +1275,10 @@ def main():
     for lang, folder, _, html_lang in LANGUAGES:
         tl = Texts(lang, version)
         blocks.append(f'      <div class="not-found" data-lang="{folder or lang}" lang="{html_lang}"{" hidden" if lang != "en-US" else ""}>'
-                      f'<h1>{tl("not_found_title")}</h1><p>{tl("not_found_text")}</p>'
-                      f'<p><a class="button primary" href="{base_url}{f"{folder}/" if folder else ""}">{tl("home")}</a></p></div>')
-    # Under the sky, as the home page's hero.
+                      f'<h1>{tl("not_found_title")}</h1><p class="lede">{tl("not_found_text")}</p>'
+                      f'<p class="actions"><a class="button primary" href="{base_url}{f"{folder}/" if folder else ""}">{tl("home")}</a></p></div>')
     write(out, "404.html", page(t, "en-US", base_url, "", t("not_found_title"), "",
-                                hero='    <section class="lost">\n' + "\n".join(blocks) + "\n    </section>\n",
+                                hero='    <section class="hero hero-inner lost">\n' + "\n".join(blocks) + "\n    </section>\n",
                                 body_class="not-found-page", indexed=False))
     # The site's own files, then what the pages use from the repository and
     # the screenshots of tools/site_screenshots.py.

@@ -16,9 +16,9 @@ e-mail address. With, for this site:
 - 404.html, served at any address: its links start from SITE_BASE (a pull
   request's preview, /Pulka/pr-<n>/), not from where the file is;
 - a preview (SITE_NOINDEX=1) counts no one: no tracker.
-- the page chrome (library/boreale-site, "The page chrome (v4)"): one header
+- the page chrome (library/boreale-site, "The landscape"): one header
   with the name's menu and the nav, the call to action (the simulator) before
-  GitHub, the footer linking to every other of Boréale's sites, chrome.css and
+  GitHub, the footer linking to every other of Boréale's sites, landscape.css and
   chrome.js loaded.
 docs/'s pages that send their visitor on (a <meta> refresh) need neither
 policy nor tracker there.
