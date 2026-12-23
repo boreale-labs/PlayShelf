@@ -34,6 +34,7 @@ const Reader READERS[] = {
     { "seen.json", library::SeenBook::newer },
     { "news.json", library::TellBook::newer },
     { "rebuilt.txt", library::ids_newer },
+    { "wishlist.txt", library::ids_newer },
     { "not_interested.txt", library::ids_newer },
     { "nlib/facts.json", library::FactsBook::newer },
 };

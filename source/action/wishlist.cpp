@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 
 #include <aurore.hpp>
 
@@ -83,6 +84,24 @@ void toggle(uint64_t title_id, const std::string& name)
         klog::info("wishlist", "added {:016X} ({} games)", base, s_games.size());
         ui::notify(aurore::getStr("pulka/wishlist/added", name), ui::Toast::Done);
     }
+    save();
+    s_listeners.notify();
+}
+
+bool newer()
+{
+    return s_newer;
+}
+
+void replace(std::vector<uint64_t> games)
+{
+    if (games.size() > MAX_GAMES) games.resize(MAX_GAMES);
+    if (s_newer || games == s_games) {
+        klog::debug("wishlist", "replace: nothing done (newer build's file: {})", s_newer);
+        return;
+    }
+    klog::info("wishlist", "replaced: {} games, {} before", games.size(), s_games.size());
+    s_games = std::move(games);
     save();
     s_listeners.notify();
 }

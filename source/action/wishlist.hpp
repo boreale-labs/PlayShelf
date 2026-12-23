@@ -24,6 +24,11 @@ void toggle(uint64_t title_id, const std::string& name);
 // In the order they were added, the latest first.
 std::vector<uint64_t> games();
 
+// The file is a newer Pulka's: nothing of it was read, nothing is written.
+bool newer();
+// All of them, from a backup (action/server_backup_flow): nothing is said.
+void replace(std::vector<uint64_t> games);
+
 // Told of every change, on the UI thread.
 int  listen(std::function<void()> changed);
 void unlisten(int id);

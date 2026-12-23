@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 2ddde7abc500 -->
+<!-- translated from docs/servers.md, sha256 50ed6be1a85b -->
 # Serveurs de bibliothèque
 
 Pulka installe depuis un serveur de bibliothèque que vous faites tourner vous-même, sur un ordinateur ou un NAS, et qui parle [Lantern](https://lantern.boreale.dev) : il lit le catalogue du serveur, puis télécharge les paquets, chacun vérifié d'après la taille et le SHA-256 annoncés par le serveur. Jusqu'à 16 serveurs peuvent être gardés, chacun avec ses adresses.
@@ -40,7 +40,15 @@ Le jeton et la clé sont gardés dans `sd:/config/pulka/lantern.json`, scellés 
 
 **Messages**, dans la même pastille quand le serveur en accepte, sert à écrire à ceux qui le gèrent et à lire leurs réponses et leurs annonces. La cloche dit quand il y en a à lire, et l'écran en cherche de nouveaux toutes les 45 secondes tant qu'il est ouvert. Ce sont des textes simples : rien de ce qu'ils contiennent n'ouvre ni n'installe quoi que ce soit. Un message qui n'a pas pu partir reste à l'écran avec la raison, à renvoyer ou à modifier ; en retirer un ne l'enlève que de votre vue. Quand cette console n'a pas encore le droit de les lire, la cloche et l'écran proposent **Se reconnecter**. *Mon compte* est aussi dans *Préférences*, une fois connecté.
 
-**Connectée avant.** À la connexion, Pulka demande au serveur le catalogue, les cheats, les sauvegardes, les demandes, le compte et les messages ; le serveur accorde ce qu'il a et ce que vous acceptez. Pulka demande aussi le droit d'y garder des sauvegardes chiffrées, sans s'en servir pour l'instant. Un accès ne gagne aucun droit par la suite. Une console connectée avant que Pulka demande le compte marche comme avant, et la cloche propose **Se reconnecter** pour voir le compte ; si vous n'y touchez pas, rien d'autre ne change. Une fois la console reconnectée, son ancien accès est retiré du serveur.
+**Connectée avant.** À la connexion, Pulka demande au serveur le catalogue, les cheats, les sauvegardes, les demandes, le compte et les messages ; le serveur accorde ce qu'il a et ce que vous acceptez. Pulka demande aussi le droit d'y garder ses propres sauvegardes chiffrées (ci-dessous). Un accès ne gagne aucun droit par la suite. Une console connectée avant que Pulka demande le compte marche comme avant, et la cloche propose **Se reconnecter** pour voir le compte ; si vous n'y touchez pas, rien d'autre ne change. Une fois la console reconnectée, son ancien accès est retiré du serveur. Il en va de même pour les sauvegardes : une console connectée avant que Pulka les demande se reconnecte une seule fois.
+
+## Sauvegardes chiffrées de Pulka
+
+Quand le serveur le propose et que la personne qui le gère l'a activé, **Sauvegardes chiffrées** (*Préférences*, ou le bouton **Serveur** du *Catalogue*) y garde une copie de Pulka : ses réglages, votre liste de souhaits et les jeux que vous ne voulez plus voir suggérés. Elle est chiffrée sur la console avant de partir : le serveur ne peut pas la lire. Jamais dedans : vos serveurs et leurs accès, une clé, ni les adresses que vous avez tapées (bases de titres, serveurs de temps).
+
+La première fois, Pulka demande votre accord et affiche une **phrase de récupération** à noter sur papier ; trois de ses groupes sont redemandés. Sans elle, et sans une console qui la garde encore, personne ne peut ouvrir ces sauvegardes. C'est la même pour tous les homebrews Boréale de la console : si PlayGuard en a déjà une, il n'y a rien de nouveau à noter. Ensuite, une sauvegarde part par jour au plus, au démarrage de Pulka quand quelque chose a changé, ou tout de suite avec *Sauvegarder maintenant*. La cloche signale celle que le serveur refuse.
+
+En restaurer une remplace les réglages de Pulka, la liste de souhaits et les jeux à ne plus suggérer ; les serveurs restent tels quels. Une sauvegarde qui ne s'ouvre pas en entier, ou faite par un Pulka plus récent, ne change rien. Sur une autre console, la phrase de récupération les ouvre. *Arrêter les sauvegardes* demande s'il faut garder ou effacer celles du serveur.
 
 ## Ce qu'un serveur offre
 

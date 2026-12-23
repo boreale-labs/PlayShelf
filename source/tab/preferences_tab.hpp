@@ -36,6 +36,7 @@ class PreferencesTab : public TabBase
     void show_agent();
     void show_agent_ntp();
     void show_account();     // the servers signed in to, on the account's row; no row without one
+    void show_backups();     // the last of Pulka's own backups, on their row; no row on a server without them
     void show_link_conf();   // the broker's settings on their row   // the Boréale agent's state on its row
 
     cadran::List list;
@@ -63,6 +64,8 @@ class PreferencesTab : public TabBase
     AURORE_BIND(aurore::DetailCell,  agent_ntp,      "pf_agent_ntp");
     AURORE_BIND(aurore::DetailCell,  link_conf,      "pf_link_conf");
     AURORE_BIND(aurore::DetailCell,  account,        "pf_account");
+    AURORE_BIND(aurore::DetailCell,  backups,        "pf_backups");
+    AURORE_BIND(aurore::Label,       backups_note,   "pf_backups_note");
     AURORE_BIND(aurore::BooleanCell, share_files,    "pf_share_files");
     AURORE_BIND(aurore::DetailCell,  comm,           "pf_comm");
     AURORE_BIND(aurore::DetailCell,  peer_key,       "pf_peer_key");

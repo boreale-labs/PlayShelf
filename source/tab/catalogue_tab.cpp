@@ -20,6 +20,7 @@
 #include "action/library_icons.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
+#include "action/server_backup_flow.hpp"
 #include "action/services_flow.hpp"
 #include "activity/charts_activity.hpp"
 #include "activity/tabs.hpp"
@@ -632,6 +633,9 @@ void CatalogueTab::server_sheet()
             if (this->shown_data && this->shown_data->fetch.account)
                 choices.emplace_back(kit_text::str("account/title"), [copy, changed]() { account_flow::open(copy, changed); }, "user", "",
                                      "pulka/library/group_this"_i18n);
+            if (server_backup_flow::offered_by(copy))
+                choices.emplace_back("pulka/backup/title"_i18n, [copy, changed]() { server_backup_flow::open(copy, changed); }, "lock",
+                                     server_backup_flow::again(copy) ? kit_text::str("account/again") : "", "pulka/library/group_this"_i18n);
             if (this->shown_data && this->shown_data->fetch.messages) {
                 const int unread = account_flow::unread(copy);
                 choices.emplace_back(kit_text::str("messages/title"), [copy, changed]() { account_flow::open_messages(copy, changed); }, "bell",

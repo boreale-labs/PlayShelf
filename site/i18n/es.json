@@ -54,7 +54,7 @@
   "more_title": "También en el trineo",
   "more_text": "Lo que viene además, una vez que tus juegos están en su sitio.",
   "more_saves": "Partidas y trucos",
-  "more_saves_text": "Un servidor Lantern puede guardar copias de tus partidas y devolvértelas, y tener los trucos que lee Atmosphère.",
+  "more_saves_text": "Un servidor Lantern puede guardar copias de tus partidas y devolvértelas, y tener los trucos que lee Atmosphère. También puede guardar los ajustes y la lista de deseos de Pulka, cifrados para que solo tú puedas leerlos.",
   "more_homebrew": "Homebrew",
   "more_homebrew_text": "El homebrew de tu servidor se instala y se actualiza como tus juegos. Pulka también se actualiza solo.",
   "more_ha": "Home Assistant",

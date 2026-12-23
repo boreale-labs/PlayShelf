@@ -235,6 +235,15 @@
         "early": "Von einer früheren Version angemeldet"
       }
     },
+    "backups": {
+      "label": "Verschlüsselte Sicherungen auf dem Demo-Server",
+      "options": {
+        "": "Werden angenommen",
+        "old": "Von einer früheren Version angemeldet",
+        "closed": "Keine neuen",
+        "off": "Ausgeschaltet"
+      }
+    },
     "messages": {
       "label": "Nachrichten des Demo-Servers",
       "options": {

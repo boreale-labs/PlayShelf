@@ -7,9 +7,11 @@
 
 #include "action/account_flow.hpp"
 #include "action/pairing_flow.hpp"
+#include "kit_text.hpp"
 #include "lantern_kit/servers.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
+#include "util/server_address.hpp"
 
 using namespace aurore::literals;
 
@@ -147,13 +149,13 @@ void ServerActivity::show()
 void ServerActivity::ask_url(std::string* url)
 {
     const std::string initial = url->empty() ? "https://" : *url;
-    ui::prompt_text("pulka/library/url_header"_i18n, initial, 1024, [this, url](const std::string& text) {
-        std::string value = text == "https://" ? "" : text;
-        while (!value.empty() && value.back() == ' ') value.pop_back();
+    ui::prompt_text(kit_text::str("server/address_header"), initial, 1024, [this, url](const std::string& text) {
+        const bool        none  = text.find_first_not_of(' ') == std::string::npos || text == "https://";
+        const std::string value = none ? "" : server_address::read(text).url;
         klog::debug("library", "address typed: {} char(s)", value.size());
-        if (!value.empty() && (value.size() <= 8 || !value.starts_with("https://"))) {
+        if (!none && value.empty()) {
             klog::warn("library", "address refused: not an https address");
-            ui::error("pulka/library/https_only"_i18n);
+            ui::error(kit_text::str("server/https_only"));
             return;
         }
         const auto set = [this, url, value]() {

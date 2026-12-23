@@ -39,7 +39,15 @@ The token and the key are kept in `sd:/config/pulka/lantern.json`, sealed for th
 
 **Messages**, on the same pill when the server takes them, is where you write to the people who run it and read their answers and announcements. The bell says when some wait to be read, and the screen looks for new ones every 45 seconds while it is open. They are plain text: nothing in them opens or installs anything. A message that could not be sent stays on the screen with the reason, to be sent again or changed; removing one takes it out of your view only. When this console may not read them yet, the bell and the screen offer **Sign in again**. *My account* is also in *Preferences*, once signed in.
 
-**Signed in before.** At sign-in, Pulka asks the server for the catalogue, the cheats, the saves, the requests, the account and the messages; the server gives what it has and what you agree to. Pulka also asks for the right to keep encrypted backups there, which it does not do yet. An access gains no right afterwards. A console that signed in before Pulka asked for the account keeps working as before, and the bell offers **Sign in again** to see the account; if you leave it, nothing else changes. Once it has signed in again, its old access is withdrawn from the server.
+**Signed in before.** At sign-in, Pulka asks the server for the catalogue, the cheats, the saves, the requests, the account and the messages; the server gives what it has and what you agree to. Pulka also asks for the right to keep its own encrypted backups there (below). An access gains no right afterwards. A console that signed in before Pulka asked for the account keeps working as before, and the bell offers **Sign in again** to see the account; if you leave it, nothing else changes. Once it has signed in again, its old access is withdrawn from the server. The same goes for the backups: a console that signed in before Pulka asked for them signs in again once.
+
+## Encrypted backups of Pulka
+
+When the server offers it and the people who run it turned it on, **Encrypted backups** (*Preferences*, or the *Catalogue*'s **Server** pill) keeps a copy of Pulka there: its settings, your wishlist and the games you do not want suggested. It is encrypted on the console before it leaves, so the server cannot read it. Never in it: your servers and their accesses, a key, or the addresses you typed (title databases, time servers).
+
+The first time, Pulka asks for your agreement and shows a **recovery phrase** to write on paper; three of its groups are asked for again. Without it, and without a console that still holds it, nobody can open these backups. It is the same one for all the Boréale homebrews of the console: with PlayGuard's already there, nothing new is written down. Then one leaves a day at most, when Pulka starts and something changed, or at once with *Back up now*. One the server refuses is told in the bell.
+
+Restoring one replaces Pulka's settings, the wishlist and the games not to suggest; the servers stay as they are. A backup that does not open whole, or that a newer Pulka made, changes nothing. On another console, the recovery phrase opens them. *Stop the backups* asks whether to keep or erase those on the server.
 
 ## What a server offers
 

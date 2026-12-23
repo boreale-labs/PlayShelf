@@ -26,10 +26,6 @@
         "edit_server": "Change this server",
         "about_server": "About this server",
         "discover": "Find on this network",
-        "discovering": "Looking for Lantern servers on this network…",
-        "discover_none": "No Lantern server answered on this network. Is it on, and on the same network as the console? You can also enter its address.",
-        "discover_failed": "This network could not be searched",
-        "discover_pick": "Servers on this network",
         "server": "Server",
         "kind": "Show",
         "kind_games": "Games",
@@ -81,8 +77,6 @@
         "save": "Save",
         "delete": "Delete this server",
         "delete_body": "Delete {}? This console forgets its pairing with it.",
-        "url_header": "The server's address (https://…)",
-        "https_only": "This is not an https:// address. Pulka only talks to a server over a secure connection.",
         "need_address": "An https:// address at least, on this network or over the Internet.",
         "too_many": "16 servers at most: delete one first.",
         "save_failed": "The servers could not be saved",
@@ -343,6 +337,14 @@
     "quick": {
         "hint": "Language & theme"
     },
+    "backup": {
+        "title": "Encrypted backups",
+        "note": "Encrypted on this console before it leaves: the server cannot read it. Once you agree, Pulka sends one a day at most, when something changed. Never in it: your servers and their accesses.",
+        "what": "settings, wishlist and games not to suggest",
+        "newer": "A newer version of Pulka made this backup. Update Pulka to restore it. Nothing was changed.",
+        "newer_files": "Files on this console come from a newer version of Pulka. Update Pulka first.",
+        "not_written": "The SD card could not be written. Nothing was changed."
+    },
     "notices": {
         "newer_files": "Files from a newer Pulka",
         "newer_files_detail": "Left as they are, not read: {}. Update Pulka to use them.",
@@ -362,6 +364,8 @@
         "messages": "Messages to read on {}",
         "messages_again": "Sign in to {} again to read its messages",
         "messages_again_detail": "This console may not read or write messages on the server yet. Everything else works as before, even if you do not.",
+        "backups_again": "Sign in to {} again to back up Pulka there",
+        "backups_again_detail": "This server can keep encrypted backups of your settings and your wishlist. This console signed in before Pulka asked for that right: signing in again once is enough. Everything else works as before, even if you do not.",
         "storage": "The SD card is nearly full",
         "make_room": "Make room",
         "downloads_done_one": "A download is installed",

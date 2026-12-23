@@ -8,6 +8,7 @@
 #include <ctime>
 #include <mutex>
 #include <optional>
+#include <span>
 #include <string>
 #include <sys/stat.h>
 #include <thread>
@@ -20,6 +21,8 @@
 #include "core/local_time.h"
 #include "core/sim_env.h"
 #include "sim/sim_demo.hpp"
+#include "util/paths.hpp"
+#include "util/sha256.hpp"
 
 namespace sim_lantern
 {
@@ -136,6 +139,16 @@ constexpr std::string_view DEMO_KEY = "the demo server's key";
 constexpr const char*      TOKEN = "demo-token";
 constexpr const char*      CLOSED_TOKEN = "demo-closed-token";
 constexpr const char*      EARLY_TOKEN = "demo-early-token";   // from before the account was asked for
+constexpr const char*      OLD_TOKEN = "demo-old-token";       // from before the encrypted backups were
+
+// PULKA_SIM_BACKUPS: "" the demo takes Pulka's encrypted backups; "closed" no
+// new ones; "off" it does not offer them; "old" the console starts with an
+// access from before they were asked for.
+std::string backups_mode()
+{
+    const char* mode = sim_env("PULKA_SIM_BACKUPS");
+    return mode ? mode : "";
+}
 
 // The access kept for the demo and the questions asked about its code. A
 // transport and a store are made for each operation, on any thread.
@@ -156,7 +169,7 @@ SignIn& signing()
         s.started = true;
         if (signed_in_at_start()) {
             lantern::Credentials c;
-            c.token = sign_in_mode().empty() ? TOKEN : sign_in_mode() == "early" ? EARLY_TOKEN : CLOSED_TOKEN;
+            c.token = sign_in_mode().empty() ? (backups_mode() == "old" ? OLD_TOKEN : TOKEN) : sign_in_mode() == "early" ? EARLY_TOKEN : CLOSED_TOKEN;
             s.kept = std::move(c);
         }
     }
@@ -179,6 +192,26 @@ std::string handshake_without_account(const std::string& text)
     auto doc = nlohmann::json::parse(text, nullptr, false);
     if (!doc.is_object()) return text;
     doc["account"]["scopes"] = { "library" };
+    return doc.dump();
+}
+
+// The rights of an access, and of the account (which `old` ones do not have all of).
+nlohmann::json rights(bool backups)
+{
+    nlohmann::json out = { "library", "account", "messages" };
+    if (backups) out.push_back("app_backups");
+    return out;
+}
+
+// The handshake, with the encrypted backups (§ 9.5) when this access has the
+// right to them.
+std::string handshake_with_backups(const std::string& text, bool may)
+{
+    auto doc = nlohmann::json::parse(text, nullptr, false);
+    if (!doc.is_object()) return text;
+    doc["features"]["app_backups"] = may ? 1 : 0;
+    doc["account"]["scopes"]       = rights(may);
+    if (may) doc["limits"].update({ { "app_backup_size", 8388608 }, { "app_backups_kept", 10 }, { "app_backups_new", backups_mode() != "closed" } });
     return doc.dump();
 }
 
@@ -218,7 +251,7 @@ nlohmann::json activity(const char* id, const char* kind, std::time_t when, cons
 size_t messages_unread();   // with the messages, below
 
 // `path` past "/account", "" for a route there is none of.
-std::string account_answer(const std::string& path, bool early)
+std::string account_answer(const std::string& path, bool early, bool old)
 {
     u64 clock = 0;   // the simulated console's (PULKA_SIM_NOW), so its screens do not change with the day
     time_local_now(&clock, nullptr);
@@ -226,11 +259,12 @@ std::string account_answer(const std::string& path, bool early)
     nlohmann::json    mine = device("d_1", "Living room Switch", "Pulka", now);
     mine["current"] = true;
     if (early) mine["scopes"] = { "library" };
+    else mine["scopes"] = rights(!old && backups_mode() != "off");
     if (path.empty()) {
         nlohmann::json doc{ { "schema", 1 }, { "name", "Noor" }, { "state", "active" }, { "created", "2026-10-30T18:00:00Z" },
                             { "device", mine }, { "totals", nlohmann::json::object() } };
         if (!early) {
-            doc["scopes"]            = { "library", "account", "messages" };
+            doc["scopes"]            = rights(backups_mode() != "off");
             doc["totals"]["unread"]  = messages_unread();
             doc["totals"]["devices"] = 2;
         }
@@ -369,10 +403,88 @@ Answer messages_answer(const lantern::Request& r, const std::string& path, const
     return { 200, doc.dump() };
 }
 
+// ---- Pulka's encrypted backups on the demo (§ 9.5, PULKA_SIM_BACKUPS), kept
+// from one run to the next in <data folder>/sim_lantern/
+
+struct Backup
+{
+    std::string file, id, key_id;
+    std::time_t created = 0;
+};
+
+std::string backups_dir() { return paths::data_dir() + "/sim_lantern"; }
+
+// Each a file <id>.<key id>.<created>.bak of the encrypted bytes.
+std::vector<Backup> backups_kept()
+{
+    std::vector<Backup> out;
+    for (const std::string& name : paths::list_files(backups_dir(), ".bak")) {
+        const size_t a = name.find('.'), b = name.find('.', a + 1);
+        if (a == std::string::npos || b == std::string::npos) continue;
+        out.push_back({ backups_dir() + "/" + name, name.substr(0, a), name.substr(a + 1, b - a - 1), (std::time_t)std::atoll(name.c_str() + b + 1) });
+    }
+    return out;
+}
+
+nlohmann::json backup_entry(const Backup& k)
+{
+    std::string bytes;
+    read_file(k.file, &bytes);
+    Sha256 sum;
+    sum.update(bytes);
+    return { { "platform", "switch" }, { "homebrew", "dev.boreale.pulka" }, { "backup_id", k.id }, { "created", utc(k.created) },
+             { "size", bytes.size() }, { "sha256", sum.hex() }, { "device", "Living room Switch" }, { "device_id", "d_1" },
+             { "encryption", { { "scheme", "lantern-app-e2e-1" }, { "key_id", k.key_id } } } };
+}
+
+// `rest` past "/app-backups": "" for the list, "/<homebrew>" or "/<homebrew>/<id>".
+Answer backups_answer(const lantern::Request& r, const std::string& rest)
+{
+    static std::mutex     lock;
+    const std::lock_guard hold(lock);
+    const size_t              slash = rest.find('/', 1);
+    const std::string         id = slash == std::string::npos ? "" : rest.substr(slash + 1);
+    const std::vector<Backup> all = backups_kept();
+    if (r.method == lantern::Method::post) {
+        if (backups_mode() == "closed") return problem(403, "forbidden");
+        const std::string how = header_of(r, "Lantern-Save-Encryption");
+        const size_t      key = how.find("key_id=");
+        std::string       bytes((size_t)r.source_size, '\0');
+        if (!r.source || !r.source->read(0, std::as_writable_bytes(std::span(bytes)))) return problem(400, "bad_request");
+        if (key == std::string::npos) return problem(422, "not_encrypted");
+        int next = 1;
+        for (const Backup& k : all) next = std::max(next, std::atoi(k.id.c_str() + 2) + 1);
+        char name[16];
+        std::snprintf(name, sizeof name, "b_%03d", next);
+        Backup one{ "", name, how.substr(key + 7), console_now() };
+        one.file = backups_dir() + "/" + one.id + "." + one.key_id + "." + std::to_string((long long)one.created) + ".bak";
+        if (!paths::ensure_dir(backups_dir()) || !paths::atomic_write(one.file, bytes)) return problem(500, "storage");
+        nlohmann::json said = backup_entry(one);
+        said["schema"] = 1;
+        return { 201, said.dump() };
+    }
+    if (r.method == lantern::Method::delete_) {
+        for (const Backup& k : all)
+            if (id.empty() || k.id == id) std::remove(k.file.c_str());
+        return { 204, "" };
+    }
+    if (id.empty()) {
+        nlohmann::json items = nlohmann::json::array();
+        for (const Backup& k : all) items.push_back(backup_entry(k));
+        return { 200, nlohmann::json{ { "schema", 1 }, { "items", items }, { "total", items.size() }, { "next", nullptr } }.dump() };
+    }
+    std::string bytes;
+    for (const Backup& k : all)
+        if (k.id == id && read_file(k.file, &bytes)) return { 200, bytes };
+    return problem(404, "not_found");
+}
+
 class DemoTransport final : public lantern::Transport
 {
   public:
     explicit DemoTransport(lantern::ServerTrust& trust) : trust_(trust) {}
+
+    [[nodiscard]] bool streams_bodies() const noexcept override { return true; }
 
     lantern::Result<void> send(const lantern::Request& r, lantern::ResponseHandler& h) override
     {
@@ -395,6 +507,8 @@ class DemoTransport final : public lantern::Transport
         if (header_of(r, "Authorization").ends_with(CLOSED_TOKEN))
             return answer(h, 401, "{\"status\": 401, \"code\": \"unauthorized\"}", "application/problem+json");
         const bool early = header_of(r, "Authorization").ends_with(EARLY_TOKEN);
+        const bool old = header_of(r, "Authorization").ends_with(OLD_TOKEN);
+        const bool may_back_up = !early && !old && backups_mode() != "off";
         if (constexpr std::string_view mine = "/api/lantern/v1/account"; path.starts_with(mine)) {
             const std::string rest = path.substr(mine.size());
             if (r.method == lantern::Method::delete_) {
@@ -405,7 +519,7 @@ class DemoTransport final : public lantern::Transport
                 return answer(h, 204, "", "application/json");
             }
             if (early && !rest.empty()) return answer(h, 403, "{\"status\": 403, \"code\": \"forbidden\"}", "application/problem+json");
-            body = account_answer(rest, early);
+            body = account_answer(rest, early, old);
             return body.empty() ? answer(h, 404, "{\"status\": 404}", "application/problem+json") : answer(h, 200, body, "application/json");
         }
         if (constexpr std::string_view messages = "/api/lantern/v1/messages"; path.starts_with(messages)) {
@@ -416,11 +530,15 @@ class DemoTransport final : public lantern::Transport
             }
             return answer(h, a.status, a.body, a.status < 400 ? "application/json" : "application/problem+json");
         }
+        if (constexpr std::string_view backups = "/api/lantern/v1/app-backups"; path.starts_with(backups)) {
+            const Answer a = may_back_up ? backups_answer(r, path.substr(backups.size())) : problem(403, "forbidden");
+            return answer(h, a.status, a.body, a.status >= 400 ? "application/problem+json" : a.body.starts_with("{") ? "application/json" : "application/octet-stream");
+        }
         if (path == "/.well-known/lantern") {
             if (!read_file(dir + "/lantern/handshake.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             if (!peer_mode().empty()) body = handshake_with_peers(body);
-            if (early) body = handshake_without_account(body);
-            return answer(h, 200, sign_in_mode().empty() ? body : handshake_with_pairing(body), "application/json");
+            body = early ? handshake_without_account(body) : handshake_with_backups(body, may_back_up);
+            return answer(h, 200, sign_in_mode().empty() && backups_mode() != "old" ? body : handshake_with_pairing(body), "application/json");
         }
         if (constexpr std::string_view pairing = "/api/lantern/v1/pairing"; path.starts_with(pairing))
             return path.size() == pairing.size() ? pair(r, h) : poll(h);
@@ -473,7 +591,7 @@ class DemoTransport final : public lantern::Transport
             if (mode == "pending" || mode == "expired" || s.approved || s.asked < 2) return answer(h, 202, "", "application/json");
             s.approved = true;
         }
-        return answer(h, 200, std::string("{\"schema\": 1, \"token\": \"") + TOKEN + "\", \"scopes\": [\"library\", \"account\", \"messages\"], \"bound\": true}",
+        return answer(h, 200, std::string("{\"schema\": 1, \"token\": \"") + TOKEN + "\", \"scopes\": " + rights(backups_mode() != "off").dump() + ", \"bound\": true}",
                       "application/json");
     }
 

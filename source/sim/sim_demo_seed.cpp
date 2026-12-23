@@ -103,7 +103,7 @@ void seed_console()
 void start()
 {
     if (dir().empty()) return;
-    lantern_kit::set_sim({ sim_lantern::transport, sim_lantern::store });
+    lantern_kit::set_sim({ sim_lantern::transport, sim_lantern::store, nullptr });
     lantern_app::set_sim_peers(sim_lantern::peers);
 #ifndef __EMSCRIPTEN__
     static const http::StandIn answers{ serves,  get,           post,    redirect, download, range,

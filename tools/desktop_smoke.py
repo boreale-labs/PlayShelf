@@ -53,7 +53,12 @@ the account as the server gives it then, signed in again from there, the whole a
 The "messages" scenario starts with a message of the demo server not read (PULKA_SIM_MESSAGES=new): the bell's line, the
 messages, the earlier ones, one written and one removed, then nothing left for the bell, and the account from Preferences.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|account|messages]   (needs DISPLAY, xdotool, ImageMagick)
+The "server_backup" scenario starts signed in from before Pulka's encrypted backups were asked for (PULKA_SIM_BACKUPS=old):
+the bell's line, signed in again from Preferences, the agreement, the recovery phrase written down and checked, a backup
+sent (what the server got names nothing), a setting and the wishlist changed then back from it, the backups stopped; then
+two more starts: the backup of the day, and a server that takes no new ones.
+
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|account|messages|server_backup]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -62,10 +67,12 @@ development build (PULKA_SIM_VERSION) and the demo's server at once
 starts with its server and games; PULKA_SIM_NO_DEMO=1 as a new console.
 """
 import atexit
+import base64
 import ctypes
 import ctypes.util
 import glob
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -90,8 +97,9 @@ CONSOLE = SCENARIO == "console"
 SIGNIN = SCENARIO == "signin"
 ACCOUNT = SCENARIO == "account"
 MESSAGES = SCENARIO == "messages"
+SERVER_BACKUP = SCENARIO == "server_backup"
 SHEET = SCENARIO == "sheet"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account", "messages"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account", "messages", "server_backup"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -210,6 +218,8 @@ if ACCOUNT:
     env.setdefault("PULKA_SIM_SIGN_IN", "early")    # an access from before the account was asked for, then approvals
 if MESSAGES:
     env.setdefault("PULKA_SIM_MESSAGES", "new")
+if SERVER_BACKUP:
+    env.setdefault("PULKA_SIM_BACKUPS", "old")      # an access from before the backups were asked for, then approvals
 
 if CONSOLE:
     env.setdefault("PULKA_SIM_PEER", "switch2")
@@ -538,6 +548,7 @@ JOURNAL_BUDGET = {
     "signin": (250, 16000, None, None),
     "account": (250, 16000, None, None),
     "messages": (300, 20000, None, None),
+    "server_backup": (400, 28000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -563,7 +574,8 @@ def check_journal_cost():
         fail("the journal costs more than its budget (JOURNAL_BUDGET): " + ", ".join(over))
 
 
-def finish():
+def finish(after=None):
+    """The end of a run; `after`: more starts of the app, once this one is over."""
     quit_app()
     check_freezes()
     check_journal_cost()
@@ -573,6 +585,8 @@ def finish():
     except subprocess.TimeoutExpired:
         pass
     stop_app(signal.SIGKILL)   # whatever outlived the first signal
+    if after:
+        after()
     contact_sheet()
     print("desktop smoke test passed:", OUT)
     sys.exit(0)
@@ -882,6 +896,175 @@ if MESSAGES:
     time.sleep(1.5)
     shot("08_account")
     finish()
+
+# The "server_backup" scenario: signed in from before the encrypted backups were asked for. The bell says it, signing in
+# again from there; then the agreement, the phrase written down and checked, a backup sent (encrypted: what the server got
+# names nothing), a setting and the wishlist changed, all of it back from the backup, then everything stopped. The next
+# starts: the backup of the day sent, then refused by a server that takes no new ones.
+if SERVER_BACKUP:
+    data_dir = os.path.join(run_dir, "pulka_data")
+    shelf_dir = os.path.join(data_dir, "sim_lantern")
+    vault_file = os.path.join(data_dir, "sd", "config", "boreale", "backup_key.json")
+
+    def openssl(*args, data):
+        return subprocess.run(["openssl", *args], input=data, capture_output=True, check=True).stdout
+
+    def phrase():
+        """The recovery phrase on the screen, from the key this simulated console keeps sealed: opened as the kit's
+        util/secret_box.cpp does, written as the SDK's SaveKey::phrase()."""
+        with open(os.path.join(data_dir, "device.key"), "rb") as f:
+            console = f.read()
+        vault = json.load(open(vault_file, encoding="utf-8"))
+        box = base64.b64decode(next(k["key"] for k in vault["keys"] if k["id"] == vault["current"])[len("v1:"):])
+        sealed_by = hmac.new(console, b"boreale secret box: encrypt", hashlib.sha256).digest()[:16]
+        raw = openssl("enc", "-d", "-aes-128-ctr", "-K", sealed_by.hex(), "-iv", box[:16].hex(), data=box[16:-32])
+        bits = int.from_bytes(raw + hashlib.sha256(b"lantern-save-key" + raw).digest()[:3], "big")
+        text = "".join("23456789ABCDEFGHJKLMNPQRSTUVWXYZ"[bits >> 5 * (55 - i) & 31] for i in range(56))
+        return [text[i:i + 4] for i in range(0, 56, 4)]
+
+    def kept():
+        return sorted(n for n in os.listdir(shelf_dir) if n.endswith(".bak")) if os.path.isdir(shelf_dir) else []
+
+    def data(name):
+        return open(os.path.join(data_dir, name), encoding="utf-8").read()
+
+    time.sleep(3)                # Home reads the server
+    key("y")                     # the bell
+    go_to("Sign in to Demo shelf again to back up Pulka there")
+    shot("01_bell")
+    key("Escape")
+    key("Down", 4)               # Preferences
+    key("Right")
+    go_to("Encrypted backups", "Down", 60)
+    shot("02_preferences")
+    key("Return")
+    time.sleep(1.5)
+    shot("03_sign_in_again")
+    key("Return")
+    time.sleep(7)                # approved, and the screen closed by itself
+    shot("04_no_backup")
+    key("Return")                # Back up now
+    time.sleep(1)
+    shot("05_agree")
+    key("Right")
+    key("Return")
+    time.sleep(1.5)
+    words = phrase()
+    shot("06_phrase")
+    key("Return")                # I have written it down
+    time.sleep(1)
+    shot("07_check")
+
+    def type_group(text):
+        key("Return")
+        time.sleep(1)
+        for c in text:
+            key(c)
+        key("Return")
+        time.sleep(1)
+
+    for _ in range(3):           # a wrong one first: what it says names the group asked for
+        type_group("2222")
+        asked = re.findall(r"not group (\d+)", "\n".join(log_lines()) + journal_text())
+        if not asked:
+            fail("a wrong group of the phrase was not refused")
+        key("Return")
+        type_group(words[int(asked[-1]) - 1])
+    time.sleep(3)
+    shot("08_sent")
+    if len(kept()) != 1:
+        fail(f"not one backup on the server: {kept()}")
+    wished = data("wishlist.txt")    # the demo's, which the backup keeps
+    with open(os.path.join(shelf_dir, kept()[0]), "rb") as f:
+        sent = f.read()
+    # What the server got: the encrypted container, naming nothing of what it holds.
+    for word in (b"PK\x03\x04", b"manifest.json", b"settings.json", b"wishlist", wished.split()[1].encode()):
+        if word in sent:
+            fail(f"the backup on the server can be read: it holds {word!r}")
+    agreed = json.loads(data("backups.json"))
+    if not agreed.get("server") or not agreed.get("sent") or not agreed.get("print"):
+        fail(f"the backup sent was not noted: {agreed}")
+    # A setting and the wishlist changed since.
+    key("Escape")
+    time.sleep(1)
+    go_to("Copy the saves before an update")
+    key("Return")
+    key("Escape")
+    key("Up", 2)                 # the Catalogue
+    key("Right")
+    key("Down", 2)
+    key("Return")                # a game's page
+    time.sleep(1)
+    key("x")                     # wished for too
+    time.sleep(1)
+    if json.loads(data("config.json"))["saves_before_update"] or data("wishlist.txt") == wished:
+        fail(f"nothing changed before the restore: {wished!r}")
+    key("Escape", 2)
+    key("Down", 2)               # Preferences
+    key("Right")
+    go_to("Encrypted backups", "Down", 60)
+    shot("09_last")
+    key("Return")
+    time.sleep(1.5)
+    key("Down", 3)
+    key("Left")                  # the backup
+    key("Return")
+    time.sleep(1)
+    shot("10_the_backup")
+    key("Return")                # Restore this backup
+    time.sleep(1)
+    shot("11_restore_ask")
+    key("Right")
+    key("Return")
+    time.sleep(3)
+    shot("12_restored")
+    if data("wishlist.txt") != wished or not json.loads(data("config.json"))["saves_before_update"]:
+        fail(f"the backup did not come back: {data('wishlist.txt')!r}")
+    # As the next starts find them, put back once this run is over.
+    signed = data("backups.json")
+    key("Down", 2)               # Stop the backups
+    key("Return")
+    time.sleep(1)
+    shot("13_stop")
+    key("Return")                # those on the server are kept
+    time.sleep(3)
+    shot("14_stopped")
+    if json.loads(data("backups.json")).get("server"):
+        fail("the backups are still agreed to after Stop")
+    if len(kept()) != 1:
+        fail("Stop erased the backup it was to keep")
+
+    def next_starts():
+        """The backup of the day: sent at the next start once a day has gone by and something changed, then
+        refused by a server that takes no new ones, which the bell says."""
+        def start(mode, name, done):
+            choice = json.loads(signed)
+            choice.update(sent=choice["sent"] - 2 * 86400, print="another")
+            json.dump(choice, open(os.path.join(data_dir, "backups.json"), "w", encoding="utf-8"))
+            with open(os.path.join(OUT, name + ".log"), "w") as run_log:
+                p = subprocess.Popen(cmd, cwd=run_dir, env=dict(env, PULKA_SIM_BACKUPS=mode), stdout=run_log,
+                                     stderr=subprocess.STDOUT, start_new_session=True)
+                end = time.time() + 30
+                while p.poll() is None and time.time() < end and not done():
+                    time.sleep(0.5)
+                time.sleep(3)
+                if mode == "closed":
+                    key("y")
+                    time.sleep(1)
+                subprocess.run(IM + ["import", "-window", "root", os.path.join(OUT, name + ".png")], env=env)
+                os.killpg(p.pid, signal.SIGTERM)
+                p.wait()
+
+        start("open", "15_next_day", lambda: len(kept()) == 2)
+        if len(kept()) != 2:
+            fail("no backup of the day at the next start")
+        start("closed", "16_closed", lambda: "of the day: closed" in journal_text())
+        if len(kept()) != 2:
+            fail("a server that takes no new backup got one")
+        if "of the day: closed" not in journal_text():
+            fail("the backup the server refused is not in the journal")
+
+    finish(next_starts)
 
 if PEERS:
     book_path = os.path.join(run_dir, "pulka_data", "peers.json")

@@ -1,0 +1,121 @@
+// util/own_backup: what a backup of Pulka holds (never a server, a token, an
+// address the user typed), read back whole or not at all, the settings put
+// into another console's config.json without touching the rest.
+// Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "check.h"
+
+#include <aurore/extern/nlohmann/json.hpp>
+
+#include "util/own_backup.hpp"
+
+using backup_pack::Status;
+using nlohmann::json;
+
+namespace
+{
+constexpr uint64_t A = 0x0100000000010000, B = 0x0100000000020000, C = 0x0100000000030000;
+const std::string CONFIG = R"({
+  "schema": 1, "language": "fr", "theme": "light", "hidden_tabs": ["about"], "connections": 6, "dev_mode": true,
+  "title_sources": ["https://user:secret@db.example.org/list.json"], "custom_servers": ["ntp.example.org"], "ntp_server": "ntp.example.org",
+  "share_files": true, "notices_read": ["x:1"], "crash_seen": "2026-12-01", "github_token": "secret", "from_the_future": "secret",
+  "look_extra": { "schema": 1, "values": { "kit/festive": "off" } }
+})";
+
+std::tm at(int day)
+{
+    std::tm t{};
+    t.tm_year = 126;
+    t.tm_mon  = 11;
+    t.tm_mday = day;
+    t.tm_hour = 9;
+    t.tm_min  = 5;
+    return t;
+}
+
+// A pack with these files, under Pulka's name.
+std::string pack_of(std::map<std::string, std::string> files, const char* app = own_backup::APP)
+{
+    backup_pack::Pack p;
+    p.app = app, p.version = "1.0.0", p.created = "2026-12-23 09:05", p.files = std::move(files);
+    return backup_pack::write(at(23), p);
+}
+
+void test_round()
+{
+    std::string print, other;
+    const std::string bytes = own_backup::make(at(23), "1.2.3", { CONFIG, { B, A }, { C } }, &print);
+    own_backup::Contents c;
+    CHECK(!bytes.empty() && own_backup::read(bytes, &c) == Status::Ok);
+    CHECK(c.created == "2026-12-23 09:05" && c.version == "1.2.3");
+    CHECK(c.wishlist == std::vector<uint64_t>({ B, A }) && c.put_away == std::vector<uint64_t>({ C }));
+    // The date and the version are not a change; a game more is, and in which list.
+    CHECK(!own_backup::make(at(24), "1.2.4", { CONFIG, { B, A }, { C } }, &other).empty() && other == print);
+    CHECK(!own_backup::make(at(23), "1.2.3", { CONFIG, { B, A, C }, {} }, &other).empty() && other != print);
+    // Nothing made of settings that are not read, or a newer build's.
+    CHECK(own_backup::make(at(23), "1", { "nope", {}, {} }, nullptr).empty());
+    CHECK(own_backup::make(at(23), "1", { R"({"schema":2})", {}, {} }, nullptr).empty());
+}
+
+// What must never leave the console.
+void test_left_out()
+{
+    const std::string kept = own_backup::settings_from(CONFIG);
+    for (const char* word : { "secret", "example.org", "dev_mode", "share_files", "notices_read", "crash_seen", "token", "from_the_future" })
+        CHECK(kept.find(word) == std::string::npos);
+    const json j = json::parse(kept);
+    CHECK(j["schema"] == 1 && j["language"] == "fr" && j["connections"] == 6 && j["look_extra"]["values"]["kit/festive"] == "off");
+    CHECK(own_backup::settings_from("[]").empty() && own_backup::settings_from(R"({"schema":9})").empty());
+}
+
+void test_into()
+{
+    const std::string here = R"({"schema":1,"language":"de","connections":6,"title_sources":["https://mine.example.org"],"mine":3,
+        "look_extra":{"schema":1,"values":{"kit/appearance":"native"}}})";
+    const std::string kept = own_backup::settings_from(CONFIG);
+    size_t n = 0;
+    const json j = json::parse(own_backup::settings_into(here, kept, &n));
+    CHECK(n == 4);   // language, theme, hidden_tabs, kit/festive
+    CHECK(j["language"] == "fr" && j["title_sources"][0] == "https://mine.example.org" && j["mine"] == 3 && !j.contains("dev_mode"));
+    CHECK(j["look_extra"]["values"]["kit/festive"] == "off" && j["look_extra"]["values"]["kit/appearance"] == "native");
+    // A key a backup should not have is not taken from one.
+    const json k = json::parse(own_backup::settings_into(here, R"({"schema":1,"title_sources":["https://x.example.org"],"dev_mode":true})", &n));
+    CHECK(n == 0 && k["title_sources"][0] == "https://mine.example.org" && !k.contains("dev_mode"));
+    // Newer on either side: nothing. A newer look_extra here: left alone.
+    CHECK(own_backup::settings_into(R"({"schema":2})", kept).empty() && own_backup::settings_into(here, R"({"schema":2})").empty());
+    const json l = json::parse(own_backup::settings_into(R"({"look_extra":{"schema":2,"values":{}}})", kept));
+    CHECK(l["look_extra"] == json::parse(R"({"schema":2,"values":{}})"));
+}
+
+void test_refused()
+{
+    own_backup::Contents c;
+    c.version = "untouched";
+    const std::string ids = "schema=1\n0100000000010000\n", none = "schema=1\n", settings = R"({"schema":1})";
+    const auto files = [&](std::string s, std::string w, std::string p) {
+        return std::map<std::string, std::string>{ { "settings.json", std::move(s) }, { "wishlist.txt", std::move(w) }, { "not_interested.txt", std::move(p) } };
+    };
+    CHECK(own_backup::read("", &c) == Status::NotABackup && own_backup::read("nope", &c) == Status::NotABackup);
+    CHECK(own_backup::read(pack_of(files(settings, ids, none), "PlayGuard"), &c) == Status::OtherApp);
+    CHECK(own_backup::read(pack_of(files(R"({"schema":2})", ids, none)), &c) == Status::Newer);
+    CHECK(own_backup::read(pack_of(files(settings, "schema=2\n", none)), &c) == Status::Newer);
+    CHECK(own_backup::read(pack_of(files(settings, ids, "schema=2\n")), &c) == Status::Newer);
+    CHECK(own_backup::read(pack_of(files("[]", ids, none)), &c) == Status::Damaged);
+    CHECK(own_backup::read(pack_of({ { "settings.json", settings }, { "wishlist.txt", ids } }), &c) == Status::Damaged);
+    std::string cut = pack_of(files(settings, ids, none));
+    cut.resize(cut.size() / 2);
+    CHECK(own_backup::read(cut, &c) != Status::Ok && c.version == "untouched");
+    // An entry of a later build is passed over.
+    auto more = files(settings, ids, none);
+    more["later.json"] = "{}";
+    CHECK(own_backup::read(pack_of(more), &c) == Status::Ok && c.wishlist.size() == 1 && c.put_away.empty());
+}
+}   // namespace
+
+int main()
+{
+    test_round();
+    test_left_out();
+    test_into();
+    test_refused();
+    CHECK_DONE("own_backup");
+}

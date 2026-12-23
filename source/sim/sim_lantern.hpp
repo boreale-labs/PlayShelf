@@ -36,6 +36,10 @@ bool available();
 // PULKA_SIM_MESSAGES: its messages, all read unless "new" (one is not);
 // "empty" (none yet), "busy" (too many sent: wait two minutes), "off" (it
 // takes none any more), "refused" (not for this access).
+// PULKA_SIM_BACKUPS: it takes Pulka's encrypted backups, kept in <data
+// folder>/sim_lantern/, unless "closed" (no new ones), "off" (it has no such
+// thing) or "old" (the console signed in before Pulka asked for them; signing
+// in again gives the right).
 std::unique_ptr<lantern::Transport> transport(lantern::ServerTrust& trust);
 
 // Whether the console starts with an access to the demo.

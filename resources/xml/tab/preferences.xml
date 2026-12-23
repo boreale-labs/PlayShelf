@@ -43,6 +43,9 @@
             <aurore:DetailCell id="pf_agent_ntp" title="@i18n/pulka/prefs/agent_ntp"/>
             <aurore:DetailCell id="pf_link_conf" title="@i18n/kit/link/title" opens="true"/>
             <aurore:DetailCell id="pf_account" title="@i18n/kit/account/title" opens="true" visibility="gone"/>
+            <!-- Pulka's own backups on a Lantern server, there only when one offers them. -->
+            <aurore:DetailCell id="pf_backups" title="@i18n/pulka/backup/title" opens="true" visibility="gone"/>
+            <aurore:Label id="pf_backups_note" text="@i18n/pulka/backup/note" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3" visibility="gone"/>
             <aurore:Header title="@i18n/pulka/prefs/section_tabs" marginTop="24" marginBottom="8"/>
             <aurore:BooleanCell id="pf_tab_library"/>
             <aurore:BooleanCell id="pf_tab_catalogue"/>

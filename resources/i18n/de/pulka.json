@@ -26,10 +26,6 @@
         "edit_server": "Diesen Server ändern",
         "about_server": "Über diesen Server",
         "discover": "In diesem Netzwerk suchen",
-        "discovering": "Suche nach Lantern-Servern in diesem Netzwerk…",
-        "discover_none": "Kein Lantern-Server hat in diesem Netzwerk geantwortet. Ist er eingeschaltet und im selben Netzwerk wie die Konsole? Sie können auch seine Adresse eingeben.",
-        "discover_failed": "Dieses Netzwerk konnte nicht durchsucht werden",
-        "discover_pick": "Server in diesem Netzwerk",
         "server": "Server",
         "kind": "Anzeigen",
         "kind_games": "Spiele",
@@ -81,8 +77,6 @@
         "save": "Speichern",
         "delete": "Diesen Server löschen",
         "delete_body": "{} löschen? Diese Konsole vergisst die Kopplung mit ihm.",
-        "url_header": "Die Adresse des Servers (https://…)",
-        "https_only": "Das ist keine https://-Adresse. Pulka spricht nur über eine sichere Verbindung mit einem Server.",
         "need_address": "Mindestens eine https://-Adresse, in diesem Netzwerk oder über das Internet.",
         "too_many": "Höchstens 16 Server: Löschen Sie zuerst einen.",
         "save_failed": "Die Server konnten nicht gespeichert werden",
@@ -343,6 +337,14 @@
     "quick": {
         "hint": "Sprache & Design"
     },
+    "backup": {
+        "title": "Verschlüsselte Sicherungen",
+        "note": "Wird auf dieser Konsole verschlüsselt, bevor sie gesendet wird: Der Server kann sie nicht lesen. Nach Ihrer Zustimmung sendet Pulka höchstens eine pro Tag, wenn sich etwas geändert hat. Nie enthalten: Ihre Server und deren Zugänge.",
+        "what": "Einstellungen, Wunschliste und nicht vorzuschlagende Spiele",
+        "newer": "Diese Sicherung stammt von einer neueren Version von Pulka. Aktualisieren Sie Pulka, um sie wiederherzustellen. Nichts wurde geändert.",
+        "newer_files": "Dateien auf dieser Konsole stammen von einer neueren Version von Pulka. Aktualisieren Sie zuerst Pulka.",
+        "not_written": "Die SD-Karte konnte nicht beschrieben werden. Nichts wurde geändert."
+    },
     "notices": {
         "newer_files": "Dateien eines neueren Pulka",
         "newer_files_detail": "Unverändert gelassen und nicht gelesen: {}. Aktualisieren Sie Pulka, um sie zu nutzen.",
@@ -362,6 +364,8 @@
         "messages": "Ungelesene Nachrichten auf {}",
         "messages_again": "Melden Sie sich erneut bei {} an, um die Nachrichten zu lesen",
         "messages_again_detail": "Diese Konsole darf auf dem Server noch keine Nachrichten lesen oder schreiben. Alles andere funktioniert wie bisher, auch wenn Sie es nicht tun.",
+        "backups_again": "Melden Sie sich erneut bei {} an, um Pulka dort zu sichern",
+        "backups_again_detail": "Dieser Server kann verschlüsselte Sicherungen Ihrer Einstellungen und Ihrer Wunschliste aufbewahren. Diese Konsole wurde angemeldet, bevor Pulka dieses Recht anforderte: Einmal erneut anmelden genügt. Alles andere funktioniert wie bisher, auch wenn Sie es nicht tun.",
         "storage": "Die SD-Karte ist fast voll",
         "make_room": "Platz schaffen",
         "downloads_done_one": "Ein Download ist installiert",

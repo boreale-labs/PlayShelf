@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "lantern_app/catalog_map.hpp"
+#include "lantern_kit/backup_offer.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
@@ -73,8 +74,9 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
     f.requests = client.offers(lantern::Family::requests) > 0;
     f.account  = client.offers(lantern::Family::account) > 0;
     f.account_again = may_gain_account(server, client);
-    klog::debug("lantern", "fetch: offers cheats={} saves={} requests={} account={} (to sign in again for: {})", f.cheats, f.saves,
-                f.requests, f.account, f.account_again);
+    f.app_backups   = offer_of(client);
+    klog::debug("lantern", "fetch: offers cheats={} saves={} requests={} account={} (to sign in again for: {}) app backups={}", f.cheats,
+                f.saves, f.requests, f.account, f.account_again, (int)f.app_backups);
 
     AppIndex index;
     lantern::AppsQuery query;

@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 2ddde7abc500 -->
+<!-- translated from docs/servers.md, sha256 50ed6be1a85b -->
 # Bibliotheekservers
 
 Pulka installeert vanaf een bibliotheekserver die je zelf draait, op een computer of een NAS, en die [Lantern](https://lantern.boreale.dev) spreekt: het leest de catalogus van de server en downloadt er dan de pakketten van, elk gecontroleerd aan de hand van de grootte en de SHA-256 die de server heeft opgegeven. Je kunt tot 16 servers bewaren, elk met een eigen adres.
@@ -40,7 +40,15 @@ Het token en de sleutel worden bewaard in `sd:/config/pulka/lantern.json`, verze
 
 **Berichten**, onder dezelfde knop als de server ze aanneemt: hier schrijf je naar de beheerders van de server en lees je hun antwoorden en aankondigingen. De bel meldt wanneer er ongelezen zijn, en zolang het scherm open is, zoekt het elke 45 seconden naar nieuwe. Het is platte tekst: niets erin opent of installeert iets. Een bericht dat niet kon worden verzonden, blijft met de reden op het scherm staan, om opnieuw te verzenden of te wijzigen; verwijder je er een, dan verdwijnt het alleen uit jouw overzicht. Mag deze console ze nog niet lezen, dan bieden de bel en het scherm **Opnieuw aanmelden** aan. *Mijn account* staat na het aanmelden ook in de *Voorkeuren*.
 
-**Eerder aangemeld.** Bij het aanmelden vraagt Pulka de server om de catalogus, de cheats, de opgeslagen spellen, de verzoeken, het account en de berichten; de server geeft wat hij heeft en waarmee je instemt. Pulka vraagt ook of er versleutelde back-ups bewaard mogen worden, maar doet dat nog niet. Een toegang krijgt er later geen rechten bij. Een console die zich aanmeldde voordat Pulka om het account vroeg, blijft werken als voorheen, en de bel biedt **Opnieuw aanmelden** aan om het te zien; doe je dat niet, dan verandert er verder niets. Na het opnieuw aanmelden wordt de oude toegang op de server ingetrokken.
+**Eerder aangemeld.** Bij het aanmelden vraagt Pulka de server om de catalogus, de cheats, de opgeslagen spellen, de verzoeken, het account en de berichten; de server geeft wat hij heeft en waarmee je instemt. Pulka vraagt ook of het er zijn eigen versleutelde back-ups mag bewaren (hieronder). Een toegang krijgt er later geen rechten bij. Een console die zich aanmeldde voordat Pulka om het account vroeg, blijft werken als voorheen, en de bel biedt **Opnieuw aanmelden** aan om het te zien; doe je dat niet, dan verandert er verder niets. Na het opnieuw aanmelden wordt de oude toegang op de server ingetrokken. Hetzelfde geldt voor de back-ups: een console die zich aanmeldde voordat Pulka erom vroeg, meldt zich één keer opnieuw aan.
+
+## Versleutelde back-ups van Pulka
+
+Als de server het aanbiedt en de beheerder het heeft aangezet, bewaart **Versleutelde back-ups** (*Voorkeuren*, of de knop **Server** van de *Catalogus*) er een kopie van Pulka: de instellingen, je verlanglijst en de games die je niet voorgesteld wilt krijgen. Die wordt op de console versleuteld voordat hij vertrekt: de server kan hem niet lezen. Nooit erin: je servers en hun toegang, een sleutel, of de adressen die je hebt ingevoerd (titeldatabases, tijdservers).
+
+De eerste keer vraagt Pulka je toestemming en toont het een **herstelzin** om op papier te schrijven; drie groepen ervan worden opnieuw gevraagd. Zonder die zin, en zonder een console die hem nog heeft, kan niemand deze back-ups openen. Het is dezelfde voor alle Boréale-homebrews van de console: heeft PlayGuard er al een, dan hoef je niets nieuws op te schrijven. Daarna vertrekt er hooguit één per dag, bij het starten van Pulka als er iets veranderd is, of meteen met *Nu een back-up maken*. Weigert de server er een, dan meldt de bel het.
+
+Er een terugzetten vervangt de instellingen van Pulka, de verlanglijst en de games die niet voorgesteld worden; de servers blijven zoals ze zijn. Een back-up die niet helemaal opent, of door een nieuwere Pulka is gemaakt, verandert niets. Op een andere console opent de herstelzin ze. *De back-ups stoppen* vraagt of die op de server blijven of gewist worden.
 
 ## Wat een server aanbiedt
 

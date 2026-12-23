@@ -13,6 +13,7 @@ notice_logic::Rules table()
         { .id = "wish.", .tab = "catalogue" },
         { .id = "downloads_failed", .tab = "downloads" },
         { .id = "storage", .tab = "home", .ignorable = true },   // a card kept nearly full on purpose
+        { .id = "server_backup", .tab = "home", .ignorable = true },   // the kit's (action/app_backup_flow)
         // For information.
         { .id = "messages.", .tab = "catalogue" },
         { .id = "new_games", .tab = "catalogue" },
