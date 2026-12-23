@@ -9,17 +9,17 @@
     "library": {
       "keys": "Down",
       "draw_calls": 236,
-      "triangles": 7529
+      "triangles": 8246
     },
     "catalogue": {
       "keys": "Down Down",
       "draw_calls": 296,
-      "triangles": 9591
+      "triangles": 10184
     },
     "downloads": {
       "keys": "Down Down Down",
       "draw_calls": 121,
-      "triangles": 3817
+      "triangles": 4338
     }
   }
 }
