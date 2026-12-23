@@ -38,7 +38,7 @@
   "f_security_title": "Standardmäßig sicher",
   "f_security_text": "Nur HTTPS, Zertifikate immer geprüft; einem Server in Ihrem Netzwerk mit eigenem Zertifikat wird vertraut, sobald Sie seinen Schlüssel verglichen haben; Passwörter für die Konsole versiegelt; nichts von einer anderen Konsole Ihres Netzwerks, bevor Sie ihr vertrauen, und kein Austausch mit ihr, solange die Altersbeschränkungen die Kommunikation mit anderen Nutzern sperren.",
   "f_home_title": "Wo Ihre Spiele stehen",
-  "f_home_text": "„{{app:tabs/home}}“: die Updates, die Ihre Server für die Spiele der Konsole haben, die zuletzt gespielten Spiele, Vorschläge mit ihrem Grund, die bekanntesten Spiele und Trends, eine Wunschliste, der Platz auf der SD-Karte und eine Glocke für das, was zu tun ist.",
+  "f_home_text": "„{{app:tabs/home}}“: die Updates, die Ihre Server für die Spiele der Konsole haben, die zuletzt gespielten Spiele, Vorschläge mit ihrem Grund, Ranglisten (die bekanntesten, im Trend, am besten bewertet, Geheimtipps), eine Wunschliste, der Platz auf der SD-Karte und eine Glocke für das, was zu tun ist.",
   "f_lan_title": "Im Netzwerk gefunden",
   "f_lan_text": "„{{app:library/discover}}“ listet die Lantern-Server in Ihrem Netzwerk auf; ein Server kann eine Adresse für zu Hause und eine fürs Internet haben.",
   "f_services_title": "Mehr von einem Lantern-Server",

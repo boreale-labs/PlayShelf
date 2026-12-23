@@ -760,14 +760,6 @@
         "added_today": "Oggi",
         "added_yesterday": "Ieri",
         "added_days": "{} giorni fa",
-        "popular": "I più noti sui tuoi server",
-        "popular_line": "Secondo Atlas",
-        "trending": "Di tendenza",
-        "trending_line": "Più letti su Wikipedia di recente",
-        "local": "Popolari nella tua lingua",
-        "local_line": "Molto letti su Wikipedia nella tua lingua",
-        "local_share": "{} % nella tua lingua",
-        "trend": "+{} %",
         "month": "Usciti questo mese",
         "wishlist": "La tua lista dei desideri",
         "wishlist_line": "Aggiunti dalla pagina di un gioco",
@@ -787,6 +779,41 @@
         "because_played": "{1} h di {0}",
         "together": "Da giocare insieme",
         "together_line": "I tuoi giochi per più giocatori su una console"
+    },
+    "charts": {
+        "title": "Classifiche",
+        "all": "Tutte le classifiche",
+        "atlas": "Secondo Atlas",
+        "about": "Giochi dei tuoi server",
+        "about_day": "Giochi dei tuoi server · dati di Atlas del {}",
+        "names": {
+            "score": "Miglior punteggio Atlas",
+            "trending": "Di tendenza",
+            "critics": "Preferiti dalla critica",
+            "players": "Preferiti dai giocatori",
+            "gems": "Perle nascoste",
+            "local": "Nella tua lingua"
+        },
+        "lines": {
+            "score": "Quanto è noto un gioco, non quanto è bello",
+            "trending": "Più letti su Wikipedia di recente",
+            "critics": "Il voto della critica, su 100",
+            "players": "Il voto dei giocatori di IGDB, su 100",
+            "gems": "Molto apprezzati dai giocatori, poco noti",
+            "local": "Molto letti su Wikipedia nella tua lingua"
+        },
+        "values": {
+            "score": "{} / 100",
+            "trending": "+{} %",
+            "critics": "Critica {}",
+            "players": "Giocatori {}",
+            "gems": "Giocatori {}",
+            "local": "{} % nella tua lingua"
+        },
+        "none_kept": "Nessun gioco di questa classifica supera i filtri",
+        "none_kept_text": "Cambia i filtri o cancellali per vederla intera.",
+        "empty_title": "Ancora nessuna classifica",
+        "empty_text": "Una classifica richiede almeno tre giochi dei tuoi server che Atlas conosce, e i dati di Atlas attivati nelle Preferenze."
     },
     "wishlist": {
         "add": "Aggiungi alla lista dei desideri",

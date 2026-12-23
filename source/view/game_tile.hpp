@@ -1,6 +1,7 @@
 // GameTile — a game as a cover in a grid (tab/catalogue_tab, tab/library_tab):
 // its icon (a CoverPlaceholder on the well until one arrives, or for a game
-// without one), a mark on its corner when the console has it, its name on one line
+// without one), a mark on its corner when the console has it, its number
+// on the other one in a chart, its name on one line
 // and a value under it (its size, what the server has of it). From
 // PlayGuard's.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -31,6 +32,8 @@ class GameTile : public aurore::Box
     // A round mark on the cover's corner: `icon_name` on `ink` ("cadran/teal"
     // installed, "cadran/amber" an update to get); nullptr, none.
     void set_badge(const char* icon_name, const char* ink);
+    // Its number in a chart, on the cover's other corner (from 1).
+    void set_rank(size_t place);
     // Its icon (width × height RGBA pixels) in place of the gamepad.
     void set_icon(const uint8_t* rgba, int width, int height);
     bool has_icon() const { return this->iconed; }

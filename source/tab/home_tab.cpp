@@ -22,6 +22,7 @@
 #include "action/popular_flow.hpp"
 #include "action/not_interested.hpp"
 #include "action/wishlist.hpp"
+#include "activity/charts_activity.hpp"
 #include "activity/search_activity.hpp"
 #include "activity/storage_activity.hpp"
 #include "activity/tabs.hpp"
@@ -44,6 +45,7 @@ namespace kit = cadran::kit;
 namespace
 {
 constexpr size_t BANNERS = 8;    // games in a row of banners
+constexpr size_t CHART = 12;     // the first games of a chart
 constexpr float  CARD_W = 440, CARD_H = 220;
 
 bool inside(aurore::View* view, aurore::View* parent)
@@ -132,6 +134,11 @@ std::pair<std::string, const char*> reason_text(const library::Reason& r)
     }
 }
 
+bool on_console(const insights::Pick& p)
+{
+    return library::state_of(p.title(), p.data->fetch.catalog, *library_flow::installed()).base;
+}
+
 // What the rows show, to build them again only when it changed (the focus
 // may be on one of them).
 std::string key_of(const insights::Snapshot& s)
@@ -140,8 +147,16 @@ std::string key_of(const insights::Snapshot& s)
                                   s.downloads, s.space.free / 100000000, s.loading, library::load_servers().size(),
                                   popular_flow::size(), config::get().nlib_api) +
                       std::to_string(homebrew_flow::updates_count()) + "|";
-    for (const auto* list : { &s.to_get, &s.added, &s.popular, &s.trending, &s.local, &s.month, &s.newest }) {
+    for (const auto* list : { &s.to_get, &s.added, &s.month, &s.newest }) {
         for (const insights::Pick& p : *list) key += std::format("{:x},", p.title().id);
+        key += '|';
+    }
+    if (const auto lists = charts_flow::lists(); const charts_flow::List* chart = charts_flow::shown(*lists)) {
+        key += chart->id() + ":";
+        for (size_t i = 0; i < chart->games.size() && i < CHART; i++) {
+            const charts_flow::Entry& e = chart->games[i];
+            key += std::format("{:x}.{}.{},", e.pick.title().id, e.value, on_console(e.pick));
+        }
         key += '|';
     }
     for (const insights::Suggested& l : s.like) key += std::format("{:x}.{}.{:x}.{},", l.pick.title().id, std::to_underlying(l.reason.kind), l.reason.because, l.reason.hours);
@@ -215,6 +230,7 @@ void HomeTab::build(bool force)
     this->cards.clear();
     this->tiles.clear();
     this->rows.clear();
+    this->charts_chip = nullptr;
     this->generation++;
 
     if (!s.console_games && library::load_servers().empty()) {
@@ -271,15 +287,7 @@ void HomeTab::build(bool force)
                                    : aurore::getStr("pulka/home/added_days", days),
                        "cadran/teal" };
     }, [](GameTile* tile, const Pick& p) { put_away(tile, p); });
-    if (online) this->add_banners("pulka/home/popular"_i18n, s.popular, false, true, "pulka/home/popular_line"_i18n);
-    this->add_covers("pulka/home/trending"_i18n, "pulka/home/trending_line"_i18n, s.trending, [](const Pick& p) {
-        return Detail{ aurore::getStr("pulka/home/trend", popular_flow::of(p.title().id).trend), "cadran/teal" };
-    }, [](GameTile* tile, const Pick& p) { put_away(tile, p); });
-    this->add_covers("pulka/home/local"_i18n, "pulka/home/local_line"_i18n, s.local, [](const Pick& p) {
-        return Detail{ aurore::getStr("pulka/home/local_share", popular_flow::reach()->share(library::base_of(p.title().id),
-                                      library::language_of(aurore::Application::getLocale()))),
-                       "cadran/teal" };
-    }, [](GameTile* tile, const Pick& p) { put_away(tile, p); });
+    this->add_chart();
     if (online) {
         if (s.month.size() >= 3) this->add_banners("pulka/home/month"_i18n, s.month, false);
         else this->add_banners("pulka/home/newest"_i18n, s.newest, false);
@@ -287,7 +295,12 @@ void HomeTab::build(bool force)
     this->add_coming(s.coming);
     klog::debug("home", "built: {} row(s), {} cover(s), {} banner(s), {} ms", this->rows.size(), this->tiles.size(), this->cards.size(),
                 std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count());
-    if (!had_focus) return;
+    if (!had_focus) {
+        // Built again on the way back from the charts, before the focus is given back.
+        if (this->in_charts && this->charts_chip) content->setLastFocusedView(this->charts_chip);
+        this->in_charts = false;
+        return;
+    }
     // Back where it was (a game put away: the next one), else the first.
     for (const auto& [title, row] : this->rows)
         if (title == at_row && !row->getChildren().empty()) {
@@ -440,7 +453,7 @@ void HomeTab::add_tiles(const insights::Snapshot& s)
     content->addView(row);
 }
 
-aurore::Box* HomeTab::add_row(const std::string& title, const std::string& line, float height)
+aurore::Box* HomeTab::add_row(const std::string& title, const std::string& line, float height, aurore::View* end)
 {
     auto* head = new aurore::Box(aurore::Axis::ROW);
     head->setAlignItems(aurore::AlignItems::FLEX_END);
@@ -454,22 +467,74 @@ aurore::Box* HomeTab::add_row(const std::string& title, const std::string& line,
         under->setMarginBottom(3);
         head->addView(under);
     }
-    content->addView(head);
+    aurore::Box* in = content;
+    if (end) {
+        head->addView(new aurore::Padding());
+        head->addView(end);
+        // Coming from the row above or below, the covers have the focus: the pill is one press up from them.
+        in = new aurore::Box(aurore::Axis::COLUMN);
+        in->setAlignItems(aurore::AlignItems::STRETCH);
+        in->setDefaultFocusedIndex(1);
+        content->addView(in);
+    }
+    in->addView(head);
     auto* frame = new aurore::HScrollingFrame();
     frame->setWidth(GameTile::room());
     frame->setHeight(height);
     auto* row = new aurore::Box(aurore::Axis::ROW);
     frame->addView(row);
-    content->addView(frame);
+    in->addView(frame);
     this->rows.push_back({ title, row });
     return row;
 }
 
-void HomeTab::add_banners(const std::string& title, const std::vector<Pick>& picks, bool to_get, bool suggested, const std::string& under)
+void HomeTab::open_charts()
+{
+    this->in_charts = true;
+    aurore::sync([]() { ChartsActivity::open(); });
+}
+
+void HomeTab::add_chart()
+{
+    const charts_flow::Lists lists = charts_flow::lists();
+    const charts_flow::List* chart = charts_flow::shown(*lists);
+    if (!chart) {
+        klog::debug("home", "no chart to show");
+        return;
+    }
+    std::vector<Pick>          picks;
+    std::map<uint64_t, size_t> places;
+    for (size_t i = 0; i < chart->games.size() && i < CHART; i++) {
+        picks.push_back(chart->games[i].pick);
+        places[picks.back().title().id] = i;
+    }
+    auto* all = new ToolChip("activity", "");
+    all->set_value("pulka/charts/all"_i18n);
+    all->setMargins(0, 8, 0, 14);
+    all->registerClickAction([this](aurore::View*) {
+        klog::info("home", "A: all charts");
+        this->open_charts();
+        return true;
+    });
+    this->charts_chip = all;
+    this->add_covers(charts_flow::title(*chart), charts_flow::line(*chart), picks, [lists, chart, places](const Pick& p) {
+        return Detail{ charts_flow::value_text(*chart, chart->games[places.at(p.title().id)]), "cadran/teal" };
+    }, [this, places](GameTile* tile, const Pick& p) {
+        tile->set_rank(places.at(p.title().id) + 1);
+        if (on_console(p)) tile->set_badge("check", "cadran/teal");
+        tile->registerAction("pulka/charts/all"_i18n, aurore::BUTTON_Y, [this](aurore::View*) {
+            klog::info("home", "Y: all charts");
+            this->open_charts();
+            return true;
+        });
+    }, all);
+}
+
+void HomeTab::add_banners(const std::string& title, const std::vector<Pick>& picks, bool to_get)
 {
     if (picks.empty()) return;
     klog::debug("home", "banners \"{}\": {} pick(s), showing at most {}", title, picks.size(), BANNERS);
-    aurore::Box*     row = this->add_row(title, under, CARD_H + 16);
+    aurore::Box*     row = this->add_row(title, "", CARD_H + 16);
     const auto     installed = library_flow::installed();
     const uint32_t recent = day(-365);
     const int      gen = this->generation;
@@ -500,7 +565,6 @@ void HomeTab::add_banners(const std::string& title, const std::vector<Pick>& pic
             game_page::open(data, index);
             return true;
         });
-        if (suggested) put_away(card, p);
         row->addView(card);
         this->cards.push_back(card);
         const size_t at = this->cards.size() - 1;
@@ -545,11 +609,11 @@ void HomeTab::show_icon(uint64_t game_id)
 
 void HomeTab::add_covers(const std::string& title, const std::string& line, const std::vector<Pick>& picks,
                          const std::function<Detail(const Pick&)>& detail,
-                         const std::function<void(GameTile*, const Pick&)>& each)
+                         const std::function<void(GameTile*, const Pick&)>& each, aurore::View* end)
 {
     if (picks.empty()) return;
     klog::debug("home", "covers \"{}\": {} pick(s)", title, picks.size());
-    aurore::Box* row = this->add_row(title, line, GameTile::WIDTH + 64);
+    aurore::Box* row = this->add_row(title, line, GameTile::WIDTH + 64, end);
     for (const Pick& p : picks) {
         const library::Title& t = p.title();
         auto*                 tile = new GameTile();

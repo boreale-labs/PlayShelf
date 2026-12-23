@@ -41,8 +41,6 @@ constexpr size_t   ROW = 12;              // games in a row
 constexpr uint32_t ADDED_DAYS = 30;       // "new on your servers": first seen in the last month
 constexpr uint64_t IDLE_S = 90 * 86400;   // a game not played for three months
 constexpr uint64_t IDLE_SIZE = 1000000000;   // and taking 1 GB or more
-constexpr int      TRENDING = 25;         // read a quarter more than before, at least
-constexpr int      POPULAR = 20;          // a score worth showing
 
 std::shared_ptr<const Snapshot>      s_now = std::make_shared<Snapshot>();
 Listeners                            s_listeners;
@@ -301,16 +299,15 @@ void make()
     klog::debug("insights", "make: {} not interested, {} owned editions", unwanted.size(), owned_games.size());
 
     // The servers' games the console has not (no demos): by date, by when
-    // they came, by how well known they are.
+    // they came.
     const uint32_t        month_ago = today(-31), to_day = today();
-    // The console's language, as Atlas counts it (English: every game is read in it).
-    const auto            reach = popular_flow::reach();
-    const std::string     language = library::language_of(aurore::Application::getLocale());
     std::vector<Pick>     fresh;
     std::vector<uint32_t> came;
     for (const Pick& p : every) {
         const library::Title& t = p.title();
-        if (library::state_of(t, p.data->fetch.catalog, *installed).base || nlib_flow::facts(t.id).demo) continue;
+        if (nlib_flow::facts(t.id).demo) continue;
+        s.games.push_back(p);
+        if (library::state_of(t, p.data->fetch.catalog, *installed).base) continue;
         fresh.push_back(p);
         const uint32_t d = date_of(t);
         if (d) s.newest.push_back(p);
@@ -318,10 +315,6 @@ void make()
         if (!wanted(p)) continue;
         const uint32_t seen = s_seen.first_seen(p.data->server.id, t.id);
         if (seen && library::days_between(seen, to_day) <= (long)ADDED_DAYS) s.added.push_back(p);
-        const library::Renown r = popular_flow::of(t.id);
-        if (r.score >= POPULAR) s.popular.push_back(p);
-        if (r.score >= POPULAR && r.trend >= TRENDING) s.trending.push_back(p);
-        if (library::read_in_language(*reach, library::base_of(t.id), language)) s.local.push_back(p);
     }
     auto by_date = [](const Pick& a, const Pick& b) { return date_of(a.title()) > date_of(b.title()); };
     std::stable_sort(s.newest.begin(), s.newest.end(), by_date);
@@ -329,20 +322,9 @@ void make()
     std::stable_sort(s.added.begin(), s.added.end(), [](const Pick& a, const Pick& b) {
         return s_seen.first_seen(a.data->server.id, a.title().id) > s_seen.first_seen(b.data->server.id, b.title().id);
     });
-    std::stable_sort(s.popular.begin(), s.popular.end(), [](const Pick& a, const Pick& b) {
-        return popular_flow::of(a.title().id).score > popular_flow::of(b.title().id).score;
-    });
-    std::stable_sort(s.trending.begin(), s.trending.end(), [](const Pick& a, const Pick& b) {
-        return popular_flow::of(a.title().id).trend > popular_flow::of(b.title().id).trend;
-    });
-    std::stable_sort(s.local.begin(), s.local.end(), [&reach, &language](const Pick& a, const Pick& b) {
-        const int x = reach->share(library::base_of(a.title().id), language), y = reach->share(library::base_of(b.title().id), language);
-        return x != y ? x > y : popular_flow::of(a.title().id).score > popular_flow::of(b.title().id).score;
-    });
-    klog::debug("insights", "make: not on the console {} (newest {}, month {}, added {}, popular {}, trending {}, local {})",
-                fresh.size(), s.newest.size(), s.month.size(), s.added.size(), s.popular.size(), s.trending.size(),
-                s.local.size());
-    for (auto* row : { &s.newest, &s.month, &s.added, &s.popular, &s.trending, &s.local }) {
+    klog::debug("insights", "make: not on the console {} (newest {}, month {}, added {})", fresh.size(), s.newest.size(), s.month.size(),
+                s.added.size());
+    for (auto* row : { &s.newest, &s.month, &s.added }) {
         one_per_game(*row, *editions, [](const Pick& p) { return p.title().id; });
         if (row->size() > ROW) row->resize(ROW);
     }

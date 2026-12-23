@@ -319,6 +319,10 @@ DYNAMIC_KEYS = {
     "logs/detail_values/": array_of("source/util/config.hpp", "LOG_LEVELS"),
     "genres/": array_of("source/action/nlib_flow.hpp", "GENRES"),
     "installed/order_values/": array_of("source/tab/library_tab.cpp", "ORDERS"),
+    # Atlas' charts: a name, a line and a value each.
+    "charts/names/": returned_by("source/library/charts.cpp", "chart_word"),
+    "charts/lines/": returned_by("source/library/charts.cpp", "chart_word"),
+    "charts/values/": returned_by("source/library/charts.cpp", "chart_word"),
     "languages/": array_of("source/titledb/nlib.hpp", "NLIB_LANGUAGES"),
     "library/connection_values/": array_of("source/activity/server_activity.cpp", "CONNECTIONS"),
     # A failed download's cause: every cause's name but those the Downloads

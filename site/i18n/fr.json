@@ -38,7 +38,7 @@
   "f_security_title": "Sûr par défaut",
   "f_security_text": "HTTPS uniquement, certificats toujours vérifiés ; un serveur de votre réseau avec son propre certificat est approuvé une fois sa clé comparée ; les mots de passe sont scellés pour la console ; rien n'est pris sur une autre console de votre réseau tant que vous ne lui faites pas confiance, et rien n'est échangé avec elle quand le contrôle parental restreint la communication avec d'autres joueurs.",
   "f_home_title": "Où en sont vos jeux",
-  "f_home_text": "« {{app:tabs/home}} » : les mises à jour que vos serveurs ont pour les jeux de la console, les jeux joués récemment, des suggestions chacune avec sa raison, les jeux les plus connus et les tendances, une liste de souhaits, la place sur la carte SD, et une cloche pour ce qui est à faire.",
+  "f_home_text": "« {{app:tabs/home}} » : les mises à jour que vos serveurs ont pour les jeux de la console, les jeux joués récemment, des suggestions chacune avec sa raison, des classements (les plus connus, les tendances, les mieux notés, les pépites), une liste de souhaits, la place sur la carte SD, et une cloche pour ce qui est à faire.",
   "f_lan_title": "Trouvé sur votre réseau",
   "f_lan_text": "« {{app:library/discover}} » liste les serveurs Lantern de votre réseau ; un serveur peut avoir une adresse à la maison et une autre sur Internet.",
   "f_services_title": "Plus d'un serveur Lantern",

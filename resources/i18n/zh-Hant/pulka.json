@@ -760,14 +760,6 @@
         "added_today": "今天",
         "added_yesterday": "昨天",
         "added_days": "{} 天前",
-        "popular": "伺服器上最知名的遊戲",
-        "popular_line": "依據 Atlas",
-        "trending": "熱度上升",
-        "trending_line": "最近在維基百科上閱讀增多",
-        "local": "你的語言中的熱門遊戲",
-        "local_line": "在你的語言的維基百科上閱讀較多",
-        "local_share": "{}% 用你的語言閱讀",
-        "trend": "+{}%",
         "month": "本月新作",
         "wishlist": "你的願望清單",
         "wishlist_line": "從遊戲頁面新增",
@@ -787,6 +779,41 @@
         "because_played": "{1} 小時：{0}",
         "together": "一起玩",
         "together_line": "可在一台主機上多人遊玩的遊戲"
+    },
+    "charts": {
+        "title": "排行榜",
+        "all": "所有排行榜",
+        "atlas": "依據 Atlas",
+        "about": "你的伺服器上的遊戲",
+        "about_day": "你的伺服器上的遊戲 · Atlas 資料：{}",
+        "names": {
+            "score": "Atlas 最高分",
+            "trending": "熱度上升",
+            "critics": "評論家高分",
+            "players": "玩家高分",
+            "gems": "冷門佳作",
+            "local": "你的語言中的熱門"
+        },
+        "lines": {
+            "score": "表示遊戲的知名度，而不是好壞",
+            "trending": "最近在維基百科上閱讀增多",
+            "critics": "評論家評分，滿分 100",
+            "players": "IGDB 玩家評分，滿分 100",
+            "gems": "玩家評價很高，但知道的人不多",
+            "local": "在你的語言的維基百科上閱讀較多"
+        },
+        "values": {
+            "score": "{} / 100",
+            "trending": "+{}%",
+            "critics": "評論家 {}",
+            "players": "玩家 {}",
+            "gems": "玩家 {}",
+            "local": "{}% 用你的語言閱讀"
+        },
+        "none_kept": "此排行榜中沒有符合篩選條件的遊戲",
+        "none_kept_text": "變更或清除篩選條件即可查看完整排行榜。",
+        "empty_title": "還沒有排行榜",
+        "empty_text": "排行榜至少需要伺服器上三款 Atlas 認識的遊戲，並在偏好設定中開啟 Atlas 資料。"
     },
     "wishlist": {
         "add": "加入願望清單",

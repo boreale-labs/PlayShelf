@@ -108,9 +108,7 @@ struct Snapshot
     std::vector<Pick>    added;      // new on a server (library/seen), the latest first
     std::vector<Pick>    newest;     // the servers' newest games the console has not
     std::vector<Pick>    month;      // released in the last month, the console has not
-    std::vector<Pick>    popular;    // the servers' best known games the console has not
-    std::vector<Pick>    trending;   // more read lately
-    std::vector<Pick>    local;      // much read in the console's language (Atlas' reach.json)
+    std::vector<Pick>    games;      // every game of the servers, each once (its first server's), demos aside: action/charts_flow ranks them
     std::vector<Suggested> like;     // for the console's player, from every signal (library/recommend)
     std::vector<InSeries>  series;   // in the series of the console's games, the most played's first
     std::vector<SeriesGap> gaps;     // in those series, on no server (Atlas), the most played's first

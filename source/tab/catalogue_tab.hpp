@@ -15,7 +15,8 @@
 // A game's items go to the downloads (action/download_flow, the Downloads
 // tab).
 // Its controls are a row of pills (view/tool_chip), the room below them
-// the games'. Ⓧ reads the catalogue again. What is chosen stays for this run.
+// the games'; the last one opens the charts (activity/charts_activity) while
+// there are any. Ⓧ reads the catalogue again. What is chosen stays for this run.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -51,6 +52,8 @@ class CatalogueTab : public TabBase
     const library::Server* server() const;
     void load(bool again);
     void show_status();
+    // The charts' pill, while there are any.
+    void show_charts();
     // The grid built again when what it shows changed (`force`: anyway).
     void build_grid(bool force);
     void add_page();
@@ -92,6 +95,7 @@ class CatalogueTab : public TabBase
     AURORE_BIND(aurore::Box,        empty_box, "lb_empty");
     int downloads_listener = 0;
     int nlib_listener = 0;
+    int insights_listener = 0;
     AURORE_BIND(aurore::Box,        bar,         "lb_bar");
     ToolChip* server_cell = nullptr;
     ToolChip* kind_cell = nullptr;
@@ -99,6 +103,7 @@ class CatalogueTab : public TabBase
     ToolChip* sort_cell = nullptr;
     ToolChip* filter_cell = nullptr;
     ToolChip* section_cell = nullptr;
+    ToolChip* charts_cell = nullptr;
     AURORE_BIND(aurore::Label,      status,      "lb_status");
     AURORE_BIND(aurore::Box,        grid,        "lb_grid");
     AURORE_BIND(aurore::Box,        homebrew,    "lb_homebrew");
