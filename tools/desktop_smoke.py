@@ -1837,6 +1837,26 @@ key("Return")
 wished = json.load(open(exported("wishlist", "json"), encoding="utf-8"))
 if wished.get("schema") != 1 or {r.get("on_server") for r in wished.get("rows", [])} != {"yes", "no"}:
     fail(f"the wishlist's export: {wished}")
+# The requests for games, from the Catalogue's server menu: the demo server's,
+# one of them declined with the reason. That server is on this network.
+key("Escape")                # back to the rail
+key("Up", 10)                # Home, the rail's first
+key("Down", 2)               # the Catalogue
+key("Right")                 # into it: the server pill, where the focus was left
+key("Return")
+go_to("Requests", "Down")
+key("Return")
+time.sleep(2)
+shot("20_requests")
+demo = json.load(open(os.path.join(run_dir, "pulka_data", "servers.json"), encoding="utf-8"))["servers"][0]
+if not demo.get("lan_url") or demo.get("wan_url"):
+    fail(f"the demo server is not one on this network: {demo}")
+go_to("Moonlit Meadows", "Down")   # the declined one: its reason, whole
+key("Return")
+time.sleep(1)
+shot("20_request_declined")
+key("Return")                # OK: the requests again
+key("Escape")
 # What the other Boréale homebrews read of Pulka: its registry entry and
 # its bell (boreale-link), written once the main screen opened.
 sd = os.path.join(run_dir, "pulka_data", "sd", "config", "boreale")

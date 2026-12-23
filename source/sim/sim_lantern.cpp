@@ -14,6 +14,7 @@
 #include <thread>
 #include <vector>
 
+#include <aurore/cadran/ui/live_prefs.hpp>
 #include <aurore/extern/nlohmann/json.hpp>
 #include <lantern/lantern.hpp>
 
@@ -21,6 +22,7 @@
 #include "core/local_time.h"
 #include "core/sim_env.h"
 #include "sim/sim_demo.hpp"
+#include "sim/sim_demo_text.hpp"
 #include "sim/sim_lantern_telemetry.hpp"
 #include "sim/sim_rich_messages.hpp"
 #include "sim/sim_server_saves.hpp"
@@ -201,7 +203,7 @@ std::string handshake_without_account(const std::string& text)
 // The rights of an access, and of the account (which `old` ones do not have all of).
 nlohmann::json rights(bool backups)
 {
-    nlohmann::json out = { "library", "saves", "account", "messages" };
+    nlohmann::json out = { "library", "saves", "requests", "account", "messages" };
     if (backups) out.push_back("app_backups");
     return out;
 }
@@ -223,6 +225,15 @@ std::string handshake_with_backups(const std::string& text, bool may)
     doc["account"]["scopes"]       = rights(may);
     if (may) doc["limits"].update({ { "app_backup_size", 8388608 }, { "app_backups_kept", 10 }, { "app_backups_new", backups_mode() != "closed" } });
     if (messages_mode() == "rich") doc["limits"].update(rich::limits());
+    return doc.dump();
+}
+
+// The handshake, welcoming in the app's language.
+std::string handshake_welcoming(const std::string& text)
+{
+    auto doc = nlohmann::json::parse(text, nullptr, false);
+    if (!doc.is_object()) return text;
+    doc["motd"] = sim_demo_text::motd(live_prefs::locale());
     return doc.dump();
 }
 
@@ -500,6 +511,37 @@ Answer backups_answer(const lantern::Request& r, const std::string& rest)
     return problem(404, "not_found");
 }
 
+// ---- the games this console asked for (§ 11): the demo's, then those asked
+// for in this run.
+struct Requests
+{
+    std::mutex     lock;
+    nlohmann::json asked = nlohmann::json::array();
+};
+
+Answer requests_answer(const lantern::Request& r, const std::string& dir)
+{
+    static Requests kept;
+    const std::lock_guard hold(kept.lock);
+    if (r.method == lantern::Method::post) {
+        const auto asked = nlohmann::json::parse(std::string(reinterpret_cast<const char*>(r.body.data()), r.body.size()), nullptr, false);
+        if (!asked.is_object() || !asked.contains("title_id")) return problem(400, "bad_request");
+        const std::string now = utc(std::time(nullptr));
+        nlohmann::json    made{ { "id", "r_new_" + std::to_string(kept.asked.size() + 1) }, { "platform", "switch" },
+                                { "title_id", asked["title_id"] }, { "status", "open" }, { "created", now }, { "updated", now } };
+        kept.asked.push_back(made);
+        return { 200, made.dump() };
+    }
+    std::string text;
+    if (!read_file(dir + "/lantern/requests.json", &text)) return problem(404, "not_found");
+    auto doc = nlohmann::json::parse(text, nullptr, false);
+    if (!doc.is_object() || !doc.contains("requests")) return problem(404, "not_found");
+    for (auto& one : doc["requests"])
+        if (one.value("status", std::string()) == "declined") one["reason"] = sim_demo_text::declined_reason(live_prefs::locale());
+    for (const auto& one : kept.asked) doc["requests"].push_back(one);
+    return { 200, doc.dump() };
+}
+
 class DemoTransport final : public lantern::Transport
 {
   public:
@@ -577,9 +619,14 @@ class DemoTransport final : public lantern::Transport
                                                     path.substr(shared.size()), sent);
             return answer(h, (uint16_t)a.status, a.body, a.status < 400 ? "application/json" : "application/problem+json");
         }
+        if (path == "/api/lantern/v1/requests") {
+            const Answer a = requests_answer(r, dir);
+            return answer(h, a.status, a.body, a.status < 400 ? "application/json" : "application/problem+json");
+        }
         if (path == "/.well-known/lantern") {
             if (!read_file(dir + "/lantern/handshake.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             if (!peer_mode().empty()) body = handshake_with_peers(body);
+            body = handshake_welcoming(body);
             body = early ? handshake_without_account(body) : handshake_with_backups(body, may_back_up);
             if (telemetry::offered()) body = telemetry::handshake(body);
             return answer(h, 200, sign_in_mode().empty() && backups_mode() != "old" ? body : handshake_with_pairing(body), "application/json");
