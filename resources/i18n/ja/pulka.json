@@ -209,8 +209,8 @@
         "request_sent": "リクエストを送信しました",
         "request_failed": "リクエストを送信できませんでした",
         "request_open": "待機中",
-        "request_closed": "サーバーに追加されました",
-        "request_denied": "却下",
+        "request_done": "サーバーに追加されました",
+        "request_declined": "却下",
         "save_newer_game": "このバックアップは、新しいバージョンのゲーム（{}）で作成されました。インストール済みのバージョン（{}）では読み込めない可能性があります。"
     },
     "check": {

@@ -9,6 +9,7 @@
 #include <map>
 #include <sys/stat.h>
 
+#include "lantern_app/catalog_map.hpp"
 #include "lantern_app/file_sink.hpp"
 #include "lantern_kit/platform.hpp"
 #include "library/catalog.hpp"
@@ -298,13 +299,9 @@ bool list_requests(const lantern_kit::Server& server, std::vector<library::Title
     }
     out->clear();
     for (const lantern::TitleRequest& r : (*list)->requests) {
-        library::TitleRequest t;
-        t.id = std::string(r.id);
-        parse_id(std::string(r.title_id), &t.title_id);
-        t.title_name = library::display_text(std::string(r.name), 128);
-        t.status     = library::display_text(std::string(r.status), 32);
-        t.created    = library::posix_time(std::string(r.created));
-        out->push_back(std::move(t));
+        out->push_back(title_request(r));
+        klog::verbose("lantern", "requests: {:016X} is {}, {} byte(s) of reason", out->back().title_id, out->back().status,
+                      out->back().reason.size());
         if (out->size() >= 20000) break;
     }
     klog::debug("lantern", "requests: {} listed", out->size());

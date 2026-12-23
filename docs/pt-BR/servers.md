@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 50ed6be1a85b -->
+<!-- translated from docs/servers.md, sha256 96bbc4c2ff72 -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você mesmo mantém, em um computador ou um NAS, e que fale [Lantern](https://lantern.boreale.dev): ele lê o catálogo do servidor e depois baixa os pacotes dele, cada um conferido com o tamanho e o SHA-256 que o servidor anunciou. Até 16 servidores podem ser guardados, cada um com o seu endereço.
@@ -56,7 +56,7 @@ O catálogo são as seções do servidor e os jogos dele, com os tamanhos e as v
 
 - **Cheats**: os cheats do servidor, por jogo e build. **Instalar** grava o arquivo de uma build onde o Atmosphère o procura, `sd:/atmosphere/contents/<title id>/cheats/<build id>.txt`; **Instalar todas as builds** grava todas, e o Atmosphère carrega a que corresponde à versão do jogo. Os códigos de uma build podem ser mostrados, e um arquivo removido.
 - **Cópias dos saves**: os saves de um usuário (escolhido primeiro quando o console tem vários) e as cópias deles no servidor. **Fazer agora uma cópia deste save** envia o save do jogo, com uma nota para distingui-lo; **Restaurar neste console** substitui o save por uma cópia. O save substituído é guardado antes no cartão SD, em `sd:/config/pulka/saves/<title id>/`, e recolocado se algo der errado. Um jogo precisa ter sido jogado uma vez no console para ter um save onde restaurar.
-- **Pedidos**: os jogos que você pediu ao servidor e como cada um está; **Pedir um jogo** encontra um pelo nome nos bancos de dados de títulos, ou pelo title id.
+- **Pedidos**: os jogos que você pediu ao servidor e como cada um está: *Aguardando*, *Agora no servidor* ou *Recusado*. Quando quem cuida do servidor diz por que recusou um pedido, as palavras dessa pessoa vêm em seguida; pressione a linha para ler tudo. **Pedir um jogo** encontra um pelo nome nos bancos de dados de títulos, ou pelo title id.
 
 O que uma pessoa pode fazer depende dos escopos que o servidor deu a este console quando ele foi pareado.
 

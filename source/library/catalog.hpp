@@ -82,6 +82,8 @@ uint64_t base_of(uint64_t title_id);
 // A server's text for a screen: at most `max` bytes, never cutting a
 // UTF-8 sequence, control characters made spaces.
 std::string display_text(const std::string& s, size_t max);
+// The same for a text of several lines: its line breaks are kept.
+std::string display_lines(const std::string& s, size_t max);
 
 // "2026-11-06T10:20:30Z" as POSIX time, 0 when it is not that.
 int64_t posix_time(const std::string& iso);

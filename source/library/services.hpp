@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace library
@@ -14,6 +15,7 @@ namespace library
 
 constexpr size_t MAX_CHEAT_BYTES = 1u << 20;      // a cheat file, 1 MB at most
 constexpr size_t MAX_NOTE = 120;                  // a save backup's note (the protocol's limit)
+constexpr size_t MAX_REASON = 512;                // why a request was declined (the protocol's limit)
 
 struct Cheat
 {
@@ -50,11 +52,22 @@ struct SaveBackup
 // (`installed_version`, 0 when not known) back under the game: the game may not read it (L-9.1-2).
 bool backup_is_newer(const SaveBackup& backup, uint32_t installed_version);
 
+// How a request for a game stands (SPEC.md § 11).
+enum class RequestState
+{
+    Open,
+    Done,       // the game is on the server now
+    Declined,
+    Other,      // a status this version does not know, shown as the server says it
+};
+RequestState request_state(std::string_view status);
+
 struct TitleRequest
 {
     std::string id;
     uint64_t    title_id = 0;
-    std::string title_name, status;   // "open", "closed" (the game is on the server now), "denied"…
+    std::string title_name, status;   // the server's word (request_state())
+    std::string reason;               // what the server's people say of a declined one, its lines kept; "" for none
     int64_t     created = 0;          // POSIX time, 0 when unknown
 };
 

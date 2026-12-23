@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 50ed6be1a85b -->
+<!-- translated from docs/servers.md, sha256 96bbc4c2ff72 -->
 # Servidores de biblioteca
 
 Pulka instala desde un servidor de biblioteca que gestionas tú, en un ordenador o un NAS, y que hable [Lantern](https://lantern.boreale.dev): lee el catálogo del servidor y después descarga de él los paquetes, cada uno comprobado con el tamaño y el SHA-256 que el servidor anunció. Se pueden guardar hasta 16 servidores, cada uno con su propia dirección.
@@ -56,7 +56,7 @@ El catálogo son las secciones del servidor y sus juegos, con sus tamaños y ver
 
 - **Trucos**: los cheats del servidor, por juego y por build. **Instalar** escribe el archivo de una build donde Atmosphère lo busca, `sd:/atmosphere/contents/<title id>/cheats/<build id>.txt`; **Instalar todas las builds** las escribe todas, y Atmosphère carga la que coincide con la versión del juego. Se pueden mostrar los códigos de una build y quitar un archivo.
 - **Copias de partidas**: las partidas guardadas de un usuario (se elige primero cuando la consola tiene varios) y las copias que de ellas tiene el servidor. **Hacer ahora una copia de esta partida** envía la partida guardada del juego, con una nota para distinguirla; **Volver a poner en esta consola** sustituye la partida guardada por una copia. La que sustituye se guarda antes en la tarjeta SD, en `sd:/config/pulka/saves/<title id>/`, y se vuelve a poner si algo sale mal. Un juego debe haberse jugado una vez en la consola para tener una partida guardada en la que poner otra.
-- **Peticiones**: los juegos que le pediste al servidor y cómo está cada uno; **Pedir un juego** encuentra uno por su nombre en las bases de datos de títulos, o por su title id.
+- **Peticiones**: los juegos que le pediste al servidor y cómo está cada uno: *En espera*, *Ya en el servidor* o *Rechazada*. Cuando quienes llevan el servidor dicen por qué han rechazado una petición, sus palabras van a continuación; pulsa la línea para leerlas enteras. **Pedir un juego** encuentra uno por su nombre en las bases de datos de títulos, o por su title id.
 
 Lo que una persona puede hacer depende de los permisos (scopes) que el servidor dio a esta consola al emparejarse.
 
