@@ -18,7 +18,7 @@
 #include <aurore/cadran/ui/guarded.hpp>
 
 #include "action/homebrew_flow.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "view/type_to_find.hpp"
 
 class GameTile;
@@ -44,7 +44,7 @@ class HomebrewPanel
     // console has when `installed_only`. Built again only when it changed.
     // `order`: by name, the ones with an update first, or the largest first.
     enum class Order { Name, Updates, Largest };
-    void show(const library::Server& server, const std::string& query, bool installed_only, Order order = Order::Name);
+    void show(const lantern_kit::Server& server, const std::string& query, bool installed_only, Order order = Order::Name);
     // Reads the server again.
     void reload();
     // How many entries the console has (what the last show() was given).
@@ -69,7 +69,7 @@ class HomebrewPanel
     aurore::Label* status;
     ui::Alive      alive = ui::make_alive();
 
-    library::Server server;
+    lantern_kit::Server server;
     std::string     query, built_key, why_failed;
     bool            installed_only = false, waiting = false;
     Order           order = Order::Name;

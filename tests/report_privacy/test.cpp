@@ -19,9 +19,9 @@ constexpr const char* UID = "6f1c2a8e-4b7d-4e2a-9c31-8d5e2f0a7b14";
 constexpr const char* PEER = "0b9d7c55-1f2e-4a3b-8c4d-5e6f70819203";
 constexpr const char* PINNED = "77aa11bb-22cc-43dd-84ee-55ff66007788";
 
-library::Server server(const char* id, const char* name, const char* lan, const char* wan, const char* uid = "")
+lantern_kit::Server server(const char* id, const char* name, const char* lan, const char* wan, const char* uid = "")
 {
-    library::Server s;
+    lantern_kit::Server s;
     s.id = id;
     s.name = name;
     s.lan_url = lan;

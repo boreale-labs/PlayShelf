@@ -15,6 +15,8 @@
 
 namespace lantern_app
 {
+using namespace lantern_kit;
+
 namespace
 {
 uint64_t size_of(const std::string& path)
@@ -66,7 +68,7 @@ std::string without_slash(std::string u)
 
 namespace
 {
-bool on_server(const library::Server& server, const std::string& url, std::string* why)
+bool on_server(const lantern_kit::Server& server, const std::string& url, std::string* why)
 {
     // The token goes to the server's own addresses only.
     const std::string origin = origin_of(url);
@@ -77,7 +79,7 @@ bool on_server(const library::Server& server, const std::string& url, std::strin
     return false;
 }
 
-void trust_server(lantern::ServerTrust& trust, lantern::CredentialStore& store, const library::Server& server)
+void trust_server(lantern::ServerTrust& trust, lantern::CredentialStore& store, const lantern_kit::Server& server)
 {
     trust.require_ca();
     if (const auto kept = store.load(server.uid, {}); kept && *kept && (*kept)->spki) trust.pin(*(*kept)->spki);
@@ -86,7 +88,7 @@ void trust_server(lantern::ServerTrust& trust, lantern::CredentialStore& store, 
 // A client over `transport`, its server recognised. `trust`: the transport's,
 // for signing in to pin the key again; null when others use it meanwhile.
 std::unique_ptr<lantern::Client> greet(Env& env, lantern::Transport& transport, lantern::ServerTrust* trust,
-                                       const library::Server& server, const std::string& url, std::string* why)
+                                       const lantern_kit::Server& server, const std::string& url, std::string* why)
 {
     const std::string     origin = origin_of(url);   // outlives config, which only views it
     lantern::ClientConfig config;
@@ -117,7 +119,7 @@ std::unique_ptr<lantern::Client> greet(Env& env, lantern::Transport& transport, 
     return link;
 }
 
-std::unique_ptr<lantern::Client> open_over(Platform& platform, lantern::Transport& transport, const library::Server& server,
+std::unique_ptr<lantern::Client> open_over(Platform& platform, lantern::Transport& transport, const lantern_kit::Server& server,
                                            const std::string& url, std::string* why)
 {
     if (!on_server(server, url, why)) return nullptr;
@@ -135,13 +137,13 @@ std::unique_ptr<lantern::Client> open_over(Platform& platform, lantern::Transpor
 }
 }   // namespace
 
-std::unique_ptr<lantern::Client> open_client(Platform& platform, const library::Server& server, const std::string& url,
+std::unique_ptr<lantern::Client> open_client(Platform& platform, const lantern_kit::Server& server, const std::string& url,
                                              std::string* why)
 {
     return open_over(platform, platform.env().transport, server, url, why);
 }
 
-std::unique_ptr<RangeLink> open_link(Platform& platform, const library::Server& server, const std::string& url, bool another,
+std::unique_ptr<RangeLink> open_link(Platform& platform, const lantern_kit::Server& server, const std::string& url, bool another,
                                      std::string* why)
 {
     auto link = std::make_unique<RangeLink>();
@@ -174,7 +176,7 @@ std::unique_ptr<RangeLink> open_link(Platform& platform, const library::Server& 
     return link;
 }
 
-std::unique_ptr<RangeSource> open_ranges(Platform& platform, const library::Server& server, const PackageRequest& request,
+std::unique_ptr<RangeSource> open_ranges(Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                                          std::unique_ptr<RangeLink> first, int connections, const std::atomic<bool>* stop)
 {
     RangeSource::Options options;
@@ -186,7 +188,7 @@ std::unique_ptr<RangeSource> open_ranges(Platform& platform, const library::Serv
     return std::make_unique<RangeSource>(std::move(first), request, std::move(options));
 }
 
-PackageResult fetch_package(Platform& platform, const library::Server& server, const PackageRequest& request,
+PackageResult fetch_package(Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                             const std::string& path, const std::atomic<bool>* stop,
                             const std::function<void(uint64_t)>& progress)
 {
@@ -266,7 +268,7 @@ PackageResult fetch_package(Platform& platform, const library::Server& server, c
     return out;
 }
 
-DeltaResult fetch_package_delta(Platform& platform, const library::Server& server, const PackageRequest& request,
+DeltaResult fetch_package_delta(Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                                 const std::string& chunks_url, uint64_t chunks_size, const std::string& chunks_sha256,
                                 const std::vector<std::string>& seed_files, const std::string& path,
                                 const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress)
@@ -315,7 +317,7 @@ DeltaResult fetch_package_delta(Platform& platform, const library::Server& serve
     return out;
 }
 
-PlaceResult place_package(Platform& platform, const library::Server& server, const PackageRequest& request,
+PlaceResult place_package(Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                           const std::vector<PlaceFile>& plan, const std::string& sd_root, int connections,
                           const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress)
 {

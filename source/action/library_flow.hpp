@@ -17,8 +17,8 @@
 #include <string>
 #include <vector>
 
-#include "lantern_app/session.hpp"
-#include "library/servers.hpp"
+#include "lantern_app/fetch.hpp"
+#include "lantern_kit/servers.hpp"
 #include "library/titles.hpp"
 #include "ui/ui.hpp"
 
@@ -27,7 +27,7 @@ namespace library_flow
 
 struct Loaded
 {
-    library::Server              server;   // as it was fetched with
+    lantern_kit::Server              server;   // as it was fetched with
     lantern_app::Fetched         fetch;
     std::vector<library::Title>  titles;
 };
@@ -43,7 +43,7 @@ void forget(const std::string& server_id);
 // gets nullptr and "" (nothing to show). Only one fetch at a time: another
 // one asked meanwhile waits for it, its `done` given that fetch's result
 // (a tab made again while its catalogue is read: the one shown is told).
-void load(const library::Server& server, const std::function<void(std::shared_ptr<const Loaded>, std::string)>& done);
+void load(const lantern_kit::Server& server, const std::function<void(std::shared_ptr<const Loaded>, std::string)>& done);
 bool loading();
 
 // The servers that answer on this network, in a list to add one from
@@ -51,7 +51,7 @@ bool loading();
 void discover(const std::function<void(const std::string& id)>& saved);
 // The editor, for a new server or `server`.
 void add(const std::function<void(const std::string& id)>& saved);
-void edit(const library::Server& server, const std::function<void(const std::string& id)>& saved);
+void edit(const lantern_kit::Server& server, const std::function<void(const std::string& id)>& saved);
 
 // What the console has installed (install::installed_versions), read with
 // each catalogue and again after an install; empty until then.

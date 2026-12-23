@@ -14,7 +14,7 @@
 
 #include "action/titledb_flow.hpp"
 #include "library/catalog.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "titledb/nlib.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"

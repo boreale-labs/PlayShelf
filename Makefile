@@ -181,48 +181,36 @@ $(LANTERN_LIB):
 	@test -f library/lantern-sdk/cpp/CMakeLists.txt || { echo "the Lantern SDK is missing: run git submodule update --init"; exit 1; }
 	cmake -S library/lantern-sdk/cpp -B $(LANTERN_HOST) -DCMAKE_BUILD_TYPE=Release -DLANTERN_BUILD_TESTS=OFF -DLANTERN_BUILD_EXAMPLES=OFF -DLANTERN_INSTALL=OFF -DLANTERN_CURL=OFF -DLANTERN_MBEDTLS=OFF > $(LANTERN_HOST).log 2>&1 || { cat $(LANTERN_HOST).log; exit 1; }
 	cmake --build $(LANTERN_HOST) --target lantern -j$(JOBS) > $(LANTERN_HOST).log 2>&1 || { tail -n 30 $(LANTERN_HOST).log; exit 1; }
-# Lantern credentials kept on the SD card, sealed.
-lantern_store_SRC   := source/lantern_app/credential_store.cpp $(SECRET_BOX) $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_store/test.cpp
-lantern_store_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
-lantern_store_LIBS  := $(LANTERN_LIB)
-$(TESTOUT)/lantern_store: $(LANTERN_LIB)
+# The kit's connection to a server (lantern_kit/, its suites are the kit's), under Pulka's own reading of it.
+LANTERN_SESSION := $(KIT)/lantern_kit/session.cpp $(KIT)/lantern_kit/server.cpp $(C)/util/safe_text.cpp
 # Lantern's apps and sections as the neutral catalogue.
 lantern_catalog_SRC   := source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp tests/lantern_catalog/test.cpp
 lantern_catalog_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_catalog_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/lantern_catalog: $(LANTERN_LIB)
 # A Lantern server read over a scripted network.
-lantern_session_SRC   := source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp \
-                         source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_session/test.cpp
+lantern_session_SRC   := source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_session/test.cpp
 lantern_session_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_session_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/lantern_session: $(LANTERN_LIB)
-# Signing in to a Lantern server, over a scripted one.
-lantern_sign_in_SRC   := source/lantern_app/sign_in_attempt.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp \
-                         source/library/server.cpp source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_sign_in/test.cpp
-lantern_sign_in_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
-lantern_sign_in_LIBS  := $(LANTERN_LIB)
-$(TESTOUT)/lantern_sign_in: $(LANTERN_LIB)
-# A server's account, and signing out of it, over a scripted one.
-lantern_account_SRC   := source/lantern_app/account.cpp source/lantern_app/messages.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp \
-                         source/library/server.cpp source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_account/test.cpp
+# A server's account and its messages, over a scripted one.
+lantern_account_SRC   := source/lantern_app/account.cpp source/lantern_app/messages.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_account/test.cpp
 lantern_account_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_account_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/lantern_account: $(LANTERN_LIB)
 # A package read by signed ranges, over a scripted network.
-lantern_range_SRC   := source/lantern_app/range_source.cpp source/install/split_stream.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp \
-                       source/library/server.cpp source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_range/test.cpp
+lantern_range_SRC   := source/lantern_app/range_source.cpp source/install/split_stream.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_range/test.cpp
 lantern_range_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_range_LIBS  := $(LANTERN_LIB) -pthread
 $(TESTOUT)/lantern_range: $(LANTERN_LIB)
 # A package put together from an older copy and the ranges that differ.
-lantern_delta_SRC   := source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_delta/test.cpp
+lantern_delta_SRC   := source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_delta/test.cpp
 lantern_delta_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_delta_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/lantern_delta: $(LANTERN_LIB)
 # Peers found, and a package read from one, over a scripted network.
-lantern_peers_SRC   := source/lantern_app/peers.cpp source/lantern_app/peer_session.cpp source/lantern_app/delta.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp \
-                       source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp \
+lantern_peers_SRC   := source/lantern_app/peers.cpp source/lantern_app/peer_session.cpp source/lantern_app/delta.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp \
+                       source/library/catalog.cpp source/library/facts.cpp \
                        $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_peers/test.cpp
 lantern_peers_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_peers_LIBS  := $(LANTERN_LIB)
@@ -241,27 +229,17 @@ lantern_peers_serve_SRC   := source/lantern_app/peer_book.cpp source/lantern_app
 lantern_peers_serve_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC) -DPULKA_PEER_TLS -I$(LANTERN_ADAPTERS)/mbedtls -I$(LANTERN_ADAPTERS)/http1
 lantern_peers_serve_LIBS  := $(LANTERN_LIB) -lmbedtls -lmbedx509 -lmbedcrypto -lpthread
 $(TESTOUT)/lantern_peers_serve: $(LANTERN_LIB)
-# The system under the Lantern client: random bytes, the time, the discovery socket.
-lantern_system_SRC   := source/lantern_app/system.cpp tests/lantern_system/test.cpp
-lantern_system_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
-lantern_system_LIBS  := $(LANTERN_LIB)
-$(TESTOUT)/lantern_system: $(LANTERN_LIB)
-# Servers found on the LAN.
-lantern_discovery_SRC   := source/lantern_app/discovery.cpp source/library/catalog.cpp $(KIT)/util/sha256.cpp tests/lantern_discovery/test.cpp
-lantern_discovery_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
-lantern_discovery_LIBS  := $(LANTERN_LIB)
-$(TESTOUT)/lantern_discovery: $(LANTERN_LIB)
 
 # A `nup` package placed on the SD card (.part files, parts, resume, placed.json).
-nup_place_SRC   := source/lantern_app/nup_place.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/nup_place/test.cpp
+nup_place_SRC   := source/lantern_app/nup_place.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/nup_place/test.cpp
 nup_place_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 nup_place_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/nup_place: $(LANTERN_LIB)
 
 # The links a package is read over (one, then more beside it), over a scripted server; the Platform is the test's.
 lantern_link_SRC   := source/lantern_app/package.cpp source/lantern_app/nup_place.cpp source/lantern_app/range_source.cpp source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp \
-                      source/lantern_app/credential_store.cpp $(SECRET_BOX) source/install/split_stream.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/lantern_app/system.cpp \
-                      source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_link/test.cpp
+                      $(KIT)/lantern_kit/credential_store.cpp $(SECRET_BOX) source/install/split_stream.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp $(KIT)/lantern_kit/system.cpp \
+                      source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_link/test.cpp
 lantern_link_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_link_LIBS  := $(LANTERN_LIB) -pthread
 $(TESTOUT)/lantern_link: $(LANTERN_LIB)
@@ -273,7 +251,7 @@ sd_fs_SRC := source/lantern_app/sd_fs.cpp $(KIT)/util/paths.cpp tests/sd_fs/test
 launchers_SRC   := source/lantern_app/launchers.cpp $(KIT)/util/paths.cpp tests/launchers/test.cpp
 
 # An app's whole life: read, installed, updated by a delta from the SD card's copy, removed.
-homebrew_cycle_SRC   := source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp source/library/servers.cpp source/homebrew/install.cpp source/homebrew/console_check.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_cycle/test.cpp
+homebrew_cycle_SRC   := source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/homebrew/install.cpp source/homebrew/console_check.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_cycle/test.cpp
 homebrew_cycle_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 homebrew_cycle_LIBS  := $(LANTERN_LIB) -lz
 $(TESTOUT)/homebrew_cycle: $(LANTERN_LIB)
@@ -288,8 +266,7 @@ homebrew_install_LIBS  := $(LANTERN_LIB) -lz
 $(TESTOUT)/homebrew_install: $(LANTERN_LIB)
 
 # A Lantern server's homebrew catalogue as the tab's items.
-homebrew_map_SRC   := source/lantern_app/homebrew_map.cpp source/lantern_app/session.cpp source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/server.cpp \
-                      source/library/servers.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/homebrew_map/test.cpp
+homebrew_map_SRC   := source/lantern_app/homebrew_map.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/homebrew_map/test.cpp
 homebrew_map_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 homebrew_map_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/homebrew_map: $(LANTERN_LIB)
@@ -338,16 +315,20 @@ install_txn_SRC  := $(INSTALL_FORMATS) source/install/content_stream.cpp source/
                     source/install/installer.cpp tests/install_txn/test.cpp
 install_txn_LIBS := -lzstd
 # The library's neutral parts (source/library/: addresses, endpoints, title ids).
-LIBRARY_FORMATS := source/library/catalog.cpp source/library/server.cpp
+LIBRARY_FORMATS := source/library/catalog.cpp
 library_SRC := $(LIBRARY_FORMATS) tests/library/test.cpp
-# The servers' file: its schema, the carry-over of schema 1.
-library_servers_SRC := source/library/servers.cpp source/library/server.cpp $(KIT)/util/paths.cpp tests/library_servers/test.cpp
+# What an earlier Pulka left on the SD card (servers, sealed credentials), read by the kit: still signed in.
+old_servers_SRC   := source/library/old_servers.cpp $(KIT)/lantern_kit/servers.cpp $(KIT)/lantern_kit/server.cpp $(KIT)/lantern_kit/credential_store.cpp \
+                     $(SECRET_BOX) $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(C)/util/safe_text.cpp tests/old_servers/test.cpp
+old_servers_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
+old_servers_LIBS  := $(LANTERN_LIB)
+$(TESTOUT)/old_servers: $(LANTERN_LIB)
 library_titles_SRC := source/library/catalog.cpp source/library/facts.cpp source/library/titles.cpp tests/library_titles/test.cpp
 # What is known of the games beyond their catalogue (Nlib API's), kept on
 # the SD card.
 library_facts_SRC := source/library/facts.cpp tests/library_facts/test.cpp
 # The user's servers out of a report and a journal shared, through the kit's own way out.
-report_privacy_SRC := source/action/report_privacy_logic.cpp source/library/servers.cpp source/library/server.cpp $(KIT)/util/outgoing.cpp \
+report_privacy_SRC := source/action/report_privacy_logic.cpp $(KIT)/lantern_kit/servers.cpp $(KIT)/lantern_kit/server.cpp $(KIT)/util/outgoing.cpp \
                       $(KIT)/util/privacy.cpp $(KIT)/util/log_upload.cpp $(KIT)/util/log_files.cpp $(KIT)/util/paths.cpp tests/report_privacy/test.cpp
 report_privacy_CSRC := library/boreale-link/source/bl_kv.c library/boreale-link/source/bl_link_conf.c
 report_privacy_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source

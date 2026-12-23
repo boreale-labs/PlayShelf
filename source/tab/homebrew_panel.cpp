@@ -79,7 +79,7 @@ HomebrewPanel::~HomebrewPanel()
     *this->alive = false;
 }
 
-void HomebrewPanel::show(const library::Server& s, const std::string& q, bool only_installed, Order by)
+void HomebrewPanel::show(const lantern_kit::Server& s, const std::string& q, bool only_installed, Order by)
 {
     if (s.id != this->server.id) {
         klog::debug("homebrew", "panel: another server shown, state dropped");

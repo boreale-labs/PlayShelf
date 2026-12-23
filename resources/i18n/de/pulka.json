@@ -26,8 +26,8 @@
         "edit_server": "Diesen Server ändern",
         "about_server": "Über diesen Server",
         "discover": "In diesem Netzwerk suchen",
-        "discovering": "Suche nach Bibliotheksservern in diesem Netzwerk…",
-        "discover_none": "Kein Bibliotheksserver hat in diesem Netzwerk geantwortet. Ist er eingeschaltet und im selben Netzwerk wie die Konsole?",
+        "discovering": "Suche nach Lantern-Servern in diesem Netzwerk…",
+        "discover_none": "Kein Lantern-Server hat in diesem Netzwerk geantwortet. Ist er eingeschaltet und im selben Netzwerk wie die Konsole? Sie können auch seine Adresse eingeben.",
         "discover_failed": "Dieses Netzwerk konnte nicht durchsucht werden",
         "discover_pick": "Server in diesem Netzwerk",
         "server": "Server",
@@ -82,7 +82,7 @@
         "delete": "Diesen Server löschen",
         "delete_body": "{} löschen? Diese Konsole vergisst die Kopplung mit ihm.",
         "url_header": "Die Adresse des Servers (https://…)",
-        "https_only": "Nur eine https://-Adresse: Der Katalog und die Pakete müssen über eine geprüfte Verbindung kommen.",
+        "https_only": "Das ist keine https://-Adresse. Pulka spricht nur über eine sichere Verbindung mit einem Server.",
         "need_address": "Mindestens eine https://-Adresse, in diesem Netzwerk oder über das Internet.",
         "too_many": "Höchstens 16 Server: Löschen Sie zuerst einen.",
         "save_failed": "Die Server konnten nicht gespeichert werden",
@@ -129,8 +129,7 @@
         "needed_body": "Diese Konsole ist nicht bei {} angemeldet. Jetzt anmelden?",
         "closed": "Ihre Sitzung wurde geschlossen",
         "closed_body": "Ihre Sitzung bei {} wurde geschlossen: Der Server akzeptiert diese Konsole nicht mehr. Erneut anmelden?",
-        "again": "Erneut anmelden",
-        "too_many": "Zu viele Anfragen. Versuchen Sie es in {} s erneut."
+        "again": "Erneut anmelden"
     },
     "services": {
         "cheats": "Cheats",

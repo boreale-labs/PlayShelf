@@ -92,7 +92,7 @@ class LocalOnly : public install::Source
 }   // namespace
 
 // On the worker thread.
-Outcome run(const download::Job& job, const library::Server& server, const std::vector<download::Job>& snapshot,
+Outcome run(const download::Job& job, const lantern_kit::Server& server, const std::vector<download::Job>& snapshot,
             const std::shared_ptr<Control>& ctl, const std::string& fetched, const Hooks& hooks)
 {
     using namespace install;
@@ -119,7 +119,7 @@ Outcome run(const download::Job& job, const library::Server& server, const std::
         return o;
     }
     const uint64_t        have = std::min(file_size(path), job.size);
-    lantern_app::Platform platform;
+    lantern_kit::Platform platform;
     std::unique_ptr<lantern_app::RangeSource> remote;
     klog::debug("download", "on the SD card: {} of {} byte(s), {} to read from the server", have, job.size,
                 job.size - have);
@@ -256,7 +256,7 @@ std::vector<lantern_app::PlaceFile> place_plan(const download::Job& job)
 }
 
 // On the worker thread.
-Outcome run_place(const download::Job& job, const library::Server& server, const std::shared_ptr<Control>& ctl,
+Outcome run_place(const download::Job& job, const lantern_kit::Server& server, const std::shared_ptr<Control>& ctl,
                   const Hooks& hooks)
 {
     Outcome o;
@@ -284,7 +284,7 @@ Outcome run_place(const download::Job& job, const library::Server& server, const
             return o;
         }
     }
-    lantern_app::Platform platform;
+    lantern_kit::Platform platform;
     lantern_app::PackageRequest request{ job.url, job.size, job.sha256, {} };
     auto last = std::chrono::steady_clock::now();
     const auto got = lantern_app::place_package(platform, server, request, plan, root, connections_here(), &ctl->stop, [&](uint64_t n) {

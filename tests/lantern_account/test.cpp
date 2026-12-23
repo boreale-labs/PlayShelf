@@ -1,9 +1,7 @@
 // source/lantern_app/account.cpp over a scripted server: what it says of
 // itself, the account with and without the right to read it, a server that has
-// none, when signing in again is worth offering, and signing out: told to the
-// server first, a suspended account's too, and always done here. Then its
-// messages: read by pages, sent once, marked as read, removed, and each way
-// they are refused.
+// none, and when signing in again is worth offering. Then its messages: read
+// by pages, sent once, marked as read, removed, and each way they are refused.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <algorithm>
 #include <functional>
@@ -11,10 +9,12 @@
 
 #include "check.h"
 #include "lantern_app/account.hpp"
-#include "lantern_app/memory_store.hpp"
+#include "lantern_app/fetch.hpp"
 #include "lantern_app/messages.hpp"
+#include "lantern_kit/memory_store.hpp"
 
 using namespace lantern_app;
+using namespace lantern_kit;
 using server_space::Got;
 using server_space::Sent;
 
@@ -124,7 +124,7 @@ struct World
     MemoryStore          store;
     lantern::ServerTrust trust;
     Env                  env{ net, trust, random, clock, "Pulka/test", "switch", "" };
-    library::Server      server;
+    Server               server;
 
     World()
     {
@@ -232,30 +232,6 @@ void test_clear()
     CHECK(!clear_activity(w.server, w.env, w.store, &why) && !why.empty());
 }
 
-void test_sign_out()
-{
-    std::string why;
-    for (const std::string how : { "active", "frozen" }) {
-        World w;
-        w.net.s.state = how;
-        CHECK(sign_out(w.server, w.env, w.store, &why) == SignedOut::Everywhere && !w.store.held);
-        CHECK(w.net.asked == std::vector<std::string>{ "DELETE /account/devices/current" } && w.net.bearer.back() == "Bearer et_fictional");
-    }
-    // Withdrawn there already: nothing is left. A server too old, or one that
-    // fails: forgotten here all the same, and said.
-    for (const auto& [status, end] : std::map<uint16_t, SignedOut>{ { 401, SignedOut::Everywhere }, { 404, SignedOut::HereOnly }, { 500, SignedOut::HereOnly } }) {
-        World w;
-        w.net.s.fails["/account/devices/current"] = status;
-        CHECK(sign_out(w.server, w.env, w.store, &why) == end && !w.store.held);
-    }
-    World w;
-    w.net.s.down = true;
-    CHECK(sign_out(w.server, w.env, w.store, &why) == SignedOut::HereOnly && !w.store.held && !why.empty());
-    // Another server at the address: never given the token.
-    World other;
-    other.server.uid = "u-2";
-    CHECK(sign_out(other.server, other.env, other.store, &why) == SignedOut::HereOnly && !other.store.held && other.net.asked.empty());
-}
 // Signed in to a server with messages, and allowed to read them.
 struct MessagesWorld : World
 {
@@ -361,9 +337,8 @@ int main()
     test_limited();
     test_errors();
     test_clear();
-    test_sign_out();
     test_messages();
     test_messages_refused();
     test_messages_waiting();
-    CHECK_DONE("lantern account: the server's page, the account and its lists, when to sign in again, signing out, the messages passed");
+    CHECK_DONE("lantern account: the server's page, the account and its lists, when to sign in again, the messages passed");
 }

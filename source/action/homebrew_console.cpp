@@ -12,8 +12,8 @@
 
 #include "core/sys_platform.h"
 #include "lantern_app/package.hpp"
-#include "lantern_app/platform.hpp"
-#include "lantern_app/session.hpp"
+#include "lantern_kit/platform.hpp"
+#include "lantern_kit/session.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 
@@ -40,7 +40,7 @@ Built read_built(lantern::Client& client, const lantern_app::HomebrewItem& item)
     const lantern::DownloadTarget target{ item.url, item.size, {} };
     const auto got = client.read_range(target, lantern::ByteRange{ 0, head.size() - 1 }, std::as_writable_bytes(std::span(head)));
     if (!got) {
-        klog::warn("homebrew", "console check: {} not read: {}", std::string(item.entry.id), lantern_app::describe(got.error()));
+        klog::warn("homebrew", "console check: {} not read: {}", std::string(item.entry.id), lantern_kit::describe(got.error()));
         return Built::Unknown;
     }
     const Built built = homebrew::built_for(head);
@@ -86,10 +86,10 @@ Console here()
     return console;
 }
 
-Checked check(const library::Server& server, const lantern_app::HomebrewList& list, size_t index, Console console)
+Checked check(const lantern_kit::Server& server, const lantern_app::HomebrewList& list, size_t index, Console console)
 {
     Checked out;
-    lantern_app::Platform platform;
+    lantern_kit::Platform platform;
     std::string           why;
     const auto            client = lantern_app::open_client(platform, server, list.items[index].url, &why);
     if (!client) {

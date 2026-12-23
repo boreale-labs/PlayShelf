@@ -19,7 +19,7 @@ namespace
 report_privacy::Known known()
 {
     report_privacy::Known out;
-    out.servers = library::load_servers();
+    out.servers = lantern_kit::load_servers();
     std::string config;
     if (paths::read_file(paths::config_file(), config)) report_privacy::read_config(config, out);
     out.peer_uid = peer_flow::uid();

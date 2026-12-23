@@ -9,7 +9,7 @@
 #include "action/popular_flow.hpp"
 #include "action/services_flow.hpp"
 #include "activity/game_activity.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "util/klog.hpp"
 
 namespace game_page

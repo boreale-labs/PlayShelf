@@ -21,7 +21,7 @@
 #include "action/services_flow.hpp"
 #include "action/titledb_flow.hpp"
 #include "activity/game_activity.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "library/titles.hpp"
 #include "tab/filter_sheet.hpp"
 #include "ui/ui.hpp"
@@ -49,7 +49,7 @@ size_t installed_jobs()
 std::vector<std::shared_ptr<const library_flow::Loaded>> catalogues()
 {
     std::vector<std::shared_ptr<const library_flow::Loaded>> out;
-    for (const library::Server& s : library::load_servers())
+    for (const lantern_kit::Server& s : lantern_kit::load_servers())
         if (auto l = library_flow::loaded(s.id)) out.push_back(std::move(l));
     return out;
 }
@@ -81,9 +81,9 @@ library::Filter s_filter;
 bool            s_homebrew = false;   // the homebrew the console has shown, not its games
 
 // The server whose homebrew is shown: the first one paired.
-std::optional<library::Server> first_server()
+std::optional<lantern_kit::Server> first_server()
 {
-    for (const library::Server& sv : library::load_servers())
+    for (const lantern_kit::Server& sv : lantern_kit::load_servers())
         if (!sv.uid.empty()) return sv;
     return std::nullopt;
 }
@@ -255,7 +255,7 @@ void LibraryTab::refresh()
     else if (!this->shown_games) summary->set_value("pulka/installed/reading"_i18n);
     // A catalogue to compare the games with: the first server's when none
     // is read yet.
-    const std::vector<library::Server> servers = library::load_servers();
+    const std::vector<lantern_kit::Server> servers = lantern_kit::load_servers();
     klog::debug("library", "{} server(s), {} catalogue(s) read, loading {}", servers.size(), catalogues().size(), library_flow::loading());
     if (!servers.empty() && catalogues().empty() && !library_flow::loading())
         library_flow::load(servers.front(), ui::guarded(this->alive, [this](const std::shared_ptr<const library_flow::Loaded>& l, const std::string&) {

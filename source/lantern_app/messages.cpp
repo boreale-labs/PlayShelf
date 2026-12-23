@@ -10,6 +10,8 @@
 
 namespace lantern_app
 {
+using namespace lantern_kit;
+
 namespace
 {
 using server_space::Got;
@@ -52,7 +54,7 @@ size_t max_bytes(const lantern::Client& client)
 }
 
 // Signed in to a server that has messages; else `got` and `why` say why not.
-Connected open(const library::Server& server, Env& env, lantern::CredentialStore& store, Got* got, std::string* why)
+Connected open(const lantern_kit::Server& server, Env& env, lantern::CredentialStore& store, Got* got, std::string* why)
 {
     Connected c = connect(server, env, store);
     *got = got_of(c);
@@ -79,7 +81,7 @@ std::string MessagePages::before(const std::string& id) const
     return it == next.end() ? "" : it->second;
 }
 
-server_space::ConversationReply read_messages(const library::Server& server, Env& env, lantern::CredentialStore& store, MessagePages& pages,
+server_space::ConversationReply read_messages(const lantern_kit::Server& server, Env& env, lantern::CredentialStore& store, MessagePages& pages,
                                               const std::string& before)
 {
     server_space::ConversationReply r;
@@ -116,7 +118,7 @@ server_space::ConversationReply read_messages(const library::Server& server, Env
     return r;
 }
 
-server_space::SendReply send_message(const library::Server& server, Env& env, lantern::CredentialStore& store,
+server_space::SendReply send_message(const lantern_kit::Server& server, Env& env, lantern::CredentialStore& store,
                                      const server_space::Draft& draft)
 {
     server_space::SendReply r;
@@ -148,7 +150,7 @@ server_space::SendReply send_message(const library::Server& server, Env& env, la
     return r;
 }
 
-bool mark_read(const library::Server& server, Env& env, lantern::CredentialStore& store, const std::string& id)
+bool mark_read(const lantern_kit::Server& server, Env& env, lantern::CredentialStore& store, const std::string& id)
 {
     Got         got = Got::FAILED;
     std::string why;
@@ -162,7 +164,7 @@ bool mark_read(const library::Server& server, Env& env, lantern::CredentialStore
     return true;
 }
 
-bool remove_message(const library::Server& server, Env& env, lantern::CredentialStore& store, const std::string& id, std::string* why)
+bool remove_message(const lantern_kit::Server& server, Env& env, lantern::CredentialStore& store, const std::string& id, std::string* why)
 {
     Got       got = Got::FAILED;
     Connected c = open(server, env, store, &got, why);

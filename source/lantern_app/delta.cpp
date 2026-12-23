@@ -9,6 +9,8 @@
 
 namespace lantern_app
 {
+using namespace lantern_kit;
+
 namespace
 {
 uint64_t size_of(const std::string& path)

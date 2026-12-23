@@ -11,7 +11,7 @@
 #include "library/facts.hpp"
 #include "library/news.hpp"
 #include "library/seen.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
 
@@ -29,7 +29,7 @@ struct Reader
 // Every file of the data folder a reader leaves alone when it is of a newer
 // schema (facts.json is in nlib/, the others in the folder itself).
 const Reader READERS[] = {
-    { "servers.json", library::servers_newer },
+    { "servers.json", lantern_kit::servers_foreign },
     { "queue.json", download::queue_newer },
     { "seen.json", library::SeenBook::newer },
     { "news.json", library::TellBook::newer },

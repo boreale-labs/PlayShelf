@@ -4,11 +4,13 @@
 #include <mutex>
 
 #include "lantern_app/peers.hpp"
-#include "lantern_app/system.hpp"
+#include "lantern_kit/system.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
 {
+using namespace lantern_kit;
+
 
 namespace
 {

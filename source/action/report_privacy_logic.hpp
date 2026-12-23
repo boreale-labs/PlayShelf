@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "util/privacy.hpp"
 
 namespace report_privacy
@@ -25,7 +25,7 @@ namespace report_privacy
 // What this console knows, read again for each text sent.
 struct Known
 {
-    std::vector<library::Server> servers;
+    std::vector<lantern_kit::Server> servers;
     std::vector<std::string>     sources;        // config.json's title_sources
     std::vector<std::string>     time_servers;   // config.json's custom_servers
     std::string                  peer_uid;       // this console's own as a peer

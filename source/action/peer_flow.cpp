@@ -16,7 +16,7 @@
 #include "lantern_app/peer_book.hpp"
 #include "lantern_app/peers.hpp"
 #include "lantern_app/peer_service.hpp"
-#include "lantern_app/system.hpp"
+#include "lantern_kit/system.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
 #include "util/free_comm.hpp"
@@ -34,8 +34,8 @@ namespace
 std::mutex                                    s_lock;
 lantern_app::PeerBook                         s_book;
 bool                                          s_loaded = false;
-lantern_app::SystemClock                      s_clock;
-lantern_app::SystemRandom                     s_random;
+lantern_kit::SystemClock                      s_clock;
+lantern_kit::SystemRandom                     s_random;
 std::shared_ptr<lantern_app::PeerTls>         s_tls;   // kept while the server is rebuilt around another book
 std::unique_ptr<lantern_app::PeerResponder>   s_responder;
 std::unique_ptr<lantern_app::PeerServer>      s_server;
@@ -347,7 +347,7 @@ void count_nearby(std::function<void(size_t)> done)
         return;
     }
     std::string uid;
-    for (const library::Server& sv : library::load_servers())
+    for (const lantern_kit::Server& sv : lantern_kit::load_servers())
         if (!sv.uid.empty()) {
             uid = sv.uid;
             break;

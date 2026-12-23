@@ -13,7 +13,7 @@
 #include "action/peer_flow.hpp"
 #include "lantern_app/delta.hpp"
 #include "lantern_app/package.hpp"
-#include "lantern_app/platform.hpp"
+#include "lantern_kit/platform.hpp"
 #include "ui/ui.hpp"
 #include "util/free_comm.hpp"
 #include "util/klog.hpp"
@@ -88,7 +88,7 @@ void preload()
         klog::verbose("homebrew", "preload: already loaded");
         return;
     }
-    for (const library::Server& s : library::load_servers())
+    for (const lantern_kit::Server& s : lantern_kit::load_servers())
         if (!s.uid.empty()) {
             klog::debug("homebrew", "preload: reading the catalogue of a paired server");
             load(s, [](std::shared_ptr<const Loaded>, std::string) {});
@@ -103,7 +103,7 @@ Standing standing(const lantern_app::HomebrewItem& item)
     return r->pending || item.entry.build > r->build ? Standing::Update : Standing::Installed;
 }
 
-void load(const library::Server& server, const std::function<void(std::shared_ptr<const Loaded>, std::string)>& done)
+void load(const lantern_kit::Server& server, const std::function<void(std::shared_ptr<const Loaded>, std::string)>& done)
 {
     if (s_loading) {
         s_waiting.push_back(done);
@@ -114,12 +114,12 @@ void load(const library::Server& server, const std::function<void(std::shared_pt
     klog::info("homebrew", "catalogue read starts");
     ui::in_background("homebrew", [server, done]() {
         const auto t_start = std::chrono::steady_clock::now();
-        lantern_app::Platform platform;
+        lantern_kit::Platform platform;
         auto                  data = std::make_shared<Loaded>();
         data->server = server;
         std::string why;
-        auto        c = lantern_app::connect(server, platform.env(), platform.store());
-        if (c.status != lantern_app::Status::Ok) {
+        auto        c = lantern_kit::connect(server, platform.env(), platform.store());
+        if (c.status != lantern_kit::Status::Ok) {
             why = c.why.empty() ? "not paired" : c.why;
             klog::warn("homebrew", "server not connected: {}", why);
         } else {
@@ -173,7 +173,7 @@ void fetch_and_place(const std::shared_ptr<const Loaded>& data, size_t index, ho
                      const std::function<void(std::string)>& done)
 {
     const lantern_app::HomebrewItem item = data->list.items[index];
-    const library::Server           server = data->server;
+    const lantern_kit::Server           server = data->server;
     const homebrew::Record*         old = s_book.find(std::string(item.entry.id));
     const std::optional<homebrew::Record> old_copy = old ? std::optional<homebrew::Record>(*old) : std::nullopt;
 
@@ -190,7 +190,7 @@ void fetch_and_place(const std::shared_ptr<const Loaded>& data, size_t index, ho
     const auto go = [item, server, old_copy, console, built, done]() {
         ui::in_background("homebrew install", [item, server, old_copy, console, built, done]() {
             const auto t_start = std::chrono::steady_clock::now();
-            lantern_app::Platform platform;
+            lantern_kit::Platform platform;
             lantern_app::PackageRequest request;
             request.url = item.url;
             request.size = item.size;

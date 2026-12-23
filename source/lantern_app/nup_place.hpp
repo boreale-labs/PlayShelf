@@ -81,7 +81,7 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
 
 // The same over the server's own link (open_link), `connections` of them at
 // most; false `ok` and `why` when there is none.
-PlaceResult place_package(Platform& platform, const library::Server& server, const PackageRequest& request,
+PlaceResult place_package(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                           const std::vector<PlaceFile>& plan, const std::string& sd_root, int connections,
                           const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress);
 

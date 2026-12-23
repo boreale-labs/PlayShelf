@@ -4,12 +4,14 @@
 #include <algorithm>
 #include <cctype>
 
-#include "lantern_app/session.hpp"
+#include "lantern_kit/session.hpp"
 #include "library/catalog.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
 {
+using namespace lantern_kit;
+
 
 namespace
 {

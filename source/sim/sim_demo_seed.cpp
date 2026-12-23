@@ -12,8 +12,8 @@
 
 #include "core/sim_env.h"
 #include "lantern_app/peers.hpp"
-#include "lantern_app/platform.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/platform.hpp"
+#include "lantern_kit/servers.hpp"
 #include "sim/sim_lantern.hpp"
 #include "sim/sim_demo.hpp"
 #include "titledb/store.hpp"
@@ -25,9 +25,9 @@ namespace sim_demo
 namespace
 {
 // The demo's library server, as the user would set it up.
-library::Server server()
+lantern_kit::Server server()
 {
-    library::Server s;
+    lantern_kit::Server s;
     s.id = "de0de0de0de0de00";
     s.name = "Demo shelf";
     s.wan_url = DEMO_ORIGIN;
@@ -103,7 +103,7 @@ void seed_console()
 void start()
 {
     if (dir().empty()) return;
-    lantern_app::set_sim({ sim_lantern::transport, sim_lantern::store });
+    lantern_kit::set_sim({ sim_lantern::transport, sim_lantern::store });
     lantern_app::set_sim_peers(sim_lantern::peers);
 #ifndef __EMSCRIPTEN__
     static const http::StandIn answers{ serves,  get,           post,    redirect, download, range,
@@ -116,10 +116,10 @@ void start()
     if (!sim_env("PULKA_SIM_SIGNED")) sim_env_set("PULKA_SIM_SIGNED", "1");
 #endif
     struct stat st;
-    if (::stat(library::servers_file().c_str(), &st) == 0) return;
+    if (::stat(lantern_kit::servers_file().c_str(), &st) == 0) return;
     std::string why;
     ::mkdir(paths::data_dir().c_str(), 0755);
-    if (!library::save_servers({ server() }, &why)) std::fprintf(stderr, "demo: no server (%s)\n", why.c_str());
+    if (!lantern_kit::save_servers({ server() }, &why)) std::fprintf(stderr, "demo: no server (%s)\n", why.c_str());
     sys_patch();
     seed_console();
 }

@@ -33,7 +33,7 @@
 #include "lantern_app/package.hpp"
 #include "lantern_app/range_source.hpp"
 #include "library/catalog.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "library/services.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
@@ -148,16 +148,16 @@ void awake(bool on)
 }
 
 // The job's server, when it is still there.
-std::optional<library::Server> server_for(const download::Job& job)
+std::optional<lantern_kit::Server> server_for(const download::Job& job)
 {
     if (job.server_id.empty()) {
         klog::verbose("download", "job {}: no server id", job.id);
         return std::nullopt;
     }
-    const std::vector<library::Server> servers = library::load_servers();
-    const library::Server*             s = library::find_server(servers, job.server_id);
+    const std::vector<lantern_kit::Server> servers = lantern_kit::load_servers();
+    const lantern_kit::Server*             s = lantern_kit::find_server(servers, job.server_id);
     if (!s) klog::warn("download", "job {}: its server is gone ({} server(s) known)", job.id, servers.size());
-    return s ? std::optional<library::Server>(*s) : std::nullopt;
+    return s ? std::optional<lantern_kit::Server>(*s) : std::nullopt;
 }
 
 void start_next();
@@ -298,7 +298,7 @@ void fetch_ahead()
             }
             std::string why;
             if (have < total) {
-                lantern_app::Platform platform;
+                lantern_kit::Platform platform;
                 auto                  last = std::chrono::steady_clock::now();
                 const auto            got = lantern_app::fetch_package(platform, server, request, path, stop.get(), [&](uint64_t n) {
                     const auto t = std::chrono::steady_clock::now();
@@ -545,8 +545,8 @@ void start_next()
     // What can no longer be done as it stands: its server removed, its
     // package on the console by now (another installer, an earlier job).
     if (!job.server_id.empty()) {
-        const std::vector<library::Server> servers = library::load_servers();
-        if (!library::find_server(servers, job.server_id)) {
+        const std::vector<lantern_kit::Server> servers = lantern_kit::load_servers();
+        if (!lantern_kit::find_server(servers, job.server_id)) {
             klog::warn("download", "job {}: its server is no longer there", job.id);
             aurore::Logger::warning("downloads: {}: its server is no longer there", job.name);
             job.state = download::State::Failed;
@@ -836,22 +836,22 @@ double retry_in(const download::Job& job)
     return job.retry_at > 0 ? std::max(0.0, job.retry_at - now_seconds()) : -1;
 }
 
-std::optional<library::Server> server_of(const download::Job& job)
+std::optional<lantern_kit::Server> server_of(const download::Job& job)
 {
     if (job.server_id.empty()) return std::nullopt;
-    const std::vector<library::Server> servers = library::load_servers();
-    const library::Server*             s = library::find_server(servers, job.server_id);
-    return s ? std::optional<library::Server>(*s) : std::nullopt;
+    const std::vector<lantern_kit::Server> servers = lantern_kit::load_servers();
+    const lantern_kit::Server*             s = lantern_kit::find_server(servers, job.server_id);
+    return s ? std::optional<lantern_kit::Server>(*s) : std::nullopt;
 }
 
 namespace
 {
 // The job's address on its server's other address (LAN ↔ WAN); "" for none.
-std::string other_url(const download::Job& job, const library::Server& s)
+std::string other_url(const download::Job& job, const lantern_kit::Server& s)
 {
     if (s.lan_url.empty() || s.wan_url.empty()) return "";
-    if (library::same_origin(job.url, s.lan_url)) return download::rebase(job.url, s.lan_url, s.wan_url);
-    if (library::same_origin(job.url, s.wan_url)) return download::rebase(job.url, s.wan_url, s.lan_url);
+    if (lantern_kit::same_origin(job.url, s.lan_url)) return download::rebase(job.url, s.lan_url, s.wan_url);
+    if (lantern_kit::same_origin(job.url, s.wan_url)) return download::rebase(job.url, s.wan_url, s.lan_url);
     return "";
 }
 }   // namespace

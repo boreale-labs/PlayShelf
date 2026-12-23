@@ -24,7 +24,7 @@
 #include "activity/charts_activity.hpp"
 #include "activity/tabs.hpp"
 #include "kit_text.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "tab/filter_sheet.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -231,9 +231,9 @@ CatalogueTab::CatalogueTab()
     cadran::style_button(more);
 }
 
-const library::Server* CatalogueTab::server() const
+const lantern_kit::Server* CatalogueTab::server() const
 {
-    if (const library::Server* s = library::find_server(this->servers, s_server_id)) return s;
+    if (const lantern_kit::Server* s = lantern_kit::find_server(this->servers, s_server_id)) return s;
     return this->servers.empty() ? nullptr : &this->servers.front();
 }
 
@@ -264,8 +264,8 @@ void CatalogueTab::refresh()
 {
     perf::Timed timed("Catalogue refresh");   // the diagnostic report's timings
     download_flow::show_pill();
-    this->servers = library::load_servers();
-    const library::Server* s = this->server();
+    this->servers = lantern_kit::load_servers();
+    const lantern_kit::Server* s = this->server();
     klog::debug("catalogue", "refresh: {} server(s), one shown {}, {}, sort {}, query {} char(s)", this->servers.size(), s != nullptr,
                 s_homebrew ? "homebrew" : "games", s_homebrew ? s_horder : s_order, s_query.size());
     if (s) s_server_id = s->id;
@@ -310,7 +310,7 @@ void CatalogueTab::show_charts()
 
 void CatalogueTab::load(bool again)
 {
-    const library::Server* s = this->server();
+    const lantern_kit::Server* s = this->server();
     // A fetch already running (this tab made again meanwhile): told when
     // it ends, once.
     if (!s || this->waiting || (again && library_flow::loading())) {
@@ -605,7 +605,7 @@ void CatalogueTab::server_sheet()
     using Choice = ui::Choice;
     std::vector<Choice> choices;
     auto saved = ui::guarded(this->alive, [this](const std::string& saved_id) { this->after_saved(saved_id); });
-    for (const library::Server& s : this->servers) {
+    for (const lantern_kit::Server& s : this->servers) {
         if (s.id == s_server_id) continue;
         const std::string other = s.id;
         choices.emplace_back(s.name, ui::guarded(this->alive, [this, other]() {
@@ -617,8 +617,8 @@ void CatalogueTab::server_sheet()
                              }),
                              "server", "", "pulka/library/group_servers"_i18n);
     }
-    if (const library::Server* s = this->server()) {
-        const library::Server copy = *s;
+    if (const lantern_kit::Server* s = this->server()) {
+        const lantern_kit::Server copy = *s;
         choices.emplace_back("pulka/library/reload"_i18n, ui::guarded(this->alive, [this]() {
                                  klog::info("catalogue", "server menu: reload");
                                  this->load(true);
@@ -653,13 +653,13 @@ void CatalogueTab::server_sheet()
                                      "pulka/library/group_this"_i18n);
         }
     }
-    if (this->servers.size() < library::MAX_SERVERS) {
+    if (this->servers.size() < lantern_kit::MAX_SERVERS) {
         choices.emplace_back("pulka/library/add_server"_i18n, [saved]() { library_flow::add(saved); }, "plus", "",
                              "pulka/library/group_add"_i18n);
         choices.emplace_back("pulka/library/discover"_i18n, [saved]() { library_flow::discover(saved); }, "globe",
                              "", "pulka/library/group_add"_i18n);
     }
-    const library::Server* s = this->server();
+    const lantern_kit::Server* s = this->server();
     klog::debug("catalogue", "server menu: {} choice(s)", choices.size());
     ui::pick_actions("pulka/library/server"_i18n, choices, s ? s->name : "");
 }

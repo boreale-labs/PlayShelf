@@ -26,8 +26,8 @@
         "edit_server": "Change this server",
         "about_server": "About this server",
         "discover": "Find on this network",
-        "discovering": "Looking for library servers on this network…",
-        "discover_none": "No library server answered on this network. Is it on, and on the same network as the console?",
+        "discovering": "Looking for Lantern servers on this network…",
+        "discover_none": "No Lantern server answered on this network. Is it on, and on the same network as the console? You can also enter its address.",
         "discover_failed": "This network could not be searched",
         "discover_pick": "Servers on this network",
         "server": "Server",
@@ -82,7 +82,7 @@
         "delete": "Delete this server",
         "delete_body": "Delete {}? This console forgets its pairing with it.",
         "url_header": "The server's address (https://…)",
-        "https_only": "Only an https:// address: the catalogue and the packages must come over a verified connection.",
+        "https_only": "This is not an https:// address. Pulka only talks to a server over a secure connection.",
         "need_address": "An https:// address at least, on this network or over the Internet.",
         "too_many": "16 servers at most: delete one first.",
         "save_failed": "The servers could not be saved",
@@ -129,8 +129,7 @@
         "needed_body": "This console is not signed in to {}. Sign in now?",
         "closed": "your session was closed",
         "closed_body": "Your session on {} was closed: the server no longer accepts this console. Sign in again?",
-        "again": "Sign in again",
-        "too_many": "Too many requests. Try again in {} s."
+        "again": "Sign in again"
     },
     "services": {
         "cheats": "Cheats",

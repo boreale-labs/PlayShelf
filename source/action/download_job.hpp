@@ -18,7 +18,7 @@
 #include "download/queue.hpp"
 #include "install/installer.hpp"
 #include "lantern_app/nup_place.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 
 namespace download_job
 {
@@ -58,7 +58,7 @@ int connections_here();
 // Runs `job` on `server` from `fetched` (the file a fetch ahead left, may be
 // missing or short); `snapshot` is the queue, for the placeholders no job
 // owns. On the worker thread.
-Outcome run(const download::Job& job, const library::Server& server, const std::vector<download::Job>& snapshot,
+Outcome run(const download::Job& job, const lantern_kit::Server& server, const std::vector<download::Job>& snapshot,
             const std::shared_ptr<Control>& ctl, const std::string& fetched, const Hooks& hooks);
 
 // The files a `place` job writes (lantern_app/nup_place): its game's name, id,
@@ -70,7 +70,7 @@ std::vector<lantern_app::PlaceFile> place_plan(const download::Job& job);
 // fetched (resumed from what a cut left), the SHA-256 of the whole checked,
 // renamed, an older version of the game removed, placed.json written.
 // Progress goes to `hooks.progress`. On the worker thread.
-Outcome run_place(const download::Job& job, const library::Server& server, const std::shared_ptr<Control>& ctl,
+Outcome run_place(const download::Job& job, const lantern_kit::Server& server, const std::shared_ptr<Control>& ctl,
                   const Hooks& hooks);
 
 // The book of what was placed.

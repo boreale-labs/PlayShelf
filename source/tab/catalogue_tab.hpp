@@ -28,7 +28,7 @@
 
 #include "action/library_flow.hpp"
 #include "library/facts.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "tab/homebrew_panel.hpp"
 #include "tab/tab_base.hpp"
 #include "view/type_to_find.hpp"
@@ -52,7 +52,7 @@ class CatalogueTab : public TabBase, public TypeToFind
 
   private:
     // The server shown: the one chosen in this run, else the first.
-    const library::Server* server() const;
+    const lantern_kit::Server* server() const;
     void load(bool again);
     void show_status();
     // The charts' pill, while there are any.
@@ -80,7 +80,7 @@ class CatalogueTab : public TabBase, public TypeToFind
     void access_changed(const std::string& server_id, bool signed_in);
 
     cadran::List list;
-    std::vector<library::Server> servers;
+    std::vector<lantern_kit::Server> servers;
     std::shared_ptr<const library_flow::Loaded> shown_data;
     bool                                        waiting = false;   // a fetch asked, its answer not come yet
     std::string why_failed;

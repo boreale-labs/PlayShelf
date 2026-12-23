@@ -1087,7 +1087,7 @@ if NUP:
     finish()
 
 if SHEET:
-    time.sleep(6)                # the demo's sheets come after the catalogue (lantern_app/session.cpp)
+    time.sleep(6)                # the demo's sheets come after the catalogue (lantern_app/fetch.cpp)
     key("Down", 2)               # the Catalogue
     time.sleep(2)
     key("Right")                 # into the Catalogue: the server pill

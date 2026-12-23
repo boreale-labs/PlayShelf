@@ -9,11 +9,14 @@
 #include <lantern/activity.hpp>
 
 #include "lantern_app/answers.hpp"
+#include "lantern_app/fetch.hpp"
 #include "library/catalog.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
 {
+using namespace lantern_kit;
+
 namespace
 {
 using server_space::Got;
@@ -77,7 +80,7 @@ void read_lists(lantern::Client& client, server_space::Account* out)
 }
 }   // namespace
 
-ServerReply read_server(const library::Server& server, Env& env, lantern::CredentialStore& store)
+ServerReply read_server(const lantern_kit::Server& server, Env& env, lantern::CredentialStore& store)
 {
     ServerReply r;
     Connected   c = connect(server, env, store);
@@ -109,7 +112,7 @@ ServerReply read_server(const library::Server& server, Env& env, lantern::Creden
     return r;
 }
 
-server_space::AccountReply read_account(const library::Server& server, Env& env, lantern::CredentialStore& store)
+server_space::AccountReply read_account(const lantern_kit::Server& server, Env& env, lantern::CredentialStore& store)
 {
     server_space::AccountReply r;
     Connected                  c = connect(server, env, store);
@@ -155,7 +158,7 @@ server_space::AccountReply read_account(const library::Server& server, Env& env,
     return r;
 }
 
-bool clear_activity(const library::Server& server, Env& env, lantern::CredentialStore& store, std::string* why)
+bool clear_activity(const lantern_kit::Server& server, Env& env, lantern::CredentialStore& store, std::string* why)
 {
     Connected c = connect(server, env, store);
     if (c.status != Status::Ok) {
@@ -168,35 +171,6 @@ bool clear_activity(const library::Server& server, Env& env, lantern::Credential
     }
     klog::info("lantern", "account: activity erased on the server");
     return true;
-}
-
-SignedOut sign_out(const library::Server& server, Env& env, lantern::CredentialStore& store, std::string* why)
-{
-    Connected c = reach(server, env, store);
-    bool      everywhere = false;
-    if (c.status == Status::Ok) {
-        // The token, even of a suspended account: the handshake is not asked
-        // again with it.
-        if (const auto loaded = c.client->sign_in(store); !loaded) klog::warn("lantern", "sign-out: {}", plain(loaded.error()));
-        const auto done = c.client->sign_out(&store);
-        if (!done) {
-            *why = plain(done.error());
-            klog::error("lantern", "sign-out: the access is still kept here: {}", *why);
-            return SignedOut::Failed;
-        }
-        everywhere = *done;
-        if (!everywhere) *why = "the server did not withdraw the access";
-    } else {
-        *why = c.why;
-        if (const auto erased = store.erase(server.uid); !erased) {
-            *why = plain(erased.error());
-            klog::error("lantern", "sign-out: the access is still kept here: {}", *why);
-            return SignedOut::Failed;
-        }
-    }
-    if (everywhere) klog::info("lantern", "signed out, the server withdrew the access");
-    else klog::warn("lantern", "signed out here only: {}", *why);
-    return everywhere ? SignedOut::Everywhere : SignedOut::HereOnly;
 }
 
 }   // namespace lantern_app

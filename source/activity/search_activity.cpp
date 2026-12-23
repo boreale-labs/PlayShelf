@@ -15,7 +15,7 @@
 #include "action/library_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
@@ -113,7 +113,7 @@ void SearchActivity::rebuild()
     };
     std::vector<Hit>              hits;
     std::map<uint64_t, size_t>    at;
-    for (const library::Server& s : library::load_servers()) {
+    for (const lantern_kit::Server& s : lantern_kit::load_servers()) {
         const auto l = library_flow::loaded(s.id);
         if (!l) {
             klog::debug("search", "server {} has no catalogue loaded: skipped", s.id);
@@ -158,10 +158,10 @@ void SearchActivity::rebuild()
         box->addView(h);
     };
     if (hits.empty() && own.empty()) {
-        klog::debug("search", "nothing found ({} server(s) known)", library::load_servers().size());
+        klog::debug("search", "nothing found ({} server(s) known)", lantern_kit::load_servers().size());
         kit::Empty empty = kit::empty("search");
         empty.title->setText(aurore::getStr("pulka/home/search_none", this->query));
-        empty.text->setText(library::load_servers().empty() ? "pulka/home/search_no_server"_i18n
+        empty.text->setText(lantern_kit::load_servers().empty() ? "pulka/home/search_no_server"_i18n
                                                             : "pulka/home/search_none_text"_i18n);
         box->addView(empty.box);
     }

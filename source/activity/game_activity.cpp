@@ -17,7 +17,7 @@
 #include "action/popular_flow.hpp"
 #include "action/wishlist.hpp"
 #include "library/catalog.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "tab/catalogue_tab.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
@@ -499,7 +499,7 @@ void GameActivity::fill_details_tab()
     };
     using Rows = std::vector<Row>;
     // The Catalogue opened on the games that share a publisher, a genre, a series, a theme.
-    const bool can_browse = !library::load_servers().empty();
+    const bool can_browse = !lantern_kit::load_servers().empty();
     auto       browse = [](const std::string& key, const std::string& word) {
         library::Filter filter;
         if (key == "publisher") filter.publisher = word;

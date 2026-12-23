@@ -14,8 +14,8 @@
 
 #include "lantern_app/peer_session.hpp"
 #include "lantern_app/peers.hpp"
-#include "lantern_app/platform.hpp"
-#include "library/servers.hpp"
+#include "lantern_kit/platform.hpp"
+#include "lantern_kit/servers.hpp"
 
 namespace lantern_app
 {
@@ -45,28 +45,28 @@ struct PackageResult
 // A client of `server` for a package at `url`: made, handshaken, signed in;
 // null with `why` when the url is not the server's, it is not the one that
 // was paired, or the client could not be made.
-std::unique_ptr<lantern::Client> open_client(Platform& platform, const library::Server& server, const std::string& url,
+std::unique_ptr<lantern::Client> open_client(lantern_kit::Platform& platform, const lantern_kit::Server& server, const std::string& url,
                                              std::string* why);
 
 // The same for a package read by ranges (range_source.hpp). The first link
 // goes over the platform's transport and sets its trust; `another`: one more
 // beside it, from any thread, one at a time.
 struct RangeLink;
-std::unique_ptr<RangeLink> open_link(Platform& platform, const library::Server& server, const std::string& url,
+std::unique_ptr<RangeLink> open_link(lantern_kit::Platform& platform, const lantern_kit::Server& server, const std::string& url,
                                      bool another, std::string* why);
 
 // `request` read over `first` and, when it takes more, other links of the same
 // kind, `connections` at most; given up at once when `stop` is set. Must not
 // outlive `platform`.
 class RangeSource;
-std::unique_ptr<RangeSource> open_ranges(Platform& platform, const library::Server& server, const PackageRequest& request,
+std::unique_ptr<RangeSource> open_ranges(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                                          std::unique_ptr<RangeLink> first, int connections, const std::atomic<bool>* stop);
 
 // Fetches `request` from `server` into `path` (created, or taken up where it
 // stands: its bytes are hashed again first). `progress(bytes)` is told as the
 // file grows; `stop` ends the transfer. On success the file is exactly the
 // package; on a size or SHA-256 that does not match it is emptied.
-PackageResult fetch_package(Platform& platform, const library::Server& server, const PackageRequest& request,
+PackageResult fetch_package(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                             const std::string& path, const std::atomic<bool>* stop,
                             const std::function<void(uint64_t)>& progress);
 
@@ -78,7 +78,7 @@ PackageResult fetch_package(Platform& platform, const library::Server& server, c
 // are held in memory: files over MAX_SEED_BYTES together are left out.
 struct DeltaResult;
 
-DeltaResult fetch_package_delta(Platform& platform, const library::Server& server, const PackageRequest& request,
+DeltaResult fetch_package_delta(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                                 const std::string& chunks_url, uint64_t chunks_size, const std::string& chunks_sha256,
                                 const std::vector<std::string>& seed_files, const std::string& path,
                                 const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress);

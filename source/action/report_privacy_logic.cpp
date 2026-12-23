@@ -254,7 +254,7 @@ std::vector<privacy::Word> words(const Known& known)
 {
     std::vector<privacy::Word> out;
     for (size_t i = 0; i < known.servers.size(); i++) {
-        const library::Server& s = known.servers[i];
+        const lantern_kit::Server& s = known.servers[i];
         const std::string      as = mark("server", i);
         add_address(out, s.lan_url, as);
         add_address(out, s.wan_url, as);

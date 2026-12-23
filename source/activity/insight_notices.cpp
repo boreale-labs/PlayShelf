@@ -252,7 +252,7 @@ void publish(const insights::Snapshot& s)
 
     // A server with an account or messages this console signed in too early to
     // see: for information, once a server. Its access works as before.
-    for (const library::Server& server : library::load_servers()) {
+    for (const lantern_kit::Server& server : lantern_kit::load_servers()) {
         const auto l = library_flow::loaded(server.id);
         if (!l || server.uid.empty()) continue;
         // The account's says it all; the messages alone when only they are missing.

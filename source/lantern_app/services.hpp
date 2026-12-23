@@ -12,29 +12,29 @@
 #include <string>
 #include <vector>
 
-#include "library/servers.hpp"
+#include "lantern_kit/servers.hpp"
 #include "library/services.hpp"
 
 namespace lantern_app
 {
 
 // The cheat sets of a game (0: every game's).
-[[nodiscard]] bool list_cheats(const library::Server& server, uint64_t title_id, std::vector<library::Cheat>* out, std::string* why);
-[[nodiscard]] bool fetch_cheat(const library::Server& server, const library::Cheat& cheat, std::string* text, std::string* why);
+[[nodiscard]] bool list_cheats(const lantern_kit::Server& server, uint64_t title_id, std::vector<library::Cheat>* out, std::string* why);
+[[nodiscard]] bool fetch_cheat(const lantern_kit::Server& server, const library::Cheat& cheat, std::string* text, std::string* why);
 
-[[nodiscard]] bool list_saves(const library::Server& server, std::vector<library::SaveBackup>* out, std::string* why);
+[[nodiscard]] bool list_saves(const lantern_kit::Server& server, std::vector<library::SaveBackup>* out, std::string* why);
 // `zip_path` sent as the backup of `title_id`'s account save; progress as (sent, total). `game_version`: the
 // version of the game saved (0: not told); `profile`: the console profile's name ("" for none).
-bool upload_save(const library::Server& server, uint64_t title_id, const std::string& zip_path, const std::string& note,
+bool upload_save(const lantern_kit::Server& server, uint64_t title_id, const std::string& zip_path, const std::string& note,
                  uint32_t game_version, const std::string& profile,
                  const std::function<void(uint64_t, uint64_t)>& progress, const std::atomic<bool>* cancel, std::string* why);
 // The archive of `backup` written to `zip_path`, whole and checked.
-bool download_save(const library::Server& server, const library::SaveBackup& backup, const std::string& zip_path,
+bool download_save(const lantern_kit::Server& server, const library::SaveBackup& backup, const std::string& zip_path,
                    const std::function<void(uint64_t, uint64_t)>& progress, const std::atomic<bool>* cancel, std::string* why);
-[[nodiscard]] bool delete_save(const library::Server& server, const library::SaveBackup& backup, std::string* why);
+[[nodiscard]] bool delete_save(const lantern_kit::Server& server, const library::SaveBackup& backup, std::string* why);
 
-[[nodiscard]] bool list_requests(const library::Server& server, std::vector<library::TitleRequest>* out, std::string* why);
+[[nodiscard]] bool list_requests(const lantern_kit::Server& server, std::vector<library::TitleRequest>* out, std::string* why);
 // `message`: what the server says of the request, when it says something.
-bool request_title(const library::Server& server, uint64_t title_id, std::string* message, std::string* why);
+bool request_title(const lantern_kit::Server& server, uint64_t title_id, std::string* message, std::string* why);
 
 }   // namespace lantern_app
