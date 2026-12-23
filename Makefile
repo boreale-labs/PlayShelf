@@ -383,6 +383,8 @@ save_archive_SRC  := source/saves/archive.cpp $(KIT)/util/zip_write.cpp $(KIT)/u
 save_archive_LIBS := -lz
 # The cheat files on the SD card: build ids, their paths, those installed.
 library_services_SRC := source/library/services.cpp $(KIT)/util/paths.cpp tests/library_services/test.cpp
+# What the demo server says, in every language of the app (the simulators' only).
+sim_demo_text_SRC := source/sim/sim_demo_text.cpp tests/sim_demo_text/test.cpp
 # What Atlas knows of each game beyond its popularity (games.json,
 # similar.json), and the recommendations made from every signal.
 library_signals_SRC := source/library/signals.cpp tests/library_signals/test.cpp

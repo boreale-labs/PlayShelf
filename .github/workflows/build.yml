@@ -453,6 +453,9 @@ jobs:
             libxrender1 libxkbcommon0 libwayland-client0 libwayland-cursor0 libwayland-egl1 libdbus-1-3 \
             libcurl4t64 zlib1g xvfb xauth xdotool imagemagick dbus
       - name: Draw calls and triangles against the reference
+        # bash for its pipefail: with the default shell the pipe's status is
+        # tee's, and a screen over its budget leaves the job green.
+        shell: bash
         run: python3 library/boreale-kit/tools/draw_budget.py | tee -a "$GITHUB_STEP_SUMMARY"
 
   # The Switch build in devkitPro's image, pinned by digest so a release can

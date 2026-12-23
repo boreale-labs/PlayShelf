@@ -503,10 +503,32 @@ int main(int argc, char** argv)
           "\"software\": {\"name\": \"DemoShelf\", \"version\": \"1.0.0\"}, "
           "\"about\": {\"provider\": \"Camille\", \"text\": \"The family's made-up games.\", "
           "\"website\": {\"url\": \"https://shelf.example.org\", \"external\": true}, \"account_url\": \"https://shelf.example.org/account\"}, "
-          "\"account\": {\"name\": \"Noor\", \"state\": \"active\", \"scopes\": [\"library\", \"account\", \"messages\"]}, "
+          "\"account\": {\"name\": \"Noor\", \"state\": \"active\", \"scopes\": [\"library\", \"requests\", \"account\", \"messages\"]}, "
           "\"limits\": {\"page_size\": 200, \"activity_days\": 30, \"message_size\": 1024}, "
           "\"features\": {\"library\": 1, \"titles\": 1, \"changes\": 0, \"sections\": 0, \"homebrew\": 1, \"deltas\": 1, \"saves\": 0, "
-          "\"cheats\": 0, \"requests\": 0, \"pairing\": 0, \"account\": 1, \"messages\": 1}}\n");
+          "\"cheats\": 0, \"requests\": 1, \"pairing\": 0, \"account\": 1, \"messages\": 1}}\n");
+    // The games the console asked for (the demo server answers /requests from
+    // these): games only the title database knows, so none is on the shelf.
+    // The declined one's reason is written as it is served, in the app's
+    // language (sim/sim_demo_text).
+    {
+        std::string asked;
+        const char* const states[] = { "open", "open", "declined" };
+        size_t n = 0;
+        for (size_t k = 0; k < games.size() && n < std::size(states); k++) {
+            if (games[k].on_server) continue;
+            const std::string when = "2026-01-0" + std::to_string(3 - n) + "T12:00:00Z";
+            asked += std::string(asked.empty() ? "" : ", ") + "{\"id\": \"r_" + std::to_string(n + 1) + "\", \"platform\": \"switch\", \"title_id\": \"" +
+                     hex_id(id_of_game(k)) + "\", \"name\": " + json_text(games[k].name) + ", \"status\": \"" + states[n] +
+                     "\", \"created\": \"" + when + "\", \"updated\": \"" + when + "\"}";
+            n++;
+        }
+        if (n != std::size(states)) {
+            std::fprintf(stderr, "web_demo: the table needs %zu games the server lacks, for the requests\n", std::size(states));
+            return 1;
+        }
+        write(out + "/lantern/requests.json", "{\"schema\": 1, \"requests\": [" + asked + "]}\n");
+    }
     // Each served game's title sheet (the demo server answers /titles?ids= from these).
     mkdir((out + "/lantern/titles").c_str(), 0755);
     for (size_t k = 0; k < games.size(); k++)
