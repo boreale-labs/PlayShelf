@@ -64,6 +64,12 @@
   {"name": "home_block_fail", "group": "capture", "type": "bool", "panel": false},
   {"name": "restart_fail", "group": "capture", "type": "bool", "panel": false}
  ],
+ "try": [
+  {"id": "paused", "params": {"speed": "5", "tab": "catalogue", "rec": "w40.right.down.w5.a.w20.a.w20.right.a.w20.a.w20.left*2.down.right.w10.x.w20.x"}},
+  {"id": "sign_in", "params": {"tab": "catalogue", "sign_in": "pending", "rec": "w50.right.a"}},
+  {"id": "saves", "params": {"tab": "catalogue", "rec": "w40.right.a.w15.down*12.up*3.a.w20.down*2.a"}},
+  {"id": "tour", "params": {"tour": "1"}}
+ ],
  "presets": [
   {"id": "default", "params": {}},
   {"id": "slow_network", "params": {"speed": "16"}},

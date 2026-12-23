@@ -496,7 +496,7 @@ if (PULKA_WEB)
         COMMAND ${CMAKE_COMMAND} -E copy
                 ${CMAKE_CURRENT_SOURCE_DIR}/web/index.html ${CMAKE_CURRENT_SOURCE_DIR}/web/theme.js ${CMAKE_CURRENT_SOURCE_DIR}/web/sim_logic.js
                 ${CMAKE_CURRENT_SOURCE_DIR}/web/simulator.js
-                ${CMAKE_CURRENT_SOURCE_DIR}/web/simulator.css ${CMAKE_CURRENT_SOURCE_DIR}/web/params.json
+                ${CMAKE_CURRENT_SOURCE_DIR}/web/params.json
                 ${CMAKE_CURRENT_SOURCE_DIR}/web/sw.js ${CMAKE_CURRENT_SOURCE_DIR}/web/manifest.webmanifest ${PROJECT_ICON}
                 ${CMAKE_BINARY_DIR}/${PROJECT_NAME}.js ${CMAKE_BINARY_DIR}/${PROJECT_NAME}.wasm
                 ${CMAKE_BINARY_DIR}/${PROJECT_NAME}.data
@@ -508,6 +508,8 @@ if (PULKA_WEB)
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${BOREALE_SITE_ASSETS}/marks ${PULKA_SITE}/marks
         COMMAND ${CMAKE_COMMAND} -E copy ${BOREALE_SITE_ASSETS}/boreale.css ${BOREALE_SITE_ASSETS}/boreale.js ${PULKA_SITE}
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${BOREALE_SITE_ASSETS}/fonts ${PULKA_SITE}/fonts
+        COMMAND ${CMAKE_COMMAND} -E copy_directory ${BOREALE_SITE_ASSETS}/landscape ${PULKA_SITE}/landscape
+        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-site/simulator ${PULKA_SITE}
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/web/i18n ${PULKA_SITE}/i18n
         ${PULKA_SITE_CJK}
         COMMENT "Assembling the web simulator's site in ${PULKA_SITE}")

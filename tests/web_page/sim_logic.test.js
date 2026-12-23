@@ -117,3 +117,14 @@ test('each deployment keeps its data folder in a database of its own', () => {
   assert.notEqual(L.keptDatabase('/pulka_data', '/'), '/pulka_data');
   assert.equal(L.keptDatabase('/pulka_data', ''), '/pulka_data@/');
 });
+
+test('what to try first: each with its text in every language, no variable unknown', () => {
+  assert.ok(manifest.try.length > 0);
+  for (const { id, params } of manifest.try) {
+    for (const name of Object.keys(params)) assert.ok(known.has(name) || ['rec', 'tour'].includes(name), `${id}: ${name}`);
+    for (const [code] of L.LANGUAGES) {
+      const texts = JSON.parse(fs.readFileSync(path.join(__dirname, `../../web/i18n/${code}.json`), 'utf8'));
+      assert.ok(texts.ui[`try_${id}`] && texts.ui[`try_${id}_text`], `${code}: try_${id}`);
+    }
+  }
+});
