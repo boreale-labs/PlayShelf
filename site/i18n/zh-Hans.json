@@ -50,7 +50,7 @@
   "safe_checked": "边安装边校验",
   "safe_checked_text": "每个安装包都必须与服务器公布的内容一致。",
   "safe_private": "不透露你的主机信息",
-  "safe_private_text": "Pulka 从不发送主机的序列号或任何其他标识。",
+  "safe_private_text": "Pulka 从不发送主机的序列号；主机上有什么，也只在你同意后才会告知。",
   "servers_title": "你用的是哪种服务器？",
   "servers_text": "Pulka 使用 Lantern，一种面向游戏库的开放协议。其他服务器由 Lantern Bridge 负责翻译：它是一个在旁边运行的小程序。",
   "servers_lantern": "Lantern 服务器",

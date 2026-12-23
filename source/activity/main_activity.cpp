@@ -20,6 +20,7 @@
 #include <aurore/cadran/view/tab_badge.hpp>
 
 #include "action/server_messages_flow.hpp"
+#include "action/server_sharing_flow.hpp"
 #include "action/support_flow.hpp"
 #include "action/update_flow.hpp"
 #include "action/not_interested.hpp"
@@ -230,10 +231,13 @@ void MainActivity::onContentAvailable()
     rollback_flow::note_went_back();
     support_flow::at_start(this);
     // Then what the servers have to say, once they answered and this screen is free.
+    server_sharing_flow::start(this);   // first: its question is asked once, their messages stay
     message_links::start();
     this->minute_timer.setPeriod(60000);
     this->minute_timer.setCallback([this]() {
-        if (app::in_focus() && ui::on_top(this)) server_messages_flow::tick();
+        if (!app::in_focus() || !ui::on_top(this)) return;
+        server_messages_flow::tick();
+        server_sharing_flow::tick();
     });
     this->minute_timer.start();
 }
@@ -301,6 +305,8 @@ void MainActivity::onResume()
     ui::keep_focus(this);
     // Once the focus is back here, and what came over it gone.
     aurore::sync([held = std::weak_ptr<bool>(this->alive)]() {
-        if (!held.expired()) server_messages_flow::tick();
+        if (held.expired()) return;
+        server_messages_flow::tick();
+        server_sharing_flow::tick();
     });
 }
