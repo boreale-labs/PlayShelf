@@ -1,4 +1,4 @@
-<!-- translated from docs/themes.md, sha256 a14e560bbeca -->
+<!-- translated from docs/themes.md, sha256 178e37a40bad -->
 # Temas
 
 O Pulka tira todas as cores do seu tema: o tema claro ou escuro e, por cima, uma **paleta**. A paleta pode ser a do próprio Pulka, uma das paletas que vêm com ele, ou um tema seu: um ficheiro de cores, ou uma pasta que traz também imagens (um fundo, um logótipo, a imagem de um jogo sem capa, decorações). Uma alteração vê-se de imediato, em todos os ecrãs, sem reiniciar.
@@ -12,6 +12,7 @@ O Pulka tira todas as cores do seu tema: o tema claro ou escuro e, por cima, uma
 
   | Paleta | Tema | Aspeto |
   |---|---|---|
+  | Paisagem | claro e escuro | A noite de auroras boreais sobre um lago, ou o seu amanhecer no tema claro, como nos sites da Boréale, atrás de cada ecrã; os cartões deixam-na transparecer um pouco |
   | Alto contraste escuro | escuro | Branco sobre preto, um anel de foco amarelo, mais grosso |
   | Alto contraste claro | claro | Preto sobre branco, um anel de foco azul-escuro, mais grosso |
   | Oceano | escuro | Azul profundo, um destaque azul-céu |

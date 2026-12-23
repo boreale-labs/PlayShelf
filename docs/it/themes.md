@@ -1,4 +1,4 @@
-<!-- translated from docs/themes.md, sha256 a14e560bbeca -->
+<!-- translated from docs/themes.md, sha256 178e37a40bad -->
 # Temi
 
 Pulka trae ogni colore dal suo tema: il tema chiaro o scuro, poi una **palette** sopra di esso. La palette può essere quella propria di Pulka, una di quelle che lo accompagnano, o un tema tuo: un file di colori, o una cartella che porta anche delle immagini (uno sfondo, un logo, l'immagine di un gioco senza copertina, delle decorazioni). Una modifica si vede subito, su ogni schermata, senza riavviare.
@@ -12,6 +12,7 @@ Pulka trae ogni colore dal suo tema: il tema chiaro o scuro, poi una **palette**
 
   | Palette | Tema | Come appare |
   |---|---|---|
+  | Paesaggio | chiaro e scuro | La notte dell'aurora boreale su un lago, o la sua alba con il tema chiaro, come sui siti di Boréale, dietro ogni schermata; le schede la lasciano trasparire un po' |
   | Alto contrasto scuro | scuro | Bianco su nero, un anello di selezione giallo, più spesso |
   | Alto contrasto chiaro | chiaro | Nero su bianco, un anello di selezione blu intenso, più spesso |
   | Oceano | scuro | Blu intenso, un accento azzurro cielo |

@@ -1639,6 +1639,19 @@ shot("05_light_theme")
 key("Return")                # the picker again, on Light: back to Dark
 key("Down")
 key("Return")
+go_to("Palette", "Right")    # Landscape, which Pulka comes with: its night behind the screens
+key("Return")
+go_to("Landscape", "Down")
+shot("05_palettes")
+key("Return")
+time.sleep(1)
+shot("05_landscape")
+if json.load(open(os.path.join(run_dir, "pulka_data", "config.json"))).get("theme_file") != "@res/themes/landscape/theme.theme":
+    fail("the palette was not set to Landscape")
+key("Return")
+go_to("Default", "Up")
+key("Return")
+time.sleep(1)
 key("Left", 3)
 key("Left")                  # back to the rail
 # Preferences › Boréale agent: the Components screen, then the agent's page.
