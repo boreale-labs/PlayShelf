@@ -37,9 +37,13 @@ void open_server(const lantern_kit::Server& server, Changed changed = nullptr);
 // after it is kept.
 void sign_in_again(const lantern_kit::Server& server, Changed changed = nullptr, std::function<void()> then = nullptr);
 
-// Before `server` is deleted or given another address: signed out behind a
-// dialog, then `after`, in servers.json too. At once when it is not signed in;
-// never when the credentials could not be erased, which is said.
-void leave(const lantern_kit::Server& server, std::function<void()> after);
+// Before `server` is deleted or given another address: signed out in the
+// background, in servers.json too, and what this console shared with it erased
+// there. `after(true)` then, at once when it is not signed in; `after(false)`
+// when the credentials could not be erased, which was said.
+using After = std::function<void(bool left)>;
+void leave(const lantern_kit::Server& server, After after);
+// Still signing out of one: servers.json is not to be written meanwhile.
+bool leaving();
 
 }   // namespace account_flow

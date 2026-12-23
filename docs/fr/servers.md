@@ -1,11 +1,11 @@
-<!-- translated from docs/servers.md, sha256 96bbc4c2ff72 -->
+<!-- translated from docs/servers.md, sha256 c18d996a2263 -->
 # Serveurs de bibliothèque
 
 Pulka installe depuis un serveur de bibliothèque que vous faites tourner vous-même, sur un ordinateur ou un NAS, et qui parle [Lantern](https://lantern.boreale.dev) : il lit le catalogue du serveur, puis télécharge les paquets, chacun vérifié d'après la taille et le SHA-256 annoncés par le serveur. Jusqu'à 16 serveurs peuvent être gardés, chacun avec ses adresses.
 
 Lantern est le seul protocole que parle Pulka. Un serveur qui en parle un autre (AeroFoil, Ownfoil, un index JSON, celui de Tinfoil) a besoin d'un pont qui le sert en Lantern : [lantern-bridge](https://github.com/boreale-labs/lantern-bridge).
 
-Pulka n'envoie aucun identifiant de la console à un serveur.
+Pulka n'envoie jamais le numéro de série de la console à un serveur, et ne dit rien de ce qu'il y a sur la console sans votre accord (*Partage avec le serveur*, plus bas).
 
 ## Ajouter un serveur
 
@@ -49,6 +49,12 @@ Quand le serveur le propose et que la personne qui le gère l'a activé, **Sauve
 La première fois, Pulka demande votre accord et affiche une **phrase de récupération** à noter sur papier ; trois de ses groupes sont redemandés. Sans elle, et sans une console qui la garde encore, personne ne peut ouvrir ces sauvegardes. C'est la même pour tous les homebrews Boréale de la console : si PlayGuard en a déjà une, il n'y a rien de nouveau à noter. Ensuite, une sauvegarde part par jour au plus, au démarrage de Pulka quand quelque chose a changé, ou tout de suite avec *Sauvegarder maintenant*. La cloche signale celle que le serveur refuse.
 
 En restaurer une remplace les réglages de Pulka, la liste de souhaits et les jeux à ne plus suggérer ; les serveurs restent tels quels. Une sauvegarde qui ne s'ouvre pas en entier, ou faite par un Pulka plus récent, ne change rien. Sur une autre console, la phrase de récupération les ouvre. *Arrêter les sauvegardes* demande s'il faut garder ou effacer celles du serveur.
+
+## Partage avec le serveur
+
+Quand les personnes qui gèrent le serveur demandent ce qu'il y a sur votre console, un seul écran le dit une fois connecté, ou au démarrage de Pulka : ce que la console enverrait, ce que le serveur en fait et pour combien de temps, puis **Tout activer**, **Choisir** ou **Non merci**. Rien ne part avant votre accord, et un serveur qui ne demande rien ne fait rien proposer. Pulka peut dire le système (sa version, le modèle de la console, Atmosphère et l'agent Boréale), les jeux, mises à jour et contenus additionnels installés avec leurs versions, les homebrews de la carte SD par le nom et la version qu'ils se donnent, et quels messages vous avez vus. Jamais le numéro de série, qui joue, quand ni combien de temps, le nom d'un fichier, ni la place qui reste. Le serveur connaît la console par le nom que vous lui avez donné à la connexion et par un identifiant tiré au hasard pour ce serveur seul. Garder un historique de la console et compter vos jeux dans les classements ont chacun leur ligne : *Choisir* laisse de côté ce que vous ne voulez pas.
+
+Ensuite, Pulka l'envoie une fois par jour au plus, et après un changement ; jamais de lui-même pendant qu'un jeu est ouvert. **Partage avec le serveur** (*Préférences*, ou la pastille **Serveur** du *Catalogue*) montre ce qui est activé, et arrête une chose ou tout : ce que vous éteignez est effacé du serveur. Se déconnecter, supprimer le serveur ou changer son adresse y efface tout aussi, et garde vos sauvegardes chiffrées. Si le serveur est alors injoignable, Pulka le dit : retirez cette console de votre compte là-bas, et ce qu'elle partageait part avec elle.
 
 ## Ce qu'un serveur offre
 

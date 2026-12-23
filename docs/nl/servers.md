@@ -1,11 +1,11 @@
-<!-- translated from docs/servers.md, sha256 96bbc4c2ff72 -->
+<!-- translated from docs/servers.md, sha256 c18d996a2263 -->
 # Bibliotheekservers
 
 Pulka installeert vanaf een bibliotheekserver die je zelf draait, op een computer of een NAS, en die [Lantern](https://lantern.boreale.dev) spreekt: het leest de catalogus van de server en downloadt er dan de pakketten van, elk gecontroleerd aan de hand van de grootte en de SHA-256 die de server heeft opgegeven. Je kunt tot 16 servers bewaren, elk met een eigen adres.
 
 Lantern is het enige protocol dat Pulka spreekt. Een server die een ander protocol spreekt (AeroFoil, Ownfoil, een JSON-index, dat van Tinfoil) heeft een bridge nodig die hem als Lantern aanbiedt: [lantern-bridge](https://github.com/boreale-labs/lantern-bridge).
 
-Pulka stuurt geen enkele identificatie van de console naar een server.
+Pulka stuurt nooit het serienummer van de console naar een server, en zegt zonder jouw toestemming niets over wat er op de console staat (*Delen met de server*, verderop).
 
 ## Een server toevoegen
 
@@ -49,6 +49,12 @@ Als de server het aanbiedt en de beheerder het heeft aangezet, bewaart **Versleu
 De eerste keer vraagt Pulka je toestemming en toont het een **herstelzin** om op papier te schrijven; drie groepen ervan worden opnieuw gevraagd. Zonder die zin, en zonder een console die hem nog heeft, kan niemand deze back-ups openen. Het is dezelfde voor alle Boréale-homebrews van de console: heeft PlayGuard er al een, dan hoef je niets nieuws op te schrijven. Daarna vertrekt er hooguit één per dag, bij het starten van Pulka als er iets veranderd is, of meteen met *Nu een back-up maken*. Weigert de server er een, dan meldt de bel het.
 
 Er een terugzetten vervangt de instellingen van Pulka, de verlanglijst en de games die niet voorgesteld worden; de servers blijven zoals ze zijn. Een back-up die niet helemaal opent, of door een nieuwere Pulka is gemaakt, verandert niets. Op een andere console opent de herstelzin ze. *De back-ups stoppen* vraagt of die op de server blijven of gewist worden.
+
+## Delen met de server
+
+Als de beheerders van de server vragen wat er op je console staat, zegt één scherm het zodra je bent aangemeld, of bij het starten van Pulka: wat de console zou sturen, wat de server ermee doet en hoelang, en dan **Alles aanzetten**, **Kiezen** of **Nee, bedankt**. Er vertrekt niets voordat je akkoord gaat, en bij een server die niets vraagt wordt niets voorgesteld. Pulka kan het systeem noemen (de versie, het model van de console, Atmosphère en de Boréale-agent), de geïnstalleerde games, updates en extra content met hun versies, de homebrew op de SD-kaart met de naam en versie die ze zichzelf geven, en welke berichten je hebt gezien. Nooit het serienummer, wie er speelt, wanneer of hoelang, de naam van een bestand of de vrije ruimte. De server kent de console bij de naam die je haar bij het aanmelden gaf en bij een ID dat willekeurig voor alleen die server is getrokken. Een geschiedenis van de console bijhouden en je games meetellen in de ranglijsten hebben elk hun eigen regel: *Kiezen* laat weg wat je niet wilt.
+
+Daarna stuurt Pulka het hoogstens één keer per dag, en na een wijziging; nooit uit zichzelf terwijl er een game open is. **Delen met de server** (*Voorkeuren*, of de knop **Server** van de *Catalogus*) toont wat aanstaat en stopt één ding of alles: wat je uitzet, wordt van de server gewist. Afmelden, de server verwijderen of het adres wijzigen wist daar ook alles, en bewaart je versleutelde back-ups. Is de server dan niet bereikbaar, dan zegt Pulka het: verwijder deze console daar uit je account, en wat ze deelde verdwijnt mee.
 
 ## Wat een server aanbiedt
 

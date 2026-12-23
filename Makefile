@@ -270,6 +270,15 @@ homebrew_map_SRC   := source/lantern_app/homebrew_map.cpp source/lantern_app/fet
 homebrew_map_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 homebrew_map_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/homebrew_map: $(LANTERN_LIB)
+
+# What Pulka tells a Lantern server of the console, and the homebrew found on the SD card for it.
+console_telemetry_SRC    := source/util/console_telemetry.cpp source/homebrew/on_card.cpp source/library/installed.cpp source/library/titles.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/paths.cpp tests/console_telemetry/test.cpp
+console_telemetry_CSRC   := $(KIT)/core/nacp.c $(KIT)/util/title_id.c
+console_telemetry_CFLAGS := -std=gnu11 -I$(KIT)/core -I$(KIT)
+console_telemetry_FLAGS  := $(TEST_CXXFLAGS) $(LANTERN_INC)
+console_telemetry_LIBS   := $(LANTERN_LIB) -lz
+$(TESTOUT)/console_telemetry: $(LANTERN_LIB)
+
 # The install formats (source/install/: crypto, PFS0/HFS0, XCI, CNMT, NCA),
 # pure C++ with the kit's SHA-256.
 INSTALL_FORMATS := $(KIT)/util/aes.cpp source/install/rsa.cpp source/install/pfs.cpp source/install/cnmt.cpp \

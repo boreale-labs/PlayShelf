@@ -38,6 +38,21 @@ std::string or_none(const std::string& text)
 {
     return text.empty() ? "pulka/library/none"_i18n : text;
 }
+
+// Out of servers.json; false, and said, when it could not be written.
+bool erase_server(const std::string& id)
+{
+    std::vector<lantern_kit::Server> kept = lantern_kit::load_servers();
+    std::erase_if(kept, [&id](const lantern_kit::Server& s) { return s.id == id; });
+    std::string why;
+    if (!lantern_kit::save_servers(kept, &why)) {
+        klog::error("library", "servers not saved after a removal: {}", why);
+        ui::error("pulka/library/save_failed"_i18n, why);
+        return false;
+    }
+    klog::info("library", "server removed: {} server(s) left", kept.size());
+    return true;
+}
 }   // namespace
 
 ServerActivity::ServerActivity(lantern_kit::Server s, bool added, std::function<void(const std::string&)> on_saved)
@@ -165,9 +180,9 @@ void ServerActivity::ask_url(std::string* url)
         if (value == *url || this->server.uid.empty()) return set();
         // Another server at this address: signed out of the one it was.
         klog::info("library", "address changed: signing out");
-        account_flow::leave(this->server, ui::guarded(this->alive, [this, set]() {
+        account_flow::leave(this->server, ui::guarded(this->alive, [this, set](bool left) {
                                 this->read_access();
-                                set();
+                                if (left) set();
                             }));
     });
 }
@@ -178,6 +193,7 @@ void ServerActivity::save()
         klog::warn("library", "server save refused: read-only mode");
         return;
     }
+    if (account_flow::leaving()) return ui::notify(kit_text::str("account/signing_out"));
     if (!lantern_kit::check_server(this->server).empty()) {
         klog::warn("library", "server save refused: {}", lantern_kit::check_server(this->server));
         ui::error("pulka/library/need_address"_i18n);
@@ -227,22 +243,11 @@ void ServerActivity::remove()
     ui::confirm_danger(aurore::getStr("pulka/library/delete_body", this->server.name), "pulka/library/delete"_i18n,
                        [this]() {
                            klog::debug("library", "removing a server");
-                           account_flow::leave(this->server, ui::guarded(this->alive, [this]() { this->removed(); }));
+                           // This screen first: what comes next (signed out, or not) is told over the one below.
+                           aurore::Application::popActivity(aurore::TransitionAnimation::FADE, [server = this->server, done = this->saved]() {
+                               account_flow::leave(server, [id = server.id, done](bool left) {
+                                   if (left && erase_server(id) && done) done("");
+                               });
+                           });
                        });
-}
-
-void ServerActivity::removed()
-{
-    std::vector<lantern_kit::Server> kept = lantern_kit::load_servers();
-    std::erase_if(kept, [this](const lantern_kit::Server& s) { return s.id == this->server.id; });
-    std::string why;
-    if (!lantern_kit::save_servers(kept, &why)) {
-        klog::error("library", "servers not saved after a removal: {}", why);
-        ui::error("pulka/library/save_failed"_i18n, why);
-        return;
-    }
-    klog::info("library", "server removed: {} server(s) left", kept.size());
-    aurore::Application::popActivity(aurore::TransitionAnimation::FADE, [done = this->saved]() {
-        if (done) done("");
-    });
 }

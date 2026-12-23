@@ -36,11 +36,11 @@ It is built on the same technical base and the same *Cadran* look as [PlayGuard]
 
 - 📚 **Catalogue** — your server's games, with search, covers and every game's page; a server found on your network or added by hand, then signed in to once, with a phone or an invitation code.
 - ⬇️ **Downloads that keep going** — queued, paused and resumed, NSP, NSZ, XCI and XCZ, checked as they install.
-- 🔒 **Secure by default** — HTTPS everywhere, a certificate trusted only after you compare its key, nothing stored in the clear, no identifier of the console sent.
+- 🔒 **Secure by default** — HTTPS everywhere, a certificate trusted only after you compare its key, nothing stored in the clear, the console's serial number never sent.
 - 🏠 **Home** — where the console and its games stand: updates and add-ons to get, what was played lately, suggestions, the room left on the SD card.
 - 📤 **Lists to keep** — the library, what is to get, the wishlist and the homebrew installed, exported to the SD card as CSV, JSON, XLSX or PDF.
 - 📦 **NUP packages** — for a Switch 2 launcher: downloaded to `/Games/` on the SD card (in parts on a FAT32 card, one file on exFAT, the card's file system detected; checked, resumed where it stopped), never installed.
-- 🧩 **More from a Lantern server** — cheats, copies of your saves, a request for a game, your account there with its devices and its recent activity, and messages with the people who run it, with pictures and buttons, never over a game or an install.
+- 🧩 **More from a Lantern server** — cheats, copies of your saves, a request for a game, your account there with its devices and its recent activity, and messages with the people who run it, with pictures and buttons, never over a game or an install; what the console has too, if the server asks and you agree.
 - 🔐 **Encrypted backups** — Pulka's settings and your wishlist, one a day at most, on a Lantern server that cannot read them.
 - 🗂️ **Names and icons offline** — a title database on the SD card, each pack checked.
 - 🔔 **Updates itself** — and tells you what is to do.

@@ -6,6 +6,19 @@
 
 .size { font-weight: 400; white-space: nowrap; }
 
+/* ---- The place (tools/site_scene.py). What moves: the wood goes by, far
+   behind the skier, who leans into each push, the scarf in the wind. */
+.p-wood { --build: #0c2136; }
+@media (prefers-color-scheme: light) { .p-wood { --build: #5a74a3; } }
+.scene.live .p-wood { animation: p-wood 140s linear infinite; }
+@keyframes p-wood { to { transform: translateX(-2000px); } }
+.p-body { transform-origin: 873px 478px; }
+.scene.live .p-body { animation: p-body 3.4s ease-in-out infinite alternate; }
+@keyframes p-body { from { transform: rotate(-0.8deg); } to { transform: rotate(1.6deg); } }
+.p-scarf { transform-origin: 878px 364px; }
+.scene.live .p-scarf { animation: p-scarf 1.9s ease-in-out infinite alternate; }
+@keyframes p-scarf { from { transform: rotate(-7deg) scaleX(1.05); } to { transform: rotate(8deg) scaleX(0.96); } }
+
 /* ---- A game's way (build_site.py's home_body()): the steps, each with its
    screen. Without site.js, two by two. */
 .way { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 40px; padding: 0; list-style: none; counter-reset: way; }

@@ -1,11 +1,11 @@
-<!-- translated from docs/servers.md, sha256 96bbc4c2ff72 -->
+<!-- translated from docs/servers.md, sha256 c18d996a2263 -->
 # Bibliotheksserver
 
 Pulka installiert von einem Bibliotheksserver, den Sie selbst betreiben, auf einem Computer oder einem NAS, und der [Lantern](https://lantern.boreale.dev) spricht: Es liest den Katalog des Servers und lädt dann die Pakete von dort herunter, jedes geprüft gegen die Größe und die SHA-256, die der Server angekündigt hat. Bis zu 16 Server können gespeichert werden, jeder mit seiner eigenen Adresse.
 
 Lantern ist das einzige Protokoll, das Pulka spricht. Ein Server, der ein anderes spricht (AeroFoil, Ownfoil, ein JSON-Index, das von Tinfoil), braucht eine Bridge, die ihn als Lantern bereitstellt: [lantern-bridge](https://github.com/boreale-labs/lantern-bridge).
 
-Pulka sendet keine Kennung der Konsole an einen Server.
+Pulka sendet nie die Seriennummer der Konsole an einen Server und sagt ohne Ihre Zustimmung nichts darüber, was auf der Konsole ist (*Teilen mit dem Server*, weiter unten).
 
 ## Einen Server hinzufügen
 
@@ -49,6 +49,12 @@ Wenn der Server es anbietet und sein Betreiber es eingeschaltet hat, bewahrt **V
 Beim ersten Mal bittet Pulka um Ihre Zustimmung und zeigt eine **Wiederherstellungsphrase**, die Sie auf Papier notieren; drei ihrer Gruppen werden noch einmal abgefragt. Ohne sie und ohne eine Konsole, die sie noch hat, kann niemand diese Sicherungen öffnen. Sie ist für alle Boréale-Homebrews der Konsole dieselbe: Gibt es schon eine von PlayGuard, müssen Sie nichts Neues notieren. Danach geht höchstens eine Sicherung pro Tag ab, beim Start von Pulka, wenn sich etwas geändert hat, oder sofort mit *Jetzt sichern*. Lehnt der Server eine ab, sagt es die Glocke.
 
 Das Wiederherstellen ersetzt die Einstellungen von Pulka, die Wunschliste und die nicht vorzuschlagenden Spiele; die Server bleiben, wie sie sind. Eine Sicherung, die sich nicht vollständig öffnen lässt oder von einem neueren Pulka stammt, ändert nichts. Auf einer anderen Konsole öffnet die Wiederherstellungsphrase sie. *Sicherungen beenden* fragt, ob die auf dem Server bleiben oder gelöscht werden.
+
+## Teilen mit dem Server
+
+Wenn die Betreiber des Servers wissen möchten, was auf Ihrer Konsole ist, sagt es ein einziger Bildschirm nach der Anmeldung oder beim Start von Pulka: was die Konsole senden würde, was der Server damit macht und wie lange, dann **Alles einschalten**, **Auswählen** oder **Nein danke**. Nichts wird gesendet, bevor Sie zustimmen, und bei einem Server, der nicht fragt, wird nichts vorgeschlagen. Pulka kann das System nennen (seine Version, das Modell der Konsole, Atmosphère und den Boréale-Agenten), die installierten Spiele, Updates und Zusatzinhalte mit ihren Versionen, die Homebrews der SD-Karte mit dem Namen und der Version, die sie sich selbst geben, und welche Nachrichten Sie gesehen haben. Nie die Seriennummer, wer spielt, wann oder wie lange, den Namen einer Datei oder den freien Platz. Der Server kennt die Konsole unter dem Namen, den Sie ihr bei der Anmeldung gegeben haben, und unter einer Kennung, die nur für diesen Server zufällig gezogen wird. Einen Verlauf der Konsole behalten und Ihre Spiele in den Ranglisten zählen haben jeweils ihre eigene Zeile: *Auswählen* lässt weg, was Sie nicht möchten.
+
+Danach sendet Pulka es höchstens einmal am Tag und nach einer Änderung; nie von selbst, während ein Spiel offen ist. **Teilen mit dem Server** (*Optionen* oder die Schaltfläche **Server** im *Katalog*) zeigt, was eingeschaltet ist, und beendet eine Sache oder alles: Was Sie ausschalten, wird vom Server gelöscht. Abmelden, den Server löschen oder seine Adresse ändern löscht dort ebenfalls alles und behält Ihre verschlüsselten Sicherungen. Ist der Server dann nicht erreichbar, sagt Pulka es: Entfernen Sie diese Konsole dort aus Ihrem Konto, und was sie geteilt hat, verschwindet mit ihr.
 
 ## Was ein Server anbietet
 
