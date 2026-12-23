@@ -59,6 +59,8 @@ SERVER_MENU = (72, 646)
 SAVES_LIST = (300, 646)
 SAVES_SHEET = (154, 646)
 TRIES = 3
+# Where the wrong screens are kept (web.yml gives them back when it fails).
+WRONG = "shots-wrong"
 # The sidebar's icons, closed: the middle of each tab's on the canvas.
 RAIL = {"home": 116, "library": 172, "catalogue": 228, "downloads": 284, "preferences": 352, "about": 408}
 
@@ -198,6 +200,15 @@ def cut(page, box):
     return base64.b64decode(data.split(",", 1)[1])
 
 
+def keep_wrong(page, lang, theme):
+    """The page as it is and its log, for the wrong screen a machine of the CI saw."""
+    os.makedirs(WRONG, exist_ok=True)
+    name = os.path.join(WRONG, f"{lang}-{theme}-{int(time.time())}")
+    page.screenshot(path=name + ".png", timeout=120000)
+    with open(name + ".log", "w", encoding="utf-8") as f:
+        f.write("\n".join(page.evaluate("logLines.map(([line]) => line)")) + "\n")
+
+
 def take(browser, base, lang, theme, out):
     """The screens in `lang` and `theme`, all of them or an exception."""
     shots = {}
@@ -265,6 +276,9 @@ def take(browser, base, lang, theme, out):
         # All of them on pause.
         press(page, "x")
         shot(page, "paused", 4)
+    except Wrong:
+        keep_wrong(page, lang, theme)
+        raise
     finally:
         page.context.close()
 
@@ -281,6 +295,9 @@ def take(browser, base, lang, theme, out):
         shot(page, "sign_in")
         if not signing_in(page):
             raise Wrong("sign_in: something came over it")
+    except Wrong:
+        keep_wrong(page, lang, theme)
+        raise
     finally:
         page.context.close()
 
