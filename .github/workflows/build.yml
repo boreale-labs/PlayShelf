@@ -130,8 +130,8 @@ jobs:
           ref: ${{ inputs.tag || github.ref }}
           submodules: true
       # Its headers, which Aurore's include (tests/i18n_threads).
-      - name: Aurore's nanovg
-        run: git -C library/aurore submodule update --init --depth 1 library/lib/extern/nanovg
+      - name: Aurore's nanovg and its stb
+        run: git -C library/aurore submodule update --init --recursive --depth 1 library/lib/extern/nanovg
       - name: Dependencies
         run: dpkg -s zlib1g-dev libzstd-dev liblz4-dev libmbedtls-dev cmake ccache > /dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y --no-install-recommends zlib1g-dev libzstd-dev liblz4-dev libmbedtls-dev cmake ccache; }
       - name: Compiler messages as annotations
@@ -199,8 +199,8 @@ jobs:
           ref: ${{ inputs.tag || github.ref }}
           submodules: true
       # Its headers, which Aurore's include (tests/i18n_threads).
-      - name: Aurore's nanovg
-        run: git -C library/aurore submodule update --init --depth 1 library/lib/extern/nanovg
+      - name: Aurore's nanovg and its stb
+        run: git -C library/aurore submodule update --init --recursive --depth 1 library/lib/extern/nanovg
       - name: Dependencies
         run: |
           sudo apt-get update
@@ -474,12 +474,12 @@ jobs:
         with:
           ref: ${{ inputs.tag || github.ref }}
           submodules: true
-      # Aurore's drawing library, a submodule of its own (its others, SDL and
+      # Aurore's drawing library, a submodule of its own with stb in one of its own (its others, SDL and
       # GLFW, are for the desktop).
-      - name: Aurore's nanovg
+      - name: Aurore's nanovg and its stb
         run: |
           git config --global --add safe.directory '*'
-          git -C library/aurore submodule update --init --depth 1 library/lib/extern/nanovg
+          git -C library/aurore submodule update --init --recursive --depth 1 library/lib/extern/nanovg
       - name: ccache
         run: apt-get update -qq && apt-get install -y -qq --no-install-recommends ccache ca-certificates
       - name: Compiler messages as annotations
@@ -576,8 +576,8 @@ jobs:
         with:
           persist-credentials: false
           submodules: true
-      - name: Aurore's nanovg
-        run: git -C library/aurore submodule update --init --depth 1 library/lib/extern/nanovg
+      - name: Aurore's nanovg and its stb
+        run: git -C library/aurore submodule update --init --recursive --depth 1 library/lib/extern/nanovg
       - name: Toolchain image
         env:
           IMAGE: ghcr.io/boreale-labs/ounce-devkit-drako3d@sha256:1f61a042c8079ef47bc67b4f375266f967c987cf1b286f335c8884ce92c294ee # recipe 3c83268c1c97

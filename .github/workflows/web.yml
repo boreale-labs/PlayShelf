@@ -52,9 +52,9 @@ jobs:
           # documentation of the latest release comes out of its tag.
           fetch-depth: 0
           filter: blob:none
-      # Aurore's drawing library, a submodule of its own (SDL3 is Emscripten's).
-      - name: Aurore's nanovg
-        run: git -C library/aurore submodule update --init --depth 1 library/lib/extern/nanovg
+      # Aurore's drawing library, a submodule of its own with stb in one of its own (SDL3 is Emscripten's).
+      - name: Aurore's nanovg and its stb
+        run: git -C library/aurore submodule update --init --recursive --depth 1 library/lib/extern/nanovg
       # The versions of the web tools: one file, Aurore's (tools/versions.env,
       # plain KEY=VALUE lines), so a new Emscripten or Playwright comes with
       # the submodule's bump and the pins cannot drift.
