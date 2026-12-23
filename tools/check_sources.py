@@ -75,8 +75,7 @@ ACTION_SCREENS = {
     "source/action/library_flow.cpp": {"activity/server_activity.hpp"},             # a library server's editor
     "source/action/game_page.cpp": {"activity/game_activity.hpp"},                  # a game's page
     "source/action/account_flow.cpp": {"activity/server_account_activity.hpp",      # the kit's account screen
-                                       "activity/server_info_activity.hpp",         # its server page
-                                       "activity/server_messages_activity.hpp"},    # and its messages
+                                       "activity/server_info_activity.hpp"},        # and its server page
 }
 
 for folder in LOWER:

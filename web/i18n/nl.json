@@ -249,6 +249,7 @@
       "options": {
         "": "Allemaal gelezen",
         "new": "Eén ongelezen",
+        "rich": "Met afbeelding, knoppen en vraag",
         "empty": "Nog geen",
         "busy": "Te veel verzonden",
         "off": "Uitgeschakeld",

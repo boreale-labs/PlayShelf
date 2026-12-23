@@ -97,7 +97,7 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' 
 # The home page's walk from the server to the console: its steps' screens, in order.
 WAY = ["catalogue", "game_sheet", "downloads", "library"]
 # What else it does, a line each, with the page of the documentation about it.
-MORE = {"saves": "servers", "homebrew": "servers", "ha": "home-assistant", "look": "themes"}
+MORE = {"saves": "servers", "messages": "servers", "homebrew": "servers", "ha": "home-assistant", "look": "themes"}
 FAQ = ["what", "own", "cfw", "switch2", "https", "name"]
 # Until the first release, where it stands: what works, what is under way
 # and what comes next, as the README's warning says it.

@@ -249,6 +249,7 @@
       "options": {
         "": "Tutti letti",
         "new": "Uno da leggere",
+        "rich": "Con immagine, pulsanti e domanda",
         "empty": "Ancora nessuno",
         "busy": "Troppi invii",
         "off": "Disattivati",

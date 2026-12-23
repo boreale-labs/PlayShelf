@@ -55,6 +55,8 @@
   "more_text": "Wat er nog meer meekomt, als je games op hun plek staan.",
   "more_saves": "Saves en cheats",
   "more_saves_text": "Een Lantern-server kan kopieën van je saves bewaren en teruggeven, en de cheats aanbieden die Atmosphère leest. Hij kan ook de instellingen en de verlanglijst van Pulka bewaren, zo versleuteld dat alleen jij ze kunt lezen.",
+  "more_messages": "Berichten van je server",
+  "more_messages_text": "De beheerders kunnen je schrijven, met een afbeelding en knoppen. Jij bepaalt hoeveel ervan te zien is, en nooit over een game of een installatie.",
   "more_homebrew": "Homebrew",
   "more_homebrew_text": "De homebrew op je server installeer en update je net als je games. Pulka werkt ook zichzelf bij.",
   "more_ha": "Home Assistant",

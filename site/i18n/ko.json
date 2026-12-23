@@ -55,6 +55,8 @@
   "more_text": "게임이 자리를 잡은 뒤에 따라오는 것들입니다.",
   "more_saves": "세이브 데이터와 치트",
   "more_saves_text": "Lantern 서버는 세이브 데이터의 사본을 보관했다가 돌려주고, Atmosphère가 읽는 치트도 제공할 수 있습니다. Pulka의 설정과 위시리스트도 나만 읽을 수 있게 암호화해 보관할 수 있습니다.",
+  "more_messages": "서버에서 온 메시지",
+  "more_messages_text": "서버 관리자가 이미지와 버튼이 있는 메시지를 보낼 수 있습니다. 얼마나 표시할지는 직접 정하며, 게임이나 설치 위에는 나타나지 않습니다.",
   "more_homebrew": "홈브루",
   "more_homebrew_text": "서버의 홈브루도 게임처럼 설치하고 업데이트합니다. Pulka 자신도 업데이트합니다.",
   "more_ha": "Home Assistant",

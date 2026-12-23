@@ -14,14 +14,12 @@
 
 #include "action/insights.hpp"
 #include "action/library_flow.hpp"
-#include "action/notices.hpp"
 #include "action/pairing_flow.hpp"
+#include "action/server_messages_flow.hpp"
 #include "activity/server_account_activity.hpp"
 #include "activity/server_info_activity.hpp"
-#include "activity/server_messages_activity.hpp"
 #include "kit_text.hpp"
 #include "lantern_app/account.hpp"
-#include "lantern_app/messages.hpp"
 #include "lantern_kit/platform.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -35,27 +33,6 @@ namespace
 // picture at once on the next screen.
 std::mutex                                  s_lock;
 std::map<std::string, server_space::Server> s_known;
-
-// The last message said read on each server, by its id. UI thread only.
-std::map<std::string, std::string> s_read;
-
-// Seconds between two looks for new messages while their screen is open: no
-// stream of the server's events is kept (SPEC.md § 18).
-constexpr int LOOK_EVERY = 45;
-
-server_space::Server known(const lantern_kit::Server& server)
-{
-    {
-        const std::lock_guard hold(s_lock);
-        if (const auto it = s_known.find(server.id); it != s_known.end()) return it->second;
-    }
-    server_space::Server s;
-    s.name    = server.name;
-    s.address = text::short_url(server.lan_url.empty() || server.connection == lantern_kit::Connection::Wan
-                                    ? (server.wan_url.empty() ? server.lan_url : server.wan_url)
-                                    : server.lan_url);
-    return s;
-}
 
 // `id`'s entry as servers.json has it now: signing in changed it.
 lantern_kit::Server current(const lantern_kit::Server& server)
@@ -91,14 +68,21 @@ void name_game(std::string* subject, const library_flow::Loaded* data)
         }
 }
 
-void name_games(server_space::ConversationReply* reply, const library_flow::Loaded* data)
-{
-    for (server_space::Message& m : reply->conversation.messages) name_game(&m.about, data);
-}
-
-// Whether this console may read its messages, or could by signing in again.
-bool has_messages(const library_flow::Loaded* data) { return data && data->fetch.messages; }
 }   // namespace
+
+server_space::Server known(const lantern_kit::Server& server)
+{
+    {
+        const std::lock_guard hold(s_lock);
+        if (const auto it = s_known.find(server.id); it != s_known.end()) return it->second;
+    }
+    server_space::Server s;
+    s.name    = server.name;
+    s.address = text::short_url(server.lan_url.empty() || server.connection == lantern_kit::Connection::Wan
+                                    ? (server.wan_url.empty() ? server.lan_url : server.wan_url)
+                                    : server.lan_url);
+    return s;
+}
 
 void open(const lantern_kit::Server& server, Changed changed)
 {
@@ -131,7 +115,7 @@ void open(const lantern_kit::Server& server, Changed changed)
         pairing_flow::forget(server);
         changed_to(server, changed, false);
     };
-    if (has_messages(library_flow::loaded(server.id).get()))
+    if (server_messages_flow::shown(server))
         service.open_messages = [server, changed]() { open_messages(server, changed); };
     aurore::Application::pushActivity(new ServerAccountActivity(std::move(service)));
 }
@@ -150,50 +134,7 @@ void choose()
 
 void open_messages(const lantern_kit::Server& server, Changed changed)
 {
-    klog::info("account", "messages of a server opened");
-    ServerMessagesActivity::Service service;
-    service.server = known(server);
-    service.every  = LOOK_EVERY;
-    const auto pages = std::make_shared<lantern_app::MessagePages>();
-    const auto data  = library_flow::loaded(server.id);
-    const auto read  = [server, pages, data](const std::string& before) {
-        lantern_kit::Platform           platform;
-        server_space::ConversationReply reply = lantern_app::read_messages(current(server), platform.env(), platform.store(), *pages, before);
-        name_games(&reply, data.get());
-        return reply;
-    };
-    service.load  = [read]() { return read(""); };
-    service.older = read;
-    service.send  = [server, data](const server_space::Draft& draft) {
-        lantern_kit::Platform   platform;
-        server_space::SendReply reply = lantern_app::send_message(current(server), platform.env(), platform.store(), draft);
-        name_game(&reply.message.about, data.get());
-        return reply;
-    };
-    service.mark_read = [server](const std::string& id) {
-        lantern_kit::Platform platform;
-        const bool            done = lantern_app::mark_read(current(server), platform.env(), platform.store(), id);
-        if (done)
-            aurore::sync([server, id]() {
-                s_read[server.id] = id;
-                notices::resolved(std::string(pairing_flow::MESSAGES_NOTICE) + server.id);
-            });
-        return done;
-    };
-    service.remove = [server](const std::string& id, std::string* why) {
-        lantern_kit::Platform platform;
-        return lantern_app::remove_message(current(server), platform.env(), platform.store(), id, why);
-    };
-    service.sign_in_again = [server, changed]() { sign_in_again(server, changed); };
-    aurore::Application::pushActivity(new ServerMessagesActivity(std::move(service)));
-}
-
-int unread(const lantern_kit::Server& server)
-{
-    const auto data = library_flow::loaded(server.id);
-    if (!data || !data->fetch.messages || server.uid.empty()) return 0;
-    const auto it = s_read.find(server.id);
-    return it != s_read.end() && it->second == data->fetch.newest_message ? 0 : data->fetch.unread;
+    server_messages_flow::open(server, changed ? [changed]() { changed(true); } : std::function<void()>());
 }
 
 void open_server(const lantern_kit::Server& server, Changed changed)
@@ -212,9 +153,9 @@ void open_server(const lantern_kit::Server& server, Changed changed)
     };
     if (const auto data = library_flow::loaded(server.id); data && data->fetch.account)
         service.open_account = [server, changed]() { open(server, changed); };
-    if (has_messages(library_flow::loaded(server.id).get())) {
+    if (server_messages_flow::shown(server)) {
         service.open_messages = [server, changed]() { open_messages(server, changed); };
-        service.unread        = unread(server);
+        service.unread        = server_messages_flow::unread(server);
     }
     aurore::Application::pushActivity(new ServerInfoActivity(std::move(service)));
 }

@@ -140,23 +140,8 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
         }
         klog::debug("lantern", "fetch: sheets asked for {} games", ids.size());
     }
-    // How many messages wait: a failure only leaves them out.
-    if (client.offers(lantern::Family::messages) > 0) {
-        f.messages_again = may_gain_messages(server, client);
-        f.messages       = f.messages_again || has_scope(client.server()->account.scopes, "messages");
-        if (f.messages && !f.messages_again) {
-            lantern::PageQuery newest;
-            newest.page_size = 1;
-            const auto page = client.messages(newest);
-            if (page && *page) {
-                f.unread = (int)std::min<uint64_t>((*page)->unread, 9999);
-                if (!(*page)->items.empty()) f.newest_message = std::string((*page)->items.front().id);
-            } else {
-                klog::warn("lantern", "fetch: messages left out: {}", page ? "a newer version" : plain(page.error()));
-            }
-        }
-        klog::debug("lantern", "fetch: messages={} (to sign in again for: {}), {} unread", f.messages, f.messages_again, f.unread);
-    }
+    f.messages_again = may_gain_messages(server, client);
+    klog::debug("lantern", "fetch: messages, to sign in again for: {}", f.messages_again);
     f.status = Status::Ok;
     klog::info("lantern", "catalogue fetched: {} items, {} ms", f.catalog.items.size(), ms_since(t0));
     return f;

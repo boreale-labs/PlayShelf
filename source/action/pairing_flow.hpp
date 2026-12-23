@@ -14,8 +14,6 @@ namespace pairing_flow
 // The bell's entry that offers to sign in again, by the server's id
 // (activity/insight_notices sets it).
 constexpr const char* ACCOUNT_NOTICE = "account.";
-// Its entry for the messages that wait on a server, the same way.
-constexpr const char* MESSAGES_NOTICE = "messages.";
 
 // `server` is in servers.json already. `done(true)` once signed in and the
 // screen closed; `done(false)` when it was left, refused or failed (the

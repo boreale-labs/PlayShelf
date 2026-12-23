@@ -8,6 +8,7 @@
 #include "action/download_flow.hpp"
 #include "action/lantern_sign_in_flow.hpp"
 #include "action/notices.hpp"
+#include "action/server_messages_flow.hpp"
 
 namespace pairing_flow
 {
@@ -16,8 +17,11 @@ void start(const lantern_kit::Server& server, std::function<void(bool)> done)
 {
     lantern_sign_in_flow::start(
         server,
-        [id = server.id, done = std::move(done)](bool signed_in) {
-            if (signed_in) notices::resolved(std::string(ACCOUNT_NOTICE) + id);
+        [server, done = std::move(done)](bool signed_in) {
+            if (signed_in) {
+                notices::resolved(std::string(ACCOUNT_NOTICE) + server.id);
+                server_messages_flow::forget(server);   // read again with the new access
+            }
             if (done) done(signed_in);
         },
         // A download still reads with the access the new one took the place of.
@@ -32,7 +36,7 @@ void forget(const lantern_kit::Server& server)
 {
     lantern_sign_in_flow::forget(server);
     notices::resolved(std::string(ACCOUNT_NOTICE) + server.id);
-    notices::resolved(std::string(MESSAGES_NOTICE) + server.id);
+    server_messages_flow::forget(server);
 }
 
 }   // namespace pairing_flow

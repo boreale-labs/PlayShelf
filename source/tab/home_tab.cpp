@@ -20,6 +20,7 @@
 #include "action/game_page.hpp"
 #include "action/homebrew_flow.hpp"
 #include "action/library_icons.hpp"
+#include "action/message_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/not_interested.hpp"
@@ -177,6 +178,10 @@ HomeTab::HomeTab()
 {
     const cadran::List margins(this);
     (void)margins;
+    // A server's message above it all, kept when the rows are made again.
+    aurore::Box* message = message_flow::slot();
+    message->setMarginBottom(16);
+    page->addView(message, 0);
     klog::debug("home", "home tab built");
     // What insights made again: the rows, unless the focus is on one of
     // them and only facts came (build() keeps the focus otherwise).
