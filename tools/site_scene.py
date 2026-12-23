@@ -51,8 +51,10 @@ SLED = (
 SHAFTS = '<path class="s-line" opacity=".7" stroke-width="2.5" d="M739 434C776 436 806 428 846 416"/>'
 
 SKIER = (
+    # The body leans into it a little with each push (site.css, .p-body); the skis stay on the snow.
     # The skis, the back one still pushing.
     '<path class="s-line" stroke-width="3.5" d="M764 477L858 484M832 484H944Q956 484 963 475"/>'
+    '<g class="p-body">'
     # The poles, the far one planted, the near one trailing.
     '<path class="s-line" opacity=".7" stroke-width="2.5" d="M921 380L902 484M815 402L770 474"/>'
     # Behind: the leg that pushes, its heel up, and the arm.
@@ -63,11 +65,11 @@ SKIER = (
     # The jacket, leaning into it.
     + '<path class="s-build" d="M836 424C835 400 844 374 860 362 868 356 882 358 886 368 888 380 878 404 868 426 862 434 838 434 836 424Z"/>'
     # The scarf, behind in the wind.
-      '<path class="s-build" d="M880 360C864 352 852 360 840 354 834 351 830 346 824 348 829 356 838 362 848 364 860 366 870 368 880 368Z"/>'
+      '<path class="s-build p-scarf" d="M880 360C864 352 852 360 840 354 834 351 830 346 824 348 829 356 838 362 848 364 860 366 870 368 880 368Z"/>'
     + limb((874, 370, 7), (898, 392, 5.5), (919, 380, 4)) + limb((919, 380, 4.8), (923, 376, 4))
     # The head, in its hat.
     + limb((878, 366, 6), (887, 352, 6)) + '<circle class="s-build" cx="890" cy="349" r="9.5"/>'
-      '<path class="s-build" d="M879 347C878 334 888 327 896 331 903 334 904 342 902 347Z"/><circle class="s-build" cx="886" cy="328" r="4.2"/>'
+      '<path class="s-build" d="M879 347C878 334 888 327 896 331 903 334 904 342 902 347Z"/><circle class="s-build" cx="886" cy="328" r="4.2"/></g>'
 )
 
 
@@ -75,5 +77,8 @@ def pines(*trees):
     return "".join(landscape.pine(x, height) for x, height in trees)
 
 
-FOREST = pines((302, 76), (336, 124), (372, 92), (404, 54), (1034, 60), (1070, 104), (1106, 138), (1142, 84))
+# The wood goes by (site.css, .p-wood): twice the same, 2000 long.
+WOOD = pines((-268, 62), (-236, 108), (-204, 82), (302, 76), (336, 124), (372, 92), (404, 54), (1034, 60), (1070, 104), (1106, 138), (1142, 84), (1556, 118), (1590, 74))
+FOREST = f'<g class="p-wood"><g id="wood">{WOOD}</g><use href="#wood" x="2000"/></g>'
 PLACE = FOREST + SLED + SHAFTS + SKIER
+GROUND = landscape.shore(-1400, 2840)

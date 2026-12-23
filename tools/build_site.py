@@ -588,7 +588,7 @@ def home_hero(t, lang, to_root):
         <a class="button" href="#features">{t('hero_more')}</a>
         <small>{t('hero_simulator') if changelog_releases() else t('hero_soon')}</small></p>
     </section>
-    {landscape.scene(site_scene.PLACE, t('scene_label', escape=False))}
+    {landscape.scene(site_scene.PLACE, t('scene_label', escape=False), ground=site_scene.GROUND)}
 """
 
 
