@@ -249,6 +249,7 @@
       "options": {
         "": "Alle gelesen",
         "new": "Eine ungelesen",
+        "rich": "Mit Bild, Schaltflächen und Frage",
         "empty": "Noch keine",
         "busy": "Zu viele gesendet",
         "off": "Ausgeschaltet",

@@ -19,6 +19,7 @@
 #include <aurore/cadran/ui/cadran_frame.hpp>
 #include <aurore/cadran/view/tab_badge.hpp>
 
+#include "action/server_messages_flow.hpp"
 #include "action/support_flow.hpp"
 #include "action/update_flow.hpp"
 #include "action/not_interested.hpp"
@@ -27,6 +28,7 @@
 #include "action/sidebar_logic.hpp"
 #include "action/wishlist.hpp"
 #include "activity/insight_notices.hpp"
+#include "activity/message_links.hpp"
 #include "activity/tabs.hpp"
 #include "app.hpp"
 #include "tab/tab_base.hpp"
@@ -227,6 +229,13 @@ void MainActivity::onContentAvailable()
     update_flow::at_start(this);
     rollback_flow::note_went_back();
     support_flow::at_start(this);
+    // Then what the servers have to say, once they answered and this screen is free.
+    message_links::start();
+    this->minute_timer.setPeriod(60000);
+    this->minute_timer.setCallback([this]() {
+        if (app::in_focus() && ui::on_top(this)) server_messages_flow::tick();
+    });
+    this->minute_timer.start();
 }
 
 MainActivity::~MainActivity()
@@ -290,4 +299,8 @@ void MainActivity::onResume()
 {
     klog::debug("ui", "main screen resumed");
     ui::keep_focus(this);
+    // Once the focus is back here, and what came over it gone.
+    aurore::sync([held = std::weak_ptr<bool>(this->alive)]() {
+        if (!held.expired()) server_messages_flow::tick();
+    });
 }

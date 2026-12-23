@@ -3,6 +3,8 @@
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <memory>
+
 #include <aurore.hpp>
 
 class MainActivity : public aurore::Activity
@@ -32,6 +34,10 @@ class MainActivity : public aurore::Activity
     // The notification bell: Y opens its list, the footer says how many
     // entries are to do.
     int  notice_listener = 0;
+    // The servers' messages (action/server_messages_flow): a look at what may come
+    // over this screen, each minute it is in use.
+    aurore::RepeatingTimer minute_timer;
+    std::shared_ptr<bool>  alive = std::make_shared<bool>(true);
     // Home's badge and the bell's entries, from action/insights.
     int  insights_listener = 0;
     void update_insights();

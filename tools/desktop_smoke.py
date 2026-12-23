@@ -895,7 +895,69 @@ if MESSAGES:
     key("Return")
     time.sleep(1.5)
     shot("08_account")
-    finish()
+
+    def next_starts():
+        """Messages with more than a text (PULKA_SIM_MESSAGES=rich): the banner on Home and what its button opens, the
+        poster once this server is allowed it, an answer and its game."""
+        data_dir = os.path.join(run_dir, "pulka_data")
+        settings_file = os.path.join(data_dir, "sd", "config", "boreale", "messages.json")
+        uid = json.load(open(os.path.join(data_dir, "servers.json"), encoding="utf-8"))["servers"][0]["uid"]
+
+        def told():
+            if not os.path.exists(settings_file):
+                return []
+            return [m for s in json.load(open(settings_file, encoding="utf-8")).get("servers", {}).values() for m in s.get("told", [])]
+
+        def start(name, most, then, wait="message(s): poster", **more):
+            os.makedirs(os.path.dirname(settings_file), exist_ok=True)
+            json.dump({"schema": 1, "servers": {uid: {"most": most}}}, open(settings_file, "w", encoding="utf-8"))
+            with open(os.path.join(OUT, name + ".log"), "w") as run_log:
+                p = subprocess.Popen(cmd, cwd=run_dir, env=dict(env, PULKA_SIM_MESSAGES="rich", **more), stdout=run_log,
+                                     stderr=subprocess.STDOUT, start_new_session=True)
+                end = time.time() + 30
+                while p.poll() is None and time.time() < end and wait not in journal_text():
+                    time.sleep(0.5)
+                time.sleep(3)
+                picture(name)
+                then()
+                os.killpg(p.pid, signal.SIGTERM)
+                p.wait()
+
+        def picture(name):
+            subprocess.run(IM + ["import", "-window", "root", os.path.join(OUT, name + ".png")], env=env)
+
+        def said(text, what):
+            if text not in journal_text():
+                fail(what)
+
+        def banner():
+            key("Right")
+            key("Return")            # See
+            time.sleep(2)
+            picture("10_banner_read")
+
+        def poster():
+            key("Down", 2)
+            key("Return")            # I will be there
+            time.sleep(1)
+            key("Right")             # the question starts on Cancel
+            key("Return")
+            time.sleep(2)
+            picture("12_poster_answered")
+            said("a message's question answered: true", "the poster's question was not answered")
+            key("Up", 2)
+            key("Return")            # Get Tiny Harbour
+            time.sleep(4)
+            picture("13_poster_game")
+            said("a message's button pressed", "the poster's button did nothing")
+            said("game page opened: 0100DE0000040000", "the poster's button did not open the game's page")
+
+        start("09_banner", "banner", banner)
+        if not told():
+            fail("the banner was not noted as shown")
+        start("11_poster", "poster", poster)
+
+    finish(next_starts)
 
 # The "server_backup" scenario: signed in from before the encrypted backups were asked for. The bell says it, signing in
 # again from there; then the agreement, the phrase written down and checked, a backup sent (encrypted: what the server got

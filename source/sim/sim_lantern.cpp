@@ -21,6 +21,7 @@
 #include "core/local_time.h"
 #include "core/sim_env.h"
 #include "sim/sim_demo.hpp"
+#include "sim/sim_rich_messages.hpp"
 #include "sim/sim_server_saves.hpp"
 #include "util/paths.hpp"
 #include "util/sha256.hpp"
@@ -204,6 +205,12 @@ nlohmann::json rights(bool backups)
     return out;
 }
 
+std::string messages_mode()
+{
+    const char* mode = sim_env("PULKA_SIM_MESSAGES");
+    return mode ? mode : "";
+}
+
 // The handshake, with the encrypted backups (§ 9.5) when this access has the
 // right to them.
 std::string handshake_with_backups(const std::string& text, bool may)
@@ -214,6 +221,7 @@ std::string handshake_with_backups(const std::string& text, bool may)
     doc["features"]["saves"]       = 1;
     doc["account"]["scopes"]       = rights(may);
     if (may) doc["limits"].update({ { "app_backup_size", 8388608 }, { "app_backups_kept", 10 }, { "app_backups_new", backups_mode() != "closed" } });
+    if (messages_mode() == "rich") doc["limits"].update(rich::limits());
     return doc.dump();
 }
 
@@ -224,11 +232,13 @@ std::string utc(std::time_t t)
     return out;
 }
 
-// The demo's account (§ 5.8), its activity cleared once it was asked to.
+// The demo's account (§ 5.8), its activity cleared once it was asked to, and
+// whether it agreed to say which messages it saw.
 struct Account
 {
     std::mutex lock;
     bool       cleared = false;
+    bool       views = false;
 };
 Account& account()
 {
@@ -269,6 +279,10 @@ std::string account_answer(const std::string& path, bool early, bool old)
             doc["scopes"]            = rights(backups_mode() != "off");
             doc["totals"]["unread"]  = messages_unread();
             doc["totals"]["devices"] = 2;
+            if (messages_mode() == "rich") {
+                const std::lock_guard hold(account().lock);
+                doc["views"] = account().views;
+            }
         }
         return doc.dump();
     }
@@ -285,12 +299,6 @@ std::string account_answer(const std::string& path, bool early, bool old)
 }
 
 // ---- the demo's messages (§ 5.9, PULKA_SIM_MESSAGES)
-
-std::string messages_mode()
-{
-    const char* mode = sim_env("PULKA_SIM_MESSAGES");
-    return mode ? mode : "";
-}
 
 // The conversation, the oldest first, and what was read of it.
 struct Mailbox
@@ -330,6 +338,8 @@ Mailbox& mailbox()
     m.messages.push_back({ { "id", "m_3" }, { "from", "server" }, { "author", "Camille" }, { "reply_to", "m_2" }, { "created", utc(now - 40 * 60) },
                            { "body", "It was not, thank you! I put it back: try again, it should go through now." } });
     m.read = m.messages.size() - (messages_mode() == "new" ? 1 : 0);
+    if (messages_mode() == "rich")   // none of these is read
+        for (nlohmann::json& r : rich::messages(now)) m.messages.push_back(std::move(r));
     return m;
 }
 
@@ -372,9 +382,17 @@ Answer messages_answer(const lantern::Request& r, const std::string& path, const
         return { 204, "" };
     }
     if (r.method == lantern::Method::post && path == "/read") {
+        if (asked.is_object() && asked.contains("seen") && !asked.contains("up_to")) return { 204, "" };
         const size_t at = asked.is_object() ? place(asked.value("up_to", std::string())) : box.messages.size();
         if (at == box.messages.size()) return problem(404, "not_found");
         box.read = std::max(box.read, at + 1);
+        return { 204, "" };
+    }
+    if (r.method == lantern::Method::put && path.ends_with("/answer")) {
+        const size_t at = place(path.substr(1, path.rfind('/') - 1));
+        if (at == box.messages.size() || !asked.is_object()) return problem(404, "not_found");
+        for (nlohmann::json& a : box.messages[at]["actions"])
+            if (a["kind"] == "answer") a["chosen"] = asked.value("choice", std::string());
         return { 204, "" };
     }
     if (r.method == lantern::Method::post) {
@@ -520,11 +538,20 @@ class DemoTransport final : public lantern::Transport
                 }
                 return answer(h, 204, "", "application/json");
             }
+            if (r.method == lantern::Method::patch && !early) {
+                const auto asked = nlohmann::json::parse(std::string(reinterpret_cast<const char*>(r.body.data()), r.body.size()), nullptr, false);
+                const std::lock_guard hold(account().lock);
+                if (asked.is_object()) account().views = asked.value("views", account().views);
+            }
             if (early && !rest.empty()) return answer(h, 403, "{\"status\": 403, \"code\": \"forbidden\"}", "application/problem+json");
             body = account_answer(rest, early, old);
             return body.empty() ? answer(h, 404, "{\"status\": 404}", "application/problem+json") : answer(h, 200, body, "application/json");
         }
         if (constexpr std::string_view messages = "/api/lantern/v1/messages"; path.starts_with(messages)) {
+            if (constexpr std::string_view images = "/images/"; !early && path.substr(messages.size()).starts_with(images)) {
+                const std::string picture = rich::picture(path.substr(messages.size() + images.size()));
+                if (!picture.empty()) return answer(h, 200, picture, "image/jpeg");
+            }
             const Answer a = early ? problem(403, "forbidden") : messages_answer(r, path.substr(messages.size()), query);
             if (a.status == 429 && h.on_status(429) && h.on_header("Retry-After", "120") && h.on_header("Content-Type", "application/problem+json")) {
                 (void)h.on_body({ reinterpret_cast<const std::byte*>(a.body.data()), a.body.size() });

@@ -45,6 +45,8 @@ class HomebrewPanel
     // `order`: by name, the ones with an update first, or the largest first.
     enum class Order { Name, Updates, Largest };
     void show(const lantern_kit::Server& server, const std::string& query, bool installed_only, Order order = Order::Name);
+    // The sheet of the entry the server lists as `id`, once its homebrew is read.
+    void open(const std::string& id);
     // Reads the server again.
     void reload();
     // How many entries the console has (what the last show() was given).
@@ -56,6 +58,7 @@ class HomebrewPanel
     void load();
     void present(const std::shared_ptr<const homebrew_flow::Loaded>& data, const std::string& why);
     void rebuild();
+    void open_asked();
     GameTile* make_tile(size_t index);
     void open_item(size_t index);
     void install(size_t index);
@@ -71,6 +74,7 @@ class HomebrewPanel
 
     lantern_kit::Server server;
     std::string     query, built_key, why_failed;
+    std::string     wanted;   // open()'s, until the homebrew is read
     bool            installed_only = false, waiting = false;
     Order           order = Order::Name;
     size_t          shown_count = 0;

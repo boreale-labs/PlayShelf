@@ -193,8 +193,8 @@ lantern_session_SRC   := source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/
 lantern_session_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_session_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/lantern_session: $(LANTERN_LIB)
-# A server's account and its messages, over a scripted one.
-lantern_account_SRC   := source/lantern_app/account.cpp source/lantern_app/messages.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_account/test.cpp
+# A server's account, over a scripted one.
+lantern_account_SRC   := source/lantern_app/account.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_account/test.cpp
 lantern_account_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_account_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/lantern_account: $(LANTERN_LIB)

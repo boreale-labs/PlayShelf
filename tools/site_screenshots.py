@@ -134,11 +134,12 @@ def rail(page):
 def sheet(page, edges, seconds=20):
     """Waits for the sheet whose top and bottom are at `edges`, and says
     whether it came: not the box that waits for the server, which A closes,
-    nor a sheet with fewer lines, which is shorter."""
+    nor a sheet with fewer lines, which is shorter. Read to the right of the
+    covers: under the veil, one can be nearly the dark theme's sheet."""
     top, bottom = edges
     end = time.time() + seconds
     while True:
-        above, head, foot, below = pixels(page, [(640, y) for y in (top - 6, top + 6, bottom - 6, bottom + 6)])
+        above, head, foot, below = pixels(page, [(1040, y) for y in (top - 6, top + 6, bottom - 6, bottom + 6)])
         if apart(above, head) > 15 and apart(foot, below) > 15 and apart(head, foot) <= 15:
             return True
         if time.time() > end:

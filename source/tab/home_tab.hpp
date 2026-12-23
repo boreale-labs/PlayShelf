@@ -87,5 +87,6 @@ class HomeTab : public TabBase
     aurore::View*            charts_chip = nullptr;   // the chart's pill, when there is one
     bool                     in_charts = false;       // the charts are open: the focus comes back to that pill
 
+    AURORE_BIND(aurore::Box, page,    "ho_page");
     AURORE_BIND(aurore::Box, content, "ho_content");
 };

@@ -162,6 +162,7 @@ void install_screen_hooks()
     h.version = []() { return app::version(); };
     h.commit = []() { return app::badge_commit(); };
     h.is_release = []() { return app::is_release(); };
+    h.in_focus = app::in_focus;
     h.read_only = []() { return app::read_only(); };
     h.today = []() { return ui::today_date(); };
     h.mark = mark;
