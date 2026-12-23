@@ -59,6 +59,11 @@ SERVER_MENU = (72, 646)
 SAVES_LIST = (300, 646)
 SAVES_SHEET = (154, 646)
 TRIES = 3
+# The demo server's answers, read on a thread that shares the processor with
+# SwiftShader: past a minute on a slow machine of the CI, four pages at once.
+ANSWER_S = 180
+# Where the wrong screens are kept (web.yml gives them back when it fails).
+WRONG = "shots-wrong"
 # The sidebar's icons, closed: the middle of each tab's on the canvas.
 RAIL = {"home": 116, "library": 172, "catalogue": 228, "downloads": 284, "preferences": 352, "about": 408}
 
@@ -97,7 +102,7 @@ def logged(page, text, seconds):
     return False
 
 
-def waited(page, there, seconds=60):
+def waited(page, there, seconds=ANSWER_S):
     """Waits for `there(page)`, and says whether it came."""
     end = time.time() + seconds
     while not there(page):
@@ -143,7 +148,7 @@ def rail(page):
     return marked[0][0]
 
 
-def sheet(page, edges, seconds=60):
+def sheet(page, edges, seconds=ANSWER_S):
     """Waits for the sheet whose top and bottom are at `edges`, and says
     whether it came: not the box that waits for the server, which A closes,
     nor a sheet with fewer lines, which is shorter. Read to the right of the
@@ -198,6 +203,15 @@ def cut(page, box):
     return base64.b64decode(data.split(",", 1)[1])
 
 
+def keep_wrong(page, lang, theme):
+    """The page as it is and its log, for the wrong screen a machine of the CI saw."""
+    os.makedirs(WRONG, exist_ok=True)
+    name = os.path.join(WRONG, f"{lang}-{theme}-{int(time.time())}")
+    page.screenshot(path=name + ".png", timeout=120000)
+    with open(name + ".log", "w", encoding="utf-8") as f:
+        f.write("\n".join(page.evaluate("logLines.map(([line]) => line)")) + "\n")
+
+
 def take(browser, base, lang, theme, out):
     """The screens in `lang` and `theme`, all of them or an exception."""
     shots = {}
@@ -218,7 +232,7 @@ def take(browser, base, lang, theme, out):
         # The server's menu, its line about the saves, then the third game that has some;
         # back to the menu's button. The menu does not change while it is open: on a slow
         # machine, opened again until the server has answered.
-        end = time.time() + 60
+        end = time.time() + ANSWER_S
         press(page, "a")
         while not sheet(page, SERVER_MENU, 2):
             if time.time() > end:
@@ -227,7 +241,9 @@ def take(browser, base, lang, theme, out):
             settle(page, 1)
             press(page, "a")
         settle(page, 0.8)
-        press(page, "down*6.a")
+        # Counted from the end, where the list stops: the line about the messages, above
+        # it, comes with a later answer, and the menu is as tall without it.
+        press(page, "down*12.up*3.a")
         if not sheet(page, SAVES_LIST):
             raise Wrong("saves: not the list of the games with a save")
         settle(page, 0.8)
@@ -263,6 +279,9 @@ def take(browser, base, lang, theme, out):
         # All of them on pause.
         press(page, "x")
         shot(page, "paused", 4)
+    except Wrong:
+        keep_wrong(page, lang, theme)
+        raise
     finally:
         page.context.close()
 
@@ -279,6 +298,9 @@ def take(browser, base, lang, theme, out):
         shot(page, "sign_in")
         if not signing_in(page):
             raise Wrong("sign_in: something came over it")
+    except Wrong:
+        keep_wrong(page, lang, theme)
+        raise
     finally:
         page.context.close()
 

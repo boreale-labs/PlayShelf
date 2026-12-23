@@ -50,6 +50,19 @@ bool may_gain_messages(const lantern_kit::Server& server, lantern::Client& clien
     return account && *account && has_scope((**account).scopes, "messages");
 }
 
+namespace
+{
+// A number not said is read as 1, never as a safer one (L-5.10-47).
+std::optional<uint64_t> ranks_from(const lantern::Client& client)
+{
+    const auto& hello = *client.server();
+    if (client.offers(lantern::Family::telemetry) == 0 || !hello.telemetry || !has_scope(hello.telemetry->uses, "rankings")) return {};
+    const uint64_t accounts = hello.limits ? hello.limits->rankings_accounts.value_or(1) : 1;
+    klog::debug("lantern", "fetch: the server ranks games, {} account(s) a game", accounts);
+    return accounts;
+}
+}   // namespace
+
 Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialStore& store)
 {
     Fetched f;
@@ -107,12 +120,14 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
     klog::debug("lantern", "fetch: {} items, truncated={}, {} ms", f.catalog.items.size(), f.catalog.truncated,
                 ms_since(t0));
 
+    f.rankings = ranks_from(client);
     if (client.offers(lantern::Family::sections) > 0) {
         const auto sections = client.sections();
         if (sections && *sections) {
             add_sections(f.catalog, index, (*sections)->sections);
             klog::debug("lantern", "fetch: {} sections", (*sections)->sections.size());
         } else {
+            f.rankings.reset();
             klog::warn("lantern", "fetch: sections unavailable, left out");
         }
     }

@@ -5,6 +5,8 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -32,6 +34,9 @@ struct Fetched
     bool            account_again = false;   // signing in again would let this console read it (may_gain_account)
     bool            messages_again = false;  // the same for its messages (§ 5.9, may_gain_messages)
     app_backup::Offer app_backups = app_backup::Offer::NONE;   // Pulka's own backups there (§ 9.5)
+    // The server ranks games for its accounts (§ 5.10): how many accounts a game needs to be in a list. Unset: it
+    // does not, or its sections could not be read (whether it has lists yet is not known then).
+    std::optional<uint64_t> rankings;
     std::vector<ServerTitle> titles;   // its sheets for the games of the catalogue (the first MAX_SHEETS)
 };
 

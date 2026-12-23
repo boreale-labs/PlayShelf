@@ -251,6 +251,9 @@
         "on": "Alles, was eine Konsole teilen kann"
       }
     },
+    "rankings": {
+      "label": "Eigene Ranglisten des Demoservers"
+    },
     "messages": {
       "label": "Nachrichten des Demo-Servers",
       "options": {

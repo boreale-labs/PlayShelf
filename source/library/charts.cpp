@@ -17,8 +17,19 @@ const char* chart_word(Chart chart)
         case Chart::Players: return "players";
         case Chart::Gems: return "gems";
         case Chart::Local: return "local";
+        case Chart::MostPlayed: return "most-played";
+        case Chart::Rising: return "rising";
+        case Chart::MostInstalled: return "most-installed";
+        case Chart::MostDownloaded: return "most-downloaded";
         default: return "score";
     }
+}
+
+std::optional<Chart> server_chart(std::string_view kind)
+{
+    for (const Chart c : SERVER_CHARTS)
+        if (kind == chart_word(c)) return c;
+    return {};
 }
 
 int igdb_rating(const GameSignals& game)
@@ -37,6 +48,10 @@ int chart_value(Chart chart, const ChartGame& game)
         // Not known at all is not little known: Atlas says nothing of it.
         case Chart::Gems: return game.players >= GEM_RATING && r.score > 0 && r.score < GEM_SCORE ? game.players : 0;
         case Chart::Local: return game.local;
+        case Chart::MostPlayed:
+        case Chart::Rising:
+        case Chart::MostInstalled:
+        case Chart::MostDownloaded: return 0;
     }
     return 0;
 }

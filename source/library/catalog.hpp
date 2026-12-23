@@ -28,7 +28,6 @@ struct Item
     uint32_t    version = 0;
     bool        has_version = false;
     Kind        kind = Kind::Unknown;
-    std::string section;           // the section's id ("" for an index)
     std::string sha256;            // lower-case hex of the file as the server serves it ("" when unknown)
     std::string icon_url;          // the game's icon, https:// ("" for none: the server did not say)
     std::string format;            // the package's: "nsp", "nsz", "xci", "nup"... ("" when the server did not say)
@@ -44,7 +43,9 @@ struct Item
 struct Section
 {
     std::string         id, title;
-    std::vector<size_t> items;   // indexes in Catalog::items
+    std::vector<size_t> items;        // indexes in Catalog::items, in the server's order
+    std::string         kind;         // a ranking the server counted: its word ("most-played", library/charts); "" for a shelf
+    std::string         calculated;   // the day of that count ("2026-12-21"; "" when not said)
 };
 
 // What a server's sheet for a game adds beyond its facts: a wide picture and a

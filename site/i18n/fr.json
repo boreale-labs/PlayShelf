@@ -42,7 +42,7 @@
   "saves_old": "Ne rien perdre",
   "saves_old_text": "Avant de remplacer une sauvegarde, Pulka garde l'ancienne sur la carte SD.",
   "stands_title": "Que jouer ce soir ?",
-  "stands_text": "« {{app:tabs/home}} » propose un jeu et dit pourquoi.",
+  "stands_text": "« {{app:tabs/home}} » propose un jeu et dit pourquoi. Il montre aussi les jeux les plus joués sur votre serveur, quand celui-ci les compte.",
   "safe_title": "Votre téléphone ouvre la porte",
   "safe_text": "Scannez le code, autorisez la console. Aucun mot de passe à taper à la manette, et un accès que vous retirez quand vous voulez.",
   "safe_encrypted": "Toujours chiffré",

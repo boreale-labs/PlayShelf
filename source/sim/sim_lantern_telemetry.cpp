@@ -2,10 +2,16 @@
 #include "sim/sim_lantern_telemetry.hpp"
 
 #include <algorithm>
+#include <chrono>
+#include <format>
+#include <initializer_list>
 #include <mutex>
 
 #include <aurore/extern/nlohmann/json.hpp>
 
+#include <lantern/telemetry.hpp>
+
+#include "core/local_time.h"
 #include "core/sim_env.h"
 #include "util/json_util.hpp"
 #include "util/paths.hpp"
@@ -69,6 +75,45 @@ std::string handshake(const std::string& text)
                          { "uses", { "view", "statistics", "messages", "rankings", "downloads", "history" } } };
     doc["limits"].update({ { "telemetry_size", 1048576 }, { "telemetry_days", 180 }, { "telemetry_history_days", 365 }, { "rankings_accounts", 5 } });
     return doc.dump();
+}
+
+bool ranks() { return sim_env_flag("PULKA_SIM_RANKINGS"); }
+
+std::string ranking_handshake(const std::string& text)
+{
+    json doc;
+    if (!json_util::parse(text, &doc) || !doc.is_object()) return text;
+    doc["features"]["sections"] = 1;
+    return doc.dump();
+}
+
+std::string sections()
+{
+    using namespace std::chrono;
+    // Counted on the console's Monday, over the 4 weeks before it.
+    u64 clock = 0;
+    time_local_now(&clock, nullptr);
+    const sys_days today  = floor<days>(sys_seconds(seconds(clock)));
+    const sys_days monday = today - (weekday(today) - Monday);
+    const auto     week   = [](sys_days day) { return std::string(std::string_view(lantern::iso_week(day))); };
+    const auto     games  = [](std::initializer_list<int> numbers) {
+        json out = json::array();
+        for (const int n : numbers) out.push_back(std::format("0100DE0000{:02X}0000-0", n));   // tools/web_demo.cpp
+        return out;
+    };
+    const json period = { { "first_week", week(monday - days(28)) }, { "last_week", week(monday - days(7)) } };
+    json       list = json::array();
+    const auto add = [&](const char* kind, const char* title, const json& apps) {
+        json s = { { "id", kind }, { "title", title }, { "kind", kind }, { "calculated", std::format("{:%F}", monday) }, { "apps", apps } };
+        if (std::string_view(kind) != "most-installed") s["period"] = period;
+        list.push_back(std::move(s));
+    };
+    list.push_back({ { "id", "together" }, { "title", "For an evening together" }, { "apps", games({ 16, 6, 2, 15 }) } });
+    add("most-played", "Most played", games({ 15, 1, 13, 7, 4, 9, 2 }));
+    add("rising", "Rising", games({ 8, 11, 3 }));
+    add("most-installed", "Most installed", games({ 1, 15, 4, 13, 5 }));
+    add("most-downloaded", "Most downloaded", games({ 13, 8, 1, 10, 15, 3 }));
+    return json{ { "schema", 1 }, { "sections", list } }.dump();
 }
 
 Answer handle(std::string_view method, const std::string& rest, const std::string& body)
