@@ -244,6 +244,13 @@
         "off": "Uitgeschakeld"
       }
     },
+    "sharing": {
+      "label": "Wat de demoserver de console vraagt te delen",
+      "options": {
+        "": "Niets",
+        "on": "Alles wat een console kan delen"
+      }
+    },
     "messages": {
       "label": "Berichten van de demoserver",
       "options": {

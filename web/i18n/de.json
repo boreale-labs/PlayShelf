@@ -244,6 +244,13 @@
         "off": "Ausgeschaltet"
       }
     },
+    "sharing": {
+      "label": "Was der Demo-Server die Konsole zu teilen bittet",
+      "options": {
+        "": "Nichts",
+        "on": "Alles, was eine Konsole teilen kann"
+      }
+    },
     "messages": {
       "label": "Nachrichten des Demo-Servers",
       "options": {

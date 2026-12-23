@@ -58,7 +58,11 @@ the bell's line, signed in again from Preferences, the agreement, the recovery p
 sent (what the server got names nothing), a setting and the wishlist changed then back from it, the backups stopped; then
 two more starts: the backup of the day, and a server that takes no new ones.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|account|messages|server_backup]   (needs DISPLAY, xdotool, ImageMagick)
+The "server_sharing" scenario starts signed in to a server that asks what the console may share (PULKA_SIM_SHARING=on):
+the question, nothing sent before it, "Turn it all on" and what then left; the setting from Preferences, one thing stopped;
+the server deleted, its access and what was shared withdrawn there too; then a start again, the server gone silent.
+
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|account|messages|server_backup|server_sharing]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -98,8 +102,9 @@ SIGNIN = SCENARIO == "signin"
 ACCOUNT = SCENARIO == "account"
 MESSAGES = SCENARIO == "messages"
 SERVER_BACKUP = SCENARIO == "server_backup"
+SERVER_SHARING = SCENARIO == "server_sharing"
 SHEET = SCENARIO == "sheet"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account", "messages", "server_backup"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account", "messages", "server_backup", "server_sharing"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -144,6 +149,25 @@ if JOURNAL:
 if HIDDENTABS:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         '{"schema": 1, "hidden_tabs": ["library", "about"], "start_tab": "library"}\n')
+
+def nro(name, version):
+    """A program of the SD card that names itself, as the Homebrew Menu reads it."""
+    nacp = bytearray(0x4000)
+    nacp[:len(name)] = name.encode()
+    nacp[0x3060:0x3060 + len(version)] = version.encode()
+    head = bytearray(0x100)
+    head[0x10:0x14] = b"NRO0"
+    head[0x18:0x1c] = len(head).to_bytes(4, "little")
+    assets = bytearray(0x38)
+    assets[:4] = b"ASET"
+    assets[0x18:0x20] = len(assets).to_bytes(8, "little")
+    assets[0x20:0x28] = len(nacp).to_bytes(8, "little")
+    return bytes(head + assets + nacp)
+
+
+# The "server_sharing" scenario: a homebrew copied by hand, which the document names by its own words, not its file's.
+if SERVER_SHARING:
+    open(os.path.join(other_sd, "switch", "my copy.nro"), "wb").write(nro("Field Notes", "0.4"))
 
 # The Boréale agent (Preferences › Boréale agent): an older one on the SD card,
 # running, one built from a commit carried in the romfs, and made-up releases:
@@ -220,6 +244,9 @@ if MESSAGES:
     env.setdefault("PULKA_SIM_MESSAGES", "new")
 if SERVER_BACKUP:
     env.setdefault("PULKA_SIM_BACKUPS", "old")      # an access from before the backups were asked for, then approvals
+
+if SERVER_SHARING:
+    env.setdefault("PULKA_SIM_SHARING", "on")
 
 if CONSOLE:
     env.setdefault("PULKA_SIM_PEER", "switch2")
@@ -549,6 +576,7 @@ JOURNAL_BUDGET = {
     "account": (250, 16000, None, None),
     "messages": (300, 20000, None, None),
     "server_backup": (400, 28000, None, None),
+    "server_sharing": (400, 28000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -952,6 +980,15 @@ if MESSAGES:
             said("a message's button pressed", "the poster's button did nothing")
             said("game page opened: 0100DE0000040000", "the poster's button did not open the game's page")
 
+        def no_thanks():
+            key("Right")
+            key("Down")              # No thanks
+            key("Return")
+            time.sleep(1.5)
+            said("sharing answered: []", "the refusal was not kept")
+
+        # This server can be told which messages were seen: asked first, once, and the others come at the next start.
+        start("08_seen_asked", "banner", no_thanks, wait="sharing asked: [seen]")
         start("09_banner", "banner", banner)
         if not told():
             fail("the banner was not noted as shown")
@@ -1125,6 +1162,131 @@ if SERVER_BACKUP:
             fail("a server that takes no new backup got one")
         if "of the day: closed" not in journal_text():
             fail("the backup the server refused is not in the journal")
+
+    finish(next_starts)
+
+# The "server_sharing" scenario: what a server asks of the console, in one question. Nothing sent before the answer; all of
+# it accepted, what then leaves; one thing stopped from Preferences; the server deleted, its access and what was shared
+# withdrawn there too. The next start: agreed to again, then deleted while the server does not answer.
+if SERVER_SHARING:
+    data_dir = os.path.join(run_dir, "pulka_data")
+    shelf_dir = os.path.join(data_dir, "sim_lantern")
+
+    def there():
+        """What the server has: {} when it was told nothing."""
+        path = os.path.join(shelf_dir, "telemetry.json")
+        return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+
+    def wait_there(what, test, most=20):
+        end = time.time() + most
+        while not test(there()):
+            if time.time() > end:
+                fail(f"{what}: the server has {there()!r}")
+            time.sleep(0.25)
+        return there()
+
+    def servers():
+        return json.load(open(os.path.join(data_dir, "servers.json"), encoding="utf-8"))["servers"]
+
+    def accept(question):
+        """The question that comes by itself, and "Turn it all on"."""
+        if not logged("sharing asked: [", 15):
+            fail("the server's question did not come")
+        time.sleep(1)
+        shot(question)
+        if there():
+            fail(f"something was shared before anybody agreed: {there()!r}")
+        key("Up")                # the focus is on Choose
+        key("Return")
+        return wait_there("after the yes", lambda t: "document" in t.get("telemetry", {}))["telemetry"]["document"]
+
+    def delete_server(sheet, asked):
+        go_to("Change this server", "Down", 12)
+        shot(sheet)
+        key("Return")
+        time.sleep(1)
+        go_to("Delete this server", "Down", 12)
+        key("Return")
+        time.sleep(1)
+        shot(asked)
+        key("Right")
+        key("Return")
+        end = time.time() + 15
+        while servers():
+            if time.time() > end:
+                fail("the server deleted is still in servers.json")
+            time.sleep(0.25)
+        time.sleep(1)
+
+    document = accept("01_question")
+    shot("02_accepted")
+    # The time played is another homebrew's to say, whatever the server asks for.
+    if sorted(document) != sorted(["schema", "consent", "uses", "history_days", "rankings_accounts", "app", "system", "apps", "homebrew"]):
+        fail("not the sections Pulka says it sends: " + repr(sorted(document)))
+    if document["app"].get("name") != "Pulka" or set(document["system"]) - {"model", "version", "custom", "modules"}:
+        fail("the system says more than its version, its model, Atmosphère and the agent: " + repr(document["system"]))
+    if not document["apps"] or any(set(a) - {"title_id", "app_id", "type", "version_code", "version_name"} for a in document["apps"]):
+        fail("the games are not there, or say more than which and their version: " + repr(document["apps"]))
+    by = {h["source"]: h for h in document["homebrew"]}
+    if by.get("server", {}).get("id") != "org.example.lamplight" or by.get("manual") != {"name": "Field Notes", "source": "manual", "version": "0.4"}:
+        fail("not the homebrew of the card: " + repr(document["homebrew"]))
+    if "my copy" in json.dumps(document):
+        fail("the name of a file left the console")
+    key("Down", 4)               # Preferences
+    key("Right")
+    go_to("Sharing with the server", "Down", 60)
+    shot("03_preferences")
+    key("Return")
+    time.sleep(1.5)
+    shot("04_setting")
+    go_to("The homebrew", "Down", 30)
+    key("Return")
+    key("Right")                 # Save
+    shot("05_before_save")
+    key("Return")
+    time.sleep(1)
+    shot("06_stop_asked")
+    key("Right")
+    key("Return")
+    wait_there("the homebrew stopped", lambda t: "homebrew" not in t["telemetry"]["document"])
+    time.sleep(1)
+    shot("07_stopped")
+    key("Escape")
+    time.sleep(1)
+    key("Escape")                # the rail
+    key("Up", 2)                 # the Catalogue
+    key("Right")
+    key("Return")                # the server's menu
+    time.sleep(1)
+    known = open(os.path.join(data_dir, "servers.json"), encoding="utf-8").read()
+    delete_server("08_server_menu", "09_delete_asked")
+    shot("10_deleted")
+    if there() != {"withdrawn": 1}:
+        fail("the server still has something of this console: " + repr(there()))
+
+    def next_starts():
+        """Agreed to again, then the server deleted while it does not answer: gone from here, and said."""
+        global log, proc
+        open(os.path.join(data_dir, "servers.json"), "w", encoding="utf-8").write(known)
+        os.remove(os.path.join(shelf_dir, "telemetry.json"))
+        log = open(os.path.join(OUT, "app.log"), "w")
+        proc = subprocess.Popen(cmd, cwd=run_dir, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        if not logged("start-up: first screen ready", 30):
+            fail("no second start")
+        accept("11_question_again")
+        time.sleep(1)
+        key("Down", 2)           # the Catalogue
+        key("Right")
+        key("Return")
+        time.sleep(1)
+        open(os.path.join(shelf_dir, "down"), "w").close()
+        delete_server("12_server_menu_down", "13_delete_asked_down")
+        shot("14_deleted_down")
+        if "document" not in there().get("telemetry", {}):
+            fail("the server that did not answer was told: " + repr(there()))
+        if focused() != "OK":
+            fail(f"nothing says that the server still lists the console (the focus on {focused()!r})")
+        stop_app(signal.SIGTERM)
 
     finish(next_starts)
 

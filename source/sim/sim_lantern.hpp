@@ -41,6 +41,8 @@ bool available();
 // folder>/sim_lantern/, unless "closed" (no new ones), "off" (it has no such
 // thing) or "old" (the console signed in before Pulka asked for them; signing
 // in again gives the right).
+// PULKA_SIM_SHARING=on: it asks what the console may share
+// (sim_lantern_telemetry).
 std::unique_ptr<lantern::Transport> transport(lantern::ServerTrust& trust);
 
 // Whether the console starts with an access to the demo.

@@ -13,6 +13,7 @@
 #include <aurore/cadran/util/text.hpp>
 
 #include "action/insights.hpp"
+#include "action/lantern_sign_in_flow.hpp"
 #include "action/library_flow.hpp"
 #include "action/pairing_flow.hpp"
 #include "action/server_messages_flow.hpp"
@@ -21,6 +22,7 @@
 #include "kit_text.hpp"
 #include "lantern_app/account.hpp"
 #include "lantern_kit/platform.hpp"
+#include "lantern_kit/sharing.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/title_id.hpp"
@@ -33,6 +35,8 @@ namespace
 // picture at once on the next screen.
 std::mutex                                  s_lock;
 std::map<std::string, server_space::Server> s_known;
+
+bool s_leaving = false;
 
 // `id`'s entry as servers.json has it now: signing in changed it.
 lantern_kit::Server current(const lantern_kit::Server& server)
@@ -99,8 +103,14 @@ void open(const lantern_kit::Server& server, Changed changed)
     service.sign_out = [server]() {
         lantern_kit::Platform               platform;
         ServerAccountActivity::SignOutReply reply;
-        switch (lantern_kit::sign_out(current(server), platform.env(), platform.store(), &reply.detail)) {
-            case lantern_kit::SignedOut::Everywhere: reply.how = ServerAccountActivity::SignedOut::EVERYWHERE; break;
+        const lantern_kit::Server           now = current(server);
+        lantern_kit::Sharing::forget(now.uid);   // nothing more is sent from now on
+        switch (lantern_kit::sign_out(now, platform.env(), platform.store(), &reply.detail)) {
+            case lantern_kit::SignedOut::Everywhere:
+                // The access withdrawn, the server erased what it shared.
+                lantern_kit::Sharing::erased(now.uid);
+                reply.how = ServerAccountActivity::SignedOut::EVERYWHERE;
+                break;
             case lantern_kit::SignedOut::HereOnly: reply.how = ServerAccountActivity::SignedOut::HERE_ONLY; break;
             case lantern_kit::SignedOut::Failed: reply.how = ServerAccountActivity::SignedOut::FAILED; break;
         }
@@ -170,34 +180,29 @@ void sign_in_again(const lantern_kit::Server& server, Changed changed, std::func
     });
 }
 
-void leave(const lantern_kit::Server& server, std::function<void()> after)
+void leave(const lantern_kit::Server& server, After after)
 {
     const lantern_kit::Server now = current(server);
     if (now.uid.empty()) {
         klog::debug("account", "leave: not signed in, nothing to tell the server");
-        return after();
+        return after(true);
     }
+    if (s_leaving) return ui::notify(kit_text::str("account/signing_out"));
     klog::info("account", "leaving a server: signing out first");
-    auto* line = new aurore::Label();
-    line->setText(" ");
-    aurore::Dialog* dialog = ui::dialog(kit_text::str("account/signing_out"), line);
-    dialog->setCancelable(false);
-    dialog->open();
-    ui::in_background("Sign out", [now, dialog, after = std::move(after)]() {
-        lantern_kit::Platform        platform;
-        std::string                  why;
-        const lantern_kit::SignedOut how = lantern_kit::sign_out(now, platform.env(), platform.store(), &why);
-        aurore::sync([now, dialog, after, how, why]() {
-            dialog->close([now, after, how, why]() {
-                if (how == lantern_kit::SignedOut::Failed) return ui::error(kit_text::str("account/sign_out_failed"), why);
-                pairing_flow::forget(now);
-                library_flow::forget(now.id);
-                after();
-                if (how == lantern_kit::SignedOut::HereOnly)
-                    ui::notice("alert", ui::Check::Warn, kit_text::str("account/signed_out_here"), kit_text::str("account/signed_out_here_text"));
-            });
-        });
+    s_leaving = true;
+    lantern_sign_in_flow::leave(now, [now, after = std::move(after)](bool left) {
+        s_leaving = false;
+        if (left) {
+            pairing_flow::forget(now);
+            library_flow::forget(now.id);
+        }
+        after(left);
     });
+}
+
+bool leaving()
+{
+    return s_leaving;
 }
 
 }   // namespace account_flow

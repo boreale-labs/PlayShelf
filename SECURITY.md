@@ -31,6 +31,9 @@ The latest release. Fixes are not backported. While no release is out, `main`.
   user's agreement or readable by the server; a server's address, an access, a key or the
   recovery phrase reaching a backup, a log, the diagnostic report or an upload; a damaged or
   forged backup changing anything on the console.
+- **Sharing with a server** (*Preferences › Sharing with the server*) — anything sent before the
+  user's agreement, or after it was withdrawn; a serial number, a file's name, a user of the
+  console or when somebody plays reaching the server.
 - **Installs** — a package written to the wrong place, or a damaged package left installed
   after a failed or cancelled download.
 - **Updates** — anything that makes Pulka trust an update that did not come from this

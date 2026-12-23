@@ -18,6 +18,7 @@
 #include "action/install_flow.hpp"
 #include "action/library_flow.hpp"
 #include "action/server_messages_flow.hpp"
+#include "action/server_sharing_flow.hpp"
 #include "action/services_flow.hpp"
 #include "activity/tabs.hpp"
 #include "tab/catalogue_tab.hpp"
@@ -62,7 +63,7 @@ bool can(const Server& server, const Button& b)
                 case Button::Screen::DOWNLOADS: return true;
                 case Button::Screen::REQUESTS: return data && data->fetch.requests;
                 case Button::Screen::ACCOUNT: return data && data->fetch.account;
-                case Button::Screen::TELEMETRY: return false;   // Pulka shares nothing with a server
+                case Button::Screen::TELEMETRY: return server_sharing_flow::offered_by(server);
             }
             return false;
         default: return false;   // the kit's own: an answer, a link
@@ -105,7 +106,7 @@ void press(const Server& server, const Button& b)
                     if (data) services_flow::requests(data);
                     return;
                 case Button::Screen::ACCOUNT: return account_flow::open(server);
-                case Button::Screen::TELEMETRY: return;
+                case Button::Screen::TELEMETRY: return server_sharing_flow::open(server);
             }
             return;
         default: return;
@@ -143,6 +144,7 @@ void start()
                                                    })
                                                  : nullptr);
     };
+    app.stop_targeting = [](const Server& server) { server_sharing_flow::open(server); };
     // The bell says it once for the account, the backups and the messages (activity/insight_notices).
     app.tell_again = false;
     server_messages_flow::start(std::move(app));

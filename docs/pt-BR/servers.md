@@ -1,11 +1,11 @@
-<!-- translated from docs/servers.md, sha256 50ed6be1a85b -->
+<!-- translated from docs/servers.md, sha256 9b520460e2bb -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você mesmo mantém, em um computador ou um NAS, e que fale [Lantern](https://lantern.boreale.dev): ele lê o catálogo do servidor e depois baixa os pacotes dele, cada um conferido com o tamanho e o SHA-256 que o servidor anunciou. Até 16 servidores podem ser guardados, cada um com o seu endereço.
 
 Lantern é o único protocolo que o Pulka fala. Um servidor que fale outro (AeroFoil, Ownfoil, um índice JSON, o do Tinfoil) precisa de uma ponte que o sirva como Lantern: [lantern-bridge](https://github.com/boreale-labs/lantern-bridge).
 
-O Pulka não envia nenhum identificador do console a um servidor.
+O Pulka nunca envia a um servidor o número de série do console, e não diz nada do que há nele sem você concordar (*Compartilhamento com o servidor*, mais abaixo).
 
 ## Adicionar um servidor
 
@@ -49,6 +49,12 @@ Quando o servidor oferece isso e quem o administra ativou, **Backups criptografa
 Na primeira vez, o Pulka pede o seu acordo e mostra uma **frase de recuperação** para anotar no papel; três dos grupos dela são pedidos de novo. Sem ela, e sem um console que ainda a tenha, ninguém consegue abrir esses backups. É a mesma para todos os homebrews Boréale do console: se o PlayGuard já tiver uma, não há nada novo para anotar. Depois sai no máximo um por dia, ao iniciar o Pulka quando algo mudou, ou na hora com *Fazer backup agora*. O sino avisa se o servidor recusar um.
 
 Restaurar um substitui as configurações do Pulka, a lista de desejos e os jogos para não sugerir; os servidores ficam como estão. Um backup que não abre por inteiro, ou feito por um Pulka mais recente, não muda nada. Em outro console, a frase de recuperação abre os backups. *Parar os backups* pergunta se você quer manter ou apagar os do servidor.
+
+## Compartilhamento com o servidor
+
+Quando quem administra o servidor pergunta o que há no seu console, uma única tela diz isso depois de você entrar, ou ao abrir o Pulka: o que o console enviaria, o que o servidor faz com isso e por quanto tempo, e depois **Ativar tudo**, **Escolher** ou **Não, obrigado**. Nada sai antes de você concordar, e com um servidor que não pergunta nada é proposto. O Pulka pode dizer o sistema (a versão, o modelo do console, o Atmosphère e o agente Boréale), os jogos, atualizações e conteúdos adicionais instalados com as versões, os homebrews do cartão SD pelo nome e pela versão que dão a si mesmos, e quais mensagens você viu. Nunca o número de série, quem joga, quando nem por quanto tempo, o nome de um arquivo ou o espaço livre. O servidor conhece o console pelo nome que você deu ao entrar e por um identificador sorteado só para aquele servidor. Guardar um histórico do console e contar seus jogos nos rankings têm cada um a sua linha: *Escolher* deixa de fora o que você não quer.
+
+Depois, o Pulka envia isso uma vez por dia, no máximo, e após uma mudança; nunca sozinho enquanto um jogo está aberto. **Compartilhamento com o servidor** (*Preferências*, ou o botão **Servidor** do *Catálogo*) mostra o que está ativo e para uma coisa ou tudo: o que você desliga é apagado do servidor. Sair da conta, excluir o servidor ou mudar o endereço também apaga tudo lá, e mantém seus backups criptografados. Se nessa hora o servidor não puder ser acessado, o Pulka avisa: remova este console da sua conta lá, e o que ele compartilhava vai junto.
 
 ## O que um servidor oferece
 

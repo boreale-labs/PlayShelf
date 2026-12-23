@@ -244,6 +244,13 @@
         "off": "Turned off"
       }
     },
+    "sharing": {
+      "label": "What the demo server asks the console to share",
+      "options": {
+        "": "Nothing",
+        "on": "Everything a console may share"
+      }
+    },
     "messages": {
       "label": "Messages of the demo server",
       "options": {

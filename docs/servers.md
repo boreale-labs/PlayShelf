@@ -4,7 +4,7 @@ Pulka installs from a library server you run yourself, on a computer or a NAS, t
 
 Lantern is the only protocol Pulka speaks. A server that speaks another one (AeroFoil, Ownfoil, a JSON index, Tinfoil's) needs a bridge that serves it as Lantern: [lantern-bridge](https://github.com/boreale-labs/lantern-bridge).
 
-Pulka sends no identifier of the console to a server.
+Pulka never sends the console's serial number to a server, and says nothing of what is on the console unless you agree (*Sharing with the server*, below).
 
 ## Adding a server
 
@@ -48,6 +48,12 @@ When the server offers it and the people who run it turned it on, **Encrypted ba
 The first time, Pulka asks for your agreement and shows a **recovery phrase** to write on paper; three of its groups are asked for again. Without it, and without a console that still holds it, nobody can open these backups. It is the same one for all the Boréale homebrews of the console: with PlayGuard's already there, nothing new is written down. Then one leaves a day at most, when Pulka starts and something changed, or at once with *Back up now*. One the server refuses is told in the bell.
 
 Restoring one replaces Pulka's settings, the wishlist and the games not to suggest; the servers stay as they are. A backup that does not open whole, or that a newer Pulka made, changes nothing. On another console, the recovery phrase opens them. *Stop the backups* asks whether to keep or erase those on the server.
+
+## Sharing with the server
+
+When the people who run the server ask what your console has, one screen says it once you are signed in, or as Pulka starts: what the console would send, what the server does with it and for how long, then **Turn it all on**, **Choose** or **No thanks**. Nothing leaves before you agree, and nothing is proposed by a server that does not ask. Pulka can say the system (its version, the console's model, Atmosphère and the Boréale agent), the games, updates and add-ons installed and their versions, the homebrew on the SD card by the name and version it gives itself, and which messages you saw. Never the serial number, who plays, when or how long, a file's name, or the room left. The server knows the console by the name you gave it at sign-in and by an id drawn at random for that server alone. Keeping a history of the console and counting your games in the rankings are lines of their own: *Choose* leaves out what you do not want.
+
+Then Pulka sends it once a day at most, and after a change; never by itself while a game is open. **Sharing with the server** (*Preferences*, or the *Catalogue*'s **Server** pill) shows what is on, and stops one thing or all of it: what you turn off is erased from the server. Signing out, deleting the server or changing its address erases all of it there too, and keeps your encrypted backups. When the server cannot be reached then, Pulka says so: remove this console from your account there, and what it shared goes with it.
 
 ## What a server offers
 
