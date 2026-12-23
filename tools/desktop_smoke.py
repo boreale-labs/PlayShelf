@@ -40,6 +40,10 @@ The "hiddentabs" scenario starts with Library and About hidden (Start on: Librar
 the arrows skipping them, then Preferences › Tabs in the sidebar showing Library again and hiding Catalogue at once, each
 change in the journal.
 
+The "horizon" scenario starts in the Horizon look (Preferences › Appearance): Home on the shore, its lists, a game's page and
+what is taken of it, the games, the downloads paused, every tab in the sheet ＋ opens, Preferences on its own screen, then
+Boréale, which brings the sidebar back.
+
 The "sheet" scenario opens a game the demo server has a title sheet for (SPEC.md § 7): its page with the server's banner, short text and
 the room it takes once installed, its Details tab with its age ratings, another game's Updates tab with the version names.
 
@@ -109,7 +113,8 @@ SERVER_BACKUP = SCENARIO == "server_backup"
 SERVER_SHARING = SCENARIO == "server_sharing"
 SERVER_CHARTS = SCENARIO == "server_charts"
 SHEET = SCENARIO == "sheet"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account", "messages", "server_backup", "server_sharing", "server_charts"):
+HORIZON = SCENARIO == "horizon"
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account", "messages", "server_backup", "server_sharing", "server_charts", "horizon"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -154,6 +159,11 @@ if JOURNAL:
 if HIDDENTABS:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         '{"schema": 1, "hidden_tabs": ["library", "about"], "start_tab": "library"}\n')
+
+# The "horizon" scenario: the look with its places over a landscape.
+if HORIZON:
+    open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
+        '{"schema": 1, "look_extra": {"schema": 1, "values": {"kit/appearance": "horizon"}}}\n')
 
 def nro(name, version):
     """A program of the SD card that names itself, as the Homebrew Menu reads it."""
@@ -232,6 +242,8 @@ else:
     env.setdefault("PULKA_SIM_NO_ATLAS", "1")
 # The demo's server at once (docs/contributing/simulator.md): every icon of
 # the Catalogue there for its screenshot.
+if HORIZON:
+    env.setdefault("PULKA_SIM_SPEED", "40")   # slow enough for a download to be seen, and paused
 env.setdefault("PULKA_SIM_SPEED", "0")
 if LOADING:
     env["PULKA_SIM_HOLD_LOADING"] = "1"
@@ -600,6 +612,7 @@ JOURNAL_BUDGET = {
     "server_backup": (400, 28000, None, None),
     "server_sharing": (400, 28000, None, None),
     "server_charts": (300, 20000, None, None),
+    "horizon": (300, 20000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -740,6 +753,55 @@ if JOURNAL:
     if len(made) != 1 or not made[0].endswith(".pdf") or open(os.path.join(exports, made[0]), "rb").read(5) != b"%PDF-":
         fail(f"the journal was not exported as a PDF in exports/: {made}")
     key("Escape")
+    finish()
+
+if HORIZON:
+    time.sleep(2.5)              # the demo's pictures come
+    shot("01_home")              # the first game's own picture is the sky
+    key("Right")
+    shot("02_next_game")
+    key("Down")                  # the list after: for you
+    shot("03_for_you")
+    key("Up")
+    key("Return")                # A: its page
+    time.sleep(1)
+    shot("04_game")
+    key("Down")                  # into what is to install
+    key("Return")                # the first line left out
+    shot("05_line_left_out")
+    key("Return")
+    key("Escape")
+    key("r")                     # R: the games
+    time.sleep(1.2)
+    shot("06_games")
+    key("Right", 2)
+    key("x")                     # X: what this one lacks is asked for
+    key("Down")
+    key("x")
+    shot("07_games_asked")
+    key("r")                     # the downloads
+    time.sleep(1.5)
+    shot("08_downloads")
+    key("x")                     # X: all paused
+    time.sleep(1)
+    shot("09_paused")
+    key("Escape")                # B: Home
+    shot("10_back")
+    key("p")                     # every tab in a sheet
+    shot("11_all_tabs")
+    key("Down", 5)               # Preferences, on its own screen
+    key("Return")
+    time.sleep(1)
+    shot("12_preferences")
+    go_to("Appearance")
+    key("Return")
+    key("Up", 2)                 # its choices: Boréale, two above Horizon
+    key("Return")
+    time.sleep(2)                # every screen made again
+    shot("13_sidebar")
+    for needle in ("shore: list 'like'", "shore page shown:", "line 0 left out", "line 0 taken", "thing(s) to get of", "shore: pause all", "everything:"):
+        if not logged(needle):
+            fail(f"the log has no line for: {needle}")
     finish()
 
 if HIDDENTABS:
