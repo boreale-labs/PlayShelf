@@ -59,6 +59,9 @@ SERVER_MENU = (72, 646)
 SAVES_LIST = (300, 646)
 SAVES_SHEET = (154, 646)
 TRIES = 3
+# The demo server's answers, read on a thread that shares the processor with
+# SwiftShader: past a minute on a slow machine of the CI, four pages at once.
+ANSWER_S = 180
 # Where the wrong screens are kept (web.yml gives them back when it fails).
 WRONG = "shots-wrong"
 # The sidebar's icons, closed: the middle of each tab's on the canvas.
@@ -99,7 +102,7 @@ def logged(page, text, seconds):
     return False
 
 
-def waited(page, there, seconds=60):
+def waited(page, there, seconds=ANSWER_S):
     """Waits for `there(page)`, and says whether it came."""
     end = time.time() + seconds
     while not there(page):
@@ -145,7 +148,7 @@ def rail(page):
     return marked[0][0]
 
 
-def sheet(page, edges, seconds=60):
+def sheet(page, edges, seconds=ANSWER_S):
     """Waits for the sheet whose top and bottom are at `edges`, and says
     whether it came: not the box that waits for the server, which A closes,
     nor a sheet with fewer lines, which is shorter. Read to the right of the
@@ -229,7 +232,7 @@ def take(browser, base, lang, theme, out):
         # The server's menu, its line about the saves, then the third game that has some;
         # back to the menu's button. The menu does not change while it is open: on a slow
         # machine, opened again until the server has answered.
-        end = time.time() + 60
+        end = time.time() + ANSWER_S
         press(page, "a")
         while not sheet(page, SERVER_MENU, 2):
             if time.time() > end:
