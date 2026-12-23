@@ -38,7 +38,7 @@
   "f_security_title": "Standaard veilig",
   "f_security_text": "Alleen HTTPS, certificaten altijd gecontroleerd; een server op je netwerk met een eigen certificaat wordt vertrouwd zodra je de sleutel hebt vergeleken; wachtwoorden verzegeld voor de console; niets van een andere console in je netwerk voordat je die vertrouwt, en geen uitwisseling zolang het ouderlijk toezicht communicatie met anderen beperkt.",
   "f_home_title": "Hoe je games ervoor staan",
-  "f_home_text": "‘{{app:tabs/home}}’: de updates die je servers hebben voor de games van de console, de games die je onlangs speelde, suggesties elk met hun reden, populaire games en trends, een verlanglijst, de ruimte op de SD-kaart en een bel voor wat er te doen is.",
+  "f_home_text": "‘{{app:tabs/home}}’: de updates die je servers hebben voor de games van de console, de games die je onlangs speelde, suggesties elk met hun reden, de bekendste games en trends, een verlanglijst, de ruimte op de SD-kaart en een bel voor wat er te doen is.",
   "f_lan_title": "Gevonden op je netwerk",
   "f_lan_text": "‘{{app:library/discover}}’ toont de Lantern-servers op je netwerk; een server kan een adres thuis hebben en een via internet.",
   "f_services_title": "Meer van een Lantern-server",
