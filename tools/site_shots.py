@@ -37,9 +37,10 @@ LIVE = {
     "library": "tab=library&rec=w20.right",
     "sign_in": "tab=catalogue&sign_in=pending&rec=w50.right.a",
 }
-# The screens filmed too, from the moment of their picture: how many seconds are
-# recorded, what is pressed when, from when and how many times faster the clip
-# plays them, and how long it stays on the last picture.
+# The screens filmed too (site/assets/clips/), from the moment of their
+# picture: how many seconds are recorded, what is pressed when, from when and
+# how many times faster the clip plays them, and how long it stays on the last
+# picture.
 CLIPS = {
     # The downloads taken up again where they were, until the next one starts:
     # the wait on their slow network shortened.
