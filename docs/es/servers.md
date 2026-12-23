@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 2ddde7abc500 -->
+<!-- translated from docs/servers.md, sha256 50ed6be1a85b -->
 # Servidores de biblioteca
 
 Pulka instala desde un servidor de biblioteca que gestionas tú, en un ordenador o un NAS, y que hable [Lantern](https://lantern.boreale.dev): lee el catálogo del servidor y después descarga de él los paquetes, cada uno comprobado con el tamaño y el SHA-256 que el servidor anunció. Se pueden guardar hasta 16 servidores, cada uno con su propia dirección.
@@ -40,7 +40,15 @@ El token y la clave se guardan en `sd:/config/pulka/lantern.json`, sellados para
 
 **Mensajes**, en el mismo botón cuando el servidor los acepta, sirve para escribir a quienes lo gestionan y leer sus respuestas y anuncios. La campana avisa cuando hay alguno por leer, y la pantalla busca nuevos cada 45 segundos mientras está abierta. Son texto simple: nada de lo que contienen abre ni instala nada. Un mensaje que no se pudo enviar se queda en la pantalla con el motivo, para enviarlo de nuevo o cambiarlo; quitar uno solo lo elimina de tu vista. Si esta consola aún no puede leerlos, la campana y la pantalla ofrecen **Iniciar sesión de nuevo**. *Mi cuenta* también está en *Preferencias*, una vez iniciada la sesión.
 
-**Sesión iniciada antes.** Al iniciar sesión, Pulka pide al servidor el catálogo, los trucos, las partidas guardadas, las peticiones, la cuenta y los mensajes; el servidor concede lo que tiene y lo que aceptas. Pulka también pide poder guardar allí copias de seguridad cifradas, algo que todavía no hace. Un acceso no gana derechos después. Una consola que inició sesión antes de que Pulka pidiera la cuenta sigue funcionando como antes, y la campana ofrece **Iniciar sesión de nuevo** para verla; si no lo haces, nada más cambia. Una vez iniciada la sesión de nuevo, su acceso anterior se retira del servidor.
+**Sesión iniciada antes.** Al iniciar sesión, Pulka pide al servidor el catálogo, los trucos, las partidas guardadas, las peticiones, la cuenta y los mensajes; el servidor concede lo que tiene y lo que aceptas. Pulka también pide poder guardar allí sus propias copias cifradas (más abajo). Un acceso no gana derechos después. Una consola que inició sesión antes de que Pulka pidiera la cuenta sigue funcionando como antes, y la campana ofrece **Iniciar sesión de nuevo** para verla; si no lo haces, nada más cambia. Una vez iniciada la sesión de nuevo, su acceso anterior se retira del servidor. Lo mismo vale para las copias: una consola que inició sesión antes de que Pulka las pidiera vuelve a iniciarla una sola vez.
+
+## Copias cifradas de Pulka
+
+Cuando el servidor lo ofrece y quien lo gestiona lo ha activado, **Copias cifradas** (*Preferencias*, o el botón **Servidor** del *Catálogo*) guarda allí una copia de Pulka: sus ajustes, tu lista de deseos y los juegos que no quieres que se te sugieran. Se cifra en la consola antes de salir: el servidor no puede leerla. Nunca incluye tus servidores ni sus accesos, ninguna clave, ni las direcciones que escribiste (bases de títulos, servidores de hora).
+
+La primera vez, Pulka pide tu consentimiento y muestra una **frase de recuperación** para anotarla en papel; vuelve a pedir tres de sus grupos. Sin ella, y sin una consola que todavía la tenga, nadie puede abrir estas copias. Es la misma para todos los homebrews Boréale de la consola: si PlayGuard ya tiene una, no hay nada nuevo que anotar. Después sale una al día como máximo, al iniciar Pulka si algo ha cambiado, o enseguida con *Hacer una copia ahora*. La campana avisa si el servidor rechaza una.
+
+Restaurar una sustituye los ajustes de Pulka, la lista de deseos y los juegos que no sugerir; los servidores se quedan como están. Una copia que no se abre entera, o hecha por un Pulka más reciente, no cambia nada. En otra consola, la frase de recuperación las abre. *Detener las copias* pregunta si conservar o borrar las del servidor.
 
 ## Qué ofrece un servidor
 

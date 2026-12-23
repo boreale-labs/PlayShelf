@@ -235,6 +235,15 @@
         "early": "Conectado por uma versão anterior"
       }
     },
+    "backups": {
+      "label": "Backups criptografados no servidor de demonstração",
+      "options": {
+        "": "Aceitos",
+        "old": "Conectado por uma versão anterior",
+        "closed": "Nenhum novo",
+        "off": "Desativados"
+      }
+    },
     "messages": {
       "label": "Mensagens do servidor de demonstração",
       "options": {

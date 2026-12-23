@@ -19,6 +19,7 @@
 #include "action/not_interested.hpp"
 #include "action/ntp_pick_flow.hpp"
 #include "action/registry.hpp"
+#include "action/server_backup_flow.hpp"
 #include "action/sidebar_logic.hpp"
 #include "activity/main_activity.hpp"
 #include "activity/tabs.hpp"
@@ -42,6 +43,7 @@
 #include "util/paths.hpp"
 #include "util/perf.hpp"
 #include "util/splice.hpp"
+#include "view/server_card.hpp"
 
 using namespace aurore::literals;
 
@@ -261,6 +263,11 @@ PreferencesTab::PreferencesTab()
     // The account on each server signed in to, the Catalogue's "My account" too.
     account->registerClickAction([](aurore::View*) {
         account_flow::choose();
+        return true;
+    });
+    // Pulka's own encrypted backups on a Lantern server.
+    backups->registerClickAction([](aurore::View*) {
+        server_backup_flow::choose();
         return true;
     });
     // How downloads run: the connections of one,
@@ -487,7 +494,7 @@ PreferencesTab::PreferencesTab()
     this->list.tiles(tiles, false);
     lines.insert(lines.end(), {
         { "pf_tab_library", "shelf" }, { "pf_tab_catalogue", "server" }, { "pf_tab_downloads", "download" }, { "pf_tab_about", "info" },
-        { "pf_link_publish", "upload" }, { "pf_agent", "server" }, { "pf_agent_ntp", "globe" }, { "pf_link_conf", "globe" }, { "pf_account", "user" },
+        { "pf_link_publish", "upload" }, { "pf_agent", "server" }, { "pf_agent_ntp", "globe" }, { "pf_link_conf", "globe" }, { "pf_account", "user" }, { "pf_backups", "lock" },
         { "pf_saves_before_update", "save" }, { "pf_sd_launcher", "folder" }, { "pf_deposit", "folder" }, { "pf_nup_split", "list" }, { "pf_share_files", "upload" }, { "pf_comm", "lock" }, { "pf_peer_key", "key" }, { "pf_peers", "list" }, { "pf_compression", "save" }, { "pf_connections", "server" },
         { "pf_prefetch", "folder" }, { "pf_screen_off", "eye" },
         { "pf_titledb", "shelf" }, { "pf_title_sources", "list" }, { "pf_nlib_api", "globe" },
@@ -664,6 +671,19 @@ void PreferencesTab::show_account()
     account->setVisibility(names.empty() ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
 }
 
+void PreferencesTab::show_backups()
+{
+    const std::vector<lantern_kit::Server> servers = server_backup_flow::offering();
+    const bool    again = std::ranges::any_of(servers, server_backup_flow::again);
+    const int64_t last  = server_backup_flow::last();
+    const auto    shown = servers.empty() ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE;
+    klog::verbose("prefs", "backups row: {} server(s), to sign in again {}, last {}", servers.size(), again, last);
+    backups->setDetailText(again ? kit_text::str("account/again") : last ? server_card::ago(last) : "");
+    backups->detail->setThemeColor("textColor", again ? "cadran/amber" : "cadran/text2");
+    backups->setVisibility(shown);
+    backups_note->setVisibility(shown);
+}
+
 void PreferencesTab::show_share()
 {
     const std::string key    = peer_flow::identity();
@@ -744,6 +764,7 @@ void PreferencesTab::refresh()
     this->show_agent_ntp();
     this->show_link_conf();
     this->show_account();
+    this->show_backups();
     saves_before_update->setOn(cfg.saves_before_update, false);
     sd_launcher->setOn(cfg.sd_launcher, false);
     deposit->setDetailText(lantern_app::resolve_deposit(cfg.deposit_dir, sys_capable(SysCap_Installer)));

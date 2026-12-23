@@ -3,7 +3,6 @@
 #include "kit_text.hpp"
 
 #include <algorithm>
-#include <atomic>
 #include <chrono>
 #include <format>
 #include <aurore.hpp>
@@ -13,6 +12,7 @@
 
 #include "action/download_flow.hpp"
 #include "action/download_job.hpp"
+#include "action/lantern_find_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/open_in_flow.hpp"
 #include "action/pairing_flow.hpp"
@@ -24,7 +24,6 @@
 #include "lantern_app/catalog_map.hpp"
 #include "lantern_app/fetch.hpp"
 #include "lantern_app/sd_fs.hpp"
-#include "lantern_kit/discovery.hpp"
 #include "lantern_kit/platform.hpp"
 #include "lantern_kit/servers.hpp"
 #include "lantern_kit/system.hpp"
@@ -283,48 +282,13 @@ void discover(const std::function<void(const std::string&)>& saved)
         klog::info("library", "discovery refused: read-only mode");
         return;
     }
-    klog::info("library", "discovery of servers on the network starts");
-    auto          cancel = std::make_shared<std::atomic<bool>>(false);
-    aurore::Dialog* dialog = ui::dialog("pulka/library/discovering"_i18n);
-    ui::add_cancel(dialog, [cancel]() { *cancel = true; });
-    dialog->open();
-    ui::in_background("discovery", [cancel, dialog, saved]() {
-        std::string why;
-        std::vector<lantern_kit::Found> found;
-        if (auto socket = lantern_kit::BroadcastSocket::open()) found = lantern_kit::discover(*socket, lantern_kit::directed_broadcast().value_or(""));
-        else why = lantern_kit::describe(socket.error());
-        klog::debug("library", "discovery: {} server(s) found{}", found.size(),
-                    why.empty() ? "" : ", socket failed: " + why);
-        aurore::sync([cancel, dialog, saved, found, why]() {
-            if (*cancel) {
-                klog::info("library", "discovery cancelled");
-                return;   // the dialog is closed already
-            }
-            dialog->close();
-            if (found.empty()) {
-                if (!why.empty()) klog::warn("library", "discovery failed: {}", why);
-                else klog::info("library", "discovery: no server found");
-                if (!why.empty()) ui::error("pulka/library/discover_failed"_i18n, why);
-                else ui::info("pulka/library/discover_none"_i18n);
-                return;
-            }
-            klog::info("library", "discovery: {} server(s) found", found.size());
-            std::vector<std::string> names, details, icons;
-            for (const lantern_kit::Found& d : found) {
-                names.push_back(d.name.empty() ? text::short_url(d.url) : d.name);
-                details.push_back(text::short_url(d.url));
-                icons.emplace_back("server");
-            }
-            ui::pick("pulka/library/discover_pick"_i18n, names, 0, [found, saved](int i) {
-                const lantern_kit::Found& d = found[(size_t)i];
-                klog::info("library", "discovered server {} of {} picked", i + 1, found.size());
-                lantern_kit::Server           s;
-                s.id = lantern_kit::new_server_id();
-                s.name = d.name;
-                s.lan_url = d.url;
-                open_editor(s, true, saved);
-            }, false, details, icons);
-        });
+    lantern_find_flow::find([saved](const lantern_find_flow::Picked& picked) {
+        klog::info("library", "a server found on the network picked");
+        lantern_kit::Server s;
+        s.id      = lantern_kit::new_server_id();
+        s.name    = picked.name;
+        s.lan_url = picked.url;
+        open_editor(s, true, saved);
     });
 }
 

@@ -41,6 +41,7 @@ It is built on the same technical base and the same *Cadran* look as [PlayGuard]
 - 📤 **Lists to keep** — the library, what is to get, the wishlist and the homebrew installed, exported to the SD card as CSV, JSON, XLSX or PDF.
 - 📦 **NUP packages** — for a Switch 2 launcher: downloaded to `/Games/` on the SD card (in parts on a FAT32 card, one file on exFAT, the card's file system detected; checked, resumed where it stopped), never installed.
 - 🧩 **More from a Lantern server** — cheats, copies of your saves, a request for a game, your account there with its devices and its recent activity, and messages with the people who run it.
+- 🔐 **Encrypted backups** — Pulka's settings and your wishlist, one a day at most, on a Lantern server that cannot read them.
 - 🗂️ **Names and icons offline** — a title database on the SD card, each pack checked.
 - 🔔 **Updates itself** — and tells you what is to do.
 - 🌍 **Everywhere** — every console language, the Cadran look, light and dark themes.

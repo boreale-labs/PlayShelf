@@ -66,6 +66,7 @@
 #include "bl_hosver.h"
 #include "action/insights.hpp"
 #include "action/newer_files.hpp"
+#include "action/server_backup_flow.hpp"
 #include "activity/insight_notices.hpp"
 #include "tab/about_tab.hpp"
 #include "tab/catalogue_tab.hpp"
@@ -266,6 +267,7 @@ void show_first(aurore::Activity* first)
     log_prune_flow::run();  // the reports and crashes past the limits of About › Help & diagnostics
     mark_step(StartupStep_FirstScreen, "FirstScreen");
     rollback_flow::started();   // this build starts: nothing to go back from
+    server_backup_flow::start();   // Pulka's own backup of the day, on the server the user agreed to
     remove_former_app();
     aurore::Logger::info("start-up: first screen ready after {} ms", startup_elapsed_ms(StartupStep_Main, StartupStep_FirstScreen));
 }

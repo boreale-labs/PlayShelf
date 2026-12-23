@@ -54,7 +54,7 @@
   "more_title": "雪橇上还有这些",
   "more_text": "游戏就位之后，还有什么随之而来。",
   "more_saves": "存档和金手指",
-  "more_saves_text": "Lantern 服务器可以保存你的存档副本并还给你，也可以提供 Atmosphère 读取的金手指。",
+  "more_saves_text": "Lantern 服务器可以保存你的存档副本并还给你，也可以提供 Atmosphère 读取的金手指。它还可以保存 Pulka 自己的设置和愿望单，加密后只有你能读取。",
   "more_homebrew": "自制软件",
   "more_homebrew_text": "服务器上的自制软件也能像游戏一样安装和更新。Pulka 也会更新自己。",
   "more_ha": "Home Assistant",

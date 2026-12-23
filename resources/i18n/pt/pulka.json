@@ -26,10 +26,6 @@
         "edit_server": "Alterar este servidor",
         "about_server": "Acerca deste servidor",
         "discover": "Procurar nesta rede",
-        "discovering": "A procurar servidores Lantern nesta rede…",
-        "discover_none": "Nenhum servidor Lantern respondeu nesta rede. Está ligado e na mesma rede que a consola? Também pode introduzir o endereço.",
-        "discover_failed": "Não foi possível pesquisar esta rede",
-        "discover_pick": "Servidores nesta rede",
         "server": "Servidor",
         "kind": "Mostrar",
         "kind_games": "Jogos",
@@ -81,8 +77,6 @@
         "save": "Guardar",
         "delete": "Eliminar este servidor",
         "delete_body": "Eliminar {}? Esta consola esquece o emparelhamento com ele.",
-        "url_header": "O endereço do servidor (https://…)",
-        "https_only": "Este não é um endereço https://. O Pulka só fala com um servidor através de uma ligação segura.",
         "need_address": "Pelo menos um endereço https://, nesta rede ou pela Internet.",
         "too_many": "16 servidores no máximo: elimine um primeiro.",
         "save_failed": "Não foi possível guardar os servidores",
@@ -343,6 +337,14 @@
     "quick": {
         "hint": "Idioma e tema"
     },
+    "backup": {
+        "title": "Cópias encriptadas",
+        "note": "Encriptada nesta consola antes de sair: o servidor não a consegue ler. Depois de aceitar, o Pulka envia no máximo uma por dia, quando algo mudou. Nunca inclui os seus servidores nem os respetivos acessos.",
+        "what": "definições, lista de desejos e jogos a não sugerir",
+        "newer": "Esta cópia é de uma versão mais recente do Pulka. Atualize o Pulka para a restaurar. Nada foi alterado.",
+        "newer_files": "Há ficheiros nesta consola de uma versão mais recente do Pulka. Atualize primeiro o Pulka.",
+        "not_written": "Não foi possível escrever no cartão SD. Nada foi alterado."
+    },
     "notices": {
         "newer_files": "Ficheiros de um Pulka mais recente",
         "newer_files_detail": "Deixados como estão, sem serem lidos: {}. Atualize o Pulka para os usar.",
@@ -362,6 +364,8 @@
         "messages": "Mensagens por ler em {}",
         "messages_again": "Inicie sessão de novo em {} para ler as mensagens",
         "messages_again_detail": "Esta consola ainda não pode ler nem escrever mensagens no servidor. Tudo o resto funciona como antes, mesmo que não o faça.",
+        "backups_again": "Inicie sessão de novo em {} para guardar lá cópias do Pulka",
+        "backups_again_detail": "Este servidor pode guardar cópias encriptadas das suas definições e da sua lista de desejos. Esta consola iniciou sessão antes de o Pulka pedir essa permissão: basta iniciar sessão de novo uma vez. Tudo o resto funciona como antes, mesmo que não o faça.",
         "storage": "O cartão SD está quase cheio",
         "make_room": "Libertar espaço",
         "downloads_done_one": "Uma transferência foi instalada",

@@ -71,7 +71,10 @@ void changed_to(const lantern_kit::Server& server, const Changed& changed, bool 
     if (changed) return changed(signed_in);
     if (!signed_in) return;
     // Nobody is there to read it again.
-    library_flow::load(current(server), [](const std::shared_ptr<const library_flow::Loaded>&, const std::string&) { insights::refresh(); });
+    library_flow::load(current(server), [](const std::shared_ptr<const library_flow::Loaded>&, const std::string&) {
+        insights::refresh();
+        ui::refresh_shown_tab();
+    });
 }
 
 // A game the server gave only the title id of, by its name in its catalogue
@@ -216,11 +219,13 @@ void open_server(const lantern_kit::Server& server, Changed changed)
     aurore::Application::pushActivity(new ServerInfoActivity(std::move(service)));
 }
 
-void sign_in_again(const lantern_kit::Server& server, Changed changed)
+void sign_in_again(const lantern_kit::Server& server, Changed changed, std::function<void()> then)
 {
     klog::info("account", "signing in again asked");
-    pairing_flow::start(current(server), [server, changed](bool signed_in) {
-        if (signed_in) changed_to(server, changed, true);
+    pairing_flow::start(current(server), [server, changed, then](bool signed_in) {
+        if (!signed_in) return;
+        changed_to(server, changed, true);
+        if (then) then();
     });
 }
 

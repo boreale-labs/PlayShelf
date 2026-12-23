@@ -13,6 +13,7 @@
 #include "lantern_app/catalog_map.hpp"
 #include "lantern_kit/session.hpp"
 #include "library/catalog.hpp"
+#include "util/app_backup.hpp"
 
 namespace lantern_app
 {
@@ -33,6 +34,7 @@ struct Fetched
     bool            messages_again = false;  // they could (may_gain_messages)
     int             unread = 0;              // the messages not read
     std::string     newest_message;          // the id of the last one, "" for none
+    app_backup::Offer app_backups = app_backup::Offer::NONE;   // Pulka's own backups there (§ 9.5)
     std::vector<ServerTitle> titles;   // its sheets for the games of the catalogue (the first MAX_SHEETS)
 };
 

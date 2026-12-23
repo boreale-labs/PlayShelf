@@ -235,6 +235,15 @@
         "early": "Sessão iniciada por uma versão anterior"
       }
     },
+    "backups": {
+      "label": "Cópias encriptadas no servidor de demonstração",
+      "options": {
+        "": "Aceites",
+        "old": "Sessão iniciada por uma versão anterior",
+        "closed": "Nenhuma nova",
+        "off": "Desativadas"
+      }
+    },
     "messages": {
       "label": "Mensagens do servidor de demonstração",
       "options": {

@@ -26,10 +26,6 @@
         "edit_server": "Deze server wijzigen",
         "about_server": "Over deze server",
         "discover": "Zoeken op dit netwerk",
-        "discovering": "Lantern-servers zoeken op dit netwerk…",
-        "discover_none": "Geen enkele Lantern-server heeft op dit netwerk geantwoord. Staat hij aan, en op hetzelfde netwerk als de console? Je kunt ook zijn adres invoeren.",
-        "discover_failed": "Dit netwerk kon niet worden doorzocht",
-        "discover_pick": "Servers op dit netwerk",
         "server": "Server",
         "kind": "Tonen",
         "kind_games": "Spellen",
@@ -81,8 +77,6 @@
         "save": "Opslaan",
         "delete": "Deze server verwijderen",
         "delete_body": "{} verwijderen? Deze console vergeet de koppeling ermee.",
-        "url_header": "Het adres van de server (https://…)",
-        "https_only": "Dit is geen https://-adres. Pulka praat alleen via een beveiligde verbinding met een server.",
         "need_address": "Minstens één https://-adres, op dit netwerk of via internet.",
         "too_many": "Maximaal 16 servers: verwijder er eerst een.",
         "save_failed": "De servers konden niet worden opgeslagen",
@@ -343,6 +337,14 @@
     "quick": {
         "hint": "Taal en thema"
     },
+    "backup": {
+        "title": "Versleutelde back-ups",
+        "note": "Versleuteld op deze console voordat hij vertrekt: de server kan hem niet lezen. Als je akkoord gaat, verstuurt Pulka er hooguit één per dag, als er iets veranderd is. Nooit erin: je servers en hun toegang.",
+        "what": "instellingen, verlanglijst en games die niet voorgesteld worden",
+        "newer": "Deze back-up komt van een nieuwere versie van Pulka. Werk Pulka bij om hem terug te zetten. Er is niets veranderd.",
+        "newer_files": "Bestanden op deze console komen van een nieuwere versie van Pulka. Werk eerst Pulka bij.",
+        "not_written": "De SD-kaart kon niet worden beschreven. Er is niets veranderd."
+    },
     "notices": {
         "newer_files": "Bestanden van een nieuwere Pulka",
         "newer_files_detail": "Ongewijzigd gelaten en niet gelezen: {}. Werk Pulka bij om ze te gebruiken.",
@@ -362,6 +364,8 @@
         "messages": "Ongelezen berichten op {}",
         "messages_again": "Meld je opnieuw aan bij {} om de berichten te lezen",
         "messages_again_detail": "Deze console mag nog geen berichten lezen of schrijven op de server. Al het andere werkt zoals voorheen, ook als je het niet doet.",
+        "backups_again": "Meld je opnieuw aan bij {} om Pulka daar te back-uppen",
+        "backups_again_detail": "Deze server kan versleutelde back-ups van je instellingen en je verlanglijst bewaren. Deze console is aangemeld voordat Pulka om dat recht vroeg: één keer opnieuw aanmelden is genoeg. Al het andere werkt zoals voorheen, ook als je het niet doet.",
         "storage": "De SD-kaart is bijna vol",
         "make_room": "Ruimte maken",
         "downloads_done_one": "Een download is geïnstalleerd",

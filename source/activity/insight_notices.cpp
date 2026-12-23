@@ -16,6 +16,7 @@
 #include "action/notices.hpp"
 #include "action/pairing_flow.hpp"
 #include "action/popular_flow.hpp"
+#include "action/server_backup_flow.hpp"
 #include "activity/storage_activity.hpp"
 #include "activity/tabs.hpp"
 #include "kit_text.hpp"
@@ -250,18 +251,27 @@ void publish(const insights::Snapshot& s)
     } else
         notices::clear("missing_updates");
 
-    // A server with an account or messages this console signed in too early to
-    // see: for information, once a server. Its access works as before.
+    // A server with an account, backups or messages this console signed in too
+    // early for: for information, once a server. Its access works as before.
     for (const lantern_kit::Server& server : lantern_kit::load_servers()) {
         const auto l = library_flow::loaded(server.id);
         if (!l || server.uid.empty()) continue;
-        // The account's says it all; the messages alone when only they are missing.
-        const bool account = l->fetch.account_again;
-        notices::toggle_or_resolve(
-            true, account || l->fetch.messages_again, std::string(pairing_flow::ACCOUNT_NOTICE) + server.id, notices::Level::Info,
-            aurore::getStr(account ? "pulka/notices/account_again" : "pulka/notices/messages_again", server.name),
-            aurore::getStr(account ? "pulka/notices/account_again_detail" : "pulka/notices/messages_again_detail"),
-            kit_text::str("account/again"), [server]() { account_flow::sign_in_again(server); }, server.uid + (account ? "" : ":messages"));
+        // One sign-in gives them all: the first of the three that is missing says so.
+        std::string title, detail, print = server.uid;
+        if (l->fetch.account_again) {
+            title  = aurore::getStr("pulka/notices/account_again", server.name);
+            detail = "pulka/notices/account_again_detail"_i18n;
+        } else if (server_backup_flow::again(server)) {
+            title  = aurore::getStr("pulka/notices/backups_again", server.name);
+            detail = "pulka/notices/backups_again_detail"_i18n;
+            print += ":backups";
+        } else if (l->fetch.messages_again) {
+            title  = aurore::getStr("pulka/notices/messages_again", server.name);
+            detail = "pulka/notices/messages_again_detail"_i18n;
+            print += ":messages";
+        }
+        notices::toggle_or_resolve(true, !title.empty(), std::string(pairing_flow::ACCOUNT_NOTICE) + server.id, notices::Level::Info, title,
+                                   detail, kit_text::str("account/again"), [server]() { account_flow::sign_in_again(server); }, print);
         // The messages that wait, told again for a newer one only.
         const int unread = account_flow::unread(server);
         notices::toggle_or_resolve(

@@ -235,6 +235,15 @@
         "early": "Connectée par une version d'avant"
       }
     },
+    "backups": {
+      "label": "Sauvegardes chiffrées sur le serveur de démo",
+      "options": {
+        "": "Acceptées",
+        "old": "Connectée par une version d'avant",
+        "closed": "Pas de nouvelles",
+        "off": "Désactivées"
+      }
+    },
     "messages": {
       "label": "Messages du serveur de démo",
       "options": {

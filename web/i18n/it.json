@@ -235,6 +235,15 @@
         "early": "Accesso fatto da una versione precedente"
       }
     },
+    "backups": {
+      "label": "Backup cifrati sul server demo",
+      "options": {
+        "": "Accettati",
+        "old": "Accesso fatto da una versione precedente",
+        "closed": "Nessuno nuovo",
+        "off": "Disattivati"
+      }
+    },
     "messages": {
       "label": "Messaggi del server demo",
       "options": {

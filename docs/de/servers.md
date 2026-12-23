@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 2ddde7abc500 -->
+<!-- translated from docs/servers.md, sha256 50ed6be1a85b -->
 # Bibliotheksserver
 
 Pulka installiert von einem Bibliotheksserver, den Sie selbst betreiben, auf einem Computer oder einem NAS, und der [Lantern](https://lantern.boreale.dev) spricht: Es liest den Katalog des Servers und lädt dann die Pakete von dort herunter, jedes geprüft gegen die Größe und die SHA-256, die der Server angekündigt hat. Bis zu 16 Server können gespeichert werden, jeder mit seiner eigenen Adresse.
@@ -40,7 +40,15 @@ Das Token und der Schlüssel liegen in `sd:/config/pulka/lantern.json`, für die
 
 **Nachrichten**, unter derselben Schaltfläche, wenn der Server welche annimmt: Hier schreiben Sie den Betreibern des Servers und lesen ihre Antworten und Ankündigungen. Die Glocke sagt, wenn welche ungelesen sind, und solange der Bildschirm offen ist, sucht er alle 45 Sekunden nach neuen. Es ist reiner Text: Nichts darin öffnet oder installiert etwas. Eine Nachricht, die nicht gesendet werden konnte, bleibt mit dem Grund auf dem Bildschirm und lässt sich erneut senden oder ändern; entfernen Sie eine, verschwindet sie nur aus Ihrer Ansicht. Darf diese Konsole sie noch nicht lesen, bieten die Glocke und der Bildschirm **Erneut anmelden** an. *Mein Konto* steht nach der Anmeldung auch in den *Optionen*.
 
-**Früher angemeldet.** Bei der Anmeldung bittet Pulka den Server um den Katalog, die Cheats, die Spielstände, die Anfragen, das Konto und die Nachrichten; der Server gewährt, was er hat und dem Sie zustimmen. Pulka bittet auch darum, dort verschlüsselte Sicherungen ablegen zu dürfen, nutzt das aber noch nicht. Ein Zugang bekommt später keine Rechte dazu. Eine Konsole, die sich angemeldet hat, bevor Pulka nach dem Konto fragte, funktioniert wie bisher, und die Glocke bietet **Erneut anmelden** an, um das Konto zu sehen; lassen Sie es, ändert sich sonst nichts. Nach der erneuten Anmeldung wird der alte Zugang auf dem Server entzogen.
+**Früher angemeldet.** Bei der Anmeldung bittet Pulka den Server um den Katalog, die Cheats, die Spielstände, die Anfragen, das Konto und die Nachrichten; der Server gewährt, was er hat und dem Sie zustimmen. Pulka bittet auch darum, dort seine eigenen verschlüsselten Sicherungen ablegen zu dürfen (siehe unten). Ein Zugang bekommt später keine Rechte dazu. Eine Konsole, die sich angemeldet hat, bevor Pulka nach dem Konto fragte, funktioniert wie bisher, und die Glocke bietet **Erneut anmelden** an, um das Konto zu sehen; lassen Sie es, ändert sich sonst nichts. Nach der erneuten Anmeldung wird der alte Zugang auf dem Server entzogen. Das gilt auch für die Sicherungen: Eine Konsole, die sich angemeldet hat, bevor Pulka danach fragte, meldet sich einmal erneut an.
+
+## Verschlüsselte Sicherungen von Pulka
+
+Wenn der Server es anbietet und sein Betreiber es eingeschaltet hat, bewahrt **Verschlüsselte Sicherungen** (*Optionen* oder die Schaltfläche **Server** im *Katalog*) dort eine Kopie von Pulka auf: die Einstellungen, Ihre Wunschliste und die Spiele, die nicht mehr vorgeschlagen werden sollen. Sie wird auf der Konsole verschlüsselt, bevor sie gesendet wird: Der Server kann sie nicht lesen. Nie enthalten: Ihre Server und deren Zugänge, ein Schlüssel oder die Adressen, die Sie eingegeben haben (Titeldatenbanken, Zeitserver).
+
+Beim ersten Mal bittet Pulka um Ihre Zustimmung und zeigt eine **Wiederherstellungsphrase**, die Sie auf Papier notieren; drei ihrer Gruppen werden noch einmal abgefragt. Ohne sie und ohne eine Konsole, die sie noch hat, kann niemand diese Sicherungen öffnen. Sie ist für alle Boréale-Homebrews der Konsole dieselbe: Gibt es schon eine von PlayGuard, müssen Sie nichts Neues notieren. Danach geht höchstens eine Sicherung pro Tag ab, beim Start von Pulka, wenn sich etwas geändert hat, oder sofort mit *Jetzt sichern*. Lehnt der Server eine ab, sagt es die Glocke.
+
+Das Wiederherstellen ersetzt die Einstellungen von Pulka, die Wunschliste und die nicht vorzuschlagenden Spiele; die Server bleiben, wie sie sind. Eine Sicherung, die sich nicht vollständig öffnen lässt oder von einem neueren Pulka stammt, ändert nichts. Auf einer anderen Konsole öffnet die Wiederherstellungsphrase sie. *Sicherungen beenden* fragt, ob die auf dem Server bleiben oder gelöscht werden.
 
 ## Was ein Server anbietet
 

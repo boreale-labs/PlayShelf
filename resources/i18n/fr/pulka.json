@@ -26,10 +26,6 @@
         "edit_server": "Modifier ce serveur",
         "about_server": "À propos de ce serveur",
         "discover": "Chercher sur ce réseau",
-        "discovering": "Recherche de serveurs Lantern sur ce réseau…",
-        "discover_none": "Aucun serveur Lantern n'a répondu sur ce réseau. Est-il allumé, et sur le même réseau que la console ? Vous pouvez aussi saisir son adresse.",
-        "discover_failed": "Ce réseau n'a pas pu être exploré",
-        "discover_pick": "Serveurs sur ce réseau",
         "server": "Serveur",
         "kind": "Afficher",
         "kind_games": "Jeux",
@@ -81,8 +77,6 @@
         "save": "Enregistrer",
         "delete": "Supprimer ce serveur",
         "delete_body": "Supprimer {} ? Cette console oublie son appairage avec lui.",
-        "url_header": "L'adresse du serveur (https://…)",
-        "https_only": "Ce n'est pas une adresse https://. Pulka ne parle à un serveur que par une connexion sécurisée.",
         "need_address": "Au moins une adresse https://, sur ce réseau ou par Internet.",
         "too_many": "16 serveurs au plus : supprimez-en un d'abord.",
         "save_failed": "Les serveurs n'ont pas pu être enregistrés",
@@ -343,6 +337,14 @@
     "quick": {
         "hint": "Langue et thème"
     },
+    "backup": {
+        "title": "Sauvegardes chiffrées",
+        "note": "Chiffrée sur cette console avant de partir : le serveur ne peut pas la lire. Une fois votre accord donné, Pulka en envoie une par jour au plus, quand quelque chose a changé. Jamais dedans : vos serveurs et leurs accès.",
+        "what": "réglages, liste de souhaits et jeux à ne plus suggérer",
+        "newer": "Cette sauvegarde vient d'une version plus récente de Pulka. Mettez Pulka à jour pour la restaurer. Rien n'a été changé.",
+        "newer_files": "Des fichiers de cette console viennent d'une version plus récente de Pulka. Mettez d'abord Pulka à jour.",
+        "not_written": "La carte SD n'a pas pu être écrite. Rien n'a été changé."
+    },
     "notices": {
         "newer_files": "Fichiers d'un Pulka plus récent",
         "newer_files_detail": "Laissés tels quels, sans être lus : {}. Mettez Pulka à jour pour les retrouver.",
@@ -362,6 +364,8 @@
         "messages": "Messages à lire sur {}",
         "messages_again": "Reconnectez-vous à {} pour lire ses messages",
         "messages_again_detail": "Cette console n'a pas encore le droit de lire ni d'écrire des messages sur le serveur. Tout le reste marche comme avant, même si vous ne le faites pas.",
+        "backups_again": "Reconnectez-vous à {} pour y sauvegarder Pulka",
+        "backups_again_detail": "Ce serveur peut garder des sauvegardes chiffrées de vos réglages et de votre liste de souhaits. Cette console s'y est connectée avant que Pulka ne demande ce droit : se reconnecter une seule fois suffit. Tout le reste marche comme avant, même si vous ne le faites pas.",
         "storage": "La carte SD est presque pleine",
         "make_room": "Faire de la place",
         "downloads_done_one": "Un téléchargement est installé",

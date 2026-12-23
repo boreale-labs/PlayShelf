@@ -235,6 +235,15 @@
         "early": "Aangemeld door een eerdere versie"
       }
     },
+    "backups": {
+      "label": "Versleutelde back-ups op de demoserver",
+      "options": {
+        "": "Aanvaard",
+        "old": "Aangemeld door een eerdere versie",
+        "closed": "Geen nieuwe",
+        "off": "Uitgeschakeld"
+      }
+    },
     "messages": {
       "label": "Berichten van de demoserver",
       "options": {

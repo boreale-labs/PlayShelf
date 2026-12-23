@@ -26,10 +26,6 @@
         "edit_server": "修改此服务器",
         "about_server": "关于此服务器",
         "discover": "在此网络中查找",
-        "discovering": "正在此网络中查找 Lantern 服务器…",
-        "discover_none": "此网络中没有 Lantern 服务器响应。它是否已开启，并与主机处于同一网络？你也可以输入它的地址。",
-        "discover_failed": "无法搜索此网络",
-        "discover_pick": "此网络中的服务器",
         "server": "服务器",
         "kind": "显示",
         "kind_games": "游戏",
@@ -81,8 +77,6 @@
         "save": "保存",
         "delete": "删除此服务器",
         "delete_body": "删除 {}？此主机将忘记与它的配对。",
-        "url_header": "服务器地址（https://…）",
-        "https_only": "这不是 https:// 地址。Pulka 只通过安全连接与服务器通信。",
         "need_address": "至少需要一个 https:// 地址，位于此网络或通过互联网。",
         "too_many": "最多 16 个服务器：请先删除一个。",
         "save_failed": "无法保存服务器",
@@ -343,6 +337,14 @@
     "quick": {
         "hint": "语言和主题"
     },
+    "backup": {
+        "title": "加密备份",
+        "note": "发送前先在此主机上加密：服务器无法读取。你同意后，Pulka 每天最多发送一份，且仅在内容有变化时发送。其中绝不包含你的服务器及其访问权限。",
+        "what": "设置、愿望单和不推荐的游戏",
+        "newer": "此备份由更新版本的 Pulka 生成。请更新 Pulka 后再恢复。未作任何更改。",
+        "newer_files": "此主机上有较新版本 Pulka 的文件。请先更新 Pulka。",
+        "not_written": "无法写入 SD 卡。未作任何更改。"
+    },
     "notices": {
         "newer_files": "较新版本 Pulka 的文件",
         "newer_files_detail": "保持原样，未读取：{}。请更新 Pulka 以使用它们。",
@@ -362,6 +364,8 @@
         "messages": "{} 上有未读消息",
         "messages_again": "重新登录 {} 以查看消息",
         "messages_again_detail": "此主机尚无权在服务器上读写消息。即使不重新登录，其他功能也照常使用。",
+        "backups_again": "重新登录 {} 以在那里备份 Pulka",
+        "backups_again_detail": "此服务器可以保存你的设置和愿望单的加密备份。此主机登录时 Pulka 尚未请求该权限：只需重新登录一次。即使不重新登录，其他功能也照常使用。",
         "storage": "SD 卡快满了",
         "make_room": "腾出空间",
         "downloads_done_one": "1 个下载已安装",

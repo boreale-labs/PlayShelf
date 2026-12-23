@@ -31,8 +31,9 @@ int  unread(const lantern_kit::Server& server);
 void open_server(const lantern_kit::Server& server, Changed changed = nullptr);
 
 // The sign-in screen, for more than the access kept now gives: that one stays
-// until the new one is kept, so leaving the screen changes nothing.
-void sign_in_again(const lantern_kit::Server& server, Changed changed = nullptr);
+// until the new one is kept, so leaving the screen changes nothing. `then`:
+// after it is kept.
+void sign_in_again(const lantern_kit::Server& server, Changed changed = nullptr, std::function<void()> then = nullptr);
 
 // Before `server` is deleted or given another address: signed out behind a
 // dialog, then `after`, in servers.json too. At once when it is not signed in;

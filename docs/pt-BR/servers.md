@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 2ddde7abc500 -->
+<!-- translated from docs/servers.md, sha256 50ed6be1a85b -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você mesmo mantém, em um computador ou um NAS, e que fale [Lantern](https://lantern.boreale.dev): ele lê o catálogo do servidor e depois baixa os pacotes dele, cada um conferido com o tamanho e o SHA-256 que o servidor anunciou. Até 16 servidores podem ser guardados, cada um com o seu endereço.
@@ -40,7 +40,15 @@ O token e a chave ficam em `sd:/config/pulka/lantern.json`, selados para este co
 
 **Mensagens**, no mesmo botão quando o servidor as aceita, serve para escrever a quem o administra e ler as respostas e os anúncios. O sino avisa quando há alguma não lida, e a tela procura novas a cada 45 segundos enquanto está aberta. São texto simples: nada nelas abre ou instala coisa alguma. Uma mensagem que não pôde ser enviada fica na tela com o motivo, para enviar de novo ou alterar; remover uma a tira só da sua visão. Se este console ainda não pode lê-las, o sino e a tela oferecem **Entrar de novo**. *Minha conta* também fica nas *Preferências*, depois de entrar.
 
-**Sessão iniciada antes.** Ao entrar, o Pulka pede ao servidor o catálogo, os cheats, os saves, os pedidos, a conta e as mensagens; o servidor concede o que tem e o que você aceita. O Pulka também pede para guardar lá backups criptografados, o que ainda não faz. Um acesso não ganha direitos depois. Um console que entrou antes de o Pulka pedir a conta continua funcionando como antes, e o sino oferece **Entrar de novo** para vê-la; se você não fizer isso, nada mais muda. Depois de entrar de novo, o acesso antigo é retirado do servidor.
+**Sessão iniciada antes.** Ao entrar, o Pulka pede ao servidor o catálogo, os cheats, os saves, os pedidos, a conta e as mensagens; o servidor concede o que tem e o que você aceita. O Pulka também pede para guardar lá os próprios backups criptografados (abaixo). Um acesso não ganha direitos depois. Um console que entrou antes de o Pulka pedir a conta continua funcionando como antes, e o sino oferece **Entrar de novo** para vê-la; se você não fizer isso, nada mais muda. Depois de entrar de novo, o acesso antigo é retirado do servidor. O mesmo vale para os backups: um console que entrou antes de o Pulka pedir por eles entra de novo uma única vez.
+
+## Backups criptografados do Pulka
+
+Quando o servidor oferece isso e quem o administra ativou, **Backups criptografados** (*Preferências*, ou o botão **Servidor** do *Catálogo*) guarda lá uma cópia do Pulka: as configurações, a sua lista de desejos e os jogos que você não quer que sejam sugeridos. Ela é criptografada no console antes de sair: o servidor não consegue ler. Nunca inclui os seus servidores nem os acessos deles, nenhuma chave, nem os endereços que você digitou (bases de títulos, servidores de hora).
+
+Na primeira vez, o Pulka pede o seu acordo e mostra uma **frase de recuperação** para anotar no papel; três dos grupos dela são pedidos de novo. Sem ela, e sem um console que ainda a tenha, ninguém consegue abrir esses backups. É a mesma para todos os homebrews Boréale do console: se o PlayGuard já tiver uma, não há nada novo para anotar. Depois sai no máximo um por dia, ao iniciar o Pulka quando algo mudou, ou na hora com *Fazer backup agora*. O sino avisa se o servidor recusar um.
+
+Restaurar um substitui as configurações do Pulka, a lista de desejos e os jogos para não sugerir; os servidores ficam como estão. Um backup que não abre por inteiro, ou feito por um Pulka mais recente, não muda nada. Em outro console, a frase de recuperação abre os backups. *Parar os backups* pergunta se você quer manter ou apagar os do servidor.
 
 ## O que um servidor oferece
 

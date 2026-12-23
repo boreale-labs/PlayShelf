@@ -182,7 +182,7 @@ $(LANTERN_LIB):
 	cmake -S library/lantern-sdk/cpp -B $(LANTERN_HOST) -DCMAKE_BUILD_TYPE=Release -DLANTERN_BUILD_TESTS=OFF -DLANTERN_BUILD_EXAMPLES=OFF -DLANTERN_INSTALL=OFF -DLANTERN_CURL=OFF -DLANTERN_MBEDTLS=OFF > $(LANTERN_HOST).log 2>&1 || { cat $(LANTERN_HOST).log; exit 1; }
 	cmake --build $(LANTERN_HOST) --target lantern -j$(JOBS) > $(LANTERN_HOST).log 2>&1 || { tail -n 30 $(LANTERN_HOST).log; exit 1; }
 # The kit's connection to a server (lantern_kit/, its suites are the kit's), under Pulka's own reading of it.
-LANTERN_SESSION := $(KIT)/lantern_kit/session.cpp $(KIT)/lantern_kit/server.cpp $(C)/util/safe_text.cpp
+LANTERN_SESSION := $(KIT)/lantern_kit/session.cpp $(KIT)/lantern_kit/backup_offer.cpp $(KIT)/lantern_kit/server.cpp $(C)/util/safe_text.cpp
 # Lantern's apps and sections as the neutral catalogue.
 lantern_catalog_SRC   := source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp tests/lantern_catalog/test.cpp
 lantern_catalog_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
@@ -430,6 +430,9 @@ agent_conf_CSRC   := library/boreale-link/source/bl_agent_conf.c library/boreale
 agent_conf_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
 # The header-only helpers: utf8, emoji, text, json_util.
 config_SRC   := $(KIT)/util/look_extra.cpp $(KIT)/util/paths.cpp $(KIT)/util/date.cpp $(KIT)/action/notice_logic.cpp source/util/config.cpp tests/config/test.cpp
+# What an encrypted backup of Pulka holds, and its settings put into another config.json.
+own_backup_SRC  := $(filter-out tests/%,$(config_SRC)) source/library/seen.cpp source/util/own_backup.cpp $(KIT)/util/sha256.cpp $(KIT)/util/zip_write.cpp $(KIT)/util/backup_pack.cpp tests/own_backup/test.cpp
+own_backup_LIBS := -lz
 # The download and its resume: without PULKA_SIM_DEV_BUILDS the desktop
 # build takes the console's path, here against a fake http::download and
 # http::redirect in the test (-D__SWITCH__ would reach date.cpp's switch.h).

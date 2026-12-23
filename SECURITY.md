@@ -27,6 +27,10 @@ The latest release. Fixes are not backported. While no release is out, `main`.
 - **What a server sends** — a malformed index, section, image or file making Pulka
   crash, write outside the folders it installs to, or install something other than what was
   chosen.
+- **The encrypted backups** (*Preferences › Encrypted backups*) — a backup leaving without the
+  user's agreement or readable by the server; a server's address, an access, a key or the
+  recovery phrase reaching a backup, a log, the diagnostic report or an upload; a damaged or
+  forged backup changing anything on the console.
 - **Installs** — a package written to the wrong place, or a damaged package left installed
   after a failed or cancelled download.
 - **Updates** — anything that makes Pulka trust an update that did not come from this
