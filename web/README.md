@@ -164,9 +164,10 @@ simulated console as it starts, and fetches the title database
   `minus`; `down*3` three times), `wN` (wait N tenths of a second), `tX,Y` (a
   touch, in 1280×720), `s:name=value` (a live setting) or `say:key` (a line
   of the tour); `runSteps()` plays them for the smoke test.
-- **Tour** (`tour=1`): the Library, the demo server's Catalogue, a game
-  installed, the Downloads tab and the Preferences, a line above the screen
-  for each, in the page's language.
+- **Tour** (`tour=1`): Horizon's Home, Games, a game's page and its install,
+  the Downloads and the Preferences, a line above the screen for each, in the
+  page's language; the sidebar's tabs with `look=boreale` (`TOUR`,
+  `TOUR_SIDEBAR` in `simulator.js`).
 - **Report a problem** opens a new issue with the steps link, the build,
   the browser and the end of the log (as much as a URL takes). Until
   Pulka has a release and its issues, the button says "soon" and does
@@ -242,9 +243,10 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   the links the page makes (`toQuery()`), so a shared link does not carry them.
 - **The smoke test** (`tools/web_smoke.py`, CI's `web` workflow): the build
   in headless Chromium (Playwright, WebGL 2 from SwiftShader) must reach its
-  first screen in each kind of start, go through every tab, install a game
-  of the demo server, take a live setting without a restart, replay a steps
-  link, play the tour, add the CJK font after the start, keep its data
+  first screen in each kind of start, open in Horizon and go through its
+  places, play what to try first, go through every tab of the sidebar,
+  install a game of the demo server, take a live setting without a restart,
+  replay a steps link, play both tours, add the CJK font after the start, keep its data
   folder across a reload with `keep=1`, fit a phone, and, served without the
   headers as GitHub Pages does, be isolated by `sw.js`, keep Pulka's
   files and start offline. A page error fails it. Its scenarios run a few at

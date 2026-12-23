@@ -16,9 +16,9 @@ network, so the Downloads show one installed, one coming in and two waiting, the
 all on pause. The badge says the last release's version (.release-please-manifest.json), "dev"
 before the first one: no picture shows a version nobody can install.
 
-A tab is taken with the focus in its page: on the sidebar, it is open and
-covers the page's left side. Which tab it is, and the sidebar closed, are read
-in the picture (rail()): a press missed or one too many is a start taken
+The screens are those of the Horizon look, which the simulator opens in. Which
+one is up is read in the app's session journal (journalled()) and, for what
+moves in it, in the picture: a press missed or one too many is a start taken
 again, never a screen under its neighbour's name. The sign-in has a start of its
 own (a console not signed in yet), and the real clock: the time left to approve
 it is counted from the browser's, which a frozen one would falsify; the
@@ -54,27 +54,25 @@ import site_shots
 from playwright.sync_api import sync_playwright
 
 NOW = 1791471600   # tools/web_smoke.py's
-FIXED = f"now={NOW}&still_focus=1&no_festive=1&tab=catalogue"
-# The demo server's speed, in KB/s: its games are about 0.2 MB, so one stays in progress while its picture is taken.
-SPEED = 10
+FIXED = f"now={NOW}&still_focus=1&no_festive=1&look=horizon"
+# The demo server's speed, in KB/s: its games are about 0.1 MB, so one stays in progress while its picture is taken.
+SPEED = 3
+CLIP_SPEED = 10   # filmed until the next one starts
 START_S = 120
-# The top and bottom of three sheets: the server's menu once it has said what it
-# offers (a shorter one before), the games with a save, four of them, then the
-# copies of Moss & Mortar's (source/sim/sim_server_saves.cpp).
+# The top and bottom of two sheets: the server's menu once it has said what it
+# offers (a shorter one before), then the copies of Moss & Mortar's (source/sim/sim_server_saves.cpp).
 SERVER_MENU = (72, 646)
-SAVES_LIST = (300, 646)
 SAVES_SHEET = (154, 646)
-# The second download's bar: where it starts, just past where it stands until
-# the game itself begins to be written, and near its first package's end.
-SECOND_BAR = [(240, 304), (338, 304), (770, 304)]
+# The first download's way along the shore, the skier's: its line, from one end to the other.
+WAY = (66, 1212, 463)
 TRIES = 3
 # The demo server's answers, read on a thread that shares the processor with
 # SwiftShader: past a minute on a slow machine of the CI, four pages at once.
 ANSWER_S = 180
+# The game whose page is taken, the catalogue's second (tools/web_demo_games.json).
+FENNEC = "0100DE0000090000"
 # Where the wrong screens are kept (web.yml gives them back when it fails).
 WRONG = "shots-wrong"
-# The sidebar's icons, closed: the middle of each tab's on the canvas.
-RAIL = {"home": 116, "library": 172, "catalogue": 228, "downloads": 284, "preferences": 352, "about": 408}
 
 
 class Wrong(Exception):
@@ -144,17 +142,21 @@ def apart(a, b):
     return sum(abs(x - y) for x, y in zip(a, b))
 
 
-def rail(page):
-    """The tab whose icon the closed sidebar highlights; None when it is open
-    or there is none. Beside each icon, the highlight's colour or the
-    sidebar's; to the right of the closed sidebar, neither a highlight."""
-    colours = pixels(page, [(x, y + 18) for y in RAIL.values() for x in (30, 90)])
-    points = list(zip(colours[::2], colours[1::2]))
-    plain = [sorted(p[0][i] for p in points)[len(points) // 2] for i in range(3)]
-    marked = [(name, p) for name, p in zip(RAIL, points) if apart(p[0], plain) > 15]
-    if len(marked) != 1 or apart(*marked[0][1]) <= 15:
-        return None
-    return marked[0][0]
+def journalled(page, text, seconds=20):
+    """Waits for `text` in this start's session journal, and says whether it came."""
+    return waited(page, lambda p: p.evaluate("""(t) => {
+        const dir = '/pulka_data/logs/sessions/';
+        let files = [];
+        try { files = Module.FS.readdir(dir).filter((f) => f.startsWith('session_')); } catch { return false; }
+        return files.some((f) => Module.FS.readFile(dir + f, { encoding: 'utf8' }).includes(t));
+    }""", text), seconds)
+
+
+def reach(page, steps, text, name):
+    """Plays `steps`, then waits for the journal to say `text`: screen `name` is up."""
+    press(page, steps)
+    if not journalled(page, text):
+        raise Wrong(f"{name}: the journal does not say {text!r}")
 
 
 def sheet(page, edges, seconds=ANSWER_S):
@@ -173,18 +175,24 @@ def sheet(page, edges, seconds=ANSWER_S):
         time.sleep(0.25)
 
 
+def saves_listed(page):
+    """Whether the list of the games with a save is up, on the screen's right."""
+    outside, inside, below = pixels(page, [(780, 630), (820, 630), (820, 660)])
+    return apart(outside, inside) > 15 and apart(inside, below) > 15
+
+
 def asked(page):
     """Whether a question is up: a box in the middle, whatever its height."""
     outside, inside, end, beyond = pixels(page, [(x, 360) for x in (270, 290, 990, 1010)])
     return apart(outside, inside) > 15 and apart(end, beyond) > 15
 
 
-def under_way(page):
-    """Whether the second download's game has begun to be written: on pause
-    before that, it would start again instead of going on. For about a
-    second: the demo's games are small, the rest then comes at once."""
-    start, begun, end = pixels(page, SECOND_BAR)
-    return apart(start, begun) <= 15 and apart(start, end) > 15
+def come(page, share):
+    """Whether the first download has come at least that far, and not whole: its
+    line in its colour up to there, in another one at its end."""
+    left, right, y = WAY
+    start, there, end = pixels(page, [(left + 4, y), (left + (right - left) * share, y), (right - 4, y)])
+    return apart(start, there) <= 15 and apart(start, end) > 15
 
 
 def signing_in(page):
@@ -225,22 +233,10 @@ def press(page, steps):
 
 
 def queue(page):
-    """From the first game's sheet to the Downloads, that game installed, the
-    second one coming in and two waiting."""
-    # Installed, which goes back to the catalogue; then three others of its
-    # row (not the third, a package for another launcher).
-    press(page, "a")
-    for steps in ("right.a", "right*2.a", "right.a"):
-        settle(page, 0.8)
-        press(page, steps)
-        settle(page)
-        press(page, "a")
-    settle(page, 0.8)
-    press(page, "left*5.down.right")
-    # The first one was the sheet's game, then. Its packages are named in
-    # the page's language: their version alone is waited for.
-    if not logged(page, "v65536 installed", 90):
-        raise Wrong("game_sheet: the demo game was not installed")
+    """From Home to the Downloads, four games asked for on the way."""
+    reach(page, "r", "place 'games'", "downloads")
+    settle(page)
+    reach(page, site_shots.QUEUE, "place 'downloads'", "downloads")
 
 
 def open_sign_in(page):
@@ -260,18 +256,14 @@ def film(browser, base, lang, theme, out):
     import clips
 
     films = {}
-    for name, more in (("paused", f"speed={SPEED}"), ("sign_in", "sign_in=ok")):
+    for name, more in (("paused", f"speed={CLIP_SPEED}"), ("sign_in", "sign_in=ok")):
         page = start(browser, base, lang, theme, more, frozen=name == "paused")
         try:
             if name == "paused":
-                settle(page, 2)   # the catalogue
-                press(page, "right.down")
-                settle(page, 0.8)
-                press(page, "a")
-                settle(page, 2.5)
+                settle(page, 2)   # the servers' games
                 queue(page)
-                if not waited(page, under_way, 30):
-                    raise Wrong("paused: the second download never got going")
+                if not waited(page, lambda p: come(p, 0.35), 40):
+                    raise Wrong("paused: the first download never got going")
                 press(page, "x")
                 settle(page, 4)
             else:
@@ -301,14 +293,20 @@ def take(browser, base, lang, theme, out):
 
     def shot(page, name, seconds=1.5):
         settle(page, seconds)
-        if name in RAIL and rail(page) != name:
-            raise Wrong(f"{name}: the sidebar is open, or on another tab ({rail(page)})")
         for phone, box in enumerate(site_shots.SCREENS[name]):
             shots[site_shots.file(name, theme, bool(phone))] = cut(page, box)
 
-    page = start(browser, base, lang, theme, f"speed={SPEED}", frozen=True)
+    # The library, opened by a start of its own, and the preferences, from Home's panel of every tab.
+    for name, more, steps in (("library", "tab=library", "down"), ("preferences", "", "plus.w10.down*5.a")):
+        page = start(browser, base, lang, theme, more, frozen=True)
+        try:
+            reach(page, steps, f"ui tab tab/{name} shown", name)
+            shot(page, name)
+        finally:
+            page.context.close()
+
+    page = start(browser, base, lang, theme, f"tab=catalogue&speed={SPEED}", frozen=True)
     try:
-        press(page, "right")
         # The server's menu, its line about the saves, then the third game that has some;
         # back to the menu's button. The menu does not change while it is open: on a slow
         # machine, opened again until the server has answered.
@@ -324,7 +322,7 @@ def take(browser, base, lang, theme, out):
         # Counted from the end, where the list stops: the line about the messages, above
         # it, comes with a later answer, and the menu is as tall without it.
         press(page, "down*12.up*3.a")
-        if not sheet(page, SAVES_LIST):
+        if not waited(page, saves_listed):
             raise Wrong("saves: not the list of the games with a save")
         settle(page, 0.8)
         press(page, "down*2.a")
@@ -332,19 +330,27 @@ def take(browser, base, lang, theme, out):
             raise Wrong("saves: another game's")
         shot(page, "saves")
         press(page, "b")
+        settle(page)
+        press(page, "down")
         shot(page, "catalogue")
-        # Each tab from the sidebar, and into its page; Home down to its row of
-        # ideas for the evening, below the games played last.
-        for name, steps in (("library", "left.up.right"), ("home", "left.up.right.down*3"), ("preferences", "left.down*4.right")):
-            press(page, steps)
-            shot(page, name)
-        press(page, "left.up*2.right.down.a")
+        reach(page, "right.a", f"shore page shown: {FENNEC}", "game_sheet")
         shot(page, "game_sheet", 2.5)
+        # Back to the catalogue, then Home and its games for tonight.
+        press(page, "b")
+        settle(page)
+        press(page, "b")
+        settle(page)
+        reach(page, "down", "shore: list 'tonight'", "home")
+        shot(page, "home", 2.5)
         queue(page)
-        # Its toast gone (3 s), the next one well under way.
-        shot(page, "downloads", 5.5)
-        # All of them on pause.
-        press(page, "x")
+        # The toasts gone (3 s).
+        settle(page, 4)
+        if not waited(page, lambda p: come(p, 0.12), 60):
+            raise Wrong("downloads: the first one never got going")
+        shot(page, "downloads", 0)
+        # All of them on pause, further on.
+        waited(page, lambda p: come(p, 0.25), 60)
+        reach(page, "x", "shore: pause all", "paused")
         shot(page, "paused", 4)
     except Wrong:
         keep_wrong(page, lang, theme)

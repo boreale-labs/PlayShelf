@@ -725,8 +725,14 @@ const PRESS_MS = 60;
 const AFTER_MS = 400;
 // The tour (tour=1): the Library, the demo server's Catalogue, a game added
 // to the downloads and installed, the Downloads tab, the Preferences.
-const TOUR = 'w10.say:home.w40.left.down.say:library.w30.down.say:catalogue.w50.right.down*2.say:game.w20.a.w30.say:download.a.w40' +
+// The tour: Home, Games and Downloads, a game installed on the way; and the
+// same by the sidebar's tabs, for the look that has one.
+const TOUR = 'w10.say:play.w40.down.w30.say:games.r.w50.say:page.right.a.w50.say:download.a.w20.say:sled.b.w10.r.w60' +
+             '.say:preferences.plus.w10.down*5.a.w45.say:end.w60';
+const TOUR_SIDEBAR = 'w10.say:home.w40.left.down.say:library.w30.down.say:catalogue.w50.right.down*2.say:game.w20.a.w30.say:download.a.w40' +
              '.b.left.down.say:downloads.right.w60.left.down.say:preferences.w45.say:end.w60';
+
+const tourSteps = () => (startValues.get('look') === 'boreale' ? TOUR_SIDEBAR : TOUR);
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 // The next display refresh, which runs one of Pulka's frames
@@ -855,7 +861,7 @@ function ready() {
     current.delete('rec');
     current.delete('tour');
     history.replaceState(null, '', linkFor(current));
-    setTimeout(() => replay(tour ? TOUR : rec, tour), 1000);
+    setTimeout(() => replay(tour ? tourSteps() : rec, tour), 1000);
   }
 }
 
@@ -1110,7 +1116,7 @@ function setUpPanel() {
   $('record').hidden = typeof MediaRecorder === 'undefined' || !canvas.captureStream;
   $('record').addEventListener('click', record);
   $('steps-copy').addEventListener('click', copySteps);
-  $('tour').addEventListener('click', () => { if (running && !replaying) replay(TOUR, true); });
+  $('tour').addEventListener('click', () => { if (running && !replaying) replay(tourSteps(), true); });
   if (REPORTS) {
     $('report').disabled = false;
     $('report').dataset.i18n = 'report';
