@@ -121,6 +121,7 @@ class ShoreShelf : public shore_parts::Place
     size_t                     at = 0;       // in `tiles`
     size_t                     columns = 1;  // 0: shelves
     bool                       bare = false; // no game shown
+    bool                       rests_on_chip = false;   // a sheet is over the place, and was opened from a pill
     int                        listener = 0;
 
     aurore::Box*            chips = nullptr;

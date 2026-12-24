@@ -181,13 +181,22 @@ bool ShoreShelf::again_chips()
     // The chip with the focus keeps it, by its name: they are made again
     aurore::View*     now = aurore::Application::getCurrentFocus();
     const bool        on_chips = this->chips->isChildFocused();
-    const std::string was = on_chips && now ? now->getId() : "";
+    // Or has it once the sheet over the place closes
+    const aurore::View* kept = this->chips->getLastFocusedView();
+    const bool          under = !now || now->getParentActivity() != this->canvas.getParentActivity();
+    this->rests_on_chip = under && kept && this->canvas.getLastFocusedView() == this->chips_frame;
+    const std::string was = on_chips && now ? now->getId() : this->rests_on_chip ? kept->getId() : "";
     this->chips->clearViews();
     this->make_chips();
     ui::set_visible(this->chips_frame, !this->chips->getChildren().empty());
-    if (!on_chips) return false;
+    if (!on_chips && !this->rests_on_chip) return false;
     const auto& made = this->chips->getChildren();
     const auto  same = std::ranges::find_if(made, [&](aurore::View* v) { return v->getId() == was; });
+    if (this->rests_on_chip) {
+        if (same == made.end()) this->rests_on_chip = false;
+        else this->chips->setLastFocusedView(*same);
+        return false;
+    }
     if (!made.empty()) aurore::Application::giveFocus(same == made.end() ? made.front() : *same);
     return made.empty();
 }
@@ -302,7 +311,7 @@ void ShoreShelf::end(bool focused)
         if (focused) aurore::Application::giveFocus(to);
         return;
     }
-    this->canvas.setLastFocusedView(this->scroll);
+    if (!this->rests_on_chip) this->canvas.setLastFocusedView(this->scroll);
     this->content->setLastFocusedView(this->grid);
     for (aurore::View* v = this->tiles[this->at]; v != this->grid && v->hasParent(); v = v->getParent())
         v->getParent()->setLastFocusedView(v);
