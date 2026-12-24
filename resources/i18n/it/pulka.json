@@ -430,6 +430,34 @@
         "progress": "{}% · {} di {}",
         "speed": "{}/s",
         "eta": "ancora {}",
+        "spent": {
+            "title": "Dove va il tempo",
+            "receiving": "Ricezione (rete e server)",
+            "processing": "Elaborazione (decompressione, verifica)",
+            "writing_card": "Scrittura sulla scheda SD",
+            "writing_internal": "Scrittura nella memoria interna",
+            "wifi": "Wi-Fi, segnale {} su {}",
+            "wired": "Connessione via cavo",
+            "average": "{} in media",
+            "finding": {
+                "early": "Troppo presto per dire che cosa lo rallenta.",
+                "nothing": "Niente lo rallenta più del resto.",
+                "network": "Rallentato dalla rete o dal server: Pulka non può dire quale.",
+                "signal": "Probabilmente rallentato dal Wi-Fi: il segnale è debole.",
+                "server": "Probabilmente rallentato dal server: impiega molto a rispondere.",
+                "processing": "Rallentato dalla console, che decomprime e verifica il gioco.",
+                "storage_card": "Rallentato dalla scrittura sulla scheda SD.",
+                "storage_internal": "Rallentato dalla scrittura nella memoria interna."
+            },
+            "word": {
+                "network": "rete o server",
+                "signal": "probabilmente il Wi-Fi",
+                "server": "probabilmente il server",
+                "processing": "elaborazione",
+                "storage_card": "scheda SD",
+                "storage_internal": "memoria interna"
+            }
+        },
         "pause": "Pausa",
         "resume": "Riprendi",
         "retry": "Riprova",

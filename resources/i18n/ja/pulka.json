@@ -430,6 +430,34 @@
         "progress": "{}% · {} / {}",
         "speed": "{}/秒",
         "eta": "残り{}",
+        "spent": {
+            "title": "時間の内訳",
+            "receiving": "受信（ネットワークとサーバー）",
+            "processing": "処理（展開と検証）",
+            "writing_card": "SD カードへの書き込み",
+            "writing_internal": "内蔵メモリへの書き込み",
+            "wifi": "Wi-Fi、電波 {}/{}",
+            "wired": "有線で接続",
+            "average": "平均 {}",
+            "finding": {
+                "early": "何が遅くしているかは、まだわかりません。",
+                "nothing": "特に遅くしているものはありません。",
+                "network": "ネットワークかサーバーが遅くしています。どちらかは Pulka にはわかりません。",
+                "signal": "おそらく Wi-Fi が遅くしています。電波が弱いです。",
+                "server": "おそらくサーバーが遅くしています。応答に時間がかかっています。",
+                "processing": "本体でのゲームの展開と検証に時間がかかっています。",
+                "storage_card": "SD カードへの書き込みに時間がかかっています。",
+                "storage_internal": "内蔵メモリへの書き込みに時間がかかっています。"
+            },
+            "word": {
+                "network": "ネットワークかサーバー",
+                "signal": "おそらく Wi-Fi",
+                "server": "おそらくサーバー",
+                "processing": "処理",
+                "storage_card": "SD カード",
+                "storage_internal": "内蔵メモリ"
+            }
+        },
         "pause": "一時停止",
         "resume": "再開",
         "retry": "再試行",

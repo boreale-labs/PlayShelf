@@ -430,6 +430,34 @@
         "progress": "{}% · {} / {}",
         "speed": "{}/秒",
         "eta": "剩余 {}",
+        "spent": {
+            "title": "时间花在哪里",
+            "receiving": "接收（网络和服务器）",
+            "processing": "处理（解压、校验）",
+            "writing_card": "写入 SD 卡",
+            "writing_internal": "写入内置存储",
+            "wifi": "Wi-Fi，信号 {}/{}",
+            "wired": "通过网线连接",
+            "average": "平均 {}",
+            "finding": {
+                "early": "现在还无法判断是什么拖慢了下载。",
+                "nothing": "没有哪一步特别拖慢下载。",
+                "network": "网络或服务器拖慢了下载：Pulka 无法判断是哪一个。",
+                "signal": "可能是 Wi-Fi 拖慢了下载：信号较弱。",
+                "server": "可能是服务器拖慢了下载：响应时间较长。",
+                "processing": "主机解压和校验游戏拖慢了下载。",
+                "storage_card": "写入 SD 卡拖慢了下载。",
+                "storage_internal": "写入内置存储拖慢了下载。"
+            },
+            "word": {
+                "network": "网络或服务器",
+                "signal": "可能是 Wi-Fi",
+                "server": "可能是服务器",
+                "processing": "处理",
+                "storage_card": "SD 卡",
+                "storage_internal": "内置存储"
+            }
+        },
         "pause": "暂停",
         "resume": "继续",
         "retry": "重试",

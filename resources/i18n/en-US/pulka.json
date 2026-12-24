@@ -430,6 +430,34 @@
         "progress": "{} % · {} of {}",
         "speed": "{}/s",
         "eta": "{} left",
+        "spent": {
+            "title": "Where the time goes",
+            "receiving": "Receiving (network and server)",
+            "processing": "Processing (decompress, verify)",
+            "writing_card": "Writing to the SD card",
+            "writing_internal": "Writing to the internal memory",
+            "wifi": "Wi-Fi, signal {} of {}",
+            "wired": "Connected by cable",
+            "average": "{} on average",
+            "finding": {
+                "early": "Too early to say what slows it down.",
+                "nothing": "Nothing slows it down more than the rest.",
+                "network": "Slowed by the network or the server: Pulka cannot tell which.",
+                "signal": "Probably slowed by the Wi-Fi: the signal is weak.",
+                "server": "Probably slowed by the server: it takes long to answer.",
+                "processing": "Slowed by the console, which decompresses and verifies the game.",
+                "storage_card": "Slowed by the writing to the SD card.",
+                "storage_internal": "Slowed by the writing to the internal memory."
+            },
+            "word": {
+                "network": "network or server",
+                "signal": "probably the Wi-Fi",
+                "server": "probably the server",
+                "processing": "processing",
+                "storage_card": "SD card",
+                "storage_internal": "internal memory"
+            }
+        },
         "pause": "Pause",
         "resume": "Resume",
         "retry": "Try again",

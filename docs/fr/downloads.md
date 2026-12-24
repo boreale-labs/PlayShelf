@@ -1,4 +1,4 @@
-<!-- translated from docs/downloads.md, sha256 e237f62e0449 -->
+<!-- translated from docs/downloads.md, sha256 fd2a0b1fe839 -->
 # Téléchargements
 
 La fiche d'un jeu dans le *Catalogue* ajoute ses paquets aux **Téléchargements** : son jeu de base, ses mises à jour et ses contenus additionnels, chacun étant un paquet. Ils sont installés l'un après l'autre. Chaque paquet est installé à mesure qu'il arrive, lu sur le serveur par plages signées (les requêtes `Range` du client Lantern) : rien n'est écrit d'abord sur la carte SD, il ne prend donc pas de place en plus de son installation. Un paquet récupéré à l'avance (voir plus bas) est lu depuis son fichier sur la carte SD, que le client a vérifié d'après la taille et le SHA-256 du serveur à mesure qu'il s'écrivait, et qui est supprimé une fois le paquet installé.
@@ -10,6 +10,18 @@ Chaque jeu montre ses paquets, avec leur progression, leur vitesse et le temps r
 - Ⓐ sur un jeu ou un paquet : le **Mettre en pause** ou le **Reprendre**, **Réessayer**, ou le **Retirer** (ce qu'il a déjà installé est supprimé).
 - Les actions de la file : **Tout mettre en pause**, **Tout reprendre**, **Retirer les installés**.
 - Un paquet déjà sur la console n'est pas réinstallé.
+
+## Où passe le temps
+
+Ⓐ sur un paquet en cours de téléchargement, ou téléchargé depuis l'ouverture de Pulka : **Où passe le temps** montre comment il s'est réparti entre :
+
+- **Réception** : Pulka attend des octets. Le réseau et le serveur sont derrière, et la console ne peut pas distinguer l'un de l'autre.
+- **Traitement** : la console déchiffre, décompresse et vérifie.
+- **Écriture** sur la carte SD, ou dans la mémoire interne.
+
+S'y ajoutent la connexion de la console, en Wi-Fi (avec la force du signal) ou par câble, et la vitesse moyenne. Le temps en pause, ou entre deux essais, n'est pas compté.
+
+Au bout d'une minute et de 200 Mo, Pulka nomme ce qui ralentit le téléchargement quand cela prend au moins 70 % du temps ; sinon, rien ne ressort. Ce qu'il déduit est dit avec *sans doute* : le Wi-Fi quand son signal est faible, le serveur quand l'attente est surtout celle de ses réponses. Pulka ne voit ni la bande du Wi-Fi, ni ce dont un adaptateur réseau est capable, ni le type de carte SD : il n'en dit donc rien. Tout cela reste sur la console ; le [journal](troubleshooting.md) a le détail de chaque téléchargement.
 
 La file est gardée sur la carte SD (`sd:/config/pulka/queue.json`). Un téléchargement interrompu (Pulka fermé, la console éteinte) est en pause au démarrage suivant, et son installation reprend là où elle s'était arrêtée une fois relancée.
 

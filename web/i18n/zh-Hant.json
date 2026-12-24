@@ -288,6 +288,17 @@
         "lifted": "已限制，已用 PIN 碼暫時解除",
         "unreadable": "無法讀取"
       }
+    },
+    "link": {
+      "label": "連線",
+      "options": {
+        "": "Wi-Fi，3 格",
+        "wifi0": "Wi-Fi，0 格",
+        "wifi1": "Wi-Fi，1 格",
+        "wifi2": "Wi-Fi，2 格",
+        "wired": "網路線",
+        "none": "未知"
+      }
     }
   },
   "presets": {

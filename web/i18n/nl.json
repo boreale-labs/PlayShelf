@@ -288,6 +288,17 @@
         "lifted": "Beperkt, opgeheven met de pincode",
         "unreadable": "Niet leesbaar"
       }
+    },
+    "link": {
+      "label": "Verbinding",
+      "options": {
+        "": "Wifi, 3 streepjes",
+        "wifi0": "Wifi, geen streepje",
+        "wifi1": "Wifi, 1 streepje",
+        "wifi2": "Wifi, 2 streepjes",
+        "wired": "Kabel",
+        "none": "Onbekend"
+      }
     }
   },
   "presets": {

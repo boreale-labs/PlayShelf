@@ -24,6 +24,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <set>
@@ -92,7 +93,9 @@ class Pace
 struct RangeStats
 {
     uint64_t bytes = 0;
-    double   network_seconds = 0;   // the streams' time spent waiting for bytes
+    double   network_seconds = 0;   // spent waiting for bytes, by the streams and the reads
+    double   answer_seconds = 0;    // of those, before the first byte of the request waited for
+    double   held_seconds = 0;      // the pauses before a request made again, in none of the others
     double   write_seconds = 0;     // the streams' time spent in the installer (decrypted, hashed, written)
     int      connections = 1;       // the most opened
     int      fewest = 1;            // the fewest allowed after a failure
@@ -136,6 +139,17 @@ class RangeSource : public install::Source
         RangeLink* link = nullptr;
         int        epoch = 0;
     };
+    using Moment = std::chrono::steady_clock::time_point;
+    // A part of the time a piece took to come: its request not answered yet, or
+    // (`held`) the pause before it is made again.
+    struct Span
+    {
+        Moment from, to;
+        bool   held = false;
+    };
+    void          note(uint64_t piece, Moment from, bool held);
+    void          waited(uint64_t at, Moment from, Moment to);
+
     Lease         take(uint64_t offset, const std::atomic<bool>* stop);
     void          give_back(RangeLink* link);
     void          passed(size_t bytes);
@@ -162,6 +176,7 @@ class RangeSource : public install::Source
     RangeStats                              counts;
     Pace                                    pace;      // of the streams, kept from one content to the next
     double                                  streamed = 0;   // seconds, in all
+    std::map<uint64_t, std::vector<Span>>   spans;     // by the byte each piece begins at: those not handed on yet
     std::mutex                              opening;   // one link opened at a time
 };
 

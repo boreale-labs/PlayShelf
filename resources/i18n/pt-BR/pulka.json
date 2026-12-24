@@ -430,6 +430,34 @@
         "progress": "{}% · {} de {}",
         "speed": "{}/s",
         "eta": "faltam {}",
+        "spent": {
+            "title": "Para onde vai o tempo",
+            "receiving": "Recepção (rede e servidor)",
+            "processing": "Processamento (descompactação, verificação)",
+            "writing_card": "Gravação no cartão SD",
+            "writing_internal": "Gravação na memória interna",
+            "wifi": "Wi-Fi, sinal {} de {}",
+            "wired": "Conexão por cabo",
+            "average": "{} em média",
+            "finding": {
+                "early": "Ainda é cedo para dizer o que o atrasa.",
+                "nothing": "Nada o atrasa mais do que o resto.",
+                "network": "Atrasado pela rede ou pelo servidor: o Pulka não consegue saber qual.",
+                "signal": "Provavelmente atrasado pelo Wi-Fi: o sinal está fraco.",
+                "server": "Provavelmente atrasado pelo servidor: ele demora a responder.",
+                "processing": "Atrasado pelo console, que descompacta e verifica o jogo.",
+                "storage_card": "Atrasado pela gravação no cartão SD.",
+                "storage_internal": "Atrasado pela gravação na memória interna."
+            },
+            "word": {
+                "network": "rede ou servidor",
+                "signal": "provavelmente o Wi-Fi",
+                "server": "provavelmente o servidor",
+                "processing": "processamento",
+                "storage_card": "cartão SD",
+                "storage_internal": "memória interna"
+            }
+        },
         "pause": "Pausar",
         "resume": "Retomar",
         "retry": "Tentar de novo",

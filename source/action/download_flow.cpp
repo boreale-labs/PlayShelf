@@ -454,6 +454,13 @@ void run(download::Job& job)
                 }
                 changed();
             };
+            // Added to what its earlier runs measured.
+            hooks.spent = [id = copy.id, before = copy.spent, link = copy.link](const download::TimeSpent& spent, const download::LinkSeen& seen) {
+                download::Job* j = s_running == id ? find(id) : nullptr;
+                if (!j) return;
+                (j->spent = before) += spent;
+                (j->link = link) += seen;
+            };
             hooks.journal = [id = copy.id](const install::Journal& jn) {
                 if (download::Job* j = find(id)) {
                     klog::verbose("download", "job {}: journal kept", id);
@@ -467,7 +474,13 @@ void run(download::Job& job)
             klog::warn("download", "job {}: server gone, not run", copy.id);
             o.why = download::SERVER_GONE;
         }
-        aurore::sync([id = copy.id, o]() { finished(id, o); });
+        aurore::sync([id = copy.id, o, before = copy.spent, link = copy.link]() {
+            if (download::Job* j = find(id)) {
+                (j->spent = before) += o.spent;
+                (j->link = link) += o.link;
+            }
+            finished(id, o);
+        });
     });
     save();
     changed();

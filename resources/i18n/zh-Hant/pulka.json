@@ -430,6 +430,34 @@
         "progress": "{}% · {} / {}",
         "speed": "{}/秒",
         "eta": "剩餘 {}",
+        "spent": {
+            "title": "時間花在哪裡",
+            "receiving": "接收（網路和伺服器）",
+            "processing": "處理（解壓縮、驗證）",
+            "writing_card": "寫入 SD 卡",
+            "writing_internal": "寫入內建儲存空間",
+            "wifi": "Wi-Fi，訊號 {}/{}",
+            "wired": "透過網路線連線",
+            "average": "平均 {}",
+            "finding": {
+                "early": "現在還無法判斷是什麼拖慢了下載。",
+                "nothing": "沒有哪一步特別拖慢下載。",
+                "network": "網路或伺服器拖慢了下載：Pulka 無法判斷是哪一個。",
+                "signal": "可能是 Wi-Fi 拖慢了下載：訊號較弱。",
+                "server": "可能是伺服器拖慢了下載：回應時間較長。",
+                "processing": "主機解壓縮和驗證遊戲拖慢了下載。",
+                "storage_card": "寫入 SD 卡拖慢了下載。",
+                "storage_internal": "寫入內建儲存空間拖慢了下載。"
+            },
+            "word": {
+                "network": "網路或伺服器",
+                "signal": "可能是 Wi-Fi",
+                "server": "可能是伺服器",
+                "processing": "處理",
+                "storage_card": "SD 卡",
+                "storage_internal": "內建儲存空間"
+            }
+        },
         "pause": "暫停",
         "resume": "繼續",
         "retry": "重試",

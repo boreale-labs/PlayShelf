@@ -35,6 +35,7 @@ struct Server final : lantern::Transport
     int                      most_at_once = 1000, retry_after = 0;
     std::map<uint64_t, bool> cut_once;
     std::atomic<bool>        down{false}, slow{false};
+    std::atomic<int>         late{0};   // ms before the first byte of an answer
     std::mutex               lock;
     int                      now = 0, most = 0, busy_answers = 0;
     uint64_t                 served = 0;
@@ -77,6 +78,7 @@ struct Server final : lantern::Transport
     lantern::Result<void> answer(lantern::ResponseHandler& h, const std::string& range)
     {
         if (down) return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
+        std::this_thread::sleep_for(std::chrono::milliseconds(late));
         uint64_t first = 0, last = SIZE - 1;
         if (range.starts_with("bytes=") && honour) {
             char* dash = nullptr;
@@ -255,6 +257,52 @@ void test_cuts()
     CHECK(one.all(0) == one.server.body && one.server.served == SIZE && one.opened == 0);
 }
 
+// Where the time went: the waits, for an answer or for the rest, apart from the installer's and from the pauses.
+void test_time()
+{
+    for (int connections : { 1, 4 }) {
+        World w(connections);
+        w.server.late = 40;
+        CHECK(w.all(0) == w.server.body);
+        const RangeStats s = w.source.stats();
+        CHECK(s.answer_seconds > 0.04 && s.answer_seconds <= s.network_seconds && s.answer_seconds > s.network_seconds / 2);
+        CHECK(s.held_seconds == 0 && s.write_seconds < s.network_seconds);
+    }
+    // An installer slower than the server: hardly a wait.
+    {
+        World      w(4);
+        const auto began = std::chrono::steady_clock::now();
+        CHECK(w.source.stream(0, SIZE, [](const uint8_t*, size_t) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(30));
+            return true;
+        }));
+        const RangeStats s = w.source.stats();
+        const double     all = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
+        CHECK(s.write_seconds > s.network_seconds && s.network_seconds + s.write_seconds <= all);
+    }
+    // Asked to wait a second by the server: neither the network's time nor the installer's.
+    {
+        World w(1);
+        w.server.most_at_once = 0;
+        w.server.retry_after = 1;
+        std::thread back([&]() {
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            const std::lock_guard<std::mutex> g(w.server.lock);
+            w.server.most_at_once = 1000;
+        });
+        CHECK(w.all(0) == w.server.body);
+        back.join();
+        const RangeStats s = w.source.stats();
+        CHECK(s.held_seconds > 0.9 && s.network_seconds < 0.9);
+    }
+    // A read counts as well.
+    World                w(1);
+    std::vector<uint8_t> out(1000);
+    w.server.late = 40;
+    CHECK(w.source.read(5, out.data(), out.size()));
+    CHECK(w.source.stats().answer_seconds >= 0.04 && w.source.stats().network_seconds >= w.source.stats().answer_seconds);
+}
+
 void test_fewer()
 {
     // A server that answers 503 past two requests at a time.
@@ -384,6 +432,7 @@ int main()
     test_no_range();
     test_parallel();
     test_cuts();
+    test_time();
     test_fewer();
     test_down();
     test_stop();
