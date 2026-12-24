@@ -3,22 +3,22 @@
   "screens": {
     "home": {
       "keys": "",
-      "draw_calls": 320,
-      "triangles": 12351
+      "draw_calls": 261,
+      "triangles": 10428
     },
     "library": {
       "keys": "Down",
-      "draw_calls": 236,
-      "triangles": 8246
+      "draw_calls": 206,
+      "triangles": 7274
     },
     "catalogue": {
       "keys": "Down Down",
-      "draw_calls": 296,
-      "triangles": 10184
+      "draw_calls": 220,
+      "triangles": 8052
     },
     "downloads": {
       "keys": "Down Down Down",
-      "draw_calls": 121,
+      "draw_calls": 120,
       "triangles": 4338
     }
   }

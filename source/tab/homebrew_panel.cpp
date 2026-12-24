@@ -192,6 +192,7 @@ void HomebrewPanel::rebuild()
     this->shown_count = keep.size();
     ui::set_text(this->status, items.empty()    ? "pulka/homebrew/none"_i18n
                                : keep.empty()   ? (this->installed_only && this->query.empty() ? "pulka/homebrew/none_installed"_i18n : " ")
+                               : keep.size() == 1 ? aurore::getStr("pulka/homebrew/count_one", this->data->server.name)
                                                 : aurore::getStr("pulka/homebrew/count", keep.size(), this->data->server.name));
     if (key == this->built_key) {
         klog::verbose("homebrew", "rebuild skipped: {} item(s) unchanged", keep.size());

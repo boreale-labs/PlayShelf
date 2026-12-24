@@ -1,5 +1,6 @@
 {
   "cadran/about/version": ["de", "fr", "fr-CA"],
+  "charts/names/trending": ["nl"],
   "compress/plus_update": ["nl"],
   "export/columns/id": ["de", "nl"],
   "export/columns/kind": ["fr", "fr-CA"],
@@ -40,7 +41,6 @@
   "home/search_count": ["nl"],
   "home/search_count_one": ["nl"],
   "home/stat_downloads": ["de", "nl", "pt-BR"],
-  "charts/names/trending": ["nl"],
   "installed/count": ["nl"],
   "installed/count_one": ["nl"],
   "library/connection_values/wan": ["de", "es", "es-419", "fr", "fr-CA", "it", "nl", "pt", "pt-BR"],
@@ -61,6 +61,10 @@
   "services/builds_one": ["es", "es-419", "fr", "fr-CA", "it", "nl", "pt", "pt-BR"],
   "services/cheats": ["de", "fr", "fr-CA", "nl", "pt", "pt-BR"],
   "services/cheats_count": ["es", "es-419", "fr", "fr-CA", "nl", "pt", "pt-BR"],
+  "shore/all": ["fr", "fr-CA", "it", "nl", "pt", "pt-BR"],
+  "shore/notices": ["fr", "fr-CA"],
+  "shore/page": ["de", "nl"],
+  "shore/update_named": ["de", "nl"],
   "tabs/catalogue": ["fr", "fr-CA"],
   "tabs/downloads": ["de", "nl", "pt-BR"],
   "tabs/home": ["it"],
@@ -71,7 +75,5 @@
   "titledb/nxmeta": "*",
   "titledb/sources": ["fr", "fr-CA"],
   "titledb/sources_count": ["fr", "fr-CA"],
-  "tools/section_system": ["de"],
-  "shore/notices": ["fr", "fr-CA"],
-  "shore/update_named": ["de", "nl"]
+  "tools/section_system": ["de"]
 }

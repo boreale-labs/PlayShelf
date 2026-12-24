@@ -206,6 +206,8 @@ void Cover::put(const library_icons::Picture& picture)
     const bool there = library_icons::show(this->image, picture);
     ui::set_visible(this->image, there);
     ui::set_visible(this->empty, !there);
+    // A cover fills its square: the well under it is not seen, and not drawn
+    this->setBackground(there ? aurore::ViewBackground::NONE : aurore::ViewBackground::SHAPE_COLOR);
 }
 
 }   // namespace shore_parts

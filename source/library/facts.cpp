@@ -5,7 +5,10 @@
 
 #include <algorithm>
 #include <chrono>
+#include <iterator>
 #include <set>
+#include <string_view>
+#include <utility>
 
 #include <aurore/extern/nlohmann/json.hpp>
 
@@ -43,7 +46,66 @@ T number_of(const nlohmann::json& j, const char* key, T most)
     const uint64_t v = it->get<uint64_t>();
     return v > (uint64_t)most ? 0 : (T)v;
 }
+
+// A genre as it is compared: ASCII lower case, whatever stands between its words read as one space.
+std::string plain(const std::string& genre)
+{
+    std::string out;
+    for (const char c : genre) {
+        const bool gap = c == ' ' || c == '-' || c == '_' || c == '/' || c == '&';
+        if (gap && (out.empty() || out.back() == ' ')) continue;
+        out += gap ? ' ' : c >= 'A' && c <= 'Z' ? (char)(c - 'A' + 'a') : c;
+    }
+    while (!out.empty() && out.back() == ' ') out.pop_back();
+    return out;
+}
+
+// The words servers write for a genre Nlib API has a name for. Its own names
+// are found without being listed here, but for those of several words.
+constexpr std::pair<std::string_view, std::string_view> GENRES[] = {
+    { "2d platformer", "Platformer" },     { "3d platformer", "Platformer" },
+    { "action platformer", "Platformer" }, { "platform", "Platformer" },
+    { "platforming", "Platformer" },       { "platforms", "Platformer" },
+    { "role playing", "Role-Playing" },    { "role playing game", "Role-Playing" },
+    { "rpg", "Role-Playing" },             { "action rpg", "Role-Playing" },
+    { "jrpg", "Role-Playing" },            { "tactical rpg", "Role-Playing" },
+    { "board game", "Board Game" },        { "board games", "Board Game" },
+    { "tabletop", "Board Game" },          { "card game", "Board Game" },
+    { "first person", "First-Person" },    { "first person shooter", "Shooter" },
+    { "fps", "Shooter" },                  { "third person shooter", "Shooter" },
+    { "shoot em up", "Shooter" },          { "shmup", "Shooter" },
+    { "farming", "Simulation" },           { "farming simulation", "Simulation" },
+    { "life simulation", "Simulation" },   { "simulator", "Simulation" },
+    { "sim", "Simulation" },               { "management", "Simulation" },
+    { "sport", "Sports" },                 { "driving", "Racing" },
+    { "kart racing", "Racing" },           { "party game", "Party" },
+    { "rhythm", "Music" },                 { "beat em up", "Fighting" },
+    { "puzzles", "Puzzle" },               { "tactics", "Strategy" },
+    { "turn based strategy", "Strategy" }, { "real time strategy", "Strategy" },
+    { "educational", "Education" },
+};
 }   // namespace
+
+std::vector<std::string> genre_words(const std::vector<std::string>& genres)
+{
+    std::vector<std::string> out;
+    const auto add = [&out](std::string genre) {
+        const std::string word = plain(genre);
+        if (word.empty()) return;
+        if (const auto* const known = std::ranges::find(GENRES, word, &std::pair<std::string_view, std::string_view>::first); known != std::end(GENRES))
+            genre = known->second;
+        else if (genre.front() >= 'a' && genre.front() <= 'z') genre.front() = (char)(genre.front() - 'a' + 'A');
+        if (std::ranges::none_of(out, [&genre](const std::string& have) { return plain(have) == plain(genre); })) out.push_back(std::move(genre));
+    };
+    for (const std::string& genre : genres) {
+        // Two genres in one, "action-adventure": each its own
+        if (const std::string word = plain(genre); word == "action adventure" || word == "adventure action") {
+            add("Action");
+            add("Adventure");
+        } else add(genre);
+    }
+    return out;
+}
 
 const Facts* FactsBook::find(uint64_t base_id) const
 {
@@ -54,6 +116,7 @@ const Facts* FactsBook::find(uint64_t base_id) const
 bool FactsBook::put(uint64_t base_id, Facts facts)
 {
     if (!base_id) return false;
+    facts.categories = genre_words(facts.categories);
     const auto it = this->games.find(base_id);
     if (it != this->games.end()) {
         it->second = std::move(facts);

@@ -39,6 +39,7 @@
 #include "util/klog.hpp"
 #include "util/perf.hpp"
 #include "view/banner_card.hpp"
+#include "view/game_parts.hpp"
 #include "view/game_tile.hpp"
 
 using namespace aurore::literals;
@@ -265,13 +266,8 @@ void HomeTab::build(bool force)
     }
     this->add_gaps(s.gaps);
     this->add_wished(s.wished);
-    const uint32_t today = day();
-    this->add_covers("pulka/home/added"_i18n, "pulka/home/added_line"_i18n, s.added, [today](const Pick& p) {
-        const long days = std::max(0L, library::days_between(insights::first_seen(p), today));
-        return Detail{ days == 0 ? "pulka/home/added_today"_i18n
-                       : days == 1 ? "pulka/home/added_yesterday"_i18n
-                                   : aurore::getStr("pulka/home/added_days", days),
-                       "cadran/teal" };
+    this->add_covers("pulka/home/added"_i18n, "pulka/home/added_line"_i18n, s.added, [](const Pick& p) {
+        return Detail{ game_parts::added_text(insights::first_seen(p)), "cadran/teal" };
     }, [](GameTile* tile, const Pick& p) { put_away(tile, p); });
     this->add_chart();
     if (online) {

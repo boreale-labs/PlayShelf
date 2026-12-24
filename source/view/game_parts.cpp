@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "view/game_parts.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <ctime>
 #include <format>
@@ -14,6 +15,7 @@
 #include "action/installed_flow.hpp"
 #include "action/library_icons.hpp"
 #include "action/popular_flow.hpp"
+#include "library/seen.hpp"
 #include "titledb/nlib.hpp"
 #include "util/config.hpp"
 #include "util/klog.hpp"
@@ -36,7 +38,7 @@ constexpr int FULL_H = 660, FULL_W = FULL_H * 16 / 9;
 
 Banner::Banner()
 {
-    this->setHeight(360);
+    this->setHeight(248);   // the tabs and what they show stay in sight under it
     this->setCornerRadius(HERO_RADIUS);
     this->setScalingType(aurore::ImageScalingType::FILL);
     this->setClipsToBounds(true);
@@ -167,6 +169,18 @@ std::string since_day(uint32_t ymd)
     t.tm_isdst = -1;
     const std::time_t at = std::mktime(&t);
     return at < 0 ? date_text(ymd) : since_text((uint64_t)at);
+}
+
+std::string added_text(uint32_t ymd)
+{
+    std::time_t now = std::time(nullptr);
+    std::tm     t{};
+    localtime_r(&now, &t);
+    const auto today = (uint32_t)((t.tm_year + 1900) * 10000 + (t.tm_mon + 1) * 100 + t.tm_mday);
+    const long days = std::max(0L, library::days_between(ymd, today));
+    return days == 0   ? aurore::getStr("pulka/home/added_today")
+           : days == 1 ? aurore::getStr("pulka/home/added_yesterday")
+                       : aurore::getStr("pulka/home/added_days", days);
 }
 
 std::string played_text(uint64_t title_id)

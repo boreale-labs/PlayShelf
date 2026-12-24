@@ -49,5 +49,6 @@ class GameTile : public aurore::Box
     aurore::Label* detail = nullptr;
     aurore::Box*   badge = nullptr;
     bool         iconed = false;
+    bool         square = false, covered = false;   // its cover fills the well, which is not drawn any more
     aurore::Time   icon_since = 0;   // the icon arrived then (µs): it fades in; 0 at rest
 };

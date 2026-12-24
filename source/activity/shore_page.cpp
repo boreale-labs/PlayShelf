@@ -425,12 +425,20 @@ void ShorePage::add_buttons()
             if (*said) ui::set_text(*said, text());
         });
         for (aurore::View* part : wish->getChildren())
-            if (auto* label = dynamic_cast<aurore::Label*>(part)) *said = label;
+            if (auto* label = dynamic_cast<aurore::Label*>(part)) {
+                *said = label;
+                label->setShrink(1);
+                label->setShrinkToFit(true);
+            }
         this->buttons->add(wish);
+        wish->setShrink(1);   // its words smaller rather than the row under the pane
         this->buttons->may_go({ wish->getChildren().front() });
     }
-    if (!this->page.lines.more.empty())
-        this->buttons->add(scene_::button("more", "", "…", [this]() { this->open_more(); }));
+    if (!this->page.lines.more.empty()) {
+        aurore::Box* more = scene_::button("more", "", "…", [this]() { this->open_more(); });
+        for (aurore::View* part : more->getChildren()) part->setShrink(0);   // its dots, whatever the others say
+        this->buttons->add(more);
+    }
     this->buttons->may_go(icons);
     this->buttons->setLastFocusedView(first);
 }

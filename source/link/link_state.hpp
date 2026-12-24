@@ -64,7 +64,8 @@ Order parse_order(std::string_view sub, std::string_view payload);
 // `Watch` remembers each job's state between two looks at the queue, and a look
 // gives the events since the last. The first look only learns (no event for
 // what was already there); a job that disappears (removed by the user) says
-// nothing. `queue_empty` follows a finished or failed job that left nothing
+// nothing, nor does one that failed and that Pulka tries again by itself, until
+// it is given up. `queue_empty` follows a finished or failed job that left nothing
 // waiting, running or paused.
 constexpr int    EVENT_SCHEMA = 1;
 constexpr size_t EVENT_REASON_MAX = 160;   // bytes of a failure's reason carried in the event

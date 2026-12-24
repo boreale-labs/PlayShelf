@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 ecc152f7113c -->
+<!-- translated from docs/home-assistant.md, sha256 d57cdc5a6c70 -->
 # Home Assistant y el agente Boréale
 
 Pulka puede contarle a [Home Assistant](https://www.home-assistant.io/) lo que está haciendo: las descargas pendientes, la que está en curso, el espacio libre de la tarjeta SD. Lo hace a través del **agente Boréale**, un pequeño programa que se ejecuta en segundo plano en la consola y mantiene una sola conexión con tu broker MQTT para todos los homebrews de Boréale (hoy PlayGuard y Pulka). Cada homebrew le suma su propia información y sus propias órdenes; el agente publica por sí solo las de la propia consola.
@@ -8,7 +8,7 @@ Necesita un broker MQTT (la app Mosquitto de Home Assistant sirve), la [integrac
 ## Qué aparece en Home Assistant
 
 - **Solo del agente**, sin ningún homebrew abierto: el hardware, la energía, la red y el almacenamiento de la consola, si está en línea y cuándo se vio por última vez, y las notificaciones de los homebrews de Boréale.
-- **Con Pulka**: *Descargas de Pulka pendientes*, *Progreso de la descarga de Pulka*, *Última instalación de Pulka*, *Espacio libre de la tarjeta SD (Pulka)*, *Pulka está descargando* y *Problema de descarga de Pulka*, y los botones *Pausar las descargas de Pulka* y *Reanudar las descargas de Pulka*. Aparecen mientras Pulka está abierto y pasan a no disponibles cuando se cierra. Los botones pausan la cola y la reanudan. El juego que se está descargando y el motivo de la última falla se envían con ellos para que la integración los muestre.
+- **Con Pulka**: *Descargas de Pulka pendientes*, *Progreso de la descarga de Pulka*, *Última instalación de Pulka*, *Espacio libre de la tarjeta SD (Pulka)*, *Pulka está descargando* y *Problema de descarga de Pulka*, y los botones *Pausar las descargas de Pulka* y *Reanudar las descargas de Pulka*. Aparecen mientras Pulka está abierto y pasan a no disponibles cuando se cierra. Los botones pausan la cola y la reanudan. El juego que se está descargando y el motivo de la última falla se envían con ellos para que la integración los muestre. Una descarga cortada que Pulka vuelve a intentar por sí solo cuenta como pendiente, no como fallida, hasta que desiste.
 - **Con PlayGuard**: el control parental, el tiempo de juego, los juegos y las órdenes desde Home Assistant, como dice su propia documentación.
 
 ## Configurarlo desde Pulka

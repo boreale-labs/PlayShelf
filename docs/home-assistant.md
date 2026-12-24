@@ -7,7 +7,7 @@ You need an MQTT broker (the Mosquitto add-on of Home Assistant will do), the [B
 ## What shows up in Home Assistant
 
 - **From the agent alone**, with no homebrew open: the console's hardware, power, network and storage, whether it is online and when it was last seen, and the notifications of the Boréale homebrews.
-- **With Pulka**: *Pulka downloads left*, *Pulka download progress*, *Pulka last installed*, *Pulka SD card free space*, *Pulka downloading* and *Pulka download problem*, and the buttons *Pause Pulka downloads* and *Resume Pulka downloads*. They appear while Pulka is open and go unavailable when it closes. The buttons pause the queue and take it up again. The game being downloaded, and why the last one failed, go with them for the integration to show.
+- **With Pulka**: *Pulka downloads left*, *Pulka download progress*, *Pulka last installed*, *Pulka SD card free space*, *Pulka downloading* and *Pulka download problem*, and the buttons *Pause Pulka downloads* and *Resume Pulka downloads*. They appear while Pulka is open and go unavailable when it closes. The buttons pause the queue and take it up again. The game being downloaded, and why the last one failed, go with them for the integration to show. A download cut short that Pulka tries again by itself counts as left, not as failed, until it gives up.
 - **With PlayGuard**: the parental controls, the play time, the games and the orders from Home Assistant, as its own documentation says.
 
 ## Set it up from Pulka

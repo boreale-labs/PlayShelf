@@ -70,6 +70,7 @@ GameTile::GameTile()
     this->detail = new aurore::Label();
     this->detail->setFontSize(15);
     this->detail->setSingleLine(true);
+    this->detail->setShrinkToFit(true);   // "Update available" whole at the largest text
     this->detail->setThemeColor("textColor", "cadran/text3");
     this->detail->setMarginTop(2);
     this->addView(this->detail);
@@ -110,8 +111,6 @@ void GameTile::set_badge(const char* icon_name, const char* ink)
     this->badge->setBorderThickness(2);
     this->badge->setAlignItems(aurore::AlignItems::CENTER);
     this->badge->setJustifyContent(aurore::JustifyContent::CENTER);
-    this->badge->setShadowType(aurore::ShadowType::GENERIC);
-    this->badge->setShadowVisibility(true);
     this->badge->addView(cadran::kit::icon(icon_name, 15, "aurore/background"));
     this->cover->addView(this->badge);
 }
@@ -150,6 +149,11 @@ void GameTile::set_icon(const uint8_t* rgba, int width, int height)
         this->icon->setAlpha(0.02f);
     }
     this->iconed = true;
+    this->square = width == height;
+    if (this->covered && !this->square) {
+        this->covered = false;
+        this->cover->setBackground(aurore::ViewBackground::SHAPE_COLOR);
+    }
 }
 
 void GameTile::draw(NVGcontext* vg, float x, float y, float width, float height, aurore::Style style,
@@ -159,6 +163,11 @@ void GameTile::draw(NVGcontext* vg, float x, float y, float width, float height,
         const float t = motion::progress(this->icon_since, FADE_US);
         this->icon->setAlpha(std::max(0.02f, motion::ease_out(t)));
         if (t >= 1.0f) this->icon_since = 0;
+    }
+    // A square cover, all there: the well under it is not seen, and not drawn
+    if (this->iconed && !this->icon_since && !this->covered && this->square) {
+        this->covered = true;
+        this->cover->setBackground(aurore::ViewBackground::NONE);
     }
     aurore::Box::draw(vg, x, y, width, height, style, ctx);
 }

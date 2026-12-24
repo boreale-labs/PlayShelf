@@ -82,6 +82,8 @@ std::string date_text(uint32_t ymd);
 std::string since_text(uint64_t when);
 // The same for a day (YYYYMMDD); "" when 0.
 std::string since_day(uint32_t ymd);
+// The same for the day a game came on a server (insights::first_seen).
+std::string added_text(uint32_t ymd);
 
 constexpr uint64_t PLAYERS_TRUSTED = 20;   // IGDB ratings below which the players' rating is not shown
 

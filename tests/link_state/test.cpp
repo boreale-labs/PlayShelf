@@ -152,6 +152,28 @@ void test_events()
     CHECK(ev.size() == 2 && ev[0].type == "download_finished" && ev[1].type == "queue_empty");
 }
 
+// A cut Pulka takes up by itself: still to come, no failure told until it is given up.
+void test_tried_again()
+{
+    Job cut = failed("A", "connection lost");
+    cut.retry_at = 1700000000;
+    const Summary s = summarize({ cut }, 0, 0, false, 0, "v");
+    CHECK(s.pending == 1 && s.failed == 0 && s.failed_title.empty() && s.failed_cause.empty());
+
+    Watch w;
+    watch_events(w, { job(State::Running, "A") });
+    CHECK(watch_events(w, { cut }).empty());
+    CHECK(watch_events(w, { job(State::Running, "A") }).empty());
+    CHECK(watch_events(w, { cut }).empty());
+    const auto ev = watch_events(w, { failed("A", "connection lost") });
+    CHECK(ev.size() == 2 && ev[0].type == "download_failed" && ev[0].pending == 0 && ev[1].type == "queue_empty");
+    // Given up while another one waits for its next try: the queue is not empty.
+    Watch w2;
+    watch_events(w2, { job(State::Running, "B"), cut });
+    const auto other = watch_events(w2, { failed("B", "no room"), cut });
+    CHECK(other.size() == 1 && other[0].pending == 1);
+}
+
 void test_event_json()
 {
     Watch w;
@@ -187,6 +209,7 @@ int main()
     test_escaping_and_size();
     test_orders();
     test_events();
+    test_tried_again();
     test_event_json();
     return CHECK_DONE("link_state: counts, progress, last game, storage, escaping, orders and events assertions passed");
 }

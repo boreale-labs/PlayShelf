@@ -11,9 +11,12 @@
 
 #include "action/download_actions.hpp"
 #include "action/download_flow.hpp"
+#include "action/insights.hpp"
 #include "action/library_flow.hpp"
 #include "activity/shore_home.hpp"
 #include "core/led.h"
+#include "download/recovery.hpp"
+#include "lantern_kit/servers.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
@@ -36,7 +39,8 @@ bool any(State state)
 
 bool active()
 {
-    return any(State::Waiting) || any(State::Running);
+    return any(State::Waiting) || any(State::Running) ||
+           std::ranges::any_of(download_flow::jobs(), [](const download::Job& j) { return download_flow::retry_in(j) >= 0; });
 }
 
 void toggle_all()
@@ -47,17 +51,40 @@ void toggle_all()
     else download_flow::resume_all();
 }
 
-// What comes first: the one running, else the first not finished. -1: none.
-long subject_of(const std::vector<download::Group>& groups)
+// A game's failed package, the one given up before the one Pulka tries again by itself. Null: none.
+const download::Job* failed_of(const download::Group& group)
 {
-    const auto& jobs = download_flow::jobs();
-    long        first = -1;
-    for (size_t i = 0; i < groups.size(); i++) {
-        const State state = download::group_state(groups[i], jobs);
-        if (state == State::Running) return (long)i;
-        if (state != State::Done && first < 0) first = (long)i;
+    const download::Job* found = nullptr;
+    for (size_t i : group.jobs) {
+        const download::Job& job = download_flow::jobs()[i];
+        if (job.state == State::Failed && (!found || download_flow::retry_in(job) < 0)) found = &job;
     }
-    return first;
+    return found;
+}
+
+// In what order the games come: the one running, what follows it by itself, what waits for the user, the installed ones.
+int rank_of(const download::Group& group)
+{
+    switch (download::group_state(group, download_flow::jobs())) {
+        case State::Running: return 0;
+        case State::Waiting: return 1;
+        case State::Failed: return download_flow::retry_in(*failed_of(group)) >= 0 ? 2 : 4;
+        case State::Paused: return 3;
+        case State::Done: return 5;
+    }
+    return 5;
+}
+constexpr int NEXT_RANK = 2, DONE_RANK = 5;   // up to NEXT_RANK it goes on by itself
+
+// Trying again is all there is to do: done at once, without the list of a package's actions.
+bool only_retry(const download::Group& group)
+{
+    return std::ranges::all_of(group.jobs, [](size_t i) {
+        const download::Job& job = download_flow::jobs()[i];
+        if (job.state != State::Failed) return true;
+        const auto remedies = download_flow::remedies(job);
+        return !remedies.empty() && remedies.front() == download::Remedy::Retry;
+    });
 }
 
 uint64_t size_of(const download::Group& group)
@@ -91,9 +118,13 @@ void ShoreDownloads::refresh()
 {
     perf::Timed timed("Downloads list");   // the diagnostic report's timings
     const auto& jobs = download_flow::jobs();
-    const auto  groups = download::groups(jobs);
-    const long  subject = subject_of(groups);
-    std::string now = std::format("{}.{}|", subject, any(State::Done));   // one to clear: a key more
+    auto        groups = download::groups(jobs);
+    std::ranges::stable_sort(groups, {}, rank_of);
+    const long  subject = groups.empty() || rank_of(groups.front()) == DONE_RANK ? -1 : 0;
+    this->stuck = subject >= 0 && failed_of(groups.front()) && download::group_state(groups.front(), jobs) == State::Failed;
+    this->serverless = groups.empty() && lantern_kit::load_servers().empty();
+    std::string now = std::format("{}.{}.{}.{}.{}|", subject, any(State::Done), this->stuck, this->stuck && only_retry(groups.front()),
+                                  this->serverless);   // one to clear: a key more
     for (const download::Group& g : groups) {
         for (size_t i : g.jobs) now += jobs[i].id + ",";
         now += "|";
@@ -109,9 +140,11 @@ void ShoreDownloads::refresh()
         for (const download::Group& g : groups) {
             if (jobs[g.jobs.front()].id != card.ids.front()) continue;
             const State state = download::group_state(g, jobs);
-            const char* ink = state == State::Done ? "cadran/teal" : state == State::Failed ? "cadran/coral" : state == State::Paused ? "cadran/amber" : "cadran/text2";
+            const bool  again = rank_of(g) == NEXT_RANK;   // failed, tried again by itself
+            const char* ink = state == State::Done ? "cadran/teal" : state == State::Failed && !again ? "cadran/coral" : state == State::Paused ? "cadran/amber" : "cadran/text2";
             std::string text = state == State::Done     ? "pulka/downloads/state_done"_i18n
                                : state == State::Paused ? "pulka/downloads/state_paused"_i18n
+                               : again                  ? "pulka/downloads/state_waiting"_i18n
                                : state == State::Failed ? "pulka/shore/failed"_i18n
                                                         : packages(g.jobs.size());
             if (const uint64_t size = size_of(g); size && state != State::Done) text += " · " + library_flow::size_text(size);
@@ -137,7 +170,7 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
 
     const bool some = subject >= 0;
     this->head = this->canvas.headline(some ? scene_::Headline::Kind::FIGURE : scene_::Headline::Kind::NAME);
-    if (!some) this->head->set_room(860);
+    if (!some) this->head->set_room(800);
     this->canvas.house();
     this->sled = new Sled();
     this->canvas.put(this->sled, scene_::SHORE);
@@ -150,13 +183,24 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
     if (some) {
         this->line = this->canvas.shore_line();
         this->line->set_range(0, 1);
-        this->line->set_ends(groups.size() > 1 ? "pulka/shore/next"_i18n : "", "pulka/shore/on_console"_i18n);
+        this->line->set_ends(groups.size() > 1 && rank_of(groups[1]) <= NEXT_RANK ? "pulka/shore/next"_i18n : "", "pulka/shore/on_console"_i18n);
         std::vector<std::string> ids;
         for (size_t i : groups[(size_t)subject].jobs) ids.push_back(download_flow::jobs()[i].id);
         buttons->addView(scene_::button("packages", "file", "pulka/shore/packages"_i18n, [ids]() { download_actions::open_game(ids); }));
-        aurore::Box* all = shore_parts::filled("pause", "", "pulka/downloads/pause_all"_i18n, toggle_all);
-        for (aurore::View* part : all->getChildren())
-            if (auto* label = dynamic_cast<aurore::Label*>(part)) this->pause = label;
+        aurore::Box* all = nullptr;
+        if (this->stuck) {
+            // What it needs first; pausing the others stays on X
+            const bool at_once = only_retry(groups[(size_t)subject]);
+            all = shore_parts::filled("retry", at_once ? "refresh" : "", !at_once ? "hints/options"_i18n : rank_of(groups[(size_t)subject]) == NEXT_RANK ? "pulka/downloads/retry_now"_i18n : "pulka/downloads/retry"_i18n, [ids, at_once, failed = failed_of(groups[(size_t)subject])->id]() {
+                klog::info("downloads", "shore: {} for {} package(s)", at_once ? "retry" : "what to do", ids.size());
+                if (!at_once) return download_actions::open_job(failed);
+                for (const std::string& id : ids) download_flow::resume(id);   // the ones that failed
+            });
+        } else {
+            all = shore_parts::filled("pause", "", "pulka/downloads/pause_all"_i18n, toggle_all);
+            for (aurore::View* part : all->getChildren())
+                if (auto* label = dynamic_cast<aurore::Label*>(part)) this->pause = label;
+        }
         buttons->addView(all);
         buttons->setLastFocusedView(all);
         library_icons::Done shown = ui::guarded(this->alive, [this, now = this->key](const library_icons::Picture& p) {
@@ -167,6 +211,13 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
             if (p || !game) shown(p);
             else library_icons::local(game, shown, 128, 128);
         }, 128, 128);
+    } else if (this->serverless) {
+        buttons->addView(shore_parts::filled("add_server", "server", "pulka/library/add_server"_i18n, [this]() {
+            library_flow::add(ui::guarded(this->alive, [this](const std::string&) {
+                insights::refresh();
+                this->refresh();
+            }));
+        }));
     } else {
         buttons->addView(shore_parts::filled("games", "server", "pulka/shore/see"_i18n, [this]() {
             aurore::sync(ui::guarded(this->alive, [this]() {
@@ -266,8 +317,7 @@ void ShoreDownloads::show_subject(const download::Group& group)
             }
             break;
         case State::Failed:
-            for (size_t i : group.jobs)
-                if (jobs[i].state == State::Failed && note.empty()) add(download_actions::cause_text(jobs[i]));
+            add(download_actions::cause_text(*failed_of(group)));
             break;
         default:
             add(state == State::Paused ? "pulka/downloads/state_paused"_i18n : "pulka/downloads/state_waiting"_i18n);
@@ -277,6 +327,8 @@ void ShoreDownloads::show_subject(const download::Group& group)
     }
     this->head->set(std::format("{} %", (int)std::floor(far * 100)), group.game, note);
     const bool stopped = state == State::Paused || state == State::Failed;
+    // The note is the last of its labels
+    this->head->getChildren().back()->setThemeColor("textColor", state != State::Failed ? "cadran/text2" : this->stuck && rank_of(group) != NEXT_RANK ? "cadran/coral" : "cadran/amber");
     this->line->set_parts({ { 0, far, stopped ? cadran::horizon::Tone::WARN : cadran::horizon::Tone::ACCENT } });
     this->sled->set(state == State::Running ? Sled::How::PULLED : Sled::How::RESTING, far);
 }
@@ -285,7 +337,7 @@ void ShoreDownloads::show_nothing()
 {
     const bool some = !download_flow::jobs().empty();   // all of them installed
     this->head->set(some ? "pulka/shore/all_installed"_i18n : "pulka/downloads/empty_title"_i18n,
-                    some ? "" : "pulka/shore/no_download"_i18n);
+                    some ? "" : this->serverless ? "pulka/shore/no_server"_i18n : "pulka/shore/no_download"_i18n);
     this->sled->set(Sled::How::EMPTY, 1);
 }
 

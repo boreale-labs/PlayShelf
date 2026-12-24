@@ -187,7 +187,8 @@ std::vector<Source> sources(uint64_t title_id)
 
 std::string size_text(uint64_t bytes)
 {
-    const double mb = (double)bytes / (1024.0 * 1024.0);
+    double mb = (double)bytes / (1024.0 * 1024.0);
+    if (bytes) mb = std::max(mb, 0.1);   // never "0,0 MB" of something
     // A decimal while the figure is small: "0,1 MB", "4,2 GB", "734 MB".
     std::string text = mb >= 1024.0 ? std::format("{:.1f}", mb / 1024.0) : mb < 10.0 ? std::format("{:.1f}", mb) : std::format("{:.0f}", mb);
     const size_t dot = text.find('.');
@@ -624,8 +625,15 @@ void take(const Loaded& data, const std::vector<size_t>& items)
     klog::info("library", "action chosen: install {} item(s)", items.size());
     const size_t nups = std::ranges::count_if(items, [&](size_t i) { return data.fetch.catalog.items[i].placed(); });
     const auto [added, asked] = install(data, items);
-    if (added) ui::notify(aurore::getStr("pulka/downloads/added", added));
-    else if (asked) return;   // a dialog says why
+    if (added) {
+        // The game's name when they are all of one; the page or the button says how many
+        const auto one = std::ranges::find_if(data.titles, [&](const library::Title& t) {
+            return std::ranges::all_of(items, [&](size_t i) {
+                return (long)i == t.base || std::ranges::contains(t.updates, i) || std::ranges::contains(t.dlcs, i);
+            });
+        });
+        ui::notify(one == data.titles.end() ? aurore::getStr("pulka/downloads/added", added) : aurore::getStr("pulka/downloads/added_game", one->name));
+    } else if (asked) return;   // a dialog says why
     else if (!sys_capable(SysCap_Installer) && nups < items.size()) ui::notify("pulka/library/install_unavailable"_i18n);
     else if (nups && !launcher_declared()) ui::notify("pulka/library/nup_needs_launcher"_i18n);
     else if (!items.empty()) ui::notify("pulka/downloads/already"_i18n);

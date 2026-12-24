@@ -822,6 +822,8 @@ if HORIZON:
     key("x")                     # X: what this one lacks is asked for
     key("Down")
     key("x")
+    key("Right", 2)              # one more: something is still to come when they are paused
+    key("x")
     shot("07_games_asked")
     key("r")                     # the downloads
     time.sleep(1.5)

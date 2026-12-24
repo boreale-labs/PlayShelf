@@ -290,7 +290,7 @@ void publish(const insights::Snapshot& s)
     size_t done = 0, failed = 0;
     for (const download::Job& j : download_flow::jobs()) {
         done += j.state == download::State::Done;
-        failed += j.state == download::State::Failed;
+        failed += j.state == download::State::Failed && j.retry_at <= 0;   // else Pulka tries it again by itself
     }
     klog::debug("notices", "downloads: {} done, {} failed", done, failed);
     const auto downloads = []() { ui::open_tab(tabs::downloads); };

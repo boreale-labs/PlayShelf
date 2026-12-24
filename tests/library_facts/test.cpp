@@ -22,6 +22,21 @@ Facts aster()
     return f;
 }
 
+// The genres in the same words whoever says them, once each.
+void test_genres()
+{
+    using Words = std::vector<std::string>;
+    CHECK(genre_words({ "action-adventure", "3D platformer" }) == (Words{ "Action", "Adventure", "Platformer" }));
+    CHECK(genre_words({ "Role-playing", "RPG", "Role-Playing" }) == Words{ "Role-Playing" });
+    CHECK(genre_words({ "Adventure", "adventure" }) == Words{ "Adventure" });
+    CHECK(genre_words({ "Board Game", "farming", "racing" }) == (Words{ "Board Game", "Simulation", "Racing" }));
+    CHECK(genre_words({ "visual novel", "", " - " }) == Words{ "Visual novel" });   // not Nlib API's: as it is written
+    FactsBook b;
+    Facts     f;
+    f.categories = { "action-adventure" };
+    CHECK(b.put(1, f) && b.find(1)->categories == (Words{ "Action", "Adventure" }));
+}
+
 void test_book()
 {
     FactsBook b;
@@ -86,6 +101,7 @@ void test_dates()
 
 int main()
 {
+    test_genres();
     test_book();
     test_read();
     test_dates();

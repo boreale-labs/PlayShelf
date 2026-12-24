@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 ecc152f7113c -->
+<!-- translated from docs/home-assistant.md, sha256 d57cdc5a6c70 -->
 # Home Assistant et l'agent Boréale
 
 Pulka peut dire à [Home Assistant](https://www.home-assistant.io/) ce qu'il fait : les téléchargements restants, celui en cours, l'espace libre de la carte SD. Il le fait par l'**agent Boréale**, un petit programme qui tourne en arrière-plan sur la console et garde une seule connexion à votre broker MQTT pour tous les homebrews Boréale (PlayGuard et Pulka aujourd'hui). Chaque homebrew y ajoute ses propres informations et ses propres ordres ; l'agent publie seul ceux de la console.
@@ -8,7 +8,7 @@ Il vous faut un broker MQTT (le module Mosquitto de Home Assistant convient), l'
 ## Ce qui apparaît dans Home Assistant
 
 - **Par l'agent seul**, sans aucun homebrew ouvert : le matériel, l'alimentation, le réseau et le stockage de la console, si elle est en ligne et quand elle a été vue pour la dernière fois, et les notifications des homebrews Boréale.
-- **Avec Pulka** : *Téléchargements Pulka restants*, *Progression du téléchargement Pulka*, *Dernière installation Pulka*, *Espace libre de la carte SD (Pulka)*, *Pulka télécharge* et *Problème de téléchargement Pulka*, et les boutons *Mettre en pause les téléchargements Pulka* et *Reprendre les téléchargements Pulka*. Ils apparaissent quand Pulka est ouvert et deviennent indisponibles quand il se ferme. Les boutons mettent la file en pause et la font reprendre. Le jeu en cours de téléchargement, et la raison du dernier échec, sont transmis avec eux pour que l'intégration les montre.
+- **Avec Pulka** : *Téléchargements Pulka restants*, *Progression du téléchargement Pulka*, *Dernière installation Pulka*, *Espace libre de la carte SD (Pulka)*, *Pulka télécharge* et *Problème de téléchargement Pulka*, et les boutons *Mettre en pause les téléchargements Pulka* et *Reprendre les téléchargements Pulka*. Ils apparaissent quand Pulka est ouvert et deviennent indisponibles quand il se ferme. Les boutons mettent la file en pause et la font reprendre. Le jeu en cours de téléchargement, et la raison du dernier échec, sont transmis avec eux pour que l'intégration les montre. Un téléchargement interrompu que Pulka reprend de lui-même compte comme restant, pas comme un échec, tant qu'il n'a pas renoncé.
 - **Avec PlayGuard** : le contrôle parental, le temps de jeu, les jeux et les ordres de Home Assistant, comme le dit sa propre documentation.
 
 ## Le mettre en place depuis Pulka
