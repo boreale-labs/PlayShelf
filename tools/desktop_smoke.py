@@ -77,6 +77,8 @@ still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
 development build (PULKA_SIM_VERSION) and the demo's server at once
 (PULKA_SIM_SPEED) unless set. A build with the demo (`make desktop`)
 starts with its server and games; PULKA_SIM_NO_DEMO=1 as a new console.
+SMOKE_THEME (light, dark): the "horizon" scenario's theme, for the README's
+screens (tools/readme_screenshots.py).
 """
 import atexit
 import base64
@@ -163,7 +165,8 @@ if HIDDENTABS:
 # The "horizon" scenario: the look with its places over a landscape.
 if HORIZON:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
-        '{"schema": 1, "look_extra": {"schema": 1, "values": {"kit/appearance": "horizon"}}}\n')
+        json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
+                    "look_extra": {"schema": 1, "values": {"kit/appearance": "horizon"}}}) + "\n")
 
 def nro(name, version):
     """A program of the SD card that names itself, as the Homebrew Menu reads it."""

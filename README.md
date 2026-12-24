@@ -1,103 +1,124 @@
 <div align="center">
 
-<img src=".github/readme/banner.png" alt="Pulka" width="100%">
-
-### Pulka — Your game library, on the console
-
-**Nintendo&nbsp;Switch · game&nbsp;library · backups · homebrew**
-
-[![build](https://github.com/boreale-labs/Pulka/actions/workflows/build.yml/badge.svg)](https://github.com/boreale-labs/Pulka/actions/workflows/build.yml)
-[![status: coming soon](https://img.shields.io/badge/status-coming%20soon-orange)](ROADMAP.md)
-[![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
-
-[**Try&nbsp;it&nbsp;in&nbsp;your&nbsp;browser**](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme) ·
-[**Documentation**](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme) ·
-[**Roadmap**](ROADMAP.md)
-
-<img src="images/screenshots/catalogue.png" alt="The Catalogue" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/banner-light.webp">
+  <img src=".github/readme/banner-dark.webp" alt="Pulka: client for a self-hosted game library, on the Nintendo Switch" width="760">
+</picture>
 
 </div>
 
----
+# Pulka
 
-Pulka is a Nintendo Switch homebrew that browses a library server you run yourself, that speaks [Lantern](https://lantern.boreale.dev), and installs **your own backups and homebrew** from it, each package checked against the SHA-256 the server announced. It also installs the server's cheats, keeps copies of your saves on it and asks it for a game. A server of another kind (AeroFoil, Ownfoil, a JSON index) needs a [bridge](https://github.com/boreale-labs/lantern-bridge).
+A Nintendo Switch homebrew that browses a library server you run yourself and installs **your own backups and homebrew** from it. It speaks [Lantern](https://lantern.boreale.dev/?utm_source=github&utm_medium=readme), an open protocol, and checks each package against the SHA-256 the server announced.
 
-Until December 2026 it was called PlayShelf. A pulka is the low sled pulled over the snow in the Nordic countries.
+A server of another kind (AeroFoil, Ownfoil, RomM, a Tinfoil shop) needs a bridge: [lantern-bridge](https://github.com/boreale-labs/lantern-bridge).
 
-It is built on the same technical base and the same *Cadran* look as [PlayGuard](https://github.com/boreale-labs/PlayGuard).
+[![status: coming soon](https://img.shields.io/badge/status-coming%20soon-orange)](ROADMAP.md)
+[![build](https://github.com/boreale-labs/Pulka/actions/workflows/build.yml/badge.svg)](https://github.com/boreale-labs/Pulka/actions/workflows/build.yml)
+[![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+
+[Documentation](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme) · [Simulator in the browser](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme) · [Roadmap](ROADMAP.md)
 
 > [!WARNING]
-> **Coming soon.** Nothing is released yet: the catalogue, the downloads and the copies of your saves work in the [web simulator](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme), and are still to be checked on a console. **Requires custom firmware (Atmosphère)**; **use at your own risk**.
+> **Coming soon.** Nothing is released yet. The app runs in the [simulator](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme), and parts of it are still to be checked on a console. Use at your own risk.
 
 > [!IMPORTANT]
 > Pulka installs content you own. It does not support, and will not support, encrypted Tinfoil indexes, Tinfoil's authentication headers or any service that distributes games without the rights to do so.
 
-## ✨ Features
+## Requirements
 
-- 📚 **Catalogue** — your server's games, with search, covers and every game's page; a server found on your network or added by hand, then signed in to once, with a phone or an invitation code.
-- ⬇️ **Downloads that keep going** — queued, paused and resumed, NSP, NSZ, XCI and XCZ, checked as they install.
-- 🔒 **Secure by default** — HTTPS everywhere, a certificate trusted only after you compare its key, nothing stored in the clear, the console's serial number never sent.
-- 🏠 **Home** — where the console and its games stand: updates and add-ons to get, what was played lately, suggestions, the room left on the SD card.
-- 📤 **Lists to keep** — the library, what is to get, the wishlist and the homebrew installed, exported to the SD card as CSV, JSON, XLSX or PDF.
-- 📦 **NUP packages** — for a Switch 2 launcher: downloaded to `/Games/` on the SD card (in parts on a FAT32 card, one file on exFAT, the card's file system detected; checked, resumed where it stopped), never installed.
-- 🧩 **More from a Lantern server** — cheats, copies of your saves, a request for a game, your account there with its devices and its recent activity, and messages with the people who run it, with pictures and buttons, never over a game or an install; what the console has too, if the server asks and you agree.
-- 🔐 **Encrypted backups** — Pulka's settings and your wishlist, one a day at most, on a Lantern server that cannot read them.
-- 🗂️ **Names and icons offline** — a title database on the SD card, each pack checked.
-- 🔔 **Updates itself** — and tells you what is to do.
-- 🌍 **Everywhere** — every console language, light and dark themes, the Cadran look or *Horizon*, the whole app over a landscape.
+- A Nintendo Switch running **Atmosphère**, with [sys-patch](https://github.com/impeeza/sys-patch) or sigpatches for the installed games to start.
+- A Lantern server on your network or reachable over HTTPS: [lantern-bridge](https://github.com/boreale-labs/lantern-bridge), or one made with [lantern-sdk](https://github.com/boreale-labs/lantern-sdk).
+- `make switch2` compiles a Switch 2 build. It is not supported yet.
 
-→ Everything else: the [documentation](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme).
+## Install
 
-<details>
-<summary><b>📸 Screenshots</b></summary>
-<br>
+There is nothing to install yet. The first release will come as `pulka.zip`, to extract to the root of the SD card. Until then, [build it](#build) or run the simulator.
 
-<p align="center">
-  <img src="images/screenshots/catalogue.png" alt="Catalogue" width="49%">
-  <img src="images/screenshots/downloads.png" alt="Downloads" width="49%">
-  <br><sub><b>Catalogue</b> · <b>Downloads</b></sub>
-</p>
+## Features
 
-<p align="center">
-  <img src="images/screenshots/library.png" alt="Library" width="49%">
-  <img src="images/screenshots/game_sheet.png" alt="A game's page" width="49%">
-  <br><sub><b>Library</b> · <b>A game's page</b></sub>
-</p>
+- **Catalogue**: the server's games, with search, covers and a page per game. A server is found on the network or added by hand, then signed in to with a phone or an invitation code.
+- **Downloads**: a queue that pauses and resumes. NSP, NSZ, XCI and XCZ, installed as they arrive and checked on the way; an install that fails is undone.
+- **Library**: the installed games, the updates and add-ons they lack. Lists exported as CSV, JSON, XLSX or PDF.
+- **Homebrew**: installed from the server to the SD card, with the build made for the console, Switch 1 or Switch 2.
+- **NUP packages**: downloaded to `/Games/` for a Switch 2 launcher, in parts on a FAT32 card, never installed.
+- **Server services**, when it has them: cheats, copies of your saves, requests for a game, messages, encrypted backups of Pulka's settings.
+- **Security**: HTTPS only, a certificate trusted after you compare its key, credentials sealed on the SD card, the serial number never sent.
+- **Offline names and icons**, from a title database kept on the SD card.
+- 15 languages, light and dark, three looks (Boréale, Horizon, the console's own), [theme files](docs/themes.md).
 
-<p align="center">
-  <img src="images/screenshots/preferences.png" alt="Preferences" width="49%">
-  <br><sub><b>Preferences</b></sub>
-</p>
+[Getting started](https://shelf.boreale.dev/docs/getting-started/?utm_source=github&utm_medium=readme) · [library servers](https://shelf.boreale.dev/docs/servers/?utm_source=github&utm_medium=readme) · [troubleshooting](https://shelf.boreale.dev/docs/troubleshooting/?utm_source=github&utm_medium=readme) · [Home Assistant](docs/home-assistant.md)
 
-</details>
+## Screenshots
 
-## 🎮 Try it first
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/home-light.webp">
+  <img src=".github/readme/home-dark.webp" alt="Home: the game chosen, its picture as the sky, the other games of the list on the shore" width="100%">
+</picture>
 
-The real app, against a simulated console and a demo server of made-up games, in your browser:
+<table>
+<tr>
+<td width="33%">
 
-[Open the simulator](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/game-light.webp">
+  <img src=".github/readme/game-dark.webp" alt="A game's page: its base game, update and add-ons, and the room they take" width="100%">
+</picture>
 
-## 📦 Install
+</td>
+<td width="33%">
 
-**Coming soon.** There is nothing to install yet; the first release will come as `pulka.zip` for the root of the SD card. Watch the repository's [releases](https://github.com/boreale-labs/Pulka/releases) to know when it is out. To build it yourself: [CONTRIBUTING.md](CONTRIBUTING.md).
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/games-light.webp">
+  <img src=".github/readme/games-dark.webp" alt="Games: every game of the servers and of the console, and what the chosen one lacks" width="100%">
+</picture>
 
-## 📖 Documentation
+</td>
+<td width="33%">
 
-**[shelf.boreale.dev](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme)**, in the console's 15 languages:
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/downloads-light.webp">
+  <img src=".github/readme/downloads-dark.webp" alt="Downloads: the queue, and a sled pulled along the shore as far as the download has gone" width="100%">
+</picture>
 
-- 🚀 [Getting started](https://shelf.boreale.dev/docs/getting-started/?utm_source=github&utm_medium=readme)
-- 🖧 [Library servers](https://shelf.boreale.dev/docs/servers/?utm_source=github&utm_medium=readme)
-- 🛠️ [Troubleshooting](https://shelf.boreale.dev/docs/troubleshooting/?utm_source=github&utm_medium=readme)
+</td>
+</tr>
+</table>
 
-The Markdown sources live in [`docs/`](docs/), with the reference pages: [`config.json`](docs/config.md) · [themes](docs/themes.md) · [Home Assistant](docs/home-assistant.md).
+<sub>From left to right: a game's page, the games, the downloads. The Horizon look, with the demo's made-up games.</sub>
 
-## 🤝 Contributing
+## Build
+
+```sh
+git clone --recursive https://github.com/boreale-labs/Pulka && cd Pulka
+make test        # host tests: gcc, g++, cmake, zlib and mbedTLS headers
+make desktop     # the UI against a simulated console and a demo server: X11, Wayland and D-Bus dev packages, Playwright
+make web         # the same simulator for a browser: Emscripten
+make             # pulka.nro: devkitPro's switch-dev
+make dist        # pulka.zip, laid out for the SD card
+```
+
+[Every target and what it needs](docs/contributing/build.md) · [simulator variables](docs/contributing/simulator.md) · [tests and CI](docs/contributing/tests.md)
+
+## How it is built
+
+| Path | |
+|---|---|
+| `source/install/` | the install formats (PFS0, HFS0, NCA, NCZ, CNMT) and the install transaction: plain C++, host-tested and fuzzed |
+| `source/download/`, `source/library/` | the downloads' queue, the catalogue, search and suggestions (no UI) |
+| `source/lantern_app/` | what Pulka does with a Lantern server, over the SDK |
+| `source/action/` | the flows behind the screens |
+| `source/activity/`, `source/tab/`, `source/view/` | screens, in C++ and XML |
+| `source/core/`, `source/sim/` | the C layer over libnx, and its simulated console for the desktop and web builds |
+| `library/` | submodules: [Aurore](https://github.com/boreale-labs/Aurore) (UI), [boreale-kit](https://github.com/boreale-labs/boreale-kit) (shared screens), [boreale-link](https://github.com/boreale-labs/boreale-link) (MQTT, TLS, agent), [lantern-sdk](https://github.com/boreale-labs/lantern-sdk) |
+
+[Code layout](docs/contributing/layout.md) · [file formats](docs/contributing/formats.md) · [`config.json`](docs/config.md)
+
+## Contributing
 
 [CONTRIBUTING.md](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
 
-AI coding assistants help with development; every change is reviewed and unit-tested, and checked on a real console when it touches the console.
-
-## 🧭 How it's made
+## How it's made
 
 [![Human-led, AI-assisted](https://raw.githubusercontent.com/boreale-labs/boreale/main/branding/badge-ai.svg)](https://boreale.dev/how/?utm_source=github&utm_medium=readme)
 
@@ -112,8 +133,10 @@ assistants as part of the toolbox.
 
 Nothing in the app calls an AI service. More on [boreale.dev](https://boreale.dev/how/?utm_source=github&utm_medium=readme).
 
-## 📜 License and credits
+## License and credits
 
 **GPLv3**, see [`LICENSE`](LICENSE). Maintained by [JigSawFr](https://github.com/JigSawFr), part of [Boréale](https://boreale.dev/?utm_source=github&utm_medium=readme) with [PlayGuard](https://github.com/boreale-labs/PlayGuard) and [Aurore](https://github.com/boreale-labs/Aurore).
+
+Called PlayShelf until December 2026. A pulka is the low sled pulled over the snow in the Nordic countries.
 
 <sub>Pulka is not affiliated with or endorsed by Nintendo. Nintendo Switch is a trademark of Nintendo.</sub>
