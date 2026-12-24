@@ -56,7 +56,7 @@ from playwright.sync_api import sync_playwright
 NOW = 1791471600   # tools/web_smoke.py's
 FIXED = f"now={NOW}&still_focus=1&no_festive=1&look=horizon"
 # The demo server's speed, in KB/s: its games are about 0.1 MB, so one stays in progress while its picture is taken.
-SPEED = 3
+SPEED = 5
 CLIP_SPEED = 10   # filmed until the next one starts
 START_S = 120
 # The top and bottom of two sheets: the server's menu once it has said what it
@@ -296,17 +296,21 @@ def take(browser, base, lang, theme, out):
         for phone, box in enumerate(site_shots.SCREENS[name]):
             shots[site_shots.file(name, theme, bool(phone))] = cut(page, box)
 
-    # The library, opened by a start of its own, and the preferences, from Home's panel of every tab.
-    for name, more, steps in (("library", "tab=library", "down"), ("preferences", "", "plus.w10.down*5.a")):
-        page = start(browser, base, lang, theme, more, frozen=True)
-        try:
-            reach(page, steps, f"ui tab tab/{name} shown", name)
-            shot(page, name)
-        finally:
-            page.context.close()
-
-    page = start(browser, base, lang, theme, f"tab=catalogue&speed={SPEED}", frozen=True)
+    page = start(browser, base, lang, theme, f"speed={SPEED}", frozen=True)
     try:
+        # Three of the tabs, each on its own screen, from Home's panel of every tab.
+        reach(page, "plus.w10.down*2.a", "ui tab tab/library shown", "library")
+        settle(page)
+        press(page, "down")
+        shot(page, "library")
+        press(page, "b")
+        settle(page)
+        reach(page, "plus.w10.down*5.a", "ui tab tab/preferences shown", "preferences")
+        shot(page, "preferences")
+        press(page, "b")
+        settle(page)
+        reach(page, "plus.w10.down*3.a", "ui tab tab/catalogue shown", "catalogue")
+        settle(page)
         # The server's menu, its line about the saves, then the third game that has some;
         # back to the menu's button. The menu does not change while it is open: on a slow
         # machine, opened again until the server has answered.
@@ -345,11 +349,11 @@ def take(browser, base, lang, theme, out):
         queue(page)
         # The toasts gone (3 s).
         settle(page, 4)
-        if not waited(page, lambda p: come(p, 0.12), 60):
+        if not waited(page, lambda p: come(p, 0.06)):
             raise Wrong("downloads: the first one never got going")
         shot(page, "downloads", 0)
-        # All of them on pause, further on.
-        waited(page, lambda p: come(p, 0.25), 60)
+        # All of them on pause, further on if the machine is fast enough: the progress moves by steps.
+        waited(page, lambda p: come(p, 0.25), 30)
         reach(page, "x", "shore: pause all", "paused")
         shot(page, "paused", 4)
     except Wrong:
