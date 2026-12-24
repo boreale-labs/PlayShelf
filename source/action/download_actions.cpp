@@ -11,6 +11,7 @@
 #include "action/installed_flow.hpp"
 #include "action/library_flow.hpp"
 #include "action/progress_dialog.hpp"
+#include "action/safe_sheet.hpp"
 #include "action/space_logic.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -197,7 +198,7 @@ void open_game(const std::vector<std::string>& ids)
     }, "trash", "", "", Choice::Tone::DANGER);
     uint64_t size = 0;
     for (const download::Job* j : pkgs) size += j->size;
-    ui::pick_actions(game, choices, size ? library_flow::size_text(size) : "");
+    safe_sheet::open(game, choices, size ? library_flow::size_text(size) : "");
 }
 
 void open_job(const std::string& job_id)
@@ -294,7 +295,7 @@ void open_job(const std::string& job_id)
                                                 "pulka/downloads/remove"_i18n, [job_id]() { download_flow::cancel(job_id); });
                          },
                          "trash", "", "", done ? Choice::Tone::PLAIN : Choice::Tone::DANGER);
-    // A failure: what it means, and the error itself.
+    // A failure: what it means; the error itself is in the journal.
     std::string subtitle;
     if (j->state == download::State::Failed) {
         const download::Cause c = download::cause_of(j->error, j->unsigned_content);
@@ -302,10 +303,9 @@ void open_job(const std::string& job_id)
                                                                              : "pulka/downloads/unsigned_note"_i18n)
                  : c == download::Cause::Other    ? j->error
                                                   : aurore::getStr(std::string("pulka/downloads/help/") + download::cause_name(c));
-        if (c != download::Cause::Other && c != download::Cause::Unsigned && !j->error.empty()) subtitle += "\n" + j->error;
         if (c == download::Cause::NoSpace) subtitle += space_hint(*j);
     }
-    ui::pick_actions(name, choices, subtitle);
+    safe_sheet::open(name, choices, subtitle);
 }
 
 }   // namespace download_actions

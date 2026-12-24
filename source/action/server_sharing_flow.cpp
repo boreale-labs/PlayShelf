@@ -19,6 +19,7 @@
 #include "action/homebrew_flow.hpp"
 #include "action/installed_flow.hpp"
 #include "action/library_flow.hpp"
+#include "action/safe_sheet.hpp"
 #include "action/sharing_flow.hpp"
 #include "app.hpp"
 #include "core/platform.h"
@@ -275,7 +276,7 @@ void choose()
     if (servers.size() == 1) return open(servers.front());
     std::vector<ui::Choice> lines;
     for (const Server& s : servers) lines.emplace_back(s.name, [s]() { open(s); }, "server");
-    ui::pick_actions(kit_text::str("sharing/title"), lines);
+    safe_sheet::open(kit_text::str("sharing/title"), lines);
 }
 
 }   // namespace server_sharing_flow

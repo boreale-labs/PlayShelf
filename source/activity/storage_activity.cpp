@@ -12,15 +12,11 @@
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/cadran_list.hpp>
 
-#include "action/check_flow.hpp"
-#include "action/compress_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/installed_flow.hpp"
 #include "action/library_flow.hpp"
-#include "action/local_saves_flow.hpp"
+#include "action/safe_sheet.hpp"
 #include "ui/ui.hpp"
-#include "core/capabilities.h"
-#include "util/config.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
 
@@ -109,41 +105,11 @@ aurore::DetailCell* StorageActivity::game_cell(const insights::Played& p)
             klog::info("storage", "action: open the page of {:016X}", id);
             game_page::open_console(id);
         }, "info");
-        lines.emplace_back("pulka/saves_local/action"_i18n, [id, name]() {
-            klog::info("storage", "action: back up saves of {:016X}", id);
-            local_saves_flow::open(id, name);
-        }, "save");
-        lines.emplace_back("pulka/saves_local/restore_action"_i18n, [id, name]() {
-            klog::info("storage", "action: restore saves of {:016X}", id);
-            local_saves_flow::open_restore(id, name);
-        }, "restore");
-        lines.emplace_back("pulka/check/action"_i18n, [id, name, found]() {
-            klog::info("storage", "action: check {:016X}", id);
-            check_flow::open(id, name, found.data, found.index);
-        }, "check");
-        if (config::get().compression && sys_capable(SysCap_Compression))
-            lines.emplace_back("pulka/compress/action"_i18n, [id]() {
-                klog::info("storage", "action: compress {:016X}", id);
-                compress_flow::open_game(id);
-            }, "save");
-        lines.emplace_back(
-            "pulka/installed/delete"_i18n,
-            [id, name]() {
-                klog::info("storage", "action: delete {:016X}", id);
-                if (ui::refuse_read_only()) {
-                    klog::warn("storage", "delete of {:016X} refused: read-only mode", id);
-                    return;
-                }
-                ui::confirm_danger(aurore::getStr("pulka/installed/delete_body", name), "pulka/installed/delete"_i18n,
-                                   [id, name]() {
-                                       klog::info("storage", "delete of {:016X} confirmed", id);
-                                       installed_flow::remove(id, name, [](const std::shared_ptr<const std::vector<installed_flow::Game>>&) {
-                                           insights::refresh();
-                                       });
-                                   });
-            },
-            "trash", "", "", ui::Choice::Tone::DANGER);
-        ui::pick_actions(name, lines);
+        for (ui::Choice& line : game_page::console_lines(id, name)) {
+            line.group.clear();   // all of them are about this console
+            lines.push_back(std::move(line));
+        }
+        safe_sheet::open(name, lines);
         return true;
     });
     return cell;

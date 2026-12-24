@@ -186,8 +186,16 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
     this->sled->setPositionTop(cadran::mosaic::Landscape::down(scene_::SHORE) - aurore::dp(scene_::BAR + Sled::TALL - 6));
     this->sled->setPositionRight(aurore::dp(HOUSE_ROOM));
 
-    aurore::Box* buttons = this->canvas.row(KEYS_TOP);
-    buttons->addView(scene_::spacer());
+    // Beside the figures; nothing to show, under the words that say so, as in the Library and the Catalogue
+    aurore::Box* buttons = nullptr;
+    if (some) {
+        buttons = this->canvas.row(KEYS_TOP);
+        buttons->addView(scene_::spacer());
+    } else {
+        buttons = new aurore::Box(aurore::Axis::ROW);
+        buttons->setMarginTop(aurore::dp(26));
+        this->head->addView(buttons);
+    }
     this->rows = { buttons };
     if (some) {
         this->line = this->canvas.shore_line();
@@ -259,7 +267,8 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
                 download_flow::clear_finished();
                 return true;
             });
-    this->canvas.setLastFocusedView(buttons);
+    if (!some) this->canvas.setLastFocusedView(this->head);
+    else this->canvas.setLastFocusedView(buttons);
     if (!focused) return;
     if (card >= 0 && !this->cards.empty())
         aurore::Application::giveFocus(this->cards[std::min((size_t)card, this->cards.size() - 1)].state->getParent()->getParent());

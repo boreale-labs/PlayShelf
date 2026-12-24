@@ -55,7 +55,13 @@ class ShoreCatalogue : public ShoreShelf
     std::vector<lantern_kit::Server>   servers;
     std::vector<Loaded>                read_ones;   // the catalogues shown
     std::vector<library::Title>        titles;      // of `all`, in the same order
-    std::map<std::string, std::string> why;         // why a server's could not be read, by its id
+    // Why a server's could not be read, in words
+    struct Unread
+    {
+        std::string text;
+        bool        silent = false;   // it did not answer: something the player can look at
+    };
+    std::map<std::string, Unread> why;              // by its id
     bool                               asked = false;   // a catalogue, its answer not come yet
     std::string                        key;
     int                                nlib_listener = 0;

@@ -10,6 +10,7 @@
 
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
+#include "action/safe_sheet.hpp"
 #include "library/titles.hpp"
 #include "titledb/nlib.hpp"
 #include "ui/ui.hpp"
@@ -221,12 +222,12 @@ void show(std::shared_ptr<Sheet> sheet)
     else if (!finer.empty())
         lines.emplace_back("pulka/filters/more"_i18n, [finer]() {
             klog::debug("filters", "the finer ones: {} line(s)", finer.size());
-            ui::pick_actions("pulka/filters/more"_i18n, finer, "pulka/filters/note"_i18n);
+            safe_sheet::open("pulka/filters/more"_i18n, finer, "pulka/filters/note"_i18n);
         }, "tools", asked.empty() ? any : asked);
     if (f.active())
         lines.emplace_back("pulka/filters/clear"_i18n, then(sheet, [](library::Filter& x) { x = library::Filter(); }),
                            "trash", "", "", Choice::Tone::DANGER);
-    ui::pick_actions(sheet->order.labels.empty() ? "pulka/filters/title"_i18n : "pulka/shore/sort"_i18n, lines, "pulka/filters/note"_i18n);
+    safe_sheet::open(sheet->order.labels.empty() ? "pulka/filters/title"_i18n : "pulka/shore/sort"_i18n, lines, "pulka/filters/note"_i18n);
 }
 std::string summary_of(const library::Filter& f)
 {

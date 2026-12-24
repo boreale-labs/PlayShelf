@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 7ab944a35d03 -->
+<!-- translated from docs/troubleshooting.md, sha256 0d5cc33f65d4 -->
 # Risoluzione dei problemi
 
 Che cosa fare quando un catalogo non si legge, un server non si trova, un download non riesce o un gioco installato non si avvia, e come inviare un rapporto.
@@ -7,6 +7,7 @@ Che cosa fare quando un catalogo non si legge, un server non si trova, un downlo
 
 *Impossibile leggere il catalogo*, con il motivo:
 
+- **il server non risponde**: controlla che sia acceso e che questa console sia connessa alla rete.
 - **Accesso non effettuato**: accedi dalla domanda che Pulka pone o dal profilo del server. Vedi [Abbinamento](servers.md#abbinamento).
 - **la tua sessione è stata chiusa**: il server non accetta più questa console, perché è stata tolta lì o il suo accesso è scaduto. Accedi di nuovo quando Pulka lo propone.
 - **rifiutata (la chiave del server non è quella fissata)**: il server è stato reinstallato o ha ricevuto un altro certificato. Scegli *Questa console › Disconnetti* nel profilo del server e accedi di nuovo, dopo aver confrontato la nuova chiave. Vedi [Certificati](servers.md#certificati).

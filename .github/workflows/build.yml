@@ -350,6 +350,7 @@ jobs:
           smoke smoke-server-backup server_backup
           smoke smoke-server-sharing server_sharing
           smoke smoke-server-charts server_charts
+          smoke smoke-server-down server_down
           smoke smoke-horizon horizon
           smoke smoke-firstlook firstlook
           smoke smoke-earlierlook earlierlook

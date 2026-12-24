@@ -24,6 +24,7 @@
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/not_interested.hpp"
+#include "action/safe_sheet.hpp"
 #include "action/wishlist.hpp"
 #include "activity/charts_activity.hpp"
 #include "activity/search_activity.hpp"
@@ -377,7 +378,7 @@ void HomeTab::add_pills(const insights::Snapshot& s)
     // The updates: all at once, or the Library with those games.
     if (s.updates)
         pill("download", "pulka/installed/stat_updates"_i18n, std::to_string(s.updates), [see = library_with(library::Filter::State::ToUpdate)]() {
-            ui::pick_actions("pulka/installed/stat_updates"_i18n,
+            safe_sheet::open("pulka/installed/stat_updates"_i18n,
                              { ui::Choice("pulka/home/update_all"_i18n, []() {
                                    klog::info("home", "action: update all");
                                    insights::update_all();
@@ -398,12 +399,11 @@ void HomeTab::add_pills(const insights::Snapshot& s)
     content->addView(row);
 }
 
-aurore::Box* HomeTab::add_row(const std::string& title, const std::string& line, float height, aurore::View* end)
+aurore::Box* HomeTab::add_row(const std::string& title, const std::string& line, float inset, float height, aurore::View* end)
 {
     auto* head = new aurore::Box(aurore::Axis::ROW);
     head->setAlignItems(aurore::AlignItems::FLEX_END);
     head->setMarginTop(26);
-    head->setMarginLeft(8);
     klog::verbose("home", "row \"{}\"", title);
     head->addView(kit::display(title, 24));
     if (!line.empty()) {
@@ -424,7 +424,9 @@ aurore::Box* HomeTab::add_row(const std::string& title, const std::string& line,
     }
     in->addView(head);
     auto* frame = new aurore::HScrollingFrame();
-    frame->setWidth(GameTile::room());
+    // Its first cover or card starts under the title, its own margin left of it.
+    frame->setMarginLeft(-inset);
+    frame->setWidth(GameTile::room() + inset);
     frame->setHeight(height);
     auto* row = new aurore::Box(aurore::Axis::ROW);
     frame->addView(row);
@@ -480,7 +482,7 @@ void HomeTab::add_banners(const std::string& title, const std::vector<Pick>& pic
 {
     if (picks.empty()) return;
     klog::debug("home", "banners \"{}\": {} pick(s), showing at most {}", title, picks.size(), BANNERS);
-    aurore::Box*     row = this->add_row(title, "", CARD_H + 16);
+    aurore::Box*     row = this->add_row(title, "", BannerCard::LEFT, CARD_H + 16);
     const auto     installed = library_flow::installed();
     const uint32_t recent = day(-365);
     const int      gen = this->generation;
@@ -559,7 +561,7 @@ void HomeTab::add_covers(const std::string& title, const std::string& line, cons
 {
     if (picks.empty()) return;
     klog::debug("home", "covers \"{}\": {} pick(s)", title, picks.size());
-    aurore::Box* row = this->add_row(title, line, GameTile::HEIGHT, end);
+    aurore::Box* row = this->add_row(title, line, GameTile::COVER_LEFT, GameTile::HEIGHT, end);
     for (const Pick& p : picks) {
         const library::Title& t = p.title();
         auto*                 tile = new GameTile();
@@ -597,7 +599,7 @@ void HomeTab::add_played(const std::string& title, const std::string& line, cons
 {
     if (games.empty()) return;
     klog::debug("home", "played \"{}\": {} game(s)", title, games.size());
-    aurore::Box* row = this->add_row(title, line, GameTile::HEIGHT);
+    aurore::Box* row = this->add_row(title, line, GameTile::COVER_LEFT, GameTile::HEIGHT);
     const int  gen = this->generation;
     for (const insights::Played& p : games) {
         auto* tile = new GameTile();
@@ -636,7 +638,7 @@ void HomeTab::add_wished(const std::vector<insights::Wished>& wished)
 {
     if (wished.empty()) return;
     klog::debug("home", "wishlist row: {} game(s)", wished.size());
-    aurore::Box* row = this->add_row("pulka/home/wishlist"_i18n, "pulka/home/wishlist_line"_i18n, GameTile::HEIGHT);
+    aurore::Box* row = this->add_row("pulka/home/wishlist"_i18n, "pulka/home/wishlist_line"_i18n, GameTile::COVER_LEFT, GameTile::HEIGHT);
     for (const insights::Wished& w : wished) {
         GameTile* tile = nullptr;
         if (w.found.data) {
@@ -660,10 +662,10 @@ void HomeTab::add_wished(const std::vector<insights::Wished>& wished)
             const std::string name = w.name;
             tile->registerClickAction([game_id, name](aurore::View*) {
                 klog::info("home", "A: wished game {:016X} not on a server yet", game_id);
-                ui::pick_actions(name, { ui::Choice("pulka/wishlist/remove"_i18n, [game_id, name]() {
+                safe_sheet::open(name, { ui::Choice("pulka/wishlist/remove"_i18n, [game_id, name]() {
                                              klog::info("home", "action: {:016X} off the wishlist", game_id);
                                              wishlist::toggle(game_id, name);
-                                         }, "trash") },
+                                         }, "trash", "", "", ui::Choice::Tone::DANGER) },
                                  "pulka/home/wish_waiting_long"_i18n);
                 return true;
             });
@@ -676,7 +678,7 @@ void HomeTab::add_coming(const std::vector<insights::Coming>& coming)
 {
     if (coming.empty()) return;
     klog::debug("home", "coming row: {} game(s)", coming.size());
-    aurore::Box* row = this->add_row("pulka/home/coming"_i18n, "pulka/home/coming_line"_i18n, GameTile::HEIGHT);
+    aurore::Box* row = this->add_row("pulka/home/coming"_i18n, "pulka/home/coming_line"_i18n, GameTile::COVER_LEFT, GameTile::HEIGHT);
     for (const insights::Coming& c : coming) {
         GameTile* tile = this->lone_tile(c.id, c.name, { day_text(c.date, true), "cadran/teal" });
         if (wishlist::has(c.id)) tile->set_badge("heart", "cadran/pink");
@@ -687,7 +689,7 @@ void HomeTab::add_coming(const std::vector<insights::Coming>& coming)
         tile->registerClickAction([game_id, name, about](aurore::View*) {
             const bool on = wishlist::has(game_id);
             klog::info("home", "A: {:016X} chosen, on the wishlist {}", game_id, on);
-            ui::pick_actions(name,
+            safe_sheet::open(name,
                              { ui::Choice(on ? "pulka/wishlist/remove"_i18n : "pulka/wishlist/add"_i18n,
                                           [game_id, name]() {
                                               klog::info("home", "action: wishlist toggled for {:016X}", game_id);
@@ -704,7 +706,7 @@ void HomeTab::add_gaps(const std::vector<insights::SeriesGap>& gaps)
 {
     if (gaps.empty()) return;
     klog::debug("home", "series gaps row: {} game(s)", gaps.size());
-    aurore::Box* row = this->add_row("pulka/home/series_gap"_i18n, "pulka/home/series_gap_line"_i18n, GameTile::HEIGHT);
+    aurore::Box* row = this->add_row("pulka/home/series_gap"_i18n, "pulka/home/series_gap_line"_i18n, GameTile::COVER_LEFT, GameTile::HEIGHT);
     for (const insights::SeriesGap& g : gaps) {
         GameTile* tile = this->lone_tile(g.id, g.name, { g.series, "cadran/teal" });
         if (wishlist::has(g.id)) tile->set_badge("heart", "cadran/pink");
@@ -714,7 +716,7 @@ void HomeTab::add_gaps(const std::vector<insights::SeriesGap>& gaps)
         tile->registerClickAction([game_id, name, about](aurore::View*) {
             const bool on = wishlist::has(game_id);
             klog::info("home", "A: {:016X} chosen, on the wishlist {}", game_id, on);
-            ui::pick_actions(name,
+            safe_sheet::open(name,
                              { ui::Choice(on ? "pulka/wishlist/remove"_i18n : "pulka/wishlist/add"_i18n,
                                           [game_id, name]() {
                                               klog::info("home", "action: wishlist toggled for {:016X}", game_id);

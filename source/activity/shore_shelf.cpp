@@ -28,7 +28,7 @@ constexpr float  COVER = 134, STEP_X = 156, STEP_Y = 220, RING = 10;   // RING: 
 constexpr float  LINE = 72, LINE_COVER = 52;
 constexpr size_t COLUMNS = 5, PAGE = 30, FEW_CHIPS = 5;
 constexpr float  GRID_W = STEP_X * COLUMNS;
-constexpr float  EMPTY_W = 700, EMPTY_TOP = 112;
+constexpr float  EMPTY_W = 920, EMPTY_TOP = 112;
 constexpr float  LARGE_TEXT = 1.2f;   // over it, the text is at its largest size
 
 // A row of covers, with a name of two lines under them.

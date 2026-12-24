@@ -19,6 +19,7 @@
 #include "action/library_icons.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
+#include "action/safe_sheet.hpp"
 #include "action/services_flow.hpp"
 #include "action/titledb_flow.hpp"
 #include "activity/game_activity.hpp"
@@ -530,7 +531,7 @@ void LibraryTab::show_menu()
                              ui::guarded(this->alive, [this]() { this->change_view(); }), list ? "gamepad" : "list");
     }
     choices.emplace_back("pulka/export/button"_i18n, ui::guarded(this->alive, [this]() { this->export_list(); }), "download");
-    ui::pick_actions(s_homebrew ? "pulka/tabs/homebrew"_i18n : "pulka/tabs/library"_i18n, choices);
+    safe_sheet::open(s_homebrew ? "pulka/tabs/homebrew"_i18n : "pulka/tabs/library"_i18n, choices);
 }
 
 // The games as they are shown (every page, not only the covers built), and what goes with them.

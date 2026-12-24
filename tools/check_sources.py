@@ -82,6 +82,13 @@ for folder in LOWER:
     for rel, text in sources(folder):
         for inc in UPWARD.findall(text):
             errors.append(f'{rel} includes "{inc}": {folder}/ is below the screens (ask them through ui/app_hooks.hpp)')
+# A sheet never opens on a line that deletes: action/safe_sheet orders them.
+# Preferences' own sheets are not there yet.
+for rel, text in sources("source"):
+    if rel in ("source/action/safe_sheet.cpp", "source/tab/preferences_tab.cpp") or not rel.endswith((".cpp", ".hpp")):
+        continue
+    if "ui::pick_actions(" in text:
+        errors.append(f"{rel} calls ui::pick_actions: safe_sheet::open instead, which never opens on a line that deletes")
 seen = set()
 for folder in ("source/action",):
     for rel, text in sources(folder):

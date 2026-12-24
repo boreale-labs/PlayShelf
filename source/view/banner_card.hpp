@@ -14,6 +14,9 @@
 class BannerCard : public aurore::Box
 {
   public:
+    // Its margin: from its left side's room to the card.
+    static constexpr float LEFT = 8;
+
     BannerCard(float width, float height);
     ~BannerCard() override;
 
