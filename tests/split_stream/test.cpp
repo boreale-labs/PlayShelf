@@ -1,22 +1,30 @@
 // install/split_stream.cpp: a range over several connections handed on in
 // order and whole, at most so many requests at once, one connection for a
 // small range; a request failing, the sink refusing, a cancel: every
-// request stopped, the reason given.
+// request stopped, the reason given; pieces made smaller when the memory is
+// short.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "check.h"
 #include "install/split_stream.hpp"
 
+#include <atomic>
 #include <chrono>
+#include <cstdlib>
 #include <mutex>
+#include <new>
 #include <random>
 #include <set>
 #include <thread>
+#include <tuple>
 #include <vector>
 
 using namespace install;
 
 namespace
 {
+std::atomic<size_t> s_largest{SIZE_MAX};
+std::atomic<int>    s_room{0};
+
 std::vector<uint8_t> bytes(size_t n)
 {
     std::vector<uint8_t> b(n);
@@ -197,7 +205,82 @@ void test_fill()
     CHECK(error_of(split_fill(0, body.size(), 1, none, [](const uint8_t*, size_t) { return true; }, &cancel, CHUNK)) == "cancelled");
     CHECK(error_of(split_fill(0, body.size(), 1, none, [](const uint8_t*, size_t) { return false; }, nullptr, CHUNK)) == "stopped");
 }
+
+// Pieces whose size changes on the way: in order and whole, over one
+// connection and several.
+void test_sizes()
+{
+    const auto body = bytes(3 << 20);
+    for (int connections : { 1, 4 }) {
+        std::mutex           lock;
+        std::set<size_t>     sizes;
+        std::vector<uint8_t> got;
+        const RangeFill fill = [&](uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& filled,
+                                   const std::atomic<bool>*) -> Done {
+            {
+                const std::lock_guard<std::mutex> g(lock);
+                sizes.insert(out.size());
+            }
+            std::copy_n(body.begin() + (long)offset, out.size(), out.begin());
+            std::this_thread::sleep_for(std::chrono::microseconds((offset >> 12) % 700));
+            (void)filled(out.size());
+            return {};
+        };
+        uint64_t size = 0;
+        CHECK(split_fill(0, body.size(), connections, fill, [&](const uint8_t* d, size_t n) {
+            got.insert(got.end(), d, d + n);
+            return true;
+        }, nullptr, CHUNK, [&]() { return size += 5000; }));   // up to past CHUNK: held to it
+        CHECK(got == body && sizes.size() > 10 && *sizes.rbegin() == CHUNK);
+    }
+}
+
+// No room for the pieces asked: smaller ones, over as many connections, then
+// fewer connections.
+void test_short_of_memory()
+{
+    const auto body = bytes(20 << 20);
+    for (const auto& [largest, room, pieces, connections] :
+         { std::tuple<size_t, int, size_t, int>{ 5 << 20, 100, 4 << 20, 3 }, { 3 << 20, 100, 2 << 20, 3 }, { 3 << 20, 2, 2 << 20, 2 } }) {
+        std::mutex               lock;
+        std::set<const uint8_t*> buffers;
+        size_t                   most = 0;
+        std::vector<uint8_t>     got;
+        got.reserve(body.size());
+        const RangeFill fill = [&](uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& filled,
+                                   const std::atomic<bool>*) -> Done {
+            {
+                const std::lock_guard<std::mutex> g(lock);
+                buffers.insert(out.data());
+                most = std::max(most, out.size());
+            }
+            std::copy_n(body.begin() + (long)offset, out.size(), out.begin());
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+            (void)filled(out.size());
+            return {};
+        };
+        s_largest = largest;
+        s_room = room;
+        const Done done = split_fill(0, body.size(), 3, fill, [&](const uint8_t* d, size_t n) {
+            got.insert(got.end(), d, d + n);
+            return true;
+        }, nullptr, 8 << 20);
+        s_largest = SIZE_MAX;
+        CHECK(done && got == body && most == pieces && (int)buffers.size() <= connections);
+    }
+}
 }   // namespace
+
+// The memory running short: a block of a MiB or more is refused past
+// `s_largest` bytes, or once `s_room` of them were given.
+void* operator new(size_t n)
+{
+    if (n >= (1u << 20) && s_largest != SIZE_MAX && (n > s_largest || s_room-- <= 0)) throw std::bad_alloc();
+    if (void* p = std::malloc(n ? n : 1)) return p;
+    throw std::bad_alloc();
+}
+void operator delete(void* p) noexcept { std::free(p); }
+void operator delete(void* p, size_t) noexcept { std::free(p); }
 
 int main()
 {
@@ -205,5 +288,7 @@ int main()
     test_small();
     test_failures();
     test_fill();
+    test_sizes();
+    test_short_of_memory();
     return CHECK_DONE("split stream: in order over 1 to 8 connections, a small range, a failure, a refusal and a cancel passed");
 }

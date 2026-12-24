@@ -22,6 +22,7 @@ namespace install
 {
 
 constexpr uint64_t SPLIT_CHUNK = 4u << 20;
+constexpr uint64_t SPLIT_LEAST = 2u << 20;   // pieces are not made smaller than this for want of memory
 constexpr int      MAX_CONNECTIONS = 8;
 
 // One request: `length` bytes at `offset` given to `sink` as they arrive;
@@ -44,11 +45,14 @@ using RangeFill = std::function<Done(uint64_t offset, std::span<uint8_t> out, co
                                      const std::atomic<bool>* stop)>;
 
 // The same, each request writing straight into its piece: `connections`
-// buffers of `chunk` bytes in all, had before the first request (fewer
-// connections when the memory is short). Over one connection the pieces are
-// asked one by one, on the caller's thread.
+// buffers of `chunk` bytes in all, had before the first request (when the
+// memory is short, smaller pieces down to SPLIT_LEAST, then fewer
+// connections). Over one connection the pieces are asked one by one, on the
+// caller's thread, their bytes handed on as they arrive too. `next_size`, when
+// given, says the size of each piece as it is taken (1 to `chunk`; called
+// under a lock, on any of the threads).
 Done split_fill(uint64_t offset, uint64_t length, int connections, const RangeFill& fill,
                 const std::function<bool(const uint8_t*, size_t)>& sink, const std::atomic<bool>* cancel = nullptr,
-                uint64_t chunk = SPLIT_CHUNK);
+                uint64_t chunk = SPLIT_CHUNK, const std::function<uint64_t()>& next_size = nullptr);
 
 }   // namespace install
