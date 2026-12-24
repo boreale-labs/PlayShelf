@@ -11,6 +11,7 @@
 #include "action/charts_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/library_flow.hpp"
+#include "download/recovery.hpp"
 #include "action/nlib_flow.hpp"
 #include "activity/charts_activity.hpp"
 #include "lantern_kit/servers.hpp"
@@ -182,20 +183,32 @@ void ShoreCatalogue::present()
     }
     if (c.order == shelf_choice::SHELVES && !kept.empty()) return this->show_shelves(kept);
 
-    std::string      reason = "pulka/shore/none_kept"_i18n;
+    Why              reason{ "pulka/shore/none_kept"_i18n, "" };
     std::vector<Way> offered;
     if (this->servers.empty()) {
-        reason = "pulka/shore/no_server"_i18n;
+        reason = { "pulka/library/empty_title"_i18n, "pulka/library/empty_text"_i18n };
         const auto saved = ui::guarded(this->alive, [this](const std::string& id) { this->server_saved(id); });
         offered.push_back({ "add_server", "server", "pulka/library/add_server"_i18n, [saved]() { library_flow::add(saved); } });
         offered.push_back({ "discover", "search", "pulka/library/discover"_i18n, [saved]() { library_flow::discover(saved); } });
     } else if (this->all.empty()) {
-        if (this->asked || library_flow::loading()) reason = "pulka/library/loading"_i18n;
+        if (this->asked || library_flow::loading()) reason.title = "pulka/library/loading"_i18n;
         else if (!this->why.empty()) {
             const auto one = this->alone() ? this->why.find(this->alone()->id) : this->why.begin();
-            reason = aurore::getStr("pulka/library/failed", (one == this->why.end() ? this->why.begin() : one)->second);
-            offered.push_back({ "again", "refresh", "pulka/library/reload"_i18n, ui::guarded(this->alive, [this]() { this->reload(); }) });
+            const std::string& raw = (one == this->why.end() ? this->why.begin() : one)->second;
+            // In plain words; what the console was told, for who looks after the server, smaller under it
+            const download::Cause cause = download::cause_of(raw, false);
+            if (cause == download::Cause::Other) reason.title = aurore::getStr("pulka/library/failed", raw);
+            else reason = { aurore::getStr("pulka/library/failed", aurore::getStr(std::string("pulka/downloads/cause/") + download::cause_name(cause))), raw };
+            offered.push_back({ "again", "refresh", "pulka/downloads/retry"_i18n, ui::guarded(this->alive, [this]() { this->reload(); }) });
         }
+    } else {
+        offered.push_back({ "clear", "close", "pulka/filters/clear"_i18n, ui::guarded(this->alive, [this]() {
+            klog::info("catalogue", "shore: filters cleared");
+            choice().filter = {};
+            choice().query.clear();
+            choice().choose_section("");
+            this->refresh();
+        }) });
     }
     this->show(std::move(kept), false, reason, std::move(offered));
 }
@@ -251,7 +264,11 @@ void ShoreCatalogue::make_chips()
         };
     };
     const lantern_kit::Server* one = this->alone();
-    this->chip("server", "server", one ? one->name : "pulka/shore/every_server"_i18n, false, [this]() { this->server_menu(); });
+    // One that did not answer is not missed in silence: its menu says which, and why
+    const bool silent = !this->read_ones.empty() && std::ranges::any_of(this->servers, [&](const lantern_kit::Server& s) {
+        return this->why.contains(s.id) && (!one || one->id == s.id);
+    });
+    this->chip("server", silent ? "alert" : "server", one ? one->name : "pulka/shore/every_server"_i18n, false, [this]() { this->server_menu(); });
     // What is chosen is said first, and changed from there
     if (!c.query.empty()) this->chip("query", "search", c.query, true, [this]() { this->search(); });
     if (!c.homebrew && this->sections() && !c.section.empty())
@@ -262,7 +279,8 @@ void ShoreCatalogue::make_chips()
     if (const std::string by = filter_sheet::summary(finer); !by.empty() && !c.homebrew)
         this->chip("filter", "tools", by, true, [this]() { this->sort_and_filter(); });
     const auto absent = std::ranges::count_if(this->all, [](const Entry& e) { return !e.state.base; });
-    this->chip("all", "", aurore::getStr("pulka/shore/chip_all", this->all.size()), !c.homebrew && !missing, pick(false, State::Any));
+    // Nothing read: no count to give
+    if (!this->all.empty() || c.homebrew) this->chip("all", "", aurore::getStr("pulka/shore/chip_all", this->all.size()), !c.homebrew && !missing, pick(false, State::Any));
     if (absent || missing) this->chip("missing", "", aurore::getStr("pulka/shore/chip_missing", absent), !c.homebrew && missing, pick(false, State::Missing));
     this->chip("homebrew", "", "pulka/tabs/homebrew"_i18n, c.homebrew, pick(true, c.filter.state));
     this->chip("more", "", "…", false, [this]() { this->open_menu(); });

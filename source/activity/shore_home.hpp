@@ -30,5 +30,9 @@ std::string place_of(int position, const std::string& row = "");
 
 // The sheet with the notifications, the quick settings and the tabs that have no place.
 void open_all();
+// Whether a tab was hidden or shown again since this screen was made: its places are no longer those of the settings.
+bool outdated();
+// The tab of the place shown, for the screen made again; Home for one that has none left.
+int tab_of(const std::string& place);
 
 }   // namespace shore_home

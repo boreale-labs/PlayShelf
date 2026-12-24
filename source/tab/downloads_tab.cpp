@@ -249,7 +249,8 @@ void DownloadsTab::fill(Row& row)
             }
         color = "cadran/teal";
         // Nothing comes: said, before the transfer gives up and tries again.
-        if (live.quiet >= download::QUIET_SHOWN) {
+        if (live.pausing) text += " · " + "pulka/downloads/state_pausing"_i18n;
+        else if (live.quiet >= download::QUIET_SHOWN) {
             text += " · " + aurore::getStr("pulka/downloads/state_quiet", download_actions::short_duration(live.quiet));
             color = "cadran/amber";
         }

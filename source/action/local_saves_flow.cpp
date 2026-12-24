@@ -251,7 +251,7 @@ void open(uint64_t title_id, const std::string& name)
                 return;
             }
             if (o.copies == 0) ui::info(aurore::getStr("pulka/saves_local/none", name));
-            else ui::info(aurore::getStr("pulka/saves_local/done", name, o.copies));
+            else ui::info(aurore::getStr("pulka/saves_local/done", name));
         });
     });
 }

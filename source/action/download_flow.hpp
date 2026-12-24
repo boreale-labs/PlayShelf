@@ -50,12 +50,16 @@ struct Live
     double                speed = 0;   // bytes a second
     std::optional<double> eta;         // seconds left
     double                quiet = 0;   // seconds since its last byte
+    bool                  pausing = false;   // asked to pause: it stops once what it waits for comes, or not
 };
 Live live();
 
 // Adds these jobs at the end (a package already waiting or running is not
 // added twice), saves, and starts the queue. Returns how many were added.
 size_t add(std::vector<download::Job> jobs);
+
+// Whether something of this game is in the queue, not installed yet.
+bool holds(uint64_t title_id);
 
 void pause(const std::string& id);
 void resume(const std::string& id);      // a paused or failed job: waiting again

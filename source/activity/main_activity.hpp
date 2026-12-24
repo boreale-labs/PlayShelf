@@ -45,6 +45,8 @@ class MainActivity : public aurore::Activity
     // The servers' messages (action/server_messages_flow): a look at what may come
     // over this screen, each minute it is in use.
     aurore::RepeatingTimer minute_timer;
+    void renew(int frames);   // made again, for the tabs hidden or shown in Preferences
+
     std::shared_ptr<bool>  alive = std::make_shared<bool>(true);
     // Home's badge and the bell's entries, from action/insights.
     int  insights_listener = 0;

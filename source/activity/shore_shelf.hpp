@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -61,8 +62,14 @@ class ShoreShelf : public shore_parts::Place
     virtual void make_chips() = 0;
     void chip(const std::string& id, const std::string& icon, const std::string& text, bool on, std::function<void()> run);
 
+    // Said when there is no game to show.
+    struct Why
+    {
+        std::string title, text;
+    };
+
     // The games to show, in order: covers, or lines (`lines`). `why`: said when there is none, and what to do then.
-    void show(std::vector<size_t> games, bool lines, const std::string& why, std::vector<Way> ways = {});
+    void show(std::vector<size_t> games, bool lines, const Why& why, std::vector<Way> ways = {});
     void show(std::vector<Shelf> shelves);
     void show_homebrew(const lantern_kit::Server* server, const std::string& query, bool installed_only, HomebrewPanel::Order order);
 
@@ -112,12 +119,17 @@ class ShoreShelf : public shore_parts::Place
     void bind(aurore::Box* view, size_t game);
     void point(size_t i);            // the focus is on this one, of `tiles`
     void show_pane();
+    std::string said_of(const Entry& e, const char** ink) const;   // line_of(), or that it is on its way
+    void say_queued();               // the lines of the games that came to the downloads, or left them
+    static std::set<uint64_t> queued_now();
     void get();
     const Entry* current() const;
 
     uint64_t&                  last;
+    std::set<uint64_t>         queued;       // the games in the downloads, not installed yet
     std::vector<aurore::View*> tiles;        // those built
     std::vector<size_t>        tile_games;   // theirs, indexes in `all`
+    std::vector<aurore::Label*> tile_lines;  // what is said under their names
     size_t                     at = 0;       // in `tiles`
     size_t                     columns = 1;  // 0: shelves
     bool                       bare = false; // no game shown
@@ -131,7 +143,9 @@ class ShoreShelf : public shore_parts::Place
     aurore::Box*            grid = nullptr;
     aurore::Label*          homebrew_status = nullptr;
     aurore::Box*            homebrew_box = nullptr;
-    aurore::Label*          none = nullptr;
+    aurore::Box*            none = nullptr;   // in place of the games: why, what to do
+    aurore::Label*          none_title = nullptr;
+    aurore::Label*          none_text = nullptr;
     aurore::Box*            ways = nullptr;
     GamePane*               pane = nullptr;
 };

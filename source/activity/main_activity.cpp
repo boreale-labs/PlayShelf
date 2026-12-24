@@ -54,6 +54,7 @@ using namespace aurore::literals;
 
 namespace
 {
+constexpr int            LEAVING_FRAMES = 120;   // more than a screen takes to fade away
 MainActivity*            s_live = nullptr;   // the main screen on show, for apply_hidden_tabs()
 std::vector<std::string> s_revealed;         // hidden tabs a link opened: shown until the next change of the setting
 
@@ -153,7 +154,7 @@ void MainActivity::apply_hidden_tabs()
     }
     s_revealed.clear();
     klog::info("ui", "sidebar: {} hidden tab(s)", config::get().hidden_tabs.size());
-    if (s_live->shore) return;   // its places are those of its start, its sheet has the others
+    if (s_live->shore) return;   // made again once it is back on top (onResume)
     apply_hidden(s_live->getView("main_tabs"));
 }
 
@@ -374,6 +375,22 @@ void MainActivity::update_title()
     cadran::refresh_pill();
 }
 
+// The main screen made again with the places of the settings, once the screen that came over it is off the stack:
+// it fades away for a few frames after onResume. Another one opened meanwhile: at the next onResume.
+void MainActivity::renew(int frames)
+{
+    aurore::sync([held = std::weak_ptr<bool>(this->alive), this, frames]() {
+        if (held.expired() || !shore_home::outdated()) return;
+        if (!ui::on_top(this)) {
+            if (frames > 0) this->renew(frames - 1);
+            return;
+        }
+        const int tab = shore_home::tab_of(this->shore->place_shown());
+        klog::info("ui", "the places changed: the main screen made again, on tab {}", tab);
+        aurore::Application::popActivity(aurore::TransitionAnimation::NONE, [tab]() { ui::hooks::get().push_main(tab, ""); });
+    });
+}
+
 // Back from a dialog or a screen: a tab may have hidden the view that opened
 // it meanwhile.
 void MainActivity::onResume()
@@ -381,6 +398,11 @@ void MainActivity::onResume()
     klog::debug("ui", "main screen resumed");
     ui::keep_focus(this);
     if (this->shore) {
+        // A tab hidden or shown again in Preferences: the places at the top follow, on a screen made again
+        if (shore_home::outdated()) {
+            this->renew(LEAVING_FRAMES);
+            return;
+        }
         this->shore->refresh();
         // The console's games may have changed meanwhile: an install, a deletion, a game played
         installed_flow::read([](const std::shared_ptr<const std::vector<installed_flow::Game>>&) { insights::refresh(); });

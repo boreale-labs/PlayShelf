@@ -236,12 +236,12 @@
     },
     "saves_local": {
         "action": "备份存档",
-        "done": "{}：存档已备份到 SD 卡（{} 份；每位用户保留最近 3 份）。",
+        "done": "{}：存档已备份到 SD 卡（每位用户保留最近 3 份）。",
         "none": "{} 在这台主机上没有存档。",
         "failed": "无法备份 {} 的存档：{}",
         "users_failed": "无法读取主机的用户。",
         "write_failed": "无法把备份写入 SD 卡。",
-        "auto_done": "更新前：已把 {} 的存档备份到 SD 卡（{} 份）。",
+        "auto_done": "更新前：已把 {} 的存档备份到 SD 卡。",
         "restore_action": "恢复已保存的副本",
         "restore_none": "SD 卡上还没有 {} 的副本：请先备份存档。",
         "restore_pick": "要恢复哪个副本？",
@@ -419,6 +419,7 @@
         "already": "已在下载列表中",
         "state_waiting": "等待中",
         "state_starting": "正在开始…",
+        "state_pausing": "正在暂停…",
         "state_paused": "已暂停",
         "state_done": "已安装",
         "state_placed": "已放入 Games",
@@ -1059,6 +1060,9 @@
         "chip_to_get": "待补全 · {}",
         "none_kept": "没有符合筛选条件的游戏。",
         "to_download": "需下载 {}",
-        "install_short": "安装"
+        "install_short": "安装",
+        "update_short": "更新",
+        "complete_short": "补全",
+        "on_its_way": "获取中"
     }
 }

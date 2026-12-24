@@ -75,7 +75,7 @@ horizon_home::HorizonHome* make(std::function<void(bool first)> on_place)
     const auto              held = std::make_shared<std::unique_ptr<shore_parts::Place>>();
     horizon_home::Setup setup;
     setup.places.push_back(place<ShorePlay>(PLAY, "pulka/tabs/home"_i18n, held, home, on_place));
-    // A tab hidden in Preferences has no place here, from the next start
+    // A tab hidden in Preferences has no place here: this screen is made again (outdated())
     s_named = { shown(tabs::library), shown(tabs::catalogue) };
     if (s_named.library) setup.places.push_back(place<ShoreLibrary>(LIBRARY, "pulka/tabs/library"_i18n, held, home, on_place));
     if (s_named.catalogue) setup.places.push_back(place<ShoreCatalogue>(CATALOGUE, "pulka/tabs/catalogue"_i18n, held, home, on_place));
@@ -89,6 +89,18 @@ horizon_home::HorizonHome* make(std::function<void(bool first)> on_place)
         return true;
     });
     return made;
+}
+
+bool outdated()
+{
+    return s_named.library != shown(tabs::library) || s_named.catalogue != shown(tabs::catalogue);
+}
+
+int tab_of(const std::string& place)
+{
+    if (place == LIBRARY && shown(tabs::library)) return tabs::library;
+    if (place == CATALOGUE && shown(tabs::catalogue)) return tabs::catalogue;
+    return place == DOWNLOADS ? tabs::downloads : tabs::home;
 }
 
 void open_all()
