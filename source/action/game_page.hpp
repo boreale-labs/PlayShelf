@@ -15,6 +15,7 @@
 
 #include "action/installed_flow.hpp"
 #include "action/library_flow.hpp"
+#include "ui/ui.hpp"
 
 namespace game_page
 {
@@ -27,5 +28,10 @@ void open(const std::shared_ptr<const library_flow::Loaded>& data, size_t index)
 // left once it is done.
 using Games = std::shared_ptr<const std::vector<installed_flow::Game>>;
 void open_console(uint64_t game_id, const std::function<void(const Games&)>& deleted = {});
+
+
+// What can be done with a game of the console's, from its page and the storage screen: its saves
+// copied and put back, its files checked, compressed, and deleted, last, asked first.
+std::vector<ui::Choice> console_lines(uint64_t game_id, const std::string& name, const std::function<void(const Games&)>& deleted = {});
 
 }   // namespace game_page

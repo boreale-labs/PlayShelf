@@ -70,7 +70,8 @@ class HomeTab : public TabBase
     void add_wished(const std::vector<insights::Wished>& wished);
     void add_coming(const std::vector<insights::Coming>& coming);
     void add_gaps(const std::vector<insights::SeriesGap>& gaps);
-    aurore::Box* add_row(const std::string& title, const std::string& line, float height, aurore::View* end = nullptr);
+    // `inset`: what its covers or cards leave at their left (GameTile::COVER_LEFT, BannerCard::LEFT).
+    aurore::Box* add_row(const std::string& title, const std::string& line, float inset, float height, aurore::View* end = nullptr);
     // A cover for a game known by its title id alone (no catalogue has it).
     GameTile* lone_tile(uint64_t id, const std::string& name, const Detail& detail);
     // A cover's icon: its catalogue's, else the title databases' or Nlib

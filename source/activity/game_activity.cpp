@@ -17,6 +17,7 @@
 #include "action/nlib_flow.hpp"
 #include "action/charts_flow.hpp"
 #include "action/popular_flow.hpp"
+#include "action/safe_sheet.hpp"
 #include "action/wishlist.hpp"
 #include "activity/shore_page.hpp"
 #include "library/catalog.hpp"
@@ -318,8 +319,9 @@ void GameActivity::select(size_t tab, bool focus)
 
 // The lines in a card, as the sheet had them: A runs one, the page gone
 // first.
-void GameActivity::add_lines(aurore::Box* pane, const std::vector<ui::Choice>& lines)
+void GameActivity::add_lines(aurore::Box* pane, const std::vector<ui::Choice>& given)
 {
+    const std::vector<ui::Choice> lines = safe_sheet::ordered(given);   // the first has the focus: never one that deletes
     if (lines.empty()) {
         klog::debug("game", "no lines for this pane");
         return;

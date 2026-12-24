@@ -13,6 +13,7 @@
 #include <set>
 
 #include "action/installed_flow.hpp"
+#include "action/safe_sheet.hpp"
 #include "action/titledb_flow.hpp"
 #include "core/saves.h"
 #include "lantern_app/services.hpp"
@@ -143,12 +144,27 @@ void install_cheats(const Loaded& l, const std::vector<library::Cheat>& chosen, 
         klog::debug("cheats", "install over: {} of {} written in {} ms", done, chosen.size(), ms_since(t0));
         aurore::sync([b, done, total = chosen.size(), why, after]() {
             finish(b);
-            if (done < total) ui::error("pulka/services/cheats_failed"_i18n, why);
+            if (done < total) ui::error("pulka/services/cheats_failed"_i18n, library_flow::reason_text(why));
             else ui::notify(total == 1 ? "pulka/services/cheat_installed"_i18n
                                        : aurore::getStr("pulka/services/cheats_installed", total));
             if (after) after();
         });
     });
+}
+
+// A screen's worth of a build's codes, line by line: they are no reading matter.
+void show_codes(const std::string& build_id, const std::string& text)
+{
+    std::string shown;
+    size_t      at = 0, lines = 0;
+    while (at < text.size() && lines < 80) {
+        const size_t end = text.find('\n', at);
+        shown += library::display_text(text.substr(at, end == std::string::npos ? std::string::npos : end - at), 160) + "\n";
+        at = end == std::string::npos ? text.size() : end + 1;
+        lines++;
+    }
+    if (at < text.size()) shown += "…";
+    ui::info(aurore::getStr("pulka/services/build", build_id) + "\n\n" + shown);
 }
 
 void view_cheat(const Loaded& l, const library::Cheat& c)
@@ -166,21 +182,10 @@ void view_cheat(const Loaded& l, const library::Cheat& c)
                 return;
             }
             if (!ok) {
-                ui::error("pulka/services/cheat_failed"_i18n, why);
+                ui::error("pulka/services/cheat_failed"_i18n, library_flow::reason_text(why));
                 return;
             }
-            // A screen's worth, line by line: the codes themselves are no
-            // reading matter.
-            std::string shown;
-            size_t      at = 0, lines = 0;
-            while (at < text.size() && lines < 80) {
-                const size_t end = text.find('\n', at);
-                shown += library::display_text(text.substr(at, end == std::string::npos ? std::string::npos : end - at), 160) + "\n";
-                at = end == std::string::npos ? text.size() : end + 1;
-                lines++;
-            }
-            if (at < text.size()) shown += "…";
-            ui::info(aurore::getStr("pulka/services/build", c.build_id) + "\n\n" + shown);
+            show_codes(c.build_id, text);
         });
     });
 }
@@ -219,8 +224,24 @@ void build_sheet(const Loaded& l, uint64_t title_id, const std::vector<library::
         choices.emplace_back("pulka/services/cheat_remove"_i18n,
                              [title_id, c, again]() { remove_cheat(title_id, c.build_id, again); }, "trash", "", "",
                              Choice::Tone::DANGER);
-    ui::pick_actions(aurore::getStr("pulka/services/build", c.build_id), choices,
+    safe_sheet::open(aurore::getStr("pulka/services/build", c.build_id), choices,
                      c.note.empty() ? game_name(*l, title_id, c.title_name) : c.note);
+}
+
+// A build the server does not have: its codes, read from the SD card, or removed.
+void console_build_sheet(uint64_t title_id, const std::string& build_id, const std::string& game, const std::function<void()>& again)
+{
+    klog::debug("cheats", "build sheet {:016X} build {}: on the console only", title_id, build_id);
+    std::vector<Choice> choices;
+    choices.emplace_back("pulka/services/cheat_view"_i18n, [title_id, build_id]() {
+        std::string text;
+        if (paths::read_file(library::cheat_path(paths::sd_root(), title_id, build_id), text)) return show_codes(build_id, text);
+        klog::warn("cheats", "codes of {:016X} build {} not read from the SD card", title_id, build_id);
+        ui::error("pulka/services/cheat_failed"_i18n);
+    }, "eye");
+    choices.emplace_back("pulka/services/cheat_remove"_i18n, [title_id, build_id, again]() { remove_cheat(title_id, build_id, again); }, "trash", "",
+                         "", Choice::Tone::DANGER);
+    safe_sheet::open(aurore::getStr("pulka/services/build", build_id), choices, game);
 }
 
 // A game's builds on the server, and those the SD card has of it besides.
@@ -247,9 +268,10 @@ void cheat_sheet(const Loaded& l, uint64_t title_id, const std::vector<library::
     for (const std::string& bid : have) {
         if (std::any_of(builds.begin(), builds.end(), [&](const library::Cheat& c) { return c.build_id == bid; })) continue;
         choices.emplace_back(aurore::getStr("pulka/services/build", bid),
-                             [title_id, bid, l, builds]() { remove_cheat(title_id, bid, [l, title_id, builds]() { cheat_sheet(l, title_id, builds); }); },
-                             "code", "pulka/services/cheat_remove"_i18n, "pulka/services/group_console_builds"_i18n,
-                             Choice::Tone::DANGER);
+                             [title_id, bid, l, builds]() {
+                                 console_build_sheet(title_id, bid, game_name(*l, title_id), [l, title_id, builds]() { cheat_sheet(l, title_id, builds); });
+                             },
+                             "code", "pulka/services/cheat_on_console"_i18n, "pulka/services/group_console_builds"_i18n, Choice::Tone::ON);
     }
     if (choices.empty()) {
         klog::debug("cheats", "sheet {:016X}: nothing to show", title_id);
@@ -257,7 +279,7 @@ void cheat_sheet(const Loaded& l, uint64_t title_id, const std::vector<library::
         return;
     }
     const std::string fallback = builds.empty() ? "" : builds.front().title_name;
-    ui::pick_actions(game_name(*l, title_id, fallback), choices, title_id::text(title_id) + " · " + "pulka/services/cheats_note"_i18n);
+    safe_sheet::open(game_name(*l, title_id, fallback), choices, title_id::text(title_id) + " · " + "pulka/services/cheats_note"_i18n);
 }
 
 // ---------------------------------------------------------------- saves
@@ -340,7 +362,7 @@ void back_up(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const
             }
             if (!ok) {
                 klog::warn("saves", "backup of {:016X} failed: {}", title_id, why);
-                ui::error("pulka/services/save_send_failed"_i18n, why);
+                ui::error("pulka/services/save_send_failed"_i18n, library_flow::reason_text(why));
                 return;
             }
             klog::info("saves", "backup of {:016X} sent", title_id);
@@ -420,7 +442,7 @@ void restore(const Loaded& l, const CoreSaveUser& user, const library::SaveBacku
                 std::string before;
                 if (put_back) before = "pulka/services/save_put_back"_i18n;
                 else if (!kept.empty()) before = aurore::getStr("pulka/services/save_kept_at", kept);
-                ui::error("pulka/services/save_restore_failed"_i18n, before.empty() ? why : before + "\n\n" + why);
+                ui::error("pulka/services/save_restore_failed"_i18n, (before.empty() ? "" : before + "\n\n") + library_flow::reason_text(why));
                 return;
             }
             ui::info(aurore::getStr("pulka/services/save_restored", name, kept));
@@ -442,7 +464,7 @@ void remove_backup(const Loaded& l, const CoreSaveUser& user, const library::Sav
                                const auto             d = ok ? read_saves(link, user) : nullptr;
                                aurore::sync([b, ok, why, l, d, backup]() {
                                    finish(b);
-                                   if (!ok) ui::error("pulka/services/save_delete_failed"_i18n, why);
+                                   if (!ok) ui::error("pulka/services/save_delete_failed"_i18n, library_flow::reason_text(why));
                                    else game_saves(l, d, backup.title_id);
                                });
                            });
@@ -492,15 +514,15 @@ void game_saves(const Loaded& l, const std::shared_ptr<const SaveData>& d, uint6
                                      what.emplace_back("pulka/services/save_play_first"_i18n, nullptr, "info");
                                  what.emplace_back("pulka/services/save_delete"_i18n, [l, user, s]() { remove_backup(l, user, s); },
                                                    "trash", "", "", Choice::Tone::DANGER);
-                                 ui::pick_actions(backup_label(s), what, library_flow::size_text(s.size));
+                                 safe_sheet::open(backup_label(s), what, library_flow::size_text(s.size));
                              },
                              "save", library_flow::size_text(s.size), "pulka/services/group_server"_i18n,
                              s.latest ? Choice::Tone::ON : Choice::Tone::PLAIN);
     }
     if (!count)
-        choices.emplace_back(d->why.empty() ? "pulka/services/save_none_server"_i18n : d->why, nullptr, "info", "",
+        choices.emplace_back(d->why.empty() ? "pulka/services/save_none_server"_i18n : library_flow::reason_text(d->why), nullptr, "info", "",
                              "pulka/services/group_server"_i18n);
-    ui::pick_actions(game_name(*l, title_id, fallback), choices, aurore::getStr("pulka/services/save_user", d->user.name));
+    safe_sheet::open(game_name(*l, title_id, fallback), choices, aurore::getStr("pulka/services/save_user", d->user.name));
 }
 
 void games_with_saves(const Loaded& l, const std::shared_ptr<const SaveData>& d)
@@ -513,7 +535,7 @@ void games_with_saves(const Loaded& l, const std::shared_ptr<const SaveData>& d)
     klog::debug("saves", "games with saves: {} on the console, {} with backups, {} in all", d->local.size(), backups.size(),
                 ids.size());
     if (ids.empty()) {
-        ui::info(d->why.empty() ? "pulka/services/saves_none"_i18n : aurore::getStr("pulka/services/saves_failed", d->why));
+        ui::info(d->why.empty() ? "pulka/services/saves_none"_i18n : aurore::getStr("pulka/services/saves_failed", library_flow::reason_text(d->why)));
         return;
     }
     std::vector<std::pair<std::string, uint64_t>> games;
@@ -570,7 +592,7 @@ void ask_for(const Loaded& l, uint64_t id)
         else klog::warn("services", "request for {:016X} failed: {}", id, why);
         aurore::sync([b, ok, message, why]() {
             finish(b);
-            if (!ok) ui::error("pulka/services/request_failed"_i18n, why);
+            if (!ok) ui::error("pulka/services/request_failed"_i18n, library_flow::reason_text(why));
             else ui::notify(message.empty() ? "pulka/services/request_sent"_i18n : message);
         });
     });
@@ -665,7 +687,7 @@ void requests_sheet(const Loaded& l, const Requests& list)
         choices.emplace_back(game_name(*l, r.title_id, r.title_name), open, "gamepad", detail,
                              "pulka/services/group_requests"_i18n, status_tone(r));
     }
-    ui::pick_actions("pulka/services/requests"_i18n, choices, list->empty() ? "pulka/services/requests_none"_i18n : "");
+    safe_sheet::open("pulka/services/requests"_i18n, choices, list->empty() ? "pulka/services/requests_none"_i18n : "");
 }
 }   // namespace
 
@@ -704,7 +726,7 @@ void cheats(const Loaded& l, uint64_t title_id)
         aurore::sync([b, ok, list, why, l, title_id]() {
             if (!finish(b)) return;
             if (!ok) {
-                ui::error("pulka/services/cheats_failed_list"_i18n, why);
+                ui::error("pulka/services/cheats_failed_list"_i18n, library_flow::reason_text(why));
                 return;
             }
             if (title_id) {
@@ -778,7 +800,7 @@ void requests(const Loaded& l)
         aurore::sync([b, ok, list, why, l]() {
             if (!finish(b)) return;
             if (!ok) {
-                ui::error("pulka/services/requests_failed"_i18n, why);
+                ui::error("pulka/services/requests_failed"_i18n, library_flow::reason_text(why));
                 return;
             }
             requests_sheet(l, std::make_shared<const std::vector<library::TitleRequest>>(list));

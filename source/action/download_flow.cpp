@@ -937,7 +937,7 @@ void find_again(const std::string& id)
         if (!job) return;
         if (!l) {
             klog::warn("download", "find again: job {}: catalogue not read ({})", id, why.empty() ? "no reason" : why);
-            if (!why.empty()) ui::notify(aurore::getStr("pulka/downloads/find_failed", why), ui::Toast::Refused);
+            if (!why.empty()) ui::notify(aurore::getStr("pulka/downloads/find_failed", library_flow::reason_text(why)), ui::Toast::Refused);
             return;
         }
         const long at = download::find_again(*job, l->fetch.catalog.items);

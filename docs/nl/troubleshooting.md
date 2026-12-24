@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 7ab944a35d03 -->
+<!-- translated from docs/troubleshooting.md, sha256 0d5cc33f65d4 -->
 # Problemen oplossen
 
 Wat te doen als een catalogus niet kan worden gelezen, een server niet wordt gevonden, een download mislukt of een geïnstalleerde game niet start, en hoe je een rapport verstuurt.
@@ -7,6 +7,7 @@ Wat te doen als een catalogus niet kan worden gelezen, een server niet wordt gev
 
 *De catalogus kon niet worden gelezen*, met de reden:
 
+- **de server antwoordt niet**: controleer of hij aanstaat en of deze console met het netwerk is verbonden.
 - **Niet ingelogd**: log in vanuit de vraag die Pulka stelt of het profiel van de server. Zie [Koppeling](servers.md#koppeling).
 - **je sessie is gesloten**: de server accepteert deze console niet meer, omdat hij daar is verwijderd of zijn toegang is verlopen. Log opnieuw in als Pulka dat aanbiedt.
 - **geweigerd (de sleutel van de server is niet de gepinde)**: de server is opnieuw geïnstalleerd of kreeg een ander certificaat. Kies *Deze console › Afmelden* in het profiel van de server en log opnieuw in, na vergelijking van de nieuwe sleutel. Zie [Certificaten](servers.md#certificaten).

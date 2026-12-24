@@ -32,6 +32,7 @@
 #include "lantern_kit/system.hpp"
 #include "library/digits.hpp"
 #include "library/installed.hpp"
+#include "library/server_reason.hpp"
 #include "core/capabilities.h"
 #include "core/sysinfo.h"
 #include "util/config.hpp"
@@ -235,6 +236,12 @@ bool loading()
 std::string reading()
 {
     return s_reading.value_or("");
+}
+
+std::string reason_text(const std::string& why)
+{
+    const std::string key = library::reason_key(why);
+    return key.empty() ? why : aurore::getStr(key);
 }
 
 void after_reading(const std::function<void()>& then)

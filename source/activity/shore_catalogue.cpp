@@ -11,10 +11,11 @@
 #include "action/charts_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/library_flow.hpp"
-#include "download/recovery.hpp"
 #include "action/nlib_flow.hpp"
+#include "action/safe_sheet.hpp"
 #include "activity/charts_activity.hpp"
 #include "lantern_kit/servers.hpp"
+#include "library/server_reason.hpp"
 #include "library/titles.hpp"
 #include "tab/filter_sheet.hpp"
 #include "tab/server_menu.hpp"
@@ -113,7 +114,7 @@ void ShoreCatalogue::read_servers()
         this->asked = false;
         if (!l && !joined) {
             klog::warn("catalogue", "catalogue not loaded: {}", reason.empty() ? "not trusted" : reason);
-            this->why[id] = reason.empty() ? "pulka/library/not_trusted"_i18n : reason;
+            this->why[id] = { reason.empty() ? "pulka/library/not_trusted"_i18n : library_flow::reason_text(reason), library::reason_key(reason) == library::NO_ANSWER };
         }
         insights::refresh();
         this->refresh();
@@ -126,7 +127,7 @@ std::string ShoreCatalogue::state_key() const
     std::string out = std::format("{} {} {} {} {} {}|{}\n{}\n{}\n{}\n{}|", this->servers.size(), this->asked, c.homebrew, c.homebrew_order, c.order,
                                   (const void*)library_flow::installed().get(), c.server_id, c.query, c.section, c.open_homebrew, filter_key(c.filter));
     for (const Loaded& l : this->read_ones) out += std::format("{},", (const void*)l.get());
-    for (const auto& [id, reason] : this->why) out += id + reason;
+    for (const auto& [id, unread] : this->why) out += id + unread.text;
     return out;
 }
 
@@ -194,11 +195,8 @@ void ShoreCatalogue::present()
         if (this->asked || library_flow::loading()) reason.title = "pulka/library/loading"_i18n;
         else if (!this->why.empty()) {
             const auto one = this->alone() ? this->why.find(this->alone()->id) : this->why.begin();
-            const std::string& raw = (one == this->why.end() ? this->why.begin() : one)->second;
-            // In plain words; what the console was told, for who looks after the server, smaller under it
-            const download::Cause cause = download::cause_of(raw, false);
-            if (cause == download::Cause::Other) reason.title = aurore::getStr("pulka/library/failed", raw);
-            else reason = { aurore::getStr("pulka/library/failed", aurore::getStr(std::string("pulka/downloads/cause/") + download::cause_name(cause))), raw };
+            const Unread& unread = (one == this->why.end() ? this->why.begin() : one)->second;
+            reason = { aurore::getStr("pulka/library/failed", unread.text), unread.silent ? "pulka/library/why_no_answer_help"_i18n : "" };
             offered.push_back({ "again", "refresh", "pulka/downloads/retry"_i18n, ui::guarded(this->alive, [this]() { this->reload(); }) });
         }
     } else {
@@ -381,7 +379,7 @@ void ShoreCatalogue::open_menu()
             ChartsActivity::open();
         }, "activity");
     choices.emplace_back("pulka/library/reload"_i18n, ui::guarded(this->alive, [this]() { this->reload(); }), "refresh");
-    ui::pick_actions("pulka/tabs/catalogue"_i18n, choices);
+    safe_sheet::open("pulka/tabs/catalogue"_i18n, choices);
 }
 
 void ShoreCatalogue::server_menu()
@@ -402,7 +400,7 @@ void ShoreCatalogue::server_menu()
     }
     for (const lantern_kit::Server& s : this->servers)
         if (const auto it = this->why.find(s.id); it != this->why.end() && (!one || one->id == s.id))
-            menu.about += (menu.about.empty() ? "" : "\n") + (one ? "" : s.name + " · ") + aurore::getStr("pulka/library/failed", it->second);
+            menu.about += (menu.about.empty() ? "" : "\n") + (one ? "" : s.name + " · ") + aurore::getStr("pulka/library/failed", it->second.text);
     menu.choose = ui::guarded(this->alive, [this](const std::string& id) {
         choice().server_id = id;
         choice().choose_section("");
@@ -414,7 +412,7 @@ void ShoreCatalogue::server_menu()
         klog::info("catalogue", "the server's access changed: {}", signed_in ? "signed in again" : "signed out");
         // Signed out on purpose: said in place, rather than asked to sign in
         this->why.erase(id);
-        if (!signed_in) this->why[id] = "pulka/pairing/not_paired"_i18n;
+        if (!signed_in) this->why[id] = { "pulka/pairing/not_paired"_i18n };
         this->again();
     });
     menu.reload = ui::guarded(this->alive, [this]() { this->reload(); });
