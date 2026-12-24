@@ -123,7 +123,9 @@ simulated console as it starts, and fetches the title database
 - **The look** (`look=`: `horizon`, `boreale`) is Horizon unless the URL
   says otherwise (`default` in `params.json`), written into the simulated
   `config.json` as Pulka keeps it (`look_extra`). With *Keep the state*, the
-  look chosen in Pulka stays.
+  look chosen in Pulka stays. A console with no server yet (`no_demo=1`) asks
+  for its look first, as a new install does, unless the URL names one or
+  replays steps (`rec`, `tour`).
 - **The theme** is *Auto* by default, the browser's. The header's menu
   chooses *Light* or *Dark* instead (kept for the next visits, and put in the
   URL), and `theme=` in the URL wins over both.
