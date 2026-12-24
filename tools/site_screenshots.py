@@ -142,8 +142,9 @@ def apart(a, b):
     return sum(abs(x - y) for x, y in zip(a, b))
 
 
-def journalled(page, text, seconds=20):
-    """Waits for `text` in this start's session journal, and says whether it came."""
+def journalled(page, text, seconds=60):
+    """Waits for `text` in this start's session journal, and says whether it came.
+    A slow machine of the CI draws a frame in seconds."""
     return waited(page, lambda p: p.evaluate("""(t) => {
         const dir = '/pulka_data/logs/sessions/';
         let files = [];
@@ -285,6 +286,14 @@ def keep_wrong(page, lang, theme):
     page.screenshot(path=name + ".png", timeout=120000)
     with open(name + ".log", "w", encoding="utf-8") as f:
         f.write("\n".join(page.evaluate("logLines.map(([line]) => line)")) + "\n")
+        # And the session journals, where reach() looks.
+        f.write(page.evaluate("""() => {
+            const dir = '/pulka_data/logs/sessions/';
+            try {
+                return Module.FS.readdir(dir).filter((f) => f.startsWith('session_'))
+                    .map((f) => `== ${f}\\n${Module.FS.readFile(dir + f, { encoding: 'utf8' })}`).join('\\n');
+            } catch (e) { return `no session journal: ${e}`; }
+        }""") + "\n")
 
 
 def take(browser, base, lang, theme, out):
