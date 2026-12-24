@@ -163,8 +163,8 @@ jobs:
   # The website's screenshots, each screen its pages show in each of its
   # languages and in both themes, whole and as a phone shows it
   # (tools/site_screenshots.py), from the simulator just built. SwiftShader
-  # draws them, on the processor: about 7 minutes for four at once, a language
-  # in a theme each, so the 30 are shared between machines.
+  # draws them, on the processor, a language in a theme each: the 30 are shared
+  # between machines, two for each. Four at once took from 7 to over 20 minutes.
   screenshots:
     needs: simulator
     if: needs.simulator.outputs.shots-cached != 'true'
@@ -172,7 +172,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        part: [ 1, 2, 3, 4, 5, 6, 7, 8 ]
+        part: [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Playwright's version: Aurore's file, as above.

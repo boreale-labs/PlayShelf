@@ -60,10 +60,14 @@
     "tour_download": "Instalar tudo: os seus pacotes vão para as transferências e são instalados um após o outro.",
     "tour_downloads": "Transferências: a fila, a cronologia de cada jogo e como os pacotes são obtidos.",
     "tour_preferences": "Preferências: o idioma, o tema e a base de dados de títulos.",
+    "tour_play": "Início: o jogo escolhido enche o céu. Cima e baixo mudam a lista: jogados há pouco, para esta noite, para si.",
+    "tour_games": "Jogos: todos os dos seus servidores e desta consola, e o que falta a cada um.",
+    "tour_page": "A página de um jogo: quem pode jogar, em que idiomas e o espaço que ocupa. Assinale o que quer instalar.",
+    "tour_sled": "Transferências: o trenó avança pela margem à medida que o jogo chega, até à cabana.",
     "tour_end": "A sua vez: as setas movem, Enter é A, Esc é B. «Definições», em cima, define qualquer estado.",
     "foot_install": "O Pulka está a caminho: em que ponto está",
     "try_tour": "A visita guiada",
-    "try_tour_text": "Da biblioteca à instalação",
+    "try_tour_text": "Do início à instalação",
     "try_paused": "Retomar uma transferência",
     "try_paused_text": "Continua onde parou",
     "try_sign_in": "Iniciar sessão com o telemóvel",
@@ -87,6 +91,13 @@
         "catalogue": "Catálogo",
         "preferences": "Preferências",
         "about": "Sobre"
+      }
+    },
+    "look": {
+      "label": "Aspeto",
+      "options": {
+        "horizon": "Horizonte",
+        "boreale": "Boréale"
       }
     },
     "keep": {

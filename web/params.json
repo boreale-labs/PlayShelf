@@ -5,6 +5,7 @@
   {"name": "lang", "config": "language", "group": "app", "type": "select", "options": ["en-US", "fr", "fr-CA", "de", "es", "es-419", "it", "nl", "pt", "pt-BR", "ru", "ja", "ko", "zh-Hans", "zh-Hant"], "panel": false},
   {"name": "theme", "config": "theme", "group": "app", "type": "select", "options": ["light", "dark"], "panel": false},
   {"name": "tab", "config": "start_tab", "group": "app", "type": "select", "options": ["", "library", "catalogue", "preferences", "about"]},
+  {"name": "look", "config": "look_extra", "extra": "kit/appearance", "default": "horizon", "group": "app", "type": "select", "options": ["horizon", "boreale"]},
   {"name": "keep", "page": true, "panel": true, "group": "app", "type": "bool", "sticky": true},
   {"name": "rec", "page": true, "group": "app", "type": "text"},
   {"name": "tour", "page": true, "group": "app", "type": "bool"},
@@ -65,10 +66,10 @@
   {"name": "restart_fail", "group": "capture", "type": "bool", "panel": false}
  ],
  "try": [
-  {"id": "paused", "params": {"speed": "5", "tab": "catalogue", "rec": "w40.right.down.w5.a.w20.a.w20.right.a.w20.a.w20.left*2.down.right.w10.x.w20.x"}},
+  {"id": "paused", "params": {"speed": "5", "rec": "w40.r.w15.x.w3.right.x.w3.right*2.x.w3.right.x.w5.r.w60.x.w25.x"}},
   {"id": "sign_in", "params": {"tab": "catalogue", "sign_in": "pending", "rec": "w50.right.a"}},
-  {"id": "saves", "params": {"tab": "catalogue", "rec": "w40.right.a.w15.down*12.up*3.a.w20.down*2.a"}},
-  {"id": "tour", "params": {"tour": "1"}}
+  {"id": "saves", "params": {"tab": "catalogue", "rec": "w40.a.w15.down*12.up*3.a.w20.down*2.a"}},
+  {"id": "tour", "params": {"tour": "1", "speed": "20"}}
  ],
  "presets": [
   {"id": "default", "params": {}},

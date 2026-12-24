@@ -63,8 +63,9 @@ os.makedirs(OUT, exist_ok=True)
 # the focus still, the header's badge on one build, the page in English.
 # No network in a smoke run: the update check, the store's catalogue and the
 # builds list would ask GitHub's real API, which answers 403 once a runner has
-# used its 60 unauthenticated requests per hour.
-FIXED = "lang=en-US&theme=light&now=1791471600&still_focus=1&version=1.0.0:1a2b3c4&latest=offline&store=offline&dev_builds=offline"
+# used its 60 unauthenticated requests per hour. The scenarios go by the
+# sidebar, Boréale's: the look the page starts in has its own (horizon).
+FIXED = "lang=en-US&theme=light&now=1791471600&still_focus=1&version=1.0.0:1a2b3c4&latest=offline&store=offline&dev_builds=offline&look=boreale"
 # What a start may take on a CI runner (software WebGL): the download, the
 # intro (0.8 s) and the start-up itself.
 START_S = 120
@@ -352,36 +353,75 @@ def steps_link(new_page):
             print("ok   report link")
 
 
-# What to try first, under the screen: each link opens its scene and its steps
-# play to their end (the tour has its own scenario).
+# The page as a visitor opens it, in the look it starts with (Horizon,
+# web/params.json's `look`), and its three places.
 @scenario
-def what_to_try(new_page):
+def horizon(new_page):
     page = new_page()
-    if not open_page(page, FIXED, "what_to_try"):
+    if not open_page(page, FIXED.replace("&look=boreale", ""), "horizon"):
         return
-    tries = page.evaluate("[...document.querySelectorAll('#try a')].map((a) => a.href)")
-    if len(tries) != 4:
-        fail(f"what to try: {len(tries)} scenes")
-    for i, link in enumerate(tries):
-        query = link.split("?", 1)[1]
-        if "tour=1" in query:
-            continue
-        page = new_page()
-        if open_page(page, f"{query}&still_focus=1", f"what_to_try ({i + 1})"):
-            if not wait_logged(page, "steps: done", 90):
-                fail(f"what to try: {query} did not play to its end")
-            shot(page, f"try_{i + 1}")
-    print("ok   what to try first")
+    time.sleep(3)   # the demo server's games and their pictures
+    shot(page, "horizon_home")
+    look = page.evaluate("JSON.parse(Module.FS.readFile('/pulka_data/config.json', { encoding: 'utf8' })).look_extra?.values?.['kit/appearance']")
+    if look != "horizon":
+        fail(f"horizon: Pulka started in {look}")
+    for name in ("games", "downloads"):
+        steps(page, "r")
+        shot(page, f"horizon_{name}")
+    print("ok   horizon")
+
+
+# What to try first, under the screen, a scenario each: its link opens its
+# scene and its steps play to their end (the tour is below).
+TRIES = ("paused", "sign_in", "saves", "tour")
+
+
+def try_scene(new_page, at):
+    what = f"what to try ({TRIES[at]})"
+    page = new_page(service_workers="block")   # it reloads the page (web/sw.js)
+    page.goto(BASE, timeout=START_S * 1000)
+    page.wait_for_function(f"document.querySelectorAll('#try a').length === {len(TRIES)}", timeout=START_S * 1000)
+    query = page.evaluate("(at) => document.querySelectorAll('#try a')[at].href", at).split("?", 1)[1]
+    page = new_page()
+    if not open_page(page, f"{query}&still_focus=1", what):
+        return
+    if not wait_logged(page, "steps: done", 120):
+        fail(f"{what} did not play to its end")
+    if TRIES[at] == "tour" and "installed" not in log_text(page):
+        fail("tour: no game installed on the way")
+    shot(page, f"try_{TRIES[at]}")
+    print(f"ok   {what}")
+
+
+@scenario
+def try_paused(new_page):
+    try_scene(new_page, 0)
+
+
+@scenario
+def try_sign_in(new_page):
+    try_scene(new_page, 1)
+
+
+@scenario
+def try_saves(new_page):
+    try_scene(new_page, 2)
 
 
 @scenario
 def tour(new_page):
+    try_scene(new_page, 3)
+
+
+# The tour by the sidebar's tabs.
+@scenario
+def tour_sidebar(new_page):
     page = new_page()
-    if open_page(page, FIXED + "&tour=1", "tour"):
+    if open_page(page, FIXED + "&tour=1", "tour_sidebar"):
         if not wait_logged(page, "steps: done", 120) or "installed" not in log_text(page):
-            fail("tour: it did not play to its end, a game installed on the way")
+            fail("tour_sidebar: it did not play to its end, a game installed on the way")
         else:
-            print("ok   tour")
+            print("ok   tour by the sidebar")
 
 
 # The CJK font waited for in Japanese.
@@ -524,7 +564,7 @@ if CHILD:
 
 # The longest first, so that they do not end the run alone. WEB_SMOKE_ONLY:
 # some of them, by name (unlock_error,tour).
-SCENARIOS.sort(key=lambda fn: fn not in (what_to_try, tour, tabs))
+SCENARIOS.sort(key=lambda fn: fn not in (tour, tour_sidebar, tabs))
 if os.environ.get("WEB_SMOKE_ONLY"):
     SCENARIOS = [fn for fn in SCENARIOS if fn.__name__ in os.environ["WEB_SMOKE_ONLY"].split(",")]
 jobs = max(1, int(os.environ.get("WEB_SMOKE_JOBS") or os.cpu_count() or 2))

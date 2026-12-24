@@ -60,10 +60,14 @@
     "tour_download": "Alles installeren: de pakketten gaan naar de downloads en worden na elkaar geïnstalleerd.",
     "tour_downloads": "Downloads: de wachtrij, de tijdlijn van elke game en hoe de pakketten worden opgehaald.",
     "tour_preferences": "Voorkeuren: de taal, het thema en de titeldatabase.",
+    "tour_play": "Start: de gekozen game vult de lucht. Omhoog en omlaag wisselen van lijst: laatst gespeeld, voor vanavond, voor jou.",
+    "tour_games": "Games: alle games van je servers en van deze console, en wat er bij elke game nog ontbreekt.",
+    "tour_page": "De pagina van een game: wie kan spelen, in welke talen en hoeveel ruimte hij inneemt. Vink aan wat je wilt installeren.",
+    "tour_sled": "Downloads: de slee gaat langs de oever naarmate de game binnenkomt, tot aan de hut.",
     "tour_end": "Nu jij: de pijlen bewegen, Enter is A, Esc is B. ‘Instellingen’, bovenaan, stelt elke staat in.",
     "foot_install": "Pulka komt eraan: hoe het ervoor staat",
     "try_tour": "De rondleiding",
-    "try_tour_text": "Van de bibliotheek tot een installatie",
+    "try_tour_text": "Van start tot installatie",
     "try_paused": "Een download hervatten",
     "try_paused_text": "Hij gaat verder waar hij stopte",
     "try_sign_in": "Aanmelden met je telefoon",
@@ -87,6 +91,13 @@
         "catalogue": "Catalogus",
         "preferences": "Voorkeuren",
         "about": "Info"
+      }
+    },
+    "look": {
+      "label": "Uiterlijk",
+      "options": {
+        "horizon": "Horizon",
+        "boreale": "Boréale"
       }
     },
     "keep": {

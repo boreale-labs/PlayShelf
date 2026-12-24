@@ -60,10 +60,14 @@
     "tour_download": "全部安装：其数据包进入下载，逐个安装。",
     "tour_downloads": "下载：队列、每个游戏的时间线，以及数据包的获取方式。",
     "tour_preferences": "偏好设置：语言、主题和游戏信息数据库。",
+    "tour_play": "主页：所选游戏的画面铺满天空。上下切换列表：最近玩过、今晚推荐、为你推荐。",
+    "tour_games": "游戏：服务器和本机上的所有游戏，以及每款还缺什么。",
+    "tour_page": "游戏页面：几人可玩、支持哪些语言、占用多少空间。勾选要安装的内容。",
+    "tour_sled": "下载：游戏下载多少，雪橇就沿着岸边前进多少，直到小屋。",
     "tour_end": "轮到你了：方向键移动，Enter 为 A，Esc 为 B。顶部的“设置”可设为任意状态。",
     "foot_install": "Pulka 即将推出：目前的进展",
     "try_tour": "导览",
-    "try_tour_text": "从游戏库到安装",
+    "try_tour_text": "从主页到安装",
     "try_paused": "继续下载",
     "try_paused_text": "从停下的地方接着来",
     "try_sign_in": "用手机登录",
@@ -87,6 +91,13 @@
         "catalogue": "目录",
         "preferences": "偏好设置",
         "about": "关于"
+      }
+    },
+    "look": {
+      "label": "外观",
+      "options": {
+        "horizon": "地平线",
+        "boreale": "Boréale"
       }
     },
     "keep": {
