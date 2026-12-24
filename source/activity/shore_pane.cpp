@@ -82,7 +82,7 @@ bool GamePane::stale() const
     return this->shown && queued(this->shown) != this->waiting;
 }
 
-void GamePane::show(const Game& game)
+void GamePane::show_game(const Game& game)
 {
     this->shown = game.id;
     const library::Facts f = nlib_flow::facts(game.id);

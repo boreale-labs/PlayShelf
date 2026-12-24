@@ -30,7 +30,7 @@ class GamePane : public horizon_parts::Glass
     GamePane(std::function<void()> take, std::function<void()> open);
     ~GamePane() override;
 
-    void show(const Game& game);
+    void show_game(const Game& game);
     // Whether the game shown went to the downloads, or out of them, since.
     bool stale() const;
 

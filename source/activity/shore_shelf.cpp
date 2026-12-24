@@ -436,7 +436,7 @@ void ShoreShelf::point(size_t i)
 
 void ShoreShelf::show_pane()
 {
-    if (const Entry* e = this->current()) this->pane->show({ e->id, e->name, e->found, e->own, lacks(*e) });
+    if (const Entry* e = this->current()) this->pane->show_game({ e->id, e->name, e->found, e->own, lacks(*e) });
 }
 
 void ShoreShelf::get()
