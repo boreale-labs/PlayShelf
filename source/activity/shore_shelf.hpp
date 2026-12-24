@@ -71,7 +71,7 @@ class ShoreShelf : public shore_parts::Place
     // The games to show, in order: covers, or lines (`lines`). `why`: said when there is none, and what to do then.
     void show(std::vector<size_t> games, bool lines, const Why& why, std::vector<Way> ways = {});
     void show(std::vector<Shelf> shelves);
-    void show_homebrew(const lantern_kit::Server* server, const std::string& query, bool installed_only, HomebrewPanel::Order order);
+    void show_homebrew(const std::vector<lantern_kit::Server>& servers, const std::string& query, bool installed_only, HomebrewPanel::Order order);
 
     // The line under a cover, and its ink.
     virtual std::string line_of(const Entry& e, const char** ink) const = 0;

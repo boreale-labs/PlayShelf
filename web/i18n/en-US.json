@@ -259,6 +259,13 @@
     "rankings": {
       "label": "The demo server's own charts"
     },
+    "servers": {
+      "label": "Library servers",
+      "options": {
+        "": "One",
+        "2": "Two, each with its part of some games"
+      }
+    },
     "messages": {
       "label": "Messages of the demo server",
       "options": {

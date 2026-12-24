@@ -19,6 +19,7 @@
 #include "lantern_app/services.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/catalog.hpp"
+#include "library/installed.hpp"
 #include "library/services.hpp"
 #include "library/titles.hpp"
 #include "saves/archive.hpp"
@@ -699,6 +700,17 @@ bool offered(const library_flow::Loaded& l)
 std::vector<Choice> game_choices(const Loaded& l, uint64_t title_id)
 {
     std::vector<Choice> out;
+    if (l && !l->servers.empty()) {
+        // Several servers' catalogue: each one's that has the game, by its name when there are several
+        const long at = library::title_of(l->titles, title_id);
+        const auto servers = at < 0 ? std::vector<Loaded>{} : library_flow::servers_of(l, (size_t)at);
+        for (const Loaded& one : servers)
+            for (Choice& line : game_choices(one, title_id)) {
+                if (servers.size() > 1) line.detail = one->server.name;
+                out.push_back(std::move(line));
+            }
+        return out;
+    }
     if (!l || !title_id || !offered(*l)) {
         klog::verbose("services", "game_choices {:016X}: none (server has no service or no title)", title_id);
         return out;

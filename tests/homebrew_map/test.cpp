@@ -64,5 +64,28 @@ int main()
     CHECK(same_app(same, 0) == std::vector<size_t>{ 1 } && same_app(same, 1) == std::vector<size_t>{ 0 });
     CHECK(same_app(same, 2).empty() && same_app(same, 3).empty() && same_app(same, 99).empty());
 
-    CHECK_DONE("homebrew map: files absolute and https, bad entries counted");
+    // Two servers' lists as one: each id once, its highest build, the earlier
+    // server's when both have it, and the server each entry is from.
+    const auto listed = [](std::vector<std::pair<const char*, uint64_t>> of, const char* origin) {
+        std::vector<lantern::Homebrew> made;
+        for (const auto& [id, build] : of) {
+            made.push_back(entry(id, id, "/files/a.nro"));
+            made.back().build = build;
+        }
+        HomebrewList out;
+        add_homebrew(out, made, origin, "");
+        return out;
+    };
+    const HomebrewList here = listed({ { "org.example.lamp", 2 }, { "org.example.frost", 1 }, { "org.example.tide", 5 } }, "https://a.example.org");
+    const HomebrewList there = listed({ { "org.example.frost", 3 }, { "org.example.book", 1 }, { "org.example.lamp", 2 }, { "org.example.tide", 4 } }, "https://b.example.org");
+    const HomebrewTogether all = together({ &here, &there });
+    if (CHECK(all.list.items.size() == 4 && all.from.size() == 4)) {
+        CHECK(all.from[0].list == 0 && all.from[0].item == 0);   // the same build on both
+        CHECK(all.from[1].list == 1 && all.from[1].item == 0 && all.list.items[1].url == "https://b.example.org/files/a.nro");
+        CHECK(all.from[2].list == 0 && all.list.items[2].entry.build == 5);
+        CHECK(all.from[3].list == 1 && all.from[3].item == 1);
+    }
+    CHECK(together({}).list.items.empty());
+
+    CHECK_DONE("homebrew map: files absolute and https, bad made counted, several servers' lists as one");
 }

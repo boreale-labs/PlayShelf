@@ -1,6 +1,6 @@
-// HomebrewPanel — the homebrew a library server offers (SPEC.md § 8,
+// HomebrewPanel — the homebrew library servers offer, each once (SPEC.md § 8,
 // action/homebrew_flow) as tiles in a box a tab gives it (the Catalogue's
-// "Homebrew" view): the catalogue read for the server shown, its entries as
+// "Homebrew" view): the catalogues read for the servers shown, their entries as
 // tiles like a game's (icon from the server, name, version, or that the
 // console has it, in amber with an update), the ones a search keeps, a line
 // saying where the reading stands. A on one: its sheet, to install it,
@@ -10,6 +10,7 @@
 #pragma once
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -39,15 +40,15 @@ class HomebrewPanel
     HomebrewPanel(aurore::Box* tiles_box, aurore::Label* status_label);
     ~HomebrewPanel();
 
-    // Shows `server`'s homebrew, read first when it was not (or another
-    // server's was): the entries whose name holds `query`, only the ones the
+    // Shows the homebrew of `servers`, read first when it was not, one server
+    // after the other: the entries whose name holds `query`, only the ones the
     // console has when `installed_only`. Built again only when it changed.
     // `order`: by name, the ones with an update first, or the largest first.
     enum class Order { Name, Updates, Largest };
-    void show(const lantern_kit::Server& server, const std::string& query, bool installed_only, Order order = Order::Name);
-    // The sheet of the entry the server lists as `id`, once its homebrew is read.
+    void show(const std::vector<lantern_kit::Server>& servers, const std::string& query, bool installed_only, Order order = Order::Name);
+    // The sheet of the entry a server lists as `id`, once their homebrew is read.
     void open(const std::string& id);
-    // Reads the server again.
+    // Reads the servers again.
     void reload();
     // How many entries the console has (what the last show() was given).
     size_t count() const { return this->shown_count; }
@@ -59,30 +60,34 @@ class HomebrewPanel
 
   private:
     bool covers_first = false;
-    void load();
-    void present(const std::shared_ptr<const homebrew_flow::Loaded>& data, const std::string& why);
+    using Data = std::shared_ptr<const homebrew_flow::Loaded>;
+
+    // Reads the next one not read yet and shows what there is; false when each was.
+    bool load_next();
+    void take();   // what was read of them
     void rebuild();
     void open_asked();
     GameTile* make_tile(size_t index);
     void open_item(size_t index);
-    void install(size_t index);
+    void install(const Data& from, size_t index);
     void remove(const std::string& id);
-    void check_data(size_t index);
+    void check_data(const Data& from, size_t index);
     // The entries with an update, installed one after the other.
     void update_all();
-    void update_step(const std::shared_ptr<std::vector<size_t>>& todo, size_t at, size_t done);
+    void update_step(const Data& from, const std::shared_ptr<std::vector<size_t>>& todo, size_t at, size_t done);
 
     aurore::Box*   host;
     aurore::Label* status;
     ui::Alive      alive = ui::make_alive();
 
-    lantern_kit::Server server;
-    std::string     query, built_key, why_failed;
+    std::vector<lantern_kit::Server>   servers;
+    std::map<std::string, std::string> unread;   // those that could not be read, by id: in words
+    std::string     query, built_key;
     std::string     wanted;   // open()'s, until the homebrew is read
     bool            installed_only = false, waiting = false;
     Order           order = Order::Name;
     size_t          shown_count = 0;
-    std::shared_ptr<const homebrew_flow::Loaded> data;
+    Data                   data;
     std::vector<GameTile*> tiles;   // the tiles shown, in the order of `entries`
     std::vector<size_t>    entries; // theirs, as indexes in data->list.items
     int                    generation = 0;   // an icon on its way finds its tile gone

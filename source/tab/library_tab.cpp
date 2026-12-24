@@ -5,7 +5,6 @@
 #include <chrono>
 #include <format>
 #include <numeric>
-#include <optional>
 #include <utility>
 
 #include <aurore/cadran/ui/cadran_kit.hpp>
@@ -48,15 +47,6 @@ size_t installed_jobs()
     return (size_t)std::count_if(jobs.begin(), jobs.end(), [](const download::Job& j) { return j.state == download::State::Done; });
 }
 
-// The catalogues read this run, the servers' order.
-std::vector<std::shared_ptr<const library_flow::Loaded>> catalogues()
-{
-    std::vector<std::shared_ptr<const library_flow::Loaded>> out;
-    for (const lantern_kit::Server& s : lantern_kit::load_servers())
-        if (auto l = library_flow::loaded(s.id)) out.push_back(std::move(l));
-    return out;
-}
-
 // What a catalogue has of the game that the console has not.
 library::TitleState state_in(const std::shared_ptr<const library_flow::Loaded>& data, long title)
 {
@@ -74,14 +64,6 @@ using Order = shelf_choice::Order;
 Order&           s_order = shelf_choice::library().order;
 library::Filter& s_filter = shelf_choice::library().filter;
 bool&            s_homebrew = shelf_choice::library().homebrew;
-
-// The server whose homebrew is shown: the first one paired.
-std::optional<lantern_kit::Server> first_server()
-{
-    for (const lantern_kit::Server& sv : lantern_kit::load_servers())
-        if (!sv.uid.empty()) return sv;
-    return std::nullopt;
-}
 
 // What the three "best" orders sort by, 0..100 (0: not known): how well known the game is,
 // the critics' score, the players' rating (Atlas' popular.json and games.json).
@@ -239,13 +221,13 @@ void LibraryTab::refresh()
     if (s_homebrew) {
         // The homebrew in place of the games: nothing of the games' view.
         ui::set_visible_all({ { empty_box, false }, { filter_cell, false }, { grid, false }, { list_box, false }, { more, false } });
-        const auto server = first_server();
-        if (!server) {
+        const std::vector<lantern_kit::Server> servers = homebrew_flow::paired();
+        if (servers.empty()) {
             klog::debug("library", "homebrew view: no paired server");
             ui::set_text(status, "pulka/homebrew/no_server"_i18n);
             return;
         }
-        this->homebrew_panel->show(*server, "", true);
+        this->homebrew_panel->show(servers, "", true);
         return;
     }
     // What the last read had, at once; this read's when it ends.
@@ -254,8 +236,8 @@ void LibraryTab::refresh()
     // A catalogue to compare the games with: the first server's when none
     // is read yet.
     const std::vector<lantern_kit::Server> servers = lantern_kit::load_servers();
-    klog::debug("library", "{} server(s), {} catalogue(s) read, loading {}", servers.size(), catalogues().size(), library_flow::loading());
-    if (!servers.empty() && catalogues().empty() && !library_flow::loading())
+    klog::debug("library", "{} server(s), a catalogue read: {}, loading {}", servers.size(), library_flow::together() != nullptr, library_flow::loading());
+    if (!servers.empty() && !library_flow::together() && !library_flow::loading())
         library_flow::load(servers.front(), ui::guarded(this->alive, [this](const std::shared_ptr<const library_flow::Loaded>& l, const std::string&) {
             if (l && this->shown_games) this->show_games(this->shown_games);
         }), library_flow::Ask::Once);
@@ -271,18 +253,15 @@ void LibraryTab::show_games(std::shared_ptr<const std::vector<installed_flow::Ga
     const auto started = std::chrono::steady_clock::now();
     klog::debug("library", "showing {} console game(s)", this->shown_games ? this->shown_games->size() : 0);
     if (s_homebrew) return;   // the homebrew shown: the games are built when it is left
-    const auto all = catalogues();
+    const auto all = library_flow::together();
     this->entries.clear();
     size_t to_get = 0;
     for (const installed_flow::Game& g : *this->shown_games) {
         Entry e;
         e.game = &g;
-        for (const auto& l : all) {
-            const long t = library::title_of(l->titles, g.game.id);
-            if (t < 0) continue;
-            e.data = l;
+        if (const long t = all ? library::title_of(all->titles, g.game.id) : -1; t >= 0) {
+            e.data = all;
             e.title = t;
-            break;
         }
         // Its name: the console's, else the title database's, else its
         // catalogue's, else Nlib API's, else its title id.
@@ -297,7 +276,7 @@ void LibraryTab::show_games(std::shared_ptr<const std::vector<installed_flow::Ga
         this->entries.push_back(std::move(e));
     }
     const size_t count = this->entries.size();
-    klog::debug("library", "{} game(s) matched against {} catalogue(s), {} with something to get", count, all.size(), to_get);
+    klog::debug("library", "{} game(s) matched, a catalogue read: {}, {} with something to get", count, all != nullptr, to_get);
     // Those the filter keeps: by their facts, and by what a catalogue has
     // that the console has not.
     const auto signals = popular_flow::signals();

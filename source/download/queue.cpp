@@ -343,10 +343,13 @@ bool room_ahead(uint64_t free, uint64_t left, uint64_t size, uint64_t reserve)
     return ok;
 }
 
-bool queued(const std::vector<Job>& jobs, const std::string& url)
+bool queued(const std::vector<Job>& jobs, const Job& asked)
 {
-    return std::any_of(jobs.begin(), jobs.end(), [&](const Job& j) {
-        return j.url == url && j.state != State::Done && j.state != State::Failed;
+    return std::ranges::any_of(jobs, [&asked](const Job& j) {
+        if (j.state == State::Done || j.state == State::Failed) return false;
+        if (j.url == asked.url) return true;
+        if (!asked.sha256.empty() && j.sha256 == asked.sha256 && j.size == asked.size) return true;
+        return asked.title_id && j.title_id == asked.title_id && asked.version && j.version == asked.version && j.place == asked.place;
     });
 }
 
@@ -372,7 +375,7 @@ std::vector<Group> groups(const std::vector<Job>& jobs)
         if (j.game_id)
             for (Group& o : out) {
                 const Job& first = jobs[o.jobs.front()];
-                if (first.game_id == j.game_id && first.server_id == j.server_id) g = &o;
+                if (first.game_id == j.game_id) g = &o;
             }
         if (!g) {
             out.emplace_back();

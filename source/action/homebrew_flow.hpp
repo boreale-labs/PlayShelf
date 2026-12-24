@@ -23,21 +23,32 @@ struct Loaded
 {
     lantern_kit::Server           server;
     lantern_app::HomebrewList list;
+    // Several servers' together: theirs, and which one each entry is from (`server` is nobody's then).
+    std::vector<std::shared_ptr<const Loaded>> servers;
+    std::vector<lantern_app::HomebrewOrigin>   from;
 };
 
-// The catalogue last read in this run; nullptr when none.
-std::shared_ptr<const Loaded> loaded();
+// The servers this console is signed in to, which can have homebrew for it.
+std::vector<lantern_kit::Server> paired();
+
+// The homebrew read in this run of `servers`, as one list (each id once, its
+// highest build); nullptr when none of theirs was read. The same pointer until
+// one is read again.
+std::shared_ptr<const Loaded> loaded(const std::vector<lantern_kit::Server>& servers);
+// The one of `data` that has entry `index`.
+const lantern_kit::Server& server_of(const Loaded& data, size_t index);
+// Forgets what was read of `servers`.
+void forget(const std::vector<lantern_kit::Server>& servers);
 
 // Reads `server`'s homebrew; `done` on the UI thread with it, or nullptr and
-// why not. Asked while another read runs, it gets that read's answer (which
-// may be another server's).
+// why not. Asked while another server's is read, it waits for its turn.
 void load(const lantern_kit::Server& server, const std::function<void(std::shared_ptr<const Loaded>, std::string)>& done);
 
-// Reads the first paired server's homebrew in the background (the rail's
-// badge counts its updates before the tab is opened); nothing when none.
+// Reads the paired servers' homebrew in the background (the rail's badge
+// counts its updates before the tab is opened); nothing when none.
 void preload();
 
-// How many of the catalogue last read have an update; 0 when none was read.
+// How many of the paired servers' homebrew read have an update.
 size_t updates_count();
 
 // `fn` called on the UI thread when that count may have changed (the
@@ -60,7 +71,7 @@ const homebrew::Book& book();
 enum class Standing { New, Installed, Update };
 Standing standing(const lantern_app::HomebrewItem& item);
 
-// Installs entry `index` of `data`; `done` on the UI thread with "" or why
+// Installs entry `index` of `data`, from the server that has it; `done` on the UI thread with "" or why
 // not. One at a time. One that is not for this console is said first, and the
 // user may take the server's version that is instead.
 void install(const std::shared_ptr<const Loaded>& data, size_t index, const std::function<void(std::string)>& done);

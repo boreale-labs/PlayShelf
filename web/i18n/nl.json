@@ -259,6 +259,13 @@
     "rankings": {
       "label": "Eigen ranglijsten van de demoserver"
     },
+    "servers": {
+      "label": "Gameservers",
+      "options": {
+        "": "Eén",
+        "2": "Twee, elk met zijn deel van sommige games"
+      }
+    },
     "messages": {
       "label": "Berichten van de demoserver",
       "options": {

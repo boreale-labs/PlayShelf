@@ -140,7 +140,7 @@ void choose(std::vector<export_logic::Game> shown)
 
 void homebrew()
 {
-    const auto read = homebrew_flow::loaded();
+    const auto read = homebrew_flow::loaded(homebrew_flow::paired());
     std::vector<export_logic::Homebrew> rows = export_logic::homebrew_rows(homebrew_flow::book().all(), read ? &read->list : nullptr);
     klog::info("export", "homebrew: {} installed, a catalogue read {}", rows.size(), read != nullptr);
     if (rows.empty()) {

@@ -3,7 +3,6 @@
 
 #include <algorithm>
 #include <format>
-#include <set>
 #include <utility>
 
 #include <aurore/cadran/ui/guarded.hpp>
@@ -105,6 +104,7 @@ void ShoreCatalogue::read_servers()
         if (auto data = library_flow::loaded(s.id)) this->read_ones.push_back(std::move(data));
         else if (!next && !this->why.contains(s.id)) next = &s;
     }
+    this->source = one ? (this->read_ones.empty() ? nullptr : this->read_ones.front()) : library_flow::together();
     if (!next || this->asked) return;
     // A read already running (the start's) may be another server's: this one's is asked after it
     this->asked = true;
@@ -126,7 +126,7 @@ std::string ShoreCatalogue::state_key() const
     const shelf_choice::Catalogue& c = choice();
     std::string out = std::format("{} {} {} {} {} {}|{}\n{}\n{}\n{}\n{}|", this->servers.size(), this->asked, c.homebrew, c.homebrew_order, c.order,
                                   (const void*)library_flow::installed().get(), c.server_id, c.query, c.section, c.open_homebrew, filter_key(c.filter));
-    for (const Loaded& l : this->read_ones) out += std::format("{},", (const void*)l.get());
+    out += std::format("{},", (const void*)this->source.get());
     for (const auto& [id, unread] : this->why) out += id + unread.text;
     return out;
 }
@@ -137,12 +137,10 @@ void ShoreCatalogue::read()
     this->read_console();
     this->all.clear();
     this->titles.clear();
-    const auto         installed = library_flow::installed();
-    std::set<uint64_t> seen;
-    for (const Loaded& l : this->read_ones)
+    const auto installed = library_flow::installed();
+    if (const Loaded& l = this->source)
         for (size_t i = 0; i < l->titles.size(); i++) {
             const library::Title& t = l->titles[i];
-            if (t.id && !seen.insert(t.id).second) continue;   // an earlier server's
             Entry e;
             e.id = t.id;
             e.found = { l, i };
@@ -171,7 +169,9 @@ void ShoreCatalogue::present()
     shelf_choice::Catalogue& c = choice();
     if (c.homebrew && !this->servers.empty()) {
         const lantern_kit::Server* one = this->alone();
-        this->show_homebrew(one ? one : &this->servers.front(), c.query, false, (HomebrewPanel::Order)c.homebrew_order);
+        std::vector<lantern_kit::Server> of = one ? std::vector{ *one } : homebrew_flow::paired();
+        if (of.empty()) of.push_back(this->servers.front());   // it says that it wants a sign-in
+        this->show_homebrew(of, c.query, false, (HomebrewPanel::Order)c.homebrew_order);
         if (!c.open_homebrew.empty()) this->homebrew->open(std::exchange(c.open_homebrew, ""));
         return;
     }
@@ -305,7 +305,7 @@ std::string ShoreCatalogue::line_of(const Entry& e, const char** ink) const
 void ShoreCatalogue::open_page(const Entry& e)
 {
     klog::info("catalogue", "A: page of {:016X}", e.id);
-    // The console's page says it all too, from the first server that has the game
+    // The console's page says it all too, from every server
     if (e.own && insights::found_of(e.id).data == e.found.data) game_page::open_console(e.id);
     else game_page::open(e.found.data, e.found.index);
 }

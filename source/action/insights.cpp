@@ -203,25 +203,23 @@ void make()
     s.space = installed_flow::space();
     s.console_games = games ? games->size() : 0;
 
-    // The games of the servers, each once (its first server's), and where
-    // each one is, the servers' order.
-    std::vector<Pick>                                    every;
-    std::unordered_map<uint64_t, std::vector<Pick>>      where;
-    for (const auto& l : all)
+    // The games of the servers, each once, with every server's packages of it.
+    std::vector<Pick>                  every;
+    std::unordered_map<uint64_t, Pick> where;
+    if (const auto l = library_flow::together())
         for (size_t i = 0; i < l->titles.size(); i++) {
             const library::Title& t = l->titles[i];
             if (!t.id) continue;
-            std::vector<Pick>& at = where[t.id];
-            if (at.empty()) every.push_back({ l, i });
-            at.push_back({ l, i });
+            every.push_back({ l, i });
+            where.emplace(t.id, Pick{ l, i });
         }
     s.server_games = every.size();
-    klog::debug("insights", "make: {} distinct server games ({} ids with their servers)", every.size(), where.size());
+    klog::debug("insights", "make: {} distinct server games", every.size());
 
-    // A game's catalogue, the first server's that has it.
+    // A game of the servers.
     auto found_in = [&where](uint64_t id) {
         const auto it = where.find(id);
-        return it == where.end() ? Pick{} : it->second.front();
+        return it == where.end() ? Pick{} : it->second;
     };
 
     // The console's games: what they lack, how much they were played; the
@@ -250,11 +248,7 @@ void make()
                 if (st.update_available || st.dlcs_missing) getting.push_back({ g.play_s, found });
             }
             // The newest update any server has, against the databases' newest.
-            if (const auto it = where.find(g.game.id); it != where.end())
-                for (const Pick& p : it->second) {
-                    const long u = newest_update(p.title());
-                    if (u >= 0) served = std::max(served, p.data->fetch.catalog.items[(size_t)u].version);
-                }
+            if (const long u = found.data ? newest_update(found.title()) : -1; u >= 0) served = found.data->fetch.catalog.items[(size_t)u].version;
             if (const auto known = titledb_flow::title(g.game.id | 0x800))
                 if (known->version && *known->version > std::max(served, g.game.update) && !all.empty())
                     s.missing.push_back({ g.game.id, name_of(g.game.id, g.name), *known->version, served });
@@ -323,14 +317,14 @@ void make()
         if (d) s.newest.push_back(p);
         if (d >= month_ago && d <= to_day) s.month.push_back(p);
         if (!wanted(p)) continue;
-        const uint32_t seen = s_seen.first_seen(p.data->server.id, t.id);
+        const uint32_t seen = first_seen(p);
         if (seen && library::days_between(seen, to_day) <= (long)ADDED_DAYS) s.added.push_back(p);
     }
     auto by_date = [](const Pick& a, const Pick& b) { return date_of(a.title()) > date_of(b.title()); };
     std::stable_sort(s.newest.begin(), s.newest.end(), by_date);
     std::stable_sort(s.month.begin(), s.month.end(), by_date);
     std::stable_sort(s.added.begin(), s.added.end(), [](const Pick& a, const Pick& b) {
-        return s_seen.first_seen(a.data->server.id, a.title().id) > s_seen.first_seen(b.data->server.id, b.title().id);
+        return first_seen(a) > first_seen(b);
     });
     klog::debug("insights", "make: not on the console {} (newest {}, month {}, added {})", fresh.size(), s.newest.size(), s.month.size(),
                 s.added.size());
@@ -603,16 +597,14 @@ std::string name_of(uint64_t id, const std::string& console)
 
 Pick found_of(uint64_t id)
 {
-    for (const auto& l : catalogues()) {
-        const long t = library::title_of(l->titles, id);
-        if (t >= 0) return Pick{ l, (size_t)t };
-    }
-    return Pick{};
+    const auto l = library_flow::together();
+    const long t = l ? library::title_of(l->titles, id) : -1;
+    return t >= 0 ? Pick{ l, (size_t)t } : Pick{};
 }
 
 uint32_t first_seen(const Pick& pick)
 {
-    return pick.data ? s_seen.first_seen(pick.data->server.id, pick.title().id) : 0;
+    return pick.data ? s_seen.first_seen(library_flow::server_of(*pick.data, pick.index).server.id, pick.title().id) : 0;
 }
 
 bool nearly_full(const installed_flow::Space& space)

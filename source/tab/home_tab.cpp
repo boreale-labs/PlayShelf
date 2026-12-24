@@ -644,7 +644,7 @@ void HomeTab::add_wished(const std::vector<insights::Wished>& wished)
         if (w.found.data) {
             tile = new GameTile();
             tile->set_name(w.name);
-            tile->set_detail(w.installed ? "pulka/library/installed"_i18n : w.found.data->server.name);
+            tile->set_detail(w.installed ? "pulka/library/installed"_i18n : library_flow::server_of(*w.found.data, w.found.index).server.name);
             tile->set_detail_color(w.installed ? "cadran/text3" : "cadran/teal");
             const auto   data = w.found.data;
             const size_t index = w.found.index;

@@ -259,6 +259,13 @@
     "rankings": {
       "label": "데모 서버의 자체 순위"
     },
+    "servers": {
+      "label": "게임 서버",
+      "options": {
+        "": "하나",
+        "2": "둘, 일부 게임은 나누어 가짐"
+      }
+    },
     "messages": {
       "label": "데모 서버의 메시지",
       "options": {

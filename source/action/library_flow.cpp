@@ -56,6 +56,15 @@ Ask                                                  s_ask = Ask::Once;   // the
 std::set<std::string>                                s_declined;   // the servers whose sign-in was declined, until one is read
 std::shared_ptr<const Installed>                     s_installed = std::make_shared<Installed>();
 
+// The catalogues as one, as last made: of which ones, and for a console that takes what.
+struct Joined
+{
+    std::vector<std::shared_ptr<const Loaded>> of;
+    bool                                       installs = false, launcher = false;
+    std::shared_ptr<const Loaded>              all;
+};
+Joined s_joined;
+
 // On a worker thread: what is installed, read now.
 std::shared_ptr<const Installed> read_installed()
 {
@@ -90,6 +99,7 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
         for (const lantern_app::ServerTitle& t : f.titles) nlib_flow::offer(t.base, t.facts);
         nlib_flow::offered();
         s_loaded[server.id] = l;
+        s_joined = {};
         s_declined.erase(server.id);
         done(l, "");
         return;
@@ -225,6 +235,7 @@ void forget(const std::string& server_id)
 {
     klog::debug("library", "server forgotten ({} read before)", s_loaded.size());
     s_loaded.erase(server_id);
+    s_joined = {};
     s_declined.erase(server_id);
 }
 
@@ -385,6 +396,15 @@ const char* install_missing_reason()
     sys_platform_facts(&facts);
     return sys_cap_missing_reason(&facts, SysCap_Installer);
 }
+
+// `l`'s item `i` where it comes from: its server's catalogue, and its place there.
+std::pair<const Loaded*, size_t> origin_of(const Loaded& l, size_t i)
+{
+    if (l.servers.empty()) return { &l, i };
+    const library::Origin& o = l.from[i];
+    return { l.servers[o.catalogue].get(), o.item };
+}
+
 // How good a server is to get a package from: one on this network first,
 // then the fastest its downloads ran (an unknown one as a slow one).
 double rank_of(const Loaded& l)
@@ -393,14 +413,16 @@ double rank_of(const Loaded& l)
     return (l.fetch.on_lan ? 1e12 : 0) + (it == s_speed.end() ? 0 : it->second);
 }
 
-// The catalogue to get `l`'s item `i` from: another server with the same
-// package (title id, version, kind) when it ranks better, else `l`.
-std::pair<const Loaded*, size_t> best_source(const Loaded& l, size_t i)
+// The catalogue to get `asked`'s item `index` from: another server with the same
+// package (library::same_package) when it ranks better, else its own.
+std::pair<const Loaded*, size_t> best_source(const Loaded& asked, size_t index)
 {
+    const auto [own, i] = origin_of(asked, index);
+    const Loaded&                    l = *own;
     const library::Item&             it = l.fetch.catalog.items[i];
     std::pair<const Loaded*, size_t> best{ &l, i };
     double                           best_rank = rank_of(l);
-    if (!it.title_id || !it.has_version) return best;
+    if ((!it.title_id || !it.has_version) && it.sha256.empty()) return best;
     for (const auto& [id, other] : s_loaded) {
         if (!other || id == l.server.id) continue;
         const double rank = rank_of(*other);
@@ -410,8 +432,7 @@ std::pair<const Loaded*, size_t> best_source(const Loaded& l, size_t i)
         }
         const auto& items = other->fetch.catalog.items;
         for (size_t k = 0; k < items.size(); k++)
-            if (items[k].title_id == it.title_id && items[k].has_version && items[k].version == it.version &&
-                items[k].kind == it.kind) {
+            if (library::same_package(items[k], it)) {
                 best = { other.get(), k };
                 best_rank = rank;
                 klog::debug("library", "source: item {} found on a better server (rank {:.0f})", i, rank);
@@ -458,6 +479,52 @@ void show_too_new()
 }
 }   // namespace
 
+std::shared_ptr<const Loaded> together()
+{
+    Joined now;
+    for (const lantern_kit::Server& s : lantern_kit::load_servers())
+        if (auto l = loaded(s.id)) now.of.push_back(std::move(l));
+    if (now.of.empty()) return nullptr;
+    if (now.of.size() == 1) return now.of.front();
+    now.installs = sys_capable(SysCap_Installer);
+    now.launcher = launcher_declared();
+    if (s_joined.all && now.of == s_joined.of && now.installs == s_joined.installs && now.launcher == s_joined.launcher) return s_joined.all;
+
+    std::vector<library::Shelf> shelves;
+    for (const auto& l : now.of) shelves.push_back({ &l->fetch.catalog, &l->titles });
+    library::OneShelf made = library::together(shelves, [&now](const library::Item& it) {
+        return it.placed() ? (now.launcher ? 1 : 0) : now.installs ? 2 : 0;
+    });
+    auto all = std::make_shared<Loaded>();
+    all->fetch.status = lantern_kit::Status::Ok;
+    all->fetch.catalog = std::move(made.catalog);
+    all->titles = std::move(made.titles);
+    all->servers = now.of;
+    all->from = std::move(made.from);
+    all->first = std::move(made.first);
+    klog::info("library", "{} servers' catalogues together: {} item(s), {} game(s)", now.of.size(), all->fetch.catalog.items.size(),
+               all->titles.size());
+    now.all = std::move(all);
+    s_joined = std::move(now);
+    return s_joined.all;
+}
+
+const Loaded& server_of(const Loaded& data, size_t index)
+{
+    return data.servers.empty() ? data : *data.servers[data.first[index]];
+}
+
+std::vector<std::shared_ptr<const Loaded>> servers_of(const std::shared_ptr<const Loaded>& data, size_t index)
+{
+    if (!data || index >= data->titles.size()) return {};
+    if (data->servers.empty()) return { data };
+    std::vector<std::shared_ptr<const Loaded>> out;
+    const uint64_t                             id = data->titles[index].id;
+    for (size_t s = 0; s < data->servers.size(); s++)
+        if (id ? library::title_of(data->servers[s]->titles, id) >= 0 : s == data->first[index]) out.push_back(data->servers[s]);
+    return out;
+}
+
 Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair)
 {
     klog::info("library", "install asked: {} item(s){}", items.size(), repair ? ", repair" : "");
@@ -487,8 +554,9 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
         // From the best server that has it (on this network, the fastest).
         const auto [source, i] = best_source(from, asked);
         const Loaded& l = *source;
-        if (&l != &from)
-            aurore::Logger::info("library: {} from {} rather than {}", l.fetch.catalog.items[i].name, l.server.name, from.server.name);
+        const Loaded& own = *origin_of(from, asked).first;
+        if (&l != &own)
+            aurore::Logger::info("library: {} from {} rather than {}", l.fetch.catalog.items[i].name, l.server.name, own.server.name);
         const library::Item& it = l.fetch.catalog.items[i];
         if (!it.placed() && !sys_capable(SysCap_Installer)) {
             klog::info("library", "install: item {} left out, this console cannot install ({})", i,
@@ -500,16 +568,17 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
             continue;
         }
         klog::verbose("library", "install: item {} {:016X} v{} {} byte(s), {}", i, it.title_id, it.version, it.size,
-                      &l != &from ? "from another server" : "from the same server");
+                      &l != &own ? "from another server" : "from the same server");
         download::Job        j;
         // Its game's name, and which item of it ("Update 1.2.0", an
         // add-on's own name).
         j.name = library::clean_name(it.name);
         j.label = j.name;
-        for (const library::Title& t : l.titles) {
-            const bool update = std::ranges::contains(t.updates, i);
-            const bool dlc = std::ranges::contains(t.dlcs, i);
-            if (!update && !dlc && (long)i != t.base) continue;
+        // As the catalogue shown names it: the server it comes from may have the add-on alone.
+        for (const library::Title& t : from.titles) {
+            const bool update = std::ranges::contains(t.updates, asked);
+            const bool dlc = std::ranges::contains(t.dlcs, asked);
+            if (!update && !dlc && (long)asked != t.base) continue;
             j.game = t.name;
             j.game_id = t.id;
             j.label = update ? update_text(it)

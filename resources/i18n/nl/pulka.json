@@ -950,6 +950,8 @@
         "failed": "De homebrew kon niet worden gelezen: {}",
         "none": "Deze server heeft geen homebrew voor deze console.",
         "none_installed": "Er is nog geen homebrew van deze server op de console geïnstalleerd.",
+        "none_many": "Je servers hebben geen homebrew voor deze console.",
+        "none_installed_many": "Er is nog geen homebrew van je servers op de console geïnstalleerd.",
         "count": "{} homebrew op {}",
         "count_one": "1 homebrew op {}",
         "installed": "Geïnstalleerd",

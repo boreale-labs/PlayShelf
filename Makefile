@@ -333,6 +333,8 @@ old_servers_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 old_servers_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/old_servers: $(LANTERN_LIB)
 library_titles_SRC := source/library/catalog.cpp source/library/facts.cpp source/library/titles.cpp tests/library_titles/test.cpp
+# The catalogues of several servers as one.
+library_together_SRC := $(filter-out tests/%,$(library_titles_SRC)) source/library/together.cpp tests/library_together/test.cpp
 # What is known of the games beyond their catalogue (Nlib API's), kept on
 # the SD card.
 library_facts_SRC := source/library/facts.cpp tests/library_facts/test.cpp
