@@ -413,6 +413,7 @@
         "state_failed": "Non riuscito: {}",
         "state_unsigned": "Interrotto: un contenuto non è firmato da Nintendo",
         "state_quiet": "nessun dato da {}",
+        "state_later": "il server chiede di attendere {}",
         "state_retry": "Nuovo tentativo tra {}: {}",
         "seconds": "{} s",
         "progress": "{}% · {} di {}",
@@ -433,6 +434,9 @@
                 "network": "Rallentato dalla rete o dal server: Pulka non può dire quale.",
                 "signal": "Probabilmente rallentato dal Wi-Fi: il segnale è debole.",
                 "server": "Probabilmente rallentato dal server: impiega molto a rispondere.",
+                "limited": "Rallentato dal tuo server, che limita la velocità.",
+                "busy": "Rallentato dal tuo server, che invia anche ad altri.",
+                "cold": "Rallentato dal tuo server, che prima prende questo file da un posto più lento.",
                 "processing": "Rallentato dalla console, che decomprime e verifica il gioco.",
                 "storage_card": "Rallentato dalla scrittura sulla scheda SD.",
                 "storage_internal": "Rallentato dalla scrittura nella memoria interna."
@@ -441,10 +445,42 @@
                 "network": "rete o server",
                 "signal": "probabilmente il Wi-Fi",
                 "server": "probabilmente il server",
+                "limited": "limitato dal server",
+                "busy": "server occupato",
+                "cold": "origine più lenta del server",
                 "processing": "elaborazione",
                 "storage_card": "scheda SD",
                 "storage_internal": "memoria interna"
-            }
+            },
+            "limited_account": "Rallentato dal tuo server, che limita la velocità del tuo account.",
+            "limited_console": "Rallentato dal tuo server, che limita la velocità di questa console.",
+            "limited_line": "Il tuo server limita la velocità",
+            "advice": {
+                "until": "Fine del limite: {}.",
+                "quieter": "Va più veloce quando meno persone scaricano.",
+                "next": "Il prossimo download di questo file potrebbe andare più veloce.",
+                "closer": "Avvicina la console al router.",
+                "album": "Aperto dall'Album, Pulka usa al massimo 2 connessioni. Aperto sopra un gioco (tieni premuto R mentre lo avvii), può usarne di più.",
+                "band": "Se il tuo router ha una rete a 5 GHz, provala: spesso è più veloce. Pulka non vede su quale si trova la console.",
+                "cable": "È più o meno la velocità abituale in Wi-Fi su questa console. Se hai un cavo di rete a portata di mano, può andare più veloce.",
+                "hundred": "Via cavo a questa velocità, l'adattatore, il cavo o il router sembra limitato a 100 Mb/s.",
+                "boost": "«Boost della CPU durante l'installazione» è disattivato: attivandolo, la console decomprime più in fretta. È nelle impostazioni Sviluppatore.",
+                "card": "Spesso la causa è una scheda vecchia o usurata. Una scheda microSD Express non è più veloce su questa console."
+            },
+            "line": {
+                "until": "Il tuo server limita la velocità fino a: {}",
+                "quieter": "Anche altri scaricano dal tuo server",
+                "next": "Il tuo server sta prendendo questo file: più lento la prima volta",
+                "closer": "Wi-Fi debole: avvicinati al router",
+                "album": "Aperto dall'Album: meno connessioni",
+                "band": "Prova il Wi-Fi a 5 GHz del tuo router",
+                "cable": "Velocità abituale in Wi-Fi: un cavo può andare più veloce",
+                "hundred": "La connessione via cavo sembra limitata a 100 Mb/s",
+                "boost": "Il boost della CPU è disattivato",
+                "card": "La scheda SD scrive lentamente"
+            },
+            "no_line": "Nascondi questi consigli",
+            "no_line_done": "Consigli nascosti. Tornano da Preferenze › Download."
         },
         "pause": "Pausa",
         "resume": "Riprendi",
@@ -474,6 +510,7 @@
         "connections_default": "Predefinito",
         "connections_most": "Il massimo, per un server lento",
         "prefetch": "Scarica in anticipo",
+        "tips": "Consigli per andare più veloce",
         "prefetch_off": "No",
         "prefetch_one": "Il pacchetto successivo",
         "prefetch_many": "I {} pacchetti successivi",
@@ -1117,6 +1154,10 @@
         "prefetch": {
             "what": "Mentre un pacchetto si installa, i successivi si scaricano già: la coda finisce prima.",
             "limits": "Attendono sulla scheda SD: ognuno occupa il doppio della sua dimensione finché non è installato. Quello che non ci sta non viene scaricato in anticipo."
+        },
+        "download_tips": {
+            "what": "Durante un download, una riga dice cosa lo rallenta e cosa si può fare, quando Pulka è abbastanza sicuro.",
+            "limits": "Se disattivato, i dettagli restano nel menu del pacchetto, in «Dove va il tempo»."
         },
         "saves_before_update": {
             "what": "Prima di installare un aggiornamento, i salvataggi di quel gioco vengono copiati sulla scheda SD, per ogni utente della console.",

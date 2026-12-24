@@ -17,7 +17,6 @@ constexpr int                       GROW_AFTER_MOST = 128;
 // Left to the install itself: the window of a compressed content (128 MiB at
 // most, zstd's own limit), and 64 MiB for the screens and a fetch ahead.
 constexpr uint64_t                  INSTALL_NEEDS = 192ull << 20;
-constexpr std::chrono::seconds      RETRY_AFTER_MOST{10};   // a server that asks for longer: the job itself waits
 constexpr std::chrono::milliseconds LOOK{100};              // how often a wait looks at the stop
 
 // Longer than any connection stays silent before it is given up: the console slept.
@@ -47,16 +46,23 @@ std::string reason(const lantern::Error& e)
 class TapHandler final : public lantern::ResponseHandler
 {
   public:
-    TapHandler(lantern::ResponseHandler& h, const std::function<bool(size_t)>& told_, const std::atomic<bool>* stop_)
-        : inner(h), told(told_), stop(stop_)
+    TapHandler(lantern::ResponseHandler& h, const std::function<bool(size_t)>& told_, const std::atomic<bool>* stop_,
+               std::optional<lantern::Pace>& said_)
+        : inner(h), told(told_), stop(stop_), said(said_)
     {
     }
     bool on_status(std::uint16_t s) override
     {
         partial = s == 206;
+        said.reset();   // of an earlier answer
         return !is_set(stop) && inner.on_status(s);
     }
-    bool on_header(std::string_view name, std::string_view value) override { return inner.on_header(name, value); }
+    bool on_header(std::string_view name, std::string_view value) override
+    {
+        const auto same = [](char a, char b) { return a == (b >= 'A' && b <= 'Z' ? b - 'A' + 'a' : b); };
+        if (std::ranges::equal(std::string_view("lantern-pace"), name, same)) said = lantern::read_pace(value);
+        return inner.on_header(name, value);
+    }
     bool on_body(std::span<const std::byte> chunk) override
     {
         if (is_set(stop) || !inner.on_body(chunk)) return false;
@@ -67,6 +73,7 @@ class TapHandler final : public lantern::ResponseHandler
     lantern::ResponseHandler&          inner;
     const std::function<bool(size_t)>& told;
     const std::atomic<bool>*           stop;
+    std::optional<lantern::Pace>&      said;
     bool                               partial = false;
 };
 }   // namespace
@@ -100,7 +107,7 @@ bool Pace::went(uint64_t bytes, double seconds)
 
 lantern::Result<void> RangeTap::send(const lantern::Request& request, lantern::ResponseHandler& handler)
 {
-    TapHandler tapped(handler, told, stopped);
+    TapHandler tapped(handler, told, stopped, said);
     return inner.send(request, tapped);
 }
 
@@ -240,7 +247,21 @@ void RangeSource::waited(uint64_t at, Moment from, Moment to)
     }
     counts.held_seconds += held;
     counts.answer_seconds += answer;
-    counts.network_seconds += std::max(0.0, all - held);
+    const double network = std::max(0.0, all - held);
+    counts.network_seconds += network;
+    if (counts.said) counts.said_seconds[(size_t)counts.said->word] += network;
+}
+
+// What an answer says of its bytes' pace, nothing too: the time waited from then on goes by it.
+void RangeSource::heard(const std::optional<lantern::Pace>& now)
+{
+    const std::lock_guard<std::mutex> g(lock);
+    if (now && (!counts.said || counts.said->word != now->word))
+        klog::info("install", "range source: the server says its bytes are {}{}",
+                   now->word == lantern::PaceWord::limited ? "limited" : now->word == lantern::PaceWord::busy ? "slowed by others" : "fetched from a slower place",
+                   now->ends_in ? ", for " + std::to_string(*now->ends_in) + " s" : "");
+    counts.said = now;
+    counts.said_at = std::chrono::system_clock::now();
 }
 
 bool RangeSource::wait(std::chrono::milliseconds time, const std::atomic<bool>* stop)
@@ -260,6 +281,7 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
     int                           tries = 0;
     bool                          refused = false;   // by `told`: not a cut, not asked again
     auto                          pause = options.pause;
+    std::chrono::seconds          later{0};          // waited for the server since its last byte
     for (;;) {
         const Lease lease = take(offset + at, stop);
         if (!lease.link) return install::fail("cancelled");
@@ -273,7 +295,10 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
         bool         answered = false;
         lease.link->tap->watch(
             [&](size_t n) {
-                if (!answered) note(offset, asked, false);
+                if (!answered) {
+                    note(offset, asked, false);
+                    heard(lease.link->tap->pace());
+                }
                 answered = true;
                 at += n;
                 refused = !told(at);
@@ -282,6 +307,7 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
             stop);
         const auto got = lease.link->client->read_range(
             target, lantern::ByteRange{offset + from, offset + out.size() - 1}, std::as_writable_bytes(out.subspan(from)));
+        const auto said = lease.link->tap->pace();
         give_back(lease.link);
         if (!answered) note(offset, asked, false);
         if (got) {
@@ -303,9 +329,12 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
         if (at > from) {   // it goes on: counted from here
             tries = 0;
             pause = options.pause;
+            later = {};
         }
-        if (!passing(got.error()) || ++tries >= TRIES ||
-            std::chrono::seconds(got.error().retry_after()) > RETRY_AFTER_MOST) {
+        // Asked to come back later: not one of the tries, as long as it is not too long in all.
+        const std::chrono::seconds asked_for(got.error().retry_after());
+        const bool                 waits = asked_for.count() > 0 && passing(got.error());
+        if (!passing(got.error()) || (waits ? (later += asked_for) > options.longest_wait : ++tries >= TRIES)) {
             klog::warn("install", "range read failed at {}: {}", offset + at, why);
             return install::fail(why);
         }
@@ -314,10 +343,15 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
         if (options.cut && got.error().category() == lantern::Category::transport) options.cut();
         if (at == out.size()) return {};   // the cut came after its last byte
         const Moment paused = Clock::now();
-        const bool   go_on = wait(std::max<std::chrono::milliseconds>(pause, std::chrono::seconds(got.error().retry_after())), stop);
+        if (waits) {
+            heard(said);
+            klog::info("install", "range source: the server asks to come back in {} s", asked_for.count());
+            if (options.later) options.later(asked_for);
+        }
+        const bool go_on = wait(std::max<std::chrono::milliseconds>(pause, asked_for), stop);
         note(offset, paused, true);
         if (!go_on) return install::fail("cancelled");
-        pause *= 3;
+        if (!waits) pause *= 3;
     }
 }
 

@@ -319,7 +319,7 @@ std::shared_ptr<const SaveData> read_saves(const lantern_kit::Server& link, cons
 
 std::string backup_label(const library::SaveBackup& s)
 {
-    const std::string when = s.created ? ui::time_text((uint64_t)s.created) : s.created_at;
+    const std::string when = s.created ? ui::moment_text(ui::time_text((uint64_t)s.created)) : s.created_at;
     return s.note.empty() ? when : when + " · " + s.note;
 }
 

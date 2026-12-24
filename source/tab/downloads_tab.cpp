@@ -13,6 +13,7 @@
 
 #include "action/download_actions.hpp"
 #include "action/download_flow.hpp"
+#include "action/download_tips.hpp"
 #include "action/installed_flow.hpp"
 #include "action/progress_dialog.hpp"
 #include "action/space_logic.hpp"
@@ -174,6 +175,10 @@ void DownloadsTab::update()
             r.state->setSingleLine(true);
             r.state->setMarginTop(6);
             text->addView(r.state);
+            r.tip = cadran::kit::label(" ", cadran::kit::TEXT_NOTE, "cadran/text2");
+            r.tip->setSingleLine(true);
+            r.tip->setMarginTop(4);
+            text->addView(r.tip);
             r.timeline = new Timeline();
             r.timeline->setMarginTop(10);
             text->addView(r.timeline);
@@ -250,6 +255,7 @@ void DownloadsTab::fill(Row& row)
         color = "cadran/teal";
         // Nothing comes: said, before the transfer gives up and tries again.
         if (live.pausing) text += " · " + "pulka/downloads/state_pausing"_i18n;
+        else if (live.later > 0) text += " · " + aurore::getStr("pulka/downloads/state_later", download_actions::short_duration(live.later));
         else if (live.quiet >= download::QUIET_SHOWN) {
             text += " · " + aurore::getStr("pulka/downloads/state_quiet", download_actions::short_duration(live.quiet));
             color = "cadran/amber";
@@ -290,4 +296,10 @@ void DownloadsTab::fill(Row& row)
     if (size && download::group_state(g, jobs) != download::State::Running) text += " · " + library_flow::size_text(size);
     row.state->setThemeColor("textColor", color);
     ui::set_text(row.state, text);
+    // How to go faster, while it runs: more of it in its package's sheet
+    std::string tip;
+    for (size_t i : g.jobs)
+        if (jobs[i].id == live.id) tip = download_tips::line(jobs[i]);
+    ui::set_text(row.tip, tip);
+    ui::set_visible(row.tip, !tip.empty());
 }

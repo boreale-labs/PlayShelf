@@ -413,6 +413,7 @@
         "state_failed": "失败：{}",
         "state_unsigned": "已停止：有内容未经 Nintendo 签名",
         "state_quiet": "已 {} 没有数据",
+        "state_later": "服务器要求等待 {}",
         "state_retry": "{} 后重试：{}",
         "seconds": "{} 秒",
         "progress": "{}% · {} / {}",
@@ -433,6 +434,9 @@
                 "network": "网络或服务器拖慢了下载：Pulka 无法判断是哪一个。",
                 "signal": "可能是 Wi-Fi 拖慢了下载：信号较弱。",
                 "server": "可能是服务器拖慢了下载：响应时间较长。",
+                "limited": "您的服务器限制了速度，拖慢了下载。",
+                "busy": "您的服务器也在向其他人发送，拖慢了下载。",
+                "cold": "您的服务器要先从较慢的位置取回此文件，拖慢了下载。",
                 "processing": "主机解压和校验游戏拖慢了下载。",
                 "storage_card": "写入 SD 卡拖慢了下载。",
                 "storage_internal": "写入内置存储拖慢了下载。"
@@ -441,10 +445,42 @@
                 "network": "网络或服务器",
                 "signal": "可能是 Wi-Fi",
                 "server": "可能是服务器",
+                "limited": "受服务器限速",
+                "busy": "服务器繁忙",
+                "cold": "服务器来源较慢",
                 "processing": "处理",
                 "storage_card": "SD 卡",
                 "storage_internal": "内置存储"
-            }
+            },
+            "limited_account": "您的服务器限制了您账户的速度，拖慢了下载。",
+            "limited_console": "您的服务器限制了这台主机的速度，拖慢了下载。",
+            "limited_line": "您的服务器限制了速度",
+            "advice": {
+                "until": "限速结束时间：{}",
+                "quieter": "下载的人较少时会更快。",
+                "next": "下次下载此文件可能会更快。",
+                "closer": "请将主机移近路由器。",
+                "album": "从相册打开时，Pulka 最多使用 2 个连接。在游戏上打开（启动时按住 R）可以使用更多。",
+                "band": "如果您的路由器有 5 GHz 网络，不妨一试：通常更快。Pulka 看不到主机连接的是哪一个。",
+                "cable": "这大约是这台主机使用 Wi-Fi 的正常速度。如果手边有网线，速度可以更快。",
+                "hundred": "使用网线却是这个速度，适配器、网线或路由器似乎限制在 100 Mb/s。",
+                "boost": "“安装时提升 CPU 频率”已关闭：开启后主机解压更快。它在开发者设置中。",
+                "card": "通常是存储卡老旧或磨损所致。microSD Express 卡在这台主机上不会更快。"
+            },
+            "line": {
+                "until": "您的服务器限速至 {}",
+                "quieter": "其他人也在从您的服务器下载",
+                "next": "服务器正在取回此文件：首次较慢",
+                "closer": "Wi-Fi 信号弱：请靠近路由器",
+                "album": "从相册打开：连接较少",
+                "band": "试试路由器的 5 GHz Wi-Fi",
+                "cable": "Wi-Fi 的正常速度：使用网线可以更快",
+                "hundred": "有线连接似乎限制在 100 Mb/s",
+                "boost": "CPU 提频已关闭",
+                "card": "SD 卡写入较慢"
+            },
+            "no_line": "隐藏这些提示",
+            "no_line_done": "提示已隐藏。可在“偏好设置 › 下载”中恢复。"
         },
         "pause": "暂停",
         "resume": "继续",
@@ -474,6 +510,7 @@
         "connections_default": "默认",
         "connections_most": "最多，适合慢速服务器",
         "prefetch": "提前下载",
+        "tips": "提速提示",
         "prefetch_off": "关",
         "prefetch_one": "下一个软件包",
         "prefetch_many": "接下来的 {} 个软件包",
@@ -1117,6 +1154,10 @@
         "prefetch": {
             "what": "安装一个安装包时，接下来的已经开始下载，队列会更早完成。",
             "limits": "它们存放在 SD 卡上：安装完成前，每个占用其大小两倍的空间。放不下的不会提前下载。"
+        },
+        "download_tips": {
+            "what": "下载时，当 Pulka 有足够把握时，会用一行文字说明是什么拖慢了下载，以及可以怎么做。",
+            "limits": "关闭后，详细信息仍在软件包菜单的“时间花在哪里”中。"
         },
         "saves_before_update": {
             "what": "安装更新前，会把主机上每位用户的该游戏存档复制到 SD 卡。",

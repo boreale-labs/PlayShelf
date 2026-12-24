@@ -8,6 +8,7 @@
 #include <aurore/cadran/ui/cadran_modal.hpp>
 #include <aurore/cadran/ui/guarded.hpp>
 
+#include "action/download_tips.hpp"
 #include "action/installed_flow.hpp"
 #include "action/library_flow.hpp"
 #include "action/progress_dialog.hpp"
@@ -32,7 +33,9 @@ const download::Job* job_of(const std::string& job_id)
     return nullptr;
 }
 
-// Where a package's time goes, kept up to date while it is open.
+}   // namespace
+
+// Kept up to date while it is open.
 void open_time_spent(const std::string& job_id)
 {
     const download::Job* j = job_of(job_id);
@@ -57,11 +60,23 @@ void open_time_spent(const std::string& job_id)
         int                   listener = 0;
     };
     auto* dialog = cadran::make_dialog(new Card(*j));
+    // Only where one shows: the way to be rid of them is on it.
+    const bool tips = !download_tips::line(*j).empty();
+    if (tips)
+        dialog->addButton("pulka/downloads/spent/no_line"_i18n, []() {
+            download_tips::show(false);
+            ui::notify("pulka/downloads/spent/no_line_done"_i18n, ui::Toast::Done);
+        });
     dialog->addButton("hints/ok"_i18n, []() {});
     cadran::style_dialog(dialog);
+    // A right after opening it closes it, and hides nothing.
+    if (tips)
+        if (aurore::View* ok = dialog->getView("aurore/dialog/button2")) dialog->setLastFocusedView(ok);
     dialog->open();
 }
 
+namespace
+{
 // A download that stopped for lack of room: the games played least recently that would free enough, as
 // a suggestion ("" when it cannot be worked out, or room is not what is missing).
 std::string space_hint(const download::Job& j)
@@ -281,7 +296,7 @@ void open_job(const std::string& job_id)
         choices.emplace_back("pulka/downloads/spent/title"_i18n, [job_id]() {
             klog::info("downloads", "action: where the time goes");
             open_time_spent(job_id);
-        }, "history", TimeSpentCard::word(*j));
+        }, "history", download_tips::word(*j));
     const bool        done = j->state == download::State::Done;
     const std::string name = j->name;
     choices.emplace_back(done ? "pulka/downloads/forget"_i18n : "pulka/downloads/remove"_i18n,

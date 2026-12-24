@@ -5,7 +5,8 @@
 // together by action/download_job.
 //
 // What it says is no more than what was seen. Waiting for bytes is measured;
-// whether the network or the server is behind is not: `Server` and `Signal`
+// whether the network or the server is behind is not, unless the server says so
+// itself with its bytes (Lantern-Pace, § 6.7): `Server` and `Signal`
 // are deductions, and shown as such. A cause is named only once there is
 // enough to go by and one takes most of the time (the thresholds are those of
 // Lantern's SPEC.md § 5.10, L-5.10-60 and L-5.10-62).
@@ -29,6 +30,9 @@ struct TimeSpent
     uint64_t bytes = 0;        // read from the server
     double   answer = 0;       // waiting for the first byte of a request
     double   arriving = 0;     // waiting for the rest of its bytes
+    // Of these two, the time after the server said that it limits its bytes, that
+    // it is busy, or that it fetches them from a slower place.
+    double   limited = 0, busy = 0, cold = 0;
     double   processing = 0;   // decrypting, decompressing, checking
     double   writing = 0;      // to the storage installed to
     double   other = 0;        // none of these (a file fetched ahead read, records set)
@@ -38,6 +42,16 @@ struct TimeSpent
     // Bytes a second over all of it, 0 when nothing was measured.
     double     rate() const { return total() > 0 ? (double)bytes / total() : 0; }
     TimeSpent& operator+=(const TimeSpent& more);
+};
+
+// What a server said last of the bytes it sends.
+struct Said
+{
+    enum class On : uint8_t { Server, Account, Console };
+
+    bool    limited = false;   // the rest is about a limit
+    On      on = On::Server;   // whose limit it is
+    int64_t ends = 0;          // when it ends (seconds since 1970), 0 when it does not say
 };
 
 enum class Link : uint8_t { Unknown, Wifi, Wired };
@@ -76,6 +90,9 @@ enum class Slow : uint8_t
     Network,      // waiting for bytes: the network or the server, not known which
     Signal,       // the same, on a weak Wi-Fi: probably that
     Server,       // the same, mostly for its answers: probably that
+    Limited,      // its server says it limits its speed
+    Busy,         // ... that others download too
+    Cold,         // ... that it fetches the bytes from a slower place first
     Processing,
     Storage,
 };

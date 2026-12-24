@@ -352,6 +352,7 @@ jobs:
           smoke smoke-server-charts server_charts
           smoke smoke-server-down server_down
           smoke smoke-horizon horizon
+          smoke smoke-tips tips
           smoke smoke-firstlook firstlook
           smoke smoke-earlierlook earlierlook
       # The screens the pull request announces it changes: its description's

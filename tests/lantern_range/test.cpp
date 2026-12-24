@@ -33,6 +33,7 @@ struct Server final : lantern::Transport
     // What several connections need. `most_at_once`: a request past it gets a 503. `cut_once`: the requests
     // that cover those offsets lose their connection there, once. `down`: every request does, at once.
     int                      most_at_once = 1000, retry_after = 0;
+    std::string              pace;   // Lantern-Pace, on every answer
     std::map<uint64_t, bool> cut_once;
     std::atomic<bool>        down{false}, slow{false};
     std::atomic<int>         late{0};   // ms before the first byte of an answer
@@ -68,7 +69,7 @@ struct Server final : lantern::Transport
     lantern::Result<void> busy(lantern::ResponseHandler& h)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
-        if (h.on_status(503) && (!retry_after || h.on_header("Retry-After", std::to_string(retry_after)))) {
+        if (h.on_status(503) && (pace.empty() || h.on_header("lantern-pace", pace)) && (!retry_after || h.on_header("Retry-After", std::to_string(retry_after)))) {
             const std::string_view text = "{\"status\": 503, \"title\": \"too many\", \"detail\": \"too many downloads\"}";
             (void)h.on_body(std::as_bytes(std::span(text)));
         }
@@ -88,6 +89,7 @@ struct Server final : lantern::Transport
         } else if (!h.on_status(200)) {
             return {};
         }
+        if (!pace.empty() && !h.on_header("Lantern-Pace", pace)) return {};
         for (uint64_t at = first; at <= last;) {
             uint64_t n = std::min<uint64_t>(last - at + 1, 16 << 10);
             bool     cut = false;
@@ -131,7 +133,7 @@ struct World
     Clock      clock;
     lantern::ServerTrust trust;
     std::atomic<bool> stop{false};
-    std::atomic<int>  opened{0}, cuts{0};
+    std::atomic<int>  opened{0}, cuts{0}, later{0};   // later: seconds the server asked to wait, in all
     int               most_links = 100;
     RangeSource source;
 
@@ -146,7 +148,8 @@ struct World
                        opened++;
                        return link();
                    },
-                   [this]() { cuts++; }, &stop, piece, std::chrono::milliseconds(2) })
+                   [this]() { cuts++; }, &stop, piece, std::chrono::milliseconds(2),
+                   [this](std::chrono::seconds s) { later += (int)s.count(); } })
     {
     }
 
@@ -294,6 +297,7 @@ void test_time()
         back.join();
         const RangeStats s = w.source.stats();
         CHECK(s.held_seconds > 0.9 && s.network_seconds < 0.9);
+        CHECK(w.later == 1);
     }
     // A read counts as well.
     World                w(1);
@@ -314,13 +318,58 @@ void test_fewer()
     World alone(4);
     alone.most_links = 1;
     CHECK(alone.all(0) == alone.server.body && alone.server.most == 1 && alone.source.stats().fewest == 1);
-    // One that asks for a long wait: given up at once, with the status the retry reads.
+    // One that asks for too long a wait: given up at once, with the status the retry reads.
     World later(4);
     later.server.most_at_once = 0;
-    later.server.retry_after = 600;
+    later.server.retry_after = 601;
     std::string why;
     CHECK(later.all(0, &why).empty() && why.contains("HTTP 503"));
-    CHECK(later.server.busy_answers <= 4);
+    CHECK(later.server.busy_answers <= 4 && later.later == 0);
+    // A stop ends the wait at once.
+    World stopped(1);
+    stopped.server.most_at_once = 0;
+    stopped.server.retry_after = 300;
+    const auto  t = std::chrono::steady_clock::now();
+    std::thread press([&]() {
+        while (stopped.later == 0) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        stopped.stop = true;
+    });
+    CHECK(stopped.all(0, &why).empty() && why == "cancelled");
+    press.join();
+    CHECK(std::chrono::steady_clock::now() - t < std::chrono::seconds(5));
+}
+
+// What the server says of its bytes: the time waited for them counts for it, until it says something else.
+void test_pace()
+{
+    for (int connections : { 1, 4 }) {
+        World w(connections);
+        w.server.late = 20;
+        w.server.pace = "limited;on=account;for=3600";
+        CHECK(w.all(SIZE / 2) == w.server.body.substr(SIZE / 2));
+        RangeStats s = w.source.stats();
+        CHECK(s.said && s.said->word == lantern::PaceWord::limited && s.said->on == lantern::PaceOn::account && s.said->ends_in == 3600u);
+        CHECK(s.said_seconds[0] == s.network_seconds && s.network_seconds > 0 && s.said_seconds[1] == 0);
+        // Said no more, or a word that is not known: forgotten.
+        const double limited = s.said_seconds[0];
+        w.server.pace = "asleep";
+        CHECK(w.all(SIZE / 2) == w.server.body.substr(SIZE / 2));
+        s = w.source.stats();
+        CHECK(!s.said && s.said_seconds[0] == limited && s.network_seconds > limited);
+    }
+    // With the refusal that asks to wait, too.
+    World w(1);
+    w.server.most_at_once = 0;
+    w.server.retry_after = 1;
+    w.server.pace = "busy";
+    std::thread back([&]() {
+        while (w.later == 0) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        CHECK(w.source.stats().said && w.source.stats().said->word == lantern::PaceWord::busy);
+        const std::lock_guard<std::mutex> g(w.server.lock);
+        w.server.most_at_once = 1000;
+    });
+    CHECK(w.all(0) == w.server.body);
+    back.join();
 }
 
 void test_down()
@@ -434,6 +483,7 @@ int main()
     test_cuts();
     test_time();
     test_fewer();
+    test_pace();
     test_down();
     test_stop();
     test_taken_up();

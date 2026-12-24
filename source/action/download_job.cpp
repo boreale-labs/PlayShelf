@@ -10,6 +10,7 @@
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 
+#include "core/local_time.h"
 #include "core/net_link.h"
 #include "core/platform.h"
 #include "core/sim_env.h"
@@ -136,7 +137,8 @@ class LinkWatch
 
 // The simulators' downloads are small and none is slow: PULKA_SIM_SPENT gives
 // what a console could have measured ("MB,answer,arriving,processing,writing",
-// seconds but the first). Never set on the console.
+// seconds but the first), and PULKA_SIM_PACE what the server said of its bytes,
+// as in Lantern-Pace. Never set on the console.
 download::TimeSpent simulated(download::TimeSpent spent)
 {
     const char* text = sim_env("PULKA_SIM_SPENT");
@@ -144,6 +146,25 @@ download::TimeSpent simulated(download::TimeSpent spent)
     download::TimeSpent out;
     if (!text || std::sscanf(text, "%lf,%lf,%lf,%lf,%lf", &mb, &out.answer, &out.arriving, &out.processing, &out.writing) != 5) return spent;
     out.bytes = (uint64_t)(std::max(0.0, mb) * 1e6);
+    if (const char* word = sim_env("PULKA_SIM_PACE"))
+        if (const auto pace = lantern::read_pace(word))
+            (pace->word == lantern::PaceWord::limited ? out.limited : pace->word == lantern::PaceWord::busy ? out.busy : out.cold) = out.network();
+    return out;
+}
+
+download::Said said_of(const lantern_app::RangeStats& net)
+{
+    std::optional<lantern::Pace> pace = net.said;
+    if (const char* word = sim_env("PULKA_SIM_PACE")) pace = lantern::read_pace(word);
+    download::Said out;
+    if (!pace || pace->word != lantern::PaceWord::limited) return out;
+    out.limited = true;
+    if (pace->on) out.on = *pace->on == lantern::PaceOn::account ? download::Said::On::Account : download::Said::On::Console;
+    if (!pace->ends_in) return out;
+    const auto ago = net.said ? std::chrono::system_clock::now() - net.said_at : std::chrono::system_clock::duration::zero();
+    u64        now = 0;
+    time_local_now(&now, nullptr);
+    out.ends = (int64_t)now - std::chrono::duration_cast<std::chrono::seconds>(ago).count() + *pace->ends_in;
     return out;
 }
 }   // namespace
@@ -190,7 +211,10 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
         }
         const int connections = connections_here();
         remote = lantern_app::open_ranges(platform, server, lantern_app::PackageRequest{job.url, job.size, job.sha256, {}},
-                                          std::move(link), connections, piece_here(connections), &ctl->stop);
+                                          std::move(link), connections, piece_here(connections), &ctl->stop,
+                                          [hooks](std::chrono::seconds wait) {
+                                              aurore::sync([hooks, wait]() { hooks.later((double)wait.count()); });
+                                          });
     }
     const auto   t_read = std::chrono::steady_clock::now();
     LocalOnly    local(job.size);
@@ -237,6 +261,9 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
         s.bytes = net.bytes;
         s.answer = std::min(net.answer_seconds, net.network_seconds);
         s.arriving = net.network_seconds - s.answer;
+        s.limited = net.said_seconds[(size_t)lantern::PaceWord::limited];
+        s.busy = net.said_seconds[(size_t)lantern::PaceWord::busy];
+        s.cold = net.said_seconds[(size_t)lantern::PaceWord::cold];
         s.processing = times.processing;
         s.writing = times.writing;
         const double all = std::chrono::duration<double>(std::chrono::steady_clock::now() - t_read).count();
@@ -264,8 +291,8 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
             klog::debug("download", "so far {:.0f} s: {}; slowed by: {}", s.total(), download::shares_text(s),
                         download::slow_name(download::slowed_by(s, link.seen)));
         }
-        aurore::sync([hooks, done, total, s, seen = link.seen]() {
-            hooks.spent(s, seen);
+        aurore::sync([hooks, done, total, s, seen = link.seen, said = said_of(remote ? remote->stats() : lantern_app::RangeStats{})]() {
+            hooks.spent(s, seen, said);
             hooks.progress(done, total);
         });
     };
@@ -305,6 +332,7 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     link.look();
     o.spent = spent();
     o.link = link.seen;
+    o.said = said_of(remote ? remote->stats() : lantern_app::RangeStats{});
     // Where the time went, to know what an install waits for. The size of a write tells whether larger ones would help.
     if (const auto net = remote ? remote->stats() : lantern_app::RangeStats{}; net.bytes > 0) {
         const InstallTimes&      times = inst.times();

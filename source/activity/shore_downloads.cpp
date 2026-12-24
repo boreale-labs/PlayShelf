@@ -11,6 +11,7 @@
 
 #include "action/download_actions.hpp"
 #include "action/download_flow.hpp"
+#include "action/download_tips.hpp"
 #include "action/insights.hpp"
 #include "action/library_flow.hpp"
 #include "activity/tabs.hpp"
@@ -32,6 +33,7 @@ namespace
 {
 constexpr float KEYS_TOP = 112, CARDS_TOP = 524;
 constexpr float CARD_W = 276, CARD_H = 100, CARD_COVER = 68, CARD_PAD = 14;
+constexpr float TIP_GAP = 11, TIP_PAD = 10, TIP_W = 580;
 constexpr float HOUSE_ROOM = 190;       // at the end of the line, for the house
 constexpr float TREE_ROOM  = 290;       // and for the great tree beside it, on the days of Christmas
 
@@ -177,6 +179,7 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
     this->canvas.clearViews();
     this->cards.clear();
     this->pause = nullptr;
+    this->tip = nullptr;
     this->line = nullptr;
 
     const bool some = subject >= 0;
@@ -192,6 +195,30 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
     // Beside the figures; nothing to show, under the words that say so, as in the Library and the Catalogue
     aurore::Box* buttons = nullptr;
     if (some) {
+        // One quiet line, there only when there is something to say: A for the details, where it can be turned off
+        this->tip = new aurore::Box(aurore::Axis::ROW);
+        this->tip->setAlignItems(aurore::AlignItems::CENTER);
+        this->tip->setMarginTop(aurore::dp(TIP_GAP));
+        this->tip->setMarginLeft(aurore::dp(-TIP_PAD));   // its words under the others, its ring around them
+        this->tip->setPadding(aurore::dp(2), aurore::dp(TIP_PAD), aurore::dp(2), aurore::dp(TIP_PAD));
+        this->tip->setFocusable(true);
+        this->tip->setHighlightCornerRadius(aurore::dp(12));
+        this->tip->setVisibility(aurore::Visibility::GONE);
+        aurore::View* mark = cadran::kit::icon("bolt", 18, "cadran/teal");
+        mark->setMarginRight(aurore::dp(8));
+        this->tip->addView(mark);
+        this->tip_text = cadran::kit::label(" ", 18, "cadran/text2");
+        this->tip_text->setSingleLine(true);
+        this->tip_text->setShrinkToFit(true);
+        this->tip_text->setMaxWidth(aurore::dp(TIP_W));
+        this->tip->addView(this->tip_text);
+        this->tip->registerClickAction([this](aurore::View*) {
+            klog::info("downloads", "shore: how to go faster");
+            download_actions::open_time_spent(this->tip_job);
+            return true;
+        });
+        this->tip->addGestureRecognizer(new aurore::TapGestureRecognizer(this->tip));
+        this->head->addView(this->tip);
         buttons = this->canvas.row(KEYS_TOP);
         buttons->addView(scene_::spacer());
     } else {
@@ -206,7 +233,9 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
         this->line->set_ends(groups.size() > 1 && rank_of(groups[1]) <= NEXT_RANK ? "pulka/shore/next"_i18n : "", "pulka/shore/on_console"_i18n);
         std::vector<std::string> ids;
         for (size_t i : groups[(size_t)subject].jobs) ids.push_back(download_flow::jobs()[i].id);
-        buttons->addView(scene_::button("packages", "file", "pulka/shore/packages"_i18n, [ids]() { download_actions::open_game(ids); }));
+        this->beside_tip = scene_::button("packages", "file", "pulka/shore/packages"_i18n, [ids]() { download_actions::open_game(ids); });
+        buttons->addView(this->beside_tip);
+        this->tip->setCustomNavigationRoute(aurore::FocusDirection::RIGHT, this->beside_tip);
         aurore::Box* all = nullptr;
         if (this->stuck) {
             // What it needs first; pausing the others stays on X
@@ -259,9 +288,11 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
         scroll->setContentView(row);
         this->canvas.put(scroll, CARDS_TOP - 8);
         this->rows.push_back(scroll);
+        if (this->tip) this->tip->setCustomNavigationRoute(aurore::FocusDirection::DOWN, scroll);
         scroll->setPositionLeft(0);
         scroll->setPositionRight(0);
     }
+    if (this->tip) this->rows.push_back(this->tip);   // the same keys on it
     // Without one, Y stays the bell's
     if (any(State::Done))
         for (aurore::View* row : this->rows)
@@ -342,7 +373,8 @@ void ShoreDownloads::show_subject(const download::Group& group)
                 if (const uint64_t size = size_of(group)) add(library_flow::size_text(size));
             }
             else {
-                if (live.quiet >= download::QUIET_SHOWN) add(aurore::getStr("pulka/downloads/state_quiet", download_actions::short_duration(live.quiet)));
+                if (live.later > 0) add(aurore::getStr("pulka/downloads/state_later", download_actions::short_duration(live.later)));
+                else if (live.quiet >= download::QUIET_SHOWN) add(aurore::getStr("pulka/downloads/state_quiet", download_actions::short_duration(live.quiet)));
                 else if (live.eta) add(aurore::getStr("pulka/downloads/eta", ui::fmt_duration((uint64_t)*live.eta)));
                 add(aurore::getStr("pulka/shore/amount", library_flow::size_text(live.done), library_flow::size_text(live.total)));
                 if (live.speed > 0) add(aurore::getStr("pulka/downloads/speed", library_flow::size_text((uint64_t)live.speed)));
@@ -359,10 +391,24 @@ void ShoreDownloads::show_subject(const download::Group& group)
     }
     this->head->set(std::format("{} %", (int)std::floor(far * 100)), group.game, note);
     const bool stopped = state == State::Paused || state == State::Failed || live.pausing;
-    // The note is the last of its labels
-    this->head->getChildren().back()->setThemeColor("textColor", state != State::Failed ? "cadran/text2" : this->stuck && rank_of(group) != NEXT_RANK ? "cadran/coral" : "cadran/amber");
+    // The note, just before the tip
+    this->head->getChildren().rbegin()[1]->setThemeColor("textColor", state != State::Failed ? "cadran/text2" : this->stuck && rank_of(group) != NEXT_RANK ? "cadran/coral" : "cadran/amber");
+    const auto running = std::ranges::find(jobs, live.id, &download::Job::id);
+    if (running != jobs.end() && !live.pausing) this->show_tip(running->id, download_tips::line(*running));
+    else this->show_tip("", "");
     this->line->set_parts({ { 0, far, stopped ? cadran::horizon::Tone::WARN : cadran::horizon::Tone::ACCENT } });
     this->sled->set(state == State::Running && !live.pausing ? Sled::How::PULLED : Sled::How::RESTING, far);
+}
+
+void ShoreDownloads::show_tip(const std::string& job_id, const std::string& text)
+{
+    this->tip_job = job_id;
+    if (text.empty() && this->tip->getVisibility() == aurore::Visibility::VISIBLE && aurore::Application::getCurrentFocus() == this->tip)
+        aurore::Application::giveFocus(this->rows.front());
+    if (!text.empty()) ui::set_text(this->tip_text, text);
+    ui::set_visible(this->tip, !text.empty());
+    // On the left of the buttons; a route cannot be taken back, so to itself without a line
+    this->beside_tip->setCustomNavigationRoute(aurore::FocusDirection::LEFT, text.empty() ? this->beside_tip : this->tip);
 }
 
 void ShoreDownloads::show_nothing()

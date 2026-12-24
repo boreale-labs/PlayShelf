@@ -66,6 +66,7 @@ struct Job
     // the console's link meanwhile. Nothing for a `nup`, not measured.
     TimeSpent spent;
     LinkSeen  link;
+    Said      said;   // by its server, last
 };
 
 constexpr size_t MAX_JOBS = 256;

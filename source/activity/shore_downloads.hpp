@@ -33,6 +33,7 @@ class ShoreDownloads : public shore_parts::Place
     void add_card(aurore::Box* row, const download::Group& group);
     void show_subject(const download::Group& group);
     void show_nothing();
+    void show_tip(const std::string& job_id, const std::string& text);
     void set_keys();
 
     horizon_scene::Canvas&  canvas;
@@ -47,5 +48,9 @@ class ShoreDownloads : public shore_parts::Place
     cadran::horizon::ShoreLine* line  = nullptr;
     Sled*                       sled  = nullptr;
     aurore::Label*              pause = nullptr;   // the button's words
+    aurore::Box*                tip = nullptr;     // under the figures: how to go faster, and the way to the details
+    aurore::Label*              tip_text = nullptr;
+    aurore::View*               beside_tip = nullptr;   // the button on its right
+    std::string                 tip_job;           // the package it is about
     std::shared_ptr<bool>       alive = std::make_shared<bool>(true);
 };

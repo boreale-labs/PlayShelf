@@ -1,8 +1,9 @@
 // TimeSpentCard — where the time of a download goes, in a dialog's body
 // (action/download_actions): a bar for each step (receiving, processing,
-// writing), what the console says of its link, and what holds the download
-// back, in one sentence. A deduction says "probably"; with too little to go by
-// it says so (download/time_spent).
+// writing), what holds the download back, in one sentence, what to do about it
+// when something can be done (action/download_tips), and what the console says
+// of its link. A deduction says "probably"; with too little to go by it says so
+// (download/time_spent).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -22,8 +23,6 @@ class TimeSpentCard : public aurore::Box
 
     // Whether there is something to show of it.
     static bool has(const download::Job& job);
-    // What holds it back in a word or two, "" when nothing is to be said.
-    static std::string word(const download::Job& job);
 
   private:
     struct Step
@@ -35,4 +34,5 @@ class TimeSpentCard : public aurore::Box
     Step           receiving, processing, writing;
     aurore::Label* facts;
     aurore::Label* finding;
+    aurore::Label* advice;
 };
