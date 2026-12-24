@@ -27,7 +27,7 @@ void open(const std::string& title, std::vector<ui::Choice> choices, const std::
     choices = ordered(std::move(choices));
     if (!choices.empty() && deletes(choices.front())) {
         klog::debug("ui", "sheet: only lines that delete, one that closes before them");
-        choices.insert(choices.begin(), ui::Choice("hints/cancel"_i18n, nullptr, "close", "", choices.front().group));
+        choices.insert(choices.begin(), ui::Choice("hints/cancel"_i18n, nullptr, "chevron-left", "", choices.front().group));
     }
     ui::pick_actions(title, choices, subtitle);
 }

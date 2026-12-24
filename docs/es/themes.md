@@ -5,7 +5,7 @@ Pulka toma todos sus colores de su tema: el tema claro o el oscuro, y encima una
 
 ## Elegir una paleta
 
-*Preferencias › Paleta* enumera:
+*Preferencias › Apariencia › Paleta* enumera:
 
 - **Predeterminada**: los colores propios de Pulka, azul marino o blanco frío.
 - Las paletas que vienen con Pulka:
@@ -25,9 +25,9 @@ Pulka toma todos sus colores de su tema: el tema claro o el oscuro, y encima una
 
 Cada fila muestra una muestra de los colores de la paleta, su fondo con su superficie como un anillo y su motivo con su acento (un copo de nieve para Invierno, una calabaza para Halloween, una ola para Océano…), o la miniatura propia del tema cuando la tiene.
 
-Las estaciones y las festividades también tienen unas pocas partículas que flotan suavemente detrás de las pantallas: nieve para Invierno y Navidad, pétalos para Primavera, hojas para Otoño, brasas para Halloween, confeti para Nochevieja, corazones para San Valentín, destellos dorados para el Año Nuevo lunar (ninguna en Verano). Solo se mueven mientras se permite el movimiento: con *Preferencias › Efectos visuales* en *Menos movimiento*, o en *Automático* con la consola en las manos, la paleta se muestra sin ellas. Tras un minuto sin pulsar ningún botón se desvanecen y se detienen, y vuelven con la siguiente pulsación.
+Las estaciones y las festividades también tienen unas pocas partículas que flotan suavemente detrás de las pantallas: nieve para Invierno y Navidad, pétalos para Primavera, hojas para Otoño, brasas para Halloween, confeti para Nochevieja, corazones para San Valentín, destellos dorados para el Año Nuevo lunar (ninguna en Verano). Solo se mueven mientras se permite el movimiento: con *Preferencias › Apariencia › Efectos visuales* en *Menos movimiento*, o en *Automático* con la consola en las manos, la paleta se muestra sin ellas. Tras un minuto sin pulsar ningún botón se desvanecen y se detienen, y vuelven con la siguiente pulsación.
 
-La misma lista está al final de *Preferencias › Tema* y del botón de tema de la cabecera (o **−**, y después *Tema*). Una paleta hecha para un solo tema (Océano, Arena, las de alto contraste) también cambia Pulka a ese tema; una hecha para los dos sigue *Preferencias › Tema*. Elegir entonces el otro tema cambia también la paleta: a su otra mitad cuando la tiene (Alto contraste claro y Alto contraste oscuro), y si no, vuelve a Predeterminada; el selector de tema indica antes cuál. La elección se guarda en [`config.json`](../config.md) (`theme_file`).
+La misma lista está al final de *Preferencias › Apariencia › Tema* y del botón de tema de la cabecera (o **−**, y después *Tema*). Una paleta hecha para un solo tema (Océano, Arena, las de alto contraste) también cambia Pulka a ese tema; una hecha para los dos sigue *Preferencias › Apariencia › Tema*. Elegir entonces el otro tema cambia también la paleta: a su otra mitad cuando la tiene (Alto contraste claro y Alto contraste oscuro), y si no, vuelve a Predeterminada; el selector de tema indica antes cuál. La elección se guarda en [`config.json`](../config.md) (`theme_file`).
 
 ## Tus propios temas
 
@@ -36,7 +36,7 @@ Un tema es un pequeño archivo de texto cuyo nombre termina en `.theme` o, cuand
 - en la consola: `sd:/config/pulka/themes/` (crea la carpeta: Pulka no lo hace);
 - en el simulador de escritorio: `pulka_data/themes/`, junto a `config.json`.
 
-Después vuelve a abrir *Preferencias › Paleta*: el tema aparece con su `name`. Un archivo que Pulka no puede leer en absoluto se deja fuera de la lista; una línea que no puede leer se omite. En ambos casos, lo que estaba mal (el archivo y la línea) se escribe en el registro de la sesión (`logs/sessions/` en la carpeta de datos), con un aviso cuando un texto sería difícil de leer sobre su fondo.
+Después vuelve a abrir *Preferencias › Apariencia › Paleta*: el tema aparece con su `name`. Un archivo que Pulka no puede leer en absoluto se deja fuera de la lista; una línea que no puede leer se omite. En ambos casos, lo que estaba mal (el archivo y la línea) se escribe en el registro de la sesión (`logs/sessions/` en la carpeta de datos), con un aviso cuando un texto sería difícil de leer sobre su fondo.
 
 ### El más corto
 
@@ -70,7 +70,7 @@ danger = #ff6b6b
 ```
 
 - Los colores se escriben `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb(r, g, b)` o `rgba(r, g, b, a)` (`a` de 0 a 1).
-- Las secciones `[light]` y `[dark]` contienen lo que es solo para un tema: con las dos, el archivo sigue *Preferencias › Tema*.
+- Las secciones `[light]` y `[dark]` contienen lo que es solo para un tema: con las dos, el archivo sigue *Preferencias › Apariencia › Tema*.
 - `[colors]` define cualquier color suelto por su clave (la lista está en la [guía de temas de Aurore](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#every-key)), como `cadran/text3` para el texto más discreto o `aurore/sidebar/background` para la barra lateral.
 - `counterpart = other.theme` (o una paleta, `builtin:ocean`), en un archivo hecho para un solo tema: el archivo con el otro tema, el mismo aspecto en claro o en oscuro. Elegir el otro tema cambia a él.
 - `icon = moon` es el motivo que muestra su fila en la lista de paletas: `snowflake`, `heart`, `lantern`, `blossom`, `sun`, `wave`, `leaf`, `pumpkin`, `tree`, `firework`, `gem`, `dune`, `contrast`, `moon`, `bolt`, `sparkle` (el predeterminado), o cualquier otro de los [iconos de Aurore](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#the-format).
@@ -232,13 +232,13 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-Para instalarlo: copia la carpeta `nightfall` entera en `config/pulka/themes/` de la tarjeta SD (`sd:/config/pulka/themes/nightfall/theme.theme`) y elige después *Nightfall* en *Preferencias › Paleta*. Tiene los dos temas: *Preferencias › Tema* elige la noche o el amanecer. Para empezar un tema propio, cópialo con otro nombre de carpeta, cambia su `name` y sustituye las imágenes.
+Para instalarlo: copia la carpeta `nightfall` entera en `config/pulka/themes/` de la tarjeta SD (`sd:/config/pulka/themes/nightfall/theme.theme`) y elige después *Nightfall* en *Preferencias › Apariencia › Paleta*. Tiene los dos temas: *Preferencias › Apariencia › Tema* elige la noche o el amanecer. Para empezar un tema propio, cópialo con otro nombre de carpeta, cambia su `name` y sustituye las imágenes.
 
 ## Si algo se ve mal
 
 - La paleta no aparece en la lista: comprueba que el archivo termina en `.theme`, que está en `config/pulka/themes/` de la tarjeta SD, y mira el registro de la sesión para saber qué no pudo leer Pulka.
 - Una carpeta de tema no aparece en la lista: su archivo debe llamarse `theme.theme`, justo dentro de la carpeta; una imagen que nombra y que no está allí también la deja fuera (el registro dice cuál).
 - Una imagen no se muestra: debe ser un PNG o un JPEG (no WebP) dentro de la carpeta del tema, con el nombre tal como está escrito (mayúsculas y minúsculas incluidas).
-- Sin partículas: solo se mueven con *Preferencias › Efectos visuales* en *Siempre completos*, o en *Automático* en la tele, y se pausan tras un minuto sin pulsar ningún botón.
+- Sin partículas: solo se mueven con *Preferencias › Apariencia › Efectos visuales* en *Siempre completos*, o en *Automático* en la tele, y se pausan tras un minuto sin pulsar ningún botón.
 - Un texto es difícil de leer: el registro dice qué color sobre qué fondo, y por cuánto; cambia uno de los dos.
-- Para volver a los colores propios de Pulka: *Preferencias › Paleta › Predeterminada*.
+- Para volver a los colores propios de Pulka: *Preferencias › Apariencia › Paleta › Predeterminada*.

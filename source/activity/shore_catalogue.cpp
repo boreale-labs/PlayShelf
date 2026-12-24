@@ -200,7 +200,7 @@ void ShoreCatalogue::present()
             offered.push_back({ "again", "refresh", "pulka/downloads/retry"_i18n, ui::guarded(this->alive, [this]() { this->reload(); }) });
         }
     } else {
-        offered.push_back({ "clear", "close", "pulka/filters/clear"_i18n, ui::guarded(this->alive, [this]() {
+        offered.push_back({ "clear", "restore", "pulka/filters/clear"_i18n, ui::guarded(this->alive, [this]() {
             klog::info("catalogue", "shore: filters cleared");
             choice().filter = {};
             choice().query.clear();

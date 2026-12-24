@@ -109,6 +109,7 @@ void open_all()
     std::vector<std::pair<int, const char*>> others = { { tabs::home, "eye" } };
     if (!s_named.library) others.emplace_back(tabs::library, "shelf");
     if (!s_named.catalogue) others.emplace_back(tabs::catalogue, "server");
+    others.emplace_back(tabs::connections, "globe");
     others.emplace_back(tabs::preferences, "settings");
     others.emplace_back(tabs::about, "info");
     std::vector<horizon_parts::Tab> entries;

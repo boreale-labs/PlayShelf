@@ -301,7 +301,7 @@ def take(browser, base, lang, theme, out):
         reach(page, "r", "place 'library'", "library")
         shot(page, "library")
         # The Preferences, from the menu of what is not named at the top.
-        reach(page, "plus.w10.down*2.a", "ui tab tab/preferences shown", "preferences")
+        reach(page, "plus.w10.down*3.a", "ui tab tab/preferences shown", "preferences")
         shot(page, "preferences")
         press(page, "b")
         settle(page)

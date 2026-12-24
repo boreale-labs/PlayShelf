@@ -68,7 +68,7 @@ std::string tab_id_at(int position)
     return "";
 }
 
-// Shows or hides the sidebar's lines as Preferences › Tabs in the sidebar says
+// Shows or hides the sidebar's lines as Preferences › Sidebar says
 // (config hidden_tabs, minus the ones a link opened), a separator only while a
 // tab on each side stays. Items keep their positions (tabs.hpp): nothing is removed.
 void apply_hidden(aurore::View* tab_frame)
@@ -251,7 +251,7 @@ void MainActivity::onContentAvailable()
     });
 #endif
 
-    // Preferences › Start on: that tab rather than the library; the one
+    // Preferences › At start-up: that tab rather than the library; the one
     // another Boréale homebrew's bell opened Pulka at, if any.
     int position = -1;
     if (!app::open_route().empty()) {

@@ -7,7 +7,10 @@
 #include "action/agent_manage_flow.hpp"
 #include "action/component_flow.hpp"
 #include "action/link_flow.hpp"
+#include "action/ntp_pick_flow.hpp"
+#include "action/settings_facts.hpp"
 #include "core/sim_env.h"
+#include "kit_text.hpp"
 #include "util/klog.hpp"
 
 namespace agent_setup
@@ -28,6 +31,18 @@ std::string bundle_dir()
     klog::verbose("agent", "bundle dir: {}", std::string(AURORE_ASSET("sysmodules")));
     return AURORE_ASSET("sysmodules");
 }
+
+// Under the components, what the agent does by itself: the time server it
+// measures the clock against (its agent.conf follows the choice).
+component_flow::More agent_settings()
+{
+    settings_lines::Line clock = settings_lines::value("ag_ntp", "globe", aurore::getStr("pulka/prefs/agent_ntp"), ntp_pick::current_server, [](std::function<void()> after) {
+        klog::debug("prefs", "agent time server: picker opened (now {})", ntp_pick::current_server());
+        ntp_pick::pick_server(std::move(after));
+    });
+    clock.applies = settings_facts::applies(settings_rules::Setting::AgentClock, settings_facts::agent);
+    return { .title = kit_text::str("agent/title"), .lines = { clock } };
+}
 }   // namespace
 
 void install()
@@ -47,6 +62,7 @@ void install()
     // The texts are in the entries: given again with the main screen, which a
     // change of language opens anew.
     component_flow::set({ component_flow::agent_entry(), component_flow::probe_entry() });
+    component_flow::set_more(agent_settings);
 }
 
 }   // namespace agent_setup

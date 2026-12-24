@@ -59,7 +59,7 @@
     "tour_game": "Die Seite eines Spiels: sein Hauptspiel, seine Updates und Zusatzinhalte, jedes zum Installieren.",
     "tour_download": "Alles installieren: Seine Pakete kommen in die Downloads und werden nacheinander installiert.",
     "tour_downloads": "Downloads: die Warteschlange, der Zeitstrahl jedes Spiels und wie die Pakete geladen werden.",
-    "tour_preferences": "Einstellungen: die Sprache, das Design und die Titeldatenbank.",
+    "tour_preferences": "Einstellungen: Sprache, Design, Textgröße und Downloads, jeweils auf einer kurzen Seite.",
     "tour_play": "Start: Das gewählte Spiel füllt den Himmel. Hoch und runter wechseln die Liste: zuletzt gespielt, für heute Abend, für Sie.",
     "tour_page": "Die Seite eines Spiels: wer es spielen kann, in welchen Sprachen und wie viel Platz es braucht. Haken Sie an, was installiert werden soll.",
     "tour_sled": "Downloads: Der Schlitten fährt am Ufer entlang, so weit das Spiel gekommen ist, bis zur Hütte.",
@@ -88,8 +88,9 @@
         "": "Start",
         "library": "Bibliothek",
         "catalogue": "Katalog",
+        "connections": "Verbindungen",
         "preferences": "Optionen",
-        "about": "Info"
+        "about": "Hilfe und Info"
       }
     },
     "look": {

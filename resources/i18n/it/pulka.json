@@ -6,19 +6,17 @@
     "tabs": {
         "home": "Home",
         "preferences": "Preferenze",
-        "about": "Informazioni",
+        "about": "Aiuto e info",
         "library": "Libreria",
         "catalogue": "Catalogo",
         "downloads": "Download",
-        "homebrew": "Homebrew"
+        "homebrew": "Homebrew",
+        "connections": "Connessioni"
     },
     "hints": {
         "refresh": "Aggiorna",
         "exit_again": "Premi di nuovo B per uscire",
         "exit_downloads": "Premi di nuovo B per uscire: i download verranno messi in pausa"
-    },
-    "common": {
-        "no_limit": "Nessun limite"
     },
     "library": {
         "empty_title": "Ancora nessun server della libreria",
@@ -291,14 +289,6 @@
         "start_tab": "All'avvio"
     },
     "tools": {
-        "logs_keep": "Rapporti da conservare",
-        "logs_keep_all": "Tutti",
-        "logs_keep_n": "I {} più recenti",
-        "logs_keep_days": "Elimina i rapporti dopo",
-        "logs_days_never": "Mai",
-        "logs_days_n": "{} giorni",
-        "logs_keep_mb": "Spazio per i rapporti",
-        "logs_note": "Si applica ai rapporti di diagnostica, ai file di arresto anomalo, ai log di sessione e ai link dei rapporti inviati online in {}, ciascuno per conto proprio, all'avvio e quando cambia un limite. Il più recente resta sempre.",
         "start_tab": "Scheda iniziale",
         "mode": "Modalità di avvio",
         "mode_app": "Applicazione (memoria completa)",
@@ -313,19 +303,13 @@
         "whats_new_close": "Continua",
         "credit_base": "Basato su",
         "version_newer": "{} ({} disponibile)",
-        "boreale": "Homebrew Boréale"
+        "newer": "{} disponibile"
     },
     "prefs": {
         "section_tabs": "Schede della barra laterale",
-        "tabs_note": "Home e Preferenze restano sempre. Una scheda nascosta mantiene le sue impostazioni, e una notifica che la apre la mostra fino al prossimo avvio.",
         "link_publish": "Pubblica lo stato di Pulka (agente Boréale)",
         "agent_ntp": "Server orario",
-        "effects_values": {
-            "full": "Sempre completi",
-            "auto": "Automatico: completi sulla TV",
-            "reduced": "Meno movimento"
-        },
-        "section_logs": "Registri"
+        "places": "Sezioni mostrate"
     },
     "update": {
         "title": "Aggiornamento disponibile"
@@ -346,7 +330,6 @@
     },
     "backup": {
         "title": "Backup cifrati",
-        "note": "Cifrato su questa console prima di partire: il server non può leggerlo. Con il tuo consenso, Pulka ne invia al massimo uno al giorno, se qualcosa è cambiato. Mai inclusi: i tuoi server e i loro accessi.",
         "what": "impostazioni, lista dei desideri e giochi da non suggerire",
         "newer": "Questo backup viene da una versione più recente di Pulka. Aggiorna Pulka per ripristinarlo. Non è stato cambiato nulla.",
         "newer_files": "Alcuni file di questa console vengono da una versione più recente di Pulka. Aggiorna prima Pulka.",
@@ -521,7 +504,6 @@
         "screen_off": "Spegni lo schermo",
         "screen_off_never": "Mai",
         "screen_off_minutes": "Dopo {} minuti di inattività",
-        "screen_off_note": "Durante i download, per risparmiare la batteria e il pannello OLED. Un pulsante o un tocco lo riaccende; i download continuano.",
         "screen_off_warning": "Lo schermo si spegnerà tra 10 secondi. Premi un pulsante per tenerlo acceso.",
         "connections": "Connessioni per download",
         "connections_one": "Una richiesta alla volta",
@@ -531,7 +513,6 @@
         "prefetch_off": "No",
         "prefetch_one": "Il pacchetto successivo",
         "prefetch_many": "I {} pacchetti successivi",
-        "prefetch_note": "Mentre uno si installa, sulla scheda SD: ognuno occupa il doppio della sua dimensione finché non è installato",
         "ahead": "scaricato in anticipo al {} %",
         "ahead_done": "scaricato in anticipo",
         "summary_running": "{} da installare · {}%",
@@ -597,7 +578,6 @@
         "share_failed": "Impossibile avviare"
     },
     "titledb": {
-        "section": "Database dei titoli",
         "row": "Nomi e icone",
         "none": "Non scaricato",
         "reading": "Lettura…",
@@ -960,9 +940,8 @@
         "none": "Nessuno"
     },
     "boreale": {
-        "intro": "Gli homebrew della famiglia Boréale installati su questa console: ognuno si aggiunge qui all'avvio. A su uno lo apre.",
-        "this_app": "Questa app",
-        "open_manual": "Apri {} dal menu degli homebrew."
+        "open_manual": "Apri {} dal menu degli homebrew.",
+        "others": "Altri homebrew Boréale"
     },
     "homebrew": {
         "no_server": "Associa prima un server (Catalogo) per vedere i suoi homebrew.",
@@ -1064,7 +1043,7 @@
         "downgraded": "{} lo ha già, ma l'avevi fissata con un certificato e ora risponde senza cifratura. Forse un altro dispositivo si spaccia per lei.",
         "unprotected": "{} lo ha già, ma la sua connessione non è cifrata: nulla prova di quale console si tratti.",
         "no_uid": "Non dice chi è, quindi non si può fissare.",
-        "compare": "Confronta l'impronta con quella che l'altra console mostra in Preferenze › Download.",
+        "compare": "Confronta l'impronta con quella che l'altra console mostra in Connessioni › Scambio con altre console.",
         "fallback": "Se rifiuti, il file arriva dal server.",
         "key_now": "Impronta mostrata ora",
         "key_before": "Impronta fissata",
@@ -1156,5 +1135,75 @@
         "update_short": "Aggiorna",
         "complete_short": "Completa",
         "on_its_way": "In arrivo"
+    },
+    "connections": {
+        "games": "Informazioni sui giochi",
+        "broker": "Connessione al broker",
+        "home_assistant": "Home Assistant"
+    },
+    "help": {
+        "places": {
+            "what": "Home e Preferenze restano sempre. Una sezione nascosta mantiene le sue impostazioni, e una notifica che la apre la mostra comunque."
+        },
+        "connections": {
+            "what": "Quanti pezzi di un pacchetto vengono chiesti insieme al tuo server.",
+            "advice": "4 va bene per la maggior parte dei server. Prova di più se il server è lontano o lento a rispondere, e 1 se non regge più richieste insieme.",
+            "limits": "Aperto dall'album (modalità applet), Pulka ne usa al massimo 2: la console gli lascia poca memoria."
+        },
+        "prefetch": {
+            "what": "Mentre un pacchetto si installa, i successivi si scaricano già: la coda finisce prima.",
+            "limits": "Attendono sulla scheda SD: ognuno occupa il doppio della sua dimensione finché non è installato. Quello che non ci sta non viene scaricato in anticipo."
+        },
+        "saves_before_update": {
+            "what": "Prima di installare un aggiornamento, i salvataggi di quel gioco vengono copiati sulla scheda SD, per ogni utente della console.",
+            "limits": "Vengono conservate le ultime 3 copie di ogni utente."
+        },
+        "sd_launcher": {
+            "what": "Un pacchetto NUP non si installa: lo avvia un launcher che hai messo sulla scheda SD. Se attivo, il Catalogo propone questi pacchetti e Pulka li mette nella cartella indicata sotto.",
+            "limits": "Pulka non include alcun launcher."
+        },
+        "deposit": {
+            "what": "Dove vanno i pacchetti NUP sulla scheda SD. Scegli la cartella che il tuo launcher legge.",
+            "limits": "I giochi già messi restano dove sono."
+        },
+        "nup_split": {
+            "what": "Una scheda FAT32 non accetta file da 4 GB o più. Un pacchetto più grande viene allora scritto in più parti, che i launcher leggono come una sola.",
+            "advice": "Lascia la scelta automatica: Pulka controlla di che tipo è la scheda."
+        },
+        "compression": {
+            "what": "Aggiunge una riga al menu di un gioco, nella schermata dell'archiviazione, per ricostruire il gioco installato più piccolo. Resta giocabile.",
+            "limits": "Sperimentale. Solo per i giochi sulla scheda SD e su una console con le patch di firma (sys-patch)."
+        },
+        "share_files": {
+            "what": "Gli homebrew che questa console ha ricevuto dal tuo server vengono offerti alle altre console della tua rete, che possono prenderli qui invece di scaricarli di nuovo.",
+            "limits": "Mai i tuoi giochi, e solo alle console collegate allo stesso server. Se disattivato, questa console non risponde a nessuno."
+        },
+        "nlib_api": {
+            "what": "Nlib API è un servizio pubblico su Internet. Pulka gli chiede le icone che i tuoi server e il database dei titoli non hanno, e la pagina dei giochi: descrizione, banner, schermate.",
+            "limits": "Riceve l'indirizzo IP della console e l'identificativo dei giochi mostrati."
+        },
+        "atlas": {
+            "what": "Le classifiche, i suggerimenti della Home, i giochi simili e i voti della critica vengono da Atlas, i dati aperti di Boréale sui giochi.",
+            "practice": "Una volta al giorno si leggono gli stessi file per tutti: non si dice nulla dei tuoi giochi. Se disattivato, si usano quelli inclusi in Pulka e non si chiede alcuna immagine."
+        },
+        "atlas_pictures": {
+            "what": "L'immagine larga della pagina di un gioco, e alcune copertine, quando nient'altro le ha. Sono di IGDB e passano da wsrv.nl, un servizio di immagini nell'Unione europea."
+        },
+        "link_publish": {
+            "what": "I download e lo spazio libero di questa console appaiono in Home Assistant. Ci arrivano tramite l'agente Boréale e poi il tuo broker.",
+            "practice": "Se disattivato, Pulka non dice nulla all'agente. Gli altri homebrew non cambiano."
+        },
+        "link_agent": {
+            "what": "Lo stato di Pulka arriva a Home Assistant tramite l'agente Boréale, che non è ancora su questa console. Pulka ne ha una copia: questa riga apre la schermata che lo installa."
+        },
+        "tabs": {
+            "what": "Home e Preferenze restano sempre. Una scheda nascosta mantiene le sue impostazioni, e una notifica che la apre la mostra fino al prossimo avvio."
+        },
+        "screen_off": {
+            "what": "Durante i download, per risparmiare la batteria e il pannello OLED. Un pulsante o un tocco lo riaccende; i download continuano."
+        },
+        "backups": {
+            "what": "Cifrato su questa console prima di partire: il server non può leggerlo. Con il tuo consenso, Pulka ne invia al massimo uno al giorno, se qualcosa è cambiato. Mai inclusi: i tuoi server e i loro accessi."
+        }
     }
 }

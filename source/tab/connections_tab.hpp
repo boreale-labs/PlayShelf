@@ -1,0 +1,54 @@
+// ConnectionsTab — what Pulka talks to, a line each, its state at the end: the
+// account on the servers signed in to, what is shared with them and Pulka's own
+// encrypted backups (each there only with a server that has it), the other
+// consoles (activity/console_exchange), where the games' names and pictures
+// come from (activity/game_info_screens), Home Assistant, the components
+// (boreale-kit's screen: the Boréale agent), and the other Boréale homebrews on
+// the console, each with its version; Ⓐ on one closes Pulka and starts it
+// (hbloader's next load), or says to open it from the homebrew menu when it
+// cannot be started from here (an applet, no .nro known).
+// Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#pragma once
+
+#include <aurore/cadran/ui/cadran_list.hpp>
+#include <string>
+#include <vector>
+
+#include "action/boreale_apps_logic.hpp"
+#include "tab/tab_base.hpp"
+#include "view/settings_rows.hpp"
+
+class ConnectionsTab : public TabBase
+{
+  public:
+    ConnectionsTab();
+    ~ConnectionsTab() override;
+    static aurore::View* create();
+
+  protected:
+    void refresh() override;
+
+  private:
+    // What a line says of a server's service, read once for all of them.
+    struct Service
+    {
+        bool        offered = false;
+        bool        again   = false;   // to be signed in to again
+        std::string text{};
+    };
+    void                  read();
+    settings_lines::Lines menu();
+    settings_lines::Line  service(const char* row, const char* icon, const std::string& title, const Service& state, std::function<void()> open);
+
+    std::string                          accounts;   // the servers signed in to
+    Service                              sharing;
+    Service                              backups;
+    std::string                          components;
+    bool                                 components_todo = false;
+    std::vector<boreale_apps_logic::App> others;     // without Pulka
+
+    cadran::List        list;
+    settings_rows::Rows rows;
+    int                 component_listener = 0;
+    int                 titledb_listener   = 0;
+};

@@ -13,8 +13,8 @@ Sie brauchen einen MQTT-Broker (die Mosquitto-App von Home Assistant genügt), d
 
 ## Von Pulka aus einrichten
 
-1. **Optionen › Home-Assistant-Verbindung**: Schalten Sie *Mit dem Broker verbinden* ein und geben Sie die Adresse und den Port des Brokers an, *Sichere Verbindung (TLS)*, wenn er eine nutzt, und den Benutzer und das Passwort, die er erwartet. Diese Einstellungen sind geteilt: PlayGuard und der Agent lesen dieselbe Datei (`sd:/config/boreale/link.conf`), sodass Sie sie nur einmal festlegen.
-2. **Optionen › Boréale-Agent**, dann noch einmal **Boréale-Agent**: Wählen Sie **Installieren**. Pulka bringt eine Kopie des Agenten mit, legt sie auf die SD-Karte, startet sie und prüft, dass sie antwortet; antwortet der neue nicht, wird der vorherige wieder eingesetzt. **Mit der Konsole starten** hält ihn nach einem Neustart am Laufen.
+1. **Verbindungen › Home Assistant › Verbindung zum Broker**: Schalten Sie *Mit dem Broker verbinden* ein und geben Sie die Adresse und den Port des Brokers an, *Sichere Verbindung (TLS)*, wenn er eine nutzt, und den Benutzer und das Passwort, die er erwartet. Diese Einstellungen sind geteilt: PlayGuard und der Agent lesen dieselbe Datei (`sd:/config/boreale/link.conf`), sodass Sie sie nur einmal festlegen.
+2. **Verbindungen › Komponenten**, dann noch einmal **Boréale-Agent**: Wählen Sie **Installieren**. Pulka bringt eine Kopie des Agenten mit, legt sie auf die SD-Karte, startet sie und prüft, dass sie antwortet; antwortet der neue nicht, wird der vorherige wieder eingesetzt. **Mit der Konsole starten** hält ihn nach einem Neustart am Laufen.
 3. Fügen Sie in Home Assistant die Boréale-Integration hinzu: Sie findet die Konsole von allein auf dem Broker.
 
 Dieselbe Seite bietet später **Aktualisieren** an, wenn ein neuerer Agent erschienen ist, **Jetzt anhalten** oder **Jetzt starten**, **Zurück zur vorherigen Version** und **Entfernen**. Beim Stoppen oder Aktualisieren verlässt der Agent den Broker sauber, sodass Home Assistant die Konsole offline gehen sieht, statt auf ein Timeout zu warten.
@@ -27,7 +27,7 @@ Der Agent, der mit einem Entwicklungs-Build von Pulka kommt, kann aus einem Comm
 
 ## Den Status von Pulka veröffentlichen
 
-*Optionen › Status von Pulka veröffentlichen (Boréale-Agent)* entscheidet, ob Pulka überhaupt mit dem Agenten spricht. Aus, bleibt es stumm: keine Downloads, kein freier Platz, keine Schaltfläche, und seine Entitäten werden nicht verfügbar. Der Agent und die anderen Homebrews sind nicht betroffen.
+*Verbindungen › Home Assistant › Status von Pulka veröffentlichen (Boréale-Agent)* entscheidet, ob Pulka überhaupt mit dem Agenten spricht. Aus, bleibt es stumm: keine Downloads, kein freier Platz, keine Schaltfläche, und seine Entitäten werden nicht verfügbar. Der Agent und die anderen Homebrews sind nicht betroffen.
 
 ## Gut zu wissen
 

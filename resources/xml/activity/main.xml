@@ -32,6 +32,10 @@
 
         <aurore:Separator/>
 
+        <aurore:Tab label="@i18n/pulka/tabs/connections">
+            <ConnectionsTab/>
+        </aurore:Tab>
+
         <aurore:Tab label="@i18n/pulka/tabs/preferences">
             <PreferencesTab/>
         </aurore:Tab>

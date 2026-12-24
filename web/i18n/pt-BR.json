@@ -59,7 +59,7 @@
     "tour_game": "A página de um jogo: o jogo base, as atualizações e os DLCs, cada um para instalar.",
     "tour_download": "Instalar tudo: os pacotes vão para os downloads e são instalados um depois do outro.",
     "tour_downloads": "Downloads: a fila, a linha do tempo de cada jogo e como os pacotes são baixados.",
-    "tour_preferences": "Preferências: o idioma, o tema e o banco de dados de títulos.",
+    "tour_preferences": "Preferências: o idioma, o tema, o tamanho do texto e os downloads, cada um em uma tela curta.",
     "tour_play": "Início: o jogo escolhido preenche o céu. Para cima e para baixo trocam a lista: jogados há pouco, para hoje à noite, para você.",
     "tour_page": "A página de um jogo: quem pode jogar, em quais idiomas e o espaço que ocupa. Marque o que instalar.",
     "tour_sled": "Downloads: o trenó avança pela margem conforme o jogo chega, até a cabana.",
@@ -88,8 +88,9 @@
         "": "Início",
         "library": "Biblioteca",
         "catalogue": "Catálogo",
+        "connections": "Conexões",
         "preferences": "Preferências",
-        "about": "Sobre"
+        "about": "Ajuda e sobre"
       }
     },
     "look": {

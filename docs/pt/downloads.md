@@ -30,7 +30,7 @@ Um conteúdo que não está assinado pela Nintendo pára o seu pacote: pode ter 
 
 ## Instalar a partir de um URL
 
-*Sobre › Programador › Instalar a partir de um URL* instala um pacote a partir de um endereço HTTPS em segundo plano: nenhum diálogo bloqueia o ecrã, o seletor no cabeçalho mostra *A instalar nome · 34 %* com o resumo das transferências, e um aviso diz quando termina ou falha. Escolha de novo a mesma entrada para cancelar (nada dela fica na consola). Uma instalação de cada vez: a fila das transferências espera por ela, e é recusada enquanto uma transferência está a ser instalada.
+*Ajuda e sobre › Programador › Instalar a partir de um URL* instala um pacote a partir de um endereço HTTPS em segundo plano: nenhum diálogo bloqueia o ecrã, o seletor no cabeçalho mostra *A instalar nome · 34 %* com o resumo das transferências, e um aviso diz quando termina ou falha. Escolha de novo a mesma entrada para cancelar (nada dela fica na consola). Uma instalação de cada vez: a fila das transferências espera por ela, e é recusada enquanto uma transferência está a ser instalada.
 
 ## Pacotes NUP
 
@@ -47,7 +47,7 @@ Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launcher
 
 Sob a fila, e em [`config.json`](../config.md):
 
-- A consola nunca entra em suspensão sozinha durante as transferências (nada a definir). *Preferências › Manter a consola acordada* mantém-na acordada enquanto o Pulka estiver aberto. Com *Luz dos comandos*, a luz HOME de um Joy-Con direito ou de um Pro Controller pulsa durante uma transferência e pisca quando uma falhou, até abrir este ecrã; com *Resposta háptica*, o comando vibra quando uma transferência termina ou falha.
+- A consola nunca entra em suspensão sozinha durante as transferências (nada a definir). *Preferências › Comandos e suspensão › Manter a consola acordada* mantém-na acordada enquanto o Pulka estiver aberto. Com *Luz dos comandos*, a luz HOME de um Joy-Con direito ou de um Pro Controller pulsa durante uma transferência e pisca quando uma falhou, até abrir este ecrã; com *Resposta háptica*, o comando vibra quando uma transferência termina ou falha.
 - **Partilhar homebrews com a rede** (desativado por predefinição): veja [Servidores › Homebrew](servers.md#homebrew).
 - **Ligações por transferência**, de 1 a 8 (4 por predefinição): quantos blocos de um pacote (de 2 a 8 MB cada, conforme a velocidade real e a memória livre da consola) são obtidos ao mesmo tempo de um servidor de biblioteca. São instalados por ordem, à medida que chegam, e um bloco interrompido continua onde parou. Quando a rede ou o servidor não acompanham, o Pulka abre menos ligações e depois volta à sua definição. Iniciado a partir do álbum, abre duas no máximo. Uma instalação a partir de um URL e a transferência de um pacote NUP abrem o mesmo número e continuam com uma só quando um pedido falha.
 - **Transferir antecipadamente**: enquanto um pacote é instalado, o seguinte ou os dois seguintes são obtidos para o cartão SD, quando este tem espaço para eles e para a sua instalação; a sua instalação começa então a partir do ficheiro. Cada um ocupa o dobro do seu tamanho no cartão SD até ser instalado (desativado por predefinição).

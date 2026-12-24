@@ -33,7 +33,7 @@ class MainActivity : public aurore::Activity
     // with id `row` when given and shown, else its first one.
     void open_tab(int position, const std::string& row = "");
 
-    // Preferences › Tabs in the sidebar: shows or hides the sidebar's tabs as
+    // Preferences › Sidebar: shows or hides the sidebar's tabs as
     // config hidden_tabs says, at once; nothing when no main screen is open.
     static void apply_hidden_tabs();
 

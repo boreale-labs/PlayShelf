@@ -6,19 +6,17 @@
     "tabs": {
         "home": "首頁",
         "preferences": "偏好設定",
-        "about": "關於",
+        "about": "說明與關於",
         "library": "遊戲庫",
         "catalogue": "目錄",
         "downloads": "下載",
-        "homebrew": "自製軟體"
+        "homebrew": "自製軟體",
+        "connections": "連線"
     },
     "hints": {
         "refresh": "重新整理",
         "exit_again": "再按一次B即可結束",
         "exit_downloads": "再按一次 B 結束：下載將會暫停"
-    },
-    "common": {
-        "no_limit": "無限制"
     },
     "library": {
         "empty_title": "還沒有遊戲庫伺服器",
@@ -291,14 +289,6 @@
         "start_tab": "啟動時顯示"
     },
     "tools": {
-        "logs_keep": "保留報告數",
-        "logs_keep_all": "全部",
-        "logs_keep_n": "最新 {} 份",
-        "logs_keep_days": "報告刪除期限",
-        "logs_days_never": "從不",
-        "logs_days_n": "{} 天",
-        "logs_keep_mb": "報告佔用空間",
-        "logs_note": "適用於 {} 中的診斷報告、當機檔案、工作階段記錄和線上傳送的報告連結，各自分別計算，在啟動時和變更限制時執行。最新的一份一律保留。",
         "start_tab": "啟動時顯示",
         "mode": "啟動模式",
         "mode_app": "應用程式（完整記憶體）",
@@ -313,19 +303,13 @@
         "whats_new_close": "繼續",
         "credit_base": "基於",
         "version_newer": "{}（{} 可用）",
-        "boreale": "Boréale 自製軟體"
+        "newer": "{} 已發布"
     },
     "prefs": {
         "section_tabs": "側邊欄分頁",
-        "tabs_note": "「首頁」和「偏好設定」一律顯示。隱藏的分頁會保留其設定；通知開啟它時，會顯示到下次啟動為止。",
         "link_publish": "發佈 Pulka 的狀態（Boréale 代理程式）",
         "agent_ntp": "時間伺服器",
-        "effects_values": {
-            "full": "始終完整",
-            "auto": "自動：電視上完整",
-            "reduced": "減少動態效果"
-        },
-        "section_logs": "記錄檔"
+        "places": "顯示的欄目"
     },
     "update": {
         "title": "有可用更新"
@@ -346,7 +330,6 @@
     },
     "backup": {
         "title": "加密備份",
-        "note": "傳送前先在此主機上加密：伺服器無法讀取。你同意後，Pulka 每天最多傳送一份，且僅在內容有變更時傳送。其中絕不包含你的伺服器及其存取權限。",
         "what": "設定、願望清單和不推薦的遊戲",
         "newer": "此備份由較新版本的 Pulka 產生。請更新 Pulka 後再還原。未作任何變更。",
         "newer_files": "此主機上有較新版本 Pulka 的檔案。請先更新 Pulka。",
@@ -521,7 +504,6 @@
         "screen_off": "關閉螢幕",
         "screen_off_never": "永不",
         "screen_off_minutes": "{} 分鐘無操作後",
-        "screen_off_note": "在下載期間關閉，以節省電量並保護 OLED 螢幕。按任意按鈕或觸碰螢幕即可重新點亮；下載會繼續進行。",
         "screen_off_warning": "螢幕將在 10 秒後關閉。按任意按鈕可保持點亮。",
         "connections": "每個下載的連線數",
         "connections_one": "一次一個請求",
@@ -531,7 +513,6 @@
         "prefetch_off": "關",
         "prefetch_one": "下一個軟體包",
         "prefetch_many": "接下來的 {} 個軟體包",
-        "prefetch_note": "在安裝其中一個時下載到 SD 卡：安裝完成前，每個會佔用兩倍於其大小的空間",
         "ahead": "已預先下載 {}%",
         "ahead_done": "已預先下載",
         "summary_running": "待安裝 {} 個 · {}%",
@@ -597,7 +578,6 @@
         "share_failed": "無法啟動"
     },
     "titledb": {
-        "section": "遊戲資訊資料庫",
         "row": "名稱和圖示",
         "none": "未下載",
         "reading": "正在讀取…",
@@ -960,9 +940,8 @@
         "none": "無"
     },
     "boreale": {
-        "intro": "此主機上安裝的 Boréale 家族自製軟體：每個軟體啟動時會把自己加到這裡。在其中一個上按 A 即可開啟。",
-        "this_app": "本應用程式",
-        "open_manual": "請從自製軟體選單開啟 {}。"
+        "open_manual": "請從自製軟體選單開啟 {}。",
+        "others": "其他 Boréale 自製軟體"
     },
     "homebrew": {
         "no_server": "請先配對伺服器(目錄),才能查看其自製軟體。",
@@ -1064,7 +1043,7 @@
         "downgraded": "{} 已有此檔案，但你固定它時有憑證，現在它的回應卻未加密。可能有其他裝置在冒充它。",
         "unprotected": "{} 已有此檔案，但其連線未加密：無法證明它是哪台主機。",
         "no_uid": "它沒有說明自己的身分，因此無法固定。",
-        "compare": "請與另一台主機在「偏好設定 › 下載」中顯示的指紋進行比對。",
+        "compare": "請與另一台主機在「連線 › 與其他主機交換」中顯示的指紋進行比對。",
         "fallback": "如果拒絕，檔案將從伺服器取得。",
         "key_now": "目前出示的指紋",
         "key_before": "你固定的指紋",
@@ -1156,5 +1135,75 @@
         "update_short": "更新",
         "complete_short": "補齊",
         "on_its_way": "取得中"
+    },
+    "connections": {
+        "games": "遊戲資訊",
+        "broker": "與代理伺服器（Broker）的連線",
+        "home_assistant": "Home Assistant"
+    },
+    "help": {
+        "places": {
+            "what": "「首頁」和「偏好設定」一律顯示。隱藏的欄目會保留其設定；通知開啟它時仍會顯示。"
+        },
+        "connections": {
+            "what": "從你的伺服器同時取得一個安裝包的幾個分段。",
+            "advice": "4 適合大多數伺服器。伺服器較遠或回應較慢時可以調高；如果它難以應付多個請求，請選 1。",
+            "limits": "從相簿開啟時（小程式模式），主機留給 Pulka 的記憶體很少，最多使用 2 個。"
+        },
+        "prefetch": {
+            "what": "安裝一個安裝包時，接下來的已經開始下載，佇列會更早完成。",
+            "limits": "它們存放在 SD 卡上：安裝完成前，每個佔用其大小兩倍的空間。放不下的不會預先下載。"
+        },
+        "saves_before_update": {
+            "what": "安裝更新前，會把主機上每位使用者的該遊戲存檔複製到 SD 卡。",
+            "limits": "每位使用者保留最近 3 份副本。"
+        },
+        "sd_launcher": {
+            "what": "NUP 套件不會被安裝，而是由你放在 SD 卡上的啟動器執行。開啟後，目錄會提供這些套件，Pulka 會把它們放到下方所示的資料夾。",
+            "limits": "Pulka 不附帶啟動器。"
+        },
+        "deposit": {
+            "what": "NUP 套件在 SD 卡上的存放位置。請選擇你的啟動器讀取的資料夾。",
+            "limits": "之前放入的遊戲會留在原處。"
+        },
+        "nup_split": {
+            "what": "FAT32 卡無法存放 4 GB 或更大的檔案。更大的套件會分成幾部分寫入，啟動器會把它們當作一個檔案讀取。",
+            "advice": "建議保留自動選項：Pulka 會檢查卡的類型。"
+        },
+        "compression": {
+            "what": "在儲存空間畫面的遊戲選單中增加一項，把已安裝的遊戲重建得更小，仍可正常遊玩。",
+            "limits": "實驗性功能。僅適用於 SD 卡上的遊戲，且主機需要簽章修補（sys-patch）。"
+        },
+        "share_files": {
+            "what": "把本機從你的伺服器取得的自製軟體提供給網路中的其他主機，它們可以直接從這裡取得，無需重新下載。",
+            "limits": "絕不包括你的遊戲，且只提供給連線到同一伺服器的主機。關閉後，本機不會回應任何主機。"
+        },
+        "nlib_api": {
+            "what": "Nlib API 是網際網路上的公共服務。Pulka 向它取得你的伺服器和遊戲資訊資料庫中沒有的圖示，以及遊戲頁面：簡介、橫幅、截圖。",
+            "limits": "它會收到主機的 IP 位址和所顯示遊戲的識別碼。"
+        },
+        "atlas": {
+            "what": "排行榜、首頁推薦、相似遊戲和媒體評分來自 Atlas，即 Boréale 的開放遊戲資料。",
+            "practice": "每天讀取一次對所有人都相同的檔案，不會透露你的遊戲。關閉後使用 Pulka 自帶的檔案，也不會請求任何圖片。"
+        },
+        "atlas_pictures": {
+            "what": "當其他來源沒有圖片時，用於遊戲頁面的寬圖和部分封面。圖片來自 IGDB，經由歐盟的圖片服務 wsrv.nl 取得。"
+        },
+        "link_publish": {
+            "what": "本機的下載情況和剩餘空間會顯示在 Home Assistant 中，依序透過 Boréale 代理程式和你的 broker 傳送。",
+            "practice": "關閉後，Pulka 不會向代理程式傳送任何內容。其他自製軟體不受影響。"
+        },
+        "link_agent": {
+            "what": "Pulka 的狀態透過 Boréale 代理程式傳到 Home Assistant，而本機尚未安裝它。Pulka 自帶一份副本：此項會開啟安裝它的畫面。"
+        },
+        "tabs": {
+            "what": "「首頁」和「偏好設定」一律顯示。隱藏的分頁會保留其設定；通知開啟它時，會顯示到下次啟動為止。"
+        },
+        "screen_off": {
+            "what": "在下載期間關閉，以節省電量並保護 OLED 螢幕。按任意按鈕或觸碰螢幕即可重新點亮；下載會繼續進行。"
+        },
+        "backups": {
+            "what": "傳送前先在此主機上加密：伺服器無法讀取。你同意後，Pulka 每天最多傳送一份，且僅在內容有變更時傳送。其中絕不包含你的伺服器及其存取權限。"
+        }
     }
 }

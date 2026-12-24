@@ -35,11 +35,11 @@ The package says why, with what to do: see [When a download stops](downloads.md#
 
 ## Names or icons are missing
 
-A game known only by its file name takes its name and icon from the title database: *Preferences › Title database › Download*, then **Update now** from time to time. A source that fails says so under *Sources*, with the reason. An icon still missing comes from Nlib API when the console is online and *Icons and game pages from Nlib API* is on; a game it does not know is asked again only once Pulka restarts. A source whose version is a date more than 45 days old says *not updated for N days* on its line: it has stopped publishing, so games released since are missing its names (update does not help; Nlib API or the server's own names fill in).
+A game known only by its file name takes its name and icon from the title database: *Connections › Game information › Names and icons › Download*, then **Update now** from time to time. A source that fails says so under *Sources*, with the reason. An icon still missing comes from Nlib API when the console is online and *Icons and game pages from Nlib API* is on; a game it does not know is asked again only once Pulka restarts. A source whose version is a date more than 45 days old says *not updated for N days* on its line: it has stopped publishing, so games released since are missing its names (update does not help; Nlib API or the server's own names fill in).
 
 ## Sending a report
 
-*About › Help & diagnostics*:
+*Help and about › Help & diagnostics*:
 
 - **Export a diagnostic report** saves one to the SD card, to attach to a bug report. It never contains the console's serial number. Nor the addresses of your servers: a mark stands for each (`<server-1>`, `<server-2>`…), in the journal you share too.
 - **Send a report…** puts it in a secret gist of your GitHub account and shows its link with a QR code.
@@ -49,7 +49,7 @@ A crash is saved as a crash file, which the next start says and offers to send.
 
 ## The journal
 
-*Preferences › Logs* sets what Pulka writes down while it runs, in one file per start under `logs/sessions/` on the SD card:
+*Help and about › Logs and reports* sets what Pulka writes down while it runs, in one file per start under `logs/sessions/` on the SD card:
 
 - **Level recorded**: *Error*, *Warning* and *Info* (the default) are always offered. *Debug* (the steps, with their durations and codes) and *Verbose* (every exchange and value) appear with developer mode on; turning developer mode off brings the level back to *Info*. A bug report with Debug is far easier to read.
 - **Size of a journal file** (256 KB to 2 MB) and **Older files kept** (1 to 10): a file that reaches its size is closed and a new one starts, the older ones beyond the number kept are deleted.

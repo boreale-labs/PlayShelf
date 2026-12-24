@@ -30,7 +30,7 @@ Un contenuto non firmato da Nintendo ferma il suo pacchetto: potrebbe essere sta
 
 ## Installare da un URL
 
-*Informazioni › Sviluppatore › Installa da un URL* installa un pacchetto da un indirizzo HTTPS in background: nessuna finestra blocca lo schermo, la pillola nell'intestazione mostra *Installazione di nome · 34 %* insieme al riepilogo dei download, e una notifica dice quando è finita o non è riuscita. Scegli di nuovo la stessa voce per annullarla (sulla console non ne resta nulla). Una sola installazione alla volta: la coda dei download la aspetta, e viene rifiutata mentre un download si installa.
+*Aiuto e info › Sviluppatore › Installa da un URL* installa un pacchetto da un indirizzo HTTPS in background: nessuna finestra blocca lo schermo, la pillola nell'intestazione mostra *Installazione di nome · 34 %* insieme al riepilogo dei download, e una notifica dice quando è finita o non è riuscita. Scegli di nuovo la stessa voce per annullarla (sulla console non ne resta nulla). Una sola installazione alla volta: la coda dei download la aspetta, e viene rifiutata mentre un download si installa.
 
 ## Pacchetti NUP
 
@@ -47,7 +47,7 @@ Un server può offrire un gioco come pacchetto **NUP**, il formato letto dai lau
 
 Sotto la coda, e in [`config.json`](../config.md):
 
-- La console non va mai in sospensione da sola durante i download (nulla da impostare). *Preferenze › Tieni la console sveglia* la tiene sveglia finché Pulka è in esecuzione. Con *Preferenze › Luce dei controller*, la luce HOME di un Joy-Con destro o di un Pro Controller pulsa durante un download e lampeggia se è fallito, finché non apri questa schermata; con *Feedback aptico*, il controller vibra quando un download finisce o fallisce.
+- La console non va mai in sospensione da sola durante i download (nulla da impostare). *Preferenze › Controller e riposo › Tieni la console sveglia* la tiene sveglia finché Pulka è in esecuzione. Con *Preferenze › Controller e riposo › Luce dei controller*, la luce HOME di un Joy-Con destro o di un Pro Controller pulsa durante un download e lampeggia se è fallito, finché non apri questa schermata; con *Feedback aptico*, il controller vibra quando un download finisce o fallisce.
 - **Condividi gli homebrew con la rete** (disattivato in modo predefinito): vedi [Server › Homebrew](servers.md#homebrew).
 - **Connessioni per download**, da 1 a 8 (4 in modo predefinito): quanti blocchi di un pacchetto (da 2 a 8 MB ciascuno, in base alla velocità reale e alla memoria libera della console) sono scaricati contemporaneamente da un server della libreria. Sono installati in ordine, man mano che arrivano, e un blocco interrotto riprende da dove si era fermato. Quando la rete o il server non tengono il passo, Pulka apre meno connessioni, poi torna alla sua impostazione. Avviato dall'album, ne apre al massimo due. Un'installazione da un URL e il download di un pacchetto NUP ne aprono altrettante e continuano con una sola quando una richiesta fallisce.
 - **Scarica in anticipo**: mentre un pacchetto si installa, il successivo o i due successivi vengono scaricati sulla scheda SD, quando c'è spazio per loro e per la loro installazione; la loro installazione parte poi dal file. Ognuno occupa il doppio della sua dimensione sulla scheda SD finché non è installato (disattivato in modo predefinito).

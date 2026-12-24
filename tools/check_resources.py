@@ -224,6 +224,9 @@ def check_key(key, where):
         if not any(p.startswith(prefix.replace("pulka/", "", 1)) for p in prefixes):
             errors.append(f"{where}: no key under prefix {key}")
         return
+    if re.fullmatch(r"pulka/help/\w+", key):   # a setting's help: the base of its texts (DYNAMIC_KEYS)
+        used_prefixes.add("help/")
+        return
     used_exact.add(key.replace("pulka/", "", 1))
     if key.replace("pulka/", "", 1) not in en_keys:
         errors.append(f"{where}: unknown i18n key {key}")
@@ -311,6 +314,17 @@ def numbers(n):
     return [str(i) for i in range(n)]
 
 
+def help_suffixes():
+    """help/<setting>/<part>: a setting the code gives a help to
+    (boreale-kit's view/setting_help) has its "what", and those of the other
+    parts en-US has something to say in."""
+    out = []
+    for path in sorted(code_glob("*.cpp")):
+        for name in re.findall(r'"pulka/help/(\w+)"', read(path)):
+            out += [f"{name}/what"] + [f"{name}/{p}" for p in ("practice", "advice", "limits") if f"help/{name}/{p}" in en_keys]
+    return out
+
+
 # Every prefix a key is built under at runtime, with the values the code can
 # put after it: from the code's own list where there is one, else written
 # out here, next to where the code counts them. A new prefix, or a value the
@@ -322,7 +336,7 @@ DYNAMIC_KEYS = {
     # The code's lists (the days, months, languages, themes and text sizes
     # are Aurore's Cadran's, in its own cadran.json).
     "tabs/": array_of("source/util/config.hpp", "START_TABS"),
-    "prefs/effects_values/": array_of(PREFS_HPP, "EFFECTS"),
+    "help/": help_suffixes(),
     "library/sort_values/": array_of("source/tab/shelf_choice.cpp", "CATALOGUE_WORDS") + array_of("source/tab/shelf_choice.cpp", "HOMEBREW_WORDS"),
     "logs/level_values/": array_of("source/util/config.hpp", "LOG_LEVELS"),
     "logs/detail_values/": array_of("source/util/config.hpp", "LOG_LEVELS"),

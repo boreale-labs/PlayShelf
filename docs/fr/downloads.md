@@ -61,7 +61,7 @@ Un contenu qui n'est pas signé par Nintendo arrête son paquet : il a peut-êtr
 
 ## Installer depuis une URL
 
-*À propos › Développeur › Installer depuis une URL* installe un paquet depuis une adresse HTTPS en arrière-plan : aucune fenêtre ne bloque l'écran, la pastille de l'en-tête affiche *Installation de nom · 34 %* avec le résumé des téléchargements, et une notification dit quand c'est fini ou en échec. Rouvrir la même entrée l'annule (rien n'en reste sur la console). Une seule installation à la fois : la file de téléchargements l'attend, et l'entrée est refusée tant qu'un téléchargement s'installe.
+*Aide et à propos › Développeur › Installer depuis une URL* installe un paquet depuis une adresse HTTPS en arrière-plan : aucune fenêtre ne bloque l'écran, la pastille de l'en-tête affiche *Installation de nom · 34 %* avec le résumé des téléchargements, et une notification dit quand c'est fini ou en échec. Rouvrir la même entrée l'annule (rien n'en reste sur la console). Une seule installation à la fois : la file de téléchargements l'attend, et l'entrée est refusée tant qu'un téléchargement s'installe.
 
 ## Les paquets NUP
 
@@ -78,7 +78,7 @@ Un serveur peut proposer un jeu en paquet **NUP**, le format que lisent les laun
 
 Sous la file, et dans [`config.json`](../config.md) :
 
-- La console ne se met jamais en veille d'elle-même pendant les téléchargements (rien à régler). *Préférences › Garder la console éveillée* la garde éveillée tant que Pulka tourne. Avec *Préférences › Lumière des manettes*, la lumière HOME d'un Joy-Con droit ou d'une manette Pro pulse pendant un téléchargement et clignote quand il a échoué, jusqu'à ce que vous ouvriez cet écran ; avec *Retour haptique*, la manette vibre quand un téléchargement se termine ou échoue.
+- La console ne se met jamais en veille d'elle-même pendant les téléchargements (rien à régler). *Préférences › Manettes et veille › Garder la console éveillée* la garde éveillée tant que Pulka tourne. Avec *Préférences › Manettes et veille › Lumière des manettes*, la lumière HOME d'un Joy-Con droit ou d'une manette Pro pulse pendant un téléchargement et clignote quand il a échoué, jusqu'à ce que vous ouvriez cet écran ; avec *Retour haptique*, la manette vibre quand un téléchargement se termine ou échoue.
 - **Partager les homebrews avec le réseau** (désactivé par défaut) : voir [Serveurs › Homebrews](servers.md#homebrews).
 - **Connexions par téléchargement**, de 1 à 8 (4 par défaut) : combien de morceaux d'un paquet (de 2 à 8 Mo chacun, selon la vitesse réelle et la mémoire libre de la console) sont récupérés à la fois sur un serveur de bibliothèque. Ils sont installés dans l'ordre, à mesure qu'ils arrivent, et un morceau coupé reprend là où il s'était arrêté. Quand le réseau ou le serveur ne suit pas, Pulka ouvre moins de connexions, puis revient à votre réglage. Lancé depuis l'album, il en ouvre deux au plus. Une installation depuis une URL et le téléchargement d'un paquet NUP en ouvrent autant, et continuent avec une seule quand une requête échoue.
 - **Télécharger à l'avance** : pendant qu'un paquet s'installe, le suivant ou les deux suivants sont récupérés sur la carte SD, quand elle a la place pour eux et pour leur installation ; leur installation part alors du fichier. Chacun occupe deux fois sa taille sur la carte SD jusqu'à son installation (désactivé par défaut).

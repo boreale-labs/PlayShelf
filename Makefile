@@ -360,6 +360,8 @@ local_backups_SRC := source/saves/local_backups.cpp tests/local_backups/test.cpp
 # What Pulka says of the entries of the notification bell: order, tab, which can be ignored.
 NOTICE_RULES := $(KIT)/util/date.cpp $(KIT)/action/notice_logic.cpp source/action/notice_rules.cpp
 notice_rules_SRC := $(NOTICE_RULES) tests/notice_rules/test.cpp
+# Which settings mean something now, and the tabs Pulka can start on.
+settings_rules_SRC := source/action/settings_rules.cpp tests/settings_rules/test.cpp
 # What must hold before a game is compressed in place (loader and FS patched).
 compress_logic_SRC := $(KIT)/util/paths.cpp $(KIT)/util/patches.cpp source/action/compress_logic.cpp tests/compress_logic/test.cpp
 # How well known the games are, their trend and critics (popular.json, Atlas).

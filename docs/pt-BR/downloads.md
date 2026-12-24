@@ -30,7 +30,7 @@ Um conteúdo que não é assinado pela Nintendo faz o pacote parar: ele pode ter
 
 ## Instalar a partir de uma URL
 
-*Sobre › Desenvolvedor › Instalar a partir de uma URL* instala um pacote de um endereço HTTPS em segundo plano: nenhum diálogo bloqueia a tela, a pílula no cabeçalho mostra *Instalando nome · 34 %* com o resumo dos downloads, e um aviso informa quando termina ou falha. Escolha a mesma entrada de novo para cancelar (nada dela fica no console). Uma instalação por vez: a fila de downloads espera por ela, e ela é recusada enquanto um download está sendo instalado.
+*Ajuda e sobre › Desenvolvedor › Instalar a partir de uma URL* instala um pacote de um endereço HTTPS em segundo plano: nenhum diálogo bloqueia a tela, a pílula no cabeçalho mostra *Instalando nome · 34 %* com o resumo dos downloads, e um aviso informa quando termina ou falha. Escolha a mesma entrada de novo para cancelar (nada dela fica no console). Uma instalação por vez: a fila de downloads espera por ela, e ela é recusada enquanto um download está sendo instalado.
 
 ## Pacotes NUP
 
@@ -47,7 +47,7 @@ Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launcher
 
 Sob a fila, e em [`config.json`](../config.md):
 
-- O console nunca entra em repouso sozinho durante os downloads (nada a ajustar). *Preferências › Manter o console acordado* o mantém acordado enquanto o Pulka estiver aberto. Com *Luz dos controles*, a luz HOME de um Joy-Con direito ou de um Pro Controller pulsa durante um download e pisca quando um falhou, até você abrir esta tela; com *Resposta tátil*, o controle vibra quando um download termina ou falha.
+- O console nunca entra em repouso sozinho durante os downloads (nada a ajustar). *Preferências › Controles e suspensão › Manter o console acordado* o mantém acordado enquanto o Pulka estiver aberto. Com *Luz dos controles*, a luz HOME de um Joy-Con direito ou de um Pro Controller pulsa durante um download e pisca quando um falhou, até você abrir esta tela; com *Resposta tátil*, o controle vibra quando um download termina ou falha.
 - **Partilhar homebrews com a rede** (desativado por padrão): veja [Servidores › Homebrew](servers.md#homebrew).
 - **Conexões por download**, de 1 a 8 (4 por padrão): quantos pedaços de um pacote (de 2 a 8 MB cada, conforme a velocidade real e a memória livre do console) são baixados ao mesmo tempo de um servidor de biblioteca. Eles são instalados em ordem, à medida que chegam, e um pedaço interrompido continua de onde parou. Quando a rede ou o servidor não acompanham, o Pulka abre menos conexões e depois volta à sua configuração. Iniciado pelo álbum, abre no máximo duas. Uma instalação a partir de uma URL e o download de um pacote NUP abrem a mesma quantidade e continuam com uma só quando uma solicitação falha.
 - **Baixar antecipadamente**: enquanto um pacote é instalado, o próximo ou os dois próximos são baixados para o cartão SD, quando ele tem espaço para eles e para a instalação deles; a instalação deles começa então a partir do arquivo. Cada um ocupa o dobro do seu tamanho no cartão SD até ser instalado (desativado por padrão).
