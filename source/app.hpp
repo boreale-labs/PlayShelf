@@ -40,8 +40,9 @@ std::string doc_url(const std::string& page, const std::string& anchor = "");
 void        set_read_only(bool on);
 
 // Developer mode (kit_app.hpp): the developer tools at the end of About › Help & diagnostics.
-// Saved off the UI thread, with ui::save_config's toasts.
-void        set_dev_mode(bool on, bool persist, const std::string& saved_text = "", const std::string& failed_text = "");
+// Saved for every Boréale app of the console (util/developer_mode); a toast says it is on, or that it
+// could not be saved: it then holds for this run.
+void        set_dev_mode(bool on);
 
 // False while the app is in the background (HOME menu, a system applet …):
 // periodic refreshes skip their work then.

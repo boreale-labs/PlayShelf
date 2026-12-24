@@ -55,7 +55,6 @@ Pulka keeps its settings in `sd:/config/pulka/config.json` (`./pulka_data/config
 | `update_latest` | a version | none | The latest release the last check found |
 | `update_snooze_version` | a version | none | The release *Later* was chosen for on the update screen… |
 | `update_snooze_until` | `YYYY-MM-DD` | none | …and until when (30 days at most) |
-| `dev_mode` | `true`, `false` | `false` | The developer tools (seven presses of Ⓨ on *About*'s header) |
 | `frame_stats` | `true`, `false` | `false` | *Developer › Frame statistics* |
 | `crypto` | `auto`, `software`, `hardware` | `auto` | *Developer › Encryption*: what installs decrypt and hash with. The console's CPU has instructions for both: `auto` and `hardware` use them once they have answered known test values the way the portable code does (a CPU that fails them is left aside, said in the log); `software` never does. *Encryption speed* measures both in MB/s. Each install writes its pace to the log. |
 | `cpu_boost` | `true`, `false` | `true` | *Developer › CPU boost while installing*: the console's CPU is raised (libnx's fast-load mode) while an install or a compression runs, and put back after, on any way out. Each install writes its pace to the log, to compare. |
@@ -65,6 +64,7 @@ Pulka keeps its settings in `sd:/config/pulka/config.json` (`./pulka_data/config
 | `dev_builds_order` | `newest`, `number` | `newest` | The order of the pull requests in *Install another build* |
 | `export_format` | `0` (CSV), `1` (JSON), `2` (XLSX), `3` (PDF) | `0` | The format a list (the Library's *Export*, the journal's lines) was last exported in, offered first the next time |
 | `ntp_server` | a host name (253 characters at most) | empty (the pool of the console's region) | The time server picked in *Preferences* › Boréale agent; the agent's own `agent.conf` follows it |
+| `dev_mode` | `true` | none | An earlier version's developer tools, still to hand over to `developer.json` (below): dropped once that is done |
 | `custom_servers` | a list of host names (10 at most) | empty | The time servers the user saved, offered as "Saved servers" in the picker |
 | `logs_keep` | `0`, `5`, `10`, `20`, `50` | `20` | The reports and crash files kept, by number (`0`: no limit) |
 | `logs_keep_days` | `0`, `7`, `30`, `90`, `365` | `0` | …by age in days |
@@ -73,4 +73,7 @@ Pulka keeps its settings in `sd:/config/pulka/config.json` (`./pulka_data/config
 | `log_max_kb` | `256`, `512`, `1024`, `2048` | `512` | The size a session file is cut at, in KB |
 | `log_keep_files` | `1`, `2`, `3`, `5`, `10` | `3` | The older parts of a cut session file that stay |
 
-The GitHub sign-in of the developer tools is kept apart, in `sd:/config/pulka/github_token`, sealed for this console: encrypted (AES-128-CTR) and authenticated (HMAC-SHA256) with keys derived from the console's own key (`library/boreale-kit/source/util/secret_box.hpp`), so a copy of the SD card opens nothing on another console. A token an older version kept as it is is sealed the first time it is read.
+Two settings are kept once for every Boréale app of the console, in `sd:/config/boreale/`, not in Pulka's own folder:
+
+- `developer.json`: the developer tools (seven presses of Ⓨ on *About*'s header), `"on"`: `true` or `false`. Turned on or off in one app, the others follow at their next start. The `dev_mode` an earlier version kept in `config.json` is handed over at the first start.
+- `github.json`: the GitHub sign-in of the developer tools. Signed in or out in one app, all of them are. The token is sealed for this console: encrypted (AES-128-CTR) and authenticated (HMAC-SHA256) with keys derived from the console's own key (`library/boreale-kit/source/util/secret_box.hpp`), so a copy of the SD card opens nothing on another console. The `sd:/config/pulka/github_token` of an earlier version is moved there the first time it is read.

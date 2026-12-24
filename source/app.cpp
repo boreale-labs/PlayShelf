@@ -11,8 +11,10 @@
 #include "core/platform.h"
 #include "core/sim_env.h"
 #include "core/write_guard.h"
+#include "kit_text.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
+#include "util/developer_mode.hpp"
 #include "util/klog.hpp"
 
 #ifndef APP_VERSION
@@ -30,8 +32,6 @@
 
 namespace app
 {
-
-static bool     s_dev_session = false;
 
 bool init()
 {
@@ -155,20 +155,21 @@ void set_read_only(bool on)
     core_set_read_only(on);
 }
 
-bool dev_mode() { return s_dev_session || config::get().dev_mode; }
+bool dev_mode() { return developer_mode::on(); }
 
-void set_dev_mode(bool on, bool persist, const std::string& saved_text, const std::string& failed_text)
+void set_dev_mode(bool on)
 {
     // Logged: a report's header gives the mode at the time it was made, and
     // the toasts before it may tell otherwise.
-    if (on != dev_mode())
-        aurore::Logger::info("developer mode: {}{}", on ? "on" : "off", persist || !on ? "" : " (this session)");
-    klog::debug("app", "developer mode {} (saved: {})", on ? "on" : "off", persist || !on);
-    s_dev_session = on;
-    if (persist || !on) {
-        config::get().dev_mode = on;
-        ui::save_config(saved_text, failed_text);
+    if (on != dev_mode()) aurore::Logger::info("developer mode: {}", on ? "on" : "off");
+    const bool saved = developer_mode::set(on);
+    // What config.json still said, not handed over at the start.
+    if (config::get().dev_mode && (saved || !on)) {
+        config::get().dev_mode = false;
+        ui::save_config();
     }
+    if (!saved) ui::notify(kit_text::str("toast/config_err"), ui::Toast::Refused);
+    else if (on) ui::notify(kit_text::str("dev/on_all"), ui::Toast::Done);
 }
 
 }   // namespace app

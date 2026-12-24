@@ -327,7 +327,6 @@
     },
     "dev": {
         "report_title": "Rapport de diagnostic",
-        "enabled": "Mode développeur activé : voir À propos › Développeur.",
         "cpu_boost": "Accélérer le CPU pendant l'installation",
         "section_install": "Installation"
     },

@@ -327,7 +327,6 @@
     },
     "dev": {
         "report_title": "Diagnostic report",
-        "enabled": "Developer mode is on: see About › Developer.",
         "cpu_boost": "CPU boost while installing",
         "section_install": "Installing"
     },

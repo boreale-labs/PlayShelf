@@ -14,8 +14,11 @@
 #include <aurore/extern/nlohmann/json.hpp>
 
 #include "app_id.h"
+#include "core/device_key.h"
 #include "lantern_app/launchers.hpp"
+#include "util/json_util.hpp"
 #include "util/paths.hpp"
+#include "util/secret_box.hpp"
 
 namespace from_playshelf
 {
@@ -28,6 +31,9 @@ using app_rename::Kind;
 constexpr const char* FORMER_ID   = "playshelf";
 constexpr const char* FORMER_NAME = "PlayShelf";
 constexpr const char* AUTHOR      = "JigSawFr";
+// The files with secrets, and the schema of those that have one.
+constexpr const char* SEALED[]      = { "lantern.json", "peers.json", "github_token" };
+constexpr int         SEALED_SCHEMA = 1;
 
 void say(Lines* lines, char level, std::string line)
 {
@@ -228,6 +234,20 @@ size_t sphaira_file(const std::string& sd_root, Lines* lines)
     return remove_file(path, name, lines);
 }
 
+std::optional<secret_box::Key> key_of(const char* app)
+{
+    secret_box::Key key;
+    if (device_key_of(app, key.data()) != 0) return std::nullopt;
+    return key;
+}
+
+// The end of the box that starts at `at` ("v1:" and base64).
+size_t box_end(const std::string& text, size_t at)
+{
+    const size_t end = text.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=", at + 3);
+    return end == std::string::npos ? text.size() : end;
+}
+
 uint32_t word(const unsigned char* p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 
 bool read_at(FILE* f, long at, unsigned char* out, size_t size)
@@ -261,8 +281,75 @@ app_rename::Plan plan()
 #ifndef __SWITCH__
     p.items.push_back({ "sim_console", Kind::Folder });   // the simulated console's memory
 #endif
-    p.sealed = { "lantern.json", "peers.json", "github_token" };
+    // Plan::sealed stays empty: reseal() below does it, with the key of the earlier name.
     return p;
+}
+
+std::optional<std::string> open(const std::string& box)
+{
+    const auto key = key_of(FORMER_NAME);
+    return key ? secret_box::open_as(FORMER_ID, box, *key) : std::nullopt;
+}
+
+Secrets reseal(const std::string& data_dir, Lines* lines)
+{
+    Secrets r;
+    for (const std::string name : SEALED) {
+        const std::string file = data_dir + "/" + name;
+        std::string       text;
+        if (!paths::exists_or_pending(file)) continue;
+        if (!paths::read_file(file, text)) {
+            say(lines, 'W', name + ": cannot be read, its secrets not looked at");
+            r.all = false;
+            continue;
+        }
+        if (text.find("v1:") == std::string::npos) continue;
+        if (json_util::newer_schema(nlohmann::json::parse(text, nullptr, false), SEALED_SCHEMA)) {
+            say(lines, 'I', name + ": of a newer version, left as it is");
+            continue;
+        }
+        const auto now = key_of(APP_NAME), before = key_of(FORMER_NAME);
+        if (!now || !before) {
+            say(lines, 'W', name + ": the console's key cannot be had, its secrets left as they are");
+            r.all = false;
+            continue;
+        }
+        std::string out;
+        size_t      from = 0, current = 0, done = 0, unreadable = 0;
+        for (size_t at = text.find("v1:"), end; at != std::string::npos; at = text.find("v1:", end)) {
+            end = box_end(text, at);
+            if (at > 0 && std::isalnum((unsigned char)text[at - 1])) continue;   // inside a word ("rev1:…")
+            const std::string box = text.substr(at, end - at);
+            if (secret_box::open(box, *now)) {
+                current++;
+                continue;
+            }
+            const auto secret = secret_box::open_as(FORMER_ID, box, *before);
+            const auto again  = secret ? secret_box::seal(*secret) : std::nullopt;
+            if (!again) {
+                unreadable++;
+                continue;
+            }
+            out.append(text, from, at - from).append(*again);
+            from = end;
+            done++;
+        }
+        out.append(text, from);
+        r.unreadable += unreadable;
+        say(lines, 'V', name + ": " + std::to_string(current) + " secrets of this app, " + std::to_string(done) + " of the earlier name, " +
+                            std::to_string(unreadable) + " unreadable");
+        if (unreadable) say(lines, 'W', name + ": " + std::to_string(unreadable) + " secrets this console cannot open, left as they are");
+        if (!done) continue;
+        std::string why;
+        if (!paths::atomic_write(file, out, &why)) {
+            say(lines, 'W', name + ": secrets not sealed again (" + why + "), left as they are; tried again at the next start");
+            r.all = false;
+            continue;
+        }
+        r.resealed += done;
+        say(lines, 'I', name + ": " + std::to_string(done) + " secrets sealed again under the new name");
+    }
+    return r;
 }
 
 size_t tidy(const std::string& data_dir, const std::string& sd_root, Lines* lines)

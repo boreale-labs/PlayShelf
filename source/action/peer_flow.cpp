@@ -20,6 +20,7 @@
 #include "ui/ui.hpp"
 #include "util/config.hpp"
 #include "util/free_comm.hpp"
+#include "util/from_playshelf.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
 #include "util/secret_box.hpp"
@@ -80,12 +81,22 @@ bool new_uid_locked()
 
 // The certificate this console serves with, from the key of the book (sealed
 // for this console). A key it cannot open is another console's, on a card that
-// moved: this one is then someone else, with a uid and a key of its own.
+// moved: this one is then someone else, with a uid and a key of its own. The
+// identity kept is only given up for one that is saved.
 bool open_tls_locked()
 {
     if (s_tls) return true;
-    if (!s_book.tls_key().empty()) {
-        if (const auto key = secret_box::open(s_book.tls_key())) s_tls = lantern_app::PeerTls::open(*key, s_random);
+    const std::string uid = s_book.uid(), kept = s_book.tls_key();
+    const auto        keep = [&uid, &kept]() {
+        s_book.set_uid(uid);
+        s_book.set_tls_key(kept);
+        s_tls.reset();
+        return false;
+    };
+    if (!kept.empty()) {
+        auto key = secret_box::open(kept);
+        if (!key) key = from_playshelf::open(kept);   // the card had no room to seal it again (goes with from_playshelf)
+        if (key) s_tls = lantern_app::PeerTls::open(*key, s_random);
         if (s_tls) return true;
         klog::warn("peer", "the key kept is not this console's, making another identity");
         if (!new_uid_locked()) return false;
@@ -94,16 +105,13 @@ bool open_tls_locked()
     const auto        sealed = key.empty() ? std::nullopt : secret_box::seal(key);
     if (!sealed) {
         klog::warn("peer", "no key could be made or sealed, sharing not started");
-        return false;
+        return keep();
     }
     s_tls = lantern_app::PeerTls::open(key, s_random);
-    if (!s_tls) return false;
+    if (!s_tls) return keep();
     s_book.set_tls_key(*sealed);
     // A key that could not be kept would be another at the next start, and every console that pinned it would be warned.
-    if (save_locked()) return true;
-    s_book.set_tls_key("");
-    s_tls.reset();
-    return false;
+    return save_locked() || keep();
 }
 
 void stop_locked()
