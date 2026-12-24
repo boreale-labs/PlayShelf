@@ -189,7 +189,7 @@ void StorageActivity::rebuild()
     const size_t                   place = was == this->ids.end() ? 0 : (size_t)(was - this->ids.begin());
     const std::string              was_id = was == this->ids.end() ? "" : *was;
     std::vector<aurore::View*>     cells;
-    std::vector<std::string>       ids;
+    std::vector<std::string>       lines;
     auto header = [box](const std::string& title, const std::string& under) {
         auto* h = new aurore::Header();
         h->setTitle(title);
@@ -204,8 +204,8 @@ void StorageActivity::rebuild()
     };
     auto add = [&](const insights::Played& p, const char* prefix) {
         aurore::DetailCell* cell = this->game_cell(p);
-        ids.push_back(std::format("{}{:016x}", prefix, p.game.game.id));
-        cell->setId(ids.back());
+        lines.push_back(std::format("{}{:016x}", prefix, p.game.game.id));
+        cell->setId(lines.back());
         box->addView(cell);
         cells.push_back(cell);
     };
@@ -221,14 +221,14 @@ void StorageActivity::rebuild()
                 taken, snap->idle.size(), space.known, space.free, space.total,
                 std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count());
     std::vector<std::pair<const char*, const char*>> icons;
-    for (const std::string& id : ids) icons.push_back({ id.c_str(), id.starts_with("st_idle_") ? "history" : "gamepad" });
+    for (const std::string& id : lines) icons.push_back({ id.c_str(), id.starts_with("st_idle_") ? "history" : "gamepad" });
     cadran::List(box, box).apply(icons);
 
     root->addView(box);
-    const auto   same = std::ranges::find(ids, was_id);
-    const size_t at = same != ids.end() ? (size_t)(same - ids.begin()) : cells.empty() ? 0 : std::min(place, cells.size() - 1);
+    const auto   same = std::ranges::find(lines, was_id);
+    const size_t at = same != lines.end() ? (size_t)(same - lines.begin()) : cells.empty() ? 0 : std::min(place, cells.size() - 1);
     aurore::Application::giveFocus(cells.empty() ? (aurore::View*)this->getContentView() : cells[at]);
-    this->ids = std::move(ids);
+    this->ids = std::move(lines);
     if (this->content) root->removeView(this->content);
     this->content = box;
 }

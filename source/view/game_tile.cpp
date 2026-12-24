@@ -124,13 +124,13 @@ void GameTile::set_badge(const char* icon_name, const char* ink)
 
 void GameTile::set_rank(size_t place)
 {
-    constexpr float HEIGHT = 28;
+    constexpr float CHIP_HEIGHT = 28;
     auto* chip = new aurore::Box(aurore::Axis::ROW);
     chip->setPositionType(aurore::PositionType::ABSOLUTE);
     chip->setPositionTop(6);
     chip->setPositionLeft(6);
-    chip->setHeight(HEIGHT);
-    chip->setMinWidth(HEIGHT);
+    chip->setHeight(CHIP_HEIGHT);
+    chip->setMinWidth(CHIP_HEIGHT);
     chip->setPaddingLeft(8);
     chip->setPaddingRight(8);
     chip->setCornerRadius(8);
