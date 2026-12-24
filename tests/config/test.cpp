@@ -34,6 +34,49 @@ static void write_config(const std::string& text)
     CHECK(paths::atomic_write(paths::config_file(), text));
 }
 
+// The look: Horizon for a new install, which is asked at its first starts;
+// settings from before Pulka asked keep what they had, and are asked once.
+static void test_first_look()
+{
+    using look_extra::Ask;
+    const auto& look = config::get().look;
+    // A new install that chose nothing yet is asked again at its next start.
+    std::remove(paths::config_file().c_str());
+    for (int start = 0; start < 2; start++) {
+        config::load();
+        CHECK(look_extra::appearance(look) == "horizon" && look.theme_file.empty() && look_extra::ask(look) == Ask::FIRST);
+        CHECK(save_config());
+    }
+    CHECK(look_extra::set_asked(config::get().look) && save_config());   // passed
+    config::load();
+    CHECK(look_extra::appearance(look) == "horizon" && look_extra::ask(look) == Ask::NO);
+
+    // An earlier build's settings: their look and their colours, saved again or not, until the answer.
+    write_config(R"({"schema": 1, "theme_file": "builtin:ocean", "seen_version": "1.0.0"})");
+    for (int start = 0; start < 2; start++) {
+        config::load();
+        CHECK(look_extra::appearance(look) == "boreale" && look.theme_file == "builtin:ocean" && look_extra::ask(look) == Ask::UPGRADE);
+        CHECK(save_config());
+    }
+    CHECK(look_extra::set_asked(config::get().look) && save_config());
+    config::load();
+    CHECK(look_extra::appearance(look) == "boreale" && look.theme_file == "builtin:ocean" && look_extra::ask(look) == Ask::NO);
+
+    // A look chosen already: kept, not asked.
+    for (const char* chosen : { "boreale", "horizon", "native" }) {
+        write_config(std::string(R"({"schema": 1, "theme_file": "builtin:ocean", "look_extra": {"schema": 1, "values": {"kit/appearance": ")") + chosen + "\"}}}");
+        config::load();
+        CHECK(look_extra::appearance(look) == chosen && look.theme_file == "builtin:ocean" && look_extra::ask(look) == Ask::NO);
+    }
+
+    // A damaged file put aside: as a new install.
+    write_config("not json");
+    config::load();
+    CHECK(config::loaded() == config::Loaded::PutAside && look_extra::appearance(look) == "horizon" && look_extra::ask(look) == Ask::FIRST);
+    std::remove(paths::config_file().c_str());
+    std::remove((paths::config_file() + ".bad").c_str());
+}
+
 static void test_defaults()
 {
     std::remove(paths::config_file().c_str());
@@ -444,6 +487,7 @@ int main()
     TempDir tmp("config", TempDir::Enter);   // paths::data_dir() is ./pulka_data on the host
 
     test_defaults();
+    test_first_look();
     test_damaged();
     test_fields();
     test_crypto();

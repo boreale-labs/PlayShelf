@@ -44,6 +44,11 @@ The "horizon" scenario starts in the Horizon look (Preferences › Appearance): 
 what is taken of it, the games, the downloads paused, every tab in the sheet ＋ opens, Preferences on its own screen, then
 Boréale, which brings the sidebar back.
 
+The "firstlook" scenario is a new install with nothing chosen: the look asked, Boréale taken with its Landscape palette, then the
+looks changed for one another in Preferences, each with its own palette. The "earlierlook" one starts on the settings of a build from
+before Pulka asked: its look and colours kept until the choice, Horizon taken; then the same file again, the look kept with Ⓑ,
+and a start that asks nothing.
+
 The "sheet" scenario opens a game the demo server has a title sheet for (SPEC.md § 7): its page with the server's banner, short text and
 the room it takes once installed, its Details tab with its age ratings, another game's Updates tab with the version names.
 
@@ -70,7 +75,7 @@ The "server_charts" scenario has a server that ranks its games (PULKA_SIM_RANKIN
 four charts above Atlas' ones, each with its own, a game's page with its places, a section of the Catalogue in the server's
 order; the light theme; then a server that asks to count games and has no list yet, which says why.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|account|messages|server_backup|server_sharing|server_charts]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|account|messages|server_backup|server_sharing|server_charts|horizon|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -114,7 +119,9 @@ SERVER_SHARING = SCENARIO == "server_sharing"
 SERVER_CHARTS = SCENARIO == "server_charts"
 SHEET = SCENARIO == "sheet"
 HORIZON = SCENARIO == "horizon"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account", "messages", "server_backup", "server_sharing", "server_charts", "horizon"):
+FIRSTLOOK = SCENARIO == "firstlook"
+EARLIERLOOK = SCENARIO == "earlierlook"
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account", "messages", "server_backup", "server_sharing", "server_charts", "horizon", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -164,6 +171,22 @@ if HIDDENTABS:
 if HORIZON:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         '{"schema": 1, "look_extra": {"schema": 1, "values": {"kit/appearance": "horizon"}}}\n')
+
+# The "earlierlook" scenario: the settings of a build from before the look was asked, with a palette of their own.
+config_file = os.path.join(run_dir, "pulka_data", "config.json")
+OCEAN = "builtin:ocean"
+EARLIER = json.dumps({"schema": 1, "theme": "dark", "theme_file": OCEAN, "seen_version": "1.0.0"})
+if EARLIERLOOK:
+    open(config_file, "w").write(EARLIER)
+
+# The look of a new install is Horizon, and its first start asks for one: the
+# scenarios walk through the Boréale look, chosen already, unless they say
+# another one. "firstlook" and "earlierlook" are the ones that are asked.
+if not FIRSTLOOK and not EARLIERLOOK:
+    seeded = json.load(open(config_file)) if os.path.exists(config_file) else {"schema": 1}
+    seeded.setdefault("look_extra", {"schema": 1, "values": {}})["values"].setdefault("kit/appearance", "boreale")
+    with open(config_file, "w") as f:
+        json.dump(seeded, f)
 
 def nro(name, version):
     """A program of the SD card that names itself, as the Homebrew Menu reads it."""
@@ -613,6 +636,8 @@ JOURNAL_BUDGET = {
     "server_sharing": (400, 28000, None, None),
     "server_charts": (300, 20000, None, None),
     "horizon": (300, 20000, None, None),
+    "firstlook": (300, 20000, None, None),
+    "earlierlook": (200, 12000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -803,6 +828,100 @@ if HORIZON:
         if not logged(needle):
             fail(f"the log has no line for: {needle}")
     finish()
+
+def look_saved():
+    """The look, the palette and the answer to the choice of a look, as config.json has them."""
+    saved = read_json(config_file)
+    values = saved.get("look_extra", {}).get("values", {})
+    return values.get("kit/appearance"), saved.get("theme_file"), values.get("kit/look_ask")
+
+
+def wait_look(look, palette):
+    end = time.time() + 5
+    while look_saved()[:2] != (look, palette):
+        if time.time() > end:
+            fail(f"not {look} with the palette {palette!r}: {look_saved()}")
+        time.sleep(0.2)
+    time.sleep(2)                # every screen made again
+
+
+LANDSCAPE = "@res/themes/landscape/theme.theme"
+if FIRSTLOOK:
+    if not logged("looks offered, 'horizon' in use (a new install)", 5):
+        fail("a new install was not asked for its look")
+    shot("01_looks")             # Horizon first, with the focus
+    key("Right")
+    shot("02_boreale")
+    key("Return")                # every screen made again, then Home
+    wait_look("boreale", LANDSCAPE)
+    if look_saved()[2] != "done":
+        fail("the question is still to be asked")
+    shot("03_boreale_home")
+    key("Escape")                # out of Home: the rail
+    key("Down", 4)               # Preferences
+    key("Right")
+    go_to("Appearance")
+    key("Return")
+    key("Down")                  # its choices: Horizon, one under Boréale
+    key("Return")
+    wait_look("horizon", "")     # its own landscape, never the palette's
+    shot("04_horizon")
+    go_to("Appearance")
+    key("Return")
+    key("Up")
+    key("Return")
+    wait_look("boreale", LANDSCAPE)
+    shot("05_boreale_again")
+    finish()
+
+if EARLIERLOOK:
+    if not logged("looks offered, 'boreale' in use (an update)", 5):
+        fail("the settings of an earlier build were not asked for a look")
+    if look_saved()[:2] not in ((None, OCEAN), ("boreale", OCEAN)):
+        fail(f"the look was changed before anything was chosen: {look_saved()}")
+    shot("01_looks")             # the one in use marked, Horizon new
+    key("Return")                # Horizon
+    wait_look("horizon", "")
+    shot("02_horizon")
+
+    def next_starts():
+        """The same settings again, the look kept with B; then a start that asks nothing."""
+        def start(name, asked):
+            path = os.path.join(OUT, name + ".log")
+            journals = os.path.join(run_dir, "pulka_data", "logs", "sessions", "session_*.txt")
+            before = glob.glob(journals)
+            with open(path, "w") as run_log:
+                p = subprocess.Popen(cmd, cwd=run_dir, env=env, stdout=run_log, stderr=subprocess.STDOUT, start_new_session=True)
+
+                def said(text, seconds):
+                    end = time.time() + seconds
+                    while time.time() < end:
+                        for file in [path] + [f for f in glob.glob(journals) if f not in before]:
+                            if text in open(file, encoding="utf-8", errors="replace").read():
+                                return True
+                        time.sleep(0.2)
+                    return False
+                try:
+                    if not said("start-up: first screen ready", 30):
+                        fail(f"{name}: no first screen")
+                    if said("looks offered", 5) != asked:
+                        fail(f"{name}: the look was {'not ' if asked else ''}asked")
+                    if asked:
+                        key("Escape")
+                    time.sleep(1.5)
+                    subprocess.run(IM + ["import", "-window", "root", os.path.join(OUT, name + ".png")], env=env)
+                    if look_saved()[1:] != (OCEAN, "done"):
+                        fail(f"{name}: the look and its colours were not kept: {look_saved()}")
+                finally:
+                    try:
+                        os.killpg(p.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    p.wait()
+        open(config_file, "w").write(EARLIER)
+        start("03_kept", True)
+        start("04_not_asked", False)
+    finish(next_starts)
 
 if HIDDENTABS:
     time.sleep(3)                # the demo's pictures come

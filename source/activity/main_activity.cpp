@@ -23,6 +23,7 @@
 
 #include "action/server_messages_flow.hpp"
 #include "action/server_sharing_flow.hpp"
+#include "action/start_path.hpp"
 #include "action/support_flow.hpp"
 #include "action/update_flow.hpp"
 #include "action/not_interested.hpp"
@@ -31,15 +32,20 @@
 #include "action/sidebar_logic.hpp"
 #include "action/wishlist.hpp"
 #include "activity/insight_notices.hpp"
+#include "activity/look_activity.hpp"
 #include "activity/message_links.hpp"
 #include "activity/shore_home.hpp"
 #include "activity/tab_screen_activity.hpp"
 #include "activity/tabs.hpp"
+#include "activity/whats_new_activity.hpp"
 #include "app.hpp"
 #include "tab/tab_base.hpp"
 #include "ui/ui.hpp"
+#include "util/appearance.hpp"
 #include "util/config.hpp"
 #include "util/klog.hpp"
+#include "util/look_extra.hpp"
+#include "util/look_palette.hpp"
 #include "view/notice_bell.hpp"
 
 using namespace aurore::literals;
@@ -105,6 +111,35 @@ void reveal_if_hidden(aurore::View* tab_frame, int position)
     klog::info("ui", "sidebar: '{}' is hidden, shown for this start since something opens it", id);
     s_revealed.push_back(id);
     apply_hidden(tab_frame);
+}
+
+// The picture of Home in a look, for its card (tools/look_previews.py makes them).
+std::string look_picture(const std::string& look, const std::string& palette, bool dark)
+{
+    const bool plain = look == appearance::BOREALE && palette != look_palette::LANDSCAPE;
+    return "img/looks/" + look + (plain ? "_plain" : "") + (dark ? "_dark" : "_light") + ".jpg";
+}
+
+// Whether the looks are still to be offered: a new install, or settings from
+// before Pulka asked. Not when the answer could not be kept.
+bool look_to_choose()
+{
+    if (config::loaded() == config::Loaded::Stuck || config::loaded() == config::Loaded::Newer) return false;
+    return look_extra::ask(config::get().look) != look_extra::Ask::NO;
+}
+
+// A new install: the look. Settings from before: what's new when the version
+// changed, then the look. Not when another homebrew opened Pulka somewhere: at
+// the next start. Without a look to choose, "What's new" comes later
+// (support_flow::at_start).
+void open_start_path()
+{
+    if (!look_to_choose() || !app::open_route().empty()) return;
+    if (!ui::claim_start_screen("the choice of a look")) return;
+    std::vector<start_path::Step> path;
+    if (support_flow::take_whats_new()) path.push_back({ "what's new", "kit/notices/whats_new", []() { return new WhatsNewActivity(); } });
+    path.push_back({ "look", "kit/prefs/appearance", []() { return new LookActivity(look_picture); } });
+    aurore::sync([path]() { start_path::run(path); });
 }
 }   // namespace
 
@@ -232,10 +267,11 @@ void MainActivity::onContentAvailable()
     registry::write();
     notices::publish();
 
-    // A newer version (daily when opted in, and while one is known and not
-    // installed: its screen); a build gone back from; then, with nothing
-    // else in front, "What's new" after an update, else the monthly
-    // "Support Pulka" reminder.
+    // The look, still to be chosen; a newer version (daily when opted in, and
+    // while one is known and not installed: its screen); a build gone back
+    // from; then, with nothing else in front, "What's new" after an update,
+    // else the monthly "Support Pulka" reminder.
+    open_start_path();
     update_flow::at_start(this);
     rollback_flow::note_went_back();
     support_flow::at_start(this);

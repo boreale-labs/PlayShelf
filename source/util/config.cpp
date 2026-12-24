@@ -9,6 +9,7 @@
 
 #include <functional>
 
+#include "util/appearance.hpp"
 #include "util/date.hpp"
 #include "util/json_util.hpp"
 #include "util/look_extra.hpp"
@@ -21,6 +22,10 @@ static Config s_config;
 static Loaded s_loaded = Loaded::Missing;
 // The file as last read: its keys this build does not know are written back.
 static nlohmann::json s_file = nlohmann::json::object();
+
+// What a new install wears until the choice of a look is made (boreale-kit's
+// activity/look_activity); settings that hold none keep the look they had.
+constexpr const char* FIRST_LOOK = appearance::HORIZON;
 
 Config& get() { return s_config; }
 Loaded loaded() { return s_loaded; }
@@ -182,6 +187,7 @@ static void damaged()
 {
     s_config = Config{};
     s_loaded = paths::put_aside(paths::config_file()) ? Loaded::PutAside : Loaded::Stuck;
+    if (s_loaded == Loaded::PutAside) look_extra::first_run(s_config.look, FIRST_LOOK);
     klog::warn("config", "config.json is not readable as settings: defaults used, file {}",
                s_loaded == Loaded::PutAside ? "put aside as .bad" : "left in place and never written (could not be moved)");
 }
@@ -191,7 +197,10 @@ static void load_shared()
     std::string text;
     if (!paths::read_file(paths::config_file(), text)) {
         if (paths::exists_or_pending(paths::config_file())) damaged();   // missing: a first run, silently
-        else klog::debug("config", "no config.json: a first run, defaults used");
+        else {
+            look_extra::first_run(s_config.look, FIRST_LOOK);
+            klog::debug("config", "no config.json: a first run, defaults used");
+        }
         return;
     }
     klog::verbose("config", "config.json read, {} byte(s)", text.size());

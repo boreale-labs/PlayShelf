@@ -11,5 +11,6 @@
     "delete": "Supprimer",
     "save": "Enregistrer",
     "input": "Saisir",
-    "submit": "Valider"
+    "submit": "Valider",
+    "continue": "Continuer"
 }

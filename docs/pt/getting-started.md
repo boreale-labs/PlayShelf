@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 854157efa78f -->
+<!-- translated from docs/getting-started.md, sha256 5bb97bc1b2c8 -->
 # Como começar
 
 O Pulka navega num servidor de biblioteca que você próprio gere e instala a partir dele as suas cópias de segurança e os seus homebrews: o jogo base, as suas atualizações e os seus conteúdos adicionais, em NSP, NSZ, XCI ou XCZ, por HTTPS. Esta página vai do cartão SD ao primeiro jogo instalado.
@@ -24,7 +24,7 @@ Instalou-a quando se chamava PlayShelf? No primeiro arranque, o Pulka traz tudo 
 
 ## Adicionar o seu servidor
 
-O primeiro arranque abre em **Início**, que lhe dá as boas-vindas: ainda não há nenhum servidor.
+O primeiro arranque pergunta que aspeto usar: *Horizonte* ou *Boréale*, cada um com uma imagem. Ⓐ escolhe o selecionado e Ⓑ deixa para mais tarde, com Horizonte. Depois, **Início** dá-lhe as boas-vindas: ainda não há nenhum servidor.
 
 - **Adicionar um servidor**: o seu nome e o seu endereço `https://` na sua rede, na Internet ou em ambas; depois **inicie sessão** com o telemóvel, a partir do código QR que o Pulka mostra, ou com um código de convite. Veja [Adicionar um servidor](servers.md#adicionar-um-servidor) e [Emparelhamento](servers.md#emparelhamento).
 - **Procurar nesta rede**: lista os servidores Lantern que respondem na rede da consola, para escolher um.
@@ -79,7 +79,7 @@ Um ícone que nenhuma delas tem é pedido à [Nlib API](https://api.nlib.cc/nx/)
 
 As *Preferências* definem o idioma (o da consola, ou um de 15), o tema e a sua paleta (a do Pulka, uma predefinida ou [a sua](themes.md)), o tamanho do texto, o separador em que o Pulka abre, as atualizações e a base de dados de títulos. Durante a introdução ao arrancar, Ⓐ salta o resto e Ⓑ sai do Pulka. *Mesmo aspeto que os outros homebrews Boréale* (ativado por predefinição) partilha com eles o idioma, o tema, o tamanho do texto e os efeitos visuais (`config/boreale/prefs.conf`): o Pulka adota ao arrancar os que outro homebrew escolheu, e uma alteração feita aqui chega aos outros quando arrancarem de novo. Todas as definições estão também em [`config.json`](../config.md).
 
-*Preferências › Aspeto* escolhe o aspeto: *Boréale*, com a sua barra lateral, o da consola, ou *Horizon*, que põe toda a aplicação sobre uma paisagem, ao amanhecer com o tema claro e de noite com o escuro. **L** e **R** passam entre três lugares. *Início*: a imagem do jogo escolhido é o céu, e a sua capa e os outros jogos da lista estão na margem; para cima e para baixo mudam de lista. *Jogos*: todos os dos servidores e da consola, com o que falta ao escolhido ao lado. *Transferências*: um esquiador puxa o trenó ao longo da margem, até onde a transferência chegou. **＋** abre todas as definições e todos os separadores num painel.
+*Preferências › Aspeto* escolhe o aspeto: *Boréale*, com a sua barra lateral, o da consola, ou *Horizonte*, que põe toda a aplicação sobre uma paisagem, ao amanhecer com o tema claro e de noite com o escuro. **L** e **R** passam entre três lugares. *Início*: a imagem do jogo escolhido é o céu, e a sua capa e os outros jogos da lista estão na margem; para cima e para baixo mudam de lista. *Jogos*: todos os dos servidores e da consola, com o que falta ao escolhido ao lado. *Transferências*: um esquiador puxa o trenó ao longo da margem, até onde a transferência chegou. **＋** abre todas as definições e todos os separadores num painel. Uma instalação nova começa com *Horizonte*. As definições de uma versão que não perguntava mantêm o aspeto e as cores, e a pergunta surge uma única vez. Cada aspeto traz a sua paleta: *Boréale* com *Paisagem*, *Horizonte* com as suas próprias cores, e uma paleta escolhida com um aspeto volta com ele.
 
 ![As Preferências](../../images/screenshots/preferences.png)
 

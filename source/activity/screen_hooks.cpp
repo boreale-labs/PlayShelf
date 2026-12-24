@@ -148,7 +148,11 @@ void install_screen_hooks()
     };
 
     h.refresh_shown = []() { TabBase::refresh_shown(); };
-    h.shown_screen = []() { return TabBase::shown_screen(); };
+    // No tab under the Horizon look's places: Home, where the screens built again open.
+    h.shown_screen = []() {
+        const std::string tab = TabBase::shown_screen();
+        return tab.empty() ? std::string("tab/home") : tab;
+    };
     h.main_screen = []() { return TabBase::main_screen(); };
     h.is_tab = [](aurore::View* v) { return dynamic_cast<TabBase*>(v) != nullptr; };
     h.tab_position = [](const std::string& screen) { return tabs::position_of(screen); };

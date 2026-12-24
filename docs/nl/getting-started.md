@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 854157efa78f -->
+<!-- translated from docs/getting-started.md, sha256 5bb97bc1b2c8 -->
 # Aan de slag
 
 Pulka bladert door een bibliotheekserver die je zelf draait en installeert daarvandaan je eigen back-ups en homebrew: de basisgame van een game, zijn updates en zijn extra content, als NSP, NSZ, XCI of XCZ, via HTTPS. Deze pagina loopt van de SD-kaart tot een eerste geïnstalleerde game.
@@ -24,7 +24,7 @@ Heb je de app geïnstalleerd toen die nog PlayShelf heette? Bij de eerste start 
 
 ## Je server toevoegen
 
-De eerste start opent op **Start**, dat je welkom heet: er is nog geen server.
+De eerste start vraagt welk uiterlijk je wilt: *Horizon* of *Boréale*, elk met een afbeelding. Ⓐ neemt het geselecteerde, Ⓑ slaat de keuze over, met Horizon. Daarna heet **Start** je welkom: er is nog geen server.
 
 - **Server toevoegen**: zijn naam en zijn `https://`-adres op je netwerk, via internet of allebei; **log** daarna **in** met je telefoon, via de QR-code die Pulka toont, of met een uitnodigingscode. Zie [Een server toevoegen](servers.md#een-server-toevoegen) en [Koppeling](servers.md#koppeling).
 - **Zoeken op dit netwerk**: toont de Lantern-servers die antwoorden op het netwerk van de console, om er een te kiezen.
@@ -79,7 +79,7 @@ Een pictogram dat geen ervan heeft, wordt via internet aan [Nlib API](https://ap
 
 *Voorkeuren* stelt de taal in (die van de console, of een van 15), het thema en zijn palet (dat van Pulka, een voorinstelling of [je eigen](themes.md)), de tekstgrootte, het tabblad waarop Pulka start, de updates en de titeldatabase. Tijdens de intro bij het opstarten slaat Ⓐ de rest over en sluit Ⓑ Pulka af. *Hetzelfde uiterlijk als de andere Boréale-homebrews* (standaard aan) deelt de taal, het thema, de tekstgrootte en de visuele effecten met ze (`config/boreale/prefs.conf`): Pulka neemt bij het opstarten over wat een andere homebrew heeft gekozen, en een wijziging die je hier doet, bereikt de andere zodra ze weer starten. Elke instelling staat ook in [`config.json`](../config.md).
 
-*Voorkeuren › Uiterlijk* kiest het uiterlijk: *Boréale*, met zijn zijbalk, dat van de console, of *Horizon*, dat de hele app boven een landschap zet, bij dageraad met het lichte thema en 's nachts met het donkere. **L** en **R** wisselen tussen drie plekken. *Start*: de afbeelding van het gekozen spel is de lucht, en de cover en de andere spellen van de lijst staan aan de oever; omhoog en omlaag wisselen van lijst. *Spellen*: alle spellen van de servers en de console, met ernaast wat het gekozen spel mist. *Downloads*: een skiër trekt de slee langs de oever, zo ver als de download is. **＋** opent alle instellingen en alle tabbladen in een paneel.
+*Voorkeuren › Uiterlijk* kiest het uiterlijk: *Boréale*, met zijn zijbalk, dat van de console, of *Horizon*, dat de hele app boven een landschap zet, bij dageraad met het lichte thema en 's nachts met het donkere. **L** en **R** wisselen tussen drie plekken. *Start*: de afbeelding van het gekozen spel is de lucht, en de cover en de andere spellen van de lijst staan aan de oever; omhoog en omlaag wisselen van lijst. *Spellen*: alle spellen van de servers en de console, met ernaast wat het gekozen spel mist. *Downloads*: een skiër trekt de slee langs de oever, zo ver als de download is. **＋** opent alle instellingen en alle tabbladen in een paneel. Een nieuwe installatie begint met *Horizon*. Instellingen van een versie die er niet naar vroeg, houden hun uiterlijk en kleuren, en krijgen de vraag één keer. Elk uiterlijk heeft zijn palet: *Boréale* het palet *Landschap*, *Horizon* zijn eigen kleuren, en een palet dat je bij een uiterlijk koos, komt ermee terug.
 
 ![De Voorkeuren](../../images/screenshots/preferences.png)
 
