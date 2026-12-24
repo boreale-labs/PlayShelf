@@ -1368,8 +1368,8 @@ if SERVER_BACKUP:
     key("Escape")
     key("Up", 2)                 # the Catalogue
     key("Right")
-    key("Down", 2)
-    key("Return")                # a game's page
+    key("Down")
+    key("Return")                # the page of a game the console does not have
     time.sleep(1)
     key("x")                     # wished for too
     time.sleep(1)
