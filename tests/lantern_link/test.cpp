@@ -193,7 +193,7 @@ void test_read()
         auto        first = open_link(w.platform, shelf(), URL, false, &why);
         CHECK(first != nullptr);
         if (!first) return;
-        const auto  source = open_ranges(w.platform, shelf(), { URL, SIZE, std::string(64, 'a'), {} }, std::move(first), 4, nullptr);
+        const auto  source = open_ranges(w.platform, shelf(), { URL, SIZE, std::string(64, 'a'), {} }, std::move(first), 4, RangeSource::PIECE, nullptr);
         std::string got;
         CHECK(source->stream(0, SIZE, [&](const uint8_t* p, size_t n) {
             got.append(reinterpret_cast<const char*>(p), n);
@@ -215,7 +215,7 @@ void test_place()
     const std::string           digest(lantern::to_hex(sha.finish()).data(), 64);
     const std::vector<PlaceFile> plan = { { "/Games/a.nup", SIZE } };
     const PackageRequest        request{ URL, SIZE, digest, {} };
-    const PlaceResult           r = place_package(w.platform, shelf(), request, plan, tmp.path(), 4, nullptr, nullptr);
+    const PlaceResult           r = place_package(w.platform, shelf(), request, plan, tmp.path(), 4, RangeSource::PIECE, nullptr, nullptr);
     CHECK(r.ok);
     CHECK(fs::read(tmp.path() + plan[0].path) == w.server.body);
     CHECK(w.server.most > 1 && w.server.most <= 4);

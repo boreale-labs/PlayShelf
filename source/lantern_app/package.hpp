@@ -56,11 +56,11 @@ std::unique_ptr<RangeLink> open_link(lantern_kit::Platform& platform, const lant
                                      bool another, std::string* why);
 
 // `request` read over `first` and, when it takes more, other links of the same
-// kind, `connections` at most; given up at once when `stop` is set. Must not
+// kind, `connections` at most, `piece` bytes a request (piece_for); given up at once when `stop` is set. Must not
 // outlive `platform`.
 class RangeSource;
 std::unique_ptr<RangeSource> open_ranges(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
-                                         std::unique_ptr<RangeLink> first, int connections, const std::atomic<bool>* stop);
+                                         std::unique_ptr<RangeLink> first, int connections, uint64_t piece, const std::atomic<bool>* stop);
 
 // Fetches `request` from `server` into `path` (created, or taken up where it
 // stands: its bytes are hashed again first). `progress(bytes)` is told as the

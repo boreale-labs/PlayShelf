@@ -22,7 +22,7 @@ namespace
 dev_rows::Hooks dev_hooks()
 {
     dev_rows::Hooks h;
-    h.set_dev_mode = [](bool on) { app::set_dev_mode(on, true); };
+    h.set_dev_mode = [](bool on) { app::set_dev_mode(on); };
     h.set_read_only = [](bool on) { app::set_read_only(on); };
     // The screen is only for developer mode: back to About.
     h.dev_mode_off = []() { aurore::sync([]() { aurore::Application::popActivity(); }); };

@@ -38,10 +38,7 @@ about_rows::Hooks about_hooks()
     };
     // A build of the release pull request says "RC #n" on the version line.
     h.release_pr = []() { return app::release_pr(); };
-    h.turn_dev_mode_on = []() {
-        app::set_dev_mode(true, true, "pulka/dev/enabled"_i18n,
-                          "pulka/dev/enabled"_i18n + " " + kit_text::str("toast/config_err"));
-    };
+    h.turn_dev_mode_on = []() { app::set_dev_mode(true); };
     h.open_help = []() { ui::open_screen(new HelpTab(), kit_text::str("prefs/help")); };
     h.open_dev = []() { ui::open_screen(new DevTab(), kit_text::str("dev/section")); };
     // Besides the kit's lines: what Pulka is built on.

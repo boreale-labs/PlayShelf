@@ -227,6 +227,8 @@ static void load_shared()
     read_string(j, "effects", c.look.effects);
     read_string(j, "density", c.look.density);
     read_string(j, "rail", c.look.rail);
+    // Migration (2026-12-24): saved once for every Boréale app now (util/developer_mode); written back only
+    // until it is handed over. Goes with the first release after 1.0.0.
     read_bool(j, "dev_mode", c.dev_mode);
     read_string(j, "crypto", c.crypto);
     read_bool(j, "frame_stats", c.frame_stats);
@@ -339,7 +341,8 @@ bool snapshot(Snapshot& snap)
     j["effects"]         = s_config.look.effects;
     j["density"]         = s_config.look.density;
     j["rail"]            = s_config.look.rail;
-    j["dev_mode"]        = s_config.dev_mode;
+    if (s_config.dev_mode) j["dev_mode"] = true;
+    else j.erase("dev_mode");
     j["crypto"]          = s_config.crypto;
     j["frame_stats"]     = s_config.frame_stats;
     j["cpu_boost"]       = s_config.cpu_boost;

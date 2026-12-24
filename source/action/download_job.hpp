@@ -55,6 +55,10 @@ uint64_t file_size(const std::string& path);
 // console's network service: a third request would hold up every other.
 int connections_here();
 
+// The most bytes each of `connections` asks for at once: 8 MiB, less when the
+// process has little memory left (lantern_app::piece_for).
+uint64_t piece_here(int connections);
+
 // Runs `job` on `server` from `fetched` (the file a fetch ahead left, may be
 // missing or short); `snapshot` is the queue, for the placeholders no job
 // owns. On the worker thread.

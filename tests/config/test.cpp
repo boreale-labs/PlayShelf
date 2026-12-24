@@ -374,6 +374,14 @@ static void test_schema()
     std::string text;
     CHECK(paths::read_file(file, text) && text.find("\"mascot\"") != std::string::npos && text.find("\"Pip\"") != std::string::npos);
     CHECK(text.find("\"schema\": 1") != std::string::npos && text.find("\"dev_mode\": true") != std::string::npos);
+    // The developer mode is every Boréale app's (util/developer_mode): once handed over, or off, it is said here no more.
+    config::load();
+    CHECK(config::get().dev_mode);
+    config::get().dev_mode = false;
+    CHECK(save_config() && paths::read_file(file, text) && text.find("dev_mode") == std::string::npos);
+    write_config(R"({"schema": 1, "dev_mode": false})");
+    config::load();
+    CHECK(save_config() && paths::read_file(file, text) && text.find("dev_mode") == std::string::npos);
 
     const std::string newer = R"({"schema": 2, "theme": "light", "dev_mode": true})";
     write_config(newer);
