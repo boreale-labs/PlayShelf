@@ -14,7 +14,8 @@
     },
     "hints": {
         "refresh": "Vernieuwen",
-        "exit_again": "Druk nogmaals op B om af te sluiten"
+        "exit_again": "Druk nogmaals op B om af te sluiten",
+        "exit_downloads": "Druk nogmaals op B om af te sluiten: de downloads worden gepauzeerd"
     },
     "common": {
         "no_limit": "Geen limiet"
@@ -24,6 +25,7 @@
         "empty_text": "Voeg je Lantern-server toe of zoek er een op dit netwerk.",
         "add_server": "Server toevoegen",
         "edit_server": "Deze server wijzigen",
+        "server_settings": "Instellingen van deze server",
         "about_server": "Over deze server",
         "discover": "Zoeken op dit netwerk",
         "server": "Server",
@@ -723,14 +725,14 @@
         "mode_same_screen": "Zelfde scherm",
         "mode_versus": "Versus",
         "mode_multi": "Multiplayer",
-        "theme": "Thema"
+        "theme": "Thema",
+        "more": "Meer filters"
     },
     "home": {
         "hello_morning": "Goedemorgen",
         "hello_afternoon": "Goedemiddag",
         "hello_evening": "Goedenavond",
         "server_games": "{} games op je servers",
-        "stat_games": "Games op de console",
         "stat_homebrew": "Updates voor homebrew",
         "stat_downloads": "Downloads",
         "newest": "Nieuw op je servers",
@@ -760,7 +762,6 @@
         "update_all_body": "{} updates ophalen ({})? De meest gespeelde games eerst, elk van de snelste server.",
         "no_updates": "Geen update te halen",
         "see_list": "Games bekijken",
-        "stat_free": "Vrij op de SD-kaart",
         "added": "Nieuw op je servers",
         "added_line": "Deze maand verschenen",
         "added_today": "Vandaag",

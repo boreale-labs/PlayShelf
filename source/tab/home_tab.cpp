@@ -113,8 +113,6 @@ void put_away(aurore::View* view, const insights::Pick& p)
     });
 }
 
-constexpr float    NUMBER_H = 41;       // the line of a stat tile's number, whatever its size
-constexpr float    WORDS_SCALE = 1.1f; // the most the text size enlarges a stat tile's words
 constexpr int      COVER_SIZE = 256;    // IGDB's cover asked for a tile without an icon, a square this size
 
 bool on_console(const insights::Pick& p)
@@ -225,7 +223,7 @@ void HomeTab::build(bool force)
         return this->add_welcome();
     }
     this->add_hero(s);
-    this->add_tiles(s);
+    this->add_pills(s);
     this->add_played("pulka/home/recent"_i18n, "pulka/home/recent_line"_i18n, s.recent,
                      [](const insights::Played& p) { return installed_flow::play_text(p.game.play_s); });
     this->add_played("pulka/home/tonight"_i18n, "pulka/home/tonight_line"_i18n, s.tonight,
@@ -354,92 +352,49 @@ void HomeTab::add_hero(const insights::Snapshot& s)
     content->addView(hero);
 }
 
-void HomeTab::add_tiles(const insights::Snapshot& s)
+// What there is to get or to look at, a pill each, on one line most of the time: only what says
+// something now. The games' count is under the greeting.
+void HomeTab::add_pills(const insights::Snapshot& s)
 {
     auto* row = new aurore::Box(aurore::Axis::ROW);
-    row->setMargins(20, -6, 4, -6);
-    // Beside a side list as wide as the Switch's own, a row holds three of them: six would cut the
-    // free room's size and the words.
-    const size_t per_row = cadran::dresses_screens() ? SIZE_MAX : 3;
-    // A number in the display face, its words under it, on two lines when the
-    // tile is too narrow for them; A runs `run` once the click is over.
-    auto tile = [this, &row, per_row](const std::string& n, const std::string& tile_words, const char* icon_name, const char* ink,
-                      std::function<void()> run) {
-        if (row->getChildren().size() == per_row) {
-            content->addView(row);
-            row = new aurore::Box(aurore::Axis::ROW);
-            row->setMargins(8, -6, 4, -6);
-        }
-        auto* box = new aurore::Box(aurore::Axis::COLUMN);
-        box->setGrow(1);
-        box->setWidth(0);
-        box->setPadding(16, 18, 16, 18);
-        box->setMargins(0, 6, 0, 6);
-        box->setCornerRadius(16);
-        box->setHighlightCornerRadius(18);
-        box->setThemeColor("backgroundColor", "cadran/surf");
-        box->setThemeColor("borderColor", "cadran/line");
-        box->setBorderThickness(1);
-        box->setFocusable(true);
-        auto* top = new aurore::Box(aurore::Axis::ROW);
-        top->setAlignItems(aurore::AlignItems::CENTER);
-        top->setHeight(NUMBER_H);
-        // A size ("112.4 GB") is longer than a count: smaller, so it stays on one line beside its icon.
-        const auto letters = std::ranges::count_if(n, [](char c) { return ((unsigned char)c & 0xC0) != 0x80; });
-        auto*      number = kit::display(n, letters <= 4 ? 34 : letters <= 8 ? 26 : 22, ink);
-        number->setSingleLine(true);
-        number->setFontScaled(false);   // large already
-        top->addView(number);
-        auto* mark = kit::icon(icon_name, 20, ink);
-        mark->setMarginLeft(letters <= 4 ? 10 : 8);
-        top->addView(mark);
-        box->addView(top);
-        // The largest text size would cut the longest words ("Téléchargements") in two.
-        aurore::Label* l = kit::label(tile_words, 15 * std::min(1.0f, WORDS_SCALE / aurore::Label::getFontScale()), "cadran/text3");
-        l->setMarginTop(2);
-        box->addView(l);
-        box->registerClickAction([run, words = tile_words](aurore::View*) {
-            klog::info("home", "A: stat tile \"{}\"", words);
+    row->setMarginTop(16);
+    const auto pill = [row](const char* icon_name, const std::string& what, const std::string& value, std::function<void()> run) {
+        auto* chip = new ToolChip(icon_name, what);
+        chip->set_value(value);
+        chip->registerClickAction([run = std::move(run), said = what.empty() ? value : what](aurore::View*) {
+            klog::info("home", "A: pill \"{}\"", said);
             aurore::sync(run);
             return true;
         });
-        row->addView(box);
+        row->addView(chip);
     };
-    auto library_with = [](library::Filter::State state) {
+    const auto library_with = [](library::Filter::State state) {
         return [state]() {
             LibraryTab::preset(state);
             ui::open_tab(tabs::library);
         };
     };
-    tile(std::to_string(s.console_games), "pulka/home/stat_games"_i18n, "gamepad", "cadran/teal",
-         library_with(library::Filter::State::Any));
     // The updates: all at once, or the Library with those games.
-    const auto see_updates = library_with(library::Filter::State::ToUpdate);
-    tile(std::to_string(s.updates), "pulka/installed/stat_updates"_i18n, "download", s.updates ? "cadran/amber" : "cadran/text2",
-         [see_updates, n = s.updates]() {
-             klog::debug("home", "updates tile: {} update(s)", n);
-             if (!n) return see_updates();
-             ui::pick_actions("pulka/installed/stat_updates"_i18n,
-                              { ui::Choice("pulka/home/update_all"_i18n, []() {
-                                    klog::info("home", "action: update all");
-                                    insights::update_all();
-                                }, "download"),
-                                ui::Choice("pulka/home/see_list"_i18n, see_updates, "list") });
-         });
-    tile(std::to_string(s.dlcs), "pulka/installed/stat_dlcs"_i18n, "plus", s.dlcs ? "cadran/amber" : "cadran/text2",
-         library_with(library::Filter::State::DlcsMissing));
-    // The server's homebrew with an update: only while there is one.
+    if (s.updates)
+        pill("download", "pulka/installed/stat_updates"_i18n, std::to_string(s.updates), [see = library_with(library::Filter::State::ToUpdate)]() {
+            ui::pick_actions("pulka/installed/stat_updates"_i18n,
+                             { ui::Choice("pulka/home/update_all"_i18n, []() {
+                                   klog::info("home", "action: update all");
+                                   insights::update_all();
+                               }, "download"),
+                               ui::Choice("pulka/home/see_list"_i18n, see, "list") });
+        });
+    if (s.dlcs) pill("plus", "pulka/installed/stat_dlcs"_i18n, std::to_string(s.dlcs), library_with(library::Filter::State::DlcsMissing));
+    // The server's homebrew with an update
     if (const size_t updates = homebrew_flow::updates_count())
-        tile(std::to_string(updates), "pulka/home/stat_homebrew"_i18n, "download", "cadran/amber", []() {
-            klog::info("home", "homebrew updates tile opened");
+        pill("download", "pulka/home/stat_homebrew"_i18n, std::to_string(updates), []() {
             LibraryTab::preset_homebrew();
             ui::open_tab(tabs::library);
         });
-    tile(std::to_string(s.downloads), "pulka/home/stat_downloads"_i18n, "history", s.downloads ? "cadran/teal" : "cadran/text2",
-         []() { ui::open_tab(tabs::downloads); });
-    if (s.space.known)
-        tile(library_flow::size_text(s.space.free), "pulka/home/stat_free"_i18n, "folder",
-             insights::nearly_full(s.space) ? "cadran/amber" : "cadran/text2", []() { StorageActivity::open(); });
+    if (s.downloads) pill("history", "pulka/home/stat_downloads"_i18n, std::to_string(s.downloads), []() { ui::open_tab(tabs::downloads); });
+    if (s.space.known) pill("folder", "", aurore::getStr("pulka/shore/free", library_flow::size_text(s.space.free)), []() { StorageActivity::open(); });
+    if (row->getChildren().empty()) return delete row;
+    kit::wrap(row);
     content->addView(row);
 }
 

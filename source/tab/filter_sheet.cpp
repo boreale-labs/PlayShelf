@@ -2,8 +2,9 @@
 #include "tab/filter_sheet.hpp"
 
 #include <algorithm>
+#include <format>
+#include <map>
 #include <memory>
-#include <set>
 
 #include <aurore/cadran/ui/live_prefs.hpp>
 
@@ -82,17 +83,40 @@ std::function<void()> then(const std::shared_ptr<Sheet>& sheet, std::function<vo
     };
 }
 
-// A picker among `values` (their words `labels`, "" first: any), for the
-// field `field` of the filter.
-void pick_value(const std::shared_ptr<Sheet>& sheet, const std::string& title, std::vector<std::string> values,
-                std::vector<std::string> labels, std::string library::Filter::*field)
+// How many of the games have each value.
+using Counts = std::map<std::string, size_t>;
+constexpr size_t SEARCHED = 12;   // values from which a list has a search
+
+// A picker among the values of `counts`, the ones most games have first, each with how many
+// (`name`: its words), for the field `field` of the filter; "any" before them.
+void pick_value(const std::shared_ptr<Sheet>& sheet, const std::string& title, const Counts& counts,
+                const std::function<std::string(const std::string&)>& name, std::string library::Filter::*field)
 {
-    values.insert(values.begin(), "");
-    labels.insert(labels.begin(), "pulka/filters/any"_i18n);
+    struct Value
+    {
+        std::string id, label, key;
+        size_t      games;
+    };
+    std::vector<Value> known;
+    for (const auto& [id, games] : counts) {
+        const std::string label = name ? name(id) : id;
+        known.push_back({ id, label, library::fold(label), games });
+    }
+    std::ranges::sort(known, [](const Value& a, const Value& b) { return a.games != b.games ? a.games > b.games : a.key < b.key; });
+    std::vector<std::string> values = { "" }, labels = { "pulka/filters/any"_i18n };
+    for (const Value& v : known) {
+        values.push_back(v.id);
+        labels.push_back(std::format("{} · {}", v.label, v.games));   // as the chips of Games count theirs
+    }
+    ui::PickOptions options;
+    if (known.size() >= SEARCHED) {
+        options.search = "pulka/home/search"_i18n;
+        options.clear = "pulka/filters/any"_i18n;
+    }
     const auto at = std::find(values.begin(), values.end(), sheet->filter->*field);
     ui::pick(title, labels, at == values.end() ? 0 : (int)(at - values.begin()), [sheet, values, field](int i) {
         then(sheet, [&](library::Filter& f) { f.*field = values[(size_t)i]; })();
-    });
+    }, true, {}, {}, {}, options);
 }
 
 void show(std::shared_ptr<Sheet> sheet)
@@ -103,28 +127,28 @@ void show(std::shared_ptr<Sheet> sheet)
     klog::debug("filters", "sheet shown over {} game(s), filter active {}", sheet->games.size(), f.active());
 
     // The genres and publishers the games' facts know.
-    std::set<std::string> genres, publishers;
+    Counts genres, publishers;
     for (uint64_t id : sheet->games) {
         const library::Facts facts = nlib_flow::facts(id);
         for (const std::string& g : facts.categories)
-            if (g != "Other") genres.insert(g);
-        if (!facts.publisher.empty()) publishers.insert(facts.publisher);
+            if (g != "Other") genres[g]++;
+        if (!facts.publisher.empty()) publishers[facts.publisher]++;
     }
 
     // The series and studios Atlas knows of these games, by their English names.
-    std::set<std::string> series, studios, modes, themes;   // modes: Wikidata ids of the ones worth asking for
+    Counts series, studios, modes, themes;   // modes: Wikidata ids of the ones worth asking for
     {
         const auto signals = popular_flow::signals();
         for (uint64_t id : sheet->games)
             if (const library::GameSignals* g = signals->find(library::base_of(id))) {
                 for (const library::Trait& t : g->series)
-                    if (!t.label.empty()) series.insert(t.label);
+                    if (!t.label.empty()) series[t.label]++;
                 for (const library::Trait& t : g->developers)
-                    if (!t.label.empty()) studios.insert(t.label);
+                    if (!t.label.empty()) studios[t.label]++;
                 for (const library::Trait& t : g->themes)
-                    if (!t.label.empty()) themes.insert(t.label);
+                    if (!t.label.empty()) themes[t.label]++;
                 for (const library::Trait& t : g->modes)
-                    if (mode_key(t.id)) modes.insert(t.id);
+                    if (mode_key(t.id)) modes[t.id]++;
             }
     }
 
@@ -142,40 +166,31 @@ void show(std::shared_ptr<Sheet> sheet)
             });
         }, "list", o.labels[(size_t)std::min<int>(o.chosen, (int)o.labels.size() - 1)]);
     }
+    const std::string any = "pulka/filters/any"_i18n;
     lines.emplace_back("pulka/filters/genre"_i18n, [sheet, genres]() {
-        std::vector<std::string> values(genres.begin(), genres.end()), labels;
-        // In the order of their words.
-        std::sort(values.begin(), values.end(), [](const std::string& a, const std::string& b) {
-            return library::fold(nlib_flow::genre_name(a)) < library::fold(nlib_flow::genre_name(b));
-        });
-        for (const std::string& g : values) labels.push_back(nlib_flow::genre_name(g));
-        pick_value(sheet, "pulka/filters/genre"_i18n, values, labels, &library::Filter::genre);
-    }, "folder", f.genre.empty() ? "pulka/filters/any"_i18n : nlib_flow::genre_name(f.genre));
-    lines.emplace_back("pulka/filters/publisher"_i18n, [sheet, publishers]() {
-        std::vector<std::string> values(publishers.begin(), publishers.end());
-        pick_value(sheet, "pulka/filters/publisher"_i18n, values, values, &library::Filter::publisher);
-    }, "server", f.publisher.empty() ? "pulka/filters/any"_i18n : f.publisher);
-    if (!modes.empty())
-        lines.emplace_back("pulka/filters/mode"_i18n, [sheet, modes]() {
-            std::vector<std::string> values(modes.begin(), modes.end()), labels;
-            for (const std::string& id : values) labels.push_back(aurore::getStr(mode_key(id)));
-            pick_value(sheet, "pulka/filters/mode"_i18n, values, labels, &library::Filter::mode);
-        }, "gamepad", f.mode.empty() ? "pulka/filters/any"_i18n : aurore::getStr(mode_key(f.mode) ? mode_key(f.mode) : "pulka/filters/any"));
-    if (!themes.empty())
-        lines.emplace_back("pulka/filters/theme"_i18n, [sheet, themes]() {
-            std::vector<std::string> values(themes.begin(), themes.end());
-            pick_value(sheet, "pulka/filters/theme"_i18n, values, values, &library::Filter::theme);
-        }, "sparkle", f.theme.empty() ? "pulka/filters/any"_i18n : f.theme);
-    if (!series.empty())
-        lines.emplace_back("pulka/filters/series"_i18n, [sheet, series]() {
-            std::vector<std::string> values(series.begin(), series.end());
-            pick_value(sheet, "pulka/filters/series"_i18n, values, values, &library::Filter::series);
-        }, "folder", f.series.empty() ? "pulka/filters/any"_i18n : f.series);
-    if (!studios.empty())
-        lines.emplace_back("pulka/filters/studio"_i18n, [sheet, studios]() {
-            std::vector<std::string> values(studios.begin(), studios.end());
-            pick_value(sheet, "pulka/filters/studio"_i18n, values, values, &library::Filter::studio);
-        }, "server", f.studio.empty() ? "pulka/filters/any"_i18n : f.studio);
+        pick_value(sheet, "pulka/filters/genre"_i18n, genres, nlib_flow::genre_name, &library::Filter::genre);
+    }, "folder", f.genre.empty() ? any : nlib_flow::genre_name(f.genre));
+
+    // What few ask for: in a sheet of its own, unless there is only one.
+    std::vector<Choice> finer;
+    std::string         asked;   // what is set of them
+    const auto          fine = [&](const char* key, const char* icon, const Counts& counts, std::string library::Filter::*field,
+                          const std::function<std::string(const std::string&)>& name = {}) {
+        const std::string& now = f.*field;
+        if (counts.empty() && now.empty()) return;
+        const std::string title = aurore::getStr(key), shown = now.empty() ? "" : name ? name(now) : now;
+        if (!shown.empty()) asked += (asked.empty() ? "" : " · ") + shown;
+        finer.emplace_back(title, [sheet, title, counts, name, field]() { pick_value(sheet, title, counts, name, field); }, icon,
+                           shown.empty() ? any : shown);
+    };
+    fine("pulka/filters/publisher", "server", publishers, &library::Filter::publisher);
+    fine("pulka/filters/studio", "server", studios, &library::Filter::studio);
+    fine("pulka/filters/series", "folder", series, &library::Filter::series);
+    fine("pulka/filters/theme", "sparkle", themes, &library::Filter::theme);
+    fine("pulka/filters/mode", "gamepad", modes, &library::Filter::mode, [](const std::string& id) {
+        const char* key = mode_key(id);
+        return aurore::getStr(key ? key : "pulka/filters/any");
+    });
     lines.emplace_back("pulka/filters/players"_i18n, [sheet]() {
         const std::vector<std::string> labels = { players_text(0), players_text(1), players_text(2) };
         ui::pick("pulka/filters/players"_i18n, labels, std::min(sheet->filter->players, 2), [sheet](int i) {
@@ -202,6 +217,12 @@ void show(std::shared_ptr<Sheet> sheet)
     lines.emplace_back("pulka/filters/hide_demos"_i18n, then(sheet, [](library::Filter& x) {
         x.hide_demos = !x.hide_demos;
     }), "eye").switched(f.hide_demos);
+    if (finer.size() == 1) lines.push_back(finer.front());
+    else if (!finer.empty())
+        lines.emplace_back("pulka/filters/more"_i18n, [finer]() {
+            klog::debug("filters", "the finer ones: {} line(s)", finer.size());
+            ui::pick_actions("pulka/filters/more"_i18n, finer, "pulka/filters/note"_i18n);
+        }, "tools", asked.empty() ? any : asked);
     if (f.active())
         lines.emplace_back("pulka/filters/clear"_i18n, then(sheet, [](library::Filter& x) { x = library::Filter(); }),
                            "trash", "", "", Choice::Tone::DANGER);

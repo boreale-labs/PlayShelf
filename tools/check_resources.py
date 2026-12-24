@@ -533,6 +533,8 @@ config_cpp = read(f"{ROOT}/source/util/config.cpp")
 config_md = read(f"{ROOT}/docs/config.md")
 code_read = set(re.findall(r'read_\w+\(\s*j\s*,\s*"(\w+)"', config_cpp)) | \
     set(re.findall(r'\bj\.find\(\s*"(\w+)"', config_cpp))
+# A key a migration reads once, then takes out of the file
+code_read -= set(re.findall(r'\bs_file\.erase\(\s*"(\w+)"', config_cpp))
 code_written = set(re.findall(r'\b(?:j|st)\["(\w+)"\]', config_cpp))
 documented = set(re.findall(r"^\|\s*`(\w+)`\s*\|", config_md, re.M)) | \
     set(re.findall(r"^#+\s*`(\w+)`\s*$", config_md, re.M))

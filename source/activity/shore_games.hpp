@@ -71,11 +71,12 @@ class ShoreGames : public shore_parts::Place
     aurore::Box*            pane = nullptr;
     aurore::Image*          banner = nullptr;
     aurore::Label*          name = nullptr;
-    aurore::Label*          about = nullptr;
+    aurore::Label*          about = nullptr;   // who published it, when
+    aurore::Label*          intro = nullptr;   // what it is about, once the choice rests on it
     aurore::Label*          where = nullptr;
     aurore::Label*          offer = nullptr;
     shore_parts::KeyPill*   take = nullptr;
-    horizon_parts::Actions* pane_keys = nullptr;
+    aurore::Box*            pane_keys = nullptr;
     shore_parts::KeyPill*   page = nullptr;
     std::shared_ptr<bool>   alive = std::make_shared<bool>(true);
 };

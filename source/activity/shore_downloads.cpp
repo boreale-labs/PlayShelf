@@ -123,8 +123,10 @@ void ShoreDownloads::refresh()
     const long  subject = groups.empty() || rank_of(groups.front()) == DONE_RANK ? -1 : 0;
     this->stuck = subject >= 0 && failed_of(groups.front()) && download::group_state(groups.front(), jobs) == State::Failed;
     this->serverless = groups.empty() && lantern_kit::load_servers().empty();
-    std::string now = std::format("{}.{}.{}.{}.{}|", subject, any(State::Done), this->stuck, this->stuck && only_retry(groups.front()),
-                                  this->serverless);   // one to clear: a key more
+    // What goes on by itself after it
+    const bool follows = subject >= 0 && groups.size() > 1 && rank_of(groups[1]) <= NEXT_RANK;
+    std::string now = std::format("{}.{}.{}.{}.{}.{}|", subject, any(State::Done), this->stuck, this->stuck && only_retry(groups.front()),
+                                  this->serverless, follows);   // one to clear: a key more
     for (const download::Group& g : groups) {
         for (size_t i : g.jobs) now += jobs[i].id + ",";
         now += "|";
@@ -311,7 +313,10 @@ void ShoreDownloads::show_subject(const download::Group& group)
     const auto  add = [&note](const std::string& text) { note += (note.empty() ? "" : " · ") + text; };
     switch (state) {
         case State::Running:
-            if (!live.total) add("pulka/downloads/state_starting"_i18n);
+            if (!live.total) {
+                add("pulka/downloads/state_starting"_i18n);
+                if (const uint64_t size = size_of(group)) add(library_flow::size_text(size));
+            }
             else {
                 if (live.quiet >= download::QUIET_SHOWN) add(aurore::getStr("pulka/downloads/state_quiet", download_actions::short_duration(live.quiet)));
                 else if (live.eta) add(aurore::getStr("pulka/downloads/eta", ui::fmt_duration((uint64_t)*live.eta)));

@@ -99,7 +99,9 @@ void CoverRow::free_pictures()
 
 void CoverRow::set(std::vector<Cover> covers, size_t which, const std::string& number, const std::string& text)
 {
-    this->free_pictures();
+    // A picture already there stays: the covers are the same ones most of the time
+    std::vector<Tile> before = std::exchange(this->tiles, {});
+    ++*this->generation;
     this->tiles.resize(covers.size());
     this->has_more = !number.empty();
     this->more_count->setText(number);
@@ -109,8 +111,11 @@ void CoverRow::set(std::vector<Cover> covers, size_t which, const std::string& n
     this->where.reset((float)this->at);
     this->place_more((float)this->at);
     for (size_t i = 0; i < covers.size(); i++) {
+        const auto same = std::ranges::find_if(before, [&](const Tile& t) { return t.texture && t.id && t.id == covers[i].id; });
+        if (same != before.end()) this->tiles[i] = std::exchange(*same, {});
+        this->tiles[i].id = covers[i].id;
         this->tiles[i].dot = covers[i].dot;
-        if (!covers[i].picture) continue;
+        if (this->tiles[i].texture || !covers[i].picture) continue;
         covers[i].picture([this, i, now = *this->generation, held = std::weak_ptr<int>(this->generation)](const library_icons::Picture& p) {
             const auto current = held.lock();
             if (!current || *current != now || !p || p->width <= 0 || p->height <= 0) return;
@@ -123,6 +128,8 @@ void CoverRow::set(std::vector<Cover> covers, size_t which, const std::string& n
             tile.since = effects::motion() ? motion::now() : 0;
         });
     }
+    for (Tile& tile : before)
+        if (tile.texture) nvgDeleteImage(aurore::Application::getNVGContext(), tile.texture);
 }
 
 CoverRow::Spot CoverRow::spot(float d)

@@ -59,6 +59,7 @@ class Sky
     std::function<void()> changed;
     uint64_t              shown = 0;
     bool                  first = true;
+    bool                  late  = false;   // the banner asked has not come yet
     std::shared_ptr<int>  asked = std::make_shared<int>(0);
 };
 
@@ -83,10 +84,16 @@ class KeyPill : public aurore::Box
   public:
     KeyPill(aurore::ControllerButton key, std::function<void()> run);
     void set(const std::string& text);
+    // In a narrow place: its words get smaller rather than have it leave.
+    void fit();
 
   private:
     aurore::Label* words = nullptr;
 };
+
+// `text` on `lines` lines of `width` at most (in pixels), the rest cut after a word: a label with
+// more lines than its room shows only one.
+void set_lines(aurore::Label* label, const std::string& text, float width, int lines);
 
 // What A does first on a screen, or the choice that stands: filled with the text's ink, as the pill
 // of the place shown at the top. `icon` "": none. Its words are the last of its children.

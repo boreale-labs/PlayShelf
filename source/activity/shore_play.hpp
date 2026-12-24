@@ -44,8 +44,9 @@ class ShorePlay : public shore_parts::Place
     };
 
     std::vector<List> read() const;
-    void              show_lists();   // the names, the covers of the one shown
-    void              show_covers();
+    // The names, the covers of the one shown, on `game` when it has it.
+    void              show_lists(uint64_t game = 0);
+    void              show_covers(uint64_t game);
     void              show_game();    // the one chosen, in the sky
     void              welcome();      // no game and no server
     void              set_keys();

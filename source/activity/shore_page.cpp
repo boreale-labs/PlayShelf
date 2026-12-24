@@ -238,9 +238,7 @@ void ShorePage::read_lines()
         const library::Item& item = items[i];
         if ((long)i == t.base) this->lines.push_back({ "pulka/library/base"_i18n, { i }, item.size });
         else if (std::ranges::contains(t.updates, i))
-            this->lines.push_back({ item.version_name.empty() ? aurore::getStr("pulka/library/update", item.version)
-                                                              : aurore::getStr("pulka/shore/update_named", item.version_name),
-                                    { i }, item.size });
+            this->lines.push_back({ library_flow::update_text(item), { i }, item.size });
         else dlcs.push_back(i);
     }
     // The game's name is on the screen already: its add-ons without it

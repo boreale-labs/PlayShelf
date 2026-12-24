@@ -14,7 +14,8 @@
     },
     "hints": {
         "refresh": "새로 고침",
-        "exit_again": "B를 한 번 더 누르면 종료합니다"
+        "exit_again": "B를 한 번 더 누르면 종료합니다",
+        "exit_downloads": "B 버튼을 한 번 더 누르면 종료됩니다. 다운로드는 일시 정지됩니다"
     },
     "common": {
         "no_limit": "제한 없음"
@@ -24,6 +25,7 @@
         "empty_text": "Lantern 서버를 추가하거나 이 네트워크에서 찾아보세요.",
         "add_server": "서버 추가",
         "edit_server": "이 서버 변경",
+        "server_settings": "이 서버 설정",
         "about_server": "이 서버 정보",
         "discover": "이 네트워크에서 찾기",
         "server": "서버",
@@ -723,14 +725,14 @@
         "mode_same_screen": "같은 화면",
         "mode_versus": "대전",
         "mode_multi": "멀티플레이",
-        "theme": "테마"
+        "theme": "테마",
+        "more": "필터 더 보기"
     },
     "home": {
         "hello_morning": "좋은 아침이에요",
         "hello_afternoon": "좋은 오후예요",
         "hello_evening": "좋은 저녁이에요",
         "server_games": "서버의 게임 {}개",
-        "stat_games": "본체의 게임",
         "stat_homebrew": "홈브루 업데이트",
         "stat_downloads": "다운로드",
         "newest": "서버의 새 게임",
@@ -760,7 +762,6 @@
         "update_all_body": "업데이트 {}개를 받을까요? ({}) 많이 플레이한 게임부터, 가장 빠른 서버에서 받습니다.",
         "no_updates": "받을 업데이트가 없습니다",
         "see_list": "게임 보기",
-        "stat_free": "SD 카드 여유 공간",
         "added": "서버에 새로 추가됨",
         "added_line": "이번 달에 추가됨",
         "added_today": "오늘",

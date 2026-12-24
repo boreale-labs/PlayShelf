@@ -54,7 +54,7 @@ class HomeTab : public TabBase
     void build(bool force);
     void add_welcome();
     void add_hero(const insights::Snapshot& s);
-    void add_tiles(const insights::Snapshot& s);
+    void add_pills(const insights::Snapshot& s);
     void add_banners(const std::string& title, const std::vector<Pick>& picks, bool to_get);
     // The first games of the chart to show.
     void add_chart();

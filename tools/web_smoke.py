@@ -273,7 +273,7 @@ def install(new_page):
     steps(page, "right.down.a")
     shot(page, "game_sheet")
     steps(page, "a")
-    if not wait_logged(page, "downloads: Copper Canyon Rally · Update v65536 installed", 30):
+    if not wait_logged(page, "downloads: Copper Canyon Rally · Update 1.1.0 installed", 30):
         fail("install: the game's packages were not installed")
         print(log_text(page)[-2000:])
         return
