@@ -341,7 +341,7 @@ void HomeTab::add_hero(const insights::Snapshot& s)
     under->setMarginTop(4);
     words->addView(under);
     hero->addView(words);
-    auto* search = new ToolChip("eye", "pulka/home/search"_i18n);
+    auto* search = new ToolChip("search", "pulka/home/search"_i18n);
     search->set_value("pulka/home/search_where"_i18n);
     search->registerClickAction([](aurore::View*) {
         klog::info("home", "A: search");

@@ -14,6 +14,7 @@
 #include <memory>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
+#include <utility>
 
 #include "action/download_job.hpp"
 #include "action/library_flow.hpp"
@@ -62,6 +63,7 @@ std::set<uint64_t>             s_cheats_told;   // the games whose cheats were s
 std::set<uint64_t>             s_saves_kept;    // the games whose saves were backed up before an update this run
 std::string                    s_running;   // the running job's id
 std::shared_ptr<Control>       s_control;
+bool                           s_take_up = false;   // the one stopping to pause goes on after all: "Resume all" came meanwhile
 Live                           s_live;
 download::Rate                 s_rate;
 double                         s_last_byte = 0;   // when the running job's count last went on
@@ -328,6 +330,7 @@ void finished(const std::string& id, const Outcome& o)
                 o.paused, o.undone);
     s_running.clear();
     s_control.reset();
+    const bool take_up = std::exchange(s_take_up, false);
     s_live = Live{};
     s_rate.reset();
     // The controller's HOME light: the job's pulse stops; a failure (not a pause or a cancel) blinks until seen.
@@ -359,8 +362,8 @@ void finished(const std::string& id, const Outcome& o)
             ui::haptic(haptics::Event::DONE);
         }
     } else if (j && o.paused) {
-        klog::info("download", "job {} paused", id);
-        j->state = download::State::Paused;
+        klog::info("download", "job {} paused{}", id, take_up ? ", and taken up again" : "");
+        j->state = take_up ? download::State::Waiting : download::State::Paused;
     } else if (j) {
         aurore::Logger::warning("downloads: {} failed: {}", j->name, o.why);
         klog::error("download", "job {} failed: {} (unsigned {}, attempt {})", id, o.why, o.unsigned_content,
@@ -615,7 +618,7 @@ void start_next()
                 critical_section::Guard critical("saves before update");   // HOME blocked and the exit held back while this writes
                 const local_saves_flow::Outcome o = local_saves_flow::back_up_game(game);
                 aurore::sync([o, name]() {
-                    if (o.copies > 0) ui::notify(aurore::getStr("pulka/saves_local/auto_done", name, o.copies));
+                    if (o.copies > 0) ui::notify(aurore::getStr("pulka/saves_local/auto_done", name));
                     if (!o.error.empty()) klog::warn("download", "saves before an update: {}", o.error);
                     klog::debug("download", "saves before an update: {} cop(ies) made", o.copies);
                     if (!o.error.empty()) aurore::Logger::warning("saves before an update: {}: {}", name, o.error);
@@ -702,10 +705,19 @@ Live live()
 {
     Live l = s_live;
     if (l.id.empty()) return l;
+    l.pausing = s_control && s_control->pause && !s_take_up;
     l.speed = s_rate.bytes_per_second();
     l.quiet = now_seconds() - s_last_byte;
     l.eta = l.total > l.done ? s_rate.eta(l.total - l.done) : std::nullopt;
     return l;
+}
+
+bool holds(uint64_t title_id)
+{
+    const uint64_t game = library::base_of(title_id);
+    return game && std::ranges::any_of(s_jobs, [game](const download::Job& j) {
+        return j.game_id && library::base_of(j.game_id) == game && j.state != download::State::Done;
+    });
 }
 
 size_t add(std::vector<download::Job> more)
@@ -741,7 +753,9 @@ void pause(const std::string& id)
     klog::info("download", "pause asked: job {} ({})", id, id == s_running ? "running" : "not running");
     if (id == s_running && s_control) {
         s_control->pause = true;
+        s_take_up = false;
         s_control->stop = true;
+        changed();   // said at once: a server that no longer answers can hold it for a while
     } else if (j->state == download::State::Waiting) {
         j->state = download::State::Paused;
         save();
@@ -824,6 +838,7 @@ void resume_all()
     klog::info("download", "resume all: {} job(s)", s_jobs.size());
     for (download::Job& j : s_jobs)
         if (j.state == download::State::Paused) j.state = download::State::Waiting;
+    s_take_up = s_control && s_control->pause;
     save();
     changed();
     start_next();

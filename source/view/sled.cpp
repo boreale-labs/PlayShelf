@@ -242,9 +242,10 @@ void Sled::draw(NVGcontext* vg, float x, float y, float width, float height, aur
     nvgScale(vg, size, size);
     nvgTranslate(vg, -FROM, -GROUND);
     this->draw_sled(vg, dark, line, lit);
-    if (!alone) {
+    // Resting: the sled waits on the snow, nobody before it
+    if (this->how == How::PULLED) {
         float lean = 0;
-        if (this->how == How::PULLED && effects::motion()) {
+        if (effects::motion()) {
             const float turn = (float)std::fmod((double)motion::now(), (double)PUSH_US) / PUSH_US;
             lean = 0.035f * std::sin(turn * 2 * std::numbers::pi_v<float>);
             aurore::Application::requestRedraw();

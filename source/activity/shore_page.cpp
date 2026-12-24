@@ -207,10 +207,7 @@ void ShorePage::onContentAvailable()
 
 bool ShorePage::queued() const
 {
-    const uint64_t game = library::base_of(this->page.title_id);
-    return this->page.title_id && std::ranges::any_of(download_flow::jobs(), [game](const download::Job& j) {
-        return j.game_id == game && j.state != download::State::Done;
-    });
+    return download_flow::holds(this->page.title_id);
 }
 
 void ShorePage::lay()
@@ -469,7 +466,7 @@ void ShorePage::install()
     for (const Line& line : this->lines)
         if (line.taken) items.insert(items.end(), line.items.begin(), line.items.end());
     klog::info("game", "install: {} item(s) of {:016X}", items.size(), this->page.title_id);
-    if (!items.empty()) library_flow::take(*this->page.data, items);
+    if (!items.empty()) library_flow::take(*this->page.data, items, true);   // the button says it
 }
 
 void ShorePage::open_more()

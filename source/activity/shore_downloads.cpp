@@ -29,7 +29,7 @@ using download::State;
 namespace
 {
 constexpr float KEYS_TOP = 112, CARDS_TOP = 524;
-constexpr float CARD_W = 276, CARD_H = 100, CARD_COVER = 68;
+constexpr float CARD_W = 276, CARD_H = 100, CARD_COVER = 68, CARD_PAD = 14;
 constexpr float HOUSE_ROOM = 190;       // at the end of the line, for the house
 
 bool any(State state)
@@ -37,9 +37,15 @@ bool any(State state)
     return std::ranges::any_of(download_flow::jobs(), [state](const download::Job& j) { return j.state == state; });
 }
 
+// The one running was asked to pause, and has not stopped yet.
+bool pausing()
+{
+    return download_flow::live().pausing;
+}
+
 bool active()
 {
-    return any(State::Waiting) || any(State::Running) ||
+    return any(State::Waiting) || (any(State::Running) && !pausing()) ||
            std::ranges::any_of(download_flow::jobs(), [](const download::Job& j) { return download_flow::retry_in(j) >= 0; });
 }
 
@@ -269,7 +275,7 @@ void ShoreDownloads::add_card(aurore::Box* row, const download::Group& group)
     box->setHeight(aurore::dp(CARD_H));
     box->setShrink(0);
     box->setAlignItems(aurore::AlignItems::CENTER);
-    box->setPadding(aurore::dp(16));
+    box->setPadding(aurore::dp(CARD_PAD));
     box->setFocusable(true);
     box->setHighlightCornerRadius(aurore::dp(20));
     auto* cover = new shore_parts::Cover(CARD_COVER, 10);
@@ -279,13 +285,19 @@ void ShoreDownloads::add_card(aurore::Box* row, const download::Group& group)
     auto* text = new aurore::Box(aurore::Axis::COLUMN);
     text->setGrow(1);
     text->setWidth(0);
-    aurore::Label* name = cadran::kit::label(group.game, 19);
-    name->setSingleLine(true);
+    // Two lines: the games of a series differ by the end of their names
+    aurore::Label*  name = cadran::kit::label("", aurore::Label::getFontScale() > 1.2f ? 14 : 17);
+    constexpr float TEXT_W = CARD_W - 2 * CARD_PAD - CARD_COVER - 14;
+    name->setSingleLine(false);
+    name->setShrinkToFit(false);
+    name->setLineHeight(1.2f);
+    name->setMaxWidth(aurore::dp(TEXT_W));
+    shore_parts::set_lines(name, group.game, aurore::dp(TEXT_W), 2);
     text->addView(name);
     card.state = cadran::kit::label(" ", 16, "cadran/text2");
     card.state->setSingleLine(true);
     card.state->setShrinkToFit(true);
-    card.state->setMarginTop(aurore::dp(5));
+    card.state->setMarginTop(aurore::dp(3));
     text->addView(card.state);
     box->addView(text);
     box->registerClickAction([ids = card.ids](aurore::View*) {
@@ -311,7 +323,8 @@ void ShoreDownloads::show_subject(const download::Group& group)
     const auto  add = [&note](const std::string& text) { note += (note.empty() ? "" : " · ") + text; };
     switch (state) {
         case State::Running:
-            if (!live.total) {
+            if (live.pausing) add("pulka/downloads/state_pausing"_i18n);
+            else if (!live.total) {
                 add("pulka/downloads/state_starting"_i18n);
                 if (const uint64_t size = size_of(group)) add(library_flow::size_text(size));
             }
@@ -332,11 +345,11 @@ void ShoreDownloads::show_subject(const download::Group& group)
             break;
     }
     this->head->set(std::format("{} %", (int)std::floor(far * 100)), group.game, note);
-    const bool stopped = state == State::Paused || state == State::Failed;
+    const bool stopped = state == State::Paused || state == State::Failed || live.pausing;
     // The note is the last of its labels
     this->head->getChildren().back()->setThemeColor("textColor", state != State::Failed ? "cadran/text2" : this->stuck && rank_of(group) != NEXT_RANK ? "cadran/coral" : "cadran/amber");
     this->line->set_parts({ { 0, far, stopped ? cadran::horizon::Tone::WARN : cadran::horizon::Tone::ACCENT } });
-    this->sled->set(state == State::Running ? Sled::How::PULLED : Sled::How::RESTING, far);
+    this->sled->set(state == State::Running && !live.pausing ? Sled::How::PULLED : Sled::How::RESTING, far);
 }
 
 void ShoreDownloads::show_nothing()

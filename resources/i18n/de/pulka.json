@@ -236,12 +236,12 @@
     },
     "saves_local": {
         "action": "Spielstände sichern",
-        "done": "{}: Die Spielstände wurden auf der SD-Karte gesichert ({} Kopien; die letzten 3 jedes Benutzers bleiben erhalten).",
+        "done": "{}: Die Spielstände wurden auf der SD-Karte gesichert (die letzten 3 jedes Benutzers bleiben erhalten).",
         "none": "{} hat auf dieser Konsole keinen Spielstand.",
         "failed": "Die Spielstände von {} konnten nicht gesichert werden: {}",
         "users_failed": "Die Benutzer der Konsole konnten nicht gelesen werden.",
         "write_failed": "Die Kopie konnte nicht auf die SD-Karte geschrieben werden.",
-        "auto_done": "Vor dem Update: Die Spielstände von {} wurden auf der SD-Karte gesichert ({} Kopien).",
+        "auto_done": "Vor dem Update: Die Spielstände von {} wurden auf der SD-Karte gesichert.",
         "restore_action": "Gesicherte Kopie wiederherstellen",
         "restore_none": "{} hat noch keine gesicherte Kopie auf der SD-Karte: Sichern Sie zuerst die Spielstände.",
         "restore_pick": "Welche Kopie wiederherstellen?",
@@ -419,6 +419,7 @@
         "already": "Bereits in den Downloads",
         "state_waiting": "Wartet",
         "state_starting": "Wird gestartet…",
+        "state_pausing": "Wird pausiert…",
         "state_paused": "Pausiert",
         "state_done": "Installiert",
         "state_placed": "In Games abgelegt",
@@ -1059,6 +1060,9 @@
         "chip_to_get": "Unvollständig · {}",
         "none_kept": "Kein Spiel passt zu diesen Filtern.",
         "to_download": "{} herunterzuladen",
-        "install_short": "Installieren"
+        "install_short": "Installieren",
+        "update_short": "Aktualisieren",
+        "complete_short": "Vervollständigen",
+        "on_its_way": "Unterwegs"
     }
 }

@@ -56,6 +56,8 @@ class ShorePlay : public shore_parts::Place
     void              get();          // what the game chosen lacks
     void              open_page();
     const Item*       chosen() const;
+    std::string       under(const Item& item) const;   // its line, and that it is on its way
+    bool              of_console() const;              // the list shown is of the console's games
 
     shore_parts::Home        home;
     horizon_scene::Canvas&   canvas;
@@ -66,6 +68,8 @@ class ShorePlay : public shore_parts::Place
     std::string              key;       // what the lists hold: made again when it changes
     size_t                   at = 0;    // the list shown
     bool                     welcoming = false;
+    bool                     waiting = false;   // the one chosen is in the downloads
+    int                      listener = 0;
 
     horizon_scene::Headline* head  = nullptr;
     aurore::Box*             keys  = nullptr;

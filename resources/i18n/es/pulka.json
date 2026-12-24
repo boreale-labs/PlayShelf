@@ -236,12 +236,12 @@
     },
     "saves_local": {
         "action": "Hacer copia de las partidas",
-        "done": "{}: las partidas se copiaron en la tarjeta SD ({} copias; se guardan las 3 últimas de cada usuario).",
+        "done": "{}: las partidas se copiaron en la tarjeta SD (se guardan las 3 últimas de cada usuario).",
         "none": "{} no tiene partida en esta consola.",
         "failed": "No se pudo hacer la copia de las partidas de {}: {}",
         "users_failed": "No se pudieron leer los usuarios de la consola.",
         "write_failed": "No se pudo escribir la copia en la tarjeta SD.",
-        "auto_done": "Antes de la actualización: se copiaron en la tarjeta SD las partidas de {} ({} copias).",
+        "auto_done": "Antes de la actualización: se copiaron en la tarjeta SD las partidas de {}.",
         "restore_action": "Restaurar una copia guardada",
         "restore_none": "{} aún no tiene ninguna copia en la tarjeta SD: haz primero una copia de las partidas.",
         "restore_pick": "¿Qué copia restaurar?",
@@ -419,6 +419,7 @@
         "already": "Ya está en las descargas",
         "state_waiting": "En espera",
         "state_starting": "Iniciando…",
+        "state_pausing": "Pausando…",
         "state_paused": "En pausa",
         "state_done": "Instalado",
         "state_placed": "Guardado en Games",
@@ -1059,6 +1060,9 @@
         "chip_to_get": "Por completar · {}",
         "none_kept": "Ningún juego pasa estos filtros.",
         "to_download": "{} por descargar",
-        "install_short": "Instalar"
+        "install_short": "Instalar",
+        "update_short": "Actualizar",
+        "complete_short": "Completar",
+        "on_its_way": "En camino"
     }
 }
