@@ -78,10 +78,16 @@ ShorePlay::ShorePlay(shore_parts::Home screen, horizon_scene::Canvas& laid, hori
     : home(std::move(screen)), canvas(laid), scene(behind), sky(behind, SHORE, [this]() { this->wear(); })
 {
     this->refresh();
+    // Asked for, or installed: said on the game chosen
+    this->listener = download_flow::listen(ui::guarded(this->alive, [this]() {
+        const Item* item = this->chosen();
+        if (item && download_flow::holds(item->id) != this->waiting) this->show_game();
+    }));
 }
 
 ShorePlay::~ShorePlay()
 {
+    download_flow::unlisten(this->listener);
     *this->alive = false;
 }
 
@@ -262,10 +268,10 @@ void ShorePlay::show_covers(uint64_t game)
         }
     const auto   snap = insights::now();
     const size_t shown = pictures.size();
-    const size_t games = std::max(snap->server_games, snap->console_games);
+    const size_t games = this->of_console() ? snap->console_games : std::max(snap->server_games, snap->console_games);
     const bool   more = games > shown;
     this->covers->set(std::move(pictures), chosen_at, more ? std::format("+{}", games - shown) : "",
-                      snap->server_games ? "pulka/shore/more_server"_i18n : "pulka/shore/more_console"_i18n);
+                      snap->server_games && !this->of_console() ? "pulka/shore/more_server"_i18n : "pulka/shore/more_console"_i18n);
 }
 
 bool ShorePlay::change_list(int by)
@@ -286,8 +292,10 @@ void ShorePlay::show_game()
     this->details.cancel();
     if (!item) {
         const auto snap = insights::now();
+        this->waiting = false;
         this->head->set("pulka/shore/all_games"_i18n,
-                        snap->server_games ? aurore::getStr("pulka/home/server_games", snap->server_games) : "",
+                        this->of_console() ? aurore::getStr("pulka/installed/count", snap->console_games) + " · " + "pulka/installed/summary"_i18n
+                        : snap->server_games ? aurore::getStr("pulka/home/server_games", snap->server_games) : "",
                         snap->loading ? "pulka/library/loading"_i18n : "");
         this->to_get->set("");
         this->page->set("pulka/shore/see"_i18n);
@@ -299,13 +307,15 @@ void ShorePlay::show_game()
     std::string          about = f.publisher;
     for (const std::string& g : f.categories)
         if (g != "Other") {
+            if (nlib_flow::genre_name(g) == item->line) break;   // why it is suggested, said under it
             about += (about.empty() ? "" : " · ") + nlib_flow::genre_name(g);
             break;
         }
-    this->head->set(item->name, about, item->line);
+    this->waiting = download_flow::holds(item->id);
+    this->head->set(item->name, about, this->under(*item));
     const Offer offer = offer_of(item->found, item->installed);
     const char* words = !item->installed ? "pulka/shore/install" : offer.update_only ? "pulka/shore/update" : "pulka/shore/complete";
-    this->to_get->set(offer.items.empty() ? "" : aurore::getStr(words, library_flow::size_text(library_flow::size_of(*item->found.data, offer.items))));
+    this->to_get->set(offer.items.empty() || this->waiting ? "" : aurore::getStr(words, library_flow::size_text(library_flow::size_of(*item->found.data, offer.items))));
     this->page->set("pulka/shore/page"_i18n);
     this->sky.show(item->id);
     this->wear();
@@ -313,7 +323,7 @@ void ShorePlay::show_game()
     this->details.run([this, id = item->id]() {
         nlib_flow::details(id, ui::guarded(this->alive, [this, id](const std::shared_ptr<const titledb::Details>& d) {
             const Item* now = this->chosen();
-            if (d && !d->intro.empty() && now && now->id == id) this->head->set(now->name, d->intro, now->line);
+            if (d && !d->intro.empty() && now && now->id == id) this->head->set(now->name, d->intro, this->under(*now));
         }));
     });
 }
@@ -354,10 +364,21 @@ void ShorePlay::set_keys()
 #endif
 }
 
+bool ShorePlay::of_console() const
+{
+    return this->at < this->lists.size() && (this->lists[this->at].id == "recent" || this->lists[this->at].id == "tonight");
+}
+
+std::string ShorePlay::under(const Item& item) const
+{
+    if (!this->waiting) return item.line;
+    return (item.line.empty() ? "" : item.line + " · ") + "pulka/shore/in_downloads"_i18n;
+}
+
 void ShorePlay::open_games()
 {
     // Where the tile says the others are
-    ui::open_tab(insights::now()->server_games ? tabs::catalogue : tabs::library);
+    ui::open_tab(insights::now()->server_games && !this->of_console() ? tabs::catalogue : tabs::library);
 }
 
 void ShorePlay::open_page()
@@ -374,6 +395,6 @@ void ShorePlay::get()
     const Item* item = this->chosen();
     const Offer offer = item ? offer_of(item->found, item->installed) : Offer{};
     klog::info("home", "X: {} thing(s) to get of {:016X}", offer.items.size(), item ? item->id : 0);
-    if (offer.items.empty()) return;
-    library_flow::take(*item->found.data, offer.items);
+    if (offer.items.empty() || download_flow::holds(item->id)) return;
+    library_flow::take(*item->found.data, offer.items, true);   // under its name
 }

@@ -162,10 +162,10 @@ void ShoreLibrary::present()
         return this->show_homebrew(server ? &*server : nullptr, "", true, HomebrewPanel::Order::Name);
     }
     std::vector<Way> offered;
-    std::string      why = "pulka/shore/none_kept"_i18n;
-    if (!this->games) why = "pulka/installed/reading"_i18n;
+    Why              why{ "pulka/shore/none_kept"_i18n, "" };
+    if (!this->games) why.title = "pulka/installed/reading"_i18n;
     else if (this->all.empty()) {
-        why = "pulka/installed/empty_text"_i18n;
+        why = { "pulka/installed/empty_title"_i18n, "pulka/installed/empty_text"_i18n };
         if (lantern_kit::load_servers().empty())
             offered.push_back({ "add_server", "server", "pulka/library/add_server"_i18n, ui::guarded(this->alive, [this]() {
                 library_flow::add(ui::guarded(this->alive, [this](const std::string&) {
@@ -174,6 +174,13 @@ void ShoreLibrary::present()
                     this->refresh();
                 }));
             }) });
+    } else {
+        offered.push_back({ "clear", "close", "pulka/filters/clear"_i18n, ui::guarded(this->alive, [this]() {
+            klog::info("library", "shore: filters cleared");
+            choice().filter = {};
+            choice().to_get = false;
+            this->refresh();
+        }) });
     }
     this->show(this->select(), as_lines(), why, std::move(offered));
 }

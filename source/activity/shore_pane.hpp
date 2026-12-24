@@ -25,6 +25,7 @@ class GamePane : public horizon_parts::Glass
         insights::Pick              found;            // where a server has it
         const installed_flow::Game* own = nullptr;    // on the console
         std::string                 lacks;            // what the console has not of it, in words
+        bool                        updates = false;  // a newer update is among it
     };
 
     GamePane(std::function<void()> take, std::function<void()> open);
@@ -33,9 +34,6 @@ class GamePane : public horizon_parts::Glass
     void show_game(const Game& game);
     // Whether the game shown went to the downloads, or out of them, since.
     bool stale() const;
-
-    // In the downloads, not installed yet.
-    static bool queued(uint64_t id);
 
   private:
     void show_banner(const library_icons::Picture& picture, aurore::ImageScalingType scaling);
