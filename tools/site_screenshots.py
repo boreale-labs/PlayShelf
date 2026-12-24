@@ -303,6 +303,8 @@ def take(browser, base, lang, theme, out):
         # The Preferences, from the menu of what is not named at the top.
         reach(page, "plus.w10.down*3.a", "ui tab tab/preferences shown", "preferences")
         shot(page, "preferences")
+        press(page, "b")   # back to the menu, which stayed under them
+        settle(page)
         press(page, "b")
         settle(page)
         reach(page, "r", "place 'catalogue'", "catalogue")
