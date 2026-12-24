@@ -343,6 +343,7 @@ jobs:
           smoke smoke-parental parental
           smoke smoke-console console
           smoke smoke-signin signin
+          smoke smoke-signin-catalogue signin_catalogue
           smoke smoke-account account
           smoke smoke-messages messages
           smoke smoke-server-backup server_backup
