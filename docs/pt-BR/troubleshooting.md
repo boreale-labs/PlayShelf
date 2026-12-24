@@ -35,11 +35,11 @@ O pacote diz por quê, com o que fazer: veja [Quando um download para](downloads
 
 ## Faltam nomes ou ícones
 
-Um jogo conhecido só pelo nome do arquivo recebe o nome e o ícone do banco de dados de títulos: *Preferências › Banco de dados de títulos › Baixar*, depois **Atualizar agora** de vez em quando. Uma fonte que falha diz isso sob *Fontes*, com o motivo. Um ícone que ainda falta vem da Nlib API quando o console está online e *Ícones e páginas de jogo pela Nlib API* está ativado; um jogo que ela não conhece só é pedido de novo quando o Pulka reinicia. Uma fonte cuja versão é uma data com mais de 45 dias mostra *sem atualização há N dias* na linha dela: ela parou de publicar, então faltam os nomes dos jogos lançados desde então (atualizar não resolve; a Nlib API ou os nomes do servidor os completam).
+Um jogo conhecido só pelo nome do arquivo recebe o nome e o ícone do banco de dados de títulos: *Conexões › Informações dos jogos › Nomes e ícones › Baixar*, depois **Atualizar agora** de vez em quando. Uma fonte que falha diz isso sob *Fontes*, com o motivo. Um ícone que ainda falta vem da Nlib API quando o console está online e *Ícones e páginas de jogo pela Nlib API* está ativado; um jogo que ela não conhece só é pedido de novo quando o Pulka reinicia. Uma fonte cuja versão é uma data com mais de 45 dias mostra *sem atualização há N dias* na linha dela: ela parou de publicar, então faltam os nomes dos jogos lançados desde então (atualizar não resolve; a Nlib API ou os nomes do servidor os completam).
 
 ## Enviar um relatório
 
-*Sobre › Ajuda e diagnóstico*:
+*Ajuda e sobre › Ajuda e diagnóstico*:
 
 - **Exportar relatório de diagnóstico** salva um no cartão SD, para anexar a um relatório de bug. Ele nunca contém o número de série do console. Nem os endereços dos servidores: uma marca substitui cada um (`<server-1>`, `<server-2>`…), também no registro compartilhado.
 - **Enviar um relatório…** o coloca em um gist secreto da sua conta do GitHub e mostra o link dele com um QR code.
@@ -49,7 +49,7 @@ Uma falha é salva como um arquivo de falha, que a próxima inicialização anun
 
 ## O registro
 
-*Preferências › Registros* define o que o Pulka anota enquanto está em execução, em um arquivo por inicialização em `logs/sessions/` no cartão SD:
+*Ajuda e sobre › Registros e relatórios* define o que o Pulka anota enquanto está em execução, em um arquivo por inicialização em `logs/sessions/` no cartão SD:
 
 - **Nível registrado**: *Erro*, *Aviso* e *Info* (o padrão) são sempre oferecidos. *Depuração* (as etapas, com durações e códigos) e *Detalhado* (cada troca e cada valor) aparecem com o modo de desenvolvedor ativado; ao desativá-lo, o nível volta para *Info*. Um relatório de bug com Depuração é muito mais fácil de ler.
 - **Tamanho de um arquivo de registro** (de 256 KB a 2 MB) e **Arquivos anteriores mantidos** (de 1 a 10): um arquivo que atinge o tamanho é fechado e um novo começa; os mais antigos além do número escolhido são excluídos.

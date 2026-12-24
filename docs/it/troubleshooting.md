@@ -35,11 +35,11 @@ Il pacchetto dice perché, con che cosa fare: vedi [Quando un download si ferma]
 
 ## Mancano nomi o icone
 
-Un gioco noto solo dal nome del file prende il suo nome e la sua icona dal database dei titoli: *Preferenze › Database dei titoli › Scarica*, poi **Aggiorna ora** di tanto in tanto. Una fonte che fallisce lo dice sotto *Fonti*, con il motivo. Un'icona ancora mancante viene da Nlib API quando la console è online e *Icone e schede dei giochi da Nlib API* è attivo; un gioco che non conosce viene richiesto di nuovo solo al riavvio di Pulka. Una fonte la cui versione è una data di oltre 45 giorni fa mostra *non aggiornato da N giorni* sulla sua riga: ha smesso di pubblicare, quindi le mancano i nomi dei giochi usciti da allora (aggiornare non serve; suppliscono Nlib API o i nomi del server).
+Un gioco noto solo dal nome del file prende il suo nome e la sua icona dal database dei titoli: *Connessioni › Informazioni sui giochi › Nomi e icone › Scarica*, poi **Aggiorna ora** di tanto in tanto. Una fonte che fallisce lo dice sotto *Fonti*, con il motivo. Un'icona ancora mancante viene da Nlib API quando la console è online e *Icone e schede dei giochi da Nlib API* è attivo; un gioco che non conosce viene richiesto di nuovo solo al riavvio di Pulka. Una fonte la cui versione è una data di oltre 45 giorni fa mostra *non aggiornato da N giorni* sulla sua riga: ha smesso di pubblicare, quindi le mancano i nomi dei giochi usciti da allora (aggiornare non serve; suppliscono Nlib API o i nomi del server).
 
 ## Inviare un rapporto
 
-*Informazioni › Aiuto e diagnostica*:
+*Aiuto e info › Aiuto e diagnostica*:
 
 - **Esporta un rapporto di diagnostica** ne salva uno sulla scheda SD, da allegare a una segnalazione di bug. Non contiene mai il numero di serie della console. Nemmeno gli indirizzi dei server: un segno sostituisce ciascuno (`<server-1>`, `<server-2>`…), anche nel registro condiviso.
 - **Invia un rapporto…** lo mette in un gist segreto del tuo account GitHub e mostra il suo link con un codice QR.
@@ -49,7 +49,7 @@ Un crash viene salvato come file di crash, che l'avvio successivo segnala e prop
 
 ## Il registro
 
-*Preferenze › Registri* stabilisce che cosa Pulka annota mentre è in funzione, in un file per ogni avvio sotto `logs/sessions/` sulla scheda SD:
+*Aiuto e info › Registri e rapporti* stabilisce che cosa Pulka annota mentre è in funzione, in un file per ogni avvio sotto `logs/sessions/` sulla scheda SD:
 
 - **Livello registrato**: *Errore*, *Avviso* e *Info* (il predefinito) sono sempre offerti. *Debug* (i passaggi, con durate e codici) e *Dettagliato* (ogni scambio e ogni valore) compaiono con la modalità sviluppatore attiva; disattivandola il livello torna a *Info*. Una segnalazione di bug con Debug è molto più facile da leggere.
 - **Dimensione di un file di registro** (da 256 KB a 2 MB) e **File precedenti conservati** (da 1 a 10): un file che raggiunge la sua dimensione viene chiuso e ne inizia uno nuovo; i più vecchi oltre il numero scelto vengono eliminati.

@@ -35,11 +35,11 @@ O pacote diz porquê, com o que fazer: veja [Quando uma transferência para](dow
 
 ## Faltam nomes ou ícones
 
-Um jogo conhecido apenas pelo nome do ficheiro recebe o seu nome e o seu ícone da base de dados de títulos: *Preferências › Base de dados de títulos › Transferir* e, de vez em quando, **Atualizar agora**. Uma fonte que falha di-lo sob *Fontes*, com o motivo. Um ícone que continua a faltar vem da Nlib API quando a consola está online e *Ícones e páginas de jogo a partir da Nlib API* está ativado; um jogo que ela não conhece só é pedido de novo quando o Pulka reinicia. Uma fonte cuja versão é uma data com mais de 45 dias mostra *sem atualização há N dias* na sua linha: deixou de publicar, por isso faltam-lhe os nomes dos jogos lançados desde então (atualizar não resolve; a Nlib API ou os nomes do servidor completam-nos).
+Um jogo conhecido apenas pelo nome do ficheiro recebe o seu nome e o seu ícone da base de dados de títulos: *Ligações › Informações dos jogos › Nomes e ícones › Transferir* e, de vez em quando, **Atualizar agora**. Uma fonte que falha di-lo sob *Fontes*, com o motivo. Um ícone que continua a faltar vem da Nlib API quando a consola está online e *Ícones e páginas de jogo a partir da Nlib API* está ativado; um jogo que ela não conhece só é pedido de novo quando o Pulka reinicia. Uma fonte cuja versão é uma data com mais de 45 dias mostra *sem atualização há N dias* na sua linha: deixou de publicar, por isso faltam-lhe os nomes dos jogos lançados desde então (atualizar não resolve; a Nlib API ou os nomes do servidor completam-nos).
 
 ## Enviar um relatório
 
-*Sobre › Ajuda e diagnóstico*:
+*Ajuda e sobre › Ajuda e diagnóstico*:
 
 - **Exportar relatório de diagnóstico** guarda um no cartão SD, para anexar a um relatório de erro. Nunca contém o número de série da consola. Nem os endereços dos servidores: uma marca substitui cada um (`<server-1>`, `<server-2>`…), também no registo partilhado.
 - **Enviar um relatório…** coloca-o num gist secreto da sua conta GitHub e mostra a sua ligação com um código QR.
@@ -49,7 +49,7 @@ Uma falha é guardada como um ficheiro de falha, que o arranque seguinte indica 
 
 ## O registo
 
-*Preferências › Registos* define o que o Pulka anota enquanto está em execução, num ficheiro por arranque em `logs/sessions/` no cartão SD:
+*Ajuda e sobre › Registos e relatórios* define o que o Pulka anota enquanto está em execução, num ficheiro por arranque em `logs/sessions/` no cartão SD:
 
 - **Nível registado**: *Erro*, *Aviso* e *Info* (a predefinição) são sempre oferecidos. *Depuração* (os passos, com as suas durações e códigos) e *Detalhado* (cada troca e cada valor) aparecem com o modo de programador ativo; ao desativá-lo, o nível volta a *Info*. Um relatório de erro com Depuração é muito mais fácil de ler.
 - **Tamanho de um ficheiro de registo** (de 256 KB a 2 MB) e **Ficheiros anteriores guardados** (de 1 a 10): um ficheiro que atinge o seu tamanho é fechado e começa um novo; os mais antigos além do número escolhido são apagados.

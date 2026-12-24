@@ -35,11 +35,11 @@ El paquete dice por qué, con lo que hay que hacer: consulta [Cuando se detiene 
 
 ## Faltan nombres o iconos
 
-Un juego conocido solo por el nombre de su archivo toma su nombre y su icono de la base de datos de títulos: *Preferencias › Base de datos de títulos › Descargar*, y después **Actualizar ahora** de vez en cuando. Una fuente que falla lo dice bajo *Fuentes*, con el motivo. Un icono que sigue faltando viene de Nlib API cuando la consola está conectada y *Iconos y fichas de juego desde Nlib API* está activado; un juego que no conoce solo se vuelve a pedir cuando Pulka se reinicia. Una fuente cuya versión es una fecha de hace más de 45 días muestra *sin actualizar desde hace N días* en su línea: ha dejado de publicar, así que le faltan los nombres de los juegos salidos desde entonces (actualizar no sirve; Nlib API o los nombres del servidor los completan).
+Un juego conocido solo por el nombre de su archivo toma su nombre y su icono de la base de datos de títulos: *Conexiones › Información de los juegos › Nombres e iconos › Descargar*, y después **Actualizar ahora** de vez en cuando. Una fuente que falla lo dice bajo *Fuentes*, con el motivo. Un icono que sigue faltando viene de Nlib API cuando la consola está conectada y *Iconos y fichas de juego desde Nlib API* está activado; un juego que no conoce solo se vuelve a pedir cuando Pulka se reinicia. Una fuente cuya versión es una fecha de hace más de 45 días muestra *sin actualizar desde hace N días* en su línea: ha dejado de publicar, así que le faltan los nombres de los juegos salidos desde entonces (actualizar no sirve; Nlib API o los nombres del servidor los completan).
 
 ## Enviar un informe
 
-*Acerca de › Ayuda y diagnóstico*:
+*Ayuda e info › Ayuda y diagnóstico*:
 
 - **Exportar un informe de diagnóstico** guarda uno en la tarjeta SD, para adjuntarlo a un informe de error. Nunca contiene el número de serie de la consola. Tampoco las direcciones de los servidores: una marca sustituye a cada una (`<server-1>`, `<server-2>`…), también en el registro que se comparte.
 - **Enviar un informe…** lo pone en un gist secreto de tu cuenta de GitHub y muestra su enlace con un código QR.
@@ -49,7 +49,7 @@ Un fallo se guarda como un archivo de fallo, que el siguiente inicio indica y of
 
 ## El registro
 
-*Preferencias › Registros* define lo que Pulka anota mientras funciona, en un archivo por inicio dentro de `logs/sessions/` en la tarjeta SD:
+*Ayuda e info › Registros e informes* define lo que Pulka anota mientras funciona, en un archivo por inicio dentro de `logs/sessions/` en la tarjeta SD:
 
 - **Nivel registrado**: *Error*, *Advertencia* e *Info* (el predeterminado) se ofrecen siempre. *Depuración* (los pasos, con sus duraciones y códigos) y *Detallado* (cada intercambio y cada valor) aparecen con el modo desarrollador activado; al desactivarlo, el nivel vuelve a *Info*. Un informe de error con Depuración es mucho más fácil de leer.
 - **Tamaño de un archivo de registro** (de 256 KB a 2 MB) y **Archivos anteriores conservados** (de 1 a 10): un archivo que alcanza su tamaño se cierra y empieza otro; los más antiguos que superan el número elegido se borran.

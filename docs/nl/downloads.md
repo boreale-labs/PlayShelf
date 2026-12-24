@@ -30,7 +30,7 @@ Een inhoud die niet door Nintendo is ondertekend, stopt zijn pakket: hij kan zij
 
 ## Installeren vanaf een URL
 
-*Info › Ontwikkelaar › Installeren vanaf een URL* installeert een pakket vanaf een HTTPS-adres op de achtergrond: geen dialoogvenster blokkeert het scherm, de pil in de kop toont *naam installeren · 34 %* bij de samenvatting van de downloads, en een melding zegt wanneer het klaar is of mislukt. Kies hetzelfde item opnieuw om het te annuleren (er blijft niets van over op de console). Eén installatie tegelijk: de wachtrij van de downloads wacht erop, en het wordt geweigerd terwijl een download wordt geïnstalleerd.
+*Hulp en info › Ontwikkelaar › Installeren vanaf een URL* installeert een pakket vanaf een HTTPS-adres op de achtergrond: geen dialoogvenster blokkeert het scherm, de pil in de kop toont *naam installeren · 34 %* bij de samenvatting van de downloads, en een melding zegt wanneer het klaar is of mislukt. Kies hetzelfde item opnieuw om het te annuleren (er blijft niets van over op de console). Eén installatie tegelijk: de wachtrij van de downloads wacht erop, en het wordt geweigerd terwijl een download wordt geïnstalleerd.
 
 ## NUP-pakketten
 
@@ -47,7 +47,7 @@ Een server kan een spel aanbieden als **NUP**-pakket, het formaat dat de launche
 
 Onder de wachtrij, en in [`config.json`](../config.md):
 
-- De console gaat tijdens downloads nooit uit zichzelf in de slaapstand (niets in te stellen). *Voorkeuren › Console wakker houden* houdt hem wakker zolang Pulka draait. Met *Voorkeuren › Controllerlampje* pulseert het HOME-lampje van een rechter Joy-Con of Pro Controller tijdens een download en knippert het bij een mislukte download, tot je dit scherm opent; met *Haptische feedback* trilt de controller als een download klaar is of mislukt.
+- De console gaat tijdens downloads nooit uit zichzelf in de slaapstand (niets in te stellen). *Voorkeuren › Controllers en slaapstand › Console wakker houden* houdt hem wakker zolang Pulka draait. Met *Voorkeuren › Controllers en slaapstand › Controllerlampje* pulseert het HOME-lampje van een rechter Joy-Con of Pro Controller tijdens een download en knippert het bij een mislukte download, tot je dit scherm opent; met *Haptische feedback* trilt de controller als een download klaar is of mislukt.
 - **Homebrews delen met het netwerk** (standaard uit): zie [Servers › Homebrew](servers.md#homebrew).
 - **Verbindingen per download**, 1 tot 8 (standaard 4): hoeveel stukken van een pakket (van elk 2 tot 8 MB, naar de werkelijke snelheid en het vrije geheugen van de console) tegelijk bij een bibliotheekserver worden opgehaald. Ze worden op volgorde geïnstalleerd, zodra ze binnenkomen, en een afgebroken stuk gaat verder waar het stopte. Als het netwerk of de server het niet bijhoudt, opent Pulka minder verbindingen en keert daarna terug naar je instelling. Gestart vanuit het album opent het er hoogstens twee. Een installatie vanaf een URL en de download van een NUP-pakket openen er evenveel en gaan met één verder als een aanvraag mislukt.
 - **Vooraf downloaden**: terwijl een pakket wordt geïnstalleerd, worden het volgende of de twee volgende naar de SD-kaart opgehaald, als er ruimte is voor ze en hun installatie; hun installatie start dan vanuit het bestand. Elk neemt zijn grootte tweemaal in op de SD-kaart tot het is geïnstalleerd (standaard uit).

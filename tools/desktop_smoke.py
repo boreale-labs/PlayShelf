@@ -2,7 +2,7 @@
 """Headless UI smoke test of the desktop build (simulated backend).
 
 Starts build-desktop/pulka on an X display (Xvfb), opens every tab, the
-pickers of Preferences, the quick settings (−), About › Help & diagnostics
+short screens of Preferences and Connections, the quick settings (−), About › Help & diagnostics
 and, with the developer mode turned on by seven presses of Y on About's
 header, About › Developer and the diagnostic report; it fails if the app
 dies on the way (Aurore throws on unknown XML attributes, missing views,
@@ -22,12 +22,12 @@ declares one, the download puts the file in Games (no .part left, placed.json wr
 
 The "peers" scenario installs the demo's homebrew that another console of the network has too (PULKA_SIM_PEER=new):
 the question with the fingerprint, refused (the file comes from the server), then the console pinned, listed in
-Preferences › Trusted consoles and forgotten there; on an older firmware (PULKA_SIM_FW), so the Catalogue warns about
+Connections › Exchange with other consoles and forgotten there; on an older firmware (PULKA_SIM_FW), so the Catalogue warns about
 a game made for a newer system and refuses the one whose package states it.
 
 The "parental" scenario installs the same homebrew with that console there and the parental controls restricting
 communicating with others (PULKA_SIM_COMM=restricted): no question, the file from the server, the reason at the end;
-then sharing turned on in Preferences, which says it is paused and why.
+then sharing turned on in Connections, which says it is paused and why.
 
 The "console" scenario installs a homebrew the demo's server has in two versions, one for each console
 (PULKA_SIM_PEER=switch2): the Switch 2 one is refused on this Switch 1, nothing downloaded, then swapped for the
@@ -37,7 +37,7 @@ The run fails when the app's freeze watch counted a freeze of the UI thread (250
 600 ms or more on a GitHub runner, the loading scene apart); the last lines of the log name where.
 
 The "hiddentabs" scenario starts with Library and About hidden (Start on: Library, so Home opens): the rail without them,
-the arrows skipping them, then Preferences › Tabs in the sidebar showing Library again and hiding Catalogue at once, each
+the arrows skipping them, then Preferences › Sidebar showing Library again and hiding Catalogue at once, each
 change in the journal.
 
 The "horizon" scenario starts in the Horizon look (Preferences › Appearance): Home on the shore, its lists, a game's page and
@@ -66,15 +66,15 @@ The "account" scenario starts signed in from before the account was asked for (P
 the account as the server gives it then, signed in again from there, the whole account, then the server's own page.
 
 The "messages" scenario starts with a message of the demo server not read (PULKA_SIM_MESSAGES=new): the bell's line, the
-messages, the earlier ones, one written and one removed, then nothing left for the bell, and the account from Preferences.
+messages, the earlier ones, one written and one removed, then nothing left for the bell, and the account from Connections.
 
 The "server_backup" scenario starts signed in from before Pulka's encrypted backups were asked for (PULKA_SIM_BACKUPS=old):
-the bell's line, signed in again from Preferences, the agreement, the recovery phrase written down and checked, a backup
+the bell's line, signed in again from Connections, the agreement, the recovery phrase written down and checked, a backup
 sent (what the server got names nothing), a setting and the wishlist changed then back from it, the backups stopped; then
 two more starts: the backup of the day, and a server that takes no new ones.
 
 The "server_sharing" scenario starts signed in to a server that asks what the console may share (PULKA_SIM_SHARING=on):
-the question, nothing sent before it, "Turn it all on" and what then left; the setting from Preferences, one thing stopped;
+the question, nothing sent before it, "Turn it all on" and what then left; the setting from Connections, one thing stopped;
 the server deleted, its access and what was shared withdrawn there too; then a start again, the server gone silent.
 
 The "server_charts" scenario has a server that ranks its games (PULKA_SIM_RANKINGS=1): Home's row on its most played, its
@@ -167,7 +167,7 @@ if JOURNAL:
     open(old_read, "w").write("schema=1\nkit.update:0123abcd\n")
 
 # The "journal" scenario starts in developer mode with the journal at Verbose,
-# so Preferences › Logs offers every level and the Journal screen has lines.
+# so Help and about › Logs and reports offers every level and the Journal screen has lines.
 if JOURNAL:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         '{"schema": 1, "dev_mode": true, "log_level": "verbose"}\n')
@@ -222,7 +222,7 @@ def nro(name, version):
 if SERVER_SHARING:
     open(os.path.join(other_sd, "switch", "my copy.nro"), "wb").write(nro("Field Notes", "0.4"))
 
-# The Boréale agent (Preferences › Boréale agent): an older one on the SD card,
+# The Boréale agent (Connections › Components): an older one on the SD card,
 # running, one built from a commit carried in the romfs, and made-up releases:
 # the latest needs a newer Pulka, so the one before it is offered.
 agent_tid = "4200000000504741"
@@ -499,6 +499,21 @@ def go_to(label, direction="Down", most=25):
         fail(f"no line {label!r} reached with {direction} (the focus on {focused()!r})")
 
 
+def open_screen(line, direction="Down"):
+    """From a menu (Preferences, Connections, Help and about), opens the short
+    screen of `line` (its words, in English): the focus on its first line."""
+    go_to(line, direction)
+    key("Return")
+    time.sleep(0.6)              # its entrance over
+
+
+def setting_help():
+    """ZL (Shift+L on the desktop build's keyboard): what the line that has the focus is for."""
+    pause(KEY_BEFORE)
+    subprocess.run(["xdotool", "keydown", "shift", "keydown", "l", "sleep", "0.05", "keyup", "l", "keyup", "shift"], env=env)
+    pause(KEY_AFTER)
+
+
 def server_settings():
     """In the server's menu: the sheet of what is set once."""
     go_to("This server's settings")
@@ -645,7 +660,7 @@ def quit_app():
 # lines and bytes of the file itself, which are the lines the file took.
 # scenario: (lines, bytes, writes, writes over 16 ms); None where unknown.
 JOURNAL_BUDGET = {
-    "": (310, 16000, None, None),   # its walk through the Library's menu, three times: a line each focus (PULKA_SIM_FOCUS_LOG)
+    "": (350, 18000, None, None),   # its walk through the menus of settings and the Library's, three times: a line each focus (PULKA_SIM_FOCUS_LOG)
     "loading": (50, 3000, None, None),
     "atlas": (180, 10000, None, None),
     "nup": (180, 12000, None, None),
@@ -759,14 +774,15 @@ if LOADING:
 
 if JOURNAL:
     time.sleep(4)                # the demo's pictures come
-    key("Down", 4)               # Preferences
-    key("Right")                 # into Preferences: the language tile
-    go_to("Level recorded", "Down", 60)
+    key("Down", 6)               # Help and about
+    key("Right")
+    open_screen("Logs and reports")
+    go_to("Level recorded")
     shot("01_logs_section")
     key("Return")
     shot("02_level_picker")      # Debug and Verbose offered: developer mode is on
     key("Escape")
-    go_to("Open the app's journal", "Up", 20)
+    go_to("Open the app's journal", "Up")
     shot("03_logs_rotation")
     key("Return")
     if not logged("journal: "):
@@ -857,21 +873,24 @@ if HORIZON:
     shot("11_back")
     key("p")                     # the rest, in a sheet
     shot("12_menu")
-    key("Down", 2)               # Preferences, on its own screen
+    key("Down", 3)               # Preferences, on its own screen
     key("Return")
     time.sleep(1)
     shot("13_preferences")
+    open_screen("Sections shown")
     go_to("Library")             # hidden: its place leaves the top as Preferences closes
     key("Return")
-    key("Escape")
+    shot("13_sections_shown")
+    key("Escape", 2)
     if not logged("the places changed: the main screen made again", 5):
         fail("the Library's place is still at the top once hidden in Preferences")
     time.sleep(1.5)
     shot("14_library_hidden")
     key("p")
-    key("Down", 2)
+    key("Down", 3)
     key("Return")
     time.sleep(1)
+    open_screen("Appearance")
     go_to("Appearance")
     key("Return")
     key("Up", 2)                 # its choices: Boréale, two above Horizon
@@ -914,8 +933,9 @@ if FIRSTLOOK:
         fail("the first screens never ended: the next change of look would open them again")
     shot("03_boreale_home")
     key("Escape")                # out of Home: the rail
-    key("Down", 4)               # Preferences
+    key("Down", 5)               # Preferences
     key("Right")
+    open_screen("Appearance")
     go_to("Appearance")
     key("Return")
     key("Down")                  # its choices: Horizon, one under Boréale
@@ -983,9 +1003,10 @@ if HIDDENTABS:
     time.sleep(3)                # the demo's pictures come
     shot("01_home")              # Home opened, not the hidden Library the start tab names
     key("Down")                  # Catalogue: Library is skipped
-    key("Down", 2)               # Downloads, then Preferences: the separator and About are gone
+    key("Down", 3)               # Downloads, Connections, then Preferences: About is gone
     key("Right")
-    go_to("Library", "Down", 80)
+    open_screen("Sidebar")
+    go_to("Library")
     shot("02_tabs_section")
     key("Return")                # Library shown again: it joins the rail at once
     time.sleep(1)
@@ -1195,7 +1216,7 @@ if ACCOUNT:
     finish()
 
 # The "messages" scenario: one not read, from the bell; an answer to it, one
-# removed, and the account's line in Preferences.
+# removed, and the account's line in Connections.
 if MESSAGES:
     line = "Messages to read on Demo shelf"
     time.sleep(3)                # Home reads the server
@@ -1228,9 +1249,9 @@ if MESSAGES:
         fail("read, the messages are still on the bell")
     shot("06_bell_read")
     key("Escape")
-    key("Down", 4)               # Preferences
+    key("Down", 4)               # Connections
     key("Right")
-    go_to("My account", "Down", 60)
+    go_to("My account")
     shot("07_preferences")
     key("Return")
     time.sleep(1.5)
@@ -1344,9 +1365,9 @@ if SERVER_BACKUP:
     go_to("Sign in to Demo shelf again to back up Pulka there")
     shot("01_bell")
     key("Escape")
-    key("Down", 4)               # Preferences
+    key("Down", 4)               # Connections
     key("Right")
-    go_to("Encrypted backups", "Down", 60)
+    go_to("Encrypted backups")
     shot("02_preferences")
     key("Return")
     time.sleep(1.5)
@@ -1398,10 +1419,15 @@ if SERVER_BACKUP:
     # A setting and the wishlist changed since.
     key("Escape")
     time.sleep(1)
+    key("Left")                  # the rail
+    key("Down")                  # Preferences
+    key("Right")
+    open_screen("Downloads")
     go_to("Copy the saves before an update")
     key("Return")
     key("Escape")
-    key("Up", 2)                 # the Catalogue
+    key("Left")
+    key("Up", 3)                 # the Catalogue
     key("Right")
     key("Down")
     key("Return")                # the page of a game the console does not have
@@ -1411,9 +1437,9 @@ if SERVER_BACKUP:
     if json.loads(data("config.json"))["saves_before_update"] or data("wishlist.txt") == wished:
         fail(f"nothing changed before the restore: {wished!r}")
     key("Escape", 2)
-    key("Down", 2)               # Preferences
+    key("Down", 2)               # Connections
     key("Right")
-    go_to("Encrypted backups", "Down", 60)
+    go_to("Encrypted backups")
     shot("09_last")
     key("Return")
     time.sleep(1.5)
@@ -1478,7 +1504,7 @@ if SERVER_BACKUP:
     finish(next_starts)
 
 # The "server_sharing" scenario: what a server asks of the console, in one question. Nothing sent before the answer; all of
-# it accepted, what then leaves; one thing stopped from Preferences; the server deleted, its access and what was shared
+# it accepted, what then leaves; one thing stopped from Connections; the server deleted, its access and what was shared
 # withdrawn there too. The next start: agreed to again, then deleted while the server does not answer.
 if SERVER_SHARING:
     data_dir = os.path.join(run_dir, "pulka_data")
@@ -1545,9 +1571,9 @@ if SERVER_SHARING:
         fail("not the homebrew of the card: " + repr(document["homebrew"]))
     if "my copy" in json.dumps(document):
         fail("the name of a file left the console")
-    key("Down", 4)               # Preferences
+    key("Down", 4)               # Connections
     key("Right")
-    go_to("Sharing with the server", "Down", 60)
+    go_to("Sharing with the server")
     shot("03_preferences")
     key("Return")
     time.sleep(1.5)
@@ -1647,9 +1673,10 @@ if PEERS:
     key("Return")                # the end of the install
     time.sleep(1)
     key("Escape")                # the rail
-    key("Down", 2)               # Preferences
+    key("Down", 2)               # Connections
     key("Right")
-    go_to("Trusted consoles", "Down", 60)
+    open_screen("Exchange with other consoles")
+    go_to("Trusted consoles")
     shot("04_pref_rows")
     key("Return")
     time.sleep(1)
@@ -1664,12 +1691,13 @@ if PEERS:
     key("Return")
     time.sleep(1)
     if pins():
-        fail("the console forgotten in Preferences is still in peers.json")
+        fail("the console forgotten in Connections is still in peers.json")
     shot("08_forgotten")
-    key("Up")                    # Share homebrew with the network
+    go_to("Share homebrew with the network", "Up")
     key("Return")
     time.sleep(2)
     shot("09_sharing")
+    key("Escape")
     key("Left", 3)               # the rail
     key("Up", 2)                 # the Catalogue
     key("Right", 2)
@@ -1728,9 +1756,10 @@ if PARENTAL:
     key("Return")
     time.sleep(1)
     key("Escape")                # the rail
-    key("Down", 2)               # Preferences
+    key("Down", 2)               # Connections
     key("Right")
-    go_to("Share homebrew with the network", "Down", 60)
+    open_screen("Exchange with other consoles")
+    go_to("Share homebrew with the network")
     key("Return")
     time.sleep(1)
     shot("02_sharing_refused")
@@ -1741,7 +1770,7 @@ if PARENTAL:
     key("Down")                  # the line that says why, there only now
     shot("03_sharing_paused")
     if focused() != "Exchange with other consoles":
-        fail(f"Preferences do not say that the exchange is paused (the focus on {focused()!r})")
+        fail(f"nothing says that the exchange is paused (the focus on {focused()!r})")
     finish()
 
 if NUP:
@@ -1758,15 +1787,17 @@ if NUP:
     shot("02_needs_launcher")
     key("Escape")                # back to the Catalogue
     key("Escape")                # the rail
-    key("Down", 2)               # Preferences
+    key("Down", 3)               # Preferences
     key("Right")
-    go_to("I have a launcher for NUP packages", "Down", 60)
+    open_screen("Downloads")
+    go_to("I have a launcher for NUP packages")
     shot("03_pref_launcher_row")
     key("Return")                # on
     time.sleep(1)
     shot("04_pref_launcher_on")
+    key("Escape")
     key("Left", 3)               # back to the rail
-    key("Up", 2)                 # the Catalogue
+    key("Up", 3)                 # the Catalogue
     key("Right", 2)
     key("Down")
     key("Right", 2)              # Frostline Tales again
@@ -1998,7 +2029,7 @@ if not m or int(m.group(1)) < intro:
 # screenshot.
 time.sleep(4)
 
-# The tabs, down the rail: Home, Library, Catalogue, Downloads | Preferences, About.
+# The tabs, down the rail: Home, Library, Catalogue, Downloads | Connections, Preferences, Help and about.
 shot("00_home")
 key("Down")
 shot("01_library")
@@ -2022,12 +2053,17 @@ key("Escape")                # back to the rail
 key("Down")
 shot("11_downloads")
 key("Down")
+shot("02_connections")
+key("Down")
 shot("02_preferences")
-key("Right")                 # into Preferences: the language tile
+key("Right")                 # into Preferences, a menu of short screens
+go_to("Language")
 key("Return")
 shot("03_language_picker")
 key("Escape")
-go_to("Theme", "Right")
+open_screen("Appearance", "Up")
+shot("04_appearance")
+go_to("Theme")
 key("Return")
 shot("04_theme_picker")
 key("Up")                    # Light (the focus starts on the theme chosen, Dark)
@@ -2036,7 +2072,7 @@ shot("05_light_theme")
 key("Return")                # the picker again, on Light: back to Dark
 key("Down")
 key("Return")
-go_to("Palette", "Right")    # Landscape, which Pulka comes with: its night behind the screens
+go_to("Palette", "Up")       # Landscape, which Pulka comes with: its night behind the screens
 key("Return")
 go_to("Landscape", "Down")
 shot("05_palettes")
@@ -2049,11 +2085,29 @@ key("Return")
 go_to("Default", "Up")
 key("Return")
 time.sleep(1)
-key("Left", 3)
+key("Escape")                # back on the line that opened the screen
+if focused() != "Appearance":
+    fail(f"B left Appearance for {focused()!r}, not for its line")
+# Preferences › Downloads, and what one of its settings is for.
+open_screen("Downloads")
+shot("05_download_settings")
+setting_help()
+time.sleep(0.6)
+shot("05_setting_help")
+if not logged("setting help opened: pulka/help/connections", 5):
+    fail("ZL shows no help for the connections of a download")
+key("Escape", 2)
 key("Left")                  # back to the rail
-# Preferences › Boréale agent: the Components screen, then the agent's page.
+key("Up")                    # Connections
 key("Right")
-go_to("Boréale agent", "Down")
+open_screen("Exchange with other consoles")
+shot("14_exchange")
+key("Escape")
+open_screen("Game information")
+shot("14_game_information")
+key("Escape")
+# Connections › Components, then the agent's page.
+go_to("Components")
 key("Return")
 time.sleep(1)
 go_to("Check now", "Down")
@@ -2065,15 +2119,8 @@ key("Return")
 time.sleep(1)
 shot("15_agent_release")
 key("Escape")
-key("Escape")
-# Preferences › Home Assistant link: the broker's settings (link.conf), a made-up broker.
-go_to("Home Assistant link", "Down")
-key("Return")
-time.sleep(1)
-shot("16_link_conf")
-key("Escape")
-# Preferences › Time server: the region, then the server (boreale-kit's picker); the agent's agent.conf follows.
-go_to("Time server", "Up")
+# Under the components, the time server: the region, then the server (boreale-kit's picker); the agent's agent.conf follows.
+go_to("Time server", "Down")
 shot("16a_ntp_row")
 key("Return")
 time.sleep(1)
@@ -2088,8 +2135,22 @@ shot("16d_ntp_set")
 agent_conf = os.path.join(run_dir, "pulka_data", "sd", "config", "boreale", "agent.conf")
 if "ntp_server=" not in (open(agent_conf).read() if os.path.exists(agent_conf) else ""):
     fail("picking a time server does not write the agent's copy")
-key("Left")                  # back to the rail, on Preferences
-key("Down")                  # About
+key("Escape")
+# Connections › Home Assistant: whether Pulka's state goes there, and the broker (link.conf), a made-up one.
+go_to("Home Assistant", "Up")
+open_screen("Home Assistant")
+shot("16_home_assistant")
+go_to("Connection to the broker")
+key("Return")
+time.sleep(1)
+shot("16_link_conf")
+key("Escape", 2)
+# Connections › Other Boréale homebrews: the made-up Lantern.
+open_screen("Other Boréale homebrews")
+shot("14_boreale")
+key("Escape")
+key("Left")                  # back to the rail, on Connections
+key("Down", 2)               # Help and about
 shot("06_about")
 # The quick settings (−): the language, the theme, the text size.
 key("minus")
@@ -2102,12 +2163,18 @@ key("y", 7)
 if not logged("developer mode: on"):
     fail("seven presses of Y on the header did not turn the developer mode on")
 shot("08_dev_enabled")
-go_to("Help & diagnostics", "Down", 40)
+open_screen("Updates")
+shot("06_updates")
+key("Escape")
+go_to("Help & diagnostics")
 key("Return")
 # The seven presses' toasts gone (each on its own timer: one still fading
 # out or not depended on a few milliseconds), the screen alone.
 pause(6)
 shot("09_help")
+key("Escape")
+open_screen("Logs and reports")
+shot("09_logs")
 key("Escape")
 go_to("Developer", "Down", 10)
 key("Return")
@@ -2135,18 +2202,11 @@ key("Down", 20)   # the messages gone by, last
 time.sleep(1)
 shot("13_notices_recent")
 key("Escape")
-# About › Boréale homebrews: Pulka, then the made-up Lantern.
-key("Right")
-go_to("Boréale homebrews")
-key("Return")
-time.sleep(1)
-shot("14_boreale")
-key("Escape")
 # The Catalogue's first game's page (the Catalogue's tiles say nothing of their
 # focus to the log, so by position: the rail's Catalogue, into its pills, back to
 # the games, down to the first tile). Last, after every screen the references compare.
-key("Left")                  # back to the rail, on About
-key("Up", 3)                 # Preferences, Downloads, Catalogue
+key("Left")                  # the rail, on Help and about
+key("Up", 4)                 # Preferences, Connections, Downloads, Catalogue
 key("Right")                 # the server pill
 key("Right")                 # the pill that switches games and homebrew: it was left on Homebrew
 key("Return")

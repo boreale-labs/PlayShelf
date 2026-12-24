@@ -35,11 +35,11 @@ Das Paket sagt, warum, und was zu tun ist: siehe [Wenn ein Download stoppt](down
 
 ## Namen oder Symbole fehlen
 
-Ein Spiel, das nur durch seinen Dateinamen bekannt ist, bekommt seinen Namen und sein Symbol aus der Titeldatenbank: *Optionen › Titeldatenbank › Herunterladen*, dann ab und zu **Jetzt aktualisieren**. Eine Quelle, die fehlschlägt, sagt das unter *Quellen*, mit dem Grund. Ein Symbol, das noch fehlt, kommt von der Nlib API, wenn die Konsole online ist und *Symbole und Spielseiten von Nlib API* an ist; ein Spiel, das sie nicht kennt, wird erst nach einem Neustart von Pulka erneut angefragt. Eine Quelle, deren Version ein mehr als 45 Tage altes Datum ist, zeigt in ihrer Zeile *nicht aktualisiert seit N Tagen*: Sie veröffentlicht nichts mehr, daher fehlen ihr die Namen der seitdem erschienenen Spiele (Aktualisieren hilft nicht; die Nlib API oder die Namen des Servers springen ein).
+Ein Spiel, das nur durch seinen Dateinamen bekannt ist, bekommt seinen Namen und sein Symbol aus der Titeldatenbank: *Verbindungen › Spielinformationen › Namen und Symbole › Herunterladen*, dann ab und zu **Jetzt aktualisieren**. Eine Quelle, die fehlschlägt, sagt das unter *Quellen*, mit dem Grund. Ein Symbol, das noch fehlt, kommt von der Nlib API, wenn die Konsole online ist und *Symbole und Spielseiten von Nlib API* an ist; ein Spiel, das sie nicht kennt, wird erst nach einem Neustart von Pulka erneut angefragt. Eine Quelle, deren Version ein mehr als 45 Tage altes Datum ist, zeigt in ihrer Zeile *nicht aktualisiert seit N Tagen*: Sie veröffentlicht nichts mehr, daher fehlen ihr die Namen der seitdem erschienenen Spiele (Aktualisieren hilft nicht; die Nlib API oder die Namen des Servers springen ein).
 
 ## Einen Bericht senden
 
-*Info › Hilfe & Diagnose*:
+*Hilfe und Info › Hilfe & Diagnose*:
 
 - **Diagnosebericht exportieren** speichert einen auf der SD-Karte, zum Anhängen an einen Fehlerbericht. Er enthält nie die Seriennummer der Konsole. Auch nicht die Adressen der Server: Für jede steht eine Marke (`<server-1>`, `<server-2>`…), auch im geteilten Protokoll.
 - **Bericht senden…** legt ihn in einem geheimen Gist Ihres GitHub-Kontos ab und zeigt seinen Link mit einem QR-Code.
@@ -49,7 +49,7 @@ Ein Absturz wird als Absturzdatei gespeichert, die der nächste Start meldet und
 
 ## Das Protokoll
 
-*Optionen › Protokolle* legt fest, was Pulka aufschreibt, während es läuft, mit einer Datei pro Start unter `logs/sessions/` auf der SD-Karte:
+*Hilfe und Info › Protokolle und Berichte* legt fest, was Pulka aufschreibt, während es läuft, mit einer Datei pro Start unter `logs/sessions/` auf der SD-Karte:
 
 - **Aufgezeichnete Stufe**: *Fehler*, *Warnung* und *Info* (der Standard) werden immer angeboten. *Debug* (die Schritte, mit Dauer und Codes) und *Ausführlich* (jeder Austausch und jeder Wert) erscheinen bei eingeschaltetem Entwicklermodus; wird er ausgeschaltet, geht die Stufe auf *Info* zurück. Ein Fehlerbericht mit Debug ist viel leichter zu lesen.
 - **Größe einer Protokolldatei** (256 KB bis 2 MB) und **Ältere Dateien behalten** (1 bis 10): Eine Datei, die ihre Größe erreicht, wird geschlossen und eine neue beginnt; die ältesten über die gewählte Anzahl hinaus werden gelöscht.

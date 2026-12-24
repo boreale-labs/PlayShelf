@@ -8,6 +8,7 @@
 #include "activity/tabs.hpp"
 #include "tab/about_tab.hpp"
 #include "tab/catalogue_tab.hpp"
+#include "tab/connections_tab.hpp"
 #include "tab/downloads_tab.hpp"
 #include "tab/home_tab.hpp"
 #include "tab/library_tab.hpp"
@@ -26,6 +27,7 @@ aurore::View* make_tab(int position)
         case tabs::library: return new LibraryTab();
         case tabs::catalogue: return new CatalogueTab();
         case tabs::downloads: return new DownloadsTab();
+        case tabs::connections: return new ConnectionsTab();
         case tabs::preferences: return new PreferencesTab();
         case tabs::about: return new AboutTab();
         default: return new HomeTab();

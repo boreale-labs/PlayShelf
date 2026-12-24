@@ -30,7 +30,7 @@ Ein Inhalt, der nicht von Nintendo signiert ist, stoppt sein Paket: Er könnte v
 
 ## Von einer URL installieren
 
-*Info › Entwickler › Von einer URL installieren* installiert ein Paket von einer HTTPS-Adresse im Hintergrund: Kein Dialog blockiert den Bildschirm, die Pille in der Kopfzeile zeigt *Name wird installiert · 34 %* mit der Zusammenfassung der Downloads, und eine Kurzmeldung sagt, wann die Installation fertig oder fehlgeschlagen ist. Wählen Sie denselben Eintrag erneut, um sie abzubrechen (nichts davon bleibt auf der Konsole). Es läuft immer nur eine Installation: Die Warteschlange der Downloads wartet auf sie, und sie wird abgelehnt, während ein Download installiert wird.
+*Hilfe und Info › Entwickler › Von einer URL installieren* installiert ein Paket von einer HTTPS-Adresse im Hintergrund: Kein Dialog blockiert den Bildschirm, die Pille in der Kopfzeile zeigt *Name wird installiert · 34 %* mit der Zusammenfassung der Downloads, und eine Kurzmeldung sagt, wann die Installation fertig oder fehlgeschlagen ist. Wählen Sie denselben Eintrag erneut, um sie abzubrechen (nichts davon bleibt auf der Konsole). Es läuft immer nur eine Installation: Die Warteschlange der Downloads wartet auf sie, und sie wird abgelehnt, während ein Download installiert wird.
 
 ## NUP-Pakete
 
@@ -47,7 +47,7 @@ Ein Server kann ein Spiel als **NUP**-Paket anbieten, das Format, das die Launch
 
 Unter der Warteschlange und in [`config.json`](../config.md):
 
-- Die Konsole geht während Downloads nie von selbst in den Ruhemodus (nichts einzustellen). *Optionen › Konsole wach halten* hält sie wach, solange Pulka läuft. Mit *Controller-Licht* pulsiert die HOME-Leuchte eines rechten Joy-Con oder Pro Controllers während eines Downloads und blinkt bei einem Fehler, bis Sie diesen Bildschirm öffnen; mit *Haptisches Feedback* vibriert der Controller, wenn ein Download fertig ist oder scheitert.
+- Die Konsole geht während Downloads nie von selbst in den Ruhemodus (nichts einzustellen). *Optionen › Controller und Standby › Konsole wach halten* hält sie wach, solange Pulka läuft. Mit *Controller-Licht* pulsiert die HOME-Leuchte eines rechten Joy-Con oder Pro Controllers während eines Downloads und blinkt bei einem Fehler, bis Sie diesen Bildschirm öffnen; mit *Haptisches Feedback* vibriert der Controller, wenn ein Download fertig ist oder scheitert.
 - **Homebrews im Netzwerk teilen** (standardmäßig aus): siehe [Server › Homebrew](servers.md#homebrew).
 - **Verbindungen pro Download**, 1 bis 8 (standardmäßig 4): wie viele Stücke eines Pakets (je 2 bis 8 MB, je nach tatsächlicher Geschwindigkeit und freiem Speicher Ihrer Konsole) gleichzeitig vom Bibliotheksserver geholt werden. Sie werden der Reihe nach installiert, sobald sie ankommen, und ein abgebrochenes Stück geht dort weiter, wo es stehen blieb. Kommt das Netzwerk oder der Server nicht mit, öffnet Pulka weniger Verbindungen und kehrt danach zu Ihrer Einstellung zurück. Aus dem Album gestartet, öffnet es höchstens zwei. Eine Installation über eine URL und der Download eines NUP-Pakets öffnen ebenso viele und laufen über eine einzige weiter, wenn eine Anfrage fehlschlägt.
 - **Im Voraus laden**: Während ein Paket installiert wird, werden das nächste oder die nächsten zwei auf die SD-Karte geholt, wenn sie Platz für sie und ihre Installation hat; ihre Installation startet dann aus der Datei. Jedes braucht bis zu seiner Installation seine Größe doppelt auf der SD-Karte (standardmäßig aus).

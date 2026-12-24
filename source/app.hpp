@@ -39,7 +39,7 @@ std::string doc_url(const std::string& page, const std::string& anchor = "");
 // After a change, call ui::on_mode_changed() to update what is on screen.
 void        set_read_only(bool on);
 
-// Developer mode (kit_app.hpp): the developer tools at the end of About › Help & diagnostics.
+// Developer mode (kit_app.hpp): the developer tools in Help and about › Developer.
 // Saved for every Boréale app of the console (util/developer_mode); a toast says it is on, or that it
 // could not be saved: it then holds for this run.
 void        set_dev_mode(bool on);

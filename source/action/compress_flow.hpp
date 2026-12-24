@@ -15,7 +15,7 @@ namespace compress_flow
 // The developer button: picks a game, then goes through the steps above.
 void open();
 
-// The storage screen's menu entry (Preferences › Compress installed games): the
+// The storage screen's menu entry (Preferences › Downloads › Compress installed games): the
 // same steps for one game, picked already.
 void open_game(uint64_t id);
 

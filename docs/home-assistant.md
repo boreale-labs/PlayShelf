@@ -12,8 +12,8 @@ You need an MQTT broker (the Mosquitto add-on of Home Assistant will do), the [B
 
 ## Set it up from Pulka
 
-1. **Preferences › Home Assistant link**: turn on *Connect to the broker* and give the broker's address and port, *Secure connection (TLS)* if it uses one, and the user and the password it expects. These settings are shared: PlayGuard and the agent read the same file (`sd:/config/boreale/link.conf`), so you set them once.
-2. **Preferences › Boréale agent**, then **Boréale agent** again: choose **Install**. Pulka carries a copy of the agent, puts it on the SD card, starts it and checks that it answers; if the new one does not answer, the previous one is put back. **Start with the console** keeps it running after a restart.
+1. **Connections › Home Assistant › Connection to the broker**: turn on *Connect to the broker* and give the broker's address and port, *Secure connection (TLS)* if it uses one, and the user and the password it expects. These settings are shared: PlayGuard and the agent read the same file (`sd:/config/boreale/link.conf`), so you set them once.
+2. **Connections › Components**, then **Boréale agent** again: choose **Install**. Pulka carries a copy of the agent, puts it on the SD card, starts it and checks that it answers; if the new one does not answer, the previous one is put back. **Start with the console** keeps it running after a restart.
 3. In Home Assistant, add the Boréale integration: it finds the console on the broker by itself.
 
 The same page later offers **Update** when a newer agent is out, **Stop now** or **Start now**, **Go back to the previous version** and **Remove**. Stopping or updating makes the agent leave the broker cleanly, so Home Assistant sees the console go offline instead of waiting for a timeout.
@@ -26,7 +26,7 @@ The agent that comes with a development build of Pulka may be made from a commit
 
 ## Publish Pulka's state
 
-*Preferences › Publish Pulka's state (Boréale agent)* decides whether Pulka talks to the agent at all. Off, it stays silent: no downloads, no free space, no button, and its entities go unavailable. The agent and the other homebrews are not affected.
+*Connections › Home Assistant › Publish Pulka's state (Boréale agent)* decides whether Pulka talks to the agent at all. Off, it stays silent: no downloads, no free space, no button, and its entities go unavailable. The agent and the other homebrews are not affected.
 
 ## Good to know
 

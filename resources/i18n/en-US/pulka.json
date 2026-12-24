@@ -6,19 +6,17 @@
     "tabs": {
         "home": "Home",
         "preferences": "Preferences",
-        "about": "About",
+        "about": "Help and about",
         "library": "Library",
         "catalogue": "Catalogue",
         "downloads": "Downloads",
-        "homebrew": "Homebrew"
+        "homebrew": "Homebrew",
+        "connections": "Connections"
     },
     "hints": {
         "refresh": "Refresh",
         "exit_again": "Press B again to quit",
         "exit_downloads": "Press B again to quit: the downloads will be paused"
-    },
-    "common": {
-        "no_limit": "No limit"
     },
     "library": {
         "empty_title": "No library server yet",
@@ -286,14 +284,6 @@
         "start_tab": "Start on"
     },
     "tools": {
-        "logs_keep": "Reports kept",
-        "logs_keep_all": "All",
-        "logs_keep_n": "The {} newest",
-        "logs_keep_days": "Delete reports after",
-        "logs_days_never": "Never",
-        "logs_days_n": "{} days",
-        "logs_keep_mb": "Space for reports",
-        "logs_note": "Applies to the diagnostic reports, the crash files, the session logs and the links of the reports sent online in {}, each on its own, at start-up and when a limit changes. The newest one always stays.",
         "start_tab": "Start on",
         "mode": "Launch mode",
         "mode_app": "Application (full memory)",
@@ -308,19 +298,13 @@
         "whats_new_close": "Continue",
         "credit_base": "Built on",
         "version_newer": "{} ({} available)",
-        "boreale": "Boréale homebrews"
+        "newer": "{} available"
     },
     "prefs": {
         "section_tabs": "Tabs in the sidebar",
-        "tabs_note": "Home and Preferences always stay. A hidden tab keeps its settings, and a notification that opens one shows it until the next start.",
         "link_publish": "Publish Pulka's state (Boréale agent)",
         "agent_ntp": "Time server",
-        "effects_values": {
-            "full": "Always full",
-            "auto": "Automatic: full on the TV",
-            "reduced": "Reduced motion"
-        },
-        "section_logs": "Logs"
+        "places": "Sections shown"
     },
     "update": {
         "title": "Update available"
@@ -341,7 +325,6 @@
     },
     "backup": {
         "title": "Encrypted backups",
-        "note": "Encrypted on this console before it leaves: the server cannot read it. Once you agree, Pulka sends one a day at most, when something changed. Never in it: your servers and their accesses.",
         "what": "settings, wishlist and games not to suggest",
         "newer": "A newer version of Pulka made this backup. Update Pulka to restore it. Nothing was changed.",
         "newer_files": "Files on this console come from a newer version of Pulka. Update Pulka first.",
@@ -480,7 +463,6 @@
         "screen_off": "Turn the screen off",
         "screen_off_never": "Never",
         "screen_off_minutes": "After {} minutes without input",
-        "screen_off_note": "While downloading, to save the battery and the OLED panel. A button or a touch turns it back on; the downloads go on.",
         "screen_off_warning": "The screen turns off in 10 seconds. Press a button to keep it on.",
         "connections": "Connections per download",
         "connections_one": "One request at a time",
@@ -490,7 +472,6 @@
         "prefetch_off": "Off",
         "prefetch_one": "The next package",
         "prefetch_many": "The next {} packages",
-        "prefetch_note": "While one installs, on the SD card: each takes its size twice until it is installed",
         "ahead": "fetched ahead {} %",
         "ahead_done": "fetched ahead",
         "summary_running": "{} to install · {} %",
@@ -556,7 +537,6 @@
         "share_failed": "Could not start"
     },
     "titledb": {
-        "section": "Title database",
         "row": "Names and icons",
         "none": "Not downloaded",
         "reading": "Reading…",
@@ -919,9 +899,8 @@
         "none": "None"
     },
     "boreale": {
-        "intro": "The homebrews of the Boréale family installed on this console: each one adds itself here when it starts. A on one opens it.",
-        "this_app": "This app",
-        "open_manual": "Open {} from the homebrew menu."
+        "open_manual": "Open {} from the homebrew menu.",
+        "others": "Other Boréale homebrews"
     },
     "homebrew": {
         "no_server": "Pair a server first (Catalogue) to see its homebrew.",
@@ -1023,7 +1002,7 @@
         "downgraded": "{} has it already, but you pinned it with a certificate and it now answers without encryption. Another device may be posing as it.",
         "unprotected": "{} has it already, but its connection is not encrypted: nothing proves which console it is.",
         "no_uid": "It does not say who it is, so it cannot be pinned.",
-        "compare": "Compare the fingerprint with the one the other console shows in Preferences › Downloads.",
+        "compare": "Compare the fingerprint with the one the other console shows in Connections › Exchange with other consoles.",
         "fallback": "If you refuse, the file comes from the server.",
         "key_now": "Fingerprint shown now",
         "key_before": "Fingerprint you pinned",
@@ -1115,5 +1094,75 @@
         "update_short": "Update",
         "complete_short": "Get the rest",
         "on_its_way": "On its way"
+    },
+    "connections": {
+        "games": "Game information",
+        "broker": "Connection to the broker",
+        "home_assistant": "Home Assistant"
+    },
+    "help": {
+        "places": {
+            "what": "Home and Preferences always stay. A hidden section keeps its settings, and a notification that opens one still shows it."
+        },
+        "connections": {
+            "what": "How many pieces of a package are fetched at the same time from your server.",
+            "advice": "4 suits most servers. Try more when the server is far away or slow to answer, and 1 when it does not cope with several requests.",
+            "limits": "Opened from the album (applet mode), Pulka uses 2 at most: the console leaves it little memory."
+        },
+        "prefetch": {
+            "what": "While a package installs, the next ones are already being downloaded, so the queue ends sooner.",
+            "limits": "They wait on the SD card: each takes its size twice until it is installed. One that does not fit is not fetched ahead."
+        },
+        "saves_before_update": {
+            "what": "Before an update is installed, the saves of that game are copied to the SD card, for every user of the console.",
+            "limits": "The last 3 copies of each user are kept."
+        },
+        "sd_launcher": {
+            "what": "A NUP package is not installed: a launcher you put on the SD card runs it. Turned on, the Catalogue offers these packages and Pulka places them in the folder shown below.",
+            "limits": "Pulka comes with no launcher."
+        },
+        "deposit": {
+            "what": "Where the NUP packages go on the SD card. Choose the folder your launcher reads.",
+            "limits": "The games placed earlier stay where they are."
+        },
+        "nup_split": {
+            "what": "A FAT32 card holds no file of 4 GB or more. A larger package is then written in several parts, which the launchers read as one.",
+            "advice": "Keep the automatic choice: Pulka checks which kind of card this is."
+        },
+        "compression": {
+            "what": "Adds a line to a game's menu on the storage screen, to rebuild the installed game smaller. It stays playable.",
+            "limits": "Experimental. Only for the games on the SD card, and only on a console with signature patches (sys-patch)."
+        },
+        "share_files": {
+            "what": "The homebrews this console got from your server are offered to the other consoles of your network, which can then take them here instead of downloading them again.",
+            "limits": "Never your games, and only to consoles signed in to the same server. Off, this console answers nobody."
+        },
+        "nlib_api": {
+            "what": "Nlib API is a public service on the Internet. Pulka asks it for the icons your servers and the title database do not have, and for the games' pages: description, banner, screenshots.",
+            "limits": "It receives the console's IP address and the identifier of the games shown."
+        },
+        "atlas": {
+            "what": "The charts, the suggestions of Home, the similar games and the critics' scores come from Atlas, Boréale's open data about games.",
+            "practice": "The same files for everyone are read once a day: nothing is said of your games. Off, the ones Pulka came with are used, and no picture is asked for."
+        },
+        "atlas_pictures": {
+            "what": "The wide picture of a game's page, and some covers, when nothing else has one. They are IGDB's, fetched through wsrv.nl, an image service in the European Union."
+        },
+        "link_publish": {
+            "what": "The downloads and the free space of this console show in Home Assistant. They go there through the Boréale agent, then your broker.",
+            "practice": "Off, Pulka tells the agent nothing. The other homebrews are not affected."
+        },
+        "link_agent": {
+            "what": "Pulka's state reaches Home Assistant through the Boréale agent, which is not on this console yet. Pulka carries a copy: this line opens the screen that installs it."
+        },
+        "tabs": {
+            "what": "Home and Preferences always stay. A hidden tab keeps its settings, and a notification that opens one shows it until the next start."
+        },
+        "screen_off": {
+            "what": "While downloading, to save the battery and the OLED panel. A button or a touch turns it back on; the downloads go on."
+        },
+        "backups": {
+            "what": "Encrypted on this console before it leaves: the server cannot read it. Once you agree, Pulka sends one a day at most, when something changed. Never in it: your servers and their accesses."
+        }
     }
 }

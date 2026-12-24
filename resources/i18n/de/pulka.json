@@ -6,19 +6,17 @@
     "tabs": {
         "home": "Start",
         "preferences": "Optionen",
-        "about": "Info",
+        "about": "Hilfe und Info",
         "library": "Bibliothek",
         "catalogue": "Katalog",
         "downloads": "Downloads",
-        "homebrew": "Homebrew"
+        "homebrew": "Homebrew",
+        "connections": "Verbindungen"
     },
     "hints": {
         "refresh": "Aktualisieren",
         "exit_again": "Zum Beenden erneut B drücken",
         "exit_downloads": "Noch einmal B zum Beenden: Die Downloads werden angehalten"
-    },
-    "common": {
-        "no_limit": "Kein Limit"
     },
     "library": {
         "empty_title": "Noch kein Bibliotheksserver",
@@ -286,14 +284,6 @@
         "start_tab": "Start-Tab"
     },
     "tools": {
-        "logs_keep": "Aufbewahrte Berichte",
-        "logs_keep_all": "Alle",
-        "logs_keep_n": "Die {} neuesten",
-        "logs_keep_days": "Berichte löschen nach",
-        "logs_days_never": "Nie",
-        "logs_days_n": "{} Tagen",
-        "logs_keep_mb": "Speicherplatz für Berichte",
-        "logs_note": "Gilt für die Diagnoseberichte, die Absturzdateien, die Sitzungsprotokolle und die Links der online gesendeten Berichte in {}, jeweils für sich, beim Start und wenn sich eine Grenze ändert. Der neueste bleibt immer erhalten.",
         "start_tab": "Start-Tab",
         "mode": "Startmodus",
         "mode_app": "Anwendung (voller Speicher)",
@@ -308,19 +298,13 @@
         "whats_new_close": "Weiter",
         "credit_base": "Basiert auf",
         "version_newer": "{} ({} verfügbar)",
-        "boreale": "Boréale-Homebrews"
+        "newer": "{} verfügbar"
     },
     "prefs": {
         "section_tabs": "Tabs in der Seitenleiste",
-        "tabs_note": "Start und Optionen bleiben immer sichtbar. Ein ausgeblendeter Tab behält seine Einstellungen, und eine Benachrichtigung, die ihn öffnet, zeigt ihn bis zum nächsten Start.",
         "link_publish": "Status von Pulka veröffentlichen (Boréale-Agent)",
         "agent_ntp": "Zeitserver",
-        "effects_values": {
-            "full": "Immer vollständig",
-            "auto": "Automatisch: vollständig am Fernseher",
-            "reduced": "Weniger Bewegung"
-        },
-        "section_logs": "Protokolle"
+        "places": "Angezeigte Bereiche"
     },
     "update": {
         "title": "Update verfügbar"
@@ -341,7 +325,6 @@
     },
     "backup": {
         "title": "Verschlüsselte Sicherungen",
-        "note": "Wird auf dieser Konsole verschlüsselt, bevor sie gesendet wird: Der Server kann sie nicht lesen. Nach Ihrer Zustimmung sendet Pulka höchstens eine pro Tag, wenn sich etwas geändert hat. Nie enthalten: Ihre Server und deren Zugänge.",
         "what": "Einstellungen, Wunschliste und nicht vorzuschlagende Spiele",
         "newer": "Diese Sicherung stammt von einer neueren Version von Pulka. Aktualisieren Sie Pulka, um sie wiederherzustellen. Nichts wurde geändert.",
         "newer_files": "Dateien auf dieser Konsole stammen von einer neueren Version von Pulka. Aktualisieren Sie zuerst Pulka.",
@@ -480,7 +463,6 @@
         "screen_off": "Bildschirm ausschalten",
         "screen_off_never": "Nie",
         "screen_off_minutes": "Nach {} Minuten ohne Eingabe",
-        "screen_off_note": "Während des Herunterladens, um Akku und OLED-Bildschirm zu schonen. Eine Taste oder eine Berührung schaltet ihn wieder ein; die Downloads laufen weiter.",
         "screen_off_warning": "Der Bildschirm geht in 10 Sekunden aus. Drücken Sie eine Taste, damit er an bleibt.",
         "connections": "Verbindungen pro Download",
         "connections_one": "Eine Anfrage nach der anderen",
@@ -490,7 +472,6 @@
         "prefetch_off": "Aus",
         "prefetch_one": "Das nächste Paket",
         "prefetch_many": "Die nächsten {} Pakete",
-        "prefetch_note": "Während eines installiert wird, auf der SD-Karte: jedes belegt bis zur Installation seine doppelte Größe",
         "ahead": "im Voraus geladen: {} %",
         "ahead_done": "im Voraus geladen",
         "summary_running": "{} zu installieren · {} %",
@@ -556,7 +537,6 @@
         "share_failed": "Start nicht möglich"
     },
     "titledb": {
-        "section": "Titeldatenbank",
         "row": "Namen und Symbole",
         "none": "Nicht heruntergeladen",
         "reading": "Wird gelesen…",
@@ -919,9 +899,8 @@
         "none": "Keine"
     },
     "boreale": {
-        "intro": "Die Homebrews der Boréale-Familie auf dieser Konsole: Jedes trägt sich beim Start hier ein. Mit A auf einem öffnen Sie es.",
-        "this_app": "Diese App",
-        "open_manual": "Öffnen Sie {} über das Homebrew-Menü."
+        "open_manual": "Öffnen Sie {} über das Homebrew-Menü.",
+        "others": "Andere Boréale-Homebrews"
     },
     "homebrew": {
         "no_server": "Koppeln Sie zuerst einen Server (Katalog), um dessen Homebrew zu sehen.",
@@ -1023,7 +1002,7 @@
         "downgraded": "{} hat sie schon, wurde aber mit einem Zertifikat angeheftet und antwortet jetzt unverschlüsselt. Vielleicht gibt sich ein anderes Gerät als sie aus.",
         "unprotected": "{} hat sie schon, aber die Verbindung ist nicht verschlüsselt: Nichts belegt, welche Konsole es ist.",
         "no_uid": "Sie sagt nicht, wer sie ist, und kann daher nicht angeheftet werden.",
-        "compare": "Vergleichen Sie den Fingerabdruck mit dem, den die andere Konsole unter Optionen › Downloads zeigt.",
+        "compare": "Vergleichen Sie den Fingerabdruck mit dem, den die andere Konsole unter Verbindungen › Austausch mit anderen Konsolen zeigt.",
         "fallback": "Wenn Sie ablehnen, kommt die Datei vom Server.",
         "key_now": "Jetzt gezeigter Fingerabdruck",
         "key_before": "Angehefteter Fingerabdruck",
@@ -1115,5 +1094,75 @@
         "update_short": "Aktualisieren",
         "complete_short": "Vervollständigen",
         "on_its_way": "Unterwegs"
+    },
+    "connections": {
+        "games": "Spielinformationen",
+        "broker": "Verbindung zum Broker",
+        "home_assistant": "Home Assistant"
+    },
+    "help": {
+        "places": {
+            "what": "Start und Optionen bleiben immer sichtbar. Ein ausgeblendeter Bereich behält seine Einstellungen, und eine Benachrichtigung, die ihn öffnet, zeigt ihn trotzdem."
+        },
+        "connections": {
+            "what": "Wie viele Teile eines Pakets gleichzeitig von Ihrem Server geladen werden.",
+            "advice": "4 passt für die meisten Server. Versuchen Sie mehr, wenn der Server weit weg ist oder langsam antwortet, und 1, wenn er mehrere Anfragen schlecht verträgt.",
+            "limits": "Aus dem Album geöffnet (Applet-Modus), nutzt Pulka höchstens 2: Die Konsole lässt ihm wenig Speicher."
+        },
+        "prefetch": {
+            "what": "Während ein Paket installiert wird, werden die nächsten bereits geladen: Die Warteschlange ist früher fertig.",
+            "limits": "Sie warten auf der SD-Karte: Jedes belegt bis zur Installation das Doppelte seiner Größe. Was nicht passt, wird nicht im Voraus geladen."
+        },
+        "saves_before_update": {
+            "what": "Bevor ein Update installiert wird, werden die Speicherdaten des Spiels für jeden Benutzer der Konsole auf die SD-Karte kopiert.",
+            "limits": "Die letzten 3 Kopien jedes Benutzers werden behalten."
+        },
+        "sd_launcher": {
+            "what": "Ein NUP-Paket wird nicht installiert: Ein Launcher, den Sie auf die SD-Karte gelegt haben, startet es. Ist dies an, bietet der Katalog diese Pakete an und Pulka legt sie in den darunter genannten Ordner.",
+            "limits": "Pulka enthält keinen Launcher."
+        },
+        "deposit": {
+            "what": "Wohin die NUP-Pakete auf der SD-Karte kommen. Wählen Sie den Ordner, den Ihr Launcher liest.",
+            "limits": "Bereits abgelegte Spiele bleiben, wo sie sind."
+        },
+        "nup_split": {
+            "what": "Eine FAT32-Karte nimmt keine Datei ab 4 GB auf. Ein größeres Paket wird dann in mehreren Teilen geschrieben, die Launcher wie eine Datei lesen.",
+            "advice": "Behalten Sie die automatische Wahl: Pulka prüft, welche Art von Karte es ist."
+        },
+        "compression": {
+            "what": "Fügt dem Menü eines Spiels auf der Speicherseite eine Zeile hinzu, um das installierte Spiel kleiner neu aufzubauen. Es bleibt spielbar.",
+            "limits": "Experimentell. Nur für Spiele auf der SD-Karte und nur auf einer Konsole mit Signatur-Patches (sys-patch)."
+        },
+        "share_files": {
+            "what": "Die Homebrews, die diese Konsole von Ihrem Server erhalten hat, werden den anderen Konsolen in Ihrem Netzwerk angeboten. Diese können sie dann hier holen, statt sie erneut herunterzuladen.",
+            "limits": "Nie Ihre Spiele, und nur für Konsolen, die mit demselben Server verbunden sind. Ist es aus, antwortet diese Konsole niemandem."
+        },
+        "nlib_api": {
+            "what": "Nlib API ist ein öffentlicher Dienst im Internet. Pulka fragt dort nach den Symbolen, die Ihre Server und die Titeldatenbank nicht haben, und nach den Spieleseiten: Beschreibung, Banner, Screenshots.",
+            "limits": "Er erhält die IP-Adresse der Konsole und die Kennung der angezeigten Spiele."
+        },
+        "atlas": {
+            "what": "Die Ranglisten, die Vorschläge auf der Startseite, ähnliche Spiele und die Pressewertungen stammen aus Atlas, den offenen Spieledaten von Boréale.",
+            "practice": "Einmal am Tag werden Dateien gelesen, die für alle gleich sind: Über Ihre Spiele wird nichts gesagt. Ist es aus, dienen die mitgelieferten, und es wird kein Bild angefragt."
+        },
+        "atlas_pictures": {
+            "what": "Das breite Bild einer Spieleseite und einige Cover, wenn es sonst keines gibt. Sie stammen von IGDB und kommen über wsrv.nl, einen Bilderdienst in der Europäischen Union."
+        },
+        "link_publish": {
+            "what": "Die Downloads und der freie Speicher dieser Konsole erscheinen in Home Assistant. Sie gelangen über den Boréale-Agent und dann über Ihren Broker dorthin.",
+            "practice": "Ist es aus, sagt Pulka dem Agent nichts. Die anderen Homebrews sind nicht betroffen."
+        },
+        "link_agent": {
+            "what": "Der Status von Pulka gelangt über den Boréale-Agent zu Home Assistant, der auf dieser Konsole noch fehlt. Pulka bringt eine Kopie mit: Diese Zeile öffnet die Seite, die ihn installiert."
+        },
+        "tabs": {
+            "what": "Start und Optionen bleiben immer sichtbar. Ein ausgeblendeter Tab behält seine Einstellungen, und eine Benachrichtigung, die ihn öffnet, zeigt ihn bis zum nächsten Start."
+        },
+        "screen_off": {
+            "what": "Während des Herunterladens, um Akku und OLED-Bildschirm zu schonen. Eine Taste oder eine Berührung schaltet ihn wieder ein; die Downloads laufen weiter."
+        },
+        "backups": {
+            "what": "Wird auf dieser Konsole verschlüsselt, bevor sie gesendet wird: Der Server kann sie nicht lesen. Nach Ihrer Zustimmung sendet Pulka höchstens eine pro Tag, wenn sich etwas geändert hat. Nie enthalten: Ihre Server und deren Zugänge."
+        }
     }
 }

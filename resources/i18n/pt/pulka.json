@@ -6,19 +6,17 @@
     "tabs": {
         "home": "Início",
         "preferences": "Preferências",
-        "about": "Sobre",
+        "about": "Ajuda e sobre",
         "library": "Biblioteca",
         "catalogue": "Catálogo",
         "downloads": "Transferências",
-        "homebrew": "Homebrew"
+        "homebrew": "Homebrew",
+        "connections": "Ligações"
     },
     "hints": {
         "refresh": "Atualizar",
         "exit_again": "Prima B novamente para sair",
         "exit_downloads": "Prima B novamente para sair: as transferências ficarão em pausa"
-    },
-    "common": {
-        "no_limit": "Sem limite"
     },
     "library": {
         "empty_title": "Ainda não há servidor de biblioteca",
@@ -286,14 +284,6 @@
         "start_tab": "Abrir em"
     },
     "tools": {
-        "logs_keep": "Relatórios mantidos",
-        "logs_keep_all": "Todos",
-        "logs_keep_n": "Os {} mais recentes",
-        "logs_keep_days": "Apagar relatórios após",
-        "logs_days_never": "Nunca",
-        "logs_days_n": "{} dias",
-        "logs_keep_mb": "Espaço para relatórios",
-        "logs_note": "Aplica-se aos relatórios de diagnóstico, aos ficheiros de falha, aos registos de sessão e às ligações dos relatórios enviados online em {}, cada um por si, ao iniciar e quando um limite muda. O mais recente fica sempre.",
         "start_tab": "Abrir em",
         "mode": "Modo de execução",
         "mode_app": "Aplicação (memória completa)",
@@ -308,19 +298,13 @@
         "whats_new_close": "Continuar",
         "credit_base": "Baseado em",
         "version_newer": "{} ({} disponível)",
-        "boreale": "Homebrews Boréale"
+        "newer": "{} disponível"
     },
     "prefs": {
         "section_tabs": "Separadores da barra lateral",
-        "tabs_note": "Início e Preferências ficam sempre. Um separador oculto mantém as suas definições, e uma notificação que o abra mostra-o até ao próximo arranque.",
         "link_publish": "Publicar o estado do Pulka (agente Boréale)",
         "agent_ntp": "Servidor de hora",
-        "effects_values": {
-            "full": "Sempre completos",
-            "auto": "Automático: completos na TV",
-            "reduced": "Menos movimento"
-        },
-        "section_logs": "Registos"
+        "places": "Secções visíveis"
     },
     "update": {
         "title": "Atualização disponível"
@@ -341,7 +325,6 @@
     },
     "backup": {
         "title": "Cópias encriptadas",
-        "note": "Encriptada nesta consola antes de sair: o servidor não a consegue ler. Depois de aceitar, o Pulka envia no máximo uma por dia, quando algo mudou. Nunca inclui os seus servidores nem os respetivos acessos.",
         "what": "definições, lista de desejos e jogos a não sugerir",
         "newer": "Esta cópia é de uma versão mais recente do Pulka. Atualize o Pulka para a restaurar. Nada foi alterado.",
         "newer_files": "Há ficheiros nesta consola de uma versão mais recente do Pulka. Atualize primeiro o Pulka.",
@@ -480,7 +463,6 @@
         "screen_off": "Desligar o ecrã",
         "screen_off_never": "Nunca",
         "screen_off_minutes": "Após {} minutos sem utilização",
-        "screen_off_note": "Durante as transferências, para poupar a bateria e o ecrã OLED. Um botão ou um toque volta a ligá-lo; as transferências continuam.",
         "screen_off_warning": "O ecrã desliga-se dentro de 10 segundos. Prima um botão para o manter ligado.",
         "connections": "Ligações por transferência",
         "connections_one": "Um pedido de cada vez",
@@ -490,7 +472,6 @@
         "prefetch_off": "Não",
         "prefetch_one": "O pacote seguinte",
         "prefetch_many": "Os {} pacotes seguintes",
-        "prefetch_note": "Enquanto um se instala, no cartão SD: cada um ocupa o dobro do seu tamanho até ser instalado",
         "ahead": "transferido antecipadamente a {} %",
         "ahead_done": "transferido antecipadamente",
         "summary_running": "{} por instalar · {}%",
@@ -556,7 +537,6 @@
         "share_failed": "Não foi possível iniciar"
     },
     "titledb": {
-        "section": "Base de dados de títulos",
         "row": "Nomes e ícones",
         "none": "Não transferida",
         "reading": "A ler…",
@@ -919,9 +899,8 @@
         "none": "Nenhum"
     },
     "boreale": {
-        "intro": "Os homebrews da família Boréale instalados nesta consola: cada um junta-se aqui ao arrancar. A num deles abre-o.",
-        "this_app": "Esta app",
-        "open_manual": "Abra {} a partir do menu de homebrew."
+        "open_manual": "Abra {} a partir do menu de homebrew.",
+        "others": "Outros homebrews Boréale"
     },
     "homebrew": {
         "no_server": "Emparelhe primeiro um servidor (Catálogo) para ver o seu homebrew.",
@@ -1023,7 +1002,7 @@
         "downgraded": "{} já o tem, mas fixou-a com um certificado e agora responde sem cifragem. Outro dispositivo pode estar a fazer-se passar por ela.",
         "unprotected": "{} já o tem, mas a sua ligação não é cifrada: nada prova que consola é.",
         "no_uid": "Não diz quem é, por isso não pode ser fixada.",
-        "compare": "Compare a impressão digital com a que a outra consola mostra em Preferências › Transferências.",
+        "compare": "Compare a impressão digital com a que a outra consola mostra em Ligações › Troca com outras consolas.",
         "fallback": "Se recusar, o ficheiro vem do servidor.",
         "key_now": "Impressão digital mostrada agora",
         "key_before": "Impressão digital fixada",
@@ -1115,5 +1094,75 @@
         "update_short": "Atualizar",
         "complete_short": "Completar",
         "on_its_way": "A caminho"
+    },
+    "connections": {
+        "games": "Informações dos jogos",
+        "broker": "Ligação ao broker",
+        "home_assistant": "Home Assistant"
+    },
+    "help": {
+        "places": {
+            "what": "Início e Preferências ficam sempre. Uma secção oculta mantém as suas definições, e uma notificação que a abra mostra-a na mesma."
+        },
+        "connections": {
+            "what": "Quantas partes de um pacote são pedidas ao mesmo tempo ao seu servidor.",
+            "advice": "4 serve para a maioria dos servidores. Experimente mais se o servidor estiver longe ou demorar a responder, e 1 se não aguentar vários pedidos.",
+            "limits": "Aberto a partir do álbum (modo applet), o Pulka usa no máximo 2: a consola deixa-lhe pouca memória."
+        },
+        "prefetch": {
+            "what": "Enquanto um pacote é instalado, os seguintes já vão sendo transferidos: a fila termina mais cedo.",
+            "limits": "Esperam no cartão SD: cada um ocupa o dobro do seu tamanho até ser instalado. O que não couber não é transferido antecipadamente."
+        },
+        "saves_before_update": {
+            "what": "Antes de instalar uma atualização, os dados guardados desse jogo são copiados para o cartão SD, para cada utilizador da consola.",
+            "limits": "São mantidas as 3 últimas cópias de cada utilizador."
+        },
+        "sd_launcher": {
+            "what": "Um pacote NUP não é instalado: é um launcher que colocou no cartão SD que o executa. Com esta opção ativa, o Catálogo propõe estes pacotes e o Pulka coloca-os na pasta indicada abaixo.",
+            "limits": "O Pulka não inclui nenhum launcher."
+        },
+        "deposit": {
+            "what": "Onde ficam os pacotes NUP no cartão SD. Escolha a pasta que o seu launcher lê.",
+            "limits": "Os jogos já colocados ficam onde estão."
+        },
+        "nup_split": {
+            "what": "Um cartão FAT32 não aceita ficheiros de 4 GB ou mais. Um pacote maior é então escrito em várias partes, que os launchers leem como uma só.",
+            "advice": "Mantenha a escolha automática: o Pulka verifica de que tipo é o cartão."
+        },
+        "compression": {
+            "what": "Acrescenta uma linha ao menu de um jogo, no ecrã do armazenamento, para reconstruir o jogo instalado mais pequeno. Continua jogável.",
+            "limits": "Experimental. Só para os jogos do cartão SD e numa consola com patches de assinatura (sys-patch)."
+        },
+        "share_files": {
+            "what": "Os homebrews que esta consola recebeu do seu servidor são propostos às outras consolas da sua rede, que os podem ir buscar aqui em vez de os transferirem de novo.",
+            "limits": "Nunca os seus jogos, e só às consolas ligadas ao mesmo servidor. Desativado, esta consola não responde a ninguém."
+        },
+        "nlib_api": {
+            "what": "A Nlib API é um serviço público na Internet. O Pulka pede-lhe os ícones que os seus servidores e a base de dados de títulos não têm, e a página dos jogos: descrição, faixa, capturas.",
+            "limits": "Recebe o endereço IP da consola e o identificador dos jogos mostrados."
+        },
+        "atlas": {
+            "what": "As classificações, as sugestões do Início, os jogos semelhantes e as notas da crítica vêm do Atlas, os dados abertos da Boréale sobre jogos.",
+            "practice": "Uma vez por dia são lidos os mesmos ficheiros para todos: nada é dito sobre os seus jogos. Desativado, servem os que vêm com o Pulka e nenhuma imagem é pedida."
+        },
+        "atlas_pictures": {
+            "what": "A imagem larga da página de um jogo, e algumas capas, quando mais nada as tem. São da IGDB e passam pelo wsrv.nl, um serviço de imagens na União Europeia."
+        },
+        "link_publish": {
+            "what": "As transferências e o espaço livre desta consola aparecem no Home Assistant. Chegam lá pelo agente Boréale e depois pelo seu broker.",
+            "practice": "Desativado, o Pulka não diz nada ao agente. Os outros homebrews não são afetados."
+        },
+        "link_agent": {
+            "what": "O estado do Pulka chega ao Home Assistant pelo agente Boréale, que ainda não está nesta consola. O Pulka traz uma cópia: esta linha abre o ecrã que o instala."
+        },
+        "tabs": {
+            "what": "Início e Preferências ficam sempre. Um separador oculto mantém as suas definições, e uma notificação que o abra mostra-o até ao próximo arranque."
+        },
+        "screen_off": {
+            "what": "Durante as transferências, para poupar a bateria e o ecrã OLED. Um botão ou um toque volta a ligá-lo; as transferências continuam."
+        },
+        "backups": {
+            "what": "Encriptada nesta consola antes de sair: o servidor não a consegue ler. Depois de aceitar, o Pulka envia no máximo uma por dia, quando algo mudou. Nunca inclui os seus servidores nem os respetivos acessos."
+        }
     }
 }

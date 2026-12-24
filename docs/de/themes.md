@@ -5,7 +5,7 @@ Pulka holt jede Farbe aus seinem Design: dem hellen oder dunklen Design, dann ei
 
 ## Eine Palette wählen
 
-*Optionen › Palette* listet:
+*Optionen › Erscheinungsbild › Palette* listet:
 
 - **Standard**: die eigenen Farben von Pulka, Marineblau oder kühles Weiß.
 - Die mit Pulka mitgelieferten Paletten:
@@ -25,9 +25,9 @@ Pulka holt jede Farbe aus seinem Design: dem hellen oder dunklen Design, dann ei
 
 Jede Zeile zeigt ein Farbmuster der Palette, ihren Hintergrund mit ihrer Fläche als Ring und ihrem Motiv im Akzent (eine Schneeflocke für Winter, ein Kürbis für Halloween, eine Welle für Ocean …) oder die eigene Vorschau des Designs, wenn es eine hat.
 
-Die Jahreszeiten und die Feste haben außerdem einige Partikel, die sanft hinter den Bildschirmen treiben: Schnee für Winter und Weihnachten, Blütenblätter für Frühling, Blätter für Herbst, Glut für Halloween, Konfetti für Silvester, Herzen für Valentinstag, goldene Funken für Mondneujahr (keine im Sommer). Sie bewegen sich nur, solange Bewegung erlaubt ist: Mit *Optionen › Visuelle Effekte* auf *Weniger Bewegung* oder auf *Automatisch* mit der Konsole in der Hand zeigt sich die Palette ohne sie. Nach einer Minute ohne Tastendruck blenden sie aus und halten an und kommen mit dem nächsten Tastendruck zurück.
+Die Jahreszeiten und die Feste haben außerdem einige Partikel, die sanft hinter den Bildschirmen treiben: Schnee für Winter und Weihnachten, Blütenblätter für Frühling, Blätter für Herbst, Glut für Halloween, Konfetti für Silvester, Herzen für Valentinstag, goldene Funken für Mondneujahr (keine im Sommer). Sie bewegen sich nur, solange Bewegung erlaubt ist: Mit *Optionen › Erscheinungsbild › Visuelle Effekte* auf *Weniger Bewegung* oder auf *Automatisch* mit der Konsole in der Hand zeigt sich die Palette ohne sie. Nach einer Minute ohne Tastendruck blenden sie aus und halten an und kommen mit dem nächsten Tastendruck zurück.
 
-Dieselbe Liste steht am Ende von *Optionen › Design* und der Design-Schaltfläche in der Kopfzeile (oder **−**, dann *Design*). Eine Palette, die nur für ein Design gemacht ist (Ocean, Sand, die mit hohem Kontrast), schaltet Pulka auch auf dieses Design um; eine für beide folgt *Optionen › Design*. Wählen Sie dann das andere Design, ändert sich auch die Palette: auf ihre andere Hälfte, wenn sie eine hat (Hoher Kontrast hell und Hoher Kontrast dunkel), sonst zurück auf Standard; die Designauswahl zeigt vorher, welche. Die Wahl wird in [`config.json`](../config.md) gespeichert (`theme_file`).
+Dieselbe Liste steht am Ende von *Optionen › Erscheinungsbild › Design* und der Design-Schaltfläche in der Kopfzeile (oder **−**, dann *Design*). Eine Palette, die nur für ein Design gemacht ist (Ocean, Sand, die mit hohem Kontrast), schaltet Pulka auch auf dieses Design um; eine für beide folgt *Optionen › Erscheinungsbild › Design*. Wählen Sie dann das andere Design, ändert sich auch die Palette: auf ihre andere Hälfte, wenn sie eine hat (Hoher Kontrast hell und Hoher Kontrast dunkel), sonst zurück auf Standard; die Designauswahl zeigt vorher, welche. Die Wahl wird in [`config.json`](../config.md) gespeichert (`theme_file`).
 
 ## Eigene Designs
 
@@ -36,7 +36,7 @@ Ein Design ist eine kleine Textdatei, deren Name auf `.theme` endet, oder, wenn 
 - auf der Konsole: `sd:/config/pulka/themes/` (legen Sie den Ordner an: Pulka tut es nicht);
 - im Desktop-Simulator: `pulka_data/themes/`, neben `config.json`.
 
-Öffnen Sie dann *Optionen › Palette* erneut: Das Design wird unter seinem `name` aufgelistet. Eine Datei, die Pulka gar nicht lesen kann, wird aus der Liste ausgelassen; eine Zeile, die es nicht lesen kann, wird übersprungen. In beiden Fällen wird, was falsch war (die Datei und die Zeile), in das Log der Sitzung (`logs/sessions/` im Datenordner) geschrieben, mit einer Warnung, wenn ein Text auf seinem Hintergrund schwer lesbar wäre.
+Öffnen Sie dann *Optionen › Erscheinungsbild › Palette* erneut: Das Design wird unter seinem `name` aufgelistet. Eine Datei, die Pulka gar nicht lesen kann, wird aus der Liste ausgelassen; eine Zeile, die es nicht lesen kann, wird übersprungen. In beiden Fällen wird, was falsch war (die Datei und die Zeile), in das Log der Sitzung (`logs/sessions/` im Datenordner) geschrieben, mit einer Warnung, wenn ein Text auf seinem Hintergrund schwer lesbar wäre.
 
 ### Das Kürzeste
 
@@ -70,7 +70,7 @@ danger = #ff6b6b
 ```
 
 - Farben werden als `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb(r, g, b)` oder `rgba(r, g, b, a)` geschrieben (`a` von 0 bis 1).
-- Die Abschnitte `[light]` und `[dark]` enthalten, was nur für ein Design gilt: Mit beiden folgt die Datei *Optionen › Design*.
+- Die Abschnitte `[light]` und `[dark]` enthalten, was nur für ein Design gilt: Mit beiden folgt die Datei *Optionen › Erscheinungsbild › Design*.
 - `[colors]` setzt jede einzelne Farbe über ihren Schlüssel (die Liste steht in [Aurores Design-Anleitung](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#every-key)), etwa `cadran/text3` für den leisesten Text oder `aurore/sidebar/background` für die Seitenleiste.
 - `counterpart = other.theme` (oder eine Palette, `builtin:ocean`), in einer Datei, die nur für ein Design gemacht ist: die Datei mit dem anderen Design, derselbe Look in Hell oder Dunkel. Das andere Design zu wählen schaltet darauf um.
 - `icon = moon` ist das Motiv, das seine Zeile in der Palettenliste zeigt: `snowflake`, `heart`, `lantern`, `blossom`, `sun`, `wave`, `leaf`, `pumpkin`, `tree`, `firework`, `gem`, `dune`, `contrast`, `moon`, `bolt`, `sparkle` (der Standard) oder jedes andere der [Icons von Aurore](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#the-format).
@@ -232,13 +232,13 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-Zum Installieren: Kopieren Sie den ganzen Ordner `nightfall` nach `config/pulka/themes/` auf der SD-Karte (`sd:/config/pulka/themes/nightfall/theme.theme`) und wählen Sie dann *Nightfall* in *Optionen › Palette*. Es hat beide Designs: *Optionen › Design* wählt die Nacht oder den Morgen. Um ein eigenes Design zu beginnen, kopieren Sie es unter einem anderen Ordnernamen, ändern Sie seinen `name` und ersetzen Sie die Bilder.
+Zum Installieren: Kopieren Sie den ganzen Ordner `nightfall` nach `config/pulka/themes/` auf der SD-Karte (`sd:/config/pulka/themes/nightfall/theme.theme`) und wählen Sie dann *Nightfall* in *Optionen › Erscheinungsbild › Palette*. Es hat beide Designs: *Optionen › Erscheinungsbild › Design* wählt die Nacht oder den Morgen. Um ein eigenes Design zu beginnen, kopieren Sie es unter einem anderen Ordnernamen, ändern Sie seinen `name` und ersetzen Sie die Bilder.
 
 ## Wenn etwas nicht stimmt
 
 - Die Palette wird nicht aufgelistet: Prüfen Sie, dass die Datei auf `.theme` endet und in `config/pulka/themes/` auf der SD-Karte liegt, und sehen Sie im Log der Sitzung nach, was Pulka nicht lesen konnte.
 - Ein Designordner wird nicht aufgelistet: Seine Datei muss `theme.theme` heißen, direkt im Ordner; ein Bild, das sie nennt und das nicht da ist, lässt ihn ebenfalls weg (das Log sagt, welches).
 - Ein Bild wird nicht angezeigt: Es muss ein PNG oder ein JPEG sein (kein WebP), im Ordner des Designs, und so benannt, wie es geschrieben steht (Groß- und Kleinschreibung eingeschlossen).
-- Keine Partikel: Sie bewegen sich nur mit *Optionen › Visuelle Effekte* auf *Immer vollständig* oder auf *Automatisch* am Fernseher und pausieren nach einer Minute ohne Tastendruck.
+- Keine Partikel: Sie bewegen sich nur mit *Optionen › Erscheinungsbild › Visuelle Effekte* auf *Immer vollständig* oder auf *Automatisch* am Fernseher und pausieren nach einer Minute ohne Tastendruck.
 - Ein Text ist schwer lesbar: Das Log sagt, welche Farbe auf welchem Hintergrund und um wie viel; ändern Sie eine der beiden.
-- Um zu den eigenen Farben von Pulka zurückzukehren: *Optionen › Palette › Standard*.
+- Um zu den eigenen Farben von Pulka zurückzukehren: *Optionen › Erscheinungsbild › Palette › Standard*.

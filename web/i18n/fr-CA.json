@@ -59,7 +59,7 @@
     "tour_game": "La fiche d'un jeu : son jeu de base, ses mises à jour et ses contenus additionnels, chacun à installer.",
     "tour_download": "Tout installer : ses paquets vont dans les téléchargements et s'installent l'un après l'autre.",
     "tour_downloads": "Téléchargements : la file, la frise de chaque jeu et la façon dont les paquets sont récupérés.",
-    "tour_preferences": "Préférences : la langue, le thème et la base de titres.",
+    "tour_preferences": "Préférences : la langue, le thème, la taille du texte et les téléchargements, chacun sur un écran court.",
     "tour_play": "Accueil : le jeu choisi remplit le ciel. Haut et bas changent de liste : joués récemment, à lancer ce soir, pour vous.",
     "tour_page": "La page d'un jeu : qui peut y jouer, dans quelles langues et la place qu'il prend. Cochez ce qu'il faut installer.",
     "tour_sled": "Téléchargements : le traîneau longe la rive à mesure que le jeu arrive, jusqu'au chalet.",
@@ -88,8 +88,9 @@
         "": "Accueil",
         "library": "Bibliothèque",
         "catalogue": "Catalogue",
+        "connections": "Connexions",
         "preferences": "Préférences",
-        "about": "À propos"
+        "about": "Aide et à propos"
       }
     },
     "look": {

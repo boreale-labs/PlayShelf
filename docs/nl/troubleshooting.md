@@ -35,11 +35,11 @@ Het pakket zegt waarom, met wat je kunt doen: zie [Wanneer een download stopt](d
 
 ## Namen of pictogrammen ontbreken
 
-Een game die alleen bekend is op zijn bestandsnaam, haalt zijn naam en pictogram uit de titeldatabase: *Voorkeuren › Titeldatabase › Downloaden*, en af en toe **Nu bijwerken**. Een bron die faalt, zegt het onder *Bronnen*, met de reden. Een pictogram dat nog ontbreekt, komt van Nlib API als de console online is en *Pictogrammen en spelpagina's van Nlib API* aan staat; een game die het niet kent, wordt pas opnieuw gevraagd zodra Pulka herstart. Een bron waarvan de versie een datum van meer dan 45 dagen geleden is, toont *al N dagen niet bijgewerkt* op zijn regel: hij publiceert niets meer, dus de namen van games die sindsdien zijn uitgekomen ontbreken (bijwerken helpt niet; Nlib API of de namen van de server vullen ze aan).
+Een game die alleen bekend is op zijn bestandsnaam, haalt zijn naam en pictogram uit de titeldatabase: *Verbindingen › Game-informatie › Namen en pictogrammen › Downloaden*, en af en toe **Nu bijwerken**. Een bron die faalt, zegt het onder *Bronnen*, met de reden. Een pictogram dat nog ontbreekt, komt van Nlib API als de console online is en *Pictogrammen en spelpagina's van Nlib API* aan staat; een game die het niet kent, wordt pas opnieuw gevraagd zodra Pulka herstart. Een bron waarvan de versie een datum van meer dan 45 dagen geleden is, toont *al N dagen niet bijgewerkt* op zijn regel: hij publiceert niets meer, dus de namen van games die sindsdien zijn uitgekomen ontbreken (bijwerken helpt niet; Nlib API of de namen van de server vullen ze aan).
 
 ## Een rapport versturen
 
-*Info › Hulp en diagnose*:
+*Hulp en info › Hulp en diagnose*:
 
 - **Een diagnoserapport exporteren** slaat er een op de SD-kaart op, om bij een bugmelding te voegen. Het bevat nooit het serienummer van de console. Ook niet de adressen van je servers: elk wordt vervangen door een merkteken (`<server-1>`, `<server-2>`…), ook in het logboek dat je deelt.
 - **Rapport versturen…** zet het in een geheime gist van je GitHub-account en toont de link ervan met een QR-code.
@@ -49,7 +49,7 @@ Een crash wordt opgeslagen als crashbestand, dat de volgende start meldt en aanb
 
 ## Het logboek
 
-*Voorkeuren › Logboeken* bepaalt wat Pulka opschrijft terwijl het draait, in één bestand per start onder `logs/sessions/` op de SD-kaart:
+*Hulp en info › Logboeken en rapporten* bepaalt wat Pulka opschrijft terwijl het draait, in één bestand per start onder `logs/sessions/` op de SD-kaart:
 
 - **Opgenomen niveau**: *Fout*, *Waarschuwing* en *Info* (de standaard) worden altijd aangeboden. *Debug* (de stappen, met hun duur en codes) en *Uitgebreid* (elke uitwisseling en elke waarde) verschijnen met de ontwikkelaarsmodus aan; zet je die uit, dan gaat het niveau terug naar *Info*. Een bugmelding met Debug is veel makkelijker te lezen.
 - **Grootte van een logbestand** (256 KB tot 2 MB) en **Oudere bestanden bewaard** (1 tot 10): een bestand dat zijn grootte bereikt, wordt gesloten en er begint een nieuw; de oudste boven het gekozen aantal worden verwijderd.
