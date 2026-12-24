@@ -51,6 +51,9 @@ The "signin" scenario starts with an access the server no longer takes (PULKA_SI
 shared sign-in screen approved by its code, the console signed out from its account on the server, then signed in with an
 invitation, which must not be in the log.
 
+The "signin_catalogue" scenario opens on the Catalogue without an access to its server (PULKA_SIM_SIGN_IN=ok): one question,
+the sign-in approved, then the games, nothing asked again.
+
 The "account" scenario starts signed in from before the account was asked for (PULKA_SIM_SIGN_IN=early): the bell's line,
 the account as the server gives it then, signed in again from there, the whole account, then the server's own page.
 
@@ -109,6 +112,7 @@ PEERS = SCENARIO == "peers"
 PARENTAL = SCENARIO == "parental"
 CONSOLE = SCENARIO == "console"
 SIGNIN = SCENARIO == "signin"
+SIGNIN_CATALOGUE = SCENARIO == "signin_catalogue"
 ACCOUNT = SCENARIO == "account"
 MESSAGES = SCENARIO == "messages"
 SERVER_BACKUP = SCENARIO == "server_backup"
@@ -116,7 +120,7 @@ SERVER_SHARING = SCENARIO == "server_sharing"
 SERVER_CHARTS = SCENARIO == "server_charts"
 SHEET = SCENARIO == "sheet"
 HORIZON = SCENARIO == "horizon"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "account", "messages", "server_backup", "server_sharing", "server_charts", "horizon"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "account", "messages", "server_backup", "server_sharing", "server_charts", "horizon"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -161,6 +165,10 @@ if JOURNAL:
 if HIDDENTABS:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         '{"schema": 1, "hidden_tabs": ["library", "about"], "start_tab": "library"}\n')
+
+# The "signin_catalogue" scenario: the Catalogue first, which reads its server while the start does too.
+if SIGNIN_CATALOGUE:
+    open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
 if HORIZON:
@@ -258,6 +266,8 @@ if PARENTAL:
     env.setdefault("PULKA_SIM_COMM", "restricted")
 if SIGNIN:
     env.setdefault("PULKA_SIM_SIGN_IN", "closed")   # an access the server no longer takes, then approvals
+if SIGNIN_CATALOGUE:
+    env.setdefault("PULKA_SIM_SIGN_IN", "ok")       # no access at the start, then approvals
 if ACCOUNT:
     env.setdefault("PULKA_SIM_SIGN_IN", "early")    # an access from before the account was asked for, then approvals
 if MESSAGES:
@@ -610,6 +620,7 @@ JOURNAL_BUDGET = {
     "parental": (300, 20000, None, None),
     "console": (300, 20000, None, None),
     "signin": (250, 16000, None, None),
+    "signin_catalogue": (250, 16000, None, None),
     "account": (250, 16000, None, None),
     "messages": (300, 20000, None, None),
     "server_backup": (400, 28000, None, None),
@@ -924,6 +935,28 @@ if SIGNIN:
     for path in [os.path.join(OUT, "app.log")] + glob.glob(os.path.join(run_dir, "pulka_data", "logs", "**", "*"), recursive=True):
         if os.path.isfile(path) and "MZ7Q" in open(path, errors="replace").read().upper():
             fail("the invitation code is in " + os.path.basename(path))
+    finish()
+
+# The "signin_catalogue" scenario: the tab and the start (action/insights) both read the server. Signed in from the first
+# question, nothing is asked again.
+if SIGNIN_CATALOGUE:
+    def questions():
+        return journal_text().count("asking to sign in")
+
+    time.sleep(3)                # the Catalogue reads the server, and the start after it
+    if focused() != "Cancel":
+        fail(f"no question to sign in (the focus on {focused()!r})")
+    shot("01_question")
+    key("Right")
+    key("Return")
+    time.sleep(7)                # approved, and the screen closed by itself
+    shot("02_games")
+    if focused() == "Cancel":
+        fail("signed in, the console is asked to sign in again")
+    if questions() != 1:
+        fail(f"asked to sign in {questions()} times, not once")
+    if not logged("server read: "):
+        fail("signed in, the server was not read")
     finish()
 
 # The "account" scenario: signed in before Pulka asked for the account. The
