@@ -327,7 +327,6 @@
     },
     "dev": {
         "report_title": "진단 보고서",
-        "enabled": "개발자 모드를 켰습니다: 정보 › 개발자를 확인하세요.",
         "cpu_boost": "설치 중 CPU 부스트",
         "section_install": "설치"
     },

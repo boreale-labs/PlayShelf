@@ -484,8 +484,9 @@ cache_purge_SRC := source/util/cache_purge.cpp tests/cache_purge/test.cpp
 
 # What the bell had read, carried to config.json; the journals exported before exports/, moved there (migration steps).
 notices_read_SRC := $(KIT)/util/paths.cpp $(NOTICE_RULES) source/util/notices_read.cpp tests/notices_read/test.cpp
-# What the app kept as PlayShelf, taken over under its new name (the kit's app_rename, then a migration step).
-from_playshelf_SRC := $(SECRET_BOX) $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/app_rename.cpp source/lantern_app/launchers.cpp source/util/from_playshelf.cpp tests/from_playshelf/test.cpp
+# What the app kept as PlayShelf, taken over under its new name (the kit's app_rename, then a migration step). The
+# console's keys are the kit's fake ones, one for each app's name, as on the Switch.
+from_playshelf_SRC := $(filter-out %/sim_device_key.cpp,$(SECRET_BOX)) $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/app_rename.cpp source/lantern_app/launchers.cpp source/util/from_playshelf.cpp tests/from_playshelf/test.cpp
 journal_exports_SRC := $(KIT)/util/paths.cpp source/util/journal_exports.cpp tests/journal_exports/test.cpp
 
 TESTS := $(sort $(patsubst %_SRC,%,$(filter %_SRC,$(.VARIABLES))))

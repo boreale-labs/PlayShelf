@@ -327,7 +327,6 @@
     },
     "dev": {
         "report_title": "Diagnoserapport",
-        "enabled": "De ontwikkelaarsmodus staat aan: zie Info › Ontwikkelaar.",
         "cpu_boost": "CPU-boost tijdens installeren",
         "section_install": "Installatie"
     },

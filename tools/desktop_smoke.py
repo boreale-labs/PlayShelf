@@ -794,6 +794,10 @@ if JOURNAL:
     settings = json.load(open(os.path.join(run_dir, "pulka_data", "config.json")))
     if os.path.exists(old_read) or settings.get("notices_read") != ["update:0123abcd"]:
         fail("what the bell had read was not carried over to config.json")
+    # The developer mode of an earlier build, now every Boréale app's.
+    shared = os.path.join(other_sd, "config", "boreale", "developer.json")
+    if "dev_mode" in settings or not os.path.exists(shared) or json.load(open(shared)) != {"schema": 1, "on": True}:
+        fail("the developer mode was not handed over to config/boreale/developer.json")
     go_to("Export what is shown", "Down", 15)
     key("Return")
     shot("08_journal_export_formats")   # CSV, JSON, XLSX, PDF: the kit's export

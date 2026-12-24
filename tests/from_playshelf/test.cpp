@@ -2,7 +2,8 @@
 // as PlayShelf, from a folder and a card another homebrew of that name writes
 // in too. The calls that change the card go through this file's own, so that a
 // start can be cut at each of them; its rename refuses to replace a file, as
-// FAT's does. Each start is a process of its own, as the app's are.
+// FAT's does. The console's key is another for each app's name, as on the
+// Switch (the kit's fake_device_key.hpp). Each start is a process of its own, as the app's are.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <cerrno>
 #include <cstdio>
@@ -20,6 +21,7 @@
 
 #include "app_id.h"
 #include "check.h"
+#include "fake_device_key.hpp"
 #include "fs.hpp"
 #include "temp_dir.hpp"
 #include "util/from_playshelf.hpp"
@@ -77,12 +79,19 @@ const std::string TOKEN = "tok-very-secret-1", PEER = "peer-very-secret-2", GITH
 const std::vector<std::string> FOREIGN = { "history.txt", "names.txt", "claims.txt", "adjust.txt", "titles.txt", "profile.txt",
                                            "sort.txt", "steamgriddb.txt", "steamgriddb_lookups.txt", "debug.log", "dump.txt",
                                            "art/a.png", "grids/a.png", "icons/a.jpg", "avatars/a.png" };
-const secret_box::Key KEY = { 'k', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+secret_box::Key key_of(const char* app)
+{
+    secret_box::Key key{};
+    CHECK(device_key_of(app, key.data()) == 0);
+    return key;
+}
+const secret_box::Key KEY = key_of(APP_NAME), OLD_KEY = key_of("PlayShelf");
 
-std::string box(const char* id, const std::string& secret, uint8_t n) { return secret_box::seal_as(id, secret, KEY, { n }); }
+// As PlayShelf sealed it on this console: its id, and the key of its name.
+std::string box(const char* id, const std::string& secret, uint8_t n) { return secret_box::seal_as(id, secret, OLD_KEY, { n }); }
 std::string strange_box()
 {
-    secret_box::Key other = KEY;
+    secret_box::Key other = OLD_KEY;
     other[3] ^= 1;
     return secret_box::seal_as("playshelf", "another console's", other, { 9 });
 }
@@ -159,6 +168,10 @@ int start(const std::function<void()>& work)
 app_rename::Report app_start(size_t* tidied, from_playshelf::Lines* lines = nullptr)
 {
     app_rename::Report r = app_rename::run(from_playshelf::plan());
+    const from_playshelf::Secrets s = from_playshelf::reseal(paths::data_dir(), lines);
+    CHECK(s.all && r.resealed == 0 && r.unreadable == 0);
+    r.resealed   = s.resealed;
+    r.unreadable = s.unreadable;
     *tidied = from_playshelf::tidy(paths::data_dir(), SD, lines);
     return r;
 }
@@ -298,6 +311,57 @@ void theirs_alone()
     CHECK(fs::exists(SD + "/config/sphaira/github/playshelf.json"));
 }
 
+// Moved by a build of Pulka that could not open them (December 2026), beside
+// a server signed in to since: taken up at the next start, nothing typed.
+void moved_before()
+{
+    TempDir dir("from_playshelf_before", TempDir::Enter);
+    const std::string since = secret_box::seal("signed in since").value_or("");
+    const std::string lantern = R"({ "schema": 1, "later": {"x": "rev1:y"}, "servers": {"a": {"token": ")" + box("playshelf", TOKEN, 1) +
+                                R"(", "key": ")" + box("playshelf", "seed", 4) + R"("}, "c": {"token": ")" + since + "\"}}}";
+    fs::write(NEW + "/lantern.json", lantern);
+    fs::write(NEW + "/peers.json", R"({"schema":1,"uid":"u","tls_key":")" + box("playshelf", PEER, 2) + R"("})");
+    start([]() {
+        size_t     tidied = 0;
+        const auto r = app_start(&tidied);
+        CHECK(r.state == app_rename::State::Nothing && r.resealed == 3 && r.unreadable == 0);
+    });
+    CHECK(opened("lantern.json", "a", "token") == TOKEN && opened("lantern.json", "a", "key") == "seed");
+    CHECK(opened("lantern.json", "c", "token") == "signed in since" && opened("peers.json", "", "tls_key") == PEER);
+    const std::string after = fs::read(NEW + "/lantern.json");
+    CHECK(after.starts_with(R"({ "schema": 1, "later": {"x": "rev1:y"}, "servers": {"a": {"token": "v1:)") && after.ends_with(since + "\"}}}"));
+}
+
+// What cannot be opened, or not written back, stays to the byte.
+void nothing_lost()
+{
+    TempDir dir("from_playshelf_kept", TempDir::Enter);
+    const std::string file = NEW + "/lantern.json";
+    const auto        with = [](int schema, const std::string& token) {
+        return R"({"schema":)" + std::to_string(schema) + R"(,"servers":{"a":{"token":")" + token + R"("}}})";
+    };
+    const std::string mine = box("playshelf", TOKEN, 1);
+    // A newer version's file, another console's secret, a damaged one.
+    for (const std::string& text : { with(2, mine), with(1, strange_box()), with(1, "v1:"), with(1, mine.substr(0, 40)) }) {
+        fs::write(file, text);
+        const auto s = from_playshelf::reseal(NEW, nullptr);
+        CHECK(s.all && s.resealed == 0 && fs::content_of(file) == text);
+    }
+    // No key, then a card that takes no write: the next start does it.
+    const std::string text = with(1, mine);
+    fs::write(file, text);
+    fake_console::no_key = true;
+    CHECK(!from_playshelf::reseal(NEW, nullptr).all && fs::content_of(file) == text && !from_playshelf::open(mine));
+    fake_console::no_key = false;
+    CHECK(mkdir((file + ".tmp").c_str(), 0755) == 0);
+    from_playshelf::Lines lines;
+    const auto s = from_playshelf::reseal(NEW, &lines);
+    CHECK(!s.all && s.resealed == 0 && fs::content_of(file) == text && from_playshelf::open(mine) == TOKEN);
+    CHECK(!from_playshelf::open(strange_box()));
+    CHECK(rmdir((file + ".tmp").c_str()) == 0);
+    CHECK(from_playshelf::reseal(NEW, nullptr).resealed == 1 && opened("lantern.json", "a", "token") == TOKEN);
+}
+
 // A name the user typed, a preset of Aurore's: not the earlier name.
 void typed()
 {
@@ -364,6 +428,8 @@ int main()
     cuts();
     both();
     theirs_alone();
+    moved_before();
+    nothing_lost();
     typed();
     app_file();
     CHECK_DONE("from_playshelf");

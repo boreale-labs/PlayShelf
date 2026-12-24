@@ -37,7 +37,9 @@ The schema is one named constant per format, never a number repeated in the code
 | `boreale/<id>/pulka/event` on the broker (not retained; a download finished or failed, the queue emptied: `event_type`, `ts`, `title`, `reason` (technical, in English), `cause` (a code: `download::cause_name`), `pending`; read by the Home Assistant integration) | `"schema"`, 1 | `link_state::EVENT_SCHEMA` | `source/link/link_state.cpp` (written through the agent by `source/action/link_flow.cpp`), boreale-ha | Skipped by the integration, which tells nothing of it; an event the agent could not take is tried again for a few turns, then dropped |
 | `previous_build.json`, `boot_check.json`, `went_back.json` | `"schema"`, 1 | `rollback::SCHEMA` | `library/boreale-kit/source/util/rollback.cpp` | Read whatever the schema: the build gone back to is older by design, so a key is only ever added |
 | `migrations.json` | `"schema"`, 1, and its `level` | `migrations::SCHEMA` | `library/boreale-kit/source/util/migrations.cpp` | A later build's level set back to this one's, so that build runs its steps again |
-| `github_token` | a `v1:` prefix (`util/secret_box`) | `secret_box`'s prefix | `library/boreale-kit/source/util/github_auth.cpp` | Signed out, the file left as it is |
+| `sd:/config/boreale/github.json` (the GitHub sign-in of every Boréale homebrew: the token sealed for the console, or `signed_out`) | `"schema"`, 1 | `github_auth::SCHEMA` | the kit's `util/github_auth.cpp`, over `util/shared_json.hpp` | Signed out, the file left as it is |
+| `sd:/config/boreale/developer.json` (the developer mode of every Boréale homebrew: `on`) | `"schema"`, 1 | `developer_mode::SCHEMA` | the kit's `util/developer_mode.cpp`, over `util/shared_json.hpp` | This app's own mode, off by default; the file left as it is |
+| `github_token` (an earlier version's sign-in, moved to `github.json` when it is read) | a `v1:` prefix (`util/secret_box`) | `secret_box`'s prefix | `library/boreale-kit/source/util/github_auth.cpp` | Signed out, the file left as it is |
 | `cache/dev_builds.json` | `"schema"`, 1 (`"version"` before, still read) | `dev_builds::CACHE_SCHEMA` | `library/boreale-kit/source/util/dev_builds.cpp` | Fetched again (a cache) |
 | `titledb/<hash>/state.json` | `"schema"`, 1 | `titledb::STATE_SCHEMA` | `source/titledb/store.cpp` | Fetched again (a cache) |
 | `titledb/<hash>/titles-*.pack`, `icons-*.pack` | CyberFoil-DB's magic and version (`CFTITLE1`, `CFICONP1`) | `source/titledb/pack.cpp` | `source/titledb/pack.cpp`; both opened before `state.json` names them | Refused, the packs in use kept |
@@ -48,10 +50,11 @@ The schema is one named constant per format, never a number repeated in the code
 
 ## What it kept as PlayShelf
 
-The app was called PlayShelf (`sd:/config/playshelf/`, secrets sealed under that name). `source/util/from_playshelf.cpp` says what of it moves to `config/pulka/`; the kit's `util/app_rename` moves it before anything is read, a file at a time, and seals the secrets again. A start cut anywhere is taken up at the next one.
+The app was called PlayShelf (`sd:/config/playshelf/`, secrets sealed under that name). `source/util/from_playshelf.cpp` says what of it moves to `config/pulka/`; the kit's `util/app_rename` moves it before anything is read, a file at a time, then `from_playshelf::reseal()` seals its secrets again. A start cut anywhere is taken up at the next one.
 
 - Another homebrew keeps its files in the same folder: only the names of the plan are looked at, and those both apps could write are read first, to tell ours by its content. Everything else stays.
 - A file already in `config/pulka/` is never written over.
+- The console makes another key for each app's name, so the accesses to the servers, the key files are shared with and the GitHub token are opened with PlayShelf's (`device_key_of("PlayShelf")`) and sealed with Pulka's, at every start: files an earlier build of Pulka moved without opening are taken up too. A secret that does not open, or that the card has no room to write back, stays as it is.
 - When the key that opens the secrets cannot be moved, the app stops and says so rather than make a new one.
 - Then migration step 4 (`source/main.cpp`) replaces the earlier name in what was moved and in the shared files, and the earlier `.nro` goes once this one has drawn its first screen, if its name and author are ours.
 

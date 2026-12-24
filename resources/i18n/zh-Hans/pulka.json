@@ -327,7 +327,6 @@
     },
     "dev": {
         "report_title": "诊断报告",
-        "enabled": "开发者模式已开启：请查看“关于 › 开发者”。",
         "cpu_boost": "安装时提升 CPU 频率",
         "section_install": "安装"
     },
