@@ -136,9 +136,9 @@ ShoreGames::ShoreGames(shore_parts::Home screen, horizon_scene::Canvas& laid, ho
     this->pane_keys->setGap(aurore::dp(10));
     this->take = new shore_parts::KeyPill(aurore::BUTTON_X, [this]() { this->get(); });
     this->page = new shore_parts::KeyPill(aurore::BUTTON_A, [this]() { this->open_page(); });
-    for (shore_parts::KeyPill* key : { this->take, this->page }) {
-        key->fit();
-        this->pane_keys->addView(key);
+    for (shore_parts::KeyPill* pill : { this->take, this->page }) {
+        pill->fit();
+        this->pane_keys->addView(pill);
     }
     text->addView(this->pane_keys);
     glass->addView(text);

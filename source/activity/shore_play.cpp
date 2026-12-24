@@ -220,9 +220,9 @@ void ShorePlay::show_lists(uint64_t game)
     this->names->reset();
     if (this->lists.size() > 1) {
         // Up and Down change the list: nothing else on the screen would say it
-        aurore::Label* keys = scene_::words(aurore::Hint::getKeyIcon(aurore::BUTTON_UP) + aurore::Hint::getKeyIcon(aurore::BUTTON_DOWN), 22, "cadran/text2");
-        keys->setId("home/lists_keys");
-        this->names->add(keys);
+        aurore::Label* arrows = scene_::words(aurore::Hint::getKeyIcon(aurore::BUTTON_UP) + aurore::Hint::getKeyIcon(aurore::BUTTON_DOWN), 22, "cadran/text2");
+        arrows->setId("home/lists_keys");
+        this->names->add(arrows);
     }
     for (size_t i = 0; i < this->lists.size(); i++) {
         const bool     on = i == this->at;
