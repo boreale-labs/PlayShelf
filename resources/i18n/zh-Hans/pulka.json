@@ -13,6 +13,16 @@
         "homebrew": "自制软件",
         "connections": "连接"
     },
+    "sections": {
+        "notices": "待办事项和须知消息",
+        "home": "新游戏、推荐、愿望单",
+        "library": "主机上的游戏",
+        "catalogue": "服务器上的游戏",
+        "connections": "服务器、其他主机、Home Assistant",
+        "preferences": "外观、下载、通知",
+        "about": "更新、帮助、日志",
+        "look": "还有文字大小和密度"
+    },
     "hints": {
         "refresh": "刷新",
         "exit_again": "再按一次B退出",

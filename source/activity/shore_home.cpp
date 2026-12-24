@@ -112,14 +112,19 @@ void open_all()
     others.emplace_back(tabs::connections, "globe");
     others.emplace_back(tabs::preferences, "settings");
     others.emplace_back(tabs::about, "info");
+    // What a section holds, under its name
+    const auto holds = [](const std::string& section) { return aurore::getStr("pulka/sections/" + section); };
     std::vector<horizon_parts::Tab> entries;
-    entries.push_back({ "pulka/shore/notices"_i18n, "bell", notices::bell_count(), []() { notices::open(); } });
+    entries.push_back({ .name = "pulka/shore/notices"_i18n, .icon = "bell", .open = []() { notices::open(); }, .note = holds("notices"),
+                        .recount = notices::bell_count });
     for (const auto& [position, icon] : others)
-        if (shown(position))
-            entries.push_back({ TabScreenActivity::name_of(position), icon, notices::tab_count(tabs::name_of(position)), [position]() {
-                                   TabScreenActivity::open(position);
-                               } });
-    entries.push_back({ "pulka/quick/hint"_i18n, "palette", 0, []() { ui::quick_settings(TabBase::refresh_shown); } });
+        if (shown(position)) {
+            const std::string tab = tabs::name_of(position);
+            entries.push_back({ .name = TabScreenActivity::name_of(position), .icon = icon, .open = [position]() { TabScreenActivity::open(position); },
+                                .note = holds(tab), .recount = [tab]() { return notices::tab_count(tab); } });
+        }
+    entries.push_back({ .name = "pulka/quick/hint"_i18n, .icon = "palette", .open = []() { ui::quick_settings(TabBase::refresh_shown); },
+                        .note = holds("look") });
     klog::info("home", "everything: {} entries in the sheet", entries.size());
     horizon_parts::open_all_tabs("pulka/shore/all"_i18n, std::move(entries));
 }

@@ -13,6 +13,16 @@
         "homebrew": "自製軟體",
         "connections": "連線"
     },
+    "sections": {
+        "notices": "待辦事項和須知訊息",
+        "home": "新遊戲、推薦、願望清單",
+        "library": "主機上的遊戲",
+        "catalogue": "伺服器上的遊戲",
+        "connections": "伺服器、其他主機、Home Assistant",
+        "preferences": "外觀、下載、通知",
+        "about": "更新、說明、記錄",
+        "look": "還有文字大小和密度"
+    },
     "hints": {
         "refresh": "重新整理",
         "exit_again": "再按一次B即可結束",

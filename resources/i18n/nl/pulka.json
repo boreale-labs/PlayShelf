@@ -13,6 +13,16 @@
         "homebrew": "Homebrew",
         "connections": "Verbindingen"
     },
+    "sections": {
+        "notices": "Wat er te doen of te weten is",
+        "home": "Nieuwe games, ideeën, verlanglijst",
+        "library": "De games op de console",
+        "catalogue": "De games van je servers",
+        "connections": "Servers, andere consoles, Home Assistant",
+        "preferences": "Uiterlijk, downloads, meldingen",
+        "about": "Updates, hulp, logboeken",
+        "look": "Ook tekstgrootte en dichtheid"
+    },
     "hints": {
         "refresh": "Vernieuwen",
         "exit_again": "Druk nogmaals op B om af te sluiten",
