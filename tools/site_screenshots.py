@@ -256,7 +256,7 @@ def film(browser, base, lang, theme, out):
     import clips
 
     films = {}
-    for name, more in (("paused", f"speed={CLIP_SPEED}"), ("sign_in", "sign_in=ok")):
+    for name, more in (("paused", f"speed={CLIP_SPEED}"), ("sign_in", "tab=catalogue&sign_in=ok")):
         page = start(browser, base, lang, theme, more, frozen=name == "paused")
         try:
             if name == "paused":
@@ -358,7 +358,7 @@ def take(browser, base, lang, theme, out):
     finally:
         page.context.close()
 
-    page = start(browser, base, lang, theme, "sign_in=pending", frozen=False)
+    page = start(browser, base, lang, theme, "tab=catalogue&sign_in=pending", frozen=False)
     try:
         open_sign_in(page)
         shot(page, "sign_in")

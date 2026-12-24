@@ -47,8 +47,8 @@ CLIPS = {
     # The downloads taken up again where they were, until the next one starts:
     # the wait on their slow network shortened.
     "paused": {"seconds": 16, "steps": [(1.2, "x")], "faster": (2, 3)},
-    # The sign-in approved on the phone, and the console connected.
-    "sign_in": {"seconds": 5, "steps": [], "hold": 1.5},
+    # The sign-in approved on the phone, and the console connected (its screen closes itself just after).
+    "sign_in": {"seconds": 3.4, "steps": [], "hold": 1.5},
 }
 
 
