@@ -61,13 +61,17 @@ void open_time_spent(const std::string& job_id)
     };
     auto* dialog = cadran::make_dialog(new Card(*j));
     // Only where one shows: the way to be rid of them is on it.
-    if (!download_tips::line(*j).empty())
+    const bool tips = !download_tips::line(*j).empty();
+    if (tips)
         dialog->addButton("pulka/downloads/spent/no_line"_i18n, []() {
             download_tips::show(false);
             ui::notify("pulka/downloads/spent/no_line_done"_i18n, ui::Toast::Done);
         });
     dialog->addButton("hints/ok"_i18n, []() {});
     cadran::style_dialog(dialog);
+    // A right after opening it closes it, and hides nothing.
+    if (tips)
+        if (aurore::View* ok = dialog->getView("aurore/dialog/button2")) dialog->setLastFocusedView(ok);
     dialog->open();
 }
 

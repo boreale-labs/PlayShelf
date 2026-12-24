@@ -510,6 +510,7 @@
         "connections_default": "Predefinido",
         "connections_most": "O máximo, para um servidor lento",
         "prefetch": "Transferir antecipadamente",
+        "tips": "Dicas para ir mais rápido",
         "prefetch_off": "Não",
         "prefetch_one": "O pacote seguinte",
         "prefetch_many": "Os {} pacotes seguintes",
@@ -1153,6 +1154,10 @@
         "prefetch": {
             "what": "Enquanto um pacote é instalado, os seguintes já vão sendo transferidos: a fila termina mais cedo.",
             "limits": "Esperam no cartão SD: cada um ocupa o dobro do seu tamanho até ser instalado. O que não couber não é transferido antecipadamente."
+        },
+        "download_tips": {
+            "what": "Durante uma transferência, uma linha diz o que a atrasa e o que se pode fazer, quando o Pulka tem certeza suficiente.",
+            "limits": "Desativado, os detalhes ficam no menu do pacote, em «Para onde vai o tempo»."
         },
         "saves_before_update": {
             "what": "Antes de instalar uma atualização, os dados guardados desse jogo são copiados para o cartão SD, para cada utilizador da consola.",

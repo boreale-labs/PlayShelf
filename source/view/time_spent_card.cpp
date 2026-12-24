@@ -77,9 +77,9 @@ void TimeSpentCard::set(const download::Job& job)
     show(this->processing, spent.processing);
     show(this->writing, spent.writing);
     ui::set_text(this->finding, download_tips::finding(job));
-    const std::string advice = download_tips::advice(job);
-    ui::set_text(this->advice, advice);
-    ui::set_visible(this->advice, !advice.empty());
+    const std::string how = download_tips::advice(job);
+    ui::set_text(this->advice, how);
+    ui::set_visible(this->advice, !how.empty());
 
     std::string known;
     if (const auto bars = job.link.bars()) known = aurore::getStr("pulka/downloads/spent/wifi", *bars, download::LinkSeen::MOST_BARS);

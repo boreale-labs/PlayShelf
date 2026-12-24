@@ -510,6 +510,7 @@
         "connections_default": "Padrão",
         "connections_most": "O máximo, para um servidor lento",
         "prefetch": "Baixar antecipadamente",
+        "tips": "Dicas para ir mais rápido",
         "prefetch_off": "Não",
         "prefetch_one": "O próximo pacote",
         "prefetch_many": "Os próximos {} pacotes",
@@ -1153,6 +1154,10 @@
         "prefetch": {
             "what": "Enquanto um pacote é instalado, os próximos já vão sendo baixados: a fila termina antes.",
             "limits": "Eles esperam no cartão SD: cada um ocupa o dobro do seu tamanho até ser instalado. O que não couber não é baixado antecipadamente."
+        },
+        "download_tips": {
+            "what": "Durante um download, uma linha diz o que o atrasa e o que dá para fazer, quando o Pulka tem certeza suficiente.",
+            "limits": "Desativado, os detalhes continuam no menu do pacote, em “Para onde vai o tempo”."
         },
         "saves_before_update": {
             "what": "Antes de instalar uma atualização, os saves desse jogo são copiados para o cartão SD, para cada usuário do console.",

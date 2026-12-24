@@ -50,6 +50,7 @@ class ShoreDownloads : public shore_parts::Place
     aurore::Label*              pause = nullptr;   // the button's words
     aurore::Box*                tip = nullptr;     // under the figures: how to go faster, and the way to the details
     aurore::Label*              tip_text = nullptr;
+    aurore::View*               beside_tip = nullptr;   // the button on its right
     std::string                 tip_job;           // the package it is about
     std::shared_ptr<bool>       alive = std::make_shared<bool>(true);
 };

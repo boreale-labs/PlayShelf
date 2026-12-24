@@ -510,6 +510,7 @@
         "connections_default": "Default",
         "connections_most": "The most, for a slow server",
         "prefetch": "Fetch ahead",
+        "tips": "Tips to go faster",
         "prefetch_off": "Off",
         "prefetch_one": "The next package",
         "prefetch_many": "The next {} packages",
@@ -1153,6 +1154,10 @@
         "prefetch": {
             "what": "While a package installs, the next ones are already being downloaded, so the queue ends sooner.",
             "limits": "They wait on the SD card: each takes its size twice until it is installed. One that does not fit is not fetched ahead."
+        },
+        "download_tips": {
+            "what": "While a download runs, one line says what slows it and what can be done about it, when Pulka is sure enough.",
+            "limits": "Turned off, the details stay in the package's menu, under “Where the time goes”."
         },
         "saves_before_update": {
             "what": "Before an update is installed, the saves of that game are copied to the SD card, for every user of the console.",

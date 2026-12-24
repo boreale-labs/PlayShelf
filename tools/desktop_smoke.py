@@ -849,7 +849,6 @@ if JOURNAL:
 
 if TIPS:
     horizon = os.environ.get("SMOKE_LOOK", "horizon") == "horizon"
-    limited = "Your server limits the speed until 16:55"   # 2 h after PULKA_SIM_NOW
     time.sleep(3)                # the demo's pictures come
     if horizon:
         key("r", 2)              # the games of the servers
@@ -867,18 +866,26 @@ if TIPS:
         key("Escape", 2)         # back to the Catalogue, then to the rail
         key("Down")              # Downloads
         key("Right")
-    time.sleep(3)
+    time.sleep(9)                # once enough of it has come to say what slows it
     shot("01_tip")
     if horizon:
-        go_to(limited, "Left", 3)
+        key("Left", 2)           # past "Its packages"
         shot("02_tip_focused")
         key("Return")            # what is behind it
     else:
-        key("Return")            # its package's menu
+        key("Return")            # its menu
+        go_to("Base game")
+        key("Return")
         go_to("Where the time goes")
         key("Return")
     time.sleep(0.5)
     shot("03_details")
+    go_to("Hide these tips", "Left", 3)
+    key("Return")
+    if read_json(os.path.join(run_dir, "pulka_data", "config.json")).get("download_tips") is not False:
+        fail("the tips are still on once hidden")
+    time.sleep(1)
+    shot("04_hidden")
     finish()
 
 if HORIZON:

@@ -510,6 +510,7 @@
         "connections_default": "默认",
         "connections_most": "最多，适合慢速服务器",
         "prefetch": "提前下载",
+        "tips": "提速提示",
         "prefetch_off": "关",
         "prefetch_one": "下一个软件包",
         "prefetch_many": "接下来的 {} 个软件包",
@@ -1153,6 +1154,10 @@
         "prefetch": {
             "what": "安装一个安装包时，接下来的已经开始下载，队列会更早完成。",
             "limits": "它们存放在 SD 卡上：安装完成前，每个占用其大小两倍的空间。放不下的不会提前下载。"
+        },
+        "download_tips": {
+            "what": "下载时，当 Pulka 有足够把握时，会用一行文字说明是什么拖慢了下载，以及可以怎么做。",
+            "limits": "关闭后，详细信息仍在软件包菜单的“时间花在哪里”中。"
         },
         "saves_before_update": {
             "what": "安装更新前，会把主机上每位用户的该游戏存档复制到 SD 卡。",

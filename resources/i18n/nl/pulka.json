@@ -510,6 +510,7 @@
         "connections_default": "Standaard",
         "connections_most": "Het meest, voor een trage server",
         "prefetch": "Vooraf downloaden",
+        "tips": "Tips om sneller te downloaden",
         "prefetch_off": "Uit",
         "prefetch_one": "Het volgende pakket",
         "prefetch_many": "De volgende {} pakketten",
@@ -1153,6 +1154,10 @@
         "prefetch": {
             "what": "Terwijl een pakket wordt geïnstalleerd, worden de volgende al gedownload: de wachtrij is eerder klaar.",
             "limits": "Ze wachten op de SD-kaart: elk pakket neemt tot de installatie twee keer zijn grootte in. Wat niet past, wordt niet vooraf gedownload."
+        },
+        "download_tips": {
+            "what": "Tijdens een download zegt één regel wat hem vertraagt en wat je eraan kunt doen, als Pulka zeker genoeg is.",
+            "limits": "Uitgeschakeld blijven de details in het menu van het pakket, onder ‘Waar de tijd heen gaat’."
         },
         "saves_before_update": {
             "what": "Voordat een update wordt geïnstalleerd, worden de savegames van die game voor elke gebruiker van de console naar de SD-kaart gekopieerd.",

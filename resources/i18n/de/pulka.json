@@ -510,6 +510,7 @@
         "connections_default": "Standard",
         "connections_most": "Die meisten, für einen langsamen Server",
         "prefetch": "Im Voraus laden",
+        "tips": "Tipps für mehr Tempo",
         "prefetch_off": "Aus",
         "prefetch_one": "Das nächste Paket",
         "prefetch_many": "Die nächsten {} Pakete",
@@ -1153,6 +1154,10 @@
         "prefetch": {
             "what": "Während ein Paket installiert wird, werden die nächsten bereits geladen: Die Warteschlange ist früher fertig.",
             "limits": "Sie warten auf der SD-Karte: Jedes belegt bis zur Installation das Doppelte seiner Größe. Was nicht passt, wird nicht im Voraus geladen."
+        },
+        "download_tips": {
+            "what": "Während eines Downloads sagt eine Zeile, was ihn bremst und was sich tun lässt, sobald Pulka sicher genug ist.",
+            "limits": "Ausgeschaltet bleiben die Details im Menü des Pakets, unter „Wo die Zeit bleibt“."
         },
         "saves_before_update": {
             "what": "Bevor ein Update installiert wird, werden die Speicherdaten des Spiels für jeden Benutzer der Konsole auf die SD-Karte kopiert.",
