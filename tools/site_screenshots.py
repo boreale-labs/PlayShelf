@@ -74,6 +74,22 @@ FENNEC = "0100DE0000090000"
 # Where the wrong screens are kept (web.yml gives them back when it fails).
 WRONG = "shots-wrong"
 
+# The page's date, from NOW on. Not Playwright's page.clock, which moves performance.now() too, and
+# only in the page: the app's other threads are workers, which keep the real one. Its monotonic
+# clock was then weeks apart from one thread to the other, and a line of the session journal
+# logged on a worker held back every one after it: the main thread waited for the worker's time.
+SET_CLOCK = """(now) => {
+    const Real = Date;
+    const shift = now - Real.now();
+    globalThis.Date = class extends Real {
+        constructor(...args) {
+            if (args.length) super(...args);
+            else super(Real.now() + shift);
+        }
+        static now() { return Real.now() + shift; }
+    };
+}"""
+
 
 class Wrong(Exception):
     """A screen that is not the one asked for."""
@@ -209,8 +225,7 @@ def start(browser, base, lang, theme, more, frozen):
     page = context.new_page()
     if frozen:
         # The footer's clock follows the browser's.
-        page.clock.install(time=NOW)
-        page.clock.resume()
+        page.add_init_script(f"({SET_CLOCK})({NOW * 1000})")
     page.goto(f"{base}?{FIXED}&version={version()}:&lang={lang}&theme={theme}&{more}")
     page.wait_for_function("document.body && document.body.dataset.pulka === 'ready'", timeout=START_S * 1000)
     time.sleep(2)   # the catalogue and its icons, from the demo server
