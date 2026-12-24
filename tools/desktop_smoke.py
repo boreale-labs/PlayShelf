@@ -856,6 +856,8 @@ if FIRSTLOOK:
     wait_look("boreale", LANDSCAPE)
     if look_saved()[2] != "done":
         fail("the question is still to be asked")
+    if not logged("path done, 1 step(s)", 5):
+        fail("the first screens never ended: the next change of look would open them again")
     shot("03_boreale_home")
     key("Escape")                # out of Home: the rail
     key("Down", 4)               # Preferences
