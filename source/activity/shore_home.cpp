@@ -124,7 +124,7 @@ void open_all()
                                 .note = holds(tab), .recount = [tab]() { return notices::tab_count(tab); } });
         }
     entries.push_back({ .name = "pulka/quick/hint"_i18n, .icon = "palette", .open = []() { ui::quick_settings(TabBase::refresh_shown); },
-                        .note = holds("look") });
+                        .note = holds("look"), .recount = {} });
     klog::info("home", "everything: {} entries in the sheet", entries.size());
     horizon_parts::open_all_tabs("pulka/shore/all"_i18n, std::move(entries));
 }
