@@ -416,4 +416,43 @@ void ShotActivity::load()
                            });
 }
 
+void set_lines(aurore::Label* label, const std::string& text, float width, int lines, float smallest)
+{
+    NVGcontext* vg = aurore::Application::getNVGContext();
+    nvgSave(vg);
+    nvgFontSize(vg, label->getFullFontSize());
+    nvgFontFaceId(vg, label->getFont());
+    std::vector<NVGtextRow> rows((size_t)lines + 1);
+    // A little under the width: the label rounds its own
+    const auto fits = [&](const std::string& t) {
+        return nvgTextBreakLines(vg, t.c_str(), t.c_str() + t.size(), width * 0.97f, rows.data(), lines + 1) <= lines;
+    };
+    std::string shown = text;
+    bool        whole = fits(text);
+    const float usual = label->getFontSize();
+    for (float size = usual - 1; !whole && smallest > 0 && size >= smallest; size--) {
+        label->setFontSize(size);
+        nvgFontSize(vg, label->getFullFontSize());
+        whole = fits(text);
+    }
+    if (!whole) {
+        if (smallest > 0) label->setFontSize(usual);   // cut anyway: at its own size
+        nvgFontSize(vg, label->getFullFontSize());
+        fits(text);
+        // Room for the dots: a word less, or a letter of a language without spaces
+        std::string kept = text.substr(0, (size_t)(rows[(size_t)lines - 1].end - text.c_str()));
+        while (kept.ends_with(' ')) kept.pop_back();
+        while (!kept.empty() && !fits(shown = kept + "…")) {
+            const size_t space = kept.rfind(' ');
+            if (space != std::string::npos && kept.size() - space < 24) kept.resize(space);
+            else {
+                while (!kept.empty() && ((unsigned char)kept.back() & 0xC0) == 0x80) kept.pop_back();
+                if (!kept.empty()) kept.pop_back();
+            }
+        }
+    }
+    nvgRestore(vg);
+    ui::set_text(label, shown);
+}
+
 }   // namespace game_parts

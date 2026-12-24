@@ -10,11 +10,13 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <map>
 #include <set>
+#include <thread>
 
 #include "../install/packages.hpp"
 #include "check.h"
@@ -54,6 +56,7 @@ struct FakeConsole : Console
     // A failure injected at the n-th call of `fail_at` (0: none).
     std::string fail_at;
     int         fail_n = 0, calls = 0;
+    std::chrono::milliseconds slow{0};   // each write
 
     static std::string key(const MetaKey& k) { return std::to_string(k.id) + ":" + std::to_string(k.version); }
     Done               inject(const char* what)
@@ -72,6 +75,7 @@ struct FakeConsole : Console
     Done write_placeholder(const ContentId& id, uint64_t offset, const uint8_t* data, size_t size) override
     {
         if (const Done r = inject("write"); !r) return r;
+        if (slow.count()) std::this_thread::sleep_for(slow);
         Bytes& p = held.at(id);
         // In order, or again over what was written last (a resumed install
         // goes on from its journal's offset, which may be behind).
@@ -680,6 +684,22 @@ void test_pause_resume()
     }
 }
 
+// Where the time went: the console's writes apart from the work on the bytes.
+void test_times()
+{
+    const Title  t = application();
+    FakeConsole  c;
+    c.slow = std::chrono::milliseconds(10);
+    MemorySource src(nsp(t), 0x1000);
+    Installer    inst(src, *package_open(src), c, test_keys(), {SignaturePolicy::Off, false});
+    CHECK(inst.times().writes == 0 && inst.times().writing == 0);
+    CHECK(inst.prepare() && inst.run());
+    const InstallTimes& s = inst.times();
+    // The content meta, written whole from memory, is not among them.
+    CHECK(s.writes > 0 && s.written == t.program.size() + t.control.size());
+    CHECK(s.writing >= 0.01 * (double)s.writes && s.processing > 0 && s.processing < s.writing);
+}
+
 }   // namespace
 
 int main()
@@ -692,5 +712,6 @@ int main()
     test_undo();
     test_pause_resume();
     test_flush_before_checkpoint();
+    test_times();
     CHECK_DONE("install transaction: NSP, NSZ and XCI installed; refusals before writing; every failure undone; paused, resumed, cancelled passed");
 }

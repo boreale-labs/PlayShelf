@@ -288,6 +288,17 @@
         "lifted": "Restreinte, levée avec le code PIN",
         "unreadable": "Illisible"
       }
+    },
+    "link": {
+      "label": "Connexion",
+      "options": {
+        "": "Wi-Fi, 3 barres",
+        "wifi0": "Wi-Fi, aucune barre",
+        "wifi1": "Wi-Fi, 1 barre",
+        "wifi2": "Wi-Fi, 2 barres",
+        "wired": "Câble",
+        "none": "Inconnue"
+      }
     }
   },
   "presets": {

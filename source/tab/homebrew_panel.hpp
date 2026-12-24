@@ -54,7 +54,11 @@ class HomebrewPanel
     // Its tiles, for the letters typed in the tab.
     TypeToFind::Rows find_rows();
 
+    // The tiles' covers from the panel's own left side, not their frames (its look's: pills stand above).
+    void align_covers(bool on) { this->covers_first = on; }
+
   private:
+    bool covers_first = false;
     void load();
     void present(const std::shared_ptr<const homebrew_flow::Loaded>& data, const std::string& why);
     void rebuild();

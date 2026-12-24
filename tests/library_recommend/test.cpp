@@ -77,7 +77,7 @@ void test_recommend()
     // The played game's hours come with its likeness.
     CHECK(got[0].reason.hours == 80);
     // What they share: the IGDB themes of both, the game's order, two at most.
-    CHECK(got[0].reason.traits == "Survival, Fantasy");
+    CHECK((got[0].reason.traits == std::vector<std::string>{ "Survival", "Fantasy" }));
     CHECK(got[1].reason.traits.empty());
     CHECK(got[1].id == SAME_SERIES && got[1].reason.kind == Reason::Kind::Series && got[1].reason.label == "A saga");
     for (const Suggestion& s : got) {

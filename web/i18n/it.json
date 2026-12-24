@@ -288,6 +288,17 @@
         "lifted": "Limitata, sospesa con il PIN",
         "unreadable": "Non leggibile"
       }
+    },
+    "link": {
+      "label": "Connessione",
+      "options": {
+        "": "Wi-Fi, 3 tacche",
+        "wifi0": "Wi-Fi, nessuna tacca",
+        "wifi1": "Wi-Fi, 1 tacca",
+        "wifi2": "Wi-Fi, 2 tacche",
+        "wired": "Cavo",
+        "none": "Sconosciuta"
+      }
     }
   },
   "presets": {

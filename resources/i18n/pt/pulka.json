@@ -430,6 +430,34 @@
         "progress": "{}% · {} de {}",
         "speed": "{}/s",
         "eta": "faltam {}",
+        "spent": {
+            "title": "Para onde vai o tempo",
+            "receiving": "Receção (rede e servidor)",
+            "processing": "Processamento (descompressão, verificação)",
+            "writing_card": "Escrita no cartão SD",
+            "writing_internal": "Escrita na memória interna",
+            "wifi": "Wi-Fi, sinal {} de {}",
+            "wired": "Ligação por cabo",
+            "average": "{} em média",
+            "finding": {
+                "early": "Ainda é cedo para dizer o que a atrasa.",
+                "nothing": "Nada a atrasa mais do que o resto.",
+                "network": "Atrasada pela rede ou pelo servidor: o Pulka não consegue saber qual.",
+                "signal": "Provavelmente atrasada pelo Wi-Fi: o sinal é fraco.",
+                "server": "Provavelmente atrasada pelo servidor: demora a responder.",
+                "processing": "Atrasada pela consola, que descomprime e verifica o jogo.",
+                "storage_card": "Atrasada pela escrita no cartão SD.",
+                "storage_internal": "Atrasada pela escrita na memória interna."
+            },
+            "word": {
+                "network": "rede ou servidor",
+                "signal": "provavelmente o Wi-Fi",
+                "server": "provavelmente o servidor",
+                "processing": "processamento",
+                "storage_card": "cartão SD",
+                "storage_internal": "memória interna"
+            }
+        },
         "pause": "Pausar",
         "resume": "Retomar",
         "retry": "Tentar novamente",
@@ -682,6 +710,30 @@
         "utility": "Utilitário",
         "video": "Vídeo"
     },
+    "themes": {
+        "action": "Ação",
+        "fantasy": "Fantasia",
+        "science_fiction": "Ficção científica",
+        "horror": "Terror",
+        "thriller": "Suspense",
+        "survival": "Sobrevivência",
+        "historical": "Histórico",
+        "stealth": "Furtividade",
+        "comedy": "Comédia",
+        "business": "Negócios",
+        "drama": "Drama",
+        "non_fiction": "Não ficção",
+        "sandbox": "Mundo livre",
+        "educational": "Educativo",
+        "kids": "Infantil",
+        "open_world": "Mundo aberto",
+        "warfare": "Guerra",
+        "party": "Festa",
+        "erotic": "Erótico",
+        "mystery": "Mistério",
+        "romance": "Romance",
+        "4x": "Estratégia 4X"
+    },
     "languages": {
         "en": "inglês",
         "fr": "francês",
@@ -837,8 +889,8 @@
         "place": "N.º {}"
     },
     "wishlist": {
-        "add": "Adicionar à lista de desejos",
-        "remove": "Remover da lista de desejos",
+        "add": "Adicionar aos desejos",
+        "remove": "Remover dos desejos",
         "added": "{} está na sua lista de desejos",
         "removed": "{} já não está na sua lista de desejos",
         "full": "A lista de desejos está cheia (500 jogos)"

@@ -195,10 +195,25 @@ Space space()
     return s_space;
 }
 
+static std::string shown_version(const Game& g)
+{
+    if (!g.version.empty()) return g.version;
+    const uint32_t number = library::running_version(g.game);
+    return number ? std::to_string(number) : "";
+}
+
 std::string version_text(const Game& g)
 {
-    if (!g.version.empty()) return aurore::getStr("pulka/installed/version", g.version);
-    return aurore::getStr("pulka/installed/version", library::running_version(g.game));
+    const std::string shown = shown_version(g);
+    return shown.empty() ? "" : aurore::getStr("pulka/installed/version", shown);
+}
+
+std::string version_of(uint64_t title_id)
+{
+    const auto read = games();
+    if (!read) return "";
+    const auto it = std::ranges::find(*read, title_id, [](const Game& g) { return g.game.id; });
+    return it == read->end() ? "" : shown_version(*it);
 }
 
 }   // namespace installed_flow

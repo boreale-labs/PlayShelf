@@ -20,6 +20,7 @@
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
+#include "view/game_parts.hpp"
 #include "view/horizon_feast.hpp"
 #include "view/horizon_parts.hpp"
 
@@ -295,7 +296,7 @@ void ShoreDownloads::add_card(aurore::Box* row, const download::Group& group)
     name->setShrinkToFit(false);
     name->setLineHeight(1.2f);
     name->setMaxWidth(aurore::dp(TEXT_W));
-    shore_parts::set_lines(name, group.game, aurore::dp(TEXT_W), 2);
+    game_parts::set_lines(name, group.game, aurore::dp(TEXT_W), 2);
     text->addView(name);
     card.state = cadran::kit::label(" ", 16, "cadran/text2");
     card.state->setSingleLine(true);

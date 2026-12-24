@@ -71,6 +71,14 @@ constexpr const char* GENRES[] = {
 // it has none.
 std::string genre_name(const std::string& genre);
 
+// A theme (IGDB's English word, as Atlas has it) the same way ("Open world"
+// -> pulka/themes/open_world). IGDB has the few of THEMES.
+constexpr const char* THEMES[] = {
+    "action", "fantasy", "science_fiction", "horror", "thriller", "survival", "historical", "stealth", "comedy", "business", "drama",
+    "non_fiction", "sandbox", "educational", "kids", "open_world", "warfare", "party", "erotic", "mystery", "romance", "4x",
+};
+std::string theme_name(const std::string& theme);
+
 // Told on the UI thread when facts came (a few at a time); an id for
 // unlisten().
 int  listen(std::function<void()> changed);

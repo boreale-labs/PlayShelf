@@ -21,6 +21,7 @@
 #include <string>
 #include <vector>
 
+#include "download/time_spent.hpp"
 #include "install/installer.hpp"
 
 namespace download
@@ -61,6 +62,10 @@ struct Job
     // not).
     int    attempts = 0;
     double retry_at = 0;
+    // Nor this: where its time went since Pulka started, over all its runs, and
+    // the console's link meanwhile. Nothing for a `nup`, not measured.
+    TimeSpent spent;
+    LinkSeen  link;
 };
 
 constexpr size_t MAX_JOBS = 256;

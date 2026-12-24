@@ -430,6 +430,34 @@
         "progress": "{}% · {} di {}",
         "speed": "{}/s",
         "eta": "ancora {}",
+        "spent": {
+            "title": "Dove va il tempo",
+            "receiving": "Ricezione (rete e server)",
+            "processing": "Elaborazione (decompressione, verifica)",
+            "writing_card": "Scrittura sulla scheda SD",
+            "writing_internal": "Scrittura nella memoria interna",
+            "wifi": "Wi-Fi, segnale {} su {}",
+            "wired": "Connessione via cavo",
+            "average": "{} in media",
+            "finding": {
+                "early": "Troppo presto per dire che cosa lo rallenta.",
+                "nothing": "Niente lo rallenta più del resto.",
+                "network": "Rallentato dalla rete o dal server: Pulka non può dire quale.",
+                "signal": "Probabilmente rallentato dal Wi-Fi: il segnale è debole.",
+                "server": "Probabilmente rallentato dal server: impiega molto a rispondere.",
+                "processing": "Rallentato dalla console, che decomprime e verifica il gioco.",
+                "storage_card": "Rallentato dalla scrittura sulla scheda SD.",
+                "storage_internal": "Rallentato dalla scrittura nella memoria interna."
+            },
+            "word": {
+                "network": "rete o server",
+                "signal": "probabilmente il Wi-Fi",
+                "server": "probabilmente il server",
+                "processing": "elaborazione",
+                "storage_card": "scheda SD",
+                "storage_internal": "memoria interna"
+            }
+        },
         "pause": "Pausa",
         "resume": "Riprendi",
         "retry": "Riprova",
@@ -682,6 +710,30 @@
         "utility": "Utilità",
         "video": "Video"
     },
+    "themes": {
+        "action": "Azione",
+        "fantasy": "Fantasy",
+        "science_fiction": "Fantascienza",
+        "horror": "Orrore",
+        "thriller": "Thriller",
+        "survival": "Sopravvivenza",
+        "historical": "Storico",
+        "stealth": "Furtività",
+        "comedy": "Commedia",
+        "business": "Affari",
+        "drama": "Drammatico",
+        "non_fiction": "Realtà",
+        "sandbox": "Sandbox",
+        "educational": "Educativo",
+        "kids": "Per bambini",
+        "open_world": "Mondo aperto",
+        "warfare": "Guerra",
+        "party": "Party",
+        "erotic": "Erotico",
+        "mystery": "Mistero",
+        "romance": "Romantico",
+        "4x": "Strategia 4X"
+    },
     "languages": {
         "en": "inglese",
         "fr": "francese",
@@ -837,8 +889,8 @@
         "place": "N. {}"
     },
     "wishlist": {
-        "add": "Aggiungi alla lista dei desideri",
-        "remove": "Togli dalla lista dei desideri",
+        "add": "Aggiungi ai desideri",
+        "remove": "Togli dai desideri",
         "added": "{} è nella tua lista dei desideri",
         "removed": "{} non è più nella tua lista dei desideri",
         "full": "La lista dei desideri è piena (500 giochi)"

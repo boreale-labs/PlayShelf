@@ -315,6 +315,8 @@ def numbers(n):
 # put after it: from the code's own list where there is one, else written
 # out here, next to where the code counts them. A new prefix, or a value the
 # list gains, needs its keys; a key no value names is reported unused.
+# What slows a download, the storage by its name (view/time_spent_card.cpp).
+SLOWED_BY = [v for v in returned_by("source/download/time_spent.cpp", "slow_name") if v != "storage"] + ["storage_card", "storage_internal"]
 SERVER_CHARTS = ("most-played", "rising", "most-installed", "most-downloaded")
 DYNAMIC_KEYS = {
     # The code's lists (the days, months, languages, themes and text sizes
@@ -325,6 +327,7 @@ DYNAMIC_KEYS = {
     "logs/level_values/": array_of("source/util/config.hpp", "LOG_LEVELS"),
     "logs/detail_values/": array_of("source/util/config.hpp", "LOG_LEVELS"),
     "genres/": array_of("source/action/nlib_flow.hpp", "GENRES"),
+    "themes/": array_of("source/action/nlib_flow.hpp", "THEMES"),
     "installed/order_values/": array_of("source/tab/shelf_choice.cpp", "LIBRARY_WORDS"),
     # Atlas' charts: a name, a line and a value each.
     "charts/names/": returned_by("source/library/charts.cpp", "chart_word"),
@@ -337,6 +340,8 @@ DYNAMIC_KEYS = {
     # tab words otherwise (its own error, the unsigned content's line).
     "downloads/cause/": [v for v in returned_by("source/download/recovery.cpp", "cause_name") if v not in ("other", "unsigned")],
     "downloads/help/": [v for v in returned_by("source/download/recovery.cpp", "cause_name") if v not in ("other", "unsigned")],
+    "downloads/spent/finding/": SLOWED_BY,
+    "downloads/spent/word/": [v for v in SLOWED_BY if v not in ("early", "nothing")],
 }
 for prefix, values in sorted(DYNAMIC_KEYS.items()):
     values = [v for v in values if v]

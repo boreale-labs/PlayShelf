@@ -377,7 +377,8 @@ void ShorePage::add_console(aurore::Box* box)
     if (this->page.lines.installed && games) {
         for (const installed_flow::Game& g : *games) {
             if (g.game.id != this->page.title_id) continue;
-            list->addView(pane_row("pulka/game/installed"_i18n, installed_flow::version_text(g)));
+            if (const std::string version = installed_flow::version_text(g); !version.empty())
+                list->addView(pane_row("pulka/game/installed"_i18n, version));
             if (this->page.lines.dlc_count)
                 list->addView(pane_row("pulka/game/size_dlcs"_i18n, aurore::getStr("pulka/shore/some_of", this->page.lines.dlcs_installed, this->page.lines.dlc_count)));
             if (g.play_s) list->addView(pane_row("pulka/game/play_time"_i18n, installed_flow::play_text(g.play_s)));
@@ -424,6 +425,7 @@ void ShorePage::add_buttons()
                 *said = label;
                 label->setShrink(1);
                 label->setShrinkToFit(true);
+                label->setShrinkToFitMin(11);
             }
         this->buttons->add(wish);
         wish->setShrink(1);   // its words smaller rather than the row under the pane

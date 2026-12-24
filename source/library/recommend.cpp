@@ -164,26 +164,25 @@ std::vector<Suggestion> recommend(const std::vector<Owned>& owned, const std::ve
         s.score = score;
         const size_t why = (size_t)(std::max_element(std::begin(parts), std::end(parts)) - std::begin(parts));
         switch (why) {
-            case 0: s.reason = { Reason::Kind::Like, because, 0, "", "" }; break;
-            case 1: s.reason = { Reason::Kind::Series, 0, 0, series.label, "" }; break;
-            case 2: s.reason = { Reason::Kind::Developer, 0, 0, developer.label, "" }; break;
-            case 3: s.reason = { Reason::Kind::Genre, 0, 0, genre_label, "" }; break;
-            default: s.reason = { Reason::Kind::Popular, 0, 0, "", "" }; break;
+            case 0: s.reason = { Reason::Kind::Like, because, 0, "", {} }; break;
+            case 1: s.reason = { Reason::Kind::Series, 0, 0, series.label, {} }; break;
+            case 2: s.reason = { Reason::Kind::Developer, 0, 0, developer.label, {} }; break;
+            case 3: s.reason = { Reason::Kind::Genre, 0, 0, genre_label, {} }; break;
+            default: s.reason = { Reason::Kind::Popular, 0, 0, "", {} }; break;
         }
         // A series or a studio without a name says nothing: its likeness instead.
         if ((s.reason.kind == Reason::Kind::Series || s.reason.kind == Reason::Kind::Developer) && s.reason.label.empty())
-            s.reason = because ? Reason{ Reason::Kind::Like, because, 0, "", "" } : Reason{ Reason::Kind::Popular, 0, 0, "", "" };
+            s.reason = because ? Reason{ Reason::Kind::Like, because, 0, "", {} } : Reason{ Reason::Kind::Popular, 0, 0, "", {} };
         if (s.reason.kind == Reason::Kind::Like) {
             for (const Owned& o : owned)
                 if (o.id == s.reason.because) s.reason.hours = o.hours;
             // What they have in common: the IGDB themes of both, the game's order.
             const GameSignals* other = signals.find(s.reason.because);
             if (mine && other) {
-                size_t n = 0;
                 for (const Trait& t : mine->themes) {
-                    if (n >= MAX_SHARED_THEMES) break;
+                    if (s.reason.traits.size() >= MAX_SHARED_THEMES) break;
                     if (std::ranges::none_of(other->themes, [&t](const Trait& o) { return o.id == t.id; })) continue;
-                    s.reason.traits += (n++ ? ", " : "") + t.label;
+                    s.reason.traits.push_back(t.label);
                 }
             }
         }

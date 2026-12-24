@@ -288,6 +288,17 @@
         "lifted": "Restringida, levantada con el PIN",
         "unreadable": "Ilegible"
       }
+    },
+    "link": {
+      "label": "Conexión",
+      "options": {
+        "": "Wi-Fi, 3 barras",
+        "wifi0": "Wi-Fi, ninguna barra",
+        "wifi1": "Wi-Fi, 1 barra",
+        "wifi2": "Wi-Fi, 2 barras",
+        "wired": "Cable",
+        "none": "Desconocida"
+      }
     }
   },
   "presets": {

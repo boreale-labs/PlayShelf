@@ -41,8 +41,8 @@ the arrows skipping them, then Preferences › Tabs in the sidebar showing Libra
 change in the journal.
 
 The "horizon" scenario starts in the Horizon look (Preferences › Appearance): Home on the shore, its lists, a game's page and
-what is taken of it, the Library, the Catalogue, the downloads paused, the sheet ＋ opens, Preferences on its own screen, then
-Boréale, which brings the sidebar back.
+what is taken of it, the Library, the Catalogue, the downloads paused and where the time of one went, the sheet ＋ opens,
+Preferences on its own screen, then Boréale, which brings the sidebar back.
 
 The "firstlook" scenario is a new install with nothing chosen: the look asked, Boréale taken with its Landscape palette, then the
 looks changed for one another in Preferences, each with its own palette. The "earlierlook" one starts on the settings of a build from
@@ -282,6 +282,7 @@ else:
 # the Catalogue there for its screenshot.
 if HORIZON:
     env.setdefault("PULKA_SIM_SPEED", "40")   # slow enough for a download to be seen, and paused
+    env.setdefault("PULKA_SIM_SPENT", "1800,9,150,14,12")   # what a slow one measured: the demo's are too short
 env.setdefault("PULKA_SIM_SPEED", "0")
 if LOADING:
     env["PULKA_SIM_HOLD_LOADING"] = "1"
@@ -845,6 +846,13 @@ if HORIZON:
     key("x")                     # X: all paused
     time.sleep(1)
     shot("10_paused")
+    key("Left")                  # its only package: where its time went
+    key("Return")
+    go_to("Where the time goes")
+    key("Return")
+    if not logged("action: where the time goes", 5):
+        fail("where the time of a download goes was not opened")
+    key("Escape")
     key("Escape")                # B: Home
     shot("11_back")
     key("p")                     # the rest, in a sheet
@@ -1854,7 +1862,7 @@ if SERVER_CHARTS:
     time.sleep(3)
     key("l")                     # L: Details, the last tab
     time.sleep(1)
-    go_to("Installed version")   # just below the figures and places
+    go_to("Title ID")   # just above the figures and places
     time.sleep(1)
     shot("06_game_places")
     key("Escape")

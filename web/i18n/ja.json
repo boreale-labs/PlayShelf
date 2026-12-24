@@ -288,6 +288,17 @@
         "lifted": "制限中（暗証番号で一時解除）",
         "unreadable": "読み取れない"
       }
+    },
+    "link": {
+      "label": "接続",
+      "options": {
+        "": "Wi-Fi（3本）",
+        "wifi0": "Wi-Fi（0本）",
+        "wifi1": "Wi-Fi（1本）",
+        "wifi2": "Wi-Fi（2本）",
+        "wired": "有線",
+        "none": "不明"
+      }
     }
   },
   "presets": {

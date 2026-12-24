@@ -175,8 +175,9 @@ void open_console(uint64_t game_id, const std::function<void(const Games&)>& del
     } else {
         // In no catalogue read: what the console has of it.
         page.lines.facts = installed_flow::version_text(own);
-        if (own.game.dlcs.size() == 1) page.lines.facts += " · " + "pulka/library/dlc_count_one"_i18n;
-        else if (!own.game.dlcs.empty()) page.lines.facts += " · " + aurore::getStr("pulka/library/dlc_count", own.game.dlcs.size());
+        if (const size_t dlcs = own.game.dlcs.size())
+            page.lines.facts += (page.lines.facts.empty() ? "" : " · ") +
+                                (dlcs == 1 ? "pulka/library/dlc_count_one"_i18n : aurore::getStr("pulka/library/dlc_count", dlcs));
         page.lines.installed = true;
         page.lines.installed_version = std::max(own.game.version, own.game.update);
         page.note = "pulka/installed/not_found"_i18n;

@@ -200,7 +200,13 @@ void SearchActivity::rebuild()
             cell->setText(p.name);
             cell->setDetailText("pulka/library/installed"_i18n);
             cell->detail->setThemeColor("textColor", "cadran/teal");
-            cell->registerClickAction([](aurore::View*) { return true; });
+            cell->setOpens(true);   // the game's page, of what the console has of it
+            const uint64_t id = p.game.game.id;
+            cell->registerClickAction([id](aurore::View*) {
+                klog::info("search", "A: the console's {:016X} opened", id);
+                game_page::open_console(id);
+                return true;
+            });
             ids.push_back("se_own_" + std::to_string(ids.size()));
             cell->setId(ids.back());
             box->addView(cell);

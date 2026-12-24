@@ -4,7 +4,9 @@
 #include <algorithm>
 #include <chrono>
 #include <ctime>
+#include <format>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <aurore/cadran/ui/cadran_kit.hpp>
@@ -35,6 +37,7 @@ std::string played_text(const installed_flow::Game& g)
     const uint64_t now = (uint64_t)std::time(nullptr);
     const uint64_t days = now > g.last_played ? (now - g.last_played) / 86400 : 0;
     if (days < 1) return "pulka/storage/today"_i18n;
+    if (days < 2) return "pulka/home/added_yesterday"_i18n;
     if (days < 60) return aurore::getStr("pulka/storage/days", days);
     return aurore::getStr("pulka/storage/months", days / 30);
 }
@@ -102,14 +105,10 @@ aurore::DetailCell* StorageActivity::game_cell(const insights::Played& p)
     cell->registerClickAction([id, name, found](aurore::View*) {
         klog::info("storage", "A: game {:016X} chosen, on a server {}", id, found.data != nullptr);
         std::vector<ui::Choice> lines;
-        if (found.data) {
-            const auto   data = found.data;
-            const size_t index = found.index;
-            lines.emplace_back("pulka/storage/open_page"_i18n, [data, index]() {
-                klog::info("storage", "action: open the page of a game");
-                game_page::open(data, index);
-            }, "info");
-        }
+        lines.emplace_back("pulka/storage/open_page"_i18n, [id]() {
+            klog::info("storage", "action: open the page of {:016X}", id);
+            game_page::open_console(id);
+        }, "info");
         lines.emplace_back("pulka/saves_local/action"_i18n, [id, name]() {
             klog::info("storage", "action: back up saves of {:016X}", id);
             local_saves_flow::open(id, name);
@@ -184,8 +183,13 @@ void StorageActivity::rebuild()
     line->setMarginTop(10);
     box->addView(line);
 
-    aurore::View*              first = nullptr;
-    std::vector<std::string> ids;
+    // The line the focus was on: the same one again, or the one that took its place (a game deleted)
+    const aurore::View*            focus = aurore::Application::getCurrentFocus();
+    const auto                     was = std::ranges::find(this->ids, focus ? focus->getId() : "");
+    const size_t                   place = was == this->ids.end() ? 0 : (size_t)(was - this->ids.begin());
+    const std::string              was_id = was == this->ids.end() ? "" : *was;
+    std::vector<aurore::View*>     cells;
+    std::vector<std::string>       lines;
     auto header = [box](const std::string& title, const std::string& under) {
         auto* h = new aurore::Header();
         h->setTitle(title);
@@ -200,10 +204,10 @@ void StorageActivity::rebuild()
     };
     auto add = [&](const insights::Played& p, const char* prefix) {
         aurore::DetailCell* cell = this->game_cell(p);
-        ids.push_back(std::string(prefix) + std::to_string(ids.size()));
-        cell->setId(ids.back());
+        lines.push_back(std::format("{}{:016x}", prefix, p.game.game.id));
+        cell->setId(lines.back());
         box->addView(cell);
-        if (!first) first = cell;
+        cells.push_back(cell);
     };
     if (!snap->idle.empty()) {
         header("pulka/storage/idle"_i18n, "pulka/storage/idle_line"_i18n);
@@ -217,11 +221,14 @@ void StorageActivity::rebuild()
                 taken, snap->idle.size(), space.known, space.free, space.total,
                 std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count());
     std::vector<std::pair<const char*, const char*>> icons;
-    for (const std::string& id : ids) icons.push_back({ id.c_str(), id.starts_with("st_idle_") ? "history" : "gamepad" });
+    for (const std::string& id : lines) icons.push_back({ id.c_str(), id.starts_with("st_idle_") ? "history" : "gamepad" });
     cadran::List(box, box).apply(icons);
 
     root->addView(box);
-    aurore::Application::giveFocus(first ? first : (aurore::View*)this->getContentView());
+    const auto   same = std::ranges::find(lines, was_id);
+    const size_t at = same != lines.end() ? (size_t)(same - lines.begin()) : cells.empty() ? 0 : std::min(place, cells.size() - 1);
+    aurore::Application::giveFocus(cells.empty() ? (aurore::View*)this->getContentView() : cells[at]);
+    this->ids = std::move(lines);
     if (this->content) root->removeView(this->content);
     this->content = box;
 }

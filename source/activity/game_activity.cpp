@@ -275,10 +275,12 @@ void GameActivity::add_tabs()
 
     // Updates: the versions installed and newest, then the lines.
     if (l.update_count) {
-        std::string line = l.installed ? aurore::getStr("pulka/game/version_installed", l.installed_version) : "";
+        const std::string own = l.installed ? installed_flow::version_of(this->page.title_id) : "";
+        std::string       line = own.empty() ? "" : aurore::getStr("pulka/game/version_installed", own);
+        // As the game names it, its number for want of a name
         if (l.latest_version)
-            line += (line.empty() ? "" : " · ") + aurore::getStr("pulka/game/version_latest", l.latest_version) +
-                    (l.latest_version_name.empty() ? "" : " (" + l.latest_version_name + ")");
+            line += (line.empty() ? "" : " · ") +
+                    aurore::getStr("pulka/game/version_latest", l.latest_version_name.empty() ? std::to_string(l.latest_version) : l.latest_version_name);
         const bool behind = l.installed && l.installed_version < l.latest_version;
         if (!l.installed) updates->addView(status_card("pulka/game/not_installed"_i18n, line, "gamepad", "cadran/text2", "cadran/surf2"));
         else if (behind)
@@ -618,7 +620,8 @@ void GameActivity::fill_details_tab()
 
     // The console: what it has of it, how much it played it (core/play).
     Rows console;
-    if (l.installed) console.emplace_back("pulka/game/installed"_i18n, aurore::getStr("pulka/library/update", l.installed_version));
+    if (const std::string own = l.installed ? installed_flow::version_of(this->page.title_id) : ""; !own.empty())
+        console.emplace_back("pulka/game/installed"_i18n, aurore::getStr("pulka/installed/version", own));
     if (const auto games = installed_flow::games())
         for (const installed_flow::Game& g : *games) {
             if (g.game.id != this->page.title_id || !g.play_s) continue;
@@ -735,7 +738,7 @@ void GameActivity::add_others(const std::string& title_text, std::vector<Other> 
     others_box->addView(header);
     cadran::List::section(header);
     auto* frame = new aurore::HScrollingFrame();
-    frame->setHeight(GameTile::WIDTH + 64);
+    frame->setHeight(GameTile::HEIGHT);
     auto* row = new aurore::Box(aurore::Axis::ROW);
     frame->addView(row);
     others_box->addView(frame);

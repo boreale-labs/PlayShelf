@@ -12,6 +12,7 @@
 #include "action/library_flow.hpp"
 #include "library/catalog.hpp"
 #include "ui/ui.hpp"
+#include "view/game_parts.hpp"
 #include "view/game_tile.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
@@ -102,6 +103,7 @@ ShoreShelf::ShoreShelf(horizon_scene::Canvas& laid, uint64_t& kept) : canvas(lai
     this->pane->setWidth(aurore::dp(GamePane::WIDTH));
 
     this->homebrew = std::make_unique<HomebrewPanel>(this->homebrew_box, this->homebrew_status);
+    this->homebrew->align_covers(true);
     this->wide(false);
     this->listener = download_flow::listen(ui::guarded(this->alive, [this]() {
         if (this->current() && this->pane->stale()) this->show_pane();
@@ -419,7 +421,7 @@ aurore::Box* ShoreShelf::tile(size_t game)
     }
     // Two lines: the games of a series differ by the end of their names
     title->setLineHeight(1.2f);
-    shore_parts::set_lines(title, e.name, aurore::dp(COVER), 2);
+    game_parts::set_lines(title, e.name, aurore::dp(COVER), 2, title->getFontSize() - aurore::dp(3));
     this->tile_lines.push_back(under);
     return column;
 }
