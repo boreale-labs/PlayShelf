@@ -45,7 +45,11 @@ void forget(const std::string& server_id);
 // (a tab made again while its catalogue is read: the one shown is told).
 // A server that wants a sign-in asks for it as part of the fetch, which goes
 // on until it is answered: nothing else asks the same question meanwhile.
-void load(const lantern_kit::Server& server, const std::function<void(std::shared_ptr<const Loaded>, std::string)>& done);
+// `Ask::Once`, for a read the screen can do without: the sign-in already
+// declined for this server in this run is not asked again.
+enum class Ask { Always, Once };
+void load(const lantern_kit::Server& server, const std::function<void(std::shared_ptr<const Loaded>, std::string)>& done,
+          Ask ask = Ask::Always);
 bool loading();
 // The id of the server being fetched, "" when none is.
 std::string reading();

@@ -344,6 +344,7 @@ jobs:
           smoke smoke-console console
           smoke smoke-signin signin
           smoke smoke-signin-catalogue signin_catalogue
+          smoke smoke-signin-declined signin_declined
           smoke smoke-account account
           smoke smoke-messages messages
           smoke smoke-server-backup server_backup

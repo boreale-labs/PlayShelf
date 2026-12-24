@@ -176,7 +176,7 @@ void read_next()
         library_flow::load(s, [](const std::shared_ptr<const library_flow::Loaded>&, const std::string&) {
             soon();
             read_next();
-        });
+        }, library_flow::Ask::Once);
         return;
     }
     klog::debug("insights", "read_next: every server's catalogue was asked ({})", s_tried.size());

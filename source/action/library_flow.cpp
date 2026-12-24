@@ -9,6 +9,7 @@
 #include <aurore/cadran/util/text.hpp>
 #include <map>
 #include <optional>
+#include <set>
 #include <utility>
 
 #include "action/download_flow.hpp"
@@ -49,6 +50,8 @@ std::map<std::string, std::shared_ptr<const Loaded>> s_loaded;
 std::map<std::string, double>                        s_speed;   // bytes a second, by server: what its downloads ran at
 std::optional<std::string>                           s_reading;   // the server being read, until its `done`s are called: a question to sign in included
 std::vector<std::function<void(std::shared_ptr<const Loaded>, std::string)>> s_waiting;   // the fetch's `done`s
+Ask                                                  s_ask = Ask::Once;   // the read's: Always as soon as one of those waiting for it says so
+std::set<std::string>                                s_declined;   // the servers whose sign-in was declined, until one is read
 std::shared_ptr<const Installed>                     s_installed = std::make_shared<Installed>();
 
 // On a worker thread: what is installed, read now.
@@ -85,6 +88,7 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
         for (const lantern_app::ServerTitle& t : f.titles) nlib_flow::offer(t.base, t.facts);
         nlib_flow::offered();
         s_loaded[server.id] = l;
+        s_declined.erase(server.id);
         done(l, "");
         return;
     }
@@ -92,8 +96,13 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
         // The server was added, its credentials were forgotten, or it no
         // longer takes them: sign in again, then read it.
         const bool closed = f.status == lantern_kit::Status::Closed;
-        klog::info("library", "{}: asking to sign in", closed ? "session closed by the server" : "not signed in to the server");
         const std::string left = aurore::getStr(closed ? "pulka/pairing/closed" : "pulka/pairing/not_paired");
+        if (s_ask == Ask::Once && s_declined.contains(server.id)) {
+            klog::info("library", "not signed in to the server, and declined before: not asked again");
+            done(nullptr, left);
+            return;
+        }
+        klog::info("library", "{}: asking to sign in", closed ? "session closed by the server" : "not signed in to the server");
         lantern_kit::Server copy = server;
         if (!f.uid.empty() && copy.uid.empty()) copy.uid = f.uid;
         ui::confirm(
@@ -103,6 +112,7 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
                 pairing_flow::start(copy, [copy, done, left](bool paired) {
                     klog::info("library", "sign-in {}", paired ? "done, reading the server again" : "not done");
                     if (!paired) {
+                        s_declined.insert(copy.id);
                         done(nullptr, left);
                         return;
                     }
@@ -114,8 +124,9 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
                     done(nullptr, "");
                 });
             },
-            [done, left]() {
+            [done, left, id = server.id]() {
                 klog::info("library", "sign-in declined");
+                s_declined.insert(id);
                 done(nullptr, left);
             });
         return;
@@ -205,6 +216,7 @@ void forget(const std::string& server_id)
 {
     klog::debug("library", "server forgotten ({} read before)", s_loaded.size());
     s_loaded.erase(server_id);
+    s_declined.erase(server_id);
 }
 
 bool loading()
@@ -223,9 +235,10 @@ void after_reading(const std::function<void()>& then)
     s_waiting.push_back([then](const std::shared_ptr<const Loaded>&, const std::string&) { then(); });
 }
 
-void load(const lantern_kit::Server& server, const Done& done)
+void load(const lantern_kit::Server& server, const Done& done, Ask ask)
 {
     s_waiting.push_back(done);
+    if (!s_reading || ask == Ask::Always) s_ask = ask;
     if (s_reading) {
         klog::debug("library", "load: a read is under way, {} waiting", s_waiting.size());
         return;

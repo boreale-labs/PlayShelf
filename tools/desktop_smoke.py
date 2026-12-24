@@ -59,6 +59,9 @@ invitation, which must not be in the log.
 The "signin_catalogue" scenario opens on the Catalogue without an access to its server (PULKA_SIM_SIGN_IN=ok): one question,
 the sign-in approved, then the games, nothing asked again.
 
+The "signin_declined" scenario starts the same way and declines: the Library, which can do without the server, does not ask
+again; the Catalogue, which cannot, does.
+
 The "account" scenario starts signed in from before the account was asked for (PULKA_SIM_SIGN_IN=early): the bell's line,
 the account as the server gives it then, signed in again from there, the whole account, then the server's own page.
 
@@ -78,7 +81,7 @@ The "server_charts" scenario has a server that ranks its games (PULKA_SIM_RANKIN
 four charts above Atlas' ones, each with its own, a game's page with its places, a section of the Catalogue in the server's
 order; the light theme; then a server that asks to count games and has no list yet, which says why.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|account|messages|server_backup|server_sharing|server_charts|horizon|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|server_charts|horizon|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -118,6 +121,7 @@ PARENTAL = SCENARIO == "parental"
 CONSOLE = SCENARIO == "console"
 SIGNIN = SCENARIO == "signin"
 SIGNIN_CATALOGUE = SCENARIO == "signin_catalogue"
+SIGNIN_DECLINED = SCENARIO == "signin_declined"
 ACCOUNT = SCENARIO == "account"
 MESSAGES = SCENARIO == "messages"
 SERVER_BACKUP = SCENARIO == "server_backup"
@@ -127,7 +131,7 @@ SHEET = SCENARIO == "sheet"
 HORIZON = SCENARIO == "horizon"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "account", "messages", "server_backup", "server_sharing", "server_charts", "horizon", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_charts", "horizon", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -173,8 +177,8 @@ if HIDDENTABS:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         '{"schema": 1, "hidden_tabs": ["library", "about"], "start_tab": "library"}\n')
 
-# The "signin_catalogue" scenario: the Catalogue first, which reads its server while the start does too.
-if SIGNIN_CATALOGUE:
+# The "signin_catalogue" and "signin_declined" scenarios: the Catalogue first, which reads its server while the start does too.
+if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
@@ -289,7 +293,7 @@ if PARENTAL:
     env.setdefault("PULKA_SIM_COMM", "restricted")
 if SIGNIN:
     env.setdefault("PULKA_SIM_SIGN_IN", "closed")   # an access the server no longer takes, then approvals
-if SIGNIN_CATALOGUE:
+if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     env.setdefault("PULKA_SIM_SIGN_IN", "ok")       # no access at the start, then approvals
 if ACCOUNT:
     env.setdefault("PULKA_SIM_SIGN_IN", "early")    # an access from before the account was asked for, then approvals
@@ -644,6 +648,7 @@ JOURNAL_BUDGET = {
     "console": (300, 20000, None, None),
     "signin": (250, 16000, None, None),
     "signin_catalogue": (250, 16000, None, None),
+    "signin_declined": (250, 16000, None, None),
     "account": (250, 16000, None, None),
     "messages": (300, 20000, None, None),
     "server_backup": (400, 28000, None, None),
@@ -1078,6 +1083,34 @@ if SIGNIN_CATALOGUE:
         fail(f"asked to sign in {questions()} times, not once")
     if not logged("server read: "):
         fail("signed in, the server was not read")
+    finish()
+
+# The "signin_declined" scenario: declined in the Catalogue, the sign-in is not asked again by the Library, which only
+# compares its games with the server's; the Catalogue, opened again, asks.
+if SIGNIN_DECLINED:
+    def questions():
+        return journal_text().count("asking to sign in")
+
+    time.sleep(3)
+    if focused() != "Cancel":
+        fail(f"no question to sign in (the focus on {focused()!r})")
+    key("Return")                # Cancel
+    time.sleep(2)                # the start reads the server, should it not have been
+    if questions() != 1:
+        fail(f"declined, asked to sign in {questions()} times, not once")
+    key("Escape")                # the sidebar
+    key("Up")                    # the Library
+    time.sleep(3)
+    shot("01_library")
+    if questions() != 1:
+        fail(f"declined, the Library asked to sign in again ({questions()} questions)")
+    if not logged("declined before: not asked again"):
+        fail("the Library did not read the server")
+    key("Down")                  # the Catalogue
+    time.sleep(3)
+    shot("02_catalogue")
+    if focused() != "Cancel" or questions() != 2:
+        fail(f"the Catalogue did not ask to sign in ({questions()} questions)")
     finish()
 
 # The "account" scenario: signed in before Pulka asked for the account. The

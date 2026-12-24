@@ -254,7 +254,7 @@ void LibraryTab::refresh()
     if (!servers.empty() && catalogues().empty() && !library_flow::loading())
         library_flow::load(servers.front(), ui::guarded(this->alive, [this](const std::shared_ptr<const library_flow::Loaded>& l, const std::string&) {
             if (l && this->shown_games) this->show_games(this->shown_games);
-        }));
+        }), library_flow::Ask::Once);
     installed_flow::read(ui::guarded(this->alive, [this](const std::shared_ptr<const std::vector<installed_flow::Game>>& games) {
         this->show_games(games);
     }));

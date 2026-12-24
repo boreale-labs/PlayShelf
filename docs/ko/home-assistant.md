@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 d1d023d6279d -->
+<!-- translated from docs/home-assistant.md, sha256 ecc152f7113c -->
 # Home Assistant와 Boréale 에이전트
 
 Pulka는 남은 다운로드, 진행 중인 다운로드, SD 카드의 남은 공간 등 자신이 하고 있는 일을 [Home Assistant](https://www.home-assistant.io/)에 알릴 수 있습니다. **Boréale 에이전트**를 통해 알리는데, 이는 본체에서 백그라운드로 실행되며 모든 Boréale 홈브루(현재는 PlayGuard와 Pulka)를 위해 MQTT 브로커에 연결 하나를 유지하는 작은 프로그램입니다. 각 홈브루는 자신의 정보와 명령을 여기에 추가하고, 에이전트는 본체 자체의 정보를 스스로 게시합니다.
@@ -8,7 +8,7 @@ MQTT 브로커(Home Assistant의 Mosquitto 애드온이면 됩니다), Home Assi
 ## Home Assistant에 나타나는 것
 
 - **에이전트만으로**, 열려 있는 홈브루가 없어도: 본체의 하드웨어, 전원, 네트워크, 저장 공간, 온라인인지 여부와 마지막으로 확인된 시각, 그리고 Boréale 홈브루의 알림.
-- **Pulka와 함께**: *Pulka 남은 다운로드*, *Pulka 다운로드 진행률*, *Pulka 마지막 설치*, *Pulka SD 카드 여유 공간*, *Pulka 다운로드 중*, *Pulka 다운로드 문제*, 그리고 버튼 *Pulka 다운로드 일시 정지*. Pulka가 열려 있는 동안 나타나고 닫히면 사용 불가가 됩니다. 버튼은 대기열을 일시 정지하며, 재개하려면 본체에서 하세요.
+- **Pulka와 함께**: *Pulka 남은 다운로드*, *Pulka 다운로드 진행률*, *Pulka 마지막 설치*, *Pulka SD 카드 여유 공간*, *Pulka 다운로드 중*, *Pulka 다운로드 문제*, 그리고 버튼 *Pulka 다운로드 일시 정지*와 *Pulka 다운로드 다시 시작*. Pulka가 열려 있는 동안 나타나고 닫히면 사용 불가가 됩니다. 버튼으로 대기열을 일시 정지하고 다시 시작할 수 있습니다. 다운로드 중인 게임과 마지막 실패 이유도 함께 전송되어 통합에서 표시합니다.
 - **PlayGuard와 함께**: 자녀 보호 기능, 플레이 시간, 게임, 그리고 Home Assistant의 명령. 자체 문서에 나와 있는 대로입니다.
 
 ## Pulka에서 설정하기

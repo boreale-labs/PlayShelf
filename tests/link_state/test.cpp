@@ -1,7 +1,7 @@
 // link/link_state.cpp: the `state` document built from the downloads' queue
 // (counts, the running job's whole percents, the last game finished, the SD
 // card's room), what it holds when nothing is known, a name that needs
-// escaping, and the orders it takes (the pause button, nothing else).
+// escaping, and the orders it takes (pause and resume, nothing else).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <cstring>
 
@@ -43,7 +43,7 @@ void test_counts_and_progress()
 
     const std::string text = state_json(s);
     CHECK(has(text, "\"schema\":1") && has(text, "\"version\":\"1.4.0\""));
-    CHECK(has(text, "\"downloads\":{\"pending\":3,\"running\":1,\"paused\":1,\"failed\":1,\"progress\":25}"));
+    CHECK(has(text, "\"downloads\":{\"pending\":3,\"running\":1,\"paused\":1,\"failed\":1,\"progress\":25,"));
     CHECK(has(text, "\"last_installed\":\"Pixel Cats\"") && has(text, "\"storage\":{\"free\":5368709120}"));
     CHECK(text == state_json(s));   // the same summary, the same text
 }
@@ -75,6 +75,29 @@ void test_progress_bounds()
     CHECK(summarize({job(State::Paused, "A")}, 500, 1000, false, 0, "v").progress == -1);
 }
 
+void test_current_and_failure()
+{
+    Job lost = job(State::Failed, "Dust Maze · Update", "Dust Maze");
+    lost.error = "HTTP 404";
+    Job big = job(State::Failed, "Sky Fort");
+    big.error = "not enough free space: 3 GB missing";
+    // The running job by its game's name; the last failure, its cause as a code.
+    const Summary s = summarize({lost, big, job(State::Running, "Moon Racer · Update", "Moon Racer")}, 0, 0, false, 0, "v");
+    CHECK(s.current == "Moon Racer" && s.failed == 2 && s.failed_title == "Sky Fort" && s.failed_cause == "no_space");
+    const std::string text = state_json(s);
+    CHECK(has(text, "\"current\":\"Moon Racer\""));
+    CHECK(has(text, "\"failure\":{\"title\":\"Sky Fort\",\"cause\":\"no_space\"}"));
+    CHECK(has(text, "\"orders\":[\"pause_downloads\",\"resume_downloads\"]"));
+    // An unsigned content whatever its error says; an error not known is said to be another one.
+    Job odd = job(State::Failed, "A");
+    odd.unsigned_content = true;
+    CHECK(summarize({odd}, 0, 0, false, 0, "v").failed_cause == "unsigned");
+    CHECK(summarize({job(State::Failed, "A")}, 0, 0, false, 0, "v").failed_cause == "other");
+    // Nothing runs, nothing failed.
+    const std::string none = state_json(summarize({job(State::Paused, "A")}, 0, 0, false, 0, "v"));
+    CHECK(has(none, "\"current\":null") && has(none, "\"failure\":null"));
+}
+
 void test_escaping_and_size()
 {
     const Summary s = summarize({job(State::Done, "He said \"hi\"\n\\ \xC3\xA9")}, 0, 0, false, 0, "1.0.0");
@@ -88,6 +111,9 @@ void test_escaping_and_size()
 void test_orders()
 {
     CHECK(parse_order("pause_downloads/set", "PRESS") == Order::PauseDownloads);
+    CHECK(parse_order("resume_downloads/set", "PRESS") == Order::ResumeDownloads);
+    CHECK(parse_order("resume_downloads/set", "") == Order::None);
+    CHECK(parse_order("/set", "PRESS") == Order::None);
     CHECK(parse_order("pause_downloads/set", "") == Order::None);            // a retained order cleared
     CHECK(parse_order("pause_downloads/set", "press") == Order::None);
     CHECK(parse_order("pause_downloads/set", "PRESS ") == Order::None);
@@ -114,6 +140,7 @@ void test_events()
     // B fails, the last one: failed, then the queue is empty.
     ev = watch_events(w, {job(State::Done, "Old"), job(State::Done, "A", "Moon Racer"), failed("B", "no room")});
     CHECK(ev.size() == 2 && ev[0].type == "download_failed" && ev[0].reason == "no room" && ev[0].pending == 0);
+    CHECK(ev[0].cause == "other" && ev[1].cause.empty());
     CHECK(ev[1].type == "queue_empty" && ev[1].pending == 0 && ev[1].title.empty());
     // Told once.
     CHECK(watch_events(w, {job(State::Done, "Old"), job(State::Done, "A", "Moon Racer"), failed("B", "no room")}).empty());
@@ -133,7 +160,7 @@ void test_event_json()
     CHECK(ev.size() == 2);
     const std::string text = event_json(ev[0], 1700000000);
     CHECK(has(text, "\"schema\":1") && has(text, "\"event_type\":\"download_finished\"") && has(text, "\"ts\":1700000000"));
-    CHECK(has(text, "\"title\":\"He said \\\"hi\\\"\"") && has(text, "\"reason\":null") && has(text, "\"pending\":0"));
+    CHECK(has(text, "\"title\":\"He said \\\"hi\\\"\"") && has(text, "\"reason\":null") && has(text, "\"cause\":null") && has(text, "\"pending\":0"));
     CHECK(has(event_json(ev[1], 0), "\"event_type\":\"queue_empty\"") && has(event_json(ev[1], 0), "\"title\":null"));
     // A reason cut short at a character's edge, never in its middle; a title too long: no document.
     std::string long_reason(EVENT_REASON_MAX - 1, 'x');
@@ -141,6 +168,7 @@ void test_event_json()
     Watch w2;
     watch_events(w2, {job(State::Running, "A")});
     const auto cut = watch_events(w2, {failed("A", long_reason.c_str())});
+    CHECK(has(event_json(cut[0], 0), "\"cause\":\"other\""));
     CHECK(cut.size() == 2 && cut[0].reason == std::string(EVENT_REASON_MAX - 1, 'x'));
     Event big;
     big.type = "download_finished";
@@ -155,6 +183,7 @@ int main()
     test_game_name_over_job_name();
     test_nothing_known();
     test_progress_bounds();
+    test_current_and_failure();
     test_escaping_and_size();
     test_orders();
     test_events();
