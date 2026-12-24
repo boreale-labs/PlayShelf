@@ -20,6 +20,7 @@
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
+#include "view/horizon_feast.hpp"
 #include "view/horizon_parts.hpp"
 
 using namespace aurore::literals;
@@ -31,6 +32,7 @@ namespace
 constexpr float KEYS_TOP = 112, CARDS_TOP = 524;
 constexpr float CARD_W = 276, CARD_H = 100, CARD_COVER = 68, CARD_PAD = 14;
 constexpr float HOUSE_ROOM = 190;       // at the end of the line, for the house
+constexpr float TREE_ROOM  = 290;       // and for the great tree beside it, on the days of Christmas
 
 bool any(State state)
 {
@@ -183,7 +185,8 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
     this->sled = new Sled();
     this->canvas.put(this->sled, scene_::SHORE);
     this->sled->setPositionTop(cadran::mosaic::Landscape::down(scene_::SHORE) - aurore::dp(scene_::BAR + Sled::TALL - 6));
-    this->sled->setPositionRight(aurore::dp(HOUSE_ROOM));
+    const feasts::Feast* feast = horizon_feast::now();
+    this->sled->setPositionRight(aurore::dp(feast && feast->great ? TREE_ROOM : HOUSE_ROOM));
 
     aurore::Box* buttons = this->canvas.row(KEYS_TOP);
     buttons->addView(scene_::spacer());
