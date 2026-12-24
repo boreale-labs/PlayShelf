@@ -3,7 +3,8 @@
 // sink that stops it, a read past the end, a server that does not honour Range;
 // then over several connections: in order and whole, a cut taken up where it
 // stood, a server that takes fewer of them, one that stays down, a stop in the
-// middle of a piece.
+// middle of a piece; a job taken up with pieces of another size; the size the
+// memory allows.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <atomic>
 #include <chrono>
@@ -132,7 +133,7 @@ struct World
     int               most_links = 100;
     RangeSource source;
 
-    explicit World(int connections = 1)
+    explicit World(int connections = 1, uint64_t piece = PIECE)
         : source(link(), {"https://shelf.example.org/files/a.nsp", SIZE, std::string(64, 'a'), {}},
                  { connections,
                    [this](std::string* why) {
@@ -143,7 +144,7 @@ struct World
                        opened++;
                        return link();
                    },
-                   [this]() { cuts++; }, &stop, PIECE, std::chrono::milliseconds(2) })
+                   [this]() { cuts++; }, &stop, piece, std::chrono::milliseconds(2) })
     {
     }
 
@@ -302,6 +303,60 @@ void test_stop()
     CHECK(got == w.server.body.substr(0, got.size()) && got.size() < SIZE);
     CHECK(std::chrono::steady_clock::now() - t < std::chrono::seconds(2));
 }
+
+// A job begun by a version that read smaller pieces: its journal has a byte of
+// a content, not a multiple of any piece. Taken up there with other sizes.
+void test_taken_up()
+{
+    for (const uint64_t piece : { PIECE / 2, PIECE * 3, RangeSource::PIECE })
+        for (int connections : { 1, 4 }) {
+            World       w(connections, piece);
+            std::string got;
+            const auto  paused = w.source.stream(0, SIZE, [&](const uint8_t* p, size_t n) {
+                if (got.size() > 400'000) return false;
+                got.append(reinterpret_cast<const char*>(p), n);
+                return true;
+            });
+            CHECK(!paused && paused.error() == "stopped");
+            World next(connections, piece == RangeSource::PIECE ? PIECE : RangeSource::PIECE);
+            next.server.cut_once = { { 1'000'000, false } };   // and the network lost on the way
+            const uint64_t from = got.size();
+            got += next.all(from);
+            CHECK(got == w.server.body && next.server.served == SIZE - from);
+        }
+}
+
+// Over one connection the bytes are handed on as they come, not once the piece
+// is whole; a pause there is not taken for a cut.
+void test_one_as_it_comes()
+{
+    World  w(1, RangeSource::PIECE);
+    size_t got = 0;
+    const auto paused = w.source.stream(0, SIZE, [&](const uint8_t*, size_t n) {
+        if (got) return false;
+        got += n;
+        return true;
+    });
+    CHECK(!paused && paused.error() == "stopped" && got > 0);
+    CHECK(w.server.ranges.size() == 1 && w.server.served < SIZE && w.source.stats().retries == 0 && w.cuts == 0);
+}
+
+void test_piece_for()
+{
+    constexpr uint64_t MIB = 1 << 20;
+    const auto         mib = [](uint64_t used, uint64_t total, int connections) { return piece_for(used * MIB, total * MIB, connections) / MIB; };
+    CHECK(mib(40, 3100, 4) == 8 && mib(40, 3100, 8) == 8);   // over a game, whatever the setting
+    CHECK(mib(60, 400, 2) == 8);                             // from the Album
+    CHECK(mib(160, 400, 2) == 6);
+    CHECK(mib(200, 400, 2) == 2 && mib(390, 400, 2) == 2 && mib(500, 400, 2) == 2);
+    // What the pieces take always leaves an install its part, once there is more than it.
+    for (uint64_t free = 0; free < 1000; free += 7)
+        for (int connections = 1; connections <= 8; connections++) {
+            const uint64_t each = mib(0, free, connections);
+            CHECK(each >= 2 && each <= 8);
+            CHECK(each == 2 || each * (uint64_t)connections + 192 <= free);
+        }
+}
 }   // namespace
 
 int main()
@@ -314,5 +369,8 @@ int main()
     test_fewer();
     test_down();
     test_stop();
+    test_taken_up();
+    test_one_as_it_comes();
+    test_piece_for();
     CHECK_DONE("lantern range: a package read by signed ranges, over one connection and several, passed");
 }

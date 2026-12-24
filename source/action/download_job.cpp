@@ -7,6 +7,7 @@
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 
+#include "core/platform.h"
 #include "core/sim_env.h"
 #include "core/sysinfo.h"
 #include "download/recovery.hpp"
@@ -36,6 +37,15 @@ int connections_here()
     SysInfo       info;
     sysinfo_get(&info);
     return info.applet_mode ? std::min(config::get().connections, APPLET_CONNECTIONS) : config::get().connections;
+}
+
+uint64_t piece_here(int connections)
+{
+    uint64_t   used = 0, total = 0;
+    const bool known = platform_memory(&used, &total);   // not on the desktop: plenty there
+    const uint64_t piece = known ? lantern_app::piece_for(used, total, connections) : lantern_app::RangeSource::PIECE;
+    klog::info("download", "{} connection(s) of {} KiB; {} of {} MiB of memory in use", connections, piece >> 10, used >> 20, total >> 20);
+    return piece;
 }
 
 namespace
@@ -131,8 +141,9 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
             o.why = why;
             return ctl->stop ? stopped() : o;
         }
+        const int connections = connections_here();
         remote = lantern_app::open_ranges(platform, server, lantern_app::PackageRequest{job.url, job.size, job.sha256, {}},
-                                          std::move(link), connections_here(), &ctl->stop);
+                                          std::move(link), connections, piece_here(connections), &ctl->stop);
     }
     LocalOnly    local(job.size);
     PrefixSource prefixed(path, have, remote ? static_cast<install::Source&>(*remote) : local);
@@ -287,7 +298,8 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
     lantern_kit::Platform platform;
     lantern_app::PackageRequest request{ job.url, job.size, job.sha256, {} };
     auto last = std::chrono::steady_clock::now();
-    const auto got = lantern_app::place_package(platform, server, request, plan, root, connections_here(), &ctl->stop, [&](uint64_t n) {
+    const int  connections = connections_here();
+    const auto got = lantern_app::place_package(platform, server, request, plan, root, connections, piece_here(connections), &ctl->stop, [&](uint64_t n) {
         const auto t = std::chrono::steady_clock::now();
         if (t - last < std::chrono::milliseconds(500) && n < job.size) return;
         last = t;

@@ -177,14 +177,15 @@ std::unique_ptr<RangeLink> open_link(Platform& platform, const lantern_kit::Serv
 }
 
 std::unique_ptr<RangeSource> open_ranges(Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
-                                         std::unique_ptr<RangeLink> first, int connections, const std::atomic<bool>* stop)
+                                         std::unique_ptr<RangeLink> first, int connections, uint64_t piece, const std::atomic<bool>* stop)
 {
     RangeSource::Options options;
     options.connections = connections;
     options.open = [&platform, server, url = request.url](std::string* why) { return open_link(platform, server, url, true, why); };
     options.cut = [&platform]() { platform.close_idle(); };
     options.stop = stop;
-    klog::debug("download", "range source ready for {}, up to {} connection(s)", klog::url_label(request.url), connections);
+    options.piece = piece;
+    klog::debug("download", "range source ready for {}, up to {} connection(s), {} bytes a request", klog::url_label(request.url), connections, piece);
     return std::make_unique<RangeSource>(std::move(first), request, std::move(options));
 }
 
@@ -318,7 +319,7 @@ DeltaResult fetch_package_delta(Platform& platform, const lantern_kit::Server& s
 }
 
 PlaceResult place_package(Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
-                          const std::vector<PlaceFile>& plan, const std::string& sd_root, int connections,
+                          const std::vector<PlaceFile>& plan, const std::string& sd_root, int connections, uint64_t piece,
                           const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress)
 {
     PlaceResult out;
@@ -329,7 +330,7 @@ PlaceResult place_package(Platform& platform, const lantern_kit::Server& server,
     }
     // No peer: what a peer holds is a homebrew's single file (SPEC.md 19.5), not a game.
     lantern::Client& client = *link->client;   // the source keeps the link
-    const auto       ranges = open_ranges(platform, server, request, std::move(link), connections, stop);
+    const auto       ranges = open_ranges(platform, server, request, std::move(link), connections, piece, stop);
     return place_nup(client, request, plan, sd_root, stop, progress, connections > 1 ? ranges.get() : nullptr);
 }
 

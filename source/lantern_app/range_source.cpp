@@ -14,6 +14,9 @@ namespace
 {
 constexpr int                       TRIES = 4;            // of a request that brings nothing
 constexpr int                       GROW_AFTER_MOST = 128;
+// Left to the install itself: the window of a compressed content (128 MiB at
+// most, zstd's own limit), and 64 MiB for the screens and a fetch ahead.
+constexpr uint64_t                  INSTALL_NEEDS = 192ull << 20;
 constexpr std::chrono::seconds      RETRY_AFTER_MOST{10};   // a server that asks for longer: the job itself waits
 constexpr std::chrono::milliseconds LOOK{100};              // how often a wait looks at the stop
 
@@ -64,6 +67,14 @@ class TapHandler final : public lantern::ResponseHandler
     bool                               partial = false;
 };
 }   // namespace
+
+uint64_t piece_for(uint64_t used, uint64_t total, int connections)
+{
+    const uint64_t free = total > used ? total - used : 0;
+    const uint64_t room = free > INSTALL_NEEDS ? (free - INSTALL_NEEDS) / 4 : 0;
+    const uint64_t each = room / (uint64_t)std::clamp(connections, 1, install::MAX_CONNECTIONS);
+    return std::clamp(each >> 20 << 20, RangeSource::LEAST_PIECE, RangeSource::PIECE);   // whole MiB
+}
 
 lantern::Result<void> RangeTap::send(const lantern::Request& request, lantern::ResponseHandler& handler)
 {
@@ -140,12 +151,15 @@ void RangeSource::give_back(RangeLink* link)
     moved.notify_all();
 }
 
-// A piece came whole: one connection more from time to time, up to what was asked for.
-void RangeSource::passed()
+// A piece came whole: one connection more from time to time, up to what was
+// asked for. Counted by its bytes: larger pieces do not make it later.
+void RangeSource::passed(size_t bytes)
 {
     const std::lock_guard<std::mutex> g(lock);
     const int most = options.open ? std::clamp(options.connections, 1, install::MAX_CONNECTIONS) : 1;
-    if (allowed >= most || ++clean < grow_after) return;
+    if (allowed >= most) return;
+    clean += std::max(1, (int)(bytes / LEAST_PIECE));
+    if (clean < grow_after) return;
     clean = 0;
     allowed++;
     grown = true;
@@ -190,6 +204,7 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
     const lantern::DownloadTarget target{request.url, request.size, {}};
     size_t                        at = 0;
     int                           tries = 0;
+    bool                          refused = false;   // by `told`: not a cut, not asked again
     auto                          pause = options.pause;
     for (;;) {
         const Lease lease = take(offset + at, stop);
@@ -198,7 +213,8 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
         lease.link->tap->watch(
             [&](size_t n) {
                 at += n;
-                return told(at);
+                refused = !told(at);
+                return !refused;
             },
             stop);
         const auto got = lease.link->client->read_range(
@@ -210,10 +226,11 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
                 counts.bytes += out.size() - from;
             }
             klog::verbose("install", "range read {}..{}", offset + from, offset + out.size() - 1);
-            passed();
+            passed(out.size());
             return {};
         }
         if (is_set(stop)) return install::fail("cancelled");
+        if (refused) return install::fail("stopped");
         const std::string why = reason(got.error());
         {
             const std::lock_guard<std::mutex> g(lock);
@@ -259,10 +276,15 @@ install::Done RangeSource::stream(uint64_t offset, uint64_t length, const std::f
         klog::warn("install", "range stream past the end: offset {} + {} of {}", offset, length, request.size);
         return install::fail("a read past the end of the package");
     }
+    // A content too small for a whole piece on each connection: smaller ones,
+    // so that they all have some of it.
+    const int      connections = options.open ? std::clamp(options.connections, 1, install::MAX_CONNECTIONS) : 1;
+    const uint64_t share = (length + (uint64_t)connections - 1) / (uint64_t)connections;
+    const uint64_t piece = std::min(options.piece, std::max(share, LEAST_PIECE));
     const auto began = Clock::now();
     double     writing = 0;
     const auto done = install::split_fill(
-        offset, length, options.open ? options.connections : 1,
+        offset, length, connections,
         [this](uint64_t at, std::span<uint8_t> out, const std::function<bool(size_t)>& told, const std::atomic<bool>* stop) {
             return fill(at, out, told, stop);
         },
@@ -272,7 +294,7 @@ install::Done RangeSource::stream(uint64_t offset, uint64_t length, const std::f
             writing += seconds_since(t);
             return more;
         },
-        options.stop, options.piece);
+        options.stop, piece);
     const std::lock_guard<std::mutex> g(lock);
     counts.write_seconds += writing;
     counts.network_seconds += std::max(0.0, seconds_since(began) - writing);

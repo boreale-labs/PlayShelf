@@ -49,7 +49,9 @@ std::string why_of(const Done& got)
     return !got && !got.error().empty() ? got.error() : "the range came out short";
 }
 
-// One piece after the other, on this thread, in one buffer.
+// One piece after the other, on this thread, in one buffer: handed on a slice
+// at a time as it fills, so that a slow connection still shows its progress
+// and a pause or a cut loses less than a slice.
 Done one_by_one(uint64_t offset, uint64_t length, const RangeFill& fill,
                 const std::function<bool(const uint8_t*, size_t)>& sink, const std::atomic<bool>* cancel,
                 std::vector<uint8_t>& buffer)
@@ -57,11 +59,22 @@ Done one_by_one(uint64_t offset, uint64_t length, const RangeFill& fill,
     for (uint64_t at = 0; at < length;) {
         const size_t n = (size_t)std::min<uint64_t>(buffer.size(), length - at);
         if (cancel && *cancel) return fail("cancelled");
-        const Done got = fill(offset + at, { buffer.data(), n }, [](size_t) { return true; }, cancel);
+        size_t       sent = 0;
+        bool         refused = false;
+        // What came and was not handed on: whole slices, or all of it (`last`).
+        const auto hand_on = [&](size_t filled, bool last) {
+            while (!refused && sent < filled && (last || filled - sent >= SLICE)) {
+                const size_t some = std::min(SLICE, filled - sent);
+                refused = !sink(buffer.data() + sent, some);
+                sent += some;
+            }
+            return !refused;
+        };
+        const Done got = fill(offset + at, { buffer.data(), n }, [&](size_t filled) { return hand_on(std::min(filled, n), false); }, cancel);
+        if (refused) return fail("stopped");
         if (cancel && *cancel) return fail("cancelled");
         if (!got) return fail(why_of(got));
-        for (size_t sent = 0; sent < n; sent += SLICE)
-            if (!sink(buffer.data() + sent, std::min(SLICE, n - sent))) return fail("stopped");
+        if (!hand_on(n, true)) return fail("stopped");
         at += n;
     }
     return {};
@@ -103,19 +116,31 @@ Done split_fill(uint64_t offset, uint64_t length, int connections, const RangeFi
 {
     if (!length) return {};
     if (!chunk) chunk = SPLIT_CHUNK;
-    const uint64_t pieces = (length + chunk - 1) / chunk;
-    connections = (int)std::min<uint64_t>((uint64_t)std::clamp(connections, 1, MAX_CONNECTIONS), pieces);
+    const int asked = std::clamp(connections, 1, MAX_CONNECTIONS);
+    uint64_t  pieces = 0;
 
     // Every buffer is had before anything is asked: with less memory than
-    // the connections want, there are fewer of them.
+    // the connections want, the pieces are smaller, then there are fewer of them.
     Shared s;
-    try {
-        s.spare.reserve((size_t)connections);
-        for (int k = 0; k < connections; k++) s.spare.emplace_back((size_t)std::min(chunk, length));
-    } catch (const std::bad_alloc&) {
-        if (s.spare.empty()) return fail("not enough memory for the download");
-        klog::warn("download", "split stream: memory for {} of {} connections", s.spare.size(), connections);
-        connections = (int)s.spare.size();
+    for (;;) {
+        pieces = (length + chunk - 1) / chunk;
+        connections = (int)std::min<uint64_t>((uint64_t)asked, pieces);
+        try {
+            s.spare.reserve((size_t)connections);
+            for (int k = 0; k < connections; k++) s.spare.emplace_back((size_t)std::min(chunk, length));
+            break;
+        } catch (const std::bad_alloc&) {
+            if (chunk > SPLIT_LEAST) {
+                klog::warn("download", "split stream: no memory for {} pieces of {} bytes, smaller ones", connections, chunk);
+                s.spare.clear();
+                chunk = std::max(SPLIT_LEAST, chunk / 2);
+                continue;
+            }
+            if (s.spare.empty()) return fail("not enough memory for the download");
+            klog::warn("download", "split stream: memory for {} of {} connections", s.spare.size(), connections);
+            connections = (int)s.spare.size();
+            break;
+        }
     }
     if (connections == 1) {
         klog::debug("download", "split stream: {} bytes at {}, {} pieces one by one", length, offset, pieces);

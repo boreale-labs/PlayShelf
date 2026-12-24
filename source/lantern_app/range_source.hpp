@@ -5,7 +5,10 @@
 // are checked by the installer, and the transport by TLS and the signatures.
 //
 // A content is read over several connections at once (install/split_stream):
-// pieces of PIECE bytes, handed on in order, at most one held per connection.
+// pieces of PIECE bytes (fewer, larger requests cost the server less; piece_for
+// makes them smaller when the memory is short), handed on in order, at most one
+// held per connection. Nothing on the SD card depends on their size: a read
+// starts at any byte, so a job begun with another size goes on where it stood.
 // A piece whose request fails for the network or a busy server is asked again
 // from the byte it reached, over fewer connections; they come back one at a
 // time once pieces pass again. A server that takes one request at a time ends
@@ -58,6 +61,12 @@ struct RangeLink
     std::unique_ptr<lantern::Client>      client;
 };
 
+// The bytes of one request, for `connections` of them at once in a process that
+// holds `used` of its `total` bytes (core/platform.h, platform_memory): as many
+// as RangeSource::PIECE, down to RangeSource::LEAST_PIECE, so that the pieces
+// take a quarter at most of what an install does not need for itself.
+uint64_t piece_for(uint64_t used, uint64_t total, int connections);
+
 // How the reading went, for the log.
 struct RangeStats
 {
@@ -72,7 +81,8 @@ struct RangeStats
 class RangeSource : public install::Source
 {
   public:
-    static constexpr uint64_t PIECE = 2u << 20;   // one request's bytes, at most
+    static constexpr uint64_t PIECE = 8u << 20;         // one request's bytes, at most
+    static constexpr uint64_t LEAST_PIECE = 2u << 20;   // and when the memory is short
 
     struct Options
     {
@@ -104,7 +114,7 @@ class RangeSource : public install::Source
     };
     Lease         take(uint64_t offset, const std::atomic<bool>* stop);
     void          give_back(RangeLink* link);
-    void          passed();
+    void          passed(size_t bytes);
     void          failed(int epoch, bool refused, const std::string& why);
     void          grow_later();
     bool          wait(std::chrono::milliseconds time, const std::atomic<bool>* stop);
@@ -122,7 +132,7 @@ class RangeSource : public install::Source
     int                                     busy = 0;      // links in use or being opened
     int                                     allowed = 1;   // at most, now
     int                                     epoch = 0;     // failures that lowered it
-    int                                     clean = 0;     // pieces passed since it moved
+    int                                     clean = 0;     // pieces passed since it moved, in LEAST_PIECE ones
     int                                     grow_after = 8;   // of them before one more is allowed
     bool                                    grown = false;    // one more was, since the last failure
     RangeStats                              counts;
