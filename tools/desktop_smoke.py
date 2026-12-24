@@ -1636,8 +1636,8 @@ if SERVER_SHARING:
         return [d for s in read_json(os.path.join(data_dir, "sharing.json"))["servers"].values() for d in s.get("transfers", [])]
 
     def slow_download(game):
-        """From the rail on Home: the catalogue's `game`-th one installed, its figures kept, and nothing else of it. Ends on
-        the rail, on the Catalogue."""
+        """From the rail on Home: the catalogue's `game`-th one installed with its updates, their figures kept, and nothing
+        else of them. Ends on the rail, on the Catalogue."""
         key("Down", 2)           # the Catalogue
         key("Right", 2)          # into it: the pills
         key("Down")              # the first game
@@ -1645,15 +1645,16 @@ if SERVER_SHARING:
             key("Right", game)
         key("Return")
         time.sleep(1)
-        key("Return")            # its base game
+        key("Return")            # everything it has
         end = time.time() + 20
         while not kept_speeds():
             if time.time() > end:
                 fail("how fast the download went was not kept")
             time.sleep(0.25)
-        if len(kept_speeds()) != 1 or set(kept_speeds()[0]) - {"week", "bytes", "ms", "spent", "link", "bars", "storage"}:
+        time.sleep(1)            # the last package of it
+        if any(set(d) - {"week", "bytes", "ms", "spent", "link", "bars", "storage"} for d in kept_speeds()):
             fail("a download kept says more than how fast it went: " + repr(kept_speeds()))
-        key("Escape", 2)
+        key("Escape")
 
     def accept(question):
         """The question that comes by itself, and "Turn it all on"."""
@@ -1710,8 +1711,8 @@ if SERVER_SHARING:
     key("Return")
     time.sleep(1.5)
     shot("04_setting")
-    key("Right")                 # Save, then what may be done
-    go_to("See the speeds sent", "Down", 4)
+    key("Right")                 # Save
+    key("Down", 2)               # past "Check all": the speeds sent
     key("Return")
     time.sleep(1)
     shot("04b_speeds")
@@ -1721,7 +1722,8 @@ if SERVER_SHARING:
     key("Return")
     go_to("The homebrew", "Up", 30)
     key("Return")
-    key("Right")                 # Save
+    key("Right")
+    key("Up", 2)                 # Save
     shot("05_before_save")
     key("Return")
     time.sleep(1)
@@ -1763,6 +1765,7 @@ if SERVER_SHARING:
         time.sleep(1)
         slow_download(1)
         quit_app()
+        kept = len(kept_speeds())
         path = os.path.join(data_dir, "sharing.json")
         book = read_json(path)
         for one in book["servers"].values():
@@ -1770,11 +1773,21 @@ if SERVER_SHARING:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(book, f)
         start_again("third")
+        time.sleep(2)            # the console's games read
+        key("Down", 4)           # Connections
+        key("Right")
+        go_to("Sharing with the server")
+        key("Return")
+        time.sleep(1)
+        key("Escape")            # the main screen back on top: what is due leaves
+        time.sleep(1)
+        key("Escape")            # the rail
+        key("Up", 4)             # Home
         told = wait_there("the next day", lambda t: t["telemetry"]["document"]["transfers"].get("groups"))["telemetry"]["document"]["transfers"]
         # 900 MB in 185 s and more, most of it waiting for bytes.
         group = told["groups"][0]
-        if len(told["groups"]) != 1 or group["downloads"] != 1 or not 4_000_000 < group["rate"] < 5_000_000 or group["slowed_by"] != {"network": 1}:
-            fail("not the download that was measured: " + repr(told))
+        if len(told["groups"]) != 1 or group["downloads"] != kept or not 4_000_000 < group["rate"] < 5_000_000 or group["slowed_by"] != {"network": kept}:
+            fail("not the downloads that were measured: " + repr(told))
         time.sleep(1)
         key("Down", 2)           # the Catalogue
         key("Right")
