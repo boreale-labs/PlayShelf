@@ -327,7 +327,6 @@
     },
     "dev": {
         "report_title": "Diagnosebericht",
-        "enabled": "Entwicklermodus aktiv: siehe Info › Entwickler.",
         "cpu_boost": "CPU-Boost beim Installieren",
         "section_install": "Installation"
     },

@@ -82,6 +82,7 @@
 #include "util/keep_awake.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
+#include "util/developer_mode.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
 #include "util/crash_dump.h"
@@ -228,6 +229,18 @@ std::string system_line(const SysInfo& si)
 // console (the service probe, the SD-card reads, the main screen's build),
 // and the screen stayed black for it. Each step is timed for the diagnostic
 // report (util/startup.h).
+
+// The developer mode every Boréale app of the console follows, told once what
+// this one's own config.json said. Migration: `dev_mode` in config.json goes
+// with the first release after 1.0.0.
+void follow_developer_mode()
+{
+    bool& own = config::get().dev_mode;
+    if (!developer_mode::start(own) || !own) return;
+    own = false;
+    config::Snapshot snap;
+    if (!config::snapshot(snap) || !config::write(snap)) klog::warn("dev", "dev_mode stays in config.json: dropped at a later save");
+}
 
 // The earlier app's own lines (util/from_playshelf), in the journal.
 void log_lines(const from_playshelf::Lines& lines)
@@ -487,6 +500,7 @@ int main(int argc, char* argv[])
     // it says of itself is still right, so the step 4 waits.
     const bool moved_in = renamed.state != app_rename::State::Waiting;
     from_playshelf::Lines tidied;
+    from_playshelf::reseal(paths::data_dir(), &tidied);   // before anything opens a secret
     if (renamed.moved && moved_in) from_playshelf::tidy(paths::data_dir(), paths::sd_root(), &tidied);
 
     // The earlier layouts of the data folder (util/migrations.hpp), the
@@ -532,6 +546,7 @@ int main(int argc, char* argv[])
     // Preferences first: their language replaces the console's once Aurore
     // has read it (Aurore's Cadran, in Application::init()).
     config::load();
+    follow_developer_mode();   // before the journal's level: Debug and Verbose are developer levels
     log_prefs_flow::apply();   // the journal's level and rotation (Preferences › Logs), for the app, the kit and the link
     platform_report::log_startup();   // the system, model and firmware, and what this platform lets the app do (kit core/capabilities)
     app_rename::log(renamed);   // what was done at the top, said now that the journal takes lines
@@ -547,7 +562,7 @@ int main(int argc, char* argv[])
         klog::info("config", "config.json {}", LOADED[(int)config::loaded()]);
         const auto& c = config::get();
         klog::debug("config", "language {}, theme {}, text size {}, start tab {}, developer mode {}, read-only {}", c.look.language, c.look.theme,
-                    c.look.text_size, c.start_tab, c.dev_mode, app::read_only());
+                    c.look.text_size, c.start_tab, app::dev_mode(), app::read_only());
         klog::debug("config", "downloads: {} connection(s), prefetch {}, screen off {} min; log level {} ({} KB x {} files)",
                     c.connections, c.prefetch, c.screen_off_minutes, c.log_level, c.log_max_kb, c.log_keep_files);
         klog::debug("config", "controller: light {}, haptics {}; console kept awake while running {}", c.controller_led, c.haptics,

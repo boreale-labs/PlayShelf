@@ -327,7 +327,6 @@
     },
     "dev": {
         "report_title": "診断レポート",
-        "enabled": "開発者モードをONにしました。「情報 › 開発者」を見てください。",
         "cpu_boost": "インストール中にCPUをブースト",
         "section_install": "インストール"
     },
