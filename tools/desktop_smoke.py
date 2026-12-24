@@ -843,6 +843,14 @@ if HORIZON:
     key("r")                     # the downloads
     time.sleep(1.5)
     shot("09_downloads")
+    # The last game asked, alone in the list by then. Paused while its package
+    # is only being prepared, it would have measured nothing: wait for it to be
+    # written.
+    end = time.time() + 20
+    while "install starts: " not in journal_text().partition("Paper Kingdoms started")[2]:
+        if time.time() >= end:
+            fail("the last download was not being written")
+        time.sleep(0.1)
     key("x")                     # X: all paused
     time.sleep(1)
     shot("10_paused")
