@@ -431,6 +431,34 @@
         "progress": "{}% · {} van {}",
         "speed": "{}/s",
         "eta": "nog {}",
+        "spent": {
+            "title": "Waar de tijd heen gaat",
+            "receiving": "Ontvangen (netwerk en server)",
+            "processing": "Verwerken (uitpakken, controleren)",
+            "writing_card": "Schrijven naar de SD-kaart",
+            "writing_internal": "Schrijven naar het interne geheugen",
+            "wifi": "Wifi, signaal {} van {}",
+            "wired": "Verbonden met een kabel",
+            "average": "{} gemiddeld",
+            "finding": {
+                "early": "Nog te vroeg om te zeggen wat vertraagt.",
+                "nothing": "Niets vertraagt meer dan de rest.",
+                "network": "Vertraagd door het netwerk of de server: Pulka kan niet zeggen welke.",
+                "signal": "Waarschijnlijk vertraagd door de wifi: het signaal is zwak.",
+                "server": "Waarschijnlijk vertraagd door de server: die antwoordt traag.",
+                "processing": "Vertraagd door de console, die het spel uitpakt en controleert.",
+                "storage_card": "Vertraagd door het schrijven naar de SD-kaart.",
+                "storage_internal": "Vertraagd door het schrijven naar het interne geheugen."
+            },
+            "word": {
+                "network": "netwerk of server",
+                "signal": "waarschijnlijk de wifi",
+                "server": "waarschijnlijk de server",
+                "processing": "verwerking",
+                "storage_card": "SD-kaart",
+                "storage_internal": "intern geheugen"
+            }
+        },
         "pause": "Pauzeren",
         "resume": "Hervatten",
         "retry": "Opnieuw proberen",

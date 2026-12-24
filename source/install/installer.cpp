@@ -32,6 +32,16 @@ long long took_ms(std::chrono::steady_clock::time_point since)
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - since).count();
 }
 
+// `work` done, its time added to `seconds`.
+template <typename Work>
+auto timed(double& seconds, const Work& work)
+{
+    const auto began = std::chrono::steady_clock::now();
+    auto       out = work();
+    seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
+    return out;
+}
+
 // A refusal of the plan, said once where it is made.
 std::unexpected<std::string> refuse(std::string why)
 {
@@ -218,14 +228,18 @@ Done Installer::write_content(const ContentInfo& c)
                         h.program_id, (int)sig);
             if (h.content_type == 0)   // program
                 program_notes[h.program_id & ~0x1fffull] = sig != NcaSignature::Valid && h.compressed();
-            if (const Done made_one = console.create_placeholder(c.id, h.size); !made_one) return made_one;
+            const Done made_one = timed(spent.writing, [&]() { return console.create_placeholder(c.id, h.size); });
+            if (!made_one) return made_one;
             made.push_back(c.id);
             state.writing = c.id;
             state.at.reset();
             return {};
         },
         [&](uint64_t offset, const uint8_t* data, size_t size) {
-            if (const Done wrote = console.write_placeholder(c.id, offset, data, size); !wrote) {
+            const Done wrote = timed(spent.writing, [&]() { return console.write_placeholder(c.id, offset, data, size); });
+            spent.writes++;
+            spent.written += size;
+            if (!wrote) {
                 where = wrote.error();
                 return false;
             }
@@ -257,11 +271,17 @@ Done Installer::write_content(const ContentInfo& c)
                                              where = "paused";
                                              return false;
                                          }
-                                         if (!cs.feed({data, size})) return false;
+                                         // What it takes besides the writes it makes.
+                                         const double before = spent.writing;
+                                         double       both = 0;
+                                         const bool   fed = timed(both, [&]() { return cs.feed({data, size}); });
+                                         spent.processing += std::max(0.0, both - (spent.writing - before));
+                                         if (!fed) return false;
                                          // A point of resume says "written up to here": the console has it
                                          // on the card before it is kept; when it cannot say so, no point is
                                          // kept now, and the next try is a little later.
-                                         if (done - journaled >= JOURNAL_EVERY && cs.checkpoint() && console.flush_placeholders()) {
+                                         if (done - journaled >= JOURNAL_EVERY && cs.checkpoint() &&
+                                             timed(spent.writing, [&]() { return console.flush_placeholders(); })) {
                                              state.at = cs.checkpoint();
                                              save_journal();
                                          }
@@ -309,7 +329,8 @@ Done Installer::write_content(const ContentInfo& c)
         if (detail.compare(0, f->name.size() + 1, f->name + ":") == 0) return fail(detail);
         return fail(f->name + ": " + detail);
     }
-    if (const Done registered = console.register_placeholder(c.id); !registered) return registered;
+    if (const Done registered = timed(spent.writing, [&]() { return console.register_placeholder(c.id); }); !registered)
+        return registered;
     klog::debug("install", "{} written and registered in {} ms ({} of {} bytes done)", f->name, took_ms(started), done,
                 total);
     console.delete_placeholder(c.id);
@@ -365,6 +386,7 @@ Done Installer::run()
     resumed = 0;
     journaled = 0;
     was_paused = false;
+    spent = InstallTimes{};
     made.clear();
     metas.clear();
     state = Journal{};

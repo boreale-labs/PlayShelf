@@ -4,9 +4,13 @@
 #include <algorithm>
 #include <aurore.hpp>
 #include <chrono>
+#include <cstdio>
+#include <format>
+#include <optional>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 
+#include "core/net_link.h"
 #include "core/platform.h"
 #include "core/sim_env.h"
 #include "core/sysinfo.h"
@@ -99,6 +103,49 @@ class LocalOnly : public install::Source
   private:
     uint64_t total;
 };
+
+// The console's link while a download runs, asked of it every few seconds at
+// most: a call to the system each time. On the worker thread.
+class LinkWatch
+{
+  public:
+    void look()
+    {
+        const auto now = std::chrono::steady_clock::now();
+        if (looked && now - last < std::chrono::seconds(5)) return;
+        CoreNetLink link;
+        core_net_link_read(&link);
+        if (!link.known && (!looked || before.known))
+            klog::warn("download", "the console does not say how it is connected (0x{:08X})", (unsigned)link.rc);
+        else if (link.known && (!looked || !before.known || before.wired != link.wired))
+            klog::info("download", "connected by {}{}", link.wired ? "cable" : "Wi-Fi, bars: ", link.wired ? "" : std::to_string(link.bars));
+        else if (link.known && before.bars != link.bars)
+            klog::debug("download", "Wi-Fi bars: {} -> {}", before.bars, link.bars);
+        if (link.known) seen.saw(link.wired ? download::Link::Wired : download::Link::Wifi, link.bars);
+        looked = true;
+        last = now;
+        before = link;
+    }
+    download::LinkSeen seen;
+
+  private:
+    bool                                  looked = false;
+    std::chrono::steady_clock::time_point last;
+    CoreNetLink                           before{};
+};
+
+// The simulators' downloads are small and none is slow: PULKA_SIM_SPENT gives
+// what a console could have measured ("MB,answer,arriving,processing,writing",
+// seconds but the first). Never set on the console.
+download::TimeSpent simulated(download::TimeSpent spent)
+{
+    const char* text = sim_env("PULKA_SIM_SPENT");
+    double      mb = 0;
+    download::TimeSpent out;
+    if (!text || std::sscanf(text, "%lf,%lf,%lf,%lf,%lf", &mb, &out.answer, &out.arriving, &out.processing, &out.writing) != 5) return spent;
+    out.bytes = (uint64_t)(std::max(0.0, mb) * 1e6);
+    return out;
+}
 }   // namespace
 
 // On the worker thread.
@@ -145,6 +192,7 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
         remote = lantern_app::open_ranges(platform, server, lantern_app::PackageRequest{job.url, job.size, job.sha256, {}},
                                           std::move(link), connections, piece_here(connections), &ctl->stop);
     }
+    const auto   t_read = std::chrono::steady_clock::now();
     LocalOnly    local(job.size);
     PrefixSource prefixed(path, have, remote ? static_cast<install::Source&>(*remote) : local);
     CutSource    src(prefixed, *ctl, &cut_why);
@@ -178,6 +226,24 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
 
     auto              last = std::chrono::steady_clock::now();
     InstallCallbacks  cb;
+    // Where the time goes (download/time_spent): from the package's first read to
+    // now, by what each part of the install measured.
+    LinkWatch         link;
+    const Installer*  running = nullptr;
+    const auto        spent = [&]() {
+        const auto          net = remote ? remote->stats() : lantern_app::RangeStats{};
+        const InstallTimes  times = running ? running->times() : InstallTimes{};
+        download::TimeSpent s;
+        s.bytes = net.bytes;
+        s.answer = std::min(net.answer_seconds, net.network_seconds);
+        s.arriving = net.network_seconds - s.answer;
+        s.processing = times.processing;
+        s.writing = times.writing;
+        const double all = std::chrono::duration<double>(std::chrono::steady_clock::now() - t_read).count();
+        s.other = std::max(0.0, all - net.held_seconds - s.total());
+        return simulated(s);
+    };
+    auto              told = last;   // the last time the log said it
     cb.cancel = &ctl->cancel;
     cb.pause = &ctl->pause;
     cb.progress = [&](uint64_t done, uint64_t total, const std::string&) {
@@ -191,7 +257,17 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
         if (t - last < std::chrono::milliseconds(500) && done < total) return;
         last = t;
         klog::verbose("download", "progress {} / {} byte(s)", done, total);
-        aurore::sync([hooks, done, total]() { hooks.progress(done, total); });
+        link.look();
+        const download::TimeSpent s = spent();
+        if (t - told >= std::chrono::seconds(10)) {
+            told = t;
+            klog::debug("download", "so far {:.0f} s: {}; slowed by: {}", s.total(), download::shares_text(s),
+                        download::slow_name(download::slowed_by(s, link.seen)));
+        }
+        aurore::sync([hooks, done, total, s, seen = link.seen]() {
+            hooks.spent(s, seen);
+            hooks.progress(done, total);
+        });
     };
     cb.journal = [hooks](const Journal& jn) {
         klog::verbose("download", "journal saved");
@@ -203,6 +279,7 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     const bool unsigned_ok = job.accept_unsigned || sim_env_flag("PULKA_SIM_SIGNED");
     Installer  inst(src, *pkg, console, *keys,
                     InstallOptions{unsigned_ok ? SignaturePolicy::Off : SignaturePolicy::Require, false}, cb);
+    running = &inst;
     klog::debug("download", "signature policy: {}", unsigned_ok ? "off" : "required");
     if (job.journal) {
         klog::info("download", "resuming from a saved journal");
@@ -225,11 +302,20 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     if (ran.has_value() && seconds > 0.5)
         aurore::Logger::info("downloads: {} written: {} bytes in {:.1f} s, {:.1f} MB/s; {}", job.name, o.total, seconds,
                              (double)o.total / seconds / 1e6, crypto::status());
-    // Where the time went: the network or the SD card, to know which one an install waits for.
-    if (const auto net = remote ? remote->stats() : lantern_app::RangeStats{}; net.bytes > 0)
-        aurore::Logger::info("downloads: {}: {} bytes read, {:.1f} s waiting for the network, {:.1f} s installing; "
-                             "{} connection(s), {} at the fewest, {} request(s) of {} KiB at most, {} made again",
-                             job.name, net.bytes, net.network_seconds, net.write_seconds, net.connections, net.fewest, net.requests, net.largest >> 10, net.retries);
+    link.look();
+    o.spent = spent();
+    o.link = link.seen;
+    // Where the time went, to know what an install waits for. The size of a write tells whether larger ones would help.
+    if (const auto net = remote ? remote->stats() : lantern_app::RangeStats{}; net.bytes > 0) {
+        const InstallTimes&      times = inst.times();
+        const std::optional<int> bars = o.link.bars();
+        aurore::Logger::info("downloads: {}: {} bytes read in {:.1f} s, {}; slowed by: {}; link {}{}, writes of {} KiB to the {}", job.name,
+                             net.bytes, o.spent.total(), download::shares_text(o.spent), download::slow_name(download::slowed_by(o.spent, o.link)),
+                             download::link_name(o.link.link()), bars ? std::format(" ({} of {} bars)", *bars, download::LinkSeen::MOST_BARS) : "",
+                             times.writes ? (times.written / times.writes) >> 10 : 0, job.internal ? "internal memory" : "SD card");
+        klog::debug("download", "{} connection(s), {} at the fewest, {} request(s) of {} KiB at most, {} made again; {} write(s); {:.1f} s held back",
+                    net.connections, net.fewest, net.requests, net.largest >> 10, net.retries, times.writes, net.held_seconds);
+    }
     o.ok = ran.has_value();
     if (!ran) o.why = ran.error();
     if (o.ok) o.programs = inst.programs();

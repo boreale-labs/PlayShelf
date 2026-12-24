@@ -288,6 +288,17 @@
         "lifted": "Gesperrt, mit der PIN aufgehoben",
         "unreadable": "Nicht lesbar"
       }
+    },
+    "link": {
+      "label": "Verbindung",
+      "options": {
+        "": "WLAN, 3 Balken",
+        "wifi0": "WLAN, kein Balken",
+        "wifi1": "WLAN, 1 Balken",
+        "wifi2": "WLAN, 2 Balken",
+        "wired": "Kabel",
+        "none": "Unbekannt"
+      }
     }
   },
   "presets": {

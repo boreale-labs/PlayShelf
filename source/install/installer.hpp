@@ -151,6 +151,17 @@ struct InstallCallbacks
     std::function<void(const Journal&)> journal;
 };
 
+// Where the time of the contents written went, for what slows an install
+// (download/time_spent): two readings of the clock around each write, and
+// around each slice taken from the source.
+struct InstallTimes
+{
+    double   processing = 0;   // seconds decrypting, decompressing, checking
+    double   writing = 0;      // seconds in the console's storage
+    uint64_t writes = 0;       // calls to write to it,
+    uint64_t written = 0;      // and their bytes
+};
+
 // A title of the package, as prepare() found it.
 struct TitlePlan
 {
@@ -192,6 +203,8 @@ class Installer
     bool paused() const { return was_paused; }
     // The bytes already written by earlier runs, of bytes_to_write().
     uint64_t resumed_bytes() const { return resumed; }
+    // So far, on the thread that runs it (the progress callback's).
+    const InstallTimes& times() const { return spent; }
 
   private:
     [[nodiscard]] Done write_content(const ContentInfo& c);
@@ -210,6 +223,7 @@ class Installer
     InstallCallbacks       cb;
     std::vector<TitlePlan> titles;
     uint64_t               total = 0, done = 0, resumed = 0, journaled = 0;
+    InstallTimes           spent;
     bool                   signatures_accepted = false;
     bool                   stopped_compressed = false;
     std::map<uint64_t, bool> program_notes;

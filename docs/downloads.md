@@ -10,6 +10,18 @@ Each game shows its packages, with their progress, their speed and the time left
 - The queue's own actions: **Pause all**, **Resume all**, **Clear installed**.
 - A package already on the console is not installed again.
 
+## Where the time goes
+
+Ⓐ on a package that downloads, or did since Pulka started: **Where the time goes** shows how it was shared between:
+
+- **Receiving**: Pulka waits for bytes. The network and the server are behind it, and the console cannot tell one from the other.
+- **Processing**: the console decrypts, decompresses and verifies.
+- **Writing** to the SD card, or to the internal memory.
+
+With them, whether the console is on Wi-Fi (and the strength of its signal) or on a cable, and the average speed. The time paused, or between two tries, is not counted.
+
+After a minute and 200 MB, Pulka names what slows the download when it takes 70 % of the time or more; otherwise nothing stands out. What it deduces is said as *probably*: the Wi-Fi when its signal is weak, the server when most of the wait is for its answers. Pulka cannot see the band of the Wi-Fi, what a network adapter is capable of, nor the kind of SD card, so it says nothing of them. All of this stays on the console; the [log](troubleshooting.md) has the details of each download.
+
 The queue is kept on the SD card (`sd:/config/pulka/queue.json`). A download cut short (Pulka closed, the console turned off) is paused at the next start, and its install goes on from where it stopped once resumed.
 
 ## When a download stops

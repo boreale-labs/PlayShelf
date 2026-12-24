@@ -431,6 +431,34 @@
         "progress": "{} % · {} von {}",
         "speed": "{}/s",
         "eta": "noch {}",
+        "spent": {
+            "title": "Wo die Zeit bleibt",
+            "receiving": "Empfangen (Netzwerk und Server)",
+            "processing": "Verarbeiten (entpacken, prüfen)",
+            "writing_card": "Schreiben auf die SD-Karte",
+            "writing_internal": "Schreiben in den internen Speicher",
+            "wifi": "WLAN, Signal {} von {}",
+            "wired": "Per Kabel verbunden",
+            "average": "{} im Durchschnitt",
+            "finding": {
+                "early": "Noch zu früh, um zu sagen, was bremst.",
+                "nothing": "Nichts bremst mehr als der Rest.",
+                "network": "Vom Netzwerk oder vom Server gebremst: Pulka kann nicht sagen, wovon.",
+                "signal": "Wahrscheinlich vom WLAN gebremst: Das Signal ist schwach.",
+                "server": "Wahrscheinlich vom Server gebremst: Er braucht lange zum Antworten.",
+                "processing": "Von der Konsole gebremst, die das Spiel entpackt und prüft.",
+                "storage_card": "Vom Schreiben auf die SD-Karte gebremst.",
+                "storage_internal": "Vom Schreiben in den internen Speicher gebremst."
+            },
+            "word": {
+                "network": "Netzwerk oder Server",
+                "signal": "wahrscheinlich das WLAN",
+                "server": "wahrscheinlich der Server",
+                "processing": "Verarbeitung",
+                "storage_card": "SD-Karte",
+                "storage_internal": "interner Speicher"
+            }
+        },
         "pause": "Pausieren",
         "resume": "Fortsetzen",
         "retry": "Erneut versuchen",

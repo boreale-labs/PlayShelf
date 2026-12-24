@@ -20,6 +20,9 @@ constexpr uint64_t                  INSTALL_NEEDS = 192ull << 20;
 constexpr std::chrono::seconds      RETRY_AFTER_MOST{10};   // a server that asks for longer: the job itself waits
 constexpr std::chrono::milliseconds LOOK{100};              // how often a wait looks at the stop
 
+// Longer than any connection stays silent before it is given up: the console slept.
+constexpr double                    ASLEEP = 120;
+
 using Clock = std::chrono::steady_clock;
 
 double seconds_since(Clock::time_point t) { return std::chrono::duration<double>(Clock::now() - t).count(); }
@@ -208,6 +211,38 @@ void RangeSource::failed(int seen, bool refused, const std::string& why)
     klog::info("install", "range source: {} connection(s) from now on after: {}", allowed, why);
 }
 
+void RangeSource::note(uint64_t piece, Moment from, bool held)
+{
+    const Moment                      now = Clock::now();
+    const std::lock_guard<std::mutex> g(lock);
+    spans[piece].push_back({from, now, held});
+}
+
+// The installer waited from `from` to `to` for the byte at `at`: counted by what its piece was doing then.
+// Under `lock`; the pieces before that one are done with.
+void RangeSource::waited(uint64_t at, Moment from, Moment to)
+{
+    double answer = 0, held = 0;
+    auto   piece = spans.upper_bound(at);
+    if (piece != spans.begin()) {
+        --piece;
+        for (const Span& s : piece->second) {
+            const double both = std::chrono::duration<double>(std::min(s.to, to) - std::max(s.from, from)).count();
+            if (both > 0) (s.held ? held : answer) += both;
+        }
+        spans.erase(spans.begin(), piece);
+    }
+    const double all = std::chrono::duration<double>(to - from).count();
+    if (all > ASLEEP) {
+        klog::debug("install", "range source: {:.0f} s without a byte left out, the console slept", all);
+        counts.held_seconds += all;
+        return;
+    }
+    counts.held_seconds += held;
+    counts.answer_seconds += answer;
+    counts.network_seconds += std::max(0.0, all - held);
+}
+
 bool RangeSource::wait(std::chrono::milliseconds time, const std::atomic<bool>* stop)
 {
     const auto                   until = Clock::now() + time;
@@ -234,8 +269,12 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
             counts.requests++;
             counts.largest = std::max<uint64_t>(counts.largest, out.size() - from);
         }
+        const Moment asked = Clock::now();
+        bool         answered = false;
         lease.link->tap->watch(
             [&](size_t n) {
+                if (!answered) note(offset, asked, false);
+                answered = true;
                 at += n;
                 refused = !told(at);
                 return !refused;
@@ -244,6 +283,7 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
         const auto got = lease.link->client->read_range(
             target, lantern::ByteRange{offset + from, offset + out.size() - 1}, std::as_writable_bytes(out.subspan(from)));
         give_back(lease.link);
+        if (!answered) note(offset, asked, false);
         if (got) {
             {
                 const std::lock_guard<std::mutex> g(lock);
@@ -273,8 +313,10 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
         failed(lease.epoch, got.error().status() != 0, why);
         if (options.cut && got.error().category() == lantern::Category::transport) options.cut();
         if (at == out.size()) return {};   // the cut came after its last byte
-        if (!wait(std::max<std::chrono::milliseconds>(pause, std::chrono::seconds(got.error().retry_after())), stop))
-            return install::fail("cancelled");
+        const Moment paused = Clock::now();
+        const bool   go_on = wait(std::max<std::chrono::milliseconds>(pause, std::chrono::seconds(got.error().retry_after())), stop);
+        note(offset, paused, true);
+        if (!go_on) return install::fail("cancelled");
         pause *= 3;
     }
 }
@@ -287,8 +329,14 @@ install::Done RangeSource::read(uint64_t offset, uint8_t* out, size_t n)
     }
     for (size_t done = 0; done < n;) {
         const size_t len = (size_t)std::min<uint64_t>(n - done, options.piece);
-        if (const auto got = fill(offset + done, { out + done, len }, [](size_t) { return true; }, options.stop); !got)
-            return got;
+        const auto   began = Clock::now();
+        const auto   got = fill(offset + done, { out + done, len }, [](size_t) { return true; }, options.stop);
+        {
+            const std::lock_guard<std::mutex> g(lock);
+            waited(offset + done, began, Clock::now());
+            spans.clear();
+        }
+        if (!got) return got;
         done += len;
     }
     return {};
@@ -314,7 +362,8 @@ install::Done RangeSource::stream(uint64_t offset, uint64_t length, const std::f
         const std::lock_guard<std::mutex> g(lock);
         return streamed;
     }();
-    double     writing = 0;
+    uint64_t   due = offset;      // the byte the installer waits for
+    auto       since = began;     // and since when
     const auto done = install::split_fill(
         offset, length, connections,
         [this](uint64_t at, std::span<uint8_t> out, const std::function<bool(size_t)>& told, const std::atomic<bool>* stop) {
@@ -323,8 +372,12 @@ install::Done RangeSource::stream(uint64_t offset, uint64_t length, const std::f
         [&](const uint8_t* data, size_t n) {
             const auto t = Clock::now();
             const bool more = sink(data, n);
-            writing += seconds_since(t);
+            const auto now = Clock::now();
             const std::lock_guard<std::mutex> g(lock);
+            waited(due, since, t);
+            counts.write_seconds += std::chrono::duration<double>(now - t).count();
+            due += n;
+            since = now;
             if (pace.went(n, before + seconds_since(began)))
                 klog::verbose("install", "range stream: {:.1f} MB/s, pieces of {} KiB over {}", pace.get() / 1e6,
                               paced_piece(pace.get(), allowed, most) >> 10, allowed);
@@ -333,8 +386,8 @@ install::Done RangeSource::stream(uint64_t offset, uint64_t length, const std::f
         options.stop, most, next_size);
     const std::lock_guard<std::mutex> g(lock);
     streamed = before + seconds_since(began);
-    counts.write_seconds += writing;
-    counts.network_seconds += std::max(0.0, seconds_since(began) - writing);
+    if (due < offset + length) waited(due, since, Clock::now());   // what never came
+    spans.clear();
     return done;
 }
 

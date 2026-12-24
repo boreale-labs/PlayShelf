@@ -3,6 +3,10 @@
 
 #include <algorithm>
 #include <format>
+#include <memory>
+
+#include <aurore/cadran/ui/cadran_modal.hpp>
+#include <aurore/cadran/ui/guarded.hpp>
 
 #include "action/installed_flow.hpp"
 #include "action/library_flow.hpp"
@@ -11,6 +15,7 @@
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/title_id.hpp"
+#include "view/time_spent_card.hpp"
 
 using namespace aurore::literals;
 
@@ -24,6 +29,36 @@ const download::Job* job_of(const std::string& job_id)
     for (const download::Job& j : download_flow::jobs())
         if (j.id == job_id) return &j;
     return nullptr;
+}
+
+// Where a package's time goes, kept up to date while it is open.
+void open_time_spent(const std::string& job_id)
+{
+    const download::Job* j = job_of(job_id);
+    if (!j) {
+        klog::debug("downloads", "time spent: job gone");
+        return;
+    }
+    struct Card final : TimeSpentCard
+    {
+        Card(const download::Job& job) : TimeSpentCard(job)
+        {
+            listener = download_flow::listen(ui::guarded(alive, [this, id = job.id]() {
+                if (const download::Job* now = job_of(id)) this->set(*now);
+            }));
+        }
+        ~Card() override
+        {
+            download_flow::unlisten(listener);
+            *alive = false;
+        }
+        std::shared_ptr<bool> alive = std::make_shared<bool>(true);
+        int                   listener = 0;
+    };
+    auto* dialog = cadran::make_dialog(new Card(*j));
+    dialog->addButton("hints/ok"_i18n, []() {});
+    cadran::style_dialog(dialog);
+    dialog->open();
 }
 
 // A download that stopped for lack of room: the games played least recently that would free enough, as
@@ -241,6 +276,11 @@ void open_job(const std::string& job_id)
     case download::State::Done:
         break;
     }
+    if (TimeSpentCard::has(*j))
+        choices.emplace_back("pulka/downloads/spent/title"_i18n, [job_id]() {
+            klog::info("downloads", "action: where the time goes");
+            open_time_spent(job_id);
+        }, "history", TimeSpentCard::word(*j));
     const bool        done = j->state == download::State::Done;
     const std::string name = j->name;
     choices.emplace_back(done ? "pulka/downloads/forget"_i18n : "pulka/downloads/remove"_i18n,
