@@ -423,6 +423,7 @@
         "state_failed": "Fehlgeschlagen: {}",
         "state_unsigned": "Angehalten: Ein Inhalt ist nicht von Nintendo signiert",
         "state_quiet": "seit {} keine Daten",
+        "state_later": "der Server bittet, {} zu warten",
         "state_retry": "Neuer Versuch in {}: {}",
         "seconds": "{} s",
         "progress": "{} % · {} von {}",
@@ -443,6 +444,9 @@
                 "network": "Vom Netzwerk oder vom Server gebremst: Pulka kann nicht sagen, wovon.",
                 "signal": "Wahrscheinlich vom WLAN gebremst: Das Signal ist schwach.",
                 "server": "Wahrscheinlich vom Server gebremst: Er braucht lange zum Antworten.",
+                "limited": "Von deinem Server gebremst: Er begrenzt die Geschwindigkeit.",
+                "busy": "Von deinem Server gebremst: Er sendet auch an andere.",
+                "cold": "Von deinem Server gebremst: Er holt diese Datei erst von einem langsameren Ort.",
                 "processing": "Von der Konsole gebremst, die das Spiel entpackt und prüft.",
                 "storage_card": "Vom Schreiben auf die SD-Karte gebremst.",
                 "storage_internal": "Vom Schreiben in den internen Speicher gebremst."
@@ -451,10 +455,42 @@
                 "network": "Netzwerk oder Server",
                 "signal": "wahrscheinlich das WLAN",
                 "server": "wahrscheinlich der Server",
+                "limited": "vom Server begrenzt",
+                "busy": "Server ausgelastet",
+                "cold": "langsamere Quelle des Servers",
                 "processing": "Verarbeitung",
                 "storage_card": "SD-Karte",
                 "storage_internal": "interner Speicher"
-            }
+            },
+            "limited_account": "Von deinem Server gebremst: Er begrenzt die Geschwindigkeit deines Kontos.",
+            "limited_console": "Von deinem Server gebremst: Er begrenzt die Geschwindigkeit dieser Konsole.",
+            "limited_line": "Dein Server begrenzt die Geschwindigkeit",
+            "advice": {
+                "until": "Ende der Begrenzung: {}.",
+                "quieter": "Es geht schneller, wenn weniger Leute herunterladen.",
+                "next": "Der nächste Download dieser Datei geht vielleicht schneller.",
+                "closer": "Stelle die Konsole näher an den Router.",
+                "album": "Aus dem Album geöffnet nutzt Pulka höchstens 2 Verbindungen. Über einem Spiel geöffnet (beim Starten R halten) kann es mehr nutzen.",
+                "band": "Wenn dein Router ein 5-GHz-Netz hat, probiere es aus: Es ist oft schneller. Pulka sieht nicht, in welchem die Konsole ist.",
+                "cable": "Das ist etwa die übliche WLAN-Geschwindigkeit dieser Konsole. Mit einem Netzwerkkabel, falls du eins zur Hand hast, kann es schneller gehen.",
+                "hundred": "Per Kabel bei dieser Geschwindigkeit scheint der Adapter, das Kabel oder der Router auf 100 Mbit/s begrenzt zu sein.",
+                "boost": "„CPU-Boost beim Installieren“ ist aus: Eingeschaltet entpackt die Konsole schneller. Du findest es in den Entwickler-Einstellungen.",
+                "card": "Oft liegt es an einer alten oder abgenutzten Karte. Eine microSD-Express-Karte ist auf dieser Konsole nicht schneller."
+            },
+            "line": {
+                "until": "Dein Server begrenzt die Geschwindigkeit bis {}",
+                "quieter": "Auch andere laden gerade von deinem Server",
+                "next": "Dein Server holt diese Datei: beim ersten Mal langsamer",
+                "closer": "Schwaches WLAN: näher an den Router gehen",
+                "album": "Aus dem Album geöffnet: weniger Verbindungen",
+                "band": "Probiere das 5-GHz-WLAN deines Routers",
+                "cable": "Übliche WLAN-Geschwindigkeit: Per Kabel geht es schneller",
+                "hundred": "Die Kabelverbindung scheint auf 100 Mbit/s begrenzt",
+                "boost": "Der CPU-Boost ist aus",
+                "card": "Die SD-Karte schreibt langsam"
+            },
+            "no_line": "Diese Tipps ausblenden",
+            "no_line_done": "Tipps ausgeblendet. Unter Optionen › Downloads kommen sie zurück."
         },
         "pause": "Pausieren",
         "resume": "Fortsetzen",
@@ -484,6 +520,7 @@
         "connections_default": "Standard",
         "connections_most": "Die meisten, für einen langsamen Server",
         "prefetch": "Im Voraus laden",
+        "tips": "Tipps für mehr Tempo",
         "prefetch_off": "Aus",
         "prefetch_one": "Das nächste Paket",
         "prefetch_many": "Die nächsten {} Pakete",
@@ -1127,6 +1164,10 @@
         "prefetch": {
             "what": "Während ein Paket installiert wird, werden die nächsten bereits geladen: Die Warteschlange ist früher fertig.",
             "limits": "Sie warten auf der SD-Karte: Jedes belegt bis zur Installation das Doppelte seiner Größe. Was nicht passt, wird nicht im Voraus geladen."
+        },
+        "download_tips": {
+            "what": "Während eines Downloads sagt eine Zeile, was ihn bremst und was sich tun lässt, sobald Pulka sicher genug ist.",
+            "limits": "Ausgeschaltet bleiben die Details im Menü des Pakets, unter „Wo die Zeit bleibt“."
         },
         "saves_before_update": {
             "what": "Bevor ein Update installiert wird, werden die Speicherdaten des Spiels für jeden Benutzer der Konsole auf die SD-Karte kopiert.",

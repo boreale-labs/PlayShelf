@@ -44,6 +44,9 @@ The "horizon" scenario starts in the Horizon look (Preferences › Appearance): 
 what is taken of it, the Library, the Catalogue, the downloads paused and where the time of one went, the sheet ＋ opens,
 Preferences on its own screen, then Boréale, which brings the sidebar back.
 
+The "tips" scenario has a server that says it limits the account (PULKA_SIM_PACE): the line that says so under the download, what is
+behind it, then the line put away, which config.json keeps.
+
 The "firstlook" scenario is a new install with nothing chosen: the look asked, Boréale taken with its Landscape palette, then the
 looks changed for one another in Preferences, each with its own palette. The "earlierlook" one starts on the settings of a build from
 before Pulka asked: its look and colours kept until the choice, Horizon taken; then the same file again, the look kept with Ⓑ,
@@ -84,7 +87,7 @@ order; the light theme; then a server that asks to count games and has no list y
 The "server_down" scenario has a server that never answers, in the Horizon look: a game of the console still has its page and
 what can be done with it, none of its lists opening on what deletes, and the Catalogue says in the app's language what is wrong.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|server_charts|server_down|horizon|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|server_charts|server_down|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -93,6 +96,7 @@ development build (PULKA_SIM_VERSION) and the demo's server at once
 starts with its server and games; PULKA_SIM_NO_DEMO=1 as a new console.
 SMOKE_THEME (light, dark): the "horizon" scenario's theme, for the README's
 screens (tools/readme_screenshots.py).
+SMOKE_LOOK (horizon, boreale): the look the "tips" scenario runs in.
 """
 import atexit
 import base64
@@ -132,10 +136,11 @@ SERVER_SHARING = SCENARIO == "server_sharing"
 SERVER_CHARTS = SCENARIO == "server_charts"
 SHEET = SCENARIO == "sheet"
 HORIZON = SCENARIO == "horizon"
+TIPS = SCENARIO == "tips"
 SERVER_DOWN = SCENARIO == "server_down"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_charts", "server_down", "horizon", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_charts", "server_down", "horizon", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -186,10 +191,10 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or SERVER_DOWN:
+if HORIZON or TIPS or SERVER_DOWN:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
-                    "look_extra": {"schema": 1, "values": {"kit/appearance": "horizon"}}}) + "\n")
+                    "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
 
 # The "server_down" scenario: the demo's server silent from the start (source/sim/sim_lantern_telemetry.cpp).
 if SERVER_DOWN:
@@ -292,6 +297,10 @@ else:
 if HORIZON:
     env.setdefault("PULKA_SIM_SPEED", "40")   # slow enough for a download to be seen, and paused
     env.setdefault("PULKA_SIM_SPENT", "1800,9,150,14,12")   # what a slow one measured: the demo's are too short
+if TIPS:
+    env.setdefault("PULKA_SIM_SPEED", "2")    # still running once everything about it has been read
+    env.setdefault("PULKA_SIM_SPENT", "900,9,150,14,12")
+    env.setdefault("PULKA_SIM_PACE", "limited;on=account;for=7200")
 env.setdefault("PULKA_SIM_SPEED", "0")
 if LOADING:
     env["PULKA_SIM_HOLD_LOADING"] = "1"
@@ -688,6 +697,7 @@ JOURNAL_BUDGET = {
     "server_charts": (300, 20000, None, None),
     "server_down": (200, 14000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
+    "tips": (250, 17000, None, None),
     "firstlook": (300, 20000, None, None),
     "earlierlook": (200, 12000, None, None),
     "journal": (2200, 150000, 60, 2),
@@ -835,6 +845,47 @@ if JOURNAL:
     if len(made) != 1 or not made[0].endswith(".pdf") or open(os.path.join(exports, made[0]), "rb").read(5) != b"%PDF-":
         fail(f"the journal was not exported as a PDF in exports/: {made}")
     key("Escape")
+    finish()
+
+if TIPS:
+    horizon = os.environ.get("SMOKE_LOOK", "horizon") == "horizon"
+    time.sleep(3)                # the demo's pictures come
+    if horizon:
+        key("r", 2)              # the games of the servers
+        time.sleep(1.2)
+        key("x")
+        key("r")                 # the downloads
+    else:
+        key("Down", 2)           # the Catalogue
+        key("Right", 2)          # into it: the pills
+        key("Down")              # the first game
+        key("Return")
+        time.sleep(1)
+        key("Return")            # its base game
+        time.sleep(1)
+        key("Escape", 2)         # back to the Catalogue, then to the rail
+        key("Down")              # Downloads
+        key("Right")
+    time.sleep(9)                # once enough of it has come to say what slows it
+    shot("01_tip")
+    if horizon:
+        key("Left", 2)           # past "Its packages"
+        shot("02_tip_focused")
+        key("Return")            # what is behind it
+    else:
+        key("Return")            # its menu
+        go_to("Base game")
+        key("Return")
+        go_to("Where the time goes")
+        key("Return")
+    time.sleep(0.5)
+    shot("03_details")
+    go_to("Hide these tips", "Left", 3)
+    key("Return")
+    if read_json(os.path.join(run_dir, "pulka_data", "config.json")).get("download_tips") is not False:
+        fail("the tips are still on once hidden")
+    time.sleep(1)
+    shot("04_hidden")
     finish()
 
 if HORIZON:

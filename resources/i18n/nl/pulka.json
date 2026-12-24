@@ -423,6 +423,7 @@
         "state_failed": "Mislukt: {}",
         "state_unsigned": "Gestopt: een inhoud is niet ondertekend door Nintendo",
         "state_quiet": "al {} geen gegevens",
+        "state_later": "de server vraagt {} te wachten",
         "state_retry": "Nieuwe poging over {}: {}",
         "seconds": "{} s",
         "progress": "{}% · {} van {}",
@@ -443,6 +444,9 @@
                 "network": "Vertraagd door het netwerk of de server: Pulka kan niet zeggen welke.",
                 "signal": "Waarschijnlijk vertraagd door de wifi: het signaal is zwak.",
                 "server": "Waarschijnlijk vertraagd door de server: die antwoordt traag.",
+                "limited": "Vertraagd door je server, die de snelheid beperkt.",
+                "busy": "Vertraagd door je server, die ook naar anderen verstuurt.",
+                "cold": "Vertraagd door je server, die dit bestand eerst van een tragere plek haalt.",
                 "processing": "Vertraagd door de console, die het spel uitpakt en controleert.",
                 "storage_card": "Vertraagd door het schrijven naar de SD-kaart.",
                 "storage_internal": "Vertraagd door het schrijven naar het interne geheugen."
@@ -451,10 +455,42 @@
                 "network": "netwerk of server",
                 "signal": "waarschijnlijk de wifi",
                 "server": "waarschijnlijk de server",
+                "limited": "beperkt door de server",
+                "busy": "drukke server",
+                "cold": "tragere bron van de server",
                 "processing": "verwerking",
                 "storage_card": "SD-kaart",
                 "storage_internal": "intern geheugen"
-            }
+            },
+            "limited_account": "Vertraagd door je server, die de snelheid van je account beperkt.",
+            "limited_console": "Vertraagd door je server, die de snelheid van deze console beperkt.",
+            "limited_line": "Je server beperkt de snelheid",
+            "advice": {
+                "until": "Einde van de beperking: {}.",
+                "quieter": "Het gaat sneller als er minder mensen downloaden.",
+                "next": "De volgende download van dit bestand gaat misschien sneller.",
+                "closer": "Zet de console dichter bij de router.",
+                "album": "Geopend vanuit het Album gebruikt Pulka hoogstens 2 verbindingen. Geopend over een spel (houd R ingedrukt bij het starten) kan het er meer gebruiken.",
+                "band": "Heeft je router een 5GHz-netwerk, probeer het dan: het is vaak sneller. Pulka ziet niet op welk netwerk de console zit.",
+                "cable": "Dit is ongeveer de gebruikelijke wifisnelheid op deze console. Heb je een netwerkkabel bij de hand, dan kan het sneller.",
+                "hundred": "Met een kabel op deze snelheid lijkt de adapter, de kabel of de router beperkt tot 100 Mb/s.",
+                "boost": "‘CPU-boost tijdens installeren’ staat uit: ingeschakeld pakt de console sneller uit. Je vindt het in de ontwikkelaarsinstellingen.",
+                "card": "Vaak is een oude of versleten kaart de oorzaak. Een microSD Express-kaart is niet sneller op deze console."
+            },
+            "line": {
+                "until": "Je server beperkt de snelheid tot {}",
+                "quieter": "Anderen downloaden ook van je server",
+                "next": "Je server haalt dit bestand op: de eerste keer trager",
+                "closer": "Zwakke wifi: ga dichter bij de router staan",
+                "album": "Geopend vanuit het Album: minder verbindingen",
+                "band": "Probeer de 5GHz-wifi van je router",
+                "cable": "Gebruikelijke wifisnelheid: een kabel kan sneller zijn",
+                "hundred": "De kabelverbinding lijkt beperkt tot 100 Mb/s",
+                "boost": "De CPU-boost staat uit",
+                "card": "De SD-kaart schrijft langzaam"
+            },
+            "no_line": "Deze tips verbergen",
+            "no_line_done": "Tips verborgen. Ze komen terug via Voorkeuren › Downloads."
         },
         "pause": "Pauzeren",
         "resume": "Hervatten",
@@ -484,6 +520,7 @@
         "connections_default": "Standaard",
         "connections_most": "Het meest, voor een trage server",
         "prefetch": "Vooraf downloaden",
+        "tips": "Tips om sneller te downloaden",
         "prefetch_off": "Uit",
         "prefetch_one": "Het volgende pakket",
         "prefetch_many": "De volgende {} pakketten",
@@ -1127,6 +1164,10 @@
         "prefetch": {
             "what": "Terwijl een pakket wordt geïnstalleerd, worden de volgende al gedownload: de wachtrij is eerder klaar.",
             "limits": "Ze wachten op de SD-kaart: elk pakket neemt tot de installatie twee keer zijn grootte in. Wat niet past, wordt niet vooraf gedownload."
+        },
+        "download_tips": {
+            "what": "Tijdens een download zegt één regel wat hem vertraagt en wat je eraan kunt doen, als Pulka zeker genoeg is.",
+            "limits": "Uitgeschakeld blijven de details in het menu van het pakket, onder ‘Waar de tijd heen gaat’."
         },
         "saves_before_update": {
             "what": "Voordat een update wordt geïnstalleerd, worden de savegames van die game voor elke gebruiker van de console naar de SD-kaart gekopieerd.",

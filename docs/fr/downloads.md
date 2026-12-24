@@ -1,4 +1,4 @@
-<!-- translated from docs/downloads.md, sha256 fd2a0b1fe839 -->
+<!-- translated from docs/downloads.md, sha256 c5e551dc98f7 -->
 # Téléchargements
 
 La fiche d'un jeu dans le *Catalogue* ajoute ses paquets aux **Téléchargements** : son jeu de base, ses mises à jour et ses contenus additionnels, chacun étant un paquet. Ils sont installés l'un après l'autre. Chaque paquet est installé à mesure qu'il arrive, lu sur le serveur par plages signées (les requêtes `Range` du client Lantern) : rien n'est écrit d'abord sur la carte SD, il ne prend donc pas de place en plus de son installation. Un paquet récupéré à l'avance (voir plus bas) est lu depuis son fichier sur la carte SD, que le client a vérifié d'après la taille et le SHA-256 du serveur à mesure qu'il s'écrivait, et qui est supprimé une fois le paquet installé.
@@ -21,7 +21,26 @@ Chaque jeu montre ses paquets, avec leur progression, leur vitesse et le temps r
 
 S'y ajoutent la connexion de la console, en Wi-Fi (avec la force du signal) ou par câble, et la vitesse moyenne. Le temps en pause, ou entre deux essais, n'est pas compté.
 
-Au bout d'une minute et de 200 Mo, Pulka nomme ce qui ralentit le téléchargement quand cela prend au moins 70 % du temps ; sinon, rien ne ressort. Ce qu'il déduit est dit avec *sans doute* : le Wi-Fi quand son signal est faible, le serveur quand l'attente est surtout celle de ses réponses. Pulka ne voit ni la bande du Wi-Fi, ni ce dont un adaptateur réseau est capable, ni le type de carte SD : il n'en dit donc rien. Tout cela reste sur la console ; le [journal](troubleshooting.md) a le détail de chaque téléchargement.
+Au bout d'une minute et de 200 Mo, Pulka nomme ce qui ralentit le téléchargement quand cela prend au moins 70 % du temps ; sinon, rien ne ressort. Ce qu'il déduit est dit avec *sans doute* : le Wi-Fi quand son signal est faible, le serveur quand l'attente est surtout celle de ses réponses. Quand le serveur dit lui-même pourquoi ses octets arrivent lentement (il limite le débit, il envoie aussi à d'autres, il va d'abord chercher le fichier à un endroit plus lent), Pulka le répète et ne déduit rien. Pulka ne voit ni la bande du Wi-Fi, ni ce dont un adaptateur réseau est capable, ni le type de carte SD : il n'en dit donc rien. Tout cela reste sur la console ; le [journal](troubleshooting.md) a le détail de chaque téléchargement.
+
+## Aller plus vite
+
+Quand on peut y faire quelque chose, ou quand cela vient du serveur, une ligne le dit à côté du téléchargement en cours : Ⓐ dessus (en Horizon), ou **Où passe le temps** dans le menu du paquet, en dit plus.
+
+| Ce que Pulka constate | Ce qu'il propose |
+| --- | --- |
+| Le serveur dit qu'il limite le débit | Rien à faire sur la console ; la fin de la limite, si le serveur la donne |
+| Le serveur dit que d'autres téléchargent aussi, ou qu'il va chercher le fichier à un endroit plus lent | Plus tard, ou au prochain téléchargement |
+| Wi-Fi, une barre ou aucune | Rapprocher la console de la box |
+| Wi-Fi, sous sa vitesse habituelle | Ouvrir Pulka par-dessus un jeu plutôt que depuis l'album (4 connexions et non 2) ; sinon essayer le réseau 5 GHz de la box |
+| Wi-Fi, à sa vitesse habituelle sur une Switch 1 (6 Mo/s et plus) | Un câble réseau, si vous en avez un |
+| Câble, vers 11 Mo/s | L'adaptateur, le câble ou la box semble limité à 100 Mb/s |
+| La console décompresse, et *Accélérer le CPU pendant l'installation* est désactivé | L'activer |
+| Écriture sur la carte SD, sur une Switch 1 | Une carte ancienne ou usée en est souvent la cause ; une carte microSD Express n'y est pas plus rapide |
+
+Pour le reste, Pulka dit ce qui ralentit le téléchargement et ne propose rien. Aucun message ne s'affiche par-dessus l'écran. **Masquer ces conseils**, dans le détail, retire la ligne ; *Préférences › Téléchargements › Conseils pour aller plus vite* la remet.
+
+Un serveur peut aussi demander de revenir plus tard : Pulka attend le temps demandé, dix minutes au plus, dit combien il en reste, et reprend tout seul.
 
 La file est gardée sur la carte SD (`sd:/config/pulka/queue.json`). Un téléchargement interrompu (Pulka fermé, la console éteinte) est en pause au démarrage suivant, et son installation reprend là où elle s'était arrêtée une fois relancée.
 

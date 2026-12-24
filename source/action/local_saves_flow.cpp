@@ -217,7 +217,7 @@ void open_restore(uint64_t title_id, const std::string& name)
             if (core_save_shared_kind(&users[i]) == CORE_SAVE_BCAT) break;   // the system's own data is never put back
             shown.push_back(c);
             owners.push_back(users[i]);
-            labels.push_back(c.date + " " + c.time + "  ·  " + users[i].name);
+            labels.push_back(ui::moment_text(c.date + " " + c.time) + "  ·  " + users[i].name);
             break;
         }
     }
@@ -231,7 +231,7 @@ void open_restore(uint64_t title_id, const std::string& name)
         const local_backups::Copy& copy = shown[(size_t)i];
         const CoreSaveUser         user = owners[(size_t)i];
         klog::info("saves", "restore copy picked: {} of {}", i + 1, shown.size());
-        ui::confirm_danger(aurore::getStr("pulka/services/save_restore_body", name, user.name, copy.date + " " + copy.time),
+        ui::confirm_danger(aurore::getStr("pulka/services/save_restore_body", name, user.name, ui::moment_text(copy.date + " " + copy.time)),
                            "pulka/services/save_restore"_i18n, [title_id, name, user, copy]() { restore_picked(title_id, name, user, copy); });
     });
 }

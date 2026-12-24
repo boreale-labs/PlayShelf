@@ -41,6 +41,24 @@ void test_named()
     CHECK(slowed_by(of(5, 35, 30, 30), good) == Slow::Nothing);
 }
 
+// The server's own word goes before what would be deduced, and counts for the time it was true.
+void test_said()
+{
+    const auto said = [](double limited, double busy, double cold) {
+        TimeSpent s = of(60, 25, 10, 5);
+        s.limited = limited;
+        s.busy = busy;
+        s.cold = cold;
+        return s;
+    };
+    CHECK(slowed_by(said(85, 0, 0), wifi(1)) == Slow::Limited);   // whatever the signal
+    CHECK(slowed_by(said(0, 85, 0), wifi(3)) == Slow::Busy);
+    CHECK(slowed_by(said(0, 0, 70), wifi(3)) == Slow::Cold);
+    CHECK(slowed_by(said(40, 0, 0), wifi(1)) == Slow::Nothing);   // half of it, no cause takes 70 %
+    CHECK(slowed_by(said(10, 0, 0), wifi(1)) == Slow::Signal);
+    CHECK(shares_text(said(40, 20, 0)) == "network 85 % (answers 60 %, limited 40 %, busy 20 %, cold 0 %), processing 10 %, writing 5 %, other 0 %");
+}
+
 void test_enough()
 {
     const LinkSeen good = wifi(3);
@@ -89,6 +107,7 @@ void test_sums()
 int main()
 {
     test_named();
+    test_said();
     test_enough();
     test_link();
     test_sums();

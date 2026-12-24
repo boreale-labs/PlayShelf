@@ -50,6 +50,7 @@ struct Live
     double                speed = 0;   // bytes a second
     std::optional<double> eta;         // seconds left
     double                quiet = 0;   // seconds since its last byte
+    double                later = 0;   // seconds left of a wait its server asked for: nothing comes until then
     bool                  pausing = false;   // asked to pause: it stops once what it waits for comes, or not
 };
 Live live();
@@ -90,6 +91,8 @@ void find_again(const std::string& id);
 // of its size), nothing when none; and the setting changed.
 std::optional<std::pair<uint64_t, uint64_t>> ahead_of(const std::string& id);
 void prefetch_changed();
+// What the screens say of the queue changed, not the queue: they say it again.
+void said_again();
 
 
 // Told of every change, on the UI thread; returns an id for unlisten().

@@ -15,11 +15,17 @@
 // A piece whose request fails for the network or a busy server is asked again
 // from the byte it reached, over fewer connections; they come back one at a
 // time once pieces pass again. A server that takes one request at a time ends
-// up read that way.
+// up read that way. One that asks to come back later (Retry-After) is waited
+// for, ten minutes at most without a byte.
+//
+// What the server says slows its bytes (Lantern-Pace, SPEC.md § 6.7) counts the
+// time waited for them apart. It is read off the answers by the tap and not by
+// ClientConfig::pace: Client::read_range() tells that watch nothing of a refusal.
 //
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -27,6 +33,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -37,8 +44,9 @@
 namespace lantern_app
 {
 
-// A transport that tells a range's bytes as they arrive and gives a request up
-// as soon as it is told to: Client::read_range() does neither.
+// A transport that tells a range's bytes as they arrive, gives a request up as
+// soon as it is told to, and keeps what the server says of its pace:
+// Client::read_range() does none of it.
 class RangeTap final : public lantern::Transport
 {
   public:
@@ -49,11 +57,14 @@ class RangeTap final : public lantern::Transport
     // body once it is in the buffer (false gives up), and what gives up.
     void watch(std::function<bool(size_t)> arrived, const std::atomic<bool>* stop);
     void unwatch() { watch(nullptr, nullptr); }
+    // What the last answer said of its bytes' pace; nothing when it did not.
+    const std::optional<lantern::Pace>& pace() const { return said; }
 
   private:
     lantern::Transport&         inner;
     std::function<bool(size_t)> told;
     const std::atomic<bool>*    stopped = nullptr;
+    std::optional<lantern::Pace> said;
 };
 
 // One connection's client, and what it alone uses. Must not outlive its platform.
@@ -95,6 +106,10 @@ struct RangeStats
     uint64_t bytes = 0;
     double   network_seconds = 0;   // spent waiting for bytes, by the streams and the reads
     double   answer_seconds = 0;    // of those, before the first byte of the request waited for
+    // Of network_seconds, those after the server said what slows its bytes, by lantern::PaceWord.
+    std::array<double, 3> said_seconds{};
+    std::optional<lantern::Pace>          said;      // what it said last, and when
+    std::chrono::system_clock::time_point said_at;
     double   held_seconds = 0;      // the pauses before a request made again, in none of the others
     double   write_seconds = 0;     // the streams' time spent in the installer (decrypted, hashed, written)
     int      connections = 1;       // the most opened
@@ -122,6 +137,9 @@ class RangeSource : public install::Source
         const std::atomic<bool>*  stop = nullptr;   // gives up at once, "cancelled"
         uint64_t                  piece = PIECE;    // at most (piece_for)
         std::chrono::milliseconds pause{500};       // before the first try again, three times more before each next one
+        // Told that the server asks to come back later, as each such wait begins; on any thread.
+        std::function<void(std::chrono::seconds)> later = nullptr;
+        std::chrono::seconds      longest_wait{600};   // of those, for a request that brings nothing
     };
 
     RangeSource(std::unique_ptr<RangeLink> first, PackageRequest request, Options options);
@@ -149,6 +167,7 @@ class RangeSource : public install::Source
     };
     void          note(uint64_t piece, Moment from, bool held);
     void          waited(uint64_t at, Moment from, Moment to);
+    void          heard(const std::optional<lantern::Pace>& now);
 
     Lease         take(uint64_t offset, const std::atomic<bool>* stop);
     void          give_back(RangeLink* link);

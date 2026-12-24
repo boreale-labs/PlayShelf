@@ -6,33 +6,16 @@
 
 #include <aurore/cadran/ui/cadran_modal.hpp>
 
+#include "action/download_tips.hpp"
 #include "action/library_flow.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 
 using namespace aurore::literals;
-using download::Slow;
-
-namespace
-{
-// The end of a finding's keys: a storage is named.
-std::string key_of(const download::Job& job, Slow slow)
-{
-    std::string name = download::slow_name(slow);
-    if (slow == Slow::Storage) name += job.internal ? "_internal" : "_card";
-    return name;
-}
-}   // namespace
 
 bool TimeSpentCard::has(const download::Job& job)
 {
     return job.spent.bytes > 0 && job.spent.total() >= download::SHOWN_SECONDS;
-}
-
-std::string TimeSpentCard::word(const download::Job& job)
-{
-    const Slow slow = download::slowed_by(job.spent, job.link);
-    return slow == Slow::Early || slow == Slow::Nothing ? "" : aurore::getStr("pulka/downloads/spent/word/" + key_of(job, slow));
 }
 
 TimeSpentCard::TimeSpentCard(const download::Job& job)
@@ -48,6 +31,10 @@ TimeSpentCard::TimeSpentCard(const download::Job& job)
     this->finding->setSingleLine(false);
     this->finding->setMarginTop(aurore::dp(24));
     this->addView(this->finding);
+    this->advice = cadran::kit::label(" ", cadran::kit::TEXT_BODY, "cadran/teal");
+    this->advice->setSingleLine(false);
+    this->advice->setMarginTop(aurore::dp(8));
+    this->addView(this->advice);
     this->facts = cadran::kit::label(" ", cadran::kit::TEXT_NOTE, "cadran/text2");
     this->facts->setSingleLine(false);
     this->facts->setMarginTop(aurore::dp(8));
@@ -89,8 +76,10 @@ void TimeSpentCard::set(const download::Job& job)
     show(this->receiving, spent.network());
     show(this->processing, spent.processing);
     show(this->writing, spent.writing);
-    const Slow slow = download::slowed_by(spent, job.link);
-    ui::set_text(this->finding, aurore::getStr("pulka/downloads/spent/finding/" + key_of(job, slow)));
+    ui::set_text(this->finding, download_tips::finding(job));
+    const std::string how = download_tips::advice(job);
+    ui::set_text(this->advice, how);
+    ui::set_visible(this->advice, !how.empty());
 
     std::string known;
     if (const auto bars = job.link.bars()) known = aurore::getStr("pulka/downloads/spent/wifi", *bars, download::LinkSeen::MOST_BARS);
@@ -98,5 +87,5 @@ void TimeSpentCard::set(const download::Job& job)
     if (!known.empty()) known += " · ";
     known += aurore::getStr("pulka/downloads/spent/average", aurore::getStr("pulka/downloads/speed", library_flow::size_text((uint64_t)spent.rate())));
     ui::set_text(this->facts, known);
-    klog::verbose("downloads", "time spent shown: {}, {}", download::shares_text(spent), download::slow_name(slow));
+    klog::verbose("downloads", "time spent shown: {}, {}", download::shares_text(spent), download::slow_name(download::slowed_by(spent, job.link)));
 }

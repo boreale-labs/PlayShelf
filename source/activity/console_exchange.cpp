@@ -72,7 +72,7 @@ void console_sheet(const std::string& uid, const After& after)
     const lantern_app::PinnedPeer& peer = it->second;
     const std::string              name = name_of(uid, peer);
     std::string text = peer.pin.spki ? peer_flow::fingerprint(*peer.pin.spki) : "pulka/peers/plain"_i18n;
-    if (peer.since > 0) text += "\n" + aurore::getStr("pulka/peers/since", date::local_time((std::time_t)peer.since, "%Y-%m-%d"));
+    if (peer.since > 0) text += "\n" + aurore::getStr("pulka/peers/since", ui::day_text(date::local_time((std::time_t)peer.since, "%Y-%m-%d")));
     std::vector<ui::Choice> lines;
     lines.emplace_back("pulka/peers/forget"_i18n, [uid, name, after]() {
         if (ui::refuse_read_only()) return;

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -44,9 +45,10 @@ struct PackageResult
 
 // A client of `server` for a package at `url`: made, handshaken, signed in;
 // null with `why` when the url is not the server's, it is not the one that
-// was paired, or the client could not be made.
+// was paired, or the client could not be made. `pace`, which must outlive it:
+// a download then waits for a server that asks to come back later.
 std::unique_ptr<lantern::Client> open_client(lantern_kit::Platform& platform, const lantern_kit::Server& server, const std::string& url,
-                                             std::string* why);
+                                             std::string* why, lantern::PaceWatch* pace = nullptr);
 
 // The same for a package read by ranges (range_source.hpp). The first link
 // goes over the platform's transport and sets its trust; `another`: one more
@@ -56,11 +58,12 @@ std::unique_ptr<RangeLink> open_link(lantern_kit::Platform& platform, const lant
                                      bool another, std::string* why);
 
 // `request` read over `first` and, when it takes more, other links of the same
-// kind, `connections` at most, `piece` bytes a request (piece_for); given up at once when `stop` is set. Must not
-// outlive `platform`.
+// kind, `connections` at most, `piece` bytes a request (piece_for); given up at once when `stop` is set. `later`:
+// told, on any thread, as a wait the server asked for begins. Must not outlive `platform`.
 class RangeSource;
 std::unique_ptr<RangeSource> open_ranges(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
-                                         std::unique_ptr<RangeLink> first, int connections, uint64_t piece, const std::atomic<bool>* stop);
+                                         std::unique_ptr<RangeLink> first, int connections, uint64_t piece, const std::atomic<bool>* stop,
+                                         std::function<void(std::chrono::seconds)> later = nullptr);
 
 // Fetches `request` from `server` into `path` (created, or taken up where it
 // stands: its bytes are hashed again first). `progress(bytes)` is told as the
