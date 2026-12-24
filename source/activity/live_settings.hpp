@@ -16,7 +16,7 @@ class LiveSettings : public SettingsActivity
   public:
     using Watch = std::function<std::function<void()>(std::function<void()> refresh)>;
 
-    LiveSettings(Page page, const Watch& watch) : SettingsActivity(std::move(page))
+    LiveSettings(Page lines, const Watch& watch) : SettingsActivity(std::move(lines))
     {
         // Under another screen, it reads its lines again when it is back on top.
         this->stop = watch(ui::guarded(this->alive, [this]() {
