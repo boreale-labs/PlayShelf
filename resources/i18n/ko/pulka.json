@@ -13,6 +13,16 @@
         "homebrew": "홈브루",
         "connections": "연결"
     },
+    "sections": {
+        "notices": "할 일과 알아 둘 일",
+        "home": "새 게임, 추천, 위시리스트",
+        "library": "본체에 있는 게임",
+        "catalogue": "서버에 있는 게임",
+        "connections": "서버, 다른 본체, Home Assistant",
+        "preferences": "모양, 다운로드, 알림",
+        "about": "업데이트, 도움말, 로그",
+        "look": "글자 크기와 밀도도"
+    },
     "hints": {
         "refresh": "새로 고침",
         "exit_again": "B를 한 번 더 누르면 종료합니다",
