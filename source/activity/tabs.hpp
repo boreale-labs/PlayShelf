@@ -17,20 +17,21 @@ constexpr int home        = 0;   // where the console and its servers stand
 constexpr int library     = 1;   // the games on the console
 constexpr int catalogue   = 2;   // a library server's catalogue
 constexpr int downloads   = 3;   // the downloads' queue
-constexpr int preferences = 5;   // the app's settings and its updates
-constexpr int about       = 6;   // version, help, credits
+constexpr int connections = 5;   // the servers' services, the other consoles, Home Assistant
+constexpr int preferences = 6;   // how the app looks and behaves
+constexpr int about       = 7;   // version, updates, help, logs, credits
 
 // The n-th entry of config::START_TABS as a sidebar position.
 constexpr int of(int n)
 {
-    constexpr int positions[] = { home, library, catalogue, preferences, about };
+    constexpr int positions[] = { home, library, catalogue, connections, preferences, about };
     return n >= 0 && n < (int)std::size(positions) ? positions[n] : library;
 }
 
 // The n-th entry of config::HIDEABLE_TABS as a sidebar position.
 constexpr int hideable(int n)
 {
-    constexpr int positions[] = { library, catalogue, downloads, about };
+    constexpr int positions[] = { library, catalogue, downloads, connections, about };
     return n >= 0 && n < (int)std::size(positions) ? positions[n] : -1;
 }
 
@@ -45,6 +46,7 @@ inline int position_of(const std::string& screen)
     if (screen == "tab/library") return library;
     if (screen == "tab/catalogue") return catalogue;
     if (screen == "tab/downloads") return downloads;
+    if (screen == "tab/connections") return connections;
     if (screen == "tab/preferences") return preferences;
     if (screen == "tab/about") return about;
     return -1;
@@ -57,6 +59,7 @@ constexpr const char* name_of(int position)
         case library: return "library";
         case catalogue: return "catalogue";
         case downloads: return "downloads";
+        case connections: return "connections";
         case preferences: return "preferences";
         case about: return "about";
         default: return "home";

@@ -36,11 +36,11 @@ Le paquet dit pourquoi, et quoi faire : voir [Quand un téléchargement s'arrêt
 
 ## Des noms ou des icônes manquent
 
-Un jeu connu seulement par son nom de fichier prend son nom et son icône dans la base de titres : *Préférences › Base de titres › Télécharger*, puis **Mettre à jour** de temps en temps. Une source en échec le dit sous *Sources*, avec la raison. Une icône toujours absente vient de Nlib API quand la console est en ligne et que *Icônes et fiches de jeu depuis Nlib API* est activé ; un jeu qu'elle ne connaît pas n'est redemandé qu'au prochain lancement de Pulka. Une source dont la version est une date de plus de 45 jours affiche *pas mis à jour depuis N jours* sur sa ligne : elle ne publie plus, les jeux sortis depuis manquent à ses noms (la mise à jour n'y change rien ; Nlib API ou les noms du serveur prennent le relais).
+Un jeu connu seulement par son nom de fichier prend son nom et son icône dans la base de titres : *Connexions › Informations sur les jeux › Noms et icônes › Télécharger*, puis **Mettre à jour** de temps en temps. Une source en échec le dit sous *Sources*, avec la raison. Une icône toujours absente vient de Nlib API quand la console est en ligne et que *Icônes et fiches de jeu depuis Nlib API* est activé ; un jeu qu'elle ne connaît pas n'est redemandé qu'au prochain lancement de Pulka. Une source dont la version est une date de plus de 45 jours affiche *pas mis à jour depuis N jours* sur sa ligne : elle ne publie plus, les jeux sortis depuis manquent à ses noms (la mise à jour n'y change rien ; Nlib API ou les noms du serveur prennent le relais).
 
 ## Envoyer un rapport
 
-*À propos › Aide et diagnostic* :
+*Aide et à propos › Aide et diagnostic* :
 
 - **Exporter un rapport de diagnostic** en enregistre un sur la carte SD, à joindre à un signalement de bug. Il ne contient jamais le numéro de série de la console. Ni les adresses de vos serveurs : une marque remplace chacune (`<server-1>`, `<server-2>`…), dans le journal partagé aussi.
 - **Envoyer un rapport…** le met dans un gist secret de votre compte GitHub et affiche son lien avec un QR code.
@@ -50,7 +50,7 @@ Un plantage est enregistré dans un fichier de plantage, que le démarrage suiva
 
 ## Le journal
 
-*Préférences › Journaux* règle ce que Pulka note pendant qu'il tourne, dans un fichier par démarrage sous `logs/sessions/` sur la carte SD :
+*Aide et à propos › Journaux et rapports* règle ce que Pulka note pendant qu'il tourne, dans un fichier par démarrage sous `logs/sessions/` sur la carte SD :
 
 - **Niveau enregistré** : *Erreur*, *Avertissement* et *Info* (par défaut) sont toujours proposés. *Débogage* (les étapes, avec leurs durées et leurs codes) et *Détaillé* (chaque échange et chaque valeur) apparaissent quand le mode développeur est actif ; l'éteindre ramène le niveau à *Info*. Un signalement de bug en Débogage se lit bien mieux.
 - **Taille d'un fichier de journal** (de 256 Ko à 2 Mo) et **Anciens fichiers gardés** (1 à 10) : un fichier qui atteint sa taille est fermé et un nouveau commence, les plus anciens au-delà du nombre gardé sont supprimés.

@@ -5,7 +5,7 @@ Pulka haalt elke kleur uit zijn thema: het lichte of donkere thema, en daarover 
 
 ## Een palet kiezen
 
-*Voorkeuren › Palet* toont:
+*Voorkeuren › Uiterlijk › Palet* toont:
 
 - **Standaard**: de eigen kleuren van Pulka, marineblauw of koel wit.
 - De paletten die bij Pulka zitten:
@@ -25,9 +25,9 @@ Pulka haalt elke kleur uit zijn thema: het lichte of donkere thema, en daarover 
 
 Elke regel toont een staal van de kleuren van het palet, zijn achtergrond met zijn oppervlak als ring en zijn motief in zijn accent (een sneeuwvlok voor Winter, een pompoen voor Halloween, een golf voor Oceaan…), of de eigen miniatuur van het thema als het er een heeft.
 
-De seizoenen en de feesten hebben ook een paar deeltjes die zachtjes achter de schermen zweven: sneeuw voor Winter en Kerstmis, bloemblaadjes voor Lente, bladeren voor Herfst, gloeiende sintels voor Halloween, confetti voor Oudejaarsavond, hartjes voor Valentijnsdag, gouden vonkjes voor Chinees nieuwjaar (geen in Zomer). Ze bewegen alleen zolang beweging is toegestaan: met *Voorkeuren › Visuele effecten* op *Minder beweging*, of op *Automatisch* met de console in de hand, toont het palet zich zonder. Na een minuut zonder knopdruk vervagen ze en stoppen ze, en ze komen terug bij de volgende druk.
+De seizoenen en de feesten hebben ook een paar deeltjes die zachtjes achter de schermen zweven: sneeuw voor Winter en Kerstmis, bloemblaadjes voor Lente, bladeren voor Herfst, gloeiende sintels voor Halloween, confetti voor Oudejaarsavond, hartjes voor Valentijnsdag, gouden vonkjes voor Chinees nieuwjaar (geen in Zomer). Ze bewegen alleen zolang beweging is toegestaan: met *Voorkeuren › Uiterlijk › Visuele effecten* op *Minder beweging*, of op *Automatisch* met de console in de hand, toont het palet zich zonder. Na een minuut zonder knopdruk vervagen ze en stoppen ze, en ze komen terug bij de volgende druk.
 
-Dezelfde lijst staat aan het eind van *Voorkeuren › Thema* en van de themaknop in de kop (of **−**, dan *Thema*). Een palet dat voor één thema is gemaakt (Oceaan, Zand, de hoogcontrastpaletten) zet Pulka ook op dat thema; een palet voor beide volgt *Voorkeuren › Thema*. Het andere thema kiezen verandert dan ook het palet: naar zijn andere helft als het die heeft (Hoog contrast licht en Hoog contrast donker), anders terug naar Standaard; de themakiezer toont vooraf welke. De keuze wordt bewaard in [`config.json`](../config.md) (`theme_file`).
+Dezelfde lijst staat aan het eind van *Voorkeuren › Uiterlijk › Thema* en van de themaknop in de kop (of **−**, dan *Thema*). Een palet dat voor één thema is gemaakt (Oceaan, Zand, de hoogcontrastpaletten) zet Pulka ook op dat thema; een palet voor beide volgt *Voorkeuren › Uiterlijk › Thema*. Het andere thema kiezen verandert dan ook het palet: naar zijn andere helft als het die heeft (Hoog contrast licht en Hoog contrast donker), anders terug naar Standaard; de themakiezer toont vooraf welke. De keuze wordt bewaard in [`config.json`](../config.md) (`theme_file`).
 
 ## Je eigen thema's
 
@@ -36,7 +36,7 @@ Een thema is een klein tekstbestand waarvan de naam op `.theme` eindigt, of, als
 - op de console: `sd:/config/pulka/themes/` (maak de map aan: Pulka doet dat niet);
 - in de desktopsimulator: `pulka_data/themes/`, naast `config.json`.
 
-Open dan *Voorkeuren › Palet* opnieuw: het thema staat in de lijst onder zijn `name`. Een bestand dat Pulka helemaal niet kan lezen, wordt uit de lijst weggelaten; een regel die het niet kan lezen, wordt overgeslagen. In beide gevallen wordt wat er mis was (het bestand en de regel) in het logboek van de sessie geschreven (`logs/sessions/` in de gegevensmap), met een waarschuwing als een tekst slecht leesbaar zou zijn op zijn achtergrond.
+Open dan *Voorkeuren › Uiterlijk › Palet* opnieuw: het thema staat in de lijst onder zijn `name`. Een bestand dat Pulka helemaal niet kan lezen, wordt uit de lijst weggelaten; een regel die het niet kan lezen, wordt overgeslagen. In beide gevallen wordt wat er mis was (het bestand en de regel) in het logboek van de sessie geschreven (`logs/sessions/` in de gegevensmap), met een waarschuwing als een tekst slecht leesbaar zou zijn op zijn achtergrond.
 
 ### Het kortste
 
@@ -70,7 +70,7 @@ danger = #ff6b6b
 ```
 
 - Kleuren worden geschreven als `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb(r, g, b)` of `rgba(r, g, b, a)` (`a` van 0 tot 1).
-- `[light]`- en `[dark]`-secties bevatten wat voor één thema alleen is: met beide volgt het bestand *Voorkeuren › Thema*.
+- `[light]`- en `[dark]`-secties bevatten wat voor één thema alleen is: met beide volgt het bestand *Voorkeuren › Uiterlijk › Thema*.
 - `[colors]` stelt elke afzonderlijke kleur in met zijn sleutel (de lijst staat in de [gids voor thema's van Aurore](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#every-key)), zoals `cadran/text3` voor de stilste tekst of `aurore/sidebar/background` voor de zijbalk.
 - `counterpart = other.theme` (of een palet, `builtin:ocean`), in een bestand dat voor één thema is gemaakt: het bestand met het andere thema, dezelfde look in licht of donker. Het andere thema kiezen schakelt ernaar over.
 - `icon = moon` is het motief dat zijn regel in de paletlijst toont: `snowflake`, `heart`, `lantern`, `blossom`, `sun`, `wave`, `leaf`, `pumpkin`, `tree`, `firework`, `gem`, `dune`, `contrast`, `moon`, `bolt`, `sparkle` (de standaard), of een van de andere [pictogrammen van Aurore](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#the-format).
@@ -232,13 +232,13 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-Om het te installeren: kopieer de hele map `nightfall` naar `config/pulka/themes/` op de SD-kaart (`sd:/config/pulka/themes/nightfall/theme.theme`) en kies dan *Nightfall* in *Voorkeuren › Palet*. Het heeft beide thema's: *Voorkeuren › Thema* kiest de nacht of de dageraad. Om een eigen thema te beginnen, kopieer je het onder een andere mapnaam, wijzig je zijn `name` en vervang je de afbeeldingen.
+Om het te installeren: kopieer de hele map `nightfall` naar `config/pulka/themes/` op de SD-kaart (`sd:/config/pulka/themes/nightfall/theme.theme`) en kies dan *Nightfall* in *Voorkeuren › Uiterlijk › Palet*. Het heeft beide thema's: *Voorkeuren › Uiterlijk › Thema* kiest de nacht of de dageraad. Om een eigen thema te beginnen, kopieer je het onder een andere mapnaam, wijzig je zijn `name` en vervang je de afbeeldingen.
 
 ## Als er iets niet klopt
 
 - Het palet staat niet in de lijst: controleer of het bestand op `.theme` eindigt, in `config/pulka/themes/` op de SD-kaart staat, en zie het logboek van de sessie voor wat Pulka niet kon lezen.
 - Een themamap staat niet in de lijst: zijn bestand moet `theme.theme` heten, direct in de map; een afbeelding die het noemt en die er niet is, laat het ook weg (het logboek zegt welke).
 - Een afbeelding wordt niet getoond: het moet een PNG of een JPEG zijn (geen WebP) in de map van het thema, genoemd zoals het is geschreven (hoofdletters inbegrepen).
-- Geen deeltjes: ze bewegen alleen met *Voorkeuren › Visuele effecten* op *Altijd volledig*, of op *Automatisch* op de tv, en pauzeren na een minuut zonder knopdruk.
+- Geen deeltjes: ze bewegen alleen met *Voorkeuren › Uiterlijk › Visuele effecten* op *Altijd volledig*, of op *Automatisch* op de tv, en pauzeren na een minuut zonder knopdruk.
 - Een tekst is slecht leesbaar: het logboek zegt welke kleur op welke achtergrond, en met hoeveel; wijzig een van de twee.
-- Om terug te gaan naar de eigen kleuren van Pulka: *Voorkeuren › Palet › Standaard*.
+- Om terug te gaan naar de eigen kleuren van Pulka: *Voorkeuren › Uiterlijk › Palet › Standaard*.

@@ -30,7 +30,7 @@ Un contenido que no está firmado por Nintendo detiene su paquete: puede haber s
 
 ## Instalar desde una URL
 
-*Acerca de › Desarrollador › Instalar desde una URL* instala un paquete desde una dirección HTTPS en segundo plano: ningún diálogo bloquea la pantalla, la píldora de la cabecera muestra *Instalando nombre · 34 %* con el resumen de las descargas, y un aviso indica cuándo termina o falla. Vuelve a elegir la misma entrada para cancelar (no queda nada de ella en la consola). Una instalación cada vez: la cola de descargas la espera, y se rechaza mientras se instala una descarga.
+*Ayuda e info › Desarrollador › Instalar desde una URL* instala un paquete desde una dirección HTTPS en segundo plano: ningún diálogo bloquea la pantalla, la píldora de la cabecera muestra *Instalando nombre · 34 %* con el resumen de las descargas, y un aviso indica cuándo termina o falla. Vuelve a elegir la misma entrada para cancelar (no queda nada de ella en la consola). Una instalación cada vez: la cola de descargas la espera, y se rechaza mientras se instala una descarga.
 
 ## Paquetes NUP
 
@@ -47,7 +47,7 @@ Un servidor puede ofrecer un juego como paquete **NUP**, el formato que leen los
 
 Bajo la cola, y en [`config.json`](../config.md):
 
-- La consola nunca entra en suspensión por sí sola mientras hay descargas (no hay nada que ajustar). *Preferencias › Mantener la consola despierta* la mantiene despierta mientras Pulka está abierto. Con *Luz de los mandos* activada, la luz HOME de un Joy-Con derecho o de un Pro Controller pulsa durante una descarga y parpadea si una falló, hasta que abras esta pantalla; con *Respuesta háptica*, el mando vibra cuando una descarga termina o falla.
+- La consola nunca entra en suspensión por sí sola mientras hay descargas (no hay nada que ajustar). *Preferencias › Mandos y reposo › Mantener la consola despierta* la mantiene despierta mientras Pulka está abierto. Con *Luz de los mandos* activada, la luz HOME de un Joy-Con derecho o de un Pro Controller pulsa durante una descarga y parpadea si una falló, hasta que abras esta pantalla; con *Respuesta háptica*, el mando vibra cuando una descarga termina o falla.
 - **Compartir homebrews con la red** (desactivado de forma predeterminada): consulta [Servidores › Homebrew](servers.md#homebrew).
 - **Conexiones por descarga**, de 1 a 8 (4 de forma predeterminada): cuántos fragmentos de un paquete (de 2 a 8 MB cada uno, según la velocidad real y la memoria libre de la consola) se descargan a la vez de un servidor de biblioteca. Se instalan en orden, a medida que llegan, y un fragmento cortado continúa donde se detuvo. Si la red o el servidor no dan abasto, Pulka abre menos conexiones y luego vuelve a su ajuste. Iniciado desde el álbum, abre dos como máximo. Una instalación desde una URL y la descarga de un paquete NUP abren las mismas y continúan con una sola si falla una petición.
 - **Descargar por adelantado**: mientras se instala un paquete, el siguiente o los dos siguientes se descargan a la tarjeta SD, cuando tiene espacio para ellos y para su instalación; su instalación empieza entonces desde el archivo. Cada uno ocupa el doble de su tamaño en la tarjeta SD hasta que se instala (desactivado de forma predeterminada).

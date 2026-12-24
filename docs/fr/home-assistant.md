@@ -13,8 +13,8 @@ Il vous faut un broker MQTT (le module Mosquitto de Home Assistant convient), l'
 
 ## Le mettre en place depuis Pulka
 
-1. **Préférences › Lien Home Assistant** : activez *Se connecter au broker* et indiquez l'adresse et le port du broker, *Connexion sécurisée (TLS)* s'il en utilise une, et l'utilisateur et le mot de passe qu'il attend. Ces réglages sont partagés : PlayGuard et l'agent lisent le même fichier (`sd:/config/boreale/link.conf`), vous les réglez donc une seule fois.
-2. **Préférences › Agent Boréale**, puis de nouveau **Agent Boréale** : choisissez **Installer**. Pulka porte une copie de l'agent, la met sur la carte SD, la démarre et vérifie qu'elle répond ; si la nouvelle ne répond pas, la précédente est remise. **Démarrer avec la console** le garde en marche après un redémarrage.
+1. **Connexions › Home Assistant › Connexion au broker** : activez *Se connecter au broker* et indiquez l'adresse et le port du broker, *Connexion sécurisée (TLS)* s'il en utilise une, et l'utilisateur et le mot de passe qu'il attend. Ces réglages sont partagés : PlayGuard et l'agent lisent le même fichier (`sd:/config/boreale/link.conf`), vous les réglez donc une seule fois.
+2. **Connexions › Composants**, puis de nouveau **Agent Boréale** : choisissez **Installer**. Pulka porte une copie de l'agent, la met sur la carte SD, la démarre et vérifie qu'elle répond ; si la nouvelle ne répond pas, la précédente est remise. **Démarrer avec la console** le garde en marche après un redémarrage.
 3. Dans Home Assistant, ajoutez l'intégration Boréale : elle trouve seule la console sur le broker.
 
 La même page propose ensuite **Mettre à jour** quand un agent plus récent est sorti, **Arrêter maintenant** ou **Démarrer maintenant**, **Revenir à la version précédente** et **Retirer**. Arrêter ou mettre à jour fait quitter proprement le broker à l'agent : Home Assistant voit la console passer hors ligne au lieu d'attendre un délai.
@@ -27,7 +27,7 @@ L'agent livré avec un build de développement de Pulka peut venir d'un commit e
 
 ## Publier l'état de Pulka
 
-*Préférences › Publier l'état de Pulka (agent Boréale)* décide si Pulka parle à l'agent. Désactivé, il se tait : ni téléchargements, ni espace libre, ni bouton, et ses entités deviennent indisponibles. L'agent et les autres homebrews ne sont pas touchés.
+*Connexions › Home Assistant › Publier l'état de Pulka (agent Boréale)* décide si Pulka parle à l'agent. Désactivé, il se tait : ni téléchargements, ni espace libre, ni bouton, et ses entités deviennent indisponibles. L'agent et les autres homebrews ne sont pas touchés.
 
 ## Bon à savoir
 

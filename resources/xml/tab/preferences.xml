@@ -1,16 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Preferences: only what sets Pulka itself up — the app (boreale-kit's
-     lines: language, theme, palette, text size, effects and shared look as
-     tiles and lines, then Pulka's start tab, then the intro, decor and
-     support switches, the ignored warnings' reminder and the other
-     homebrews' notices), the agent, the
-     sidebar's tabs (each one shown or hidden), how
-     downloads run (connections, fetched ahead, the screen) and whether
-     homebrew files are shared with the network, the title database (the
-     names and icons every tab falls back on) and the logs (the journal's
-     level and rotation, what is kept of the reports, the journal screen).
-     Every setting is here; the updates and Help & diagnostics are in About. -->
+<!-- Preferences: how Pulka itself looks and behaves, a menu of short screens
+     built by PreferencesTab (its lines are in code). The servers, Home Assistant
+     and the game information are in Connections; the logs, in Help and about. -->
 
 <aurore:Box
     width="auto"
@@ -30,62 +22,6 @@
             paddingRight="@style/aurore/tab_frame/content_padding_sides"
             paddingTop="@style/aurore/tab_frame/content_padding_top_bottom"
             paddingBottom="@style/aurore/tab_frame/content_padding_top_bottom">
-
-            <!-- The "App" lines (language, theme, palette, text size, effects, shared look) and the
-                 intro, decor, support and notification switches are boreale-kit's (view/prefs_rows), added by PreferencesTab
-                 into these boxes; the start tab, Pulka's own, sits between them. -->
-            <aurore:Box id="pf_look_box" width="auto" height="auto" axis="column" alignItems="stretch"/>
-            <aurore:DetailCell id="pf_start_tab" title="@i18n/pulka/tiles/start_tab"/>
-            <aurore:Box id="pf_reminders_box" width="auto" height="auto" axis="column" alignItems="stretch"/>
-            <aurore:Box id="pf_notices_box" width="auto" height="auto" axis="column" alignItems="stretch"/>
-            <aurore:BooleanCell id="pf_link_publish"/>
-            <aurore:DetailCell id="pf_agent" title="@i18n/kit/agent/title" opens="true"/>
-            <aurore:DetailCell id="pf_agent_ntp" title="@i18n/pulka/prefs/agent_ntp"/>
-            <aurore:DetailCell id="pf_link_conf" title="@i18n/kit/link/title" opens="true"/>
-            <aurore:DetailCell id="pf_account" title="@i18n/kit/account/title" opens="true" visibility="gone"/>
-            <!-- What this console shares with a Lantern server, there only when one asks for it. -->
-            <aurore:DetailCell id="pf_sharing" title="@i18n/kit/sharing/title" opens="true" visibility="gone"/>
-            <!-- Pulka's own backups on a Lantern server, there only when one offers them. -->
-            <aurore:DetailCell id="pf_backups" title="@i18n/pulka/backup/title" opens="true" visibility="gone"/>
-            <aurore:Label id="pf_backups_note" text="@i18n/pulka/backup/note" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3" visibility="gone"/>
-            <aurore:Header title="@i18n/pulka/prefs/section_tabs" marginTop="24" marginBottom="8"/>
-            <aurore:BooleanCell id="pf_tab_library"/>
-            <aurore:BooleanCell id="pf_tab_catalogue"/>
-            <aurore:BooleanCell id="pf_tab_downloads"/>
-            <aurore:BooleanCell id="pf_tab_about"/>
-            <aurore:Label id="pf_tabs_note" text="" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3"/>
-            <aurore:Header title="@i18n/pulka/tabs/downloads" marginTop="24" marginBottom="8"/>
-            <aurore:BooleanCell id="pf_saves_before_update"/>
-            <aurore:BooleanCell id="pf_sd_launcher"/>
-            <aurore:DetailCell id="pf_deposit" title="@i18n/pulka/downloads/deposit"/>
-            <aurore:DetailCell id="pf_nup_split" title="@i18n/pulka/downloads/nup_split"/>
-            <aurore:BooleanCell id="pf_share_files"/>
-            <aurore:DetailCell id="pf_comm" title="@i18n/pulka/peers/exchange" visibility="gone"/>
-            <aurore:DetailCell id="pf_peer_key" title="@i18n/pulka/peers/own_key"/>
-            <aurore:DetailCell id="pf_peers" title="@i18n/pulka/peers/row"/>
-            <aurore:BooleanCell id="pf_compression"/>
-            <aurore:DetailCell id="pf_connections" title="@i18n/pulka/downloads/connections"/>
-            <aurore:DetailCell id="pf_prefetch" title="@i18n/pulka/downloads/prefetch"/>
-            <aurore:Label id="pf_prefetch_note" text="@i18n/pulka/downloads/prefetch_note" singleLine="false" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3"/>
-            <aurore:DetailCell id="pf_screen_off" title="@i18n/pulka/downloads/screen_off"/>
-            <aurore:Label id="pf_screen_off_note" text="@i18n/pulka/downloads/screen_off_note" singleLine="false" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3"/>
-            <aurore:Header title="@i18n/pulka/titledb/section" marginTop="24" marginBottom="8"/>
-            <aurore:DetailCell id="pf_titledb" title="@i18n/pulka/titledb/row"/>
-            <aurore:DetailCell id="pf_title_sources" title="@i18n/pulka/titledb/sources"/>
-            <aurore:BooleanCell id="pf_nlib_api"/>
-            <aurore:BooleanCell id="pf_popular_online"/>
-            <aurore:BooleanCell id="pf_atlas_pictures"/>
-            <aurore:DetailCell id="pf_atlas_data" title="@i18n/pulka/titledb/atlas_status"/>
-            <aurore:DetailCell id="pf_not_interested" title="@i18n/pulka/not_interested/row"/>
-            <aurore:Header title="@i18n/pulka/prefs/section_logs" marginTop="24" marginBottom="8"/>
-            <aurore:DetailCell id="pf_log_open" title="@i18n/kit/log/open" opens="true"/>
-            <aurore:DetailCell id="pf_log_level" title="@i18n/kit/log/recorded"/>
-            <aurore:DetailCell id="pf_log_max_kb" title="@i18n/kit/log/max_kb"/>
-            <aurore:DetailCell id="pf_log_keep_files" title="@i18n/kit/log/keep_files"/>
-            <aurore:DetailCell id="pf_logs_keep" title="@i18n/pulka/tools/logs_keep"/>
-            <aurore:DetailCell id="pf_logs_keep_days" title="@i18n/pulka/tools/logs_keep_days"/>
-            <aurore:DetailCell id="pf_logs_keep_mb" title="@i18n/pulka/tools/logs_keep_mb"/>
-            <aurore:Label id="pf_logs_note" text="" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3"/>
 
         </aurore:Box>
 

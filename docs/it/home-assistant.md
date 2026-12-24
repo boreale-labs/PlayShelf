@@ -13,8 +13,8 @@ Ti servono un broker MQTT (l'app Mosquitto di Home Assistant va bene), l'[integr
 
 ## Configurarlo da Pulka
 
-1. **Preferenze › Collegamento Home Assistant**: attiva *Connettiti al broker* e indica l'indirizzo e la porta del broker, *Connessione sicura (TLS)* se ne usa una, e l'utente e la password che si aspetta. Queste impostazioni sono condivise: PlayGuard e l'agente leggono lo stesso file (`sd:/config/boreale/link.conf`), quindi le imposti una volta sola.
-2. **Preferenze › Agente Boréale**, poi di nuovo **Agente Boréale**: scegli **Installa**. Pulka porta con sé una copia dell'agente, la mette sulla scheda SD, la avvia e verifica che risponda; se quella nuova non risponde, viene rimessa la precedente. **Avvia con la console** la mantiene in esecuzione dopo un riavvio.
+1. **Connessioni › Home Assistant › Connessione al broker**: attiva *Connettiti al broker* e indica l'indirizzo e la porta del broker, *Connessione sicura (TLS)* se ne usa una, e l'utente e la password che si aspetta. Queste impostazioni sono condivise: PlayGuard e l'agente leggono lo stesso file (`sd:/config/boreale/link.conf`), quindi le imposti una volta sola.
+2. **Connessioni › Componenti**, poi di nuovo **Agente Boréale**: scegli **Installa**. Pulka porta con sé una copia dell'agente, la mette sulla scheda SD, la avvia e verifica che risponda; se quella nuova non risponde, viene rimessa la precedente. **Avvia con la console** la mantiene in esecuzione dopo un riavvio.
 3. In Home Assistant, aggiungi l'integrazione Boréale: trova da sola la console sul broker.
 
 La stessa pagina propone poi **Aggiorna** quando è uscito un agente più recente, **Ferma ora** o **Avvia ora**, **Torna alla versione precedente** e **Rimuovi**. Fermare o aggiornare fa lasciare il broker all'agente in modo pulito, così Home Assistant vede la console andare offline invece di aspettare un timeout.
@@ -27,7 +27,7 @@ L'agente incluso in una build di sviluppo di Pulka può venire da un commit e no
 
 ## Pubblicare lo stato di Pulka
 
-*Preferenze › Pubblica lo stato di Pulka (agente Boréale)* decide se Pulka parla o no con l'agente. Disattivato, resta in silenzio: niente download, niente spazio libero, niente pulsante, e le sue entità diventano non disponibili. L'agente e gli altri homebrew non ne sono toccati.
+*Connessioni › Home Assistant › Pubblica lo stato di Pulka (agente Boréale)* decide se Pulka parla o no con l'agente. Disattivato, resta in silenzio: niente download, niente spazio libero, niente pulsante, e le sue entità diventano non disponibili. L'agente e gli altri homebrew non ne sono toccati.
 
 ## Da sapere
 

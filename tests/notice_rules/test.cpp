@@ -20,7 +20,7 @@ int main()
     CHECK(rules.tab_of("trend.0100000000010000.20261102") == "catalogue");
     CHECK(rules.tab_of("account.0123456789abcdef") == "catalogue");
     CHECK(rules.tab_of("downloads_failed") == "downloads" && rules.tab_of("downloads_done") == "downloads");
-    CHECK(rules.tab_of("update") == "about" && rules.tab_of("went_back") == "about" && rules.tab_of("component_agent") == "about");
+    CHECK(rules.tab_of("update") == "about" && rules.tab_of("went_back") == "about" && rules.tab_of("component_agent") == "connections" && rules.tab_of("server_backup") == "connections");
     CHECK(rules.tab_of("storage") == "home" && rules.tab_of("newer_files") == "home" && rules.tab_of("unknown") == "home");
     CHECK(rules.ignorable("storage") && !rules.ignorable("updates") && !rules.ignorable("wish.0100000000010000"));
 

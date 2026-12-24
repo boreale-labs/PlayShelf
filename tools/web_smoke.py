@@ -250,7 +250,7 @@ def tabs(new_page):
     if open_page(page, FIXED, "tabs"):
         shot(page, "home")
         steps(page, "left")
-        for name in ["library", "catalogue", "downloads", "preferences", "about"]:
+        for name in ["library", "catalogue", "downloads", "connections", "preferences", "about"]:
             steps(page, "down")
             if name == "catalogue":
                 time.sleep(2)   # its catalogue and icons, from the demo server

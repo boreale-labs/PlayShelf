@@ -229,9 +229,9 @@ static void test_fields()
     CHECK(c.home_chart.empty());
 
     // Hidden tabs: only the ones that can be, once each, in the sidebar's order; Home and Preferences stay.
-    write_config(R"({"hidden_tabs": ["about", "home", "catalogue", "catalogue", "preferences", "nowhere", 7]})");
+    write_config(R"({"hidden_tabs": ["about", "connections", "home", "catalogue", "catalogue", "preferences", "nowhere", 7]})");
     config::load();
-    CHECK(config::get().hidden_tabs == std::vector<std::string>({ "catalogue", "about" }));
+    CHECK(config::get().hidden_tabs == std::vector<std::string>({ "catalogue", "connections", "about" }));
     write_config(R"({"hidden_tabs": "about"})");
     config::load();
     CHECK(config::get().hidden_tabs.empty());   // not a list: none hidden

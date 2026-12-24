@@ -41,7 +41,7 @@ A content that is not signed by Nintendo stops its package: it may have been cha
 
 ## Install from a URL
 
-*About › Developer › Install from a URL* installs a package from an HTTPS address in the background: no dialog blocks the screen, the pill in the header shows *Installing name · 34 %* with the downloads' summary, and a toast tells when it is done or failed. Choose the same entry again to cancel it (nothing of it is left on the console). One install at a time: the downloads' queue waits for it, and it is refused while a download installs.
+*Help and about › Developer › Install from a URL* installs a package from an HTTPS address in the background: no dialog blocks the screen, the pill in the header shows *Installing name · 34 %* with the downloads' summary, and a toast tells when it is done or failed. Choose the same entry again to cancel it (nothing of it is left on the console). One install at a time: the downloads' queue waits for it, and it is refused while a download installs.
 
 ## NUP packages
 
@@ -58,7 +58,7 @@ A server can offer a game as a **NUP** package, the format the Switch 2 launcher
 
 Under the queue, and in [`config.json`](config.md):
 
-- The console never goes to sleep by itself while downloads run (nothing to set). *Preferences › Keep the console awake* keeps it awake for as long as Pulka runs. With *Preferences › Controller light* on, the HOME light of a right Joy-Con or a Pro Controller pulses while a download runs and blinks when one failed, until you open this screen; with *Haptic feedback* on, the controller vibrates when a download is done or fails.
+- The console never goes to sleep by itself while downloads run (nothing to set). *Preferences › Controllers and sleep › Keep the console awake* keeps it awake for as long as Pulka runs. With *Preferences › Controllers and sleep › Controller light* on, the HOME light of a right Joy-Con or a Pro Controller pulses while a download runs and blinks when one failed, until you open this screen; with *Haptic feedback* on, the controller vibrates when a download is done or fails.
 - **Share homebrew with the network** (off by default): see [Servers › Homebrew](servers.md#homebrew).
 - **Connections per download**, 1 to 8 (4 by default): how many pieces of a library server's package (2 to 8 MB each, by the speed your console really reaches and its free memory) are fetched at once. They are installed in order, as they arrive, and a piece cut short goes on from where it stopped. When the network or the server does not keep up, Pulka opens fewer connections, then comes back to your setting. Started from the Album, it opens two at most. An install from a URL and the download of a NUP package open as many, and go on over a single one when a request fails.
 - **Fetch ahead**: while a package installs, the next one or two are fetched to the SD card, when it has room for them and their install; their install then starts from the file. Each takes its size twice on the SD card until it is installed (off by default).

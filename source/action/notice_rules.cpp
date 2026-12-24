@@ -13,7 +13,7 @@ notice_logic::Rules table()
         { .id = "wish.", .tab = "catalogue" },
         { .id = "downloads_failed", .tab = "downloads" },
         { .id = "storage", .tab = "home", .ignorable = true },   // a card kept nearly full on purpose
-        { .id = "server_backup", .tab = "home", .ignorable = true },   // the kit's (action/app_backup_flow)
+        { .id = "server_backup", .tab = "connections", .ignorable = true },   // the kit's (action/app_backup_flow)
         // For information.
         { .id = "messages.", .tab = "catalogue" },
         { .id = "new_games", .tab = "catalogue" },
@@ -27,7 +27,7 @@ notice_logic::Rules table()
         // The kit's own: a build gone back from or installed, a newer
         // version, a component's, a report sent.
         { .id = "went_back", .tab = "about" },
-        { .id = "component_", .tab = "about" },
+        { .id = "component_", .tab = "connections" },
         { .id = "update", .tab = "about" },
         { .id = "installed", .tab = "about" },
         { .id = "upload", .tab = "about" },

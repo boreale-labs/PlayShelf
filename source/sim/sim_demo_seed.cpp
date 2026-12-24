@@ -85,7 +85,7 @@ void seed_console()
         }
     }
     // The title database's source the demo answers (TITLEDB_URL, one of the
-    // default sources), fetched as Preferences › Title database would: the
+    // default sources), fetched as Connections › Game information would: the
     // coming games' names and dates, from the first screen.
     titledb::Net net;
     net.save = [](const std::string& url, const std::string& path, uint64_t max,

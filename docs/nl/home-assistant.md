@@ -13,8 +13,8 @@ Je hebt een MQTT-broker nodig (de Mosquitto-app van Home Assistant volstaat), de
 
 ## Instellen vanuit Pulka
 
-1. **Voorkeuren › Home Assistant-koppeling**: zet *Verbinden met de broker* aan en geef het adres en de poort van de broker op, *Beveiligde verbinding (TLS)* als hij die gebruikt, en de gebruiker en het wachtwoord die hij verwacht. Deze instellingen worden gedeeld: PlayGuard en de agent lezen hetzelfde bestand (`sd:/config/boreale/link.conf`), dus je stelt ze één keer in.
-2. **Voorkeuren › Boréale-agent**, dan nogmaals **Boréale-agent**: kies **Installeren**. Pulka draagt een kopie van de agent mee, zet hem op de SD-kaart, start hem en controleert of hij antwoordt; als de nieuwe niet antwoordt, wordt de vorige teruggezet. **Starten met de console** houdt hem draaiend na een herstart.
+1. **Verbindingen › Home Assistant › Verbinding met de broker**: zet *Verbinden met de broker* aan en geef het adres en de poort van de broker op, *Beveiligde verbinding (TLS)* als hij die gebruikt, en de gebruiker en het wachtwoord die hij verwacht. Deze instellingen worden gedeeld: PlayGuard en de agent lezen hetzelfde bestand (`sd:/config/boreale/link.conf`), dus je stelt ze één keer in.
+2. **Verbindingen › Onderdelen**, dan nogmaals **Boréale-agent**: kies **Installeren**. Pulka draagt een kopie van de agent mee, zet hem op de SD-kaart, start hem en controleert of hij antwoordt; als de nieuwe niet antwoordt, wordt de vorige teruggezet. **Starten met de console** houdt hem draaiend na een herstart.
 3. Voeg in Home Assistant de Boréale-integratie toe: die vindt de console zelf op de broker.
 
 Dezelfde pagina biedt later **Bijwerken** aan als er een nieuwere agent uit is, **Nu stoppen** of **Nu starten**, **Terug naar de vorige versie** en **Verwijderen**. Stoppen of bijwerken laat de agent de broker netjes verlaten, zodat Home Assistant de console offline ziet gaan in plaats van op een time-out te wachten.
@@ -27,7 +27,7 @@ De agent die bij een ontwikkelbuild van Pulka hoort, kan van een commit komen en
 
 ## De status van Pulka publiceren
 
-*Voorkeuren › De status van Pulka publiceren (Boréale-agent)* bepaalt of Pulka helemaal met de agent praat. Uit blijft het stil: geen downloads, geen vrije ruimte, geen knop, en zijn entiteiten worden niet beschikbaar. De agent en de andere homebrews blijven ongemoeid.
+*Verbindingen › Home Assistant › De status van Pulka publiceren (Boréale-agent)* bepaalt of Pulka helemaal met de agent praat. Uit blijft het stil: geen downloads, geen vrije ruimte, geen knop, en zijn entiteiten worden niet beschikbaar. De agent en de andere homebrews blijven ongemoeid.
 
 ## Goed om te weten
 

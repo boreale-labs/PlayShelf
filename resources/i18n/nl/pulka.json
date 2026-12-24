@@ -6,19 +6,17 @@
     "tabs": {
         "home": "Start",
         "preferences": "Voorkeuren",
-        "about": "Info",
+        "about": "Hulp en info",
         "library": "Bibliotheek",
         "catalogue": "Catalogus",
         "downloads": "Downloads",
-        "homebrew": "Homebrew"
+        "homebrew": "Homebrew",
+        "connections": "Verbindingen"
     },
     "hints": {
         "refresh": "Vernieuwen",
         "exit_again": "Druk nogmaals op B om af te sluiten",
         "exit_downloads": "Druk nogmaals op B om af te sluiten: de downloads worden gepauzeerd"
-    },
-    "common": {
-        "no_limit": "Geen limiet"
     },
     "library": {
         "empty_title": "Nog geen bibliotheekserver",
@@ -291,14 +289,6 @@
         "start_tab": "Starttabblad"
     },
     "tools": {
-        "logs_keep": "Bewaarde rapporten",
-        "logs_keep_all": "Alle",
-        "logs_keep_n": "De {} nieuwste",
-        "logs_keep_days": "Rapporten verwijderen na",
-        "logs_days_never": "Nooit",
-        "logs_days_n": "{} dagen",
-        "logs_keep_mb": "Ruimte voor rapporten",
-        "logs_note": "Geldt voor de diagnoserapporten, de crashbestanden, de sessielogs en de links van de online verstuurde rapporten in {}, elk apart, bij het starten en wanneer een limiet verandert. Het nieuwste blijft altijd staan.",
         "start_tab": "Starttabblad",
         "mode": "Startmodus",
         "mode_app": "Applicatie (volledig geheugen)",
@@ -313,19 +303,13 @@
         "whats_new_close": "Doorgaan",
         "credit_base": "Gebouwd op",
         "version_newer": "{} ({} beschikbaar)",
-        "boreale": "Boréale-homebrews"
+        "newer": "{} beschikbaar"
     },
     "prefs": {
         "section_tabs": "Tabbladen in de zijbalk",
-        "tabs_note": "Start en Voorkeuren blijven altijd staan. Een verborgen tabblad behoudt zijn instellingen en een melding die het opent, toont het tot de volgende start.",
         "link_publish": "Status van Pulka publiceren (Boréale-agent)",
         "agent_ntp": "Tijdserver",
-        "effects_values": {
-            "full": "Altijd volledig",
-            "auto": "Automatisch: volledig op de tv",
-            "reduced": "Minder beweging"
-        },
-        "section_logs": "Logboeken"
+        "places": "Getoonde onderdelen"
     },
     "update": {
         "title": "Update beschikbaar"
@@ -346,7 +330,6 @@
     },
     "backup": {
         "title": "Versleutelde back-ups",
-        "note": "Versleuteld op deze console voordat hij vertrekt: de server kan hem niet lezen. Als je akkoord gaat, verstuurt Pulka er hooguit één per dag, als er iets veranderd is. Nooit erin: je servers en hun toegang.",
         "what": "instellingen, verlanglijst en games die niet voorgesteld worden",
         "newer": "Deze back-up komt van een nieuwere versie van Pulka. Werk Pulka bij om hem terug te zetten. Er is niets veranderd.",
         "newer_files": "Bestanden op deze console komen van een nieuwere versie van Pulka. Werk eerst Pulka bij.",
@@ -485,7 +468,6 @@
         "screen_off": "Scherm uitschakelen",
         "screen_off_never": "Nooit",
         "screen_off_minutes": "Na {} minuten zonder invoer",
-        "screen_off_note": "Tijdens het downloaden, om de batterij en het OLED-scherm te sparen. Een knop of aanraking zet het weer aan; de downloads gaan door.",
         "screen_off_warning": "Het scherm gaat over 10 seconden uit. Druk op een knop om het aan te houden.",
         "connections": "Verbindingen per download",
         "connections_one": "Eén verzoek tegelijk",
@@ -495,7 +477,6 @@
         "prefetch_off": "Uit",
         "prefetch_one": "Het volgende pakket",
         "prefetch_many": "De volgende {} pakketten",
-        "prefetch_note": "Terwijl er een installeert, op de SD-kaart: elk neemt tot de installatie twee keer zijn grootte in",
         "ahead": "vooraf gedownload: {} %",
         "ahead_done": "vooraf gedownload",
         "summary_running": "{} te installeren · {}%",
@@ -561,7 +542,6 @@
         "share_failed": "Kon niet starten"
     },
     "titledb": {
-        "section": "Titeldatabase",
         "row": "Namen en pictogrammen",
         "none": "Niet gedownload",
         "reading": "Lezen…",
@@ -924,9 +904,8 @@
         "none": "Geen"
     },
     "boreale": {
-        "intro": "De homebrews van de Boréale-familie op deze console: elk voegt zich hier toe bij het starten. A op een ervan opent het.",
-        "this_app": "Deze app",
-        "open_manual": "Open {} via het homebrewmenu."
+        "open_manual": "Open {} via het homebrewmenu.",
+        "others": "Andere Boréale-homebrews"
     },
     "homebrew": {
         "no_server": "Koppel eerst een server (Catalogus) om de homebrew ervan te zien.",
@@ -1028,7 +1007,7 @@
         "downgraded": "{} heeft het al, maar je had deze console met een certificaat vastgezet en nu antwoordt die zonder versleuteling. Misschien doet een ander apparaat zich ervoor uit.",
         "unprotected": "{} heeft het al, maar de verbinding is niet versleuteld: niets bewijst welke console het is.",
         "no_uid": "De console zegt niet wie die is en kan dus niet worden vastgezet.",
-        "compare": "Vergelijk de vingerafdruk met die op de andere console, in Voorkeuren › Downloads.",
+        "compare": "Vergelijk de vingerafdruk met die op de andere console, in Verbindingen › Uitwisseling met andere consoles.",
         "fallback": "Als je weigert, komt het bestand van de server.",
         "key_now": "Nu getoonde vingerafdruk",
         "key_before": "Vastgezette vingerafdruk",
@@ -1120,5 +1099,75 @@
         "update_short": "Bijwerken",
         "complete_short": "Aanvullen",
         "on_its_way": "Onderweg"
+    },
+    "connections": {
+        "games": "Game-informatie",
+        "broker": "Verbinding met de broker",
+        "home_assistant": "Home Assistant"
+    },
+    "help": {
+        "places": {
+            "what": "Start en Voorkeuren blijven altijd staan. Een verborgen onderdeel behoudt zijn instellingen en een melding die het opent, toont het toch."
+        },
+        "connections": {
+            "what": "Hoeveel delen van een pakket tegelijk van je server worden opgehaald.",
+            "advice": "4 past bij de meeste servers. Probeer er meer als de server ver weg staat of traag antwoordt, en 1 als hij meerdere verzoeken slecht aankan.",
+            "limits": "Geopend vanuit het album (appletmodus) gebruikt Pulka er hoogstens 2: de console laat dan weinig geheugen over."
+        },
+        "prefetch": {
+            "what": "Terwijl een pakket wordt geïnstalleerd, worden de volgende al gedownload: de wachtrij is eerder klaar.",
+            "limits": "Ze wachten op de SD-kaart: elk pakket neemt tot de installatie twee keer zijn grootte in. Wat niet past, wordt niet vooraf gedownload."
+        },
+        "saves_before_update": {
+            "what": "Voordat een update wordt geïnstalleerd, worden de savegames van die game voor elke gebruiker van de console naar de SD-kaart gekopieerd.",
+            "limits": "De laatste 3 kopieën van elke gebruiker worden bewaard."
+        },
+        "sd_launcher": {
+            "what": "Een NUP-pakket wordt niet geïnstalleerd: een launcher die je op de SD-kaart hebt gezet, start het. Staat dit aan, dan biedt de Catalogus deze pakketten aan en zet Pulka ze in de map hieronder.",
+            "limits": "Pulka bevat geen launcher."
+        },
+        "deposit": {
+            "what": "Waar de NUP-pakketten op de SD-kaart komen. Kies de map die je launcher leest.",
+            "limits": "Games die er al staan, blijven waar ze zijn."
+        },
+        "nup_split": {
+            "what": "Een FAT32-kaart kan geen bestand van 4 GB of meer bevatten. Een groter pakket wordt dan in delen geschreven, die de launchers als één bestand lezen.",
+            "advice": "Houd de automatische keuze aan: Pulka kijkt welk soort kaart het is."
+        },
+        "compression": {
+            "what": "Voegt een regel toe aan het menu van een game op het opslagscherm, om de geïnstalleerde game kleiner opnieuw op te bouwen. Hij blijft speelbaar.",
+            "limits": "Experimenteel. Alleen voor games op de SD-kaart en op een console met handtekeningpatches (sys-patch)."
+        },
+        "share_files": {
+            "what": "De homebrews die deze console van je server kreeg, worden aangeboden aan de andere consoles in je netwerk. Die kunnen ze dan hier halen in plaats van ze opnieuw te downloaden.",
+            "limits": "Nooit je games, en alleen aan consoles die met dezelfde server verbonden zijn. Uitgeschakeld antwoordt deze console niemand."
+        },
+        "nlib_api": {
+            "what": "Nlib API is een openbare dienst op internet. Pulka vraagt er de pictogrammen op die je servers en de titeldatabase niet hebben, en de pagina's van de games: beschrijving, banner, schermafbeeldingen.",
+            "limits": "Die ontvangt het IP-adres van de console en de id van de getoonde games."
+        },
+        "atlas": {
+            "what": "De ranglijsten, de suggesties op Start, vergelijkbare games en de scores van de pers komen uit Atlas, de open gamegegevens van Boréale.",
+            "practice": "Eén keer per dag worden bestanden gelezen die voor iedereen gelijk zijn: over je games wordt niets gezegd. Uitgeschakeld gebruikt Pulka de meegeleverde en wordt geen afbeelding opgevraagd."
+        },
+        "atlas_pictures": {
+            "what": "De brede afbeelding van een gamepagina en sommige covers, als niets anders er een heeft. Ze komen van IGDB, via wsrv.nl, een afbeeldingendienst in de Europese Unie."
+        },
+        "link_publish": {
+            "what": "De downloads en de vrije ruimte van deze console verschijnen in Home Assistant. Ze gaan daarheen via de Boréale-agent en daarna je broker.",
+            "practice": "Uitgeschakeld vertelt Pulka de agent niets. Voor de andere homebrews verandert er niets."
+        },
+        "link_agent": {
+            "what": "De status van Pulka komt in Home Assistant via de Boréale-agent, die nog niet op deze console staat. Pulka heeft een kopie: deze regel opent het scherm dat hem installeert."
+        },
+        "tabs": {
+            "what": "Start en Voorkeuren blijven altijd staan. Een verborgen tabblad behoudt zijn instellingen en een melding die het opent, toont het tot de volgende start."
+        },
+        "screen_off": {
+            "what": "Tijdens het downloaden, om de batterij en het OLED-scherm te sparen. Een knop of aanraking zet het weer aan; de downloads gaan door."
+        },
+        "backups": {
+            "what": "Versleuteld op deze console voordat hij vertrekt: de server kan hem niet lezen. Als je akkoord gaat, verstuurt Pulka er hooguit één per dag, als er iets veranderd is. Nooit erin: je servers en hun toegang."
+        }
     }
 }

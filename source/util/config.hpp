@@ -31,7 +31,7 @@ struct Config : kit_settings::Settings
     bool dev_mode = false;             // an earlier build's developer mode, not handed over yet (source/main.cpp); app::dev_mode() is the answer
     bool cpu_boost = true;             // Developer › CPU boost while installing (aurore::CpuBoostGuard)
     std::string start_tab = "home";   // tab shown at start-up (main.xml order: START_TABS)
-    std::vector<std::string> hidden_tabs;   // sidebar tabs the user hid (Preferences › Tabs in the sidebar): ids of HIDEABLE_TABS
+    std::vector<std::string> hidden_tabs;   // sidebar tabs the user hid (Preferences › Sidebar, or Sections shown under a look without one): ids of HIDEABLE_TABS
     bool intro = true;                 // the loading screen stays 0.8 s at start-up (activity/loading_activity.hpp)
     bool redraw_on_demand = true;      // the screen is drawn when something changed (and once a second), not every frame (main.cpp)
     std::string home_chart;                    // the chart Home shows, the last one looked at (action/charts_flow): its source ("atlas", a server's id), "/" and its word; "": the first
@@ -87,15 +87,15 @@ inline constexpr const auto& TEXT_SIZES = ui::TEXT_SIZES;
 // What effects may be: the default first.
 inline constexpr const auto& EFFECTS = ui::EFFECTS;
 // What start_tab may be, in the sidebar's order.
-constexpr const char* START_TABS[] = { "home", "library", "catalogue", "preferences", "about" };
+constexpr const char* START_TABS[] = { "home", "library", "catalogue", "connections", "preferences", "about" };
 // The tabs the sidebar may hide: all but Home (where the app opens) and
 // Preferences (where they come back).
-constexpr const char* HIDEABLE_TABS[] = { "library", "catalogue", "downloads", "about" };
-// What Preferences › Logs offers for the reports and crash files kept.
+constexpr const char* HIDEABLE_TABS[] = { "library", "catalogue", "downloads", "connections", "about" };
+// What Help and about › Logs and reports offers for the reports and crash files kept.
 constexpr int LOGS_KEEP[]      = { 0, 5, 10, 20, 50 };
 constexpr int LOGS_KEEP_DAYS[] = { 0, 7, 30, 90, 365 };
 constexpr int LOGS_KEEP_MB[]   = { 0, 1, 5, 20 };
-// What Preferences › Logs offers for the journal's rotation: the size a file
+// What Help and about › Logs and reports offers for the journal's rotation: the size a file
 // is cut at (KB, boreale-link's 256-2048) and the older files kept (1-10).
 // What log_level may be, weakest threshold last (Debug and Verbose with developer mode).
 constexpr const char* LOG_LEVELS[] = { "error", "warn", "info", "debug", "verbose" };

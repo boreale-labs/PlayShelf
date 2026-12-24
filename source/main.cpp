@@ -70,6 +70,7 @@
 #include "activity/insight_notices.hpp"
 #include "tab/about_tab.hpp"
 #include "tab/catalogue_tab.hpp"
+#include "tab/connections_tab.hpp"
 #include "tab/downloads_tab.hpp"
 #include "tab/home_tab.hpp"
 #include "tab/library_tab.hpp"
@@ -279,7 +280,7 @@ void show_first(aurore::Activity* first)
     // the frames drawn and skipped and say which mode ran, so they no longer
     // switch it off.
     aurore::Application::setRedrawOnDemand(config::get().redraw_on_demand);
-    log_prune_flow::run();  // the reports and crashes past the limits of About › Help & diagnostics
+    log_prune_flow::run();  // the reports and crashes past the limits of Help and about › Logs and reports
     mark_step(StartupStep_FirstScreen, "FirstScreen");
     rollback_flow::started();   // this build starts: nothing to go back from
     server_backup_flow::start();   // Pulka's own backup of the day, on the server the user agreed to
@@ -357,6 +358,7 @@ void register_views()
     aurore::Application::registerXMLView("LibraryTab",      LibraryTab::create);
     aurore::Application::registerXMLView("CatalogueTab",    CatalogueTab::create);
     aurore::Application::registerXMLView("DownloadsTab",    DownloadsTab::create);
+    aurore::Application::registerXMLView("ConnectionsTab",  ConnectionsTab::create);
     aurore::Application::registerXMLView("PreferencesTab",  PreferencesTab::create);
     aurore::Application::registerXMLView("AboutTab",        AboutTab::create);
 
@@ -547,7 +549,7 @@ int main(int argc, char* argv[])
     // has read it (Aurore's Cadran, in Application::init()).
     config::load();
     follow_developer_mode();   // before the journal's level: Debug and Verbose are developer levels
-    log_prefs_flow::apply();   // the journal's level and rotation (Preferences › Logs), for the app, the kit and the link
+    log_prefs_flow::apply();   // the journal's level and rotation (Help and about › Logs and reports), for the app, the kit and the link
     platform_report::log_startup();   // the system, model and firmware, and what this platform lets the app do (kit core/capabilities)
     app_rename::log(renamed);   // what was done at the top, said now that the journal takes lines
     log_lines(tidied);
@@ -568,7 +570,7 @@ int main(int argc, char* argv[])
         klog::debug("config", "controller: light {}, haptics {}; console kept awake while running {}", c.controller_led, c.haptics,
                     c.keep_awake);
     }
-    // The kit's controller light (Preferences › Controller light) reads its setting here;
+    // The kit's controller light (Preferences › Controllers and sleep) reads its setting here;
     // "keep the console awake" holds the sleep off for as long as the app runs when on.
     led_flow::install();
     keep_awake::set_always(config::get().keep_awake);
@@ -621,7 +623,7 @@ int main(int argc, char* argv[])
     // own (the games with something to get): the others show theirs.
     notices::start({ .rules = notice_rules::table(),
                      .tabs  = { { tabs::library, "library" }, { tabs::catalogue, "catalogue" },
-                                { tabs::downloads, "downloads" }, { tabs::about, "about" } },
+                                { tabs::downloads, "downloads" }, { tabs::connections, "connections" }, { tabs::about, "about" } },
                      .kind_shown = nullptr,   // every kind is shown
                      .may_ignore = nullptr,   // nothing to ask before one is ignored
                      // In another language: Pulka's own entries said again.

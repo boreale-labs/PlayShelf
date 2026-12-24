@@ -59,7 +59,7 @@
     "tour_game": "De pagina van een game: de basisgame, de updates en de add-ons, elk om te installeren.",
     "tour_download": "Alles installeren: de pakketten gaan naar de downloads en worden na elkaar geïnstalleerd.",
     "tour_downloads": "Downloads: de wachtrij, de tijdlijn van elke game en hoe de pakketten worden opgehaald.",
-    "tour_preferences": "Voorkeuren: de taal, het thema en de titeldatabase.",
+    "tour_preferences": "Voorkeuren: de taal, het thema, de tekstgrootte en de downloads, elk op een kort scherm.",
     "tour_play": "Start: de gekozen game vult de lucht. Omhoog en omlaag wisselen van lijst: laatst gespeeld, voor vanavond, voor jou.",
     "tour_page": "De pagina van een game: wie kan spelen, in welke talen en hoeveel ruimte hij inneemt. Vink aan wat je wilt installeren.",
     "tour_sled": "Downloads: de slee gaat langs de oever naarmate de game binnenkomt, tot aan de hut.",
@@ -88,8 +88,9 @@
         "": "Start",
         "library": "Bibliotheek",
         "catalogue": "Catalogus",
+        "connections": "Verbindingen",
         "preferences": "Voorkeuren",
-        "about": "Info"
+        "about": "Hulp en info"
       }
     },
     "look": {

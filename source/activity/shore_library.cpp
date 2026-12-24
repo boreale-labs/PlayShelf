@@ -176,7 +176,7 @@ void ShoreLibrary::present()
                 }));
             }) });
     } else {
-        offered.push_back({ "clear", "close", "pulka/filters/clear"_i18n, ui::guarded(this->alive, [this]() {
+        offered.push_back({ "clear", "restore", "pulka/filters/clear"_i18n, ui::guarded(this->alive, [this]() {
             klog::info("library", "shore: filters cleared");
             choice().filter = {};
             choice().to_get = false;

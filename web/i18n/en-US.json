@@ -59,7 +59,7 @@
     "tour_game": "A game's sheet: its base game, its updates and add-ons, each one to install.",
     "tour_download": "Install everything: its packages go to the downloads and are installed one after the other.",
     "tour_downloads": "Downloads: the queue, each game's timeline, and how the packages are fetched.",
-    "tour_preferences": "Preferences: the language, the theme and the title database.",
+    "tour_preferences": "Preferences: the language, the theme, the text size and the downloads, a short screen each.",
     "tour_play": "Home: the game chosen fills the sky. Up and down change the list: played lately, for tonight, for you.",
     "tour_page": "A game's page: who can play it, in which languages, and the room it takes. Tick what to install.",
     "tour_sled": "Downloads: the sledge goes along the shore as far as the game has come, up to the cabin.",
@@ -88,8 +88,9 @@
         "": "Home",
         "library": "Library",
         "catalogue": "Catalogue",
+        "connections": "Connections",
         "preferences": "Preferences",
-        "about": "About"
+        "about": "Help and about"
       }
     },
     "look": {

@@ -6,19 +6,17 @@
     "tabs": {
         "home": "Accueil",
         "preferences": "Préférences",
-        "about": "À propos",
+        "about": "Aide et à propos",
         "library": "Bibliothèque",
         "catalogue": "Catalogue",
         "downloads": "Téléchargements",
-        "homebrew": "Homebrews"
+        "homebrew": "Homebrews",
+        "connections": "Connexions"
     },
     "hints": {
         "refresh": "Actualiser",
         "exit_again": "Appuyez de nouveau sur B pour quitter",
         "exit_downloads": "Appuyez de nouveau sur B pour quitter : les téléchargements seront mis en pause"
-    },
-    "common": {
-        "no_limit": "Pas de limite"
     },
     "library": {
         "empty_title": "Pas encore de serveur de bibliothèque",
@@ -291,14 +289,6 @@
         "start_tab": "Ouvrir sur"
     },
     "tools": {
-        "logs_keep": "Rapports conservés",
-        "logs_keep_all": "Tous",
-        "logs_keep_n": "Les {} plus récents",
-        "logs_keep_days": "Supprimer les rapports après",
-        "logs_days_never": "Jamais",
-        "logs_days_n": "{} jours",
-        "logs_keep_mb": "Place pour les rapports",
-        "logs_note": "S'applique aux rapports de diagnostic, aux fichiers de plantage, aux journaux de session et aux liens des rapports envoyés en ligne dans {}, chacun de son côté, au démarrage et quand une limite change. Le plus récent est toujours gardé.",
         "start_tab": "Ouvrir sur",
         "mode": "Mode de lancement",
         "mode_app": "Application (mémoire complète)",
@@ -313,19 +303,13 @@
         "whats_new_close": "Continuer",
         "credit_base": "Construit sur",
         "version_newer": "{} ({} disponible)",
-        "boreale": "Homebrews Boréale"
+        "newer": "{} disponible"
     },
     "prefs": {
         "section_tabs": "Onglets de la barre latérale",
-        "tabs_note": "Accueil et Préférences restent toujours. Un onglet masqué garde ses réglages, et une notification qui en ouvre un l'affiche jusqu'au prochain démarrage.",
         "link_publish": "Publier l'état de Pulka (agent Boréale)",
         "agent_ntp": "Serveur de temps",
-        "effects_values": {
-            "full": "Toujours complets",
-            "auto": "Automatique : complets sur la TV",
-            "reduced": "Mouvements réduits"
-        },
-        "section_logs": "Journaux"
+        "places": "Rubriques affichées"
     },
     "update": {
         "title": "Mise à jour disponible"
@@ -346,7 +330,6 @@
     },
     "backup": {
         "title": "Sauvegardes chiffrées",
-        "note": "Chiffrée sur cette console avant de partir : le serveur ne peut pas la lire. Une fois votre accord donné, Pulka en envoie une par jour au plus, quand quelque chose a changé. Jamais dedans : vos serveurs et leurs accès.",
         "what": "réglages, liste de souhaits et jeux à ne plus suggérer",
         "newer": "Cette sauvegarde vient d'une version plus récente de Pulka. Mettez Pulka à jour pour la restaurer. Rien n'a été changé.",
         "newer_files": "Des fichiers de cette console viennent d'une version plus récente de Pulka. Mettez d'abord Pulka à jour.",
@@ -485,7 +468,6 @@
         "screen_off": "Éteindre l'écran",
         "screen_off_never": "Jamais",
         "screen_off_minutes": "Après {} minutes sans toucher",
-        "screen_off_note": "Pendant les téléchargements, pour ménager la batterie et l'écran OLED. Un bouton ou un toucher le rallume ; les téléchargements continuent.",
         "screen_off_warning": "L'écran va s'éteindre dans 10 secondes. Appuyez sur un bouton pour le garder allumé.",
         "connections": "Connexions par téléchargement",
         "connections_one": "Une requête à la fois",
@@ -495,7 +477,6 @@
         "prefetch_off": "Non",
         "prefetch_one": "Le paquet suivant",
         "prefetch_many": "Les {} paquets suivants",
-        "prefetch_note": "Pendant qu'un paquet s'installe, sur la carte SD : chacun y prend deux fois sa taille jusqu'à son installation",
         "ahead": "téléchargé à l'avance à {} %",
         "ahead_done": "téléchargé à l'avance",
         "summary_running": "{} à installer · {} %",
@@ -561,7 +542,6 @@
         "share_failed": "N'a pas pu démarrer"
     },
     "titledb": {
-        "section": "Base de titres",
         "row": "Noms et icônes",
         "none": "Pas téléchargée",
         "reading": "Lecture…",
@@ -924,9 +904,8 @@
         "none": "Aucun"
     },
     "boreale": {
-        "intro": "Les homebrews de la famille Boréale installés sur cette console : chacun s'ajoute ici à son démarrage. A sur l'un d'eux l'ouvre.",
-        "this_app": "Cette app",
-        "open_manual": "Ouvrez {} depuis le menu des homebrews."
+        "open_manual": "Ouvrez {} depuis le menu des homebrews.",
+        "others": "Autres homebrews Boréale"
     },
     "homebrew": {
         "no_server": "Associez d'abord un serveur (Catalogue) pour voir ses homebrews.",
@@ -1028,7 +1007,7 @@
         "downgraded": "{} l'a déjà, mais vous l'aviez épinglée avec un certificat et elle répond maintenant sans chiffrement. Un autre appareil se fait peut-être passer pour elle.",
         "unprotected": "{} l'a déjà, mais sa connexion n'est pas chiffrée : rien ne prouve de quelle console il s'agit.",
         "no_uid": "Elle ne dit pas qui elle est : impossible de l'épingler.",
-        "compare": "Comparez l'empreinte avec celle que l'autre console affiche dans Préférences › Téléchargements.",
+        "compare": "Comparez l'empreinte avec celle que l'autre console affiche dans Connexions › Échange avec d'autres consoles.",
         "fallback": "Si vous refusez, le fichier vient du serveur.",
         "key_now": "Empreinte montrée maintenant",
         "key_before": "Empreinte épinglée",
@@ -1120,5 +1099,75 @@
         "update_short": "Mettre à jour",
         "complete_short": "Compléter",
         "on_its_way": "En route"
+    },
+    "connections": {
+        "games": "Informations sur les jeux",
+        "broker": "Connexion au broker",
+        "home_assistant": "Home Assistant"
+    },
+    "help": {
+        "places": {
+            "what": "Accueil et Préférences restent toujours. Une rubrique masquée garde ses réglages, et une notification qui en ouvre une l'affiche quand même."
+        },
+        "connections": {
+            "what": "Le nombre de morceaux d'un paquet demandés en même temps à votre serveur.",
+            "advice": "4 convient à la plupart des serveurs. Essayez plus si le serveur est loin ou lent à répondre, et 1 s'il supporte mal plusieurs demandes.",
+            "limits": "Ouvert depuis l'album (mode applet), Pulka en utilise 2 au plus : la console lui laisse peu de mémoire."
+        },
+        "prefetch": {
+            "what": "Pendant qu'un paquet s'installe, les suivants se téléchargent déjà : la file se termine plus tôt.",
+            "limits": "Ils attendent sur la carte SD : chacun prend deux fois sa taille jusqu'à son installation. Celui qui n'a pas la place n'est pas téléchargé à l'avance."
+        },
+        "saves_before_update": {
+            "what": "Avant d'installer une mise à jour, les sauvegardes de ce jeu sont copiées sur la carte SD, pour chaque utilisateur de la console.",
+            "limits": "Les 3 dernières copies de chaque utilisateur sont gardées."
+        },
+        "sd_launcher": {
+            "what": "Un paquet NUP ne s'installe pas : un launcher que vous avez mis sur la carte SD le lance. Activé, le Catalogue propose ces paquets et Pulka les dépose dans le dossier indiqué en dessous.",
+            "limits": "Pulka ne fournit pas de launcher."
+        },
+        "deposit": {
+            "what": "L'endroit où vont les paquets NUP sur la carte SD. Choisissez le dossier que lit votre launcher.",
+            "limits": "Les jeux déjà déposés restent où ils sont."
+        },
+        "nup_split": {
+            "what": "Une carte FAT32 n'accepte pas de fichier de 4 Go ou plus. Un paquet plus gros est alors écrit en plusieurs parties, que les launchers lisent comme un seul fichier.",
+            "advice": "Gardez le choix automatique : Pulka vérifie de quel type est la carte."
+        },
+        "compression": {
+            "what": "Ajoute une ligne au menu d'un jeu, dans l'écran du stockage, pour reconstruire le jeu installé en plus petit. Il reste jouable.",
+            "limits": "Expérimental. Seulement pour les jeux de la carte SD, et sur une console qui a les patchs de signature (sys-patch)."
+        },
+        "share_files": {
+            "what": "Les homebrews que cette console a reçus de votre serveur sont proposés aux autres consoles de votre réseau, qui peuvent alors les prendre ici au lieu de les télécharger à nouveau.",
+            "limits": "Jamais vos jeux, et seulement aux consoles connectées au même serveur. Désactivé, cette console ne répond à personne."
+        },
+        "nlib_api": {
+            "what": "Nlib API est un service public sur Internet. Pulka lui demande les icônes que vos serveurs et la base de titres n'ont pas, et la page des jeux : description, bannière, captures.",
+            "limits": "Il reçoit l'adresse IP de la console et l'identifiant des jeux affichés."
+        },
+        "atlas": {
+            "what": "Les classements, les suggestions de l'Accueil, les jeux semblables et les notes de la presse viennent d'Atlas, les données ouvertes de Boréale sur les jeux.",
+            "practice": "Les mêmes fichiers pour tous sont lus une fois par jour : rien n'est dit de vos jeux. Désactivé, ceux livrés avec Pulka servent, et aucune image n'est demandée."
+        },
+        "atlas_pictures": {
+            "what": "La grande image de la page d'un jeu, et certaines jaquettes, quand rien d'autre n'en a. Elles viennent d'IGDB, en passant par wsrv.nl, un service d'images de l'Union européenne."
+        },
+        "link_publish": {
+            "what": "Les téléchargements et l'espace libre de cette console s'affichent dans Home Assistant. Ils y vont par l'agent Boréale, puis par votre broker.",
+            "practice": "Désactivé, Pulka ne dit rien à l'agent. Les autres homebrews ne changent pas."
+        },
+        "link_agent": {
+            "what": "L'état de Pulka arrive dans Home Assistant par l'agent Boréale, qui n'est pas encore sur cette console. Pulka en a une copie : cette ligne ouvre l'écran qui l'installe."
+        },
+        "tabs": {
+            "what": "Accueil et Préférences restent toujours. Un onglet masqué garde ses réglages, et une notification qui en ouvre un l'affiche jusqu'au prochain démarrage."
+        },
+        "screen_off": {
+            "what": "Pendant les téléchargements, pour ménager la batterie et l'écran OLED. Un bouton ou un toucher le rallume ; les téléchargements continuent."
+        },
+        "backups": {
+            "what": "Chiffrée sur cette console avant de partir : le serveur ne peut pas la lire. Une fois votre accord donné, Pulka en envoie une par jour au plus, quand quelque chose a changé. Jamais dedans : vos serveurs et leurs accès."
+        }
     }
 }

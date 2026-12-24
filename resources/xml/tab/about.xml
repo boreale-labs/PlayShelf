@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- About: the installed Pulka and help with it. Everything is built by
-     AboutTab into one column, in boreale-kit's order: its card (the mark, the
-     name, the version and its tagline: Ⓐ opens every version's release notes,
-     seven presses of Ⓨ turn the developer tools on), the updates (checking
-     now, every day, how, sphaira's menu), Help (Help & diagnostics, Developer
-     once on), the Boréale family, the credits and the licence in one dialog,
-     how to support it (QR codes of the funding links, Ⓐ shows one larger), and
-     "Made in France". -->
+<!-- Help and about: the hero, then a line each for the updates, the help, the
+     logs, the developer tools, the credits and the support, built by AboutTab
+     (in code). -->
 
 <aurore:Box
     width="auto"
@@ -19,7 +14,6 @@
         grow="1.0">
 
         <aurore:Box
-            id="ab_column"
             width="auto"
             height="auto"
             axis="column"
@@ -27,7 +21,9 @@
             paddingLeft="@style/aurore/tab_frame/content_padding_sides"
             paddingRight="@style/aurore/tab_frame/content_padding_sides"
             paddingTop="@style/aurore/tab_frame/content_padding_top_bottom"
-            paddingBottom="@style/aurore/tab_frame/content_padding_top_bottom"/>
+            paddingBottom="@style/aurore/tab_frame/content_padding_top_bottom">
+
+        </aurore:Box>
 
     </ScrollView>
 
