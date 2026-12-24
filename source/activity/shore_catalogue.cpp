@@ -1,0 +1,439 @@
+// Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "activity/shore_catalogue.hpp"
+
+#include <algorithm>
+#include <format>
+#include <set>
+#include <utility>
+
+#include <aurore/cadran/ui/guarded.hpp>
+
+#include "action/charts_flow.hpp"
+#include "action/game_page.hpp"
+#include "action/library_flow.hpp"
+#include "action/nlib_flow.hpp"
+#include "activity/charts_activity.hpp"
+#include "lantern_kit/servers.hpp"
+#include "library/titles.hpp"
+#include "tab/filter_sheet.hpp"
+#include "tab/server_menu.hpp"
+#include "tab/shelf_choice.hpp"
+#include "ui/ui.hpp"
+#include "util/klog.hpp"
+#include "util/perf.hpp"
+
+using namespace aurore::literals;
+
+namespace
+{
+constexpr size_t SHELF_MAX = 12;   // covers a shelf, "See all" after them
+constexpr size_t FACTS = 40;       // games whose facts are asked at a time
+
+uint64_t s_game = 0;   // the one last under the focus
+
+shelf_choice::Catalogue& choice()
+{
+    return shelf_choice::catalogue();
+}
+
+using State = library::Filter::State;
+
+bool needs_facts()
+{
+    return filter_sheet::needs_facts(choice().filter) || choice().order == shelf_choice::SHELVES ||
+           shelf_choice::sort_of(choice().order) == library::Sort::Publisher;
+}
+
+std::string filter_key(const library::Filter& f)
+{
+    return std::format("{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}", f.genre, f.publisher, f.language, f.series, f.studio, f.mode, f.theme, f.players,
+                       std::to_underlying(f.state), f.hide_demos);
+}
+}   // namespace
+
+ShoreCatalogue::ShoreCatalogue(shore_parts::Home, horizon_scene::Canvas& laid, horizon_scene::Scene&) : ShoreShelf(laid, s_game)
+{
+    this->set_keys("pulka/library/search"_i18n);
+    this->nlib_listener = nlib_flow::listen(ui::guarded(this->alive, [this]() { this->facts_came(); }));
+    this->refresh();
+}
+
+ShoreCatalogue::~ShoreCatalogue()
+{
+    nlib_flow::unlisten(this->nlib_listener);
+}
+
+const lantern_kit::Server* ShoreCatalogue::alone() const
+{
+    if (const lantern_kit::Server* s = lantern_kit::find_server(this->servers, choice().server_id)) return s;
+    return this->servers.size() == 1 ? &this->servers.front() : nullptr;
+}
+
+bool ShoreCatalogue::sections() const
+{
+    return this->alone() && this->read_ones.size() == 1 && this->read_ones.front()->fetch.catalog.sections.size() > 1;
+}
+
+// ---- Read
+
+void ShoreCatalogue::refresh()
+{
+    this->servers = lantern_kit::load_servers();
+    this->read_servers();
+    std::string now = this->state_key();
+    if (now == this->key && installed_flow::games() == this->games) return;
+    this->key = std::move(now);
+    this->read();
+    this->present();
+}
+
+void ShoreCatalogue::again()
+{
+    this->key.clear();
+    this->refresh();
+}
+
+void ShoreCatalogue::read_servers()
+{
+    const lantern_kit::Server* one = this->alone();
+    this->read_ones.clear();
+    const lantern_kit::Server* next = nullptr;
+    for (const lantern_kit::Server& s : this->servers) {
+        if (one && s.id != one->id) continue;
+        if (auto data = library_flow::loaded(s.id)) this->read_ones.push_back(std::move(data));
+        else if (!next && !this->why.contains(s.id)) next = &s;
+    }
+    if (!next || this->asked) return;
+    // A read already running (the start's) may be another server's: this one's is asked after it
+    this->asked = true;
+    const std::string id = next->id, running = library_flow::reading();
+    klog::debug("catalogue", "shore: a catalogue asked, {}", running.empty() ? "now" : running == id ? "being read already" : "after another one's");
+    library_flow::load(*next, ui::guarded(this->alive, [this, id, joined = !running.empty() && running != id](const Loaded& l, const std::string& reason) {
+        this->asked = false;
+        if (!l && !joined) {
+            klog::warn("catalogue", "catalogue not loaded: {}", reason.empty() ? "not trusted" : reason);
+            this->why[id] = reason.empty() ? "pulka/library/not_trusted"_i18n : reason;
+        }
+        insights::refresh();
+        this->refresh();
+    }), one ? library_flow::Ask::Always : library_flow::Ask::Once);
+}
+
+std::string ShoreCatalogue::state_key() const
+{
+    const shelf_choice::Catalogue& c = choice();
+    std::string out = std::format("{} {} {} {} {} {}|{}\n{}\n{}\n{}\n{}|", this->servers.size(), this->asked, c.homebrew, c.homebrew_order, c.order,
+                                  (const void*)library_flow::installed().get(), c.server_id, c.query, c.section, c.open_homebrew, filter_key(c.filter));
+    for (const Loaded& l : this->read_ones) out += std::format("{},", (const void*)l.get());
+    for (const auto& [id, reason] : this->why) out += id + reason;
+    return out;
+}
+
+void ShoreCatalogue::read()
+{
+    perf::Timed timed("Games list");   // the diagnostic report's timings
+    this->read_console();
+    this->all.clear();
+    this->titles.clear();
+    const auto         installed = library_flow::installed();
+    std::set<uint64_t> seen;
+    for (const Loaded& l : this->read_ones)
+        for (size_t i = 0; i < l->titles.size(); i++) {
+            const library::Title& t = l->titles[i];
+            if (t.id && !seen.insert(t.id).second) continue;   // an earlier server's
+            Entry e;
+            e.id = t.id;
+            e.found = { l, i };
+            e.own = this->own_of(t.id);
+            e.state = library::state_of(t, l->fetch.catalog, *installed);
+            e.name = t.name;
+            e.size = t.size;
+            this->all.push_back(std::move(e));
+            this->titles.push_back(t);
+        }
+    klog::debug("catalogue", "shore: {} game(s) of {} catalogue(s)", this->all.size(), this->read_ones.size());
+}
+
+std::vector<size_t> ShoreCatalogue::select() const
+{
+    const shelf_choice::Catalogue& c = choice();
+    library::Selection             by = filter_sheet::selection(c.filter, nullptr, library_flow::installed());
+    by.state = [this](const library::Title& t) { return this->all[(size_t)(&t - this->titles.data())].state; };
+    return library::select_titles(this->titles, c.query, shelf_choice::sort_of(c.order), this->sections() ? c.section : "", by);
+}
+
+// ---- Shown
+
+void ShoreCatalogue::present()
+{
+    shelf_choice::Catalogue& c = choice();
+    if (c.homebrew && !this->servers.empty()) {
+        const lantern_kit::Server* one = this->alone();
+        this->show_homebrew(one ? one : &this->servers.front(), c.query, false, (HomebrewPanel::Order)c.homebrew_order);
+        if (!c.open_homebrew.empty()) this->homebrew->open(std::exchange(c.open_homebrew, ""));
+        return;
+    }
+    std::vector<size_t> kept = this->select();
+    if (needs_facts()) {
+        std::vector<uint64_t> unknown;
+        for (const Entry& e : this->all)
+            if (e.id && nlib_flow::waiting(e.id) && unknown.size() < FACTS) unknown.push_back(e.id);
+        nlib_flow::enrich(unknown);
+    }
+    if (c.order == shelf_choice::SHELVES && !kept.empty()) return this->show_shelves(kept);
+
+    std::string      reason = "pulka/shore/none_kept"_i18n;
+    std::vector<Way> offered;
+    if (this->servers.empty()) {
+        reason = "pulka/shore/no_server"_i18n;
+        const auto saved = ui::guarded(this->alive, [this](const std::string& id) { this->server_saved(id); });
+        offered.push_back({ "add_server", "server", "pulka/library/add_server"_i18n, [saved]() { library_flow::add(saved); } });
+        offered.push_back({ "discover", "search", "pulka/library/discover"_i18n, [saved]() { library_flow::discover(saved); } });
+    } else if (this->all.empty()) {
+        if (this->asked || library_flow::loading()) reason = "pulka/library/loading"_i18n;
+        else if (!this->why.empty()) {
+            const auto one = this->alone() ? this->why.find(this->alone()->id) : this->why.begin();
+            reason = aurore::getStr("pulka/library/failed", (one == this->why.end() ? this->why.begin() : one)->second);
+            offered.push_back({ "again", "refresh", "pulka/library/reload"_i18n, ui::guarded(this->alive, [this]() { this->reload(); }) });
+        }
+    }
+    this->show(std::move(kept), false, reason, std::move(offered));
+}
+
+void ShoreCatalogue::show_shelves(const std::vector<size_t>& kept)
+{
+    // The games of each genre, on each of its genres' shelves, the fullest first; "Other", then those not known yet, last
+    std::map<std::string, std::vector<size_t>> by_genre;
+    std::vector<size_t>                        unknown;
+    for (const size_t i : kept) {
+        const library::Facts facts = nlib_flow::facts(this->all[i].id);
+        if (facts.categories.empty()) unknown.push_back(i);
+        for (const std::string& genre : facts.categories) by_genre[genre].push_back(i);
+    }
+    std::vector<std::pair<std::string, std::vector<size_t>>> sorted(by_genre.begin(), by_genre.end());
+    std::ranges::stable_sort(sorted, [](const auto& a, const auto& b) {
+        if ((a.first == "Other") != (b.first == "Other")) return b.first == "Other";
+        return a.second.size() > b.second.size();
+    });
+    if (!unknown.empty()) sorted.emplace_back("", std::move(unknown));
+    std::vector<Shelf> shelves;
+    for (auto& [genre, of] : sorted) {
+        Shelf shelf;
+        shelf.name = genre.empty() ? "pulka/library/shelf_unknown"_i18n : nlib_flow::genre_name(genre);
+        shelf.count = of.size();
+        if (of.size() > SHELF_MAX) {
+            of.resize(SHELF_MAX);
+            if (!genre.empty())
+                shelf.see_all = ui::guarded(this->alive, [this, genre]() {
+                    klog::info("catalogue", "A: whole genre \"{}\" opened", genre);
+                    choice().filter.genre = genre;
+                    choice().order = 0;
+                    this->refresh();
+                });
+        }
+        shelf.games = std::move(of);
+        shelves.push_back(std::move(shelf));
+    }
+    this->ShoreShelf::show(std::move(shelves));
+    this->shown = kept;
+}
+
+void ShoreCatalogue::make_chips()
+{
+    if (this->servers.empty()) return;
+    shelf_choice::Catalogue& c = choice();
+    const bool               missing = c.filter.state == State::Missing;
+    const auto pick = [this](bool others, State state) {
+        return [this, others, state]() {
+            choice().homebrew = others;
+            choice().filter.state = state;
+            this->refresh();
+        };
+    };
+    const lantern_kit::Server* one = this->alone();
+    this->chip("server", "server", one ? one->name : "pulka/shore/every_server"_i18n, false, [this]() { this->server_menu(); });
+    // What is chosen is said first, and changed from there
+    if (!c.query.empty()) this->chip("query", "search", c.query, true, [this]() { this->search(); });
+    if (!c.homebrew && this->sections() && !c.section.empty())
+        for (const library::Section& section : this->read_ones.front()->fetch.catalog.sections)
+            if (section.id == c.section) this->chip("section", "folder", charts_flow::section_text(section), true, [this]() { this->pick_section(); });
+    library::Filter finer = c.filter;
+    if (missing) finer.state = State::Any;
+    if (const std::string by = filter_sheet::summary(finer); !by.empty() && !c.homebrew)
+        this->chip("filter", "tools", by, true, [this]() { this->sort_and_filter(); });
+    const auto absent = std::ranges::count_if(this->all, [](const Entry& e) { return !e.state.base; });
+    this->chip("all", "", aurore::getStr("pulka/shore/chip_all", this->all.size()), !c.homebrew && !missing, pick(false, State::Any));
+    if (absent || missing) this->chip("missing", "", aurore::getStr("pulka/shore/chip_missing", absent), !c.homebrew && missing, pick(false, State::Missing));
+    this->chip("homebrew", "", "pulka/tabs/homebrew"_i18n, c.homebrew, pick(true, c.filter.state));
+    this->chip("more", "", "…", false, [this]() { this->open_menu(); });
+}
+
+std::string ShoreCatalogue::line_of(const Entry& e, const char** ink) const
+{
+    if (std::string lacking = lacks(e); !lacking.empty()) {
+        *ink = "cadran/amber";
+        return lacking;
+    }
+    if (e.state.base) {
+        *ink = "cadran/teal";
+        return "pulka/library/installed"_i18n;
+    }
+    const library::Title& t = e.found.title();
+    if (t.base < 0) return "pulka/library/no_base"_i18n;
+    std::string text = e.size ? library_flow::size_text(e.size) : "";
+    if (!t.dlcs.empty())
+        text += (text.empty() ? "" : " · ") + (t.dlcs.size() == 1 ? "pulka/library/dlc_count_one"_i18n : aurore::getStr("pulka/library/dlc_count", t.dlcs.size()));
+    return text;
+}
+
+void ShoreCatalogue::open_page(const Entry& e)
+{
+    klog::info("catalogue", "A: page of {:016X}", e.id);
+    // The console's page says it all too, from the first server that has the game
+    if (e.own && insights::found_of(e.id).data == e.found.data) game_page::open_console(e.id);
+    else game_page::open(e.found.data, e.found.index);
+}
+
+// ---- Chosen
+
+void ShoreCatalogue::search()
+{
+    if (this->servers.empty()) return;
+    ui::prompt_text("pulka/library/search"_i18n, choice().query, 64, ui::guarded(this->alive, [this](const std::string& query) {
+        klog::info("catalogue", "search set: {} char(s)", query.size());
+        choice().query = query;
+        this->refresh();
+    }));
+}
+
+void ShoreCatalogue::sort_and_filter()
+{
+    if (this->servers.empty()) return;
+    shelf_choice::Catalogue& c = choice();
+    if (c.homebrew) {
+        std::vector<std::string> names;
+        for (size_t i = 0; i < shelf_choice::HOMEBREW_ORDERS; i++) names.push_back(shelf_choice::homebrew_order_text(i));
+        ui::pick("pulka/library/sort"_i18n, names, (int)c.homebrew_order, ui::guarded(this->alive, [this](int i) {
+            klog::info("catalogue", "homebrew order {}", i);
+            choice().homebrew_order = (size_t)i;
+            this->refresh();
+        }));
+        return;
+    }
+    std::vector<uint64_t> ids;
+    for (const Entry& e : this->all)
+        if (e.id) ids.push_back(e.id);
+    filter_sheet::Order order;
+    const size_t        orders = this->sections() && !c.section.empty() ? shelf_choice::CATALOGUE_ORDERS : shelf_choice::IN_SECTION;
+    for (size_t i = 0; i < orders; i++) order.labels.push_back(shelf_choice::catalogue_order_text(i));
+    order.chosen = (int)std::min(c.order, orders - 1);
+    const auto changed = ui::guarded(this->alive, [this]() { this->refresh(); });
+    order.pick = [changed](int i) {
+        klog::info("catalogue", "order {} -> {}", choice().order, i);
+        choice().order = (size_t)i;
+        changed();
+    };
+    filter_sheet::open(&c.filter, std::move(ids), filter_sheet::States::Catalogue, std::move(order), changed);
+}
+
+void ShoreCatalogue::pick_section()
+{
+    std::vector<std::string> labels = { "pulka/library/section_all"_i18n }, ids = { "" };
+    int                      selected = 0;
+    for (const library::Section& section : this->read_ones.front()->fetch.catalog.sections) {
+        if (section.id == choice().section) selected = (int)ids.size();
+        labels.push_back(charts_flow::section_text(section));
+        ids.push_back(section.id);
+    }
+    ui::pick("pulka/library/section"_i18n, labels, selected, ui::guarded(this->alive, [this, ids](int i) {
+        klog::info("catalogue", "section {} chosen", i);
+        choice().choose_section(ids[(size_t)i]);
+        this->refresh();
+    }));
+}
+
+void ShoreCatalogue::open_menu()
+{
+    std::vector<ui::Choice> choices;
+    if (!choice().homebrew && this->sections())
+        choices.emplace_back("pulka/library/section"_i18n, ui::guarded(this->alive, [this]() { this->pick_section(); }), "folder");
+    if (!charts_flow::lists()->empty())
+        choices.emplace_back("pulka/charts/title"_i18n, []() {
+            klog::info("catalogue", "A: charts");
+            ChartsActivity::open();
+        }, "activity");
+    choices.emplace_back("pulka/library/reload"_i18n, ui::guarded(this->alive, [this]() { this->reload(); }), "refresh");
+    ui::pick_actions("pulka/tabs/catalogue"_i18n, choices);
+}
+
+void ShoreCatalogue::server_menu()
+{
+    const lantern_kit::Server* one = this->alone();
+    server_menu::Menu          menu;
+    menu.servers = this->servers;
+    menu.shown = one ? one->id : "";
+    menu.every = true;
+    // How it answers and what it has to say, once read; which ones did not answer
+    if (one) menu.about = one->name;
+    if (one && !this->read_ones.empty()) {
+        menu.data = this->read_ones.front();
+        const lantern_app::Fetched& f = menu.data->fetch;
+        menu.about += "\n" + aurore::getStr(f.on_lan ? "pulka/library/count_lan" : "pulka/library/count_wan", this->select().size(), menu.data->titles.size());
+        if (f.catalog.truncated) menu.about += "\n" + "pulka/library/truncated"_i18n;
+        if (!f.catalog.motd.empty()) menu.about += "\n" + f.catalog.motd;
+    }
+    for (const lantern_kit::Server& s : this->servers)
+        if (const auto it = this->why.find(s.id); it != this->why.end() && (!one || one->id == s.id))
+            menu.about += (menu.about.empty() ? "" : "\n") + (one ? "" : s.name + " · ") + aurore::getStr("pulka/library/failed", it->second);
+    menu.choose = ui::guarded(this->alive, [this](const std::string& id) {
+        choice().server_id = id;
+        choice().choose_section("");
+        if (!id.empty()) this->why.erase(id);
+        this->refresh();
+    });
+    menu.saved = ui::guarded(this->alive, [this](const std::string& id) { this->server_saved(id); });
+    menu.access_changed = ui::guarded(this->alive, [this](const std::string& id, bool signed_in) {
+        klog::info("catalogue", "the server's access changed: {}", signed_in ? "signed in again" : "signed out");
+        // Signed out on purpose: said in place, rather than asked to sign in
+        this->why.erase(id);
+        if (!signed_in) this->why[id] = "pulka/pairing/not_paired"_i18n;
+        this->again();
+    });
+    menu.reload = ui::guarded(this->alive, [this]() { this->reload(); });
+    server_menu::open(std::move(menu));
+}
+
+void ShoreCatalogue::server_saved(const std::string& id)
+{
+    // Saved: shown, and read again; deleted: those left
+    klog::info("catalogue", "server saved or removed: {}", id.empty() ? "removed" : "saved");
+    choice().server_id = id;
+    choice().choose_section("");
+    this->why.clear();
+    this->again();
+    insights::refresh();
+}
+
+void ShoreCatalogue::reload()
+{
+    klog::info("catalogue", "reload, {}", choice().homebrew ? "homebrew" : "games");
+    if (choice().homebrew) return this->homebrew->reload();
+    if (this->asked || library_flow::loading()) return;
+    const lantern_kit::Server* one = this->alone();
+    for (const lantern_kit::Server& s : this->servers)
+        if (!one || one->id == s.id) library_flow::forget(s.id);
+    this->why.clear();
+    this->again();
+}
+
+void ShoreCatalogue::built(const std::vector<uint64_t>& ids)
+{
+    if (!needs_facts()) nlib_flow::enrich(ids);
+}
+
+void ShoreCatalogue::facts_came()
+{
+    // Made again only when what it shows changed: a cover may have the focus
+    if (choice().homebrew || !needs_facts() || this->all.empty()) return;
+    if (choice().order == shelf_choice::SHELVES || this->select() != this->shown) this->present();
+}

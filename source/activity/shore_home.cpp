@@ -6,8 +6,9 @@
 
 #include "action/notices.hpp"
 #include "action/sidebar_logic.hpp"
+#include "activity/shore_catalogue.hpp"
 #include "activity/shore_downloads.hpp"
-#include "activity/shore_games.hpp"
+#include "activity/shore_library.hpp"
 #include "activity/shore_play.hpp"
 #include "activity/tab_screen_activity.hpp"
 #include "activity/tabs.hpp"
@@ -31,6 +32,13 @@ bool shown(int position)
     return !sidebar_logic::is_hidden(config::get().hidden_tabs, tabs::name_of(position));
 }
 
+// The places that may be hidden, those this screen was made with.
+struct Named
+{
+    bool library = true, catalogue = true;
+};
+Named s_named;
+
 // A place made of a Kind, which goes once another one is shown: its timers, what it asked.
 template <typename Kind>
 horizon_home::Place place(const char* id, const std::string& name, const std::shared_ptr<std::unique_ptr<shore_parts::Place>>& held,
@@ -53,8 +61,10 @@ std::string place_of(int position, const std::string& row)
     if (!row.empty()) return "";
     switch (position) {
         case tabs::home: return PLAY;
+        case tabs::library: return LIBRARY;
+        case tabs::catalogue: return CATALOGUE;
         case tabs::downloads: return DOWNLOADS;
-        default: return "";   // the Library and the Catalogue say more than Games does
+        default: return "";
     }
 }
 
@@ -65,7 +75,10 @@ horizon_home::HorizonHome* make(std::function<void(bool first)> on_place)
     const auto              held = std::make_shared<std::unique_ptr<shore_parts::Place>>();
     horizon_home::Setup setup;
     setup.places.push_back(place<ShorePlay>(PLAY, "pulka/tabs/home"_i18n, held, home, on_place));
-    setup.places.push_back(place<ShoreGames>(GAMES, "pulka/library/kind_games"_i18n, held, home, on_place));
+    // A tab hidden in Preferences has no place here, from the next start
+    s_named = { shown(tabs::library), shown(tabs::catalogue) };
+    if (s_named.library) setup.places.push_back(place<ShoreLibrary>(LIBRARY, "pulka/tabs/library"_i18n, held, home, on_place));
+    if (s_named.catalogue) setup.places.push_back(place<ShoreCatalogue>(CATALOGUE, "pulka/tabs/catalogue"_i18n, held, home, on_place));
     setup.places.push_back(place<ShoreDownloads>(DOWNLOADS, "pulka/tabs/downloads"_i18n, held, home, on_place));
     auto* made = new horizon_home::HorizonHome(std::move(setup));
     *home = made;
@@ -80,18 +93,18 @@ horizon_home::HorizonHome* make(std::function<void(bool first)> on_place)
 
 void open_all()
 {
-    static constexpr std::pair<int, const char*> TABS[] = {
-        { tabs::home, "eye" },          { tabs::library, "shelf" },        { tabs::catalogue, "server" },
-        { tabs::downloads, "download" }, { tabs::preferences, "settings" }, { tabs::about, "info" },
-    };
+    // Those named at the top are not said twice
+    std::vector<std::pair<int, const char*>> others = { { tabs::home, "eye" } };
+    if (!s_named.library) others.emplace_back(tabs::library, "shelf");
+    if (!s_named.catalogue) others.emplace_back(tabs::catalogue, "server");
+    others.emplace_back(tabs::preferences, "settings");
+    others.emplace_back(tabs::about, "info");
     std::vector<horizon_parts::Tab> entries;
     entries.push_back({ "pulka/shore/notices"_i18n, "bell", notices::bell_count(), []() { notices::open(); } });
-    for (const auto& [position, icon] : TABS)
+    for (const auto& [position, icon] : others)
         if (shown(position))
             entries.push_back({ TabScreenActivity::name_of(position), icon, notices::tab_count(tabs::name_of(position)), [position]() {
-                                   // The downloads have their place here; the others say more than theirs
-                                   if (position == tabs::downloads) ui::open_tab(position);
-                                   else TabScreenActivity::open(position);
+                                   TabScreenActivity::open(position);
                                } });
     entries.push_back({ "pulka/quick/hint"_i18n, "palette", 0, []() { ui::quick_settings(TabBase::refresh_shown); } });
     klog::info("home", "everything: {} entries in the sheet", entries.size());

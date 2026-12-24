@@ -723,12 +723,11 @@ const BUTTON_STEP = Object.fromEntries(Object.entries(STEP_BUTTONS).map(([name, 
 // 300 ms.
 const PRESS_MS = 60;
 const AFTER_MS = 400;
-// The tour (tour=1): the Library, the demo server's Catalogue, a game added
-// to the downloads and installed, the Downloads tab, the Preferences.
-// The tour: Home, Games and Downloads, a game installed on the way; and the
-// same by the sidebar's tabs, for the look that has one.
-const TOUR = 'w10.say:play.w40.down.w30.say:games.r.w50.say:page.right.a.w50.say:download.a.w20.say:sled.b.w10.r.w60' +
-             '.say:preferences.plus.w10.down*5.a.w45.say:end.w60';
+// The tour (tour=1): Home, the Library, the demo server's Catalogue, a game
+// installed on the way, the Downloads, the Preferences; and the same by the
+// sidebar's tabs, for the look that has one.
+const TOUR = 'w10.say:play.w40.down.w30.say:library.r.w40.say:catalogue.r.w50.say:page.right.a.w50.say:download.a.w20.say:sled.b.w10.r.w60' +
+             '.say:preferences.plus.w10.down*2.a.w45.say:end.w60';
 const TOUR_SIDEBAR = 'w10.say:home.w40.left.down.say:library.w30.down.say:catalogue.w50.right.down*2.say:game.w20.a.w30.say:download.a.w40' +
              '.b.left.down.say:downloads.right.w60.left.down.say:preferences.w45.say:end.w60';
 

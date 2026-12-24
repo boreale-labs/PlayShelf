@@ -354,7 +354,7 @@ def steps_link(new_page):
 
 
 # The page as a visitor opens it, in the look it starts with (Horizon,
-# web/params.json's `look`), and its three places.
+# web/params.json's `look`), and its four places.
 @scenario
 def horizon(new_page):
     page = new_page()
@@ -365,7 +365,7 @@ def horizon(new_page):
     look = page.evaluate("JSON.parse(Module.FS.readFile('/pulka_data/config.json', { encoding: 'utf8' })).look_extra?.values?.['kit/appearance']")
     if look != "horizon":
         fail(f"horizon: Pulka started in {look}")
-    for name in ("games", "downloads"):
+    for name in ("library", "catalogue", "downloads"):
         steps(page, "r")
         shot(page, f"horizon_{name}")
     print("ok   horizon")

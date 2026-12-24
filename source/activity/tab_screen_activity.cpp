@@ -40,13 +40,6 @@ aurore::AppletFrame* make_frame(int position)
     return frame;
 }
 
-// Closes the screens over `screen`, one after the other; then `next`.
-void back_to(aurore::Activity* screen, const std::function<void()>& next)
-{
-    if (ui::on_top(screen) || !aurore::Application::popActivity(aurore::TransitionAnimation::NONE, [screen, next]() { back_to(screen, next); }))
-        next();
-}
-
 bool quick_settings(aurore::View*)
 {
     klog::info("ui", "-: opening the quick settings");
@@ -96,6 +89,12 @@ void TabScreenActivity::focus_row(const std::string& row)
     aurore::View* view = this->getView(row);
     if (view && view->getVisibility() == aurore::Visibility::VISIBLE) aurore::Application::giveFocus(view);
     else klog::debug("ui", "tab screen '{}': no row '{}' to focus", tabs::name_of(this->tab), row);
+}
+
+void TabScreenActivity::back_to(aurore::Activity* screen, const std::function<void()>& next)
+{
+    if (ui::on_top(screen) || !aurore::Application::popActivity(aurore::TransitionAnimation::NONE, [screen, next]() { back_to(screen, next); }))
+        next();
 }
 
 void TabScreenActivity::open(int position, const std::string& row)

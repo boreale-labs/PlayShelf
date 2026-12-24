@@ -166,7 +166,7 @@ simulated console as it starts, and fetches the title database
   `minus`; `down*3` three times), `wN` (wait N tenths of a second), `tX,Y` (a
   touch, in 1280×720), `s:name=value` (a live setting) or `say:key` (a line
   of the tour); `runSteps()` plays them for the smoke test.
-- **Tour** (`tour=1`): Horizon's Home, Games, a game's page and its install,
+- **Tour** (`tour=1`): Horizon's Home, Library and Catalogue, a game's page and its install,
   the Downloads and the Preferences, a line above the screen for each, in the
   page's language; the sidebar's tabs with `look=boreale` (`TOUR`,
   `TOUR_SIDEBAR` in `simulator.js`).

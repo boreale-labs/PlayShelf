@@ -321,11 +321,11 @@ DYNAMIC_KEYS = {
     # are Aurore's Cadran's, in its own cadran.json).
     "tabs/": array_of("source/util/config.hpp", "START_TABS"),
     "prefs/effects_values/": array_of(PREFS_HPP, "EFFECTS"),
-    "library/sort_values/": array_of("source/tab/catalogue_tab.cpp", "ORDERS") + array_of("source/tab/catalogue_tab.cpp", "HORDERS"),
+    "library/sort_values/": array_of("source/tab/shelf_choice.cpp", "CATALOGUE_WORDS") + array_of("source/tab/shelf_choice.cpp", "HOMEBREW_WORDS"),
     "logs/level_values/": array_of("source/util/config.hpp", "LOG_LEVELS"),
     "logs/detail_values/": array_of("source/util/config.hpp", "LOG_LEVELS"),
     "genres/": array_of("source/action/nlib_flow.hpp", "GENRES"),
-    "installed/order_values/": array_of("source/tab/library_tab.cpp", "ORDERS"),
+    "installed/order_values/": array_of("source/tab/shelf_choice.cpp", "LIBRARY_WORDS"),
     # Atlas' charts: a name, a line and a value each.
     "charts/names/": returned_by("source/library/charts.cpp", "chart_word"),
     "charts/lines/": returned_by("source/library/charts.cpp", "chart_word"),

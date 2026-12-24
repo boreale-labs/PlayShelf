@@ -14,29 +14,29 @@ WHOLE = (0, 0, 1280, 720)
 # too small to read), each (x, y, width, height).
 SCREENS = {
     "home": (WHOLE, (40, 440, 660, 216)),
-    "catalogue": (WHOLE, (148, 204, 520, 440)),
+    "catalogue": (WHOLE, (52, 176, 632, 440)),
     "game_sheet": (WHOLE, (44, 262, 632, 352)),
     "downloads": (WHOLE, (44, 104, 632, 552)),
     "paused": (WHOLE, (44, 104, 632, 552)),
     "saves": (WHOLE, (214, 408, 600, 236)),
-    "library": (WHOLE, (72, 84, 632, 310)),
+    "library": (WHOLE, (52, 96, 632, 310)),
     "preferences": (WHOLE, (36, 76, 632, 552)),
     "sign_in": ((52, 86, 1176, 432), (64, 172, 740, 336)),
 }
 # The simulator's query that opens it on each screen, for whoever tries it
 # (web/README.md, `rec=`). The waits are for the demo server's answer, then for
 # each screen to come; a slow network, so that a download is still there.
-# QUEUE: four games of Games asked for, then the Downloads (the third one is a package for another launcher).
+# QUEUE: four games of the Catalogue asked for, then the Downloads (the third one is a package for another launcher).
 QUEUE = "x.w3.right.x.w3.right*2.x.w3.right.x.w5.r"
-_QUEUED = f"speed=5&rec=w40.r.w15.{QUEUE}"
+_QUEUED = f"speed=5&rec=w40.r.w5.r.w15.{QUEUE}"
 LIVE = {
     "home": "rec=w20.down",
-    "catalogue": "tab=catalogue&rec=w40.down",
-    "game_sheet": "tab=catalogue&rec=w40.down.right.w5.a",
+    "catalogue": "tab=catalogue",
+    "game_sheet": "tab=catalogue&rec=w40.right.w5.a",
     "downloads": _QUEUED,
     "paused": f"{_QUEUED}.w60.x",
-    "saves": "tab=catalogue&rec=w40.a.w15.down*12.up*4.a.w20.down*2.a",
-    "library": "tab=library&rec=w20.down",
+    "saves": "tab=catalogue&rec=w40.up.a.w15.down*12.up*4.a.w20.down*2.a",
+    "library": "tab=library",
     "sign_in": "tab=catalogue&sign_in=pending&rec=w50.right.a",
 }
 # The screens filmed too (site/assets/clips/), from the moment of their

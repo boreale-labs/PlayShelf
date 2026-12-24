@@ -16,7 +16,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, ".github", "readme")
 # The README's name of each of the scenario's screens.
-SCREENS = {"home": "01_home", "game": "04_game", "games": "06_games", "downloads": "08_downloads"}
+SCREENS = {"home": "01_home", "game": "04_game", "catalogue": "07_catalogue", "downloads": "09_downloads"}
 
 for theme in ("dark", "light"):
     with tempfile.TemporaryDirectory() as out:

@@ -1,0 +1,305 @@
+// Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "activity/shore_library.hpp"
+
+#include <algorithm>
+#include <format>
+#include <optional>
+#include <utility>
+
+#include <aurore/cadran/ui/guarded.hpp>
+
+#include "action/export_lists.hpp"
+#include "action/game_page.hpp"
+#include "action/library_flow.hpp"
+#include "action/nlib_flow.hpp"
+#include "activity/search_activity.hpp"
+#include "lantern_kit/servers.hpp"
+#include "library/titles.hpp"
+#include "tab/filter_sheet.hpp"
+#include "tab/shelf_choice.hpp"
+#include "ui/ui.hpp"
+#include "util/config.hpp"
+#include "util/klog.hpp"
+#include "util/perf.hpp"
+#include "util/title_id.hpp"
+
+using namespace aurore::literals;
+using shelf_choice::Order;
+
+namespace
+{
+uint64_t s_game = 0;   // the one last under the focus
+
+shelf_choice::Library& choice()
+{
+    return shelf_choice::library();
+}
+
+library::Sort score_of(Order order)
+{
+    return order == Order::BestKnown ? library::Sort::BestKnown : order == Order::BestReviewed ? library::Sort::BestReviewed : library::Sort::BestRated;
+}
+
+bool scored(Order order)
+{
+    return order == Order::BestKnown || order == Order::BestReviewed || order == Order::BestRated;
+}
+
+bool needs_facts()
+{
+    return filter_sheet::needs_facts(choice().filter) || choice().order == Order::Publisher || choice().order == Order::Newest;
+}
+
+bool as_lines()
+{
+    return config::get().library_view == "list";
+}
+
+// The server whose homebrew is shown: the first one paired.
+std::optional<lantern_kit::Server> homebrew_server()
+{
+    for (const lantern_kit::Server& s : lantern_kit::load_servers())
+        if (!s.uid.empty()) return s;
+    return std::nullopt;
+}
+}   // namespace
+
+ShoreLibrary::ShoreLibrary(shore_parts::Home, horizon_scene::Canvas& laid, horizon_scene::Scene&) : ShoreShelf(laid, s_game)
+{
+    this->set_keys("pulka/home/search"_i18n);
+    this->nlib_listener = nlib_flow::listen(ui::guarded(this->alive, [this]() { this->facts_came(); }));
+    this->refresh();
+}
+
+ShoreLibrary::~ShoreLibrary()
+{
+    nlib_flow::unlisten(this->nlib_listener);
+}
+
+void ShoreLibrary::refresh()
+{
+    const auto  snap = insights::now();
+    const auto  now_games = installed_flow::games();
+    std::string now = std::format("{} {} {} {}|", snap->updates, snap->dlcs, snap->servers.size(), choice().homebrew);
+    now += std::format("{} {} {} {} {}", std::to_underlying(choice().order), choice().to_get, filter_sheet::summary(choice().filter), as_lines(),
+                       (const void*)library_flow::installed().get());
+    if (!choice().homebrew && now == this->key && now_games == this->games) return;
+    this->key = std::move(now);
+    this->read();
+    this->present();
+}
+
+void ShoreLibrary::read()
+{
+    perf::Timed timed("Games list");   // the diagnostic report's timings
+    this->read_console();
+    this->all.clear();
+    if (!this->games) return;
+    const auto installed = library_flow::installed();
+    for (const installed_flow::Game& g : *this->games) {
+        Entry e;
+        e.id = g.game.id;
+        e.own = &g;
+        e.found = insights::found_of(e.id);
+        e.name = insights::name_of(e.id, g.name);
+        if (e.found.data) e.state = library::state_of(e.found.title(), e.found.data->fetch.catalog, *installed);
+        e.size = g.size;
+        this->all.push_back(std::move(e));
+    }
+    klog::debug("library", "shore: {} game(s) on the console", this->all.size());
+}
+
+std::vector<size_t> ShoreLibrary::select() const
+{
+    const library::Filter&   filter = choice().filter;
+    const Order              order = choice().order;
+    const library::Selection by = filter_sheet::selection(filter, nullptr, library_flow::installed());
+    const bool               asks_traits = !filter.series.empty() || !filter.studio.empty() || !filter.mode.empty() || !filter.theme.empty();
+    struct Key
+    {
+        size_t      index;
+        std::string name, publisher;
+        uint64_t    figure = 0;   // the largest first
+    };
+    std::vector<Key> keys;
+    for (size_t i = 0; i < this->all.size(); i++) {
+        const Entry& e = this->all[i];
+        if (choice().to_get && !e.to_get()) continue;
+        using State = library::Filter::State;
+        if (filter.state == State::ToUpdate && !e.state.update_available) continue;
+        if (filter.state == State::DlcsMissing && !e.state.dlcs_missing) continue;
+        if (filter.state == State::NeverPlayed && (!e.own->play_known || e.own->launches || e.own->play_s)) continue;
+        const library::Facts facts = by.facts(e.id);
+        if (!library::matches(filter, facts) || (asks_traits && !by.traits(e.id, filter))) continue;
+        Key k{ i, library::fold(e.name), "" };
+        switch (order) {
+            case Order::Publisher: k.publisher = library::fold(facts.publisher); break;
+            case Order::Newest: k.figure = facts.release_date; break;
+            case Order::Largest: k.figure = e.size; break;
+            // Something to get first, the most played of them first
+            case Order::ToGetFirst: k.figure = e.to_get() ? e.own->play_s + 1 : 0; break;
+            case Order::MostPlayed: k.figure = e.own->play_s; break;
+            case Order::RecentlyPlayed: k.figure = e.own->last_played; break;
+            case Order::Name: break;
+            default: k.figure = (uint64_t)std::max(0, by.score(e.id, score_of(order)));
+        }
+        keys.push_back(std::move(k));
+    }
+    std::ranges::stable_sort(keys, [](const Key& a, const Key& b) {
+        if (a.figure != b.figure) return a.figure > b.figure;
+        if (a.publisher != b.publisher) return b.publisher.empty() || (!a.publisher.empty() && a.publisher < b.publisher);
+        return a.name < b.name;
+    });
+    std::vector<size_t> kept;
+    for (const Key& k : keys) kept.push_back(k.index);
+    return kept;
+}
+
+void ShoreLibrary::present()
+{
+    if (choice().homebrew) {
+        const auto server = homebrew_server();
+        return this->show_homebrew(server ? &*server : nullptr, "", true, HomebrewPanel::Order::Name);
+    }
+    std::vector<Way> offered;
+    std::string      why = "pulka/shore/none_kept"_i18n;
+    if (!this->games) why = "pulka/installed/reading"_i18n;
+    else if (this->all.empty()) {
+        why = "pulka/installed/empty_text"_i18n;
+        if (lantern_kit::load_servers().empty())
+            offered.push_back({ "add_server", "server", "pulka/library/add_server"_i18n, ui::guarded(this->alive, [this]() {
+                library_flow::add(ui::guarded(this->alive, [this](const std::string&) {
+                    insights::refresh();
+                    this->key.clear();
+                    this->refresh();
+                }));
+            }) });
+    }
+    this->show(this->select(), as_lines(), why, std::move(offered));
+}
+
+void ShoreLibrary::make_chips()
+{
+    shelf_choice::Library& c = choice();
+    if (this->all.empty() && !c.homebrew && lantern_kit::load_servers().empty()) return;   // nothing to keep, no homebrew
+    const auto pick = [this](bool others, bool to_get) {
+        return [this, others, to_get]() {
+            choice().homebrew = others;
+            choice().to_get = to_get;
+            this->refresh();
+        };
+    };
+    const auto lacking = std::ranges::count_if(this->all, &Entry::to_get);
+    this->chip("all", "", aurore::getStr("pulka/shore/chip_all", this->all.size()), !c.homebrew && !c.to_get, pick(false, false));
+    if (lacking || c.to_get) this->chip("to_get", "", aurore::getStr("pulka/shore/chip_to_get", lacking), !c.homebrew && c.to_get, pick(false, true));
+    this->chip("homebrew", "", "pulka/tabs/homebrew"_i18n, c.homebrew, pick(true, c.to_get));
+    // What is filtered is said, and changed from there
+    if (const std::string kept = filter_sheet::summary(c.filter); !kept.empty() && !c.homebrew)
+        this->chip("filter", "tools", kept, true, [this]() { this->sort_and_filter(); });
+    this->chip("more", "", "…", false, [this]() { this->open_menu(); });
+}
+
+std::string ShoreLibrary::line_of(const Entry& e, const char** ink) const
+{
+    if (std::string lacking = lacks(e); !lacking.empty()) {
+        *ink = "cadran/amber";
+        return lacking;
+    }
+    const Order order = choice().order;
+    if ((order == Order::MostPlayed || order == Order::RecentlyPlayed) && e.own->play_s) return installed_flow::play_text(e.own->play_s);
+    if (order == Order::Largest && e.size) return library_flow::size_text(e.size);
+    if (scored(order))
+        if (const int score = filter_sheet::selection({}, nullptr, nullptr).score(e.id, score_of(order)); score > 0)
+            return aurore::getStr("pulka/game/critics_score", score);
+    return installed_flow::version_text(*e.own);
+}
+
+void ShoreLibrary::open_page(const Entry& e)
+{
+    klog::info("library", "A: game {:016X} opened, in a catalogue {}", e.id, e.found.data != nullptr);
+    game_page::open_console(e.id, ui::guarded(this->alive, [this](const game_page::Games&) { this->refresh(); }));
+}
+
+void ShoreLibrary::search()
+{
+    SearchActivity::ask();
+}
+
+void ShoreLibrary::sort_and_filter()
+{
+    if (choice().homebrew) return this->open_menu();
+    std::vector<uint64_t> ids;
+    for (const Entry& e : this->all) ids.push_back(e.id);
+    filter_sheet::Order order;
+    for (size_t i = 0; i < shelf_choice::ORDERS; i++) order.labels.push_back(shelf_choice::order_text((Order)i));
+    order.chosen = std::to_underlying(choice().order);
+    const auto again = ui::guarded(this->alive, [this]() {
+        if (needs_facts()) {   // asked for the whole Library, while they come
+            std::vector<uint64_t> unknown;
+            for (const Entry& e : this->all)
+                if (nlib_flow::waiting(e.id)) unknown.push_back(e.id);
+            nlib_flow::enrich(unknown);
+        }
+        this->key.clear();
+        this->refresh();
+    });
+    order.pick = [again](int i) {
+        klog::info("library", "order {} -> {}", std::to_underlying(choice().order), i);
+        choice().order = (Order)i;
+        again();
+    };
+    filter_sheet::open(&choice().filter, std::move(ids), filter_sheet::States::Library, std::move(order), again);
+}
+
+void ShoreLibrary::reload()
+{
+    if (choice().homebrew) return this->homebrew->reload();
+    installed_flow::read(ui::guarded(this->alive, [this](const std::shared_ptr<const std::vector<installed_flow::Game>>&) {
+        insights::refresh();
+        this->refresh();
+    }));
+}
+
+void ShoreLibrary::built(const std::vector<uint64_t>& ids)
+{
+    if (!needs_facts()) nlib_flow::enrich(ids);
+}
+
+void ShoreLibrary::facts_came()
+{
+    if (choice().homebrew) return;
+    // A game known only by its title id has a name, or what is kept or its order changed
+    const bool named = std::ranges::any_of(this->all, [](const Entry& e) {
+        return e.name == title_id::text(e.id) && insights::name_of(e.id, e.own->name) != e.name;
+    });
+    if (named) this->read();
+    if (named || (needs_facts() && this->select() != this->shown)) this->present();
+}
+
+void ShoreLibrary::open_menu()
+{
+    const bool              homebrew_shown = choice().homebrew;
+    std::vector<ui::Choice> choices;
+    choices.emplace_back("pulka/hints/refresh"_i18n, ui::guarded(this->alive, [this]() { this->reload(); }), "refresh");
+    if (!homebrew_shown)
+        choices.emplace_back(as_lines() ? "pulka/installed/as_grid"_i18n : "pulka/installed/as_list"_i18n, ui::guarded(this->alive, [this]() {
+            const std::string to = as_lines() ? "grid" : "list";
+            klog::info("library", "view {} -> {}", config::get().library_view, to);
+            config::get().library_view = to;
+            ui::save_config();
+            this->refresh();
+        }), as_lines() ? "gamepad" : "list");
+    choices.emplace_back("pulka/export/button"_i18n, ui::guarded(this->alive, [this]() {
+        if (choice().homebrew) export_lists::homebrew();
+        else this->export_games();
+    }), "download");
+    ui::pick_actions(homebrew_shown ? "pulka/tabs/homebrew"_i18n : "pulka/tabs/library"_i18n, choices);
+}
+
+// The games as they are shown, every one, not only the covers built.
+void ShoreLibrary::export_games() const
+{
+    std::vector<export_logic::Game> rows;
+    for (const size_t i : this->shown) rows.push_back(export_lists::row_of(*this->all[i].own, this->all[i].name, this->all[i].state, this->all[i].found.data != nullptr));
+    export_lists::choose(std::move(rows));
+}

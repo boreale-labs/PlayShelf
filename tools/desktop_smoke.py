@@ -41,7 +41,7 @@ the arrows skipping them, then Preferences › Tabs in the sidebar showing Libra
 change in the journal.
 
 The "horizon" scenario starts in the Horizon look (Preferences › Appearance): Home on the shore, its lists, a game's page and
-what is taken of it, the games, the downloads paused, every tab in the sheet ＋ opens, Preferences on its own screen, then
+what is taken of it, the Library, the Catalogue, the downloads paused, the sheet ＋ opens, Preferences on its own screen, then
 Boréale, which brings the sidebar back.
 
 The "firstlook" scenario is a new install with nothing chosen: the look asked, Boréale taken with its Landscape palette, then the
@@ -822,36 +822,39 @@ if HORIZON:
     shot("05_line_left_out")
     key("Return")
     key("Escape")
-    key("r")                     # R: the games
+    key("r")                     # R: the games of the console
     time.sleep(1.2)
-    shot("06_games")
+    shot("06_library")
+    key("r")                     # those of the servers
+    time.sleep(1.2)
+    shot("07_catalogue")
     key("Right", 2)
     key("x")                     # X: what this one lacks is asked for
     key("Down")
     key("x")
     key("Right", 2)              # one more: something is still to come when they are paused
     key("x")
-    shot("07_games_asked")
+    shot("08_games_asked")
     key("r")                     # the downloads
     time.sleep(1.5)
-    shot("08_downloads")
+    shot("09_downloads")
     key("x")                     # X: all paused
     time.sleep(1)
-    shot("09_paused")
+    shot("10_paused")
     key("Escape")                # B: Home
-    shot("10_back")
-    key("p")                     # every tab in a sheet
-    shot("11_all_tabs")
-    key("Down", 5)               # Preferences, on its own screen
+    shot("11_back")
+    key("p")                     # the rest, in a sheet
+    shot("12_menu")
+    key("Down", 2)               # Preferences, on its own screen
     key("Return")
     time.sleep(1)
-    shot("12_preferences")
+    shot("13_preferences")
     go_to("Appearance")
     key("Return")
     key("Up", 2)                 # its choices: Boréale, two above Horizon
     key("Return")
     time.sleep(2)                # every screen made again
-    shot("13_sidebar")
+    shot("14_sidebar")
     for needle in ("shore: list 'like'", "shore page shown:", "line 0 left out", "line 0 taken", "thing(s) to get of", "shore: pause all", "everything:"):
         if not logged(needle):
             fail(f"the log has no line for: {needle}")

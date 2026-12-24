@@ -13,8 +13,8 @@
 #include "action/game_page.hpp"
 #include "action/nlib_flow.hpp"
 #include "activity/search_activity.hpp"
-#include "activity/shore_home.hpp"
 #include "activity/storage_activity.hpp"
+#include "activity/tabs.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/titles.hpp"
 #include "tab/tab_base.hpp"
@@ -356,7 +356,8 @@ void ShorePlay::set_keys()
 
 void ShorePlay::open_games()
 {
-    if (*this->home) (*this->home)->show_place(shore_home::GAMES);
+    // Where the tile says the others are
+    ui::open_tab(insights::now()->server_games ? tabs::catalogue : tabs::library);
 }
 
 void ShorePlay::open_page()
