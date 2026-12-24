@@ -228,6 +228,7 @@ void HomebrewPanel::rebuild()
     for (size_t at = 0; at < keep.size(); at++) {
         if (!row || (int)row->getChildren().size() >= GameTile::columns()) {
             row = new aurore::Box(aurore::Axis::ROW);
+            if (this->covers_first) row->setMarginLeft(-GameTile::COVER_LEFT);
             box->addView(row);
         }
         GameTile* tile = this->make_tile(keep[at]);

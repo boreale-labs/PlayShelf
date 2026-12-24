@@ -327,6 +327,7 @@ DYNAMIC_KEYS = {
     "logs/level_values/": array_of("source/util/config.hpp", "LOG_LEVELS"),
     "logs/detail_values/": array_of("source/util/config.hpp", "LOG_LEVELS"),
     "genres/": array_of("source/action/nlib_flow.hpp", "GENRES"),
+    "themes/": array_of("source/action/nlib_flow.hpp", "THEMES"),
     "installed/order_values/": array_of("source/tab/shelf_choice.cpp", "LIBRARY_WORDS"),
     # Atlas' charts: a name, a line and a value each.
     "charts/names/": returned_by("source/library/charts.cpp", "chart_word"),

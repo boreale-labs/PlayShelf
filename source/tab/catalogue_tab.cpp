@@ -567,7 +567,7 @@ void CatalogueTab::add_shelves()
         grid->addView(header);
         auto* frame = new aurore::HScrollingFrame();
         frame->setWidth(GameTile::room());
-        frame->setHeight(GameTile::WIDTH + 64);
+        frame->setHeight(GameTile::HEIGHT);
         auto* row = new aurore::Box(aurore::Axis::ROW);
         frame->addView(row);
         grid->addView(frame);

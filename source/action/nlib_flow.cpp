@@ -316,14 +316,25 @@ void enrich(const std::vector<uint64_t>& title_ids)
     if (start_worker) ui::in_background("nlib facts", drain);
 }
 
+// An English word in the language Pulka speaks: its key under `group`, the word itself without one.
+static std::string word_name(const char* group, const std::string& word)
+{
+    std::string key = group;
+    for (char c : word)
+        key += (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) ? c : '_';
+    const std::string s = aurore::getStr(key);
+    return s.empty() || s == key ? word : s;
+}
+
 std::string genre_name(const std::string& genre)
 {
-    std::string slug;
-    for (char c : genre)
-        slug += (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) ? c : '_';
-    const std::string key = "pulka/genres/" + slug;
-    const std::string s = aurore::getStr(key);
-    return s.empty() || s == key ? genre : s;
+    return word_name("pulka/genres/", genre);
+}
+
+std::string theme_name(const std::string& theme)
+{
+    // IGDB spells one out: "4X (explore, expand, exploit, and exterminate)"
+    return word_name("pulka/themes/", theme.starts_with("4X") ? "4X" : theme);
 }
 
 bool waiting(uint64_t title_id)

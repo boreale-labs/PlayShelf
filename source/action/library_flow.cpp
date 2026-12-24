@@ -14,6 +14,7 @@
 
 #include "action/download_flow.hpp"
 #include "action/download_job.hpp"
+#include "action/installed_flow.hpp"
 #include "action/lantern_find_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/open_in_flow.hpp"
@@ -740,7 +741,8 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
         // Only placed in Games for a launcher: not on the console.
         out.facts = "pulka/library/placed"_i18n + " · " + size_text(t.size);
     } else if (st.base) {
-        out.facts = aurore::getStr("pulka/library/installed_version", st.version);
+        const std::string version = installed_flow::version_of(t.id);
+        out.facts = version.empty() ? "pulka/library/installed"_i18n : aurore::getStr("pulka/library/installed_version", version);
         if (out.latest_version > st.version) out.facts += " · " + "pulka/library/update_available"_i18n;
         out.facts += " · " + size_text(t.size);
     } else {

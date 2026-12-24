@@ -710,6 +710,30 @@
         "utility": "Utilitário",
         "video": "Vídeo"
     },
+    "themes": {
+        "action": "Ação",
+        "fantasy": "Fantasia",
+        "science_fiction": "Ficção científica",
+        "horror": "Terror",
+        "thriller": "Suspense",
+        "survival": "Sobrevivência",
+        "historical": "Histórico",
+        "stealth": "Furtivo",
+        "comedy": "Comédia",
+        "business": "Negócios",
+        "drama": "Drama",
+        "non_fiction": "Não ficção",
+        "sandbox": "Mundo livre",
+        "educational": "Educativo",
+        "kids": "Infantil",
+        "open_world": "Mundo aberto",
+        "warfare": "Guerra",
+        "party": "Festa",
+        "erotic": "Erótico",
+        "mystery": "Mistério",
+        "romance": "Romance",
+        "4x": "Estratégia 4X"
+    },
     "languages": {
         "en": "inglês",
         "fr": "francês",
@@ -865,8 +889,8 @@
         "place": "Nº {}"
     },
     "wishlist": {
-        "add": "Adicionar à lista de desejos",
-        "remove": "Remover da lista de desejos",
+        "add": "Adicionar aos desejos",
+        "remove": "Remover dos desejos",
         "added": "{} está na sua lista de desejos",
         "removed": "{} não está mais na sua lista de desejos",
         "full": "A lista de desejos está cheia (500 jogos)"

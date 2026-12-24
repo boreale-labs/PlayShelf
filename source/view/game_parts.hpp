@@ -28,6 +28,11 @@ class Banner : public aurore::Image
               aurore::FrameContext* ctx) override;
 };
 
+// `text` on `lines` lines of `width` at most (in pixels), the rest cut after a word: a label with
+// more lines than its room shows only one. `smallest`: the size of the letters it may go down to first
+// (0: its own only), since the end of a name is what tells the games of a series apart.
+void set_lines(aurore::Label* label, const std::string& text, float width, int lines, float smallest = 0);
+
 // A chip: its mark and its text, on a tint of its ink.
 aurore::Box* chip(const std::string& text, const char* icon_name, const char* ink, const char* tint);
 

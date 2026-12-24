@@ -559,7 +559,7 @@ void HomeTab::add_covers(const std::string& title, const std::string& line, cons
 {
     if (picks.empty()) return;
     klog::debug("home", "covers \"{}\": {} pick(s)", title, picks.size());
-    aurore::Box* row = this->add_row(title, line, GameTile::WIDTH + 64, end);
+    aurore::Box* row = this->add_row(title, line, GameTile::HEIGHT, end);
     for (const Pick& p : picks) {
         const library::Title& t = p.title();
         auto*                 tile = new GameTile();
@@ -597,19 +597,17 @@ void HomeTab::add_played(const std::string& title, const std::string& line, cons
 {
     if (games.empty()) return;
     klog::debug("home", "played \"{}\": {} game(s)", title, games.size());
-    aurore::Box* row = this->add_row(title, line, GameTile::WIDTH + 64);
+    aurore::Box* row = this->add_row(title, line, GameTile::HEIGHT);
     const int  gen = this->generation;
     for (const insights::Played& p : games) {
         auto* tile = new GameTile();
         tile->set_name(p.name);
         tile->set_detail(detail(p));
         tile->set_detail_color("cadran/teal");
-        // Its page from a catalogue that has it, else the Library.
-        const Pick found = p.found;
-        tile->registerClickAction([found](aurore::View*) {
-            klog::info("home", "A: played game opened, on a server {}", found.data != nullptr);
-            if (found.data) game_page::open(found.data, found.index);
-            else ui::open_tab(tabs::library);
+        // Its page, from a catalogue that has it or from the console alone
+        tile->registerClickAction([id = p.game.game.id](aurore::View*) {
+            klog::info("home", "A: played game {:016X} opened", id);
+            game_page::open_console(id);
             return true;
         });
         row->addView(tile);
@@ -638,7 +636,7 @@ void HomeTab::add_wished(const std::vector<insights::Wished>& wished)
 {
     if (wished.empty()) return;
     klog::debug("home", "wishlist row: {} game(s)", wished.size());
-    aurore::Box* row = this->add_row("pulka/home/wishlist"_i18n, "pulka/home/wishlist_line"_i18n, GameTile::WIDTH + 64);
+    aurore::Box* row = this->add_row("pulka/home/wishlist"_i18n, "pulka/home/wishlist_line"_i18n, GameTile::HEIGHT);
     for (const insights::Wished& w : wished) {
         GameTile* tile = nullptr;
         if (w.found.data) {
@@ -678,7 +676,7 @@ void HomeTab::add_coming(const std::vector<insights::Coming>& coming)
 {
     if (coming.empty()) return;
     klog::debug("home", "coming row: {} game(s)", coming.size());
-    aurore::Box* row = this->add_row("pulka/home/coming"_i18n, "pulka/home/coming_line"_i18n, GameTile::WIDTH + 64);
+    aurore::Box* row = this->add_row("pulka/home/coming"_i18n, "pulka/home/coming_line"_i18n, GameTile::HEIGHT);
     for (const insights::Coming& c : coming) {
         GameTile* tile = this->lone_tile(c.id, c.name, { day_text(c.date, true), "cadran/teal" });
         if (wishlist::has(c.id)) tile->set_badge("heart", "cadran/pink");
@@ -706,7 +704,7 @@ void HomeTab::add_gaps(const std::vector<insights::SeriesGap>& gaps)
 {
     if (gaps.empty()) return;
     klog::debug("home", "series gaps row: {} game(s)", gaps.size());
-    aurore::Box* row = this->add_row("pulka/home/series_gap"_i18n, "pulka/home/series_gap_line"_i18n, GameTile::WIDTH + 64);
+    aurore::Box* row = this->add_row("pulka/home/series_gap"_i18n, "pulka/home/series_gap_line"_i18n, GameTile::HEIGHT);
     for (const insights::SeriesGap& g : gaps) {
         GameTile* tile = this->lone_tile(g.id, g.name, { g.series, "cadran/teal" });
         if (wishlist::has(g.id)) tile->set_badge("heart", "cadran/pink");
