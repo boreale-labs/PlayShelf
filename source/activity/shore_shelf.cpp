@@ -10,6 +10,7 @@
 
 #include "action/download_flow.hpp"
 #include "action/library_flow.hpp"
+#include "library/catalog.hpp"
 #include "ui/ui.hpp"
 #include "view/game_tile.hpp"
 #include "util/klog.hpp"
@@ -22,13 +23,21 @@ namespace kit = cadran::kit;
 namespace
 {
 constexpr float  CHIPS_TOP = 104, CHIP = 50, GRID_TOP = 166, GRID_BOTTOM = 645;
-constexpr float  COVER = 138, STEP_X = 156, STEP_Y = 222, RING = 10;   // RING: room for the focus around a cover
+constexpr float  COVER = 134, STEP_X = 156, STEP_Y = 220, RING = 10;   // RING: room for the focus around a cover
 constexpr float  LINE = 72, LINE_COVER = 52;
 constexpr size_t COLUMNS = 5, PAGE = 30, FEW_CHIPS = 5;
 constexpr float  GRID_W = STEP_X * COLUMNS;
+constexpr float  EMPTY_W = 700, EMPTY_TOP = 112;
+constexpr float  LARGE_TEXT = 1.2f;   // over it, the text is at its largest size
+
+// A row of covers, with a name of two lines under them.
+float row_height()
+{
+    return STEP_Y + (aurore::Label::getFontScale() > LARGE_TEXT ? 12 : 0);
+}
 }   // namespace
 
-ShoreShelf::ShoreShelf(horizon_scene::Canvas& laid, uint64_t& kept) : canvas(laid), last(kept)
+ShoreShelf::ShoreShelf(horizon_scene::Canvas& laid, uint64_t& kept) : canvas(laid), last(kept), queued(queued_now())
 {
     this->chips = new aurore::Box(aurore::Axis::ROW);
     this->chips->setAlignItems(aurore::AlignItems::CENTER);
@@ -64,12 +73,26 @@ ShoreShelf::ShoreShelf(horizon_scene::Canvas& laid, uint64_t& kept) : canvas(lai
     this->scroll->setPositionLeft(0);
     this->scroll->setHeight(cadran::mosaic::Landscape::down(GRID_BOTTOM) - cadran::mosaic::Landscape::down(GRID_TOP));
 
-    this->none = scene_::words("", 21, "cadran/text2");
-    this->none->setSingleLine(false);
-    this->none->setShrinkToFit(false);
-    this->canvas.put(this->none, GRID_TOP + 40);
-    this->none->setPositionRight(aurore::dp(scene_::SIDES + GamePane::WIDTH + 40));
-    this->ways = this->canvas.row(GRID_TOP + 150);
+    // Nothing to show: why in large, more under it, what can be done
+    this->none = new aurore::Box(aurore::Axis::COLUMN);
+    this->none->setAlignItems(aurore::AlignItems::FLEX_START);
+    this->none_title = scene_::words("", 44, "cadran/text", true);
+    this->none_text = scene_::words("", 21, "cadran/text2");
+    this->none_text->setMarginTop(aurore::dp(10));
+    for (aurore::Label* label : { this->none_title, this->none_text }) {
+        label->setSingleLine(false);
+        label->setShrinkToFit(false);
+        label->setMaxHeight(aurore::View::AUTO);
+        label->setMaxWidth(aurore::dp(EMPTY_W));
+        this->none->addView(label);
+    }
+    this->none_title->setLineHeight(1.1f);
+    this->ways = new aurore::Box(aurore::Axis::ROW);
+    this->ways->setGap(aurore::dp(14));
+    this->ways->setMarginTop(aurore::dp(26));
+    this->none->addView(this->ways);
+    this->canvas.put(this->none, EMPTY_TOP);
+    this->none->setPositionRight(aurore::View::AUTO);
 
     this->pane = new GamePane([this]() { this->get(); }, [this]() {
         if (const Entry* e = this->current()) this->open_page(*e);
@@ -82,6 +105,7 @@ ShoreShelf::ShoreShelf(horizon_scene::Canvas& laid, uint64_t& kept) : canvas(lai
     this->wide(false);
     this->listener = download_flow::listen(ui::guarded(this->alive, [this]() {
         if (this->current() && this->pane->stale()) this->show_pane();
+        this->say_queued();
     }));
 }
 
@@ -126,7 +150,16 @@ void ShoreShelf::wide(bool on)
     // A few pills shrink to stand together; with what is chosen beside them, they are read whole and the row scrolls
     const bool few = this->chips->getChildren().size() <= FEW_CHIPS;
     this->chips->setMaxWidth(few ? aurore::Application::contentWidth - aurore::dp(scene_::SIDES - RING) - right : aurore::View::AUTO);
-    for (aurore::View* pill : this->chips->getChildren()) pill->setShrink(few ? 1 : 0);
+    // Of the largest text, closer together first, so their words are not cut
+    const bool tight = few && aurore::Label::getFontScale() > LARGE_TEXT && this->chips->getChildren().size() == FEW_CHIPS;
+    this->chips->setGap(aurore::dp(tight ? 7 : 12));
+    for (aurore::View* pill : this->chips->getChildren()) {
+        pill->setShrink(few ? 1 : 0);
+        auto* box = dynamic_cast<aurore::Box*>(pill);
+        if (!tight || !box) continue;
+        box->setPaddingLeft(aurore::dp(12));
+        box->setPaddingRight(aurore::dp(12));
+    }
     ui::set_visible_all({ { this->grid, !on }, { this->homebrew_status, on }, { this->homebrew_box, on } });
 }
 
@@ -211,16 +244,16 @@ bool ShoreShelf::begin()
     if (focused && !this->chips->getChildren().empty()) aurore::Application::giveFocus(this->chips);
     library_icons::drop_pending();
     this->tiles.clear();
+    this->tile_lines.clear();
     this->tile_games.clear();
     this->shown.clear();
     this->at = 0;
     this->grid->clearViews();
     ui::set_visible(this->none, false);
-    ui::set_visible(this->ways, false);
     return focused;
 }
 
-void ShoreShelf::show(std::vector<size_t> kept, bool lines, const std::string& why, std::vector<Way> what)
+void ShoreShelf::show(std::vector<size_t> kept, bool lines, const Why& why, std::vector<Way> what)
 {
     perf::Timed timed("Games grid");   // the diagnostic report's timings
     const bool focused = this->begin();
@@ -233,8 +266,12 @@ void ShoreShelf::show(std::vector<size_t> kept, bool lines, const std::string& w
     while (this->tiles.size() <= this->at && this->tiles.size() < this->shown.size()) this->add_page();
     klog::debug("home", "shore: {} of {} game(s) shown", this->shown.size(), this->all.size());
     if (this->shown.empty()) {
-        ui::set_text(this->none, why);
+        ui::set_text(this->none_title, why.title);
+        ui::set_text(this->none_text, why.text);
+        ui::set_visible(this->none_text, !why.text.empty());
         ui::set_visible(this->none, true);
+        // Where the large words of the other places are, or under the pills
+        this->none->setPositionTop(cadran::mosaic::Landscape::down(this->chips->getChildren().empty() ? EMPTY_TOP : GRID_TOP + 20) - aurore::dp(scene_::BAR));
         this->ways->clearViews();
         for (Way& way : what)
             this->ways->addView(this->ways->getChildren().empty() ? shore_parts::filled(way.id, way.icon, way.text, std::move(way.run))
@@ -261,7 +298,7 @@ void ShoreShelf::show(std::vector<Shelf> shelves)
         this->grid->addView(title);
         auto* frame = new aurore::HScrollingFrame();
         frame->setWidth(aurore::dp(GRID_W));
-        frame->setHeight(aurore::dp(STEP_Y));
+        frame->setHeight(aurore::dp(row_height()));
         auto* row = new aurore::Box(aurore::Axis::ROW);
         for (const size_t game : shelf.games) {
             row->addView(this->tile(game));
@@ -306,7 +343,7 @@ void ShoreShelf::end(bool focused)
     this->bare = !some;
     ui::set_visible(this->pane, some);
     if (!some) {
-        aurore::View* to = this->ways->getVisibility() == aurore::Visibility::VISIBLE ? (aurore::View*)this->ways : this->chips_frame;
+        aurore::View* to = this->ways->getVisibility() == aurore::Visibility::VISIBLE ? (aurore::View*)this->none : this->chips_frame;
         this->canvas.setLastFocusedView(to);
         if (focused) aurore::Application::giveFocus(to);
         return;
@@ -330,7 +367,7 @@ void ShoreShelf::add_page()
             continue;
         }
         auto* row = new aurore::Box(aurore::Axis::ROW);
-        row->setHeight(aurore::dp(STEP_Y));
+        row->setHeight(aurore::dp(row_height()));
         for (size_t c = 0; c < this->columns && this->tiles.size() < until; c++) {
             ids.push_back(this->all[this->shown[this->tiles.size()]].id);
             row->addView(this->tile(this->shown[this->tiles.size()]));
@@ -360,7 +397,7 @@ aurore::Box* ShoreShelf::tile(size_t game)
     const Entry& e = this->all[game];
     auto* column = new aurore::Box(aurore::Axis::COLUMN);
     column->setWidth(aurore::dp(STEP_X));
-    column->setHeight(aurore::dp(STEP_Y));
+    column->setHeight(aurore::dp(row_height()));
     column->setPaddingTop(aurore::dp(RING));
     column->setPaddingLeft(aurore::dp(RING));
     auto* cover = new shore_parts::Cover(COVER, 14);
@@ -369,17 +406,21 @@ aurore::Box* ShoreShelf::tile(size_t game)
     this->bind(cover, game);
     column->addView(cover);
     const char*       ink = "cadran/text2";
-    const std::string text = this->line_of(e, &ink);
-    aurore::Label*    title = kit::label(e.name, 17);
-    aurore::Label*    under = kit::label(text, 15, ink);
-    title->setMarginTop(aurore::dp(9));
-    under->setMarginTop(aurore::dp(3));
+    const std::string text = this->said_of(e, &ink);
+    aurore::Label*    title = kit::label("", aurore::Label::getFontScale() > LARGE_TEXT ? 14 : 17);   // whole words in a cover's width
+    aurore::Label*    under = kit::label(text, aurore::Label::getFontScale() > LARGE_TEXT ? 13 : 15, ink);
+    title->setMarginTop(aurore::dp(7));
+    under->setMarginTop(aurore::dp(2));
     for (aurore::Label* label : { title, under }) {
-        label->setSingleLine(true);
+        label->setSingleLine(label == under);
         label->setMaxWidth(aurore::dp(COVER));
         label->setShrinkToFit(label == under);
         column->addView(label);
     }
+    // Two lines: the games of a series differ by the end of their names
+    title->setLineHeight(1.2f);
+    shore_parts::set_lines(title, e.name, aurore::dp(COVER), 2);
+    this->tile_lines.push_back(under);
     return column;
 }
 
@@ -397,7 +438,7 @@ aurore::Box* ShoreShelf::line(size_t game)
     cover->show_game(e.id, e.own ? e.own->icon : nullptr);
     row->addView(cover);
     const char*       ink = "cadran/text2";
-    const std::string text = this->line_of(e, &ink);
+    const std::string text = this->said_of(e, &ink);
     aurore::Label*    title = kit::label(e.name, 20);
     title->setSingleLine(true);
     title->setGrow(1);
@@ -408,8 +449,41 @@ aurore::Box* ShoreShelf::line(size_t game)
     under->setSingleLine(true);
     under->setShrink(0);
     row->addView(under);
+    this->tile_lines.push_back(under);
     this->bind(row, game);
     return row;
+}
+
+// What is on its way first: the button that asks for it is on the pane, the focus on the cover.
+std::string ShoreShelf::said_of(const Entry& e, const char** ink) const
+{
+    if (!this->queued.contains(library::base_of(e.id))) return this->line_of(e, ink);
+    *ink = "cadran/teal";
+    return "pulka/shore/on_its_way"_i18n;
+}
+
+std::set<uint64_t> ShoreShelf::queued_now()
+{
+    std::set<uint64_t> games;
+    for (const download::Job& j : download_flow::jobs())
+        if (j.game_id && j.state != download::State::Done) games.insert(library::base_of(j.game_id));
+    return games;
+}
+
+void ShoreShelf::say_queued()
+{
+    // Heard at each step of a download: only when a game came or went
+    std::set<uint64_t> now = queued_now();
+    if (now == this->queued) return;
+    const std::set<uint64_t> before = std::exchange(this->queued, std::move(now));
+    for (size_t i = 0; i < this->tile_lines.size(); i++) {
+        const Entry&   e = this->all[this->tile_games[i]];
+        const uint64_t game = library::base_of(e.id);
+        if (before.contains(game) == this->queued.contains(game)) continue;
+        const char* ink = "cadran/text2";
+        ui::set_text(this->tile_lines[i], this->said_of(e, &ink));
+        this->tile_lines[i]->setThemeColor("textColor", ink);
+    }
 }
 
 // ---- The one under the focus
@@ -445,7 +519,7 @@ void ShoreShelf::point(size_t i)
 
 void ShoreShelf::show_pane()
 {
-    if (const Entry* e = this->current()) this->pane->show_game({ e->id, e->name, e->found, e->own, lacks(*e) });
+    if (const Entry* e = this->current()) this->pane->show_game({ e->id, e->name, e->found, e->own, lacks(*e), e->state.update_available });
 }
 
 void ShoreShelf::get()
@@ -454,7 +528,7 @@ void ShoreShelf::get()
     if (!e || !e->found.data) return;
     const std::vector<size_t> items = library_flow::missing_of(*e->found.data, e->found.index);
     klog::info("home", "X: {} thing(s) to get of {:016X}", items.size(), e->id);
-    if (!items.empty() && !GamePane::queued(e->id)) library_flow::take(*e->found.data, items);
+    if (!items.empty() && !download_flow::holds(e->id)) library_flow::take(*e->found.data, items, true);   // the pane says it
 }
 
 TypeToFind::Rows ShoreShelf::find_rows()

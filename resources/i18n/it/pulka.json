@@ -236,12 +236,12 @@
     },
     "saves_local": {
         "action": "Copia i salvataggi",
-        "done": "{}: i salvataggi sono stati copiati sulla scheda SD ({} copie; si conservano le ultime 3 di ogni utente).",
+        "done": "{}: i salvataggi sono stati copiati sulla scheda SD (si conservano le ultime 3 di ogni utente).",
         "none": "{} non ha salvataggi su questa console.",
         "failed": "Impossibile copiare i salvataggi di {}: {}",
         "users_failed": "Impossibile leggere gli utenti della console.",
         "write_failed": "Impossibile scrivere la copia sulla scheda SD.",
-        "auto_done": "Prima dell'aggiornamento: i salvataggi di {} sono stati copiati sulla scheda SD ({} copie).",
+        "auto_done": "Prima dell'aggiornamento: i salvataggi di {} sono stati copiati sulla scheda SD.",
         "restore_action": "Ripristina una copia salvata",
         "restore_none": "{} non ha ancora copie sulla scheda SD: copia prima i salvataggi.",
         "restore_pick": "Quale copia ripristinare?",
@@ -418,6 +418,7 @@
         "already": "Già nei download",
         "state_waiting": "In attesa",
         "state_starting": "Avvio…",
+        "state_pausing": "Messa in pausa…",
         "state_paused": "In pausa",
         "state_done": "Installato",
         "state_placed": "Messo in Games",
@@ -1058,6 +1059,9 @@
         "chip_to_get": "Da completare · {}",
         "none_kept": "Nessun gioco supera questi filtri.",
         "to_download": "{} da scaricare",
-        "install_short": "Installa"
+        "install_short": "Installa",
+        "update_short": "Aggiorna",
+        "complete_short": "Completa",
+        "on_its_way": "In arrivo"
     }
 }

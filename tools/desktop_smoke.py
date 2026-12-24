@@ -661,7 +661,7 @@ JOURNAL_BUDGET = {
     "server_backup": (400, 28000, None, None),
     "server_sharing": (400, 28000, None, None),
     "server_charts": (300, 20000, None, None),
-    "horizon": (300, 20000, None, None),
+    "horizon": (330, 23000, None, None),   # its main screen made three times
     "firstlook": (300, 20000, None, None),
     "earlierlook": (200, 12000, None, None),
     "journal": (2200, 150000, 60, 2),
@@ -853,12 +853,23 @@ if HORIZON:
     key("Return")
     time.sleep(1)
     shot("13_preferences")
+    go_to("Library")             # hidden: its place leaves the top as Preferences closes
+    key("Return")
+    key("Escape")
+    if not logged("the places changed: the main screen made again", 5):
+        fail("the Library's place is still at the top once hidden in Preferences")
+    time.sleep(1.5)
+    shot("14_library_hidden")
+    key("p")
+    key("Down", 2)
+    key("Return")
+    time.sleep(1)
     go_to("Appearance")
     key("Return")
     key("Up", 2)                 # its choices: Boréale, two above Horizon
     key("Return")
     time.sleep(2)                # every screen made again
-    shot("14_sidebar")
+    shot("15_sidebar")
     for needle in ("shore: list 'like'", "shore page shown:", "line 0 left out", "line 0 taken", "thing(s) to get of", "shore: pause all", "everything:"):
         if not logged(needle):
             fail(f"the log has no line for: {needle}")

@@ -21,13 +21,6 @@ namespace
 constexpr float BANNER_H = 199, TEXT_W = GamePane::WIDTH - 48;
 }   // namespace
 
-bool GamePane::queued(uint64_t id)
-{
-    return std::ranges::any_of(download_flow::jobs(), [game = library::base_of(id)](const download::Job& j) {
-        return j.game_id && library::base_of(j.game_id) == game && j.state != download::State::Done;
-    });
-}
-
 GamePane::GamePane(std::function<void()> on_take, std::function<void()> on_open) : horizon_parts::Glass(aurore::Axis::COLUMN)
 {
     this->setAlignItems(aurore::AlignItems::STRETCH);
@@ -79,7 +72,7 @@ GamePane::~GamePane()
 
 bool GamePane::stale() const
 {
-    return this->shown && queued(this->shown) != this->waiting;
+    return this->shown && download_flow::holds(this->shown) != this->waiting;
 }
 
 void GamePane::show_game(const Game& game)
@@ -101,13 +94,15 @@ void GamePane::show_game(const Game& game)
 
     const std::vector<size_t> items = game.found.data ? library_flow::missing_of(*game.found.data, game.found.index) : std::vector<size_t>{};
     const std::string         size = items.empty() ? "" : library_flow::size_text(library_flow::size_of(*game.found.data, items));
-    this->waiting = queued(game.id);
+    this->waiting = download_flow::holds(game.id);
     ui::set_text(this->offer, this->waiting ? "pulka/shore/in_downloads"_i18n
                               : items.empty() ? ""
                               : game.own      ? game.lacks + " · " + size
                                               : aurore::getStr("pulka/shore/to_download", size));
     this->offer->setThemeColor("textColor", this->waiting ? "cadran/teal" : game.own ? "cadran/amber" : "cadran/text2");
-    this->take->set(items.empty() || this->waiting ? "" : "pulka/shore/install_short"_i18n);
+    // As on Home: what it does, not only that it installs
+    const char* words = !game.own ? "pulka/shore/install_short" : game.updates && items.size() == 1 ? "pulka/shore/update_short" : "pulka/shore/complete_short";
+    this->take->set(items.empty() || this->waiting ? "" : aurore::getStr(words));
     this->page->set("pulka/shore/page"_i18n);
 
     // Its banner and what it is about, once the focus rests on it
@@ -123,8 +118,8 @@ void GamePane::show_game(const Game& game)
         }));
         nlib_flow::details(id, ui::guarded(this->alive, [this, now](const std::shared_ptr<const titledb::Details>& d) {
             if (now != this->asked || !d || d->intro.empty()) return;
-            // Three lines; of the largest text two, or one over what the console has of it
-            const int lines = aurore::Label::getFontScale() <= 1.2f ? 3 : this->where->getFullText().empty() ? 2 : 1;
+            // Three lines; of the largest text two, or one over two lines of what the console has of it
+            const int lines = aurore::Label::getFontScale() <= 1.2f ? 3 : this->where->getFullText().contains('\n') ? 1 : 2;
             shore_parts::set_lines(this->intro, d->intro, aurore::dp(TEXT_W), lines);
             ui::set_visible(this->intro, true);
         }));

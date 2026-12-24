@@ -236,12 +236,12 @@
     },
     "saves_local": {
         "action": "備份存檔",
-        "done": "{}：存檔已備份到 SD 卡（{} 份；每位使用者保留最近 3 份）。",
+        "done": "{}：存檔已備份到 SD 卡（每位使用者保留最近 3 份）。",
         "none": "{} 在這台主機上沒有存檔。",
         "failed": "無法備份 {} 的存檔：{}",
         "users_failed": "無法讀取主機的使用者。",
         "write_failed": "無法把備份寫入 SD 卡。",
-        "auto_done": "更新前：已把 {} 的存檔備份到 SD 卡（{} 份）。",
+        "auto_done": "更新前：已把 {} 的存檔備份到 SD 卡。",
         "restore_action": "還原已儲存的副本",
         "restore_none": "SD 卡上還沒有 {} 的副本：請先備份存檔。",
         "restore_pick": "要還原哪個副本？",
@@ -418,6 +418,7 @@
         "already": "已在下載清單中",
         "state_waiting": "等待中",
         "state_starting": "正在開始…",
+        "state_pausing": "正在暫停…",
         "state_paused": "已暫停",
         "state_done": "已安裝",
         "state_placed": "已放入 Games",
@@ -1058,6 +1059,9 @@
         "chip_to_get": "待補齊 · {}",
         "none_kept": "沒有符合篩選條件的遊戲。",
         "to_download": "需下載 {}",
-        "install_short": "安裝"
+        "install_short": "安裝",
+        "update_short": "更新",
+        "complete_short": "補齊",
+        "on_its_way": "取得中"
     }
 }

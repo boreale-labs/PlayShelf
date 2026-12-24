@@ -236,12 +236,12 @@
     },
     "saves_local": {
         "action": "Back-up van de savegames maken",
-        "done": "{}: de savegames zijn op de SD-kaart gezet ({} kopieën; de laatste 3 van elke gebruiker blijven bewaard).",
+        "done": "{}: de savegames zijn op de SD-kaart gezet (de laatste 3 van elke gebruiker blijven bewaard).",
         "none": "{} heeft geen savegame op deze console.",
         "failed": "Er kon geen back-up van de savegames van {} worden gemaakt: {}",
         "users_failed": "De gebruikers van de console konden niet worden gelezen.",
         "write_failed": "De kopie kon niet naar de SD-kaart worden geschreven.",
-        "auto_done": "Vóór de update: de savegames van {} zijn op de SD-kaart gezet ({} kopieën).",
+        "auto_done": "Vóór de update: de savegames van {} zijn op de SD-kaart gezet.",
         "restore_action": "Een bewaarde kopie terugzetten",
         "restore_none": "{} heeft nog geen kopie op de SD-kaart: maak eerst een back-up van de savegames.",
         "restore_pick": "Welke kopie terugzetten?",
@@ -418,6 +418,7 @@
         "already": "Staat al in de downloads",
         "state_waiting": "Wachtend",
         "state_starting": "Starten…",
+        "state_pausing": "Pauzeren…",
         "state_paused": "Gepauzeerd",
         "state_done": "Geïnstalleerd",
         "state_placed": "In Games geplaatst",
@@ -1058,6 +1059,9 @@
         "chip_to_get": "Aan te vullen · {}",
         "none_kept": "Geen spel past bij deze filters.",
         "to_download": "{} te downloaden",
-        "install_short": "Installeren"
+        "install_short": "Installeren",
+        "update_short": "Bijwerken",
+        "complete_short": "Aanvullen",
+        "on_its_way": "Onderweg"
     }
 }

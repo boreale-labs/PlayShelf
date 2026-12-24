@@ -236,12 +236,12 @@
     },
     "saves_local": {
         "action": "Back up the saves",
-        "done": "{}: the saves were backed up to the SD card ({} copies; the last 3 of each user are kept).",
+        "done": "{}: the saves were backed up to the SD card (the last 3 of each user are kept).",
         "none": "{} has no save on this console.",
         "failed": "The saves of {} could not be backed up: {}",
         "users_failed": "The console's users could not be read.",
         "write_failed": "The copy could not be written to the SD card.",
-        "auto_done": "Before the update: the saves of {} were backed up to the SD card ({} copies).",
+        "auto_done": "Before the update: the saves of {} were backed up to the SD card.",
         "restore_action": "Restore a saved copy",
         "restore_none": "{} has no saved copy on the SD card yet: back up the saves first.",
         "restore_pick": "Restore which copy?",
@@ -418,6 +418,7 @@
         "already": "Already in the downloads",
         "state_waiting": "Waiting",
         "state_starting": "Starting…",
+        "state_pausing": "Pausing…",
         "state_paused": "Paused",
         "state_done": "Installed",
         "state_placed": "Placed in Games",
@@ -1058,6 +1059,9 @@
         "chip_to_get": "Incomplete · {}",
         "none_kept": "No game passes these filters.",
         "to_download": "{} to download",
-        "install_short": "Install"
+        "install_short": "Install",
+        "update_short": "Update",
+        "complete_short": "Get the rest",
+        "on_its_way": "On its way"
     }
 }

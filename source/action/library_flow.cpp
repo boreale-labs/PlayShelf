@@ -626,11 +626,12 @@ uint64_t size_of(const Loaded& data, const std::vector<size_t>& items)
     return n;
 }
 
-void take(const Loaded& data, const std::vector<size_t>& items)
+void take(const Loaded& data, const std::vector<size_t>& items, bool said)
 {
     klog::info("library", "action chosen: install {} item(s)", items.size());
     const size_t nups = std::ranges::count_if(items, [&](size_t i) { return data.fetch.catalog.items[i].placed(); });
     const auto [added, asked] = install(data, items);
+    if (added && said) return;
     if (added) {
         // The game's name when they are all of one; the page or the button says how many
         const auto one = std::ranges::find_if(data.titles, [&](const library::Title& t) {
