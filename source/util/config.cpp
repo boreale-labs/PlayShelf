@@ -292,6 +292,7 @@ static void load_shared()
     read_bool(j, "share_files", c.share_files);
     read_int(j, "connections", c.connections);
     read_int(j, "prefetch", c.prefetch);
+    read_bool(j, "download_tips", c.download_tips);
     read_int(j, "compress_threads", c.compress_threads);
     read_int(j, "screen_off_minutes", c.screen_off_minutes);
     read_strings(j, "title_sources", c.title_sources);
@@ -389,6 +390,7 @@ bool snapshot(Snapshot& snap)
     j["share_files"] = s_config.share_files;
     j["connections"] = s_config.connections;
     j["prefetch"] = s_config.prefetch;
+    j["download_tips"] = s_config.download_tips;
     j["compress_threads"] = s_config.compress_threads;
     j["screen_off_minutes"] = s_config.screen_off_minutes;
     j["title_sources"] = s_config.title_sources;

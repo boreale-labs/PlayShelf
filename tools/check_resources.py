@@ -315,7 +315,7 @@ def numbers(n):
 # put after it: from the code's own list where there is one, else written
 # out here, next to where the code counts them. A new prefix, or a value the
 # list gains, needs its keys; a key no value names is reported unused.
-# What slows a download, the storage by its name (view/time_spent_card.cpp).
+# What slows a download, the storage by its name, and what to do about it (action/download_tips.cpp).
 SLOWED_BY = [v for v in returned_by("source/download/time_spent.cpp", "slow_name") if v != "storage"] + ["storage_card", "storage_internal"]
 SERVER_CHARTS = ("most-played", "rising", "most-installed", "most-downloaded")
 DYNAMIC_KEYS = {
@@ -341,6 +341,8 @@ DYNAMIC_KEYS = {
     "downloads/cause/": [v for v in returned_by("source/download/recovery.cpp", "cause_name") if v not in ("other", "unsigned")],
     "downloads/help/": [v for v in returned_by("source/download/recovery.cpp", "cause_name") if v not in ("other", "unsigned")],
     "downloads/spent/finding/": SLOWED_BY,
+    "downloads/spent/advice/": returned_by("source/download/advice.cpp", "advice_name"),
+    "downloads/spent/line/": returned_by("source/download/advice.cpp", "advice_name"),
     "downloads/spent/word/": [v for v in SLOWED_BY if v not in ("early", "nothing")],
 }
 for prefix, values in sorted(DYNAMIC_KEYS.items()):

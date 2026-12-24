@@ -38,6 +38,7 @@ struct Outcome
     uint64_t         total = 0;
     download::TimeSpent spent;   // where this run's time went (run() only)
     download::LinkSeen  link;    // the console's link meanwhile
+    download::Said      said;    // what the server said last of its speed
     std::map<uint64_t, bool> programs;   // the program NCAs written, by base game: true for a rebuilt one
 };
 
@@ -48,7 +49,9 @@ struct Hooks
     std::function<void(uint64_t done, uint64_t total)> progress;
     std::function<void(const install::Journal&)>       journal;
     // With each progress: where the time of this run went so far.
-    std::function<void(const download::TimeSpent&, const download::LinkSeen&)> spent;
+    std::function<void(const download::TimeSpent&, const download::LinkSeen&, const download::Said&)> spent;
+    // The server asked to come back in so many seconds: nothing comes until then.
+    std::function<void(double seconds)> later;
 };
 
 // The size of `path`, 0 when it is not there.

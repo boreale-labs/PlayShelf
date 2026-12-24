@@ -18,6 +18,8 @@ namespace download_actions
 void open_game(const std::vector<std::string>& ids);
 // A package's sheet: pause or resume it, what can be done about a failure, remove it.
 void open_job(const std::string& job_id);
+// Where a package's time goes, what slows it and what to do about it.
+void open_time_spent(const std::string& job_id);
 
 // "34 % · 1,2 GB of 3,4 GB · 12 MB/s · 3 min left"
 std::string running_text(const download_flow::Live& live);

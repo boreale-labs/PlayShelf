@@ -47,6 +47,7 @@ class DownloadsTab : public TabBase
         aurore::Image*             icon = nullptr;
         aurore::Label*             name = nullptr;
         aurore::Label*             state = nullptr;
+        aurore::Label*             tip = nullptr;   // how to go faster, when there is something to say
         Timeline*                timeline = nullptr;
         BannerBackdrop*          backdrop = nullptr;   // the game's banner behind the card
     };

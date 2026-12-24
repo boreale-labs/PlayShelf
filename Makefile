@@ -407,6 +407,11 @@ download_queue_SRC  := $(filter-out tests/%,$(install_txn_SRC)) source/download/
 download_queue_LIBS := -lzstd
 # Where the time of a download goes, and what holds it back.
 time_spent_SRC := source/download/time_spent.cpp tests/time_spent/test.cpp
+# What would make it go faster on this console; the causes against the Lantern SDK's own.
+download_advice_SRC   := source/download/time_spent.cpp source/download/advice.cpp tests/download_advice/test.cpp
+download_advice_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
+download_advice_LIBS  := $(LANTERN_LIB)
+$(TESTOUT)/download_advice: $(LANTERN_LIB)
 # What Pulka says to Home Assistant through the agent (source/link/): the
 # `state` document built from the queue, and the orders it takes.
 link_state_SRC    := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp source/link/link_state.cpp tests/link_state/test.cpp

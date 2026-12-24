@@ -13,6 +13,9 @@ TimeSpent& TimeSpent::operator+=(const TimeSpent& more)
     bytes += more.bytes;
     answer += more.answer;
     arriving += more.arriving;
+    limited += more.limited;
+    busy += more.busy;
+    cold += more.cold;
     processing += more.processing;
     writing += more.writing;
     other += more.other;
@@ -57,7 +60,11 @@ Slow slowed_by(const TimeSpent& spent, const LinkSeen& link)
     if (spent.bytes < ENOUGH_BYTES || total < ENOUGH_SECONDS) return Slow::Early;
     if (spent.processing >= total * MOST_OF_IT) return Slow::Processing;
     if (spent.writing >= total * MOST_OF_IT) return Slow::Storage;
-    if (spent.network() < total * MOST_OF_IT) return Slow::Nothing;
+    // Its word before any deduction, as Lantern counts them: each cause alone.
+    if (spent.limited >= total * MOST_OF_IT) return Slow::Limited;
+    if (spent.busy >= total * MOST_OF_IT) return Slow::Busy;
+    if (spent.cold >= total * MOST_OF_IT) return Slow::Cold;
+    if (spent.network() - spent.limited - spent.busy - spent.cold < total * MOST_OF_IT) return Slow::Nothing;
     if (link.bars().value_or(LinkSeen::MOST_BARS) <= WEAK_BARS) return Slow::Signal;
     return spent.answer >= spent.network() * LONG_ANSWERS ? Slow::Server : Slow::Network;
 }
@@ -70,6 +77,9 @@ const char* slow_name(Slow slow)
         case Slow::Network: return "network";
         case Slow::Signal: return "signal";
         case Slow::Server: return "server";
+        case Slow::Limited: return "limited";
+        case Slow::Busy: return "busy";
+        case Slow::Cold: return "cold";
         case Slow::Processing: return "processing";
         case Slow::Storage: return "storage";
     }
@@ -85,8 +95,10 @@ std::string shares_text(const TimeSpent& spent)
 {
     const double total = spent.total();
     const auto   share = [total](double part) { return total > 0 ? part * 100 / total : 0; };
-    return std::format("network {:.0f} % (answers {:.0f} %), processing {:.0f} %, writing {:.0f} %, other {:.0f} %",
-                       share(spent.network()), share(spent.answer), share(spent.processing), share(spent.writing), share(spent.other));
+    const double told = spent.limited + spent.busy + spent.cold;
+    const std::string server = told > 0 ? std::format(", limited {:.0f} %, busy {:.0f} %, cold {:.0f} %", share(spent.limited), share(spent.busy), share(spent.cold)) : "";
+    return std::format("network {:.0f} % (answers {:.0f} %{}), processing {:.0f} %, writing {:.0f} %, other {:.0f} %",
+                       share(spent.network()), share(spent.answer), server, share(spent.processing), share(spent.writing), share(spent.other));
 }
 
 }   // namespace download

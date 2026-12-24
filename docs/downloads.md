@@ -20,7 +20,26 @@ Each game shows its packages, with their progress, their speed and the time left
 
 With them, whether the console is on Wi-Fi (and the strength of its signal) or on a cable, and the average speed. The time paused, or between two tries, is not counted.
 
-After a minute and 200 MB, Pulka names what slows the download when it takes 70 % of the time or more; otherwise nothing stands out. What it deduces is said as *probably*: the Wi-Fi when its signal is weak, the server when most of the wait is for its answers. Pulka cannot see the band of the Wi-Fi, what a network adapter is capable of, nor the kind of SD card, so it says nothing of them. All of this stays on the console; the [log](troubleshooting.md) has the details of each download.
+After a minute and 200 MB, Pulka names what slows the download when it takes 70 % of the time or more; otherwise nothing stands out. What it deduces is said as *probably*: the Wi-Fi when its signal is weak, the server when most of the wait is for its answers. When the server itself says why its bytes come slowly (it limits the speed, it is sending to others too, it fetches the file from a slower place first), Pulka repeats that and deduces nothing. Pulka cannot see the band of the Wi-Fi, what a network adapter is capable of, nor the kind of SD card, so it says nothing of them. All of this stays on the console; the [log](troubleshooting.md) has the details of each download.
+
+## Going faster
+
+When something can be done about it, or when the server is behind it, one line says so by the running download: Ⓐ on it (in Horizon), or **Where the time goes** in the package's menu, says more.
+
+| What Pulka sees | What it suggests |
+| --- | --- |
+| The server says it limits the speed | Nothing to do on the console; when the limit ends, if the server says |
+| The server says others are downloading too, or that it fetches the file from a slower place | Later, or the next download of it |
+| Wi-Fi, one bar or none | Move the console closer to the router |
+| Wi-Fi, below its usual speed | Open Pulka over a game rather than from the Album (4 connections and not 2); else try the router's 5 GHz network |
+| Wi-Fi, at its usual speed on a Switch 1 (6 MB/s and more) | A network cable, if you have one |
+| Cable, about 11 MB/s | The adapter, the cable or the router seems limited to 100 Mb/s |
+| The console decompresses, with *CPU boost while installing* turned off | Turn it on |
+| Writing to the SD card, on a Switch 1 | An old or worn card is often the cause; a microSD Express card is no faster there |
+
+For the rest, Pulka says what slows the download and suggests nothing. No message pops up. **Hide these tips**, on the details, takes the line away; *Preferences › Downloads › Tips to go faster* brings it back.
+
+A server may also ask to come back later: Pulka waits as long as it asks, ten minutes at most, says how long is left, and goes on by itself.
 
 The queue is kept on the SD card (`sd:/config/pulka/queue.json`). A download cut short (Pulka closed, the console turned off) is paused at the next start, and its install goes on from where it stopped once resumed.
 

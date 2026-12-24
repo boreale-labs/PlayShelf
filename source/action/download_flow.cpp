@@ -67,6 +67,7 @@ bool                           s_take_up = false;   // the one stopping to pause
 Live                           s_live;
 download::Rate                 s_rate;
 double                         s_last_byte = 0;   // when the running job's count last went on
+double                         s_later = 0;       // until when its server asked to wait, 0 when it did not
 bool                           s_ticking = false;
 
 // A package fetched ahead (config prefetch) into ahead_path(): how much of
@@ -196,7 +197,7 @@ void tick()
     s_ticking = true;
     klog::verbose("download", "tick: running {}, waiting for a retry {}", !s_running.empty(), waiting_retry);
     retry_due();
-    const bool quiet = !s_running.empty() && now_seconds() - s_last_byte >= download::QUIET_SHOWN;
+    const bool quiet = !s_running.empty() && (now_seconds() - s_last_byte >= download::QUIET_SHOWN || s_later > now_seconds());
     if (quiet || waiting_retry) changed();
     aurore::delay(1000, []() { tick(); });
 }
@@ -409,6 +410,7 @@ void run(download::Job& job)
     s_live.total = job.total;
     s_rate.reset();
     s_last_byte = now_seconds();
+    s_later = 0;
     awake(true);
     start_ticking();
     klog::info("download", "job {} starts: {} byte(s), done {}, attempt {}, internal {}", job.id, job.size, job.done,
@@ -427,7 +429,10 @@ void run(download::Job& job)
             download_job::Hooks hooks;
             hooks.progress = [id = copy.id](uint64_t done, uint64_t total) {
                 if (s_running != id) return;
-                if (done > s_live.done) s_last_byte = now_seconds();
+                if (done > s_live.done) {
+                    s_last_byte = now_seconds();
+                    s_later = 0;
+                }
                 s_live.done = done;
                 s_live.total = total;
                 s_rate.add(done, now_seconds());
@@ -444,7 +449,10 @@ void run(download::Job& job)
             hooks.progress = [id = copy.id](uint64_t done, uint64_t total) {
                 if (s_running != id) return;
                 klog::verbose("download", "job {}: {} / {} byte(s)", id, done, total);
-                if (done > s_live.done) s_last_byte = now_seconds();
+                if (done > s_live.done) {
+                    s_last_byte = now_seconds();
+                    s_later = 0;
+                }
                 s_live.done = done;
                 s_live.total = total;
                 s_rate.add(done, now_seconds());
@@ -455,11 +463,19 @@ void run(download::Job& job)
                 changed();
             };
             // Added to what its earlier runs measured.
-            hooks.spent = [id = copy.id, before = copy.spent, link = copy.link](const download::TimeSpent& spent, const download::LinkSeen& seen) {
+            hooks.spent = [id = copy.id, before = copy.spent, link = copy.link](const download::TimeSpent& spent, const download::LinkSeen& seen,
+                                                                                           const download::Said& said) {
                 download::Job* j = s_running == id ? find(id) : nullptr;
                 if (!j) return;
                 (j->spent = before) += spent;
                 (j->link = link) += seen;
+                j->said = said;
+            };
+            hooks.later = [id = copy.id](double seconds) {
+                if (s_running != id) return;
+                klog::debug("download", "job {}: its server asks to come back in {:.0f} s", id, seconds);
+                s_later = std::max(s_later, now_seconds() + seconds);
+                changed();
             };
             hooks.journal = [id = copy.id](const install::Journal& jn) {
                 if (download::Job* j = find(id)) {
@@ -478,6 +494,7 @@ void run(download::Job& job)
             if (download::Job* j = find(id)) {
                 (j->spent = before) += o.spent;
                 (j->link = link) += o.link;
+                j->said = o.said;
             }
             finished(id, o);
         });
@@ -721,6 +738,7 @@ Live live()
     l.pausing = s_control && s_control->pause && !s_take_up;
     l.speed = s_rate.bytes_per_second();
     l.quiet = now_seconds() - s_last_byte;
+    l.later = std::max(0.0, s_later - now_seconds());
     l.eta = l.total > l.done ? s_rate.eta(l.total - l.done) : std::nullopt;
     return l;
 }
@@ -972,6 +990,11 @@ std::optional<std::pair<uint64_t, uint64_t>> ahead_of(const std::string& id)
     return std::make_pair(std::min(it->second.have, it->second.total), it->second.total);
 }
 
+void said_again()
+{
+    changed();
+}
+
 void prefetch_changed()
 {
     // Off: the fetches under way stopped, what they have kept for their
@@ -1025,7 +1048,7 @@ void show_pill()
         return j.state == download::State::Failed || j.state == download::State::Paused;
     });
     // A job standing still is amber too.
-    const bool quiet = !s_running.empty() && now_seconds() - s_last_byte >= download::QUIET_SHOWN;
+    const bool quiet = !s_running.empty() && s_later <= now_seconds() && now_seconds() - s_last_byte >= download::QUIET_SHOWN;
     klog::verbose("download", "pill: {} job(s), stuck {}, quiet {}", s_jobs.size(), stuck, quiet);
     std::string text = summary();
     if (const std::string install = install_flow::summary(); !install.empty()) text = text.empty() ? install : install + " · " + text;
