@@ -14,7 +14,8 @@
     },
     "hints": {
         "refresh": "Refresh",
-        "exit_again": "Press B again to quit"
+        "exit_again": "Press B again to quit",
+        "exit_downloads": "Press B again to quit: the downloads will be paused"
     },
     "common": {
         "no_limit": "No limit"
@@ -24,6 +25,7 @@
         "empty_text": "Add your Lantern server, or find one on this network.",
         "add_server": "Add a server",
         "edit_server": "Change this server",
+        "server_settings": "This server's settings",
         "about_server": "About this server",
         "discover": "Find on this network",
         "server": "Server",
@@ -723,14 +725,14 @@
         "mode_same_screen": "Same screen",
         "mode_versus": "Versus",
         "mode_multi": "Multiplayer",
-        "theme": "Theme"
+        "theme": "Theme",
+        "more": "More filters"
     },
     "home": {
         "hello_morning": "Good morning",
         "hello_afternoon": "Good afternoon",
         "hello_evening": "Good evening",
         "server_games": "{} games on your servers",
-        "stat_games": "Games on the console",
         "stat_homebrew": "Homebrew updates",
         "stat_downloads": "Downloads",
         "newest": "New on your servers",
@@ -760,7 +762,6 @@
         "update_all_body": "Get {} updates ({})? The most played games first, each from the fastest server.",
         "no_updates": "No update to get",
         "see_list": "See the games",
-        "stat_free": "Free on the SD card",
         "added": "New on your servers",
         "added_line": "Arrived this month",
         "added_today": "Today",

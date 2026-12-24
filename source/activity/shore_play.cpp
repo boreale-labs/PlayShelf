@@ -179,14 +179,7 @@ void ShorePlay::refresh()
         if (focused) aurore::Application::giveFocus(this->covers);
     }
     this->set_keys();   // − says how many updates there are
-    this->show_lists();
-    // Back on the game it was on
-    if (game && this->at < this->lists.size()) {
-        const auto& items = this->lists[this->at].items;
-        const auto  it = std::ranges::find(items, game, &Item::id);
-        if (it != items.end())
-            for (long n = it - items.begin(); n > 0; n--) this->covers->step(1);
-    }
+    this->show_lists(game);   // back on the game it was on
     this->show_game();
 }
 
@@ -222,9 +215,15 @@ const ShorePlay::Item* ShorePlay::chosen() const
     return this->covers->chosen() < items.size() ? &items[this->covers->chosen()] : nullptr;
 }
 
-void ShorePlay::show_lists()
+void ShorePlay::show_lists(uint64_t game)
 {
     this->names->reset();
+    if (this->lists.size() > 1) {
+        // Up and Down change the list: nothing else on the screen would say it
+        aurore::Label* keys = scene_::words(aurore::Hint::getKeyIcon(aurore::BUTTON_UP) + aurore::Hint::getKeyIcon(aurore::BUTTON_DOWN), 22, "cadran/text2");
+        keys->setId("home/lists_keys");
+        this->names->add(keys);
+    }
     for (size_t i = 0; i < this->lists.size(); i++) {
         const bool     on = i == this->at;
         aurore::Label* name = scene_::words(this->lists[i].name, on ? 24 : 19, on ? "cadran/text" : "cadran/text2", on);
@@ -245,23 +244,27 @@ void ShorePlay::show_lists()
         this->names->may_go({ this->room });
     }
     // The names furthest from the one shown go next
+    const size_t before = this->lists.size() > 1 ? 1 : 0;
     for (size_t i = this->lists.size(); i-- > 0;)
-        if (i != this->at) this->names->may_go({ this->names->getChildren()[i] });
-    this->show_covers();
+        if (i != this->at) this->names->may_go({ this->names->getChildren()[before + i] });
+    this->show_covers(game);
 }
 
-void ShorePlay::show_covers()
+void ShorePlay::show_covers(uint64_t game)
 {
     std::vector<CoverRow::Cover> pictures;
+    size_t                       chosen_at = 0;
     if (this->at < this->lists.size())
-        for (const Item& item : this->lists[this->at].items)
-            pictures.push_back({ [id = item.id, icon = item.icon](library_icons::Done done) { shore_parts::cover_of(id, icon, std::move(done)); },
+        for (const Item& item : this->lists[this->at].items) {
+            if (game && item.id == game) chosen_at = pictures.size();
+            pictures.push_back({ item.id, [id = item.id, icon = item.icon](library_icons::Done done) { shore_parts::cover_of(id, icon, std::move(done)); },
                                  item.installed && item.lacking > 0 });
+        }
     const auto   snap = insights::now();
     const size_t shown = pictures.size();
     const size_t games = std::max(snap->server_games, snap->console_games);
     const bool   more = games > shown;
-    this->covers->set(std::move(pictures), 0, more ? std::format("+{}", games - shown) : "",
+    this->covers->set(std::move(pictures), chosen_at, more ? std::format("+{}", games - shown) : "",
                       snap->server_games ? "pulka/shore/more_server"_i18n : "pulka/shore/more_console"_i18n);
 }
 

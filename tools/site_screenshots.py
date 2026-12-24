@@ -60,7 +60,7 @@ SPEED = 5
 CLIP_SPEED = 10   # filmed until the next one starts
 START_S = 120
 # The top and bottom of two sheets: the server's menu once it has said what it
-# offers (a shorter one before), then the copies of Moss & Mortar's (source/sim/sim_server_saves.cpp).
+# offers, its line about the messages too (a shorter one before), then the copies of Moss & Mortar's (source/sim/sim_server_saves.cpp).
 SERVER_MENU = (72, 646)
 SAVES_SHEET = (154, 646)
 # The first download's way along the shore, the skier's: its line, from one end to the other.
@@ -323,9 +323,8 @@ def take(browser, base, lang, theme, out):
             settle(page, 1)
             press(page, "a")
         settle(page, 0.8)
-        # Counted from the end, where the list stops: the line about the messages, above
-        # it, comes with a later answer, and the menu is as tall without it.
-        press(page, "down*12.up*3.a")
+        # Counted from the end, where the list stops.
+        press(page, "down*12.up*4.a")
         if not waited(page, saves_listed):
             raise Wrong("saves: not the list of the games with a save")
         settle(page, 0.8)

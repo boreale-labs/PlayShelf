@@ -185,6 +185,12 @@ std::vector<Source> sources(uint64_t title_id)
     return out;
 }
 
+std::string update_text(const library::Item& item)
+{
+    return item.version_name.empty() ? aurore::getStr("pulka/library/update", item.version)
+                                     : aurore::getStr("pulka/shore/update_named", item.version_name);
+}
+
 std::string size_text(uint64_t bytes)
 {
     double mb = (double)bytes / (1024.0 * 1024.0);
@@ -488,7 +494,7 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
         klog::verbose("library", "install: item {} {:016X} v{} {} byte(s), {}", i, it.title_id, it.version, it.size,
                       &l != &from ? "from another server" : "from the same server");
         download::Job        j;
-        // Its game's name, and which item of it ("Update v131072", an
+        // Its game's name, and which item of it ("Update 1.2.0", an
         // add-on's own name).
         j.name = library::clean_name(it.name);
         j.label = j.name;
@@ -498,7 +504,7 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
             if (!update && !dlc && (long)i != t.base) continue;
             j.game = t.name;
             j.game_id = t.id;
-            j.label = update ? aurore::getStr("pulka/library/update", it.version)
+            j.label = update ? update_text(it)
                     : dlc    ? library::clean_name(it.name)
                              : "pulka/library/base"_i18n;
             j.name = update || dlc ? t.name + " · " + j.label : t.name;

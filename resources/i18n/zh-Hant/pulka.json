@@ -14,7 +14,8 @@
     },
     "hints": {
         "refresh": "重新整理",
-        "exit_again": "再按一次B即可結束"
+        "exit_again": "再按一次B即可結束",
+        "exit_downloads": "再按一次 B 結束：下載將會暫停"
     },
     "common": {
         "no_limit": "無限制"
@@ -24,6 +25,7 @@
         "empty_text": "新增你的 Lantern 伺服器，或在此網路中尋找。",
         "add_server": "新增伺服器",
         "edit_server": "修改此伺服器",
+        "server_settings": "此伺服器的設定",
         "about_server": "關於此伺服器",
         "discover": "在此網路中尋找",
         "server": "伺服器",
@@ -723,14 +725,14 @@
         "mode_same_screen": "同螢幕",
         "mode_versus": "對戰",
         "mode_multi": "多人",
-        "theme": "主題"
+        "theme": "主題",
+        "more": "更多篩選"
     },
     "home": {
         "hello_morning": "早安",
         "hello_afternoon": "午安",
         "hello_evening": "晚安",
         "server_games": "伺服器上的 {} 款遊戲",
-        "stat_games": "主機上的遊戲",
         "stat_homebrew": "自製軟體更新",
         "stat_downloads": "下載",
         "newest": "伺服器上的新遊戲",
@@ -760,7 +762,6 @@
         "update_all_body": "取得 {} 個更新（{}）？先更新玩得最多的遊戲，每個都從最快的伺服器取得。",
         "no_updates": "沒有可取得的更新",
         "see_list": "查看遊戲",
-        "stat_free": "SD 卡可用空間",
         "added": "伺服器上新增",
         "added_line": "本月新增",
         "added_today": "今天",

@@ -122,10 +122,11 @@ LibraryTab::LibraryTab()
     kind_cell = new ToolChip("gamepad", "pulka/library/kind"_i18n);
     bar->addView(kind_cell);
     bar->addView(summary);
-    export_cell = new ToolChip("download", "");
-    export_cell->set_value("pulka/export/button"_i18n);
+    // What is done now and then, behind one narrow pill
+    menu_cell = new ToolChip("list", "");
+    menu_cell->set_value("…");
     bar->addView(filter_cell);
-    bar->addView(export_cell);
+    bar->addView(menu_cell);
     cadran::kit::wrap(bar);
     summary->registerClickAction([this](aurore::View*) {
         klog::info("library", "A: summary pressed, refresh");
@@ -142,9 +143,9 @@ LibraryTab::LibraryTab()
         this->pick_kind();
         return true;
     });
-    export_cell->registerClickAction([this](aurore::View*) {
-        klog::info("library", "A: export, {} view", s_homebrew ? "homebrew" : "games");
-        this->export_list();
+    menu_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("library", "A: menu, {} view", s_homebrew ? "homebrew" : "games");
+        this->show_menu();
         return true;
     });
     more->registerClickAction([this](aurore::View*) {
@@ -515,6 +516,19 @@ void LibraryTab::pick_kind()
                         }));
 }
 
+void LibraryTab::show_menu()
+{
+    std::vector<ui::Choice> choices;
+    choices.emplace_back("pulka/hints/refresh"_i18n, ui::guarded(this->alive, [this]() { this->refresh(); }), "refresh");
+    if (!s_homebrew) {
+        const bool list = config::get().library_view == "list";
+        choices.emplace_back(list ? "pulka/installed/as_grid"_i18n : "pulka/installed/as_list"_i18n,
+                             ui::guarded(this->alive, [this]() { this->change_view(); }), list ? "gamepad" : "list");
+    }
+    choices.emplace_back("pulka/export/button"_i18n, ui::guarded(this->alive, [this]() { this->export_list(); }), "download");
+    ui::pick_actions(s_homebrew ? "pulka/tabs/homebrew"_i18n : "pulka/tabs/library"_i18n, choices);
+}
+
 // The games as they are shown (every page, not only the covers built), and what goes with them.
 void LibraryTab::export_list() const
 {
@@ -562,23 +576,27 @@ void LibraryTab::pick_filter()
     filter_sheet::open(&s_filter, std::move(games), filter_sheet::States::Library, std::move(order), again);
 }
 
+void LibraryTab::change_view()
+{
+    const std::string to = config::get().library_view == "list" ? "grid" : "list";
+    klog::info("library", "view {} -> {}", config::get().library_view, to);
+    config::get().library_view = to;
+    ui::save_config();
+    // On the next frame: the actions being run are this view's own,
+    // registered again by set_hints().
+    aurore::sync(ui::guarded(this->alive, [this]() {
+        if (this->shown_games) this->show_games(this->shown_games);
+        this->set_hints();
+    }));
+}
+
 void LibraryTab::set_hints()
 {
-
     const bool list = config::get().library_view == "list";
-    auto       toggle = [this](aurore::View*) {
-        klog::info("library", "Y: view {} -> {}", config::get().library_view, config::get().library_view == "list" ? "grid" : "list");
-        config::get().library_view = config::get().library_view == "list" ? "grid" : "list";
-        ui::save_config();
-        // On the next frame: the actions being run are this view's own,
-        // registered again by set_hints().
-        aurore::sync(ui::guarded(this->alive, [this]() {
-            if (this->shown_games) this->show_games(this->shown_games);
-            this->set_hints();
-        }));
+    this->registerAction(list ? "pulka/installed/as_grid"_i18n : "pulka/installed/as_list"_i18n, aurore::BUTTON_Y, [this](aurore::View*) {
+        this->change_view();
         return true;
-    };
-    this->registerAction(list ? "pulka/installed/as_grid"_i18n : "pulka/installed/as_list"_i18n, aurore::BUTTON_Y, toggle);
+    });
     aurore::Application::getGlobalHintsUpdateEvent()->fire();
 }
 

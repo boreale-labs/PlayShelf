@@ -126,19 +126,20 @@ ShoreGames::ShoreGames(shore_parts::Home screen, horizon_scene::Canvas& laid, ho
         return label;
     };
     this->name = add(27, "cadran/text", true, 0, false);
-    this->about = add(18, "cadran/text", false, 8, true);
-    this->about->setMaxHeight(aurore::dp(72));
+    this->about = add(17, "cadran/text2", false, 6, false);
+    this->intro = add(18, "cadran/text", false, 12, true);
     this->where = add(17, "cadran/text2", false, 10, true);
-    this->offer = add(18, "cadran/amber", true, 10, true);
+    this->offer = add(18, "cadran/amber", true, 10, false);
     text->addView(scene_::spacer());
-    this->pane_keys = new horizon_parts::Actions();
+    this->pane_keys = new aurore::Box(aurore::Axis::ROW);
     this->pane_keys->setWidth(aurore::dp(PANE_W - 48));
     this->pane_keys->setGap(aurore::dp(10));
     this->take = new shore_parts::KeyPill(aurore::BUTTON_X, [this]() { this->get(); });
     this->page = new shore_parts::KeyPill(aurore::BUTTON_A, [this]() { this->open_page(); });
-    this->pane_keys->add(this->take);
-    this->pane_keys->add(this->page);
-    this->pane_keys->may_go({ this->page });
+    for (shore_parts::KeyPill* key : { this->take, this->page }) {
+        key->fit();
+        this->pane_keys->addView(key);
+    }
     text->addView(this->pane_keys);
     glass->addView(text);
 
@@ -429,6 +430,8 @@ void ShoreGames::show_pane()
     std::string said = f.publisher;
     if (f.release_date) said += (said.empty() ? "" : " · ") + std::to_string(f.release_date / 10000);
     ui::set_text(this->about, said);
+    ui::set_visible(this->about, !said.empty());
+    ui::set_visible(this->intro, false);
     std::string here = e.own ? "pulka/installed/summary"_i18n : "";
     if (e.own && e.own->play_s) here += " · " + installed_flow::play_text(e.own->play_s);
     if (const int score = game_parts::score_of(e.id))
@@ -445,7 +448,6 @@ void ShoreGames::show_pane()
     this->offer->setThemeColor("textColor", this->waiting ? "cadran/teal" : e.own ? "cadran/amber" : "cadran/text2");
     this->take->set(items.empty() || this->waiting ? "" : "pulka/shore/install_short"_i18n);
     this->page->set("pulka/shore/page"_i18n);
-    this->pane_keys->again();
 
     // Its banner and what it is about, once the focus rests on it
     const int now = ++this->asked;
@@ -459,7 +461,11 @@ void ShoreGames::show_pane()
             }));
         }));
         nlib_flow::details(id, ui::guarded(this->alive, [this, now](const std::shared_ptr<const titledb::Details>& d) {
-            if (now == this->asked && d && !d->intro.empty()) ui::set_text(this->about, d->intro);
+            if (now != this->asked || !d || d->intro.empty()) return;
+            // Three lines; of the largest text two, or one over what the console has of it
+            const int lines = aurore::Label::getFontScale() <= 1.2f ? 3 : this->where->getFullText().empty() ? 2 : 1;
+            shore_parts::set_lines(this->intro, d->intro, aurore::dp(PANE_W - 48), lines);
+            ui::set_visible(this->intro, true);
         }));
     });
 }

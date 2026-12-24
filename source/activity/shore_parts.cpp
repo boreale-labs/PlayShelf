@@ -17,6 +17,7 @@ namespace shore_parts
 
 namespace
 {
+constexpr int LATE_MS = 700;    // a banner slower than that: the landscape until it comes
 constexpr int REST_MS = 260;    // the choice rests on a game: its banner is worth asking for
 constexpr int COVER_PX = 256;
 }   // namespace
@@ -78,14 +79,24 @@ void Sky::ask(uint64_t game_id, const std::string& server_url)
 {
     klog::verbose("home", "sky: banner of {:016X} asked", game_id);
     const int now = *this->asked;
+    this->late = true;
     game_parts::banner_of(library::base_of(game_id), server_url, [this, now, held = std::weak_ptr<int>(this->asked)](const library_icons::Picture& p) {
         const auto asked_now = held.lock();
         if (asked_now && *asked_now == now) this->put(p);
+    });
+    // Not the banner of another game under this one's name meanwhile
+    if (!this->late) return;
+    aurore::delay(LATE_MS, [this, now, held = std::weak_ptr<int>(this->asked)]() {
+        const auto asked_now = held.lock();
+        if (!asked_now || *asked_now != now || !this->late) return;
+        klog::debug("home", "sky: the banner is late, the landscape meanwhile");
+        this->put(nullptr);
     });
 }
 
 void Sky::put(const library_icons::Picture& picture)
 {
+    this->late = false;
     if (!picture || !this->scene.show_picture(*picture, { .shore = this->shore, .night = true })) this->scene.show_landscape();
     if (this->changed) this->changed();
 }
@@ -122,6 +133,51 @@ void KeyPill::set(const std::string& text)
 {
     ui::set_text(this->words, text);
     ui::set_visible(this, !text.empty());
+}
+
+void KeyPill::fit()
+{
+    this->setShrink(1);
+    this->setPaddingLeft(aurore::dp(14));
+    this->setPaddingRight(aurore::dp(16));
+    // Drawn at the usual size: two of them in the largest text have no room
+    const float size = 20 / std::max(1.0f, aurore::Label::getFontScale());
+    this->words->setFontSize(aurore::dp(size));
+    if (auto* glyph = dynamic_cast<aurore::Label*>(this->getChildren().front())) glyph->setFontScaled(false);
+    this->words->setShrink(1);
+    this->words->setShrinkToFit(true);
+    this->words->setShrinkToFitMin(13);
+}
+
+// ---- set_lines
+
+void set_lines(aurore::Label* label, const std::string& text, float width, int lines)
+{
+    NVGcontext* vg = aurore::Application::getNVGContext();
+    nvgSave(vg);
+    nvgFontSize(vg, label->getFullFontSize());
+    nvgFontFaceId(vg, label->getFont());
+    std::vector<NVGtextRow> rows((size_t)lines + 1);
+    // A little under the width: the label rounds its own
+    const auto fits = [&](const std::string& t) {
+        return nvgTextBreakLines(vg, t.c_str(), t.c_str() + t.size(), width * 0.97f, rows.data(), lines + 1) <= lines;
+    };
+    std::string shown = text;
+    if (!fits(text)) {
+        // Room for the dots: a word less, or a letter of a language without spaces
+        std::string kept = text.substr(0, (size_t)(rows[(size_t)lines - 1].end - text.c_str()));
+        while (kept.ends_with(' ')) kept.pop_back();
+        while (!kept.empty() && !fits(shown = kept + "…")) {
+            const size_t space = kept.rfind(' ');
+            if (space != std::string::npos && kept.size() - space < 24) kept.resize(space);
+            else {
+                while (!kept.empty() && ((unsigned char)kept.back() & 0xC0) == 0x80) kept.pop_back();
+                if (!kept.empty()) kept.pop_back();
+            }
+        }
+    }
+    nvgRestore(vg);
+    ui::set_text(label, shown);
 }
 
 // ---- filled

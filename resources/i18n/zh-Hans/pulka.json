@@ -14,7 +14,8 @@
     },
     "hints": {
         "refresh": "刷新",
-        "exit_again": "再按一次B退出"
+        "exit_again": "再按一次B退出",
+        "exit_downloads": "再按一次 B 退出：下载将会暂停"
     },
     "common": {
         "no_limit": "无限制"
@@ -24,6 +25,7 @@
         "empty_text": "添加你的 Lantern 服务器，或在此网络中查找。",
         "add_server": "添加服务器",
         "edit_server": "修改此服务器",
+        "server_settings": "此服务器的设置",
         "about_server": "关于此服务器",
         "discover": "在此网络中查找",
         "server": "服务器",
@@ -723,14 +725,14 @@
         "mode_same_screen": "同屏",
         "mode_versus": "对战",
         "mode_multi": "多人",
-        "theme": "主题"
+        "theme": "主题",
+        "more": "更多筛选"
     },
     "home": {
         "hello_morning": "早上好",
         "hello_afternoon": "下午好",
         "hello_evening": "晚上好",
         "server_games": "服务器上的 {} 款游戏",
-        "stat_games": "主机上的游戏",
         "stat_homebrew": "自制软件更新",
         "stat_downloads": "下载",
         "newest": "服务器上的新游戏",
@@ -760,7 +762,6 @@
         "update_all_body": "获取 {} 个更新（{}）？先更新玩得最多的游戏，每个都从最快的服务器获取。",
         "no_updates": "没有可获取的更新",
         "see_list": "查看游戏",
-        "stat_free": "SD 卡可用空间",
         "added": "服务器上新增",
         "added_line": "本月新增",
         "added_today": "今天",

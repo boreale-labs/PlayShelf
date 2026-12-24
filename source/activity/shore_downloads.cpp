@@ -30,6 +30,7 @@ namespace
 {
 constexpr float KEYS_TOP = 112, CARDS_TOP = 524;
 constexpr float CARD_W = 276, CARD_H = 100, CARD_COVER = 68;
+constexpr float NAME_ROOM = 560;        // a name in large, beside the two buttons
 constexpr float HOUSE_ROOM = 190;       // at the end of the line, for the house
 
 bool any(State state)
@@ -87,6 +88,20 @@ bool only_retry(const download::Group& group)
     });
 }
 
+// How much of a game is there, 0..1.
+float far_of(const download::Group& group)
+{
+    const download_flow::Live live = download_flow::live();
+    double                    done = 0;
+    for (const download::Segment& s : download::timeline(group, download_flow::jobs(), live.id, live.done, live.total)) done += s.weight * s.filled;
+    return (float)std::clamp(done, 0.0, 1.0);
+}
+
+int percent(float far)
+{
+    return (int)std::floor(far * 100);
+}
+
 uint64_t size_of(const download::Group& group)
 {
     uint64_t size = 0;
@@ -123,8 +138,12 @@ void ShoreDownloads::refresh()
     const long  subject = groups.empty() || rank_of(groups.front()) == DONE_RANK ? -1 : 0;
     this->stuck = subject >= 0 && failed_of(groups.front()) && download::group_state(groups.front(), jobs) == State::Failed;
     this->serverless = groups.empty() && lantern_kit::load_servers().empty();
-    std::string now = std::format("{}.{}.{}.{}.{}|", subject, any(State::Done), this->stuck, this->stuck && only_retry(groups.front()),
-                                  this->serverless);   // one to clear: a key more
+    // Nothing of it yet: its name in large, a figure only once it says something
+    const bool started = subject >= 0 && percent(far_of(groups.front())) > 0;
+    // What goes on by itself after it
+    const bool follows = subject >= 0 && groups.size() > 1 && rank_of(groups[1]) <= NEXT_RANK;
+    std::string now = std::format("{}.{}.{}.{}.{}.{}.{}|", subject, any(State::Done), this->stuck, this->stuck && only_retry(groups.front()),
+                                  this->serverless, started, follows);   // one to clear: a key more
     for (const download::Group& g : groups) {
         for (size_t i : g.jobs) now += jobs[i].id + ",";
         now += "|";
@@ -132,6 +151,7 @@ void ShoreDownloads::refresh()
     if (now != this->key || !this->head) {
         klog::debug("downloads", "shore: laid out for {} game(s), {} first", groups.size(), subject);
         this->key = std::move(now);
+        this->figures = started;
         this->build(groups, subject);
     }
     if (subject >= 0) this->show_subject(groups[(size_t)subject]);
@@ -169,8 +189,8 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
     this->line = nullptr;
 
     const bool some = subject >= 0;
-    this->head = this->canvas.headline(some ? scene_::Headline::Kind::FIGURE : scene_::Headline::Kind::NAME);
-    if (!some) this->head->set_room(800);
+    this->head = this->canvas.headline(this->figures ? scene_::Headline::Kind::FIGURE : scene_::Headline::Kind::NAME);
+    if (!this->figures) this->head->set_room(some ? NAME_ROOM : 800);
     this->canvas.house();
     this->sled = new Sled();
     this->canvas.put(this->sled, scene_::SHORE);
@@ -303,15 +323,16 @@ void ShoreDownloads::show_subject(const download::Group& group)
     const auto&               jobs = download_flow::jobs();
     const download_flow::Live live = download_flow::live();
     const State               state = download::group_state(group, jobs);
-    double                    done = 0;
-    for (const download::Segment& s : download::timeline(group, jobs, live.id, live.done, live.total)) done += s.weight * s.filled;
-    const float far = (float)std::clamp(done, 0.0, 1.0);
+    const float               far = far_of(group);
 
     std::string note;
     const auto  add = [&note](const std::string& text) { note += (note.empty() ? "" : " · ") + text; };
     switch (state) {
         case State::Running:
-            if (!live.total) add("pulka/downloads/state_starting"_i18n);
+            if (!live.total) {
+                add("pulka/downloads/state_starting"_i18n);
+                if (const uint64_t size = size_of(group)) add(library_flow::size_text(size));
+            }
             else {
                 if (live.quiet >= download::QUIET_SHOWN) add(aurore::getStr("pulka/downloads/state_quiet", download_actions::short_duration(live.quiet)));
                 else if (live.eta) add(aurore::getStr("pulka/downloads/eta", ui::fmt_duration((uint64_t)*live.eta)));
@@ -328,7 +349,8 @@ void ShoreDownloads::show_subject(const download::Group& group)
             if (const uint64_t size = size_of(group)) add(library_flow::size_text(size));
             break;
     }
-    this->head->set(std::format("{} %", (int)std::floor(far * 100)), group.game, note);
+    if (this->figures) this->head->set(std::format("{} %", percent(far)), group.game, note);
+    else this->head->set(group.game, "", note);
     const bool stopped = state == State::Paused || state == State::Failed;
     // The note is the last of its labels
     this->head->getChildren().back()->setThemeColor("textColor", state != State::Failed ? "cadran/text2" : this->stuck && rank_of(group) != NEXT_RANK ? "cadran/coral" : "cadran/amber");

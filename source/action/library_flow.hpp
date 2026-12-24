@@ -133,6 +133,8 @@ void                take(const Loaded& data, const std::vector<size_t>& items);
 
 // "734 MB", "4,2 GB" (the language's decimal mark): a package's size.
 std::string size_text(uint64_t bytes);
+// "Update 1.2.0", the version as the game shows it; "Update v131072" when the server did not say it.
+std::string update_text(const library::Item& item);
 
 // "214,200" or "214 200": a count (of reviews, of ratings) grouped by thousands, the other way round of the language's
 // decimal mark.

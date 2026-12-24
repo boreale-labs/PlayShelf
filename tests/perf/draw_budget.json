@@ -3,8 +3,8 @@
   "screens": {
     "home": {
       "keys": "",
-      "draw_calls": 261,
-      "triangles": 10428
+      "draw_calls": 239,
+      "triangles": 9548
     },
     "library": {
       "keys": "Down",

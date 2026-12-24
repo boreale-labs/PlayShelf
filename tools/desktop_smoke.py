@@ -498,6 +498,13 @@ def go_to(label, direction="Down", most=25):
         fail(f"no line {label!r} reached with {direction} (the focus on {focused()!r})")
 
 
+def server_settings():
+    """In the server's menu: the sheet of what is set once."""
+    go_to("This server's settings")
+    key("Return")
+    time.sleep(0.5)
+
+
 def shot(name):
     # The old fixed pause before a screenshot, whatever pause() says: a view
     # drawing itself on the clock without asking for a frame (a fade in a
@@ -637,7 +644,7 @@ def quit_app():
 # lines and bytes of the file itself, which are the lines the file took.
 # scenario: (lines, bytes, writes, writes over 16 ms); None where unknown.
 JOURNAL_BUDGET = {
-    "": (300, 16000, None, None),
+    "": (310, 16000, None, None),   # its walk through the Library's menu, three times: a line each focus (PULKA_SIM_FOCUS_LOG)
     "loading": (50, 3000, None, None),
     "atlas": (180, 10000, None, None),
     "nup": (180, 12000, None, None),
@@ -1031,6 +1038,7 @@ if SIGNIN:
     key("Down", 2)               # the Catalogue
     key("Right")
     key("Return")                # the server's sheet
+    server_settings()
     go_to("Change this server")
     key("Return")
     go_to("This console")
@@ -1153,6 +1161,7 @@ if ACCOUNT:
     shot("05_account")
     key("Escape")
     key("Return")
+    server_settings()
     go_to("About this server")
     key("Return")
     time.sleep(1)
@@ -1478,6 +1487,7 @@ if SERVER_SHARING:
         return wait_there("after the yes", lambda t: "document" in t.get("telemetry", {}))["telemetry"]["document"]
 
     def delete_server(sheet, asked):
+        server_settings()
         go_to("Change this server", "Down", 12)
         shot(sheet)
         key("Return")
@@ -2139,7 +2149,7 @@ key("Return")
 time.sleep(3)
 shot("18_game_browse")
 key("Escape")
-# The Library's lists exported (its last pill): the homebrew installed in CSV (the Library was left on Homebrew), then
+# The Library's lists exported (the menu of its last pill): the homebrew installed in CSV (the Library was left on Homebrew), then
 # the games in PDF and the demo's wishlist in JSON.
 exports = os.path.join(run_dir, "pulka_data", "exports")
 
@@ -2163,7 +2173,9 @@ def to_library_pills():
 
 
 to_library_pills()
-key("Right", 4)              # the last pill: Export
+key("Right", 4)              # the last pill: the menu
+key("Return")
+go_to("Export")
 key("Return")
 go_to("CSV (spreadsheet)", "Up")
 key("Return")
@@ -2179,6 +2191,8 @@ time.sleep(2)
 key("Escape")
 to_library_pills()
 key("Right", 4)
+key("Return")
+go_to("Export")
 shot("19_library_export")
 key("Return")
 go_to("Library", "Up")
@@ -2190,6 +2204,8 @@ key("Return")
 if not open(exported("library", "pdf"), "rb").read().startswith(b"%PDF-"):
     fail("the library's export is not a PDF")
 shot("19c_library_exported")
+key("Return")
+go_to("Export")
 key("Return")
 go_to("Your wishlist")
 key("Return")

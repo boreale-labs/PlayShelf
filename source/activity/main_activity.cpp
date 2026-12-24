@@ -17,6 +17,8 @@
 #include "action/popular_flow.hpp"
 #include "action/rollback_flow.hpp"
 #include "action/titledb_flow.hpp"
+#include <algorithm>
+
 #include <aurore/cadran/ui/cadran_frame.hpp>
 #include <aurore/cadran/ui/horizon.hpp>
 #include <aurore/cadran/view/tab_badge.hpp>
@@ -201,15 +203,19 @@ void MainActivity::onContentAvailable()
         if (this->shore && this->shore->place_shown() != shore_home::PLAY) return this->shore->show_place(shore_home::PLAY);
         static aurore::Time last_press = 0;
         const aurore::Time now = aurore::getCPUTimeUsec();
-        if (last_press && now - last_press < 2000000) {
+        // Downloads that stop with Pulka: said, and the time to read it
+        const bool downloads = std::ranges::any_of(download_flow::jobs(), [](const download::Job& j) {
+            return j.state == download::State::Running || j.state == download::State::Waiting;
+        });
+        if (last_press && now - last_press < (downloads ? 4000000 : 2000000)) {
             last_press = 0;
             klog::info("ui", "B pressed twice: quitting");
             aurore::Application::quit();
             return true;
         }
         last_press = now;
-        klog::debug("ui", "B pressed once on the sidebar: asking to confirm quit");
-        ui::notify("pulka/hints/exit_again"_i18n);
+        klog::debug("ui", "B pressed once on the sidebar: asking to confirm quit, downloads going on {}", downloads);
+        ui::notify(downloads ? "pulka/hints/exit_downloads"_i18n : "pulka/hints/exit_again"_i18n);
         return true;
     });
 

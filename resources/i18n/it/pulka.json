@@ -14,7 +14,8 @@
     },
     "hints": {
         "refresh": "Aggiorna",
-        "exit_again": "Premi di nuovo B per uscire"
+        "exit_again": "Premi di nuovo B per uscire",
+        "exit_downloads": "Premi di nuovo B per uscire: i download verranno messi in pausa"
     },
     "common": {
         "no_limit": "Nessun limite"
@@ -24,6 +25,7 @@
         "empty_text": "Aggiungi il tuo server Lantern o cercane uno su questa rete.",
         "add_server": "Aggiungi un server",
         "edit_server": "Modifica questo server",
+        "server_settings": "Impostazioni di questo server",
         "about_server": "Informazioni su questo server",
         "discover": "Cerca su questa rete",
         "server": "Server",
@@ -723,14 +725,14 @@
         "mode_same_screen": "Stesso schermo",
         "mode_versus": "Versus",
         "mode_multi": "Multigiocatore",
-        "theme": "Tema"
+        "theme": "Tema",
+        "more": "Altri filtri"
     },
     "home": {
         "hello_morning": "Buongiorno",
         "hello_afternoon": "Buon pomeriggio",
         "hello_evening": "Buonasera",
         "server_games": "{} giochi sui tuoi server",
-        "stat_games": "Giochi sulla console",
         "stat_homebrew": "Homebrew: aggiornamenti",
         "stat_downloads": "Download",
         "newest": "Novità sui tuoi server",
@@ -760,7 +762,6 @@
         "update_all_body": "Scaricare {} aggiornamenti ({})? Prima i giochi più giocati, ognuno dal server più veloce.",
         "no_updates": "Nessun aggiornamento da scaricare",
         "see_list": "Vedi i giochi",
-        "stat_free": "Liberi sulla scheda SD",
         "added": "Nuovi sui tuoi server",
         "added_line": "Arrivati questo mese",
         "added_today": "Oggi",

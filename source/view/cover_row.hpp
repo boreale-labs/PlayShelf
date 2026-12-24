@@ -6,6 +6,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <string>
@@ -23,6 +24,7 @@ class CoverRow : public aurore::Box
 
     struct Cover
     {
+        uint64_t                                 id = 0;    // its game: a picture shown already is kept
         std::function<void(library_icons::Done)> picture;   // asks for it
         bool                                     dot = false;   // something to get: a light on its corner
     };
@@ -48,6 +50,7 @@ class CoverRow : public aurore::Box
   private:
     struct Tile
     {
+        uint64_t id = 0;
         int  texture = 0;
         int  wide = 0, high = 0;
         bool dot = false;

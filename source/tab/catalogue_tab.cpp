@@ -645,45 +645,55 @@ void CatalogueTab::server_sheet()
     }
     if (const lantern_kit::Server* s = this->server()) {
         const lantern_kit::Server copy = *s;
-        choices.emplace_back("pulka/library/reload"_i18n, ui::guarded(this->alive, [this]() {
-                                 klog::info("catalogue", "server menu: reload");
-                                 this->load(true);
-                             }),
-                             "refresh", "", "pulka/library/group_this"_i18n);
-        choices.emplace_back("pulka/library/edit_server"_i18n, [copy, saved]() { library_flow::edit(copy, saved); },
-                             "pencil", "", "pulka/library/group_this"_i18n);
+        const std::string         group = "pulka/library/group_this"_i18n;
+        // What it offers to the player first; what is set once or read now and then in a sheet of its own.
+        std::vector<Choice> settings;
+        bool                asks_again = false;   // one of them waits for a new sign-in
+        settings.emplace_back("pulka/library/reload"_i18n, ui::guarded(this->alive, [this]() {
+                                  klog::info("catalogue", "server menu: reload");
+                                  this->load(true);
+                              }), "refresh", "", group);
+        settings.emplace_back("pulka/library/edit_server"_i18n, [copy, saved]() { library_flow::edit(copy, saved); }, "pencil", "", group);
         // Who runs it and the person's account there, once signed in.
         if (!copy.uid.empty()) {
             const auto changed = ui::guarded(this->alive, [this, id = copy.id](bool signed_in) { this->access_changed(id, signed_in); });
-            if (this->shown_data && this->shown_data->fetch.account)
-                choices.emplace_back(kit_text::str("account/title"), [copy, changed]() { account_flow::open(copy, changed); }, "user", "",
-                                     "pulka/library/group_this"_i18n);
-            if (server_backup_flow::offered_by(copy))
-                choices.emplace_back("pulka/backup/title"_i18n, [copy, changed]() { server_backup_flow::open(copy, changed); }, "lock",
-                                     server_backup_flow::again(copy) ? kit_text::str("account/again") : "", "pulka/library/group_this"_i18n);
             if (server_messages_flow::shown(copy)) {
                 const int unread = server_messages_flow::unread(copy);
                 choices.emplace_back(kit_text::str("messages/title"), [copy, changed]() { account_flow::open_messages(copy, changed); }, "bell",
-                                     unread > 0 ? kit_text::str("messages/unread", unread) : "", "pulka/library/group_this"_i18n);
+                                     unread > 0 ? kit_text::str("messages/unread", unread) : "", group);
             }
-            if (server_sharing_flow::offered_by(copy))
-                choices.emplace_back(kit_text::str("sharing/title"), [copy]() { server_sharing_flow::open(copy); }, "eye",
-                                     server_sharing_flow::again(copy) ? kit_text::str("account/again") : "", "pulka/library/group_this"_i18n);
-            choices.emplace_back("pulka/library/about_server"_i18n, [copy, changed]() { account_flow::open_server(copy, changed); }, "info",
-                                 "", "pulka/library/group_this"_i18n);
+            if (this->shown_data && this->shown_data->fetch.account)
+                choices.emplace_back(kit_text::str("account/title"), [copy, changed]() { account_flow::open(copy, changed); }, "user", "", group);
+            if (server_backup_flow::offered_by(copy)) {
+                const bool again = server_backup_flow::again(copy);
+                asks_again |= again;
+                settings.emplace_back("pulka/backup/title"_i18n, [copy, changed]() { server_backup_flow::open(copy, changed); }, "lock",
+                                      again ? kit_text::str("account/again") : "", group);
+            }
+            if (server_sharing_flow::offered_by(copy)) {
+                const bool again = server_sharing_flow::again(copy);
+                asks_again |= again;
+                settings.emplace_back(kit_text::str("sharing/title"), [copy]() { server_sharing_flow::open(copy); }, "eye",
+                                      again ? kit_text::str("account/again") : "", group);
+            }
+            settings.emplace_back("pulka/library/about_server"_i18n, [copy, changed]() { account_flow::open_server(copy, changed); }, "info", "", group);
         }
         // The server's services, once its catalogue is read.
         if (const auto data = this->shown_data; data && services_flow::offered(*data)) {
             if (data->fetch.cheats)
-                choices.emplace_back("pulka/services/cheats"_i18n, [data]() { services_flow::cheats(data); }, "code", "",
-                                     "pulka/library/group_this"_i18n);
+                choices.emplace_back("pulka/services/cheats"_i18n, [data]() { services_flow::cheats(data); }, "code", "", group);
             if (data->fetch.saves)
-                choices.emplace_back("pulka/services/saves"_i18n, [data]() { services_flow::saves(data); }, "save", "",
-                                     "pulka/library/group_this"_i18n);
+                choices.emplace_back("pulka/services/saves"_i18n, [data]() { services_flow::saves(data); }, "save", "", group);
             if (data->fetch.requests)
-                choices.emplace_back("pulka/services/requests"_i18n, [data]() { services_flow::requests(data); }, "plus", "",
-                                     "pulka/library/group_this"_i18n);
+                choices.emplace_back("pulka/services/requests"_i18n, [data]() { services_flow::requests(data); }, "plus", "", group);
         }
+        // Two lines are not worth a sheet of their own
+        if (settings.size() <= 2) choices.insert(choices.end(), settings.begin(), settings.end());
+        else
+            choices.emplace_back("pulka/library/server_settings"_i18n, [settings, name = copy.name]() {
+                klog::info("catalogue", "server menu: its settings, {} line(s)", settings.size());
+                ui::pick_actions("pulka/library/server_settings"_i18n, settings, name);
+            }, "tools", asks_again ? kit_text::str("account/again") : "", group);
     }
     if (this->servers.size() < lantern_kit::MAX_SERVERS) {
         choices.emplace_back("pulka/library/add_server"_i18n, [saved]() { library_flow::add(saved); }, "plus", "",

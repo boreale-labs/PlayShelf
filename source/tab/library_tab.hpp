@@ -61,6 +61,8 @@ class LibraryTab : public TabBase, public TypeToFind
     void add_page();
     void pick_filter();
     void pick_kind();
+    void show_menu();   // what is done now and then: read again, list or covers, export
+    void change_view();
     void export_list() const;
     void open(size_t i);
     void set_hints();
@@ -85,7 +87,7 @@ class LibraryTab : public TabBase, public TypeToFind
     ToolChip* summary = nullptr;
     ToolChip* filter_cell = nullptr;
     ToolChip* kind_cell = nullptr;
-    ToolChip* export_cell = nullptr;
+    ToolChip* menu_cell = nullptr;
     AURORE_BIND(aurore::Box,    grid,      "li_grid");
     AURORE_BIND(aurore::Box,    list_box,  "li_list");
     AURORE_BIND(aurore::Button, more,      "li_more");

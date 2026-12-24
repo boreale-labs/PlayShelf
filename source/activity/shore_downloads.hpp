@@ -38,6 +38,7 @@ class ShoreDownloads : public shore_parts::Place
     shore_parts::Home       home;
     horizon_scene::Canvas&  canvas;
     std::string             key;   // what is laid out: made again when it changes
+    bool                    figures = false;      // its percentage in large; its name while nothing is there yet
     bool                    stuck = false;        // what comes first has failed: the button tries it again
     bool                    serverless = false;   // nothing here, and no server to get anything from
     std::vector<Card>       cards;
