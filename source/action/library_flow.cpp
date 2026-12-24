@@ -8,6 +8,7 @@
 #include <aurore.hpp>
 #include <aurore/cadran/util/text.hpp>
 #include <map>
+#include <optional>
 #include <utility>
 
 #include "action/download_flow.hpp"
@@ -46,7 +47,7 @@ namespace
 // The UI thread's only.
 std::map<std::string, std::shared_ptr<const Loaded>> s_loaded;
 std::map<std::string, double>                        s_speed;   // bytes a second, by server: what its downloads ran at
-bool                                                 s_loading = false;
+std::optional<std::string>                           s_reading;   // the server being read, until its `done`s are called: a question to sign in included
 std::vector<std::function<void(std::shared_ptr<const Loaded>, std::string)>> s_waiting;   // the fetch's `done`s
 std::shared_ptr<const Installed>                     s_installed = std::make_shared<Installed>();
 
@@ -67,9 +68,10 @@ std::shared_ptr<const Installed> read_installed()
 
 using Done = std::function<void(std::shared_ptr<const Loaded>, std::string)>;
 
+void read(const lantern_kit::Server& server, const Done& all);
+
 void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l, std::shared_ptr<const Installed> now, const Done& done)
 {
-    s_loading = false;
     s_installed = std::move(now);
     rebuilt::prune(*s_installed);
     const lantern_app::Fetched& f = l->fetch;
@@ -106,7 +108,7 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
                     }
                     for (const lantern_kit::Server& s : lantern_kit::load_servers())
                         if (s.id == copy.id) {
-                            load(s, done);
+                            read(s, done);   // the same read goes on
                             return;
                         }
                     done(nullptr, "");
@@ -207,24 +209,44 @@ void forget(const std::string& server_id)
 
 bool loading()
 {
-    return s_loading;
+    return s_reading.has_value();
+}
+
+std::string reading()
+{
+    return s_reading.value_or("");
+}
+
+void after_reading(const std::function<void()>& then)
+{
+    if (!s_reading) return then();
+    s_waiting.push_back([then](const std::shared_ptr<const Loaded>&, const std::string&) { then(); });
 }
 
 void load(const lantern_kit::Server& server, const Done& done)
 {
     s_waiting.push_back(done);
-    if (s_loading) {
+    if (s_reading) {
         klog::debug("library", "load: a read is under way, {} waiting", s_waiting.size());
         return;
     }
-    s_loading = true;
-    klog::info("library", "reading a server");
+    s_reading = server.id;
     // Each one asked meanwhile told too.
     const Done all = [](const std::shared_ptr<const Loaded>& l, const std::string& why) {
+        s_reading.reset();
         auto waiting = std::move(s_waiting);
         s_waiting.clear();
         for (const Done& d : waiting) d(l, why);
     };
+    read(server, all);
+}
+
+namespace
+{
+// `all` is told once, at the end: after the sign-in when the server asks for one.
+void read(const lantern_kit::Server& server, const Done& all)
+{
+    klog::info("library", "reading a server");
     const auto        atlas = popular_flow::signals();
     ui::in_background("library", [server, all, atlas]() {
         const auto            t_start = std::chrono::steady_clock::now();
@@ -259,6 +281,7 @@ void load(const lantern_kit::Server& server, const Done& done)
         aurore::sync([server, l, now, all]() { fetched(server, l, now, all); });
     });
 }
+}   // namespace
 
 void add(const std::function<void(const std::string&)>& saved)
 {

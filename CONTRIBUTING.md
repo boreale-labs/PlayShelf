@@ -29,7 +29,7 @@ Then a pull request with a conventional title and a scope (`fix(install): …`),
 
 The settings file: [`docs/config.md`](docs/config.md).
 
-The icon, the mark, `icon.jpg`, the loading screen's wordmarks (`resources/img/`), the simulator's icons (`images/`) and the README's banner come from Boréale's brand kit (`branding/pulka/` in [boreale-labs/boreale](https://github.com/boreale-labs/boreale/tree/main/branding), copied by its `tools/sync_branding.py`): change them there.
+The icon, the mark, `icon.jpg`, the loading screen's wordmarks (`resources/img/`) and the simulator's icons (`images/`) come from Boréale's brand kit (`branding/pulka/` in [boreale-labs/boreale](https://github.com/boreale-labs/boreale/tree/main/branding), copied by its `tools/sync_branding.py`): change them there.
 
 ## What Pulka will not do
 

@@ -43,8 +43,14 @@ void forget(const std::string& server_id);
 // gets nullptr and "" (nothing to show). Only one fetch at a time: another
 // one asked meanwhile waits for it, its `done` given that fetch's result
 // (a tab made again while its catalogue is read: the one shown is told).
+// A server that wants a sign-in asks for it as part of the fetch, which goes
+// on until it is answered: nothing else asks the same question meanwhile.
 void load(const lantern_kit::Server& server, const std::function<void(std::shared_ptr<const Loaded>, std::string)>& done);
 bool loading();
+// The id of the server being fetched, "" when none is.
+std::string reading();
+// `then` once no fetch runs: now, or after this one's `done`s before it.
+void after_reading(const std::function<void()>& then);
 
 // The servers that answer on this network, in a list to add one from
 // (activity/server_activity, its address filled); `saved` as the editor's.

@@ -46,6 +46,7 @@ std::shared_ptr<const Snapshot>      s_now = std::make_shared<Snapshot>();
 Listeners                            s_listeners;
 bool                                 s_started = false;
 bool                                 s_pending = false;   // a make() asked for the next frame
+bool                                 s_waiting = false;   // told when the catalogue being read is, for the next one
 
 // One cover a game in a row (editions.json): the game itself when the row
 // has it, else the first of its editions.
@@ -157,7 +158,15 @@ void soon()
 void read_next()
 {
     if (library_flow::loading()) {
+        // A tab reads this one: not asked again here, and the next one after it.
         klog::verbose("insights", "read_next: a catalogue is loading, waiting");
+        s_tried.insert(library_flow::reading());
+        if (!std::exchange(s_waiting, true))
+            library_flow::after_reading([]() {
+                s_waiting = false;
+                soon();
+                read_next();
+            });
         return;
     }
     for (const lantern_kit::Server& s : lantern_kit::load_servers()) {
