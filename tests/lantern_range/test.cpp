@@ -4,7 +4,7 @@
 // then over several connections: in order and whole, a cut taken up where it
 // stood, a server that takes fewer of them, one that stays down, a stop in the
 // middle of a piece; a job taken up with pieces of another size; the size the
-// memory allows.
+// memory allows, and the one the install's pace asks for.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <atomic>
 #include <chrono>
@@ -357,6 +357,24 @@ void test_piece_for()
             CHECK(each == 2 || each * (uint64_t)connections + 192 <= free);
         }
 }
+
+// The size of a request follows what the install really takes, whatever holds it back.
+void test_paced()
+{
+    constexpr uint64_t MIB = 1 << 20, MOST = RangeSource::PIECE;
+    CHECK(paced_piece(0, 4, MOST) == 2 * MIB);             // not known yet
+    CHECK(paced_piece(2.0 * MIB, 4, MOST) == 2 * MIB);     // a slow card or a far server
+    CHECK(paced_piece(6.0 * MIB, 4, MOST) == 4 * MIB);
+    CHECK(paced_piece(12.0 * MIB, 4, MOST) == MOST);
+    CHECK(paced_piece(12.0 * MIB, 8, MOST) == 4 * MIB);    // more of them at once: smaller
+    CHECK(paced_piece(1e12, 1, MOST) == MOST && paced_piece(1e12, 1, 3 * MIB) == 3 * MIB);
+    CHECK(paced_piece(1e12, 4, PIECE) == PIECE && paced_piece(0, 4, PIECE) == PIECE);   // never past the most
+
+    Pace pace;
+    CHECK(!pace.went(5 * MIB, 0.5) && pace.get() == 0);
+    CHECK(pace.went(5 * MIB, 1) && pace.get() == 10.0 * MIB);
+    CHECK(pace.went(2 * MIB, 2) && pace.get() == 6.0 * MIB);   // it slows down: half the way at once
+}
 }   // namespace
 
 int main()
@@ -372,5 +390,6 @@ int main()
     test_taken_up();
     test_one_as_it_comes();
     test_piece_for();
+    test_paced();
     CHECK_DONE("lantern range: a package read by signed ranges, over one connection and several, passed");
 }

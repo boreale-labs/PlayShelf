@@ -55,7 +55,7 @@ uint64_t file_size(const std::string& path);
 // console's network service: a third request would hold up every other.
 int connections_here();
 
-// The bytes each of `connections` asks for at once: 8 MiB, less when the
+// The most bytes each of `connections` asks for at once: 8 MiB, less when the
 // process has little memory left (lantern_app::piece_for).
 uint64_t piece_here(int connections);
 

@@ -5,9 +5,12 @@
 // are checked by the installer, and the transport by TLS and the signatures.
 //
 // A content is read over several connections at once (install/split_stream):
-// pieces of PIECE bytes (fewer, larger requests cost the server less; piece_for
-// makes them smaller when the memory is short), handed on in order, at most one
-// held per connection. Nothing on the SD card depends on their size: a read
+// pieces of 2 to 8 MiB (fewer, larger requests cost the server less), handed on
+// in order, at most one held per connection. The size follows the pace the
+// install really has, whatever holds it back (the Wi-Fi or a wired adapter, the
+// server, the decryption, the console's memory or the SD card written to), so
+// that what is held is about HOLD_SECONDS of it (paced_piece); piece_for() caps
+// it when the memory is short. Nothing on the SD card depends on their size: a read
 // starts at any byte, so a job begun with another size goes on where it stood.
 // A piece whose request fails for the network or a busy server is asked again
 // from the byte it reached, over fewer connections; they come back one at a
@@ -67,6 +70,24 @@ struct RangeLink
 // take a quarter at most of what an install does not need for itself.
 uint64_t piece_for(uint64_t used, uint64_t total, int connections);
 
+// The bytes of the next request when the install goes at `pace` bytes a second
+// (0: not known yet, the least): HOLD_SECONDS of it over `connections`.
+uint64_t paced_piece(double pace, int connections, uint64_t most);
+
+// The pace of what goes through, looked at about once a second: smoothed, for a
+// card or a network that comes and goes.
+class Pace
+{
+  public:
+    // `bytes` more after `seconds` in all; true when the pace was looked at.
+    bool   went(uint64_t bytes, double seconds);
+    double get() const { return pace; }
+
+  private:
+    uint64_t pending = 0;
+    double   since = 0, pace = 0;
+};
+
 // How the reading went, for the log.
 struct RangeStats
 {
@@ -76,13 +97,16 @@ struct RangeStats
     int      connections = 1;       // the most opened
     int      fewest = 1;            // the fewest allowed after a failure
     int      retries = 0;           // requests made again
+    uint64_t requests = 0;          // in all
+    uint64_t largest = 0;           // the most bytes asked at once
 };
 
 class RangeSource : public install::Source
 {
   public:
     static constexpr uint64_t PIECE = 8u << 20;         // one request's bytes, at most
-    static constexpr uint64_t LEAST_PIECE = 2u << 20;   // and when the memory is short
+    static constexpr uint64_t LEAST_PIECE = 2u << 20;   // at the start, on a slow console or a slow network, and when the memory is short
+    static constexpr double   HOLD_SECONDS = 3;         // of the install's pace, held or asked for at most, past LEAST_PIECE
 
     struct Options
     {
@@ -93,7 +117,7 @@ class RangeSource : public install::Source
         // Told when a request was cut: the connections kept idle may be dead too.
         std::function<void()>     cut = nullptr;
         const std::atomic<bool>*  stop = nullptr;   // gives up at once, "cancelled"
-        uint64_t                  piece = PIECE;
+        uint64_t                  piece = PIECE;    // at most (piece_for)
         std::chrono::milliseconds pause{500};       // before the first try again, three times more before each next one
     };
 
@@ -136,6 +160,8 @@ class RangeSource : public install::Source
     int                                     grow_after = 8;   // of them before one more is allowed
     bool                                    grown = false;    // one more was, since the last failure
     RangeStats                              counts;
+    Pace                                    pace;      // of the streams, kept from one content to the next
+    double                                  streamed = 0;   // seconds, in all
     std::mutex                              opening;   // one link opened at a time
 };
 

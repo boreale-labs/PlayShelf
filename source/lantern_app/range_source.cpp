@@ -76,6 +76,25 @@ uint64_t piece_for(uint64_t used, uint64_t total, int connections)
     return std::clamp(each >> 20 << 20, RangeSource::LEAST_PIECE, RangeSource::PIECE);   // whole MiB
 }
 
+uint64_t paced_piece(double pace, int connections, uint64_t most)
+{
+    const double each = pace * RangeSource::HOLD_SECONDS / std::clamp(connections, 1, install::MAX_CONNECTIONS);
+    if (each >= (double)most) return most;
+    return std::min(most, std::max(RangeSource::LEAST_PIECE, (uint64_t)each >> 20 << 20));
+}
+
+bool Pace::went(uint64_t bytes, double seconds)
+{
+    pending += bytes;
+    const double took = seconds - since;
+    if (took < 1) return false;
+    const double now = (double)pending / took;
+    pace = pace > 0 ? (pace + now) / 2 : now;
+    since = seconds;
+    pending = 0;
+    return true;
+}
+
 lantern::Result<void> RangeTap::send(const lantern::Request& request, lantern::ResponseHandler& handler)
 {
     TapHandler tapped(handler, told, stopped);
@@ -210,6 +229,11 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
         const Lease lease = take(offset + at, stop);
         if (!lease.link) return install::fail("cancelled");
         const size_t from = at;
+        {
+            const std::lock_guard<std::mutex> g(lock);
+            counts.requests++;
+            counts.largest = std::max<uint64_t>(counts.largest, out.size() - from);
+        }
         lease.link->tap->watch(
             [&](size_t n) {
                 at += n;
@@ -280,8 +304,16 @@ install::Done RangeSource::stream(uint64_t offset, uint64_t length, const std::f
     // so that they all have some of it.
     const int      connections = options.open ? std::clamp(options.connections, 1, install::MAX_CONNECTIONS) : 1;
     const uint64_t share = (length + (uint64_t)connections - 1) / (uint64_t)connections;
-    const uint64_t piece = std::min(options.piece, std::max(share, LEAST_PIECE));
-    const auto began = Clock::now();
+    const uint64_t most = std::min(options.piece, std::max(share, LEAST_PIECE));
+    const auto     next_size = [&]() {
+        const std::lock_guard<std::mutex> g(lock);
+        return paced_piece(pace.get(), allowed, most);
+    };
+    const auto   began = Clock::now();
+    const double before = [&]() {
+        const std::lock_guard<std::mutex> g(lock);
+        return streamed;
+    }();
     double     writing = 0;
     const auto done = install::split_fill(
         offset, length, connections,
@@ -292,10 +324,15 @@ install::Done RangeSource::stream(uint64_t offset, uint64_t length, const std::f
             const auto t = Clock::now();
             const bool more = sink(data, n);
             writing += seconds_since(t);
+            const std::lock_guard<std::mutex> g(lock);
+            if (pace.went(n, before + seconds_since(began)))
+                klog::verbose("install", "range stream: {:.1f} MB/s, pieces of {} KiB over {}", pace.get() / 1e6,
+                              paced_piece(pace.get(), allowed, most) >> 10, allowed);
             return more;
         },
-        options.stop, piece);
+        options.stop, most, next_size);
     const std::lock_guard<std::mutex> g(lock);
+    streamed = before + seconds_since(began);
     counts.write_seconds += writing;
     counts.network_seconds += std::max(0.0, seconds_since(began) - writing);
     return done;

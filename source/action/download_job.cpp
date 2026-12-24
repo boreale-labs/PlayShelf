@@ -44,7 +44,7 @@ uint64_t piece_here(int connections)
     uint64_t   used = 0, total = 0;
     const bool known = platform_memory(&used, &total);   // not on the desktop: plenty there
     const uint64_t piece = known ? lantern_app::piece_for(used, total, connections) : lantern_app::RangeSource::PIECE;
-    klog::info("download", "{} connection(s) of {} KiB; {} of {} MiB of memory in use", connections, piece >> 10, used >> 20, total >> 20);
+    klog::info("download", "{} connection(s) of {} KiB at most; {} of {} MiB of memory in use", connections, piece >> 10, used >> 20, total >> 20);
     return piece;
 }
 
@@ -228,8 +228,8 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     // Where the time went: the network or the SD card, to know which one an install waits for.
     if (const auto net = remote ? remote->stats() : lantern_app::RangeStats{}; net.bytes > 0)
         aurore::Logger::info("downloads: {}: {} bytes read, {:.1f} s waiting for the network, {:.1f} s installing; "
-                             "{} connection(s), {} at the fewest, {} request(s) made again",
-                             job.name, net.bytes, net.network_seconds, net.write_seconds, net.connections, net.fewest, net.retries);
+                             "{} connection(s), {} at the fewest, {} request(s) of {} KiB at most, {} made again",
+                             job.name, net.bytes, net.network_seconds, net.write_seconds, net.connections, net.fewest, net.requests, net.largest >> 10, net.retries);
     o.ok = ran.has_value();
     if (!ran) o.why = ran.error();
     if (o.ok) o.programs = inst.programs();

@@ -206,6 +206,35 @@ void test_fill()
     CHECK(error_of(split_fill(0, body.size(), 1, none, [](const uint8_t*, size_t) { return false; }, nullptr, CHUNK)) == "stopped");
 }
 
+// Pieces whose size changes on the way: in order and whole, over one
+// connection and several.
+void test_sizes()
+{
+    const auto body = bytes(3 << 20);
+    for (int connections : { 1, 4 }) {
+        std::mutex           lock;
+        std::set<size_t>     sizes;
+        std::vector<uint8_t> got;
+        const RangeFill fill = [&](uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& filled,
+                                   const std::atomic<bool>*) -> Done {
+            {
+                const std::lock_guard<std::mutex> g(lock);
+                sizes.insert(out.size());
+            }
+            std::copy_n(body.begin() + (long)offset, out.size(), out.begin());
+            std::this_thread::sleep_for(std::chrono::microseconds((offset >> 12) % 700));
+            (void)filled(out.size());
+            return {};
+        };
+        uint64_t size = 0;
+        CHECK(split_fill(0, body.size(), connections, fill, [&](const uint8_t* d, size_t n) {
+            got.insert(got.end(), d, d + n);
+            return true;
+        }, nullptr, CHUNK, [&]() { return size += 5000; }));   // up to past CHUNK: held to it
+        CHECK(got == body && sizes.size() > 10 && *sizes.rbegin() == CHUNK);
+    }
+}
+
 // No room for the pieces asked: smaller ones, over as many connections, then
 // fewer connections.
 void test_short_of_memory()
@@ -259,6 +288,7 @@ int main()
     test_small();
     test_failures();
     test_fill();
+    test_sizes();
     test_short_of_memory();
     return CHECK_DONE("split stream: in order over 1 to 8 connections, a small range, a failure, a refusal and a cancel passed");
 }
