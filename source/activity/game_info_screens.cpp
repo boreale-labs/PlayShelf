@@ -11,6 +11,7 @@
 #include "action/changes_flow.hpp"
 #include "action/not_interested.hpp"
 #include "action/popular_flow.hpp"
+#include "action/safe_sheet.hpp"
 #include "action/settings_facts.hpp"
 #include "action/titledb_flow.hpp"
 #include "activity/live_settings.hpp"
@@ -134,7 +135,7 @@ void source_sheet(size_t index, const After& after)
     std::string text = url;
     for (const titledb::State& s : titledb_flow::status().sources)
         if (s.url == url) text += "\n" + state_line(s);
-    ui::pick_actions(source_name(url), lines, text);
+    safe_sheet::open(source_name(url), lines, text);
 }
 
 void add_source(const std::string& url, const After& after)
@@ -170,7 +171,7 @@ void sources_sheet(const After& after)
                     set_sources(std::move(urls), after);
                 }, "restore");
     }
-    ui::pick_actions("pulka/titledb/sources"_i18n, lines, "pulka/titledb/sources_info"_i18n);
+    safe_sheet::open("pulka/titledb/sources"_i18n, lines, "pulka/titledb/sources_info"_i18n);
 }
 
 void database_sheet(const After& after)
@@ -188,7 +189,7 @@ void database_sheet(const After& after)
     std::string text = "pulka/titledb/info"_i18n;
     for (const titledb::State& s : st.sources) text += "\n" + state_line(s);
     if (!st.error.empty()) text += "\n" + aurore::getStr("pulka/titledb/failed", st.error);
-    ui::pick_actions("pulka/titledb/row"_i18n, lines, text);
+    safe_sheet::open("pulka/titledb/row"_i18n, lines, text);
 }
 
 // The day of Atlas' files, each one's, with a new read.
@@ -202,7 +203,7 @@ void atlas_sheet(const After& after)
             popular_flow::refresh();
             after();
         }, "refresh");
-    ui::pick_actions("pulka/titledb/atlas_status"_i18n, lines, about);
+    safe_sheet::open("pulka/titledb/atlas_status"_i18n, lines, about);
 }
 
 // Home's suggestions put away (X on one): all of them suggested again.
@@ -214,7 +215,7 @@ void put_away_sheet(const After& after)
             not_interested::clear();
             after();
         }, "refresh");
-    ui::pick_actions("pulka/not_interested/row"_i18n, lines, "pulka/not_interested/about"_i18n);
+    safe_sheet::open("pulka/not_interested/row"_i18n, lines, "pulka/not_interested/about"_i18n);
 }
 
 Line toggle(const char* id, const char* icon, const std::string& title, const char* help, bool config::Config::*field, std::function<void(bool)> then = nullptr)

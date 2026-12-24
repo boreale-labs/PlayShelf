@@ -419,6 +419,9 @@ link_state_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
 # What a failed download's error means and what can be done about it.
 download_recovery_SRC  := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp tests/download_recovery/test.cpp
 download_recovery_LIBS := -lzstd
+# Why a server could not be read, in words everyone reads.
+library_server_reason_SRC  := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp source/library/server_reason.cpp tests/library_server_reason/test.cpp
+library_server_reason_LIBS := -lzstd
 # A package's first bytes from a file fetched ahead, the rest from its source.
 prefix_source_SRC := source/install/prefix_source.cpp tests/prefix_source/test.cpp
 # CyberFoil-DB's packs (names, icons) and their manifest; a title list made a pack.

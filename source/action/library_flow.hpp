@@ -53,6 +53,8 @@ void load(const lantern_kit::Server& server, const std::function<void(std::share
 bool loading();
 // The id of the server being fetched, "" when none is.
 std::string reading();
+// Why a server's answer did not come (Done, lantern_app's `why`), in the player's words: the client's own are in the journal.
+std::string reason_text(const std::string& why);
 // `then` once no fetch runs: now, or after this one's `done`s before it.
 void after_reading(const std::function<void()>& then);
 

@@ -12,6 +12,7 @@
 #include "action/game_page.hpp"
 #include "action/library_flow.hpp"
 #include "action/nlib_flow.hpp"
+#include "action/safe_sheet.hpp"
 #include "activity/search_activity.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/titles.hpp"
@@ -175,7 +176,7 @@ void ShoreLibrary::present()
                 }));
             }) });
     } else {
-        offered.push_back({ "clear", "close", "pulka/filters/clear"_i18n, ui::guarded(this->alive, [this]() {
+        offered.push_back({ "clear", "restore", "pulka/filters/clear"_i18n, ui::guarded(this->alive, [this]() {
             klog::info("library", "shore: filters cleared");
             choice().filter = {};
             choice().to_get = false;
@@ -302,7 +303,7 @@ void ShoreLibrary::open_menu()
         if (choice().homebrew) export_lists::homebrew();
         else this->export_games();
     }), "download");
-    ui::pick_actions(homebrew_shown ? "pulka/tabs/homebrew"_i18n : "pulka/tabs/library"_i18n, choices);
+    safe_sheet::open(homebrew_shown ? "pulka/tabs/homebrew"_i18n : "pulka/tabs/library"_i18n, choices);
 }
 
 // The games as they are shown, every one, not only the covers built.

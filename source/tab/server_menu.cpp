@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "action/account_flow.hpp"
+#include "action/safe_sheet.hpp"
 #include "action/server_backup_flow.hpp"
 #include "action/server_messages_flow.hpp"
 #include "action/server_sharing_flow.hpp"
@@ -80,7 +81,7 @@ void open(Menu menu)
         else
             choices.emplace_back("pulka/library/server_settings"_i18n, [settings, name = copy.name]() {
                 klog::info("catalogue", "server menu: its settings, {} line(s)", settings.size());
-                ui::pick_actions("pulka/library/server_settings"_i18n, settings, name);
+                safe_sheet::open("pulka/library/server_settings"_i18n, settings, name);
             }, "tools", asks_again ? kit_text::str("account/again") : "", group);
     }
     if (menu.servers.size() < lantern_kit::MAX_SERVERS) {
@@ -90,7 +91,7 @@ void open(Menu menu)
                              "", "pulka/library/group_add"_i18n);
     }
     klog::debug("catalogue", "server menu: {} choice(s)", choices.size());
-    ui::pick_actions("pulka/library/server"_i18n, choices, !menu.about.empty() ? menu.about : s ? s->name : "");
+    safe_sheet::open("pulka/library/server"_i18n, choices, !menu.about.empty() ? menu.about : s ? s->name : "");
 }
 
 }   // namespace server_menu

@@ -16,6 +16,7 @@
 #include "action/lantern_sign_in_flow.hpp"
 #include "action/library_flow.hpp"
 #include "action/pairing_flow.hpp"
+#include "action/safe_sheet.hpp"
 #include "action/server_messages_flow.hpp"
 #include "activity/server_account_activity.hpp"
 #include "activity/server_info_activity.hpp"
@@ -139,7 +140,7 @@ void choose()
     if (signed_in.size() == 1) return open(signed_in.front());
     std::vector<ui::Choice> lines;
     for (const lantern_kit::Server& s : signed_in) lines.emplace_back(s.name, [s]() { open(s); }, "server");
-    ui::pick_actions(kit_text::str("account/title"), lines);
+    safe_sheet::open(kit_text::str("account/title"), lines);
 }
 
 void open_messages(const lantern_kit::Server& server, Changed changed)
@@ -159,7 +160,7 @@ void open_server(const lantern_kit::Server& server, Changed changed)
             const std::lock_guard hold(s_lock);
             s_known.insert_or_assign(server.id, read.server);
         }
-        return ServerInfoActivity::Reply{ read.got, read.detail, read.server };
+        return ServerInfoActivity::Reply{ read.got, library_flow::reason_text(read.detail), read.server };
     };
     if (const auto data = library_flow::loaded(server.id); data && data->fetch.account)
         service.open_account = [server, changed]() { open(server, changed); };

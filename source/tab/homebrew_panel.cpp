@@ -10,6 +10,7 @@
 
 #include "action/library_flow.hpp"
 #include "action/library_icons.hpp"
+#include "action/safe_sheet.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
@@ -160,7 +161,7 @@ void HomebrewPanel::present(const std::shared_ptr<const homebrew_flow::Loaded>& 
     if (!d) klog::warn("homebrew", "homebrew list not read: {}", why);
     else klog::debug("homebrew", "homebrew list read: {} item(s)", d->list.items.size());
     this->data = d;
-    this->why_failed = why;
+    this->why_failed = library_flow::reason_text(why);
     this->built_key.clear();
     this->rebuild();
     if (this->data) this->open_asked();
@@ -332,7 +333,7 @@ void HomebrewPanel::open_item(size_t index)
     if (st != homebrew_flow::Standing::New)
         lines.emplace_back("pulka/homebrew/remove"_i18n, ui::guarded(this->alive, [this, item_id]() { this->remove(item_id); }),
                            "trash", "", "", Choice::Tone::DANGER);
-    ui::pick_actions(item.name, lines, about);
+    safe_sheet::open(item.name, lines, about);
 }
 
 void HomebrewPanel::install(size_t index)

@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 7ab944a35d03 -->
+<!-- translated from docs/troubleshooting.md, sha256 0d5cc33f65d4 -->
 # Fehlerbehebung
 
 Was zu tun ist, wenn ein Katalog nicht gelesen werden kann, ein Server nicht gefunden wird, ein Download fehlschlägt oder ein installiertes Spiel nicht startet, und wie Sie einen Bericht senden.
@@ -7,6 +7,7 @@ Was zu tun ist, wenn ein Katalog nicht gelesen werden kann, ein Server nicht gef
 
 *Der Katalog konnte nicht gelesen werden*, mit dem Grund:
 
+- **der Server antwortet nicht**: Prüfen Sie, ob er eingeschaltet ist und ob diese Konsole mit dem Netzwerk verbunden ist.
 - **Nicht angemeldet**: Melden Sie sich an, über die Frage, die Pulka stellt, oder das Profil des Servers. Siehe [Kopplung](servers.md#kopplung).
 - **Ihre Sitzung wurde geschlossen**: Der Server nimmt diese Konsole nicht mehr an, weil sie dort entfernt wurde oder ihr Zugang abgelaufen ist. Melden Sie sich erneut an, wenn Pulka es anbietet.
 - **abgelehnt (der Schlüssel des Servers ist nicht der gepinnte)**: Der Server wurde neu installiert oder hat ein anderes Zertifikat bekommen. Wählen Sie *Diese Konsole › Abmelden* im Profil des Servers und melden Sie sich erneut an, nachdem Sie den neuen Schlüssel verglichen haben. Siehe [Zertifikate](servers.md#zertifikate).

@@ -330,7 +330,7 @@ void CatalogueTab::load(bool again)
         else klog::debug("catalogue", "catalogue loaded: {} title(s)", l->titles.size());
         // Another server shown meanwhile: its catalogue read now (this one's
         // stays for when it comes back).
-        if (asked == s_server_id) this->why_failed = l ? "" : why.empty() ? "pulka/library/not_trusted"_i18n : why;
+        if (asked == s_server_id) this->why_failed = l ? "" : why.empty() ? "pulka/library/not_trusted"_i18n : library_flow::reason_text(why);
         this->refresh();
     }));
     this->show_status();
@@ -550,7 +550,6 @@ void CatalogueTab::add_shelves()
         header->setAlignItems(aurore::AlignItems::CENTER);
         header->setMarginTop(this->tiles.empty() ? 12 : 28);
         header->setMarginBottom(4);
-        header->setMarginLeft(8);
         header->addView(cadran::kit::display(
             genre.empty() ? "pulka/library/shelf_unknown"_i18n : nlib_flow::genre_name(genre), 24,
             genre.empty() ? "cadran/text2" : "cadran/text"));
@@ -566,7 +565,9 @@ void CatalogueTab::add_shelves()
         header->addView(count);
         grid->addView(header);
         auto* frame = new aurore::HScrollingFrame();
-        frame->setWidth(GameTile::room());
+        // Its first cover starts under the genre, the tile's own margin left of it.
+        frame->setMarginLeft(-GameTile::COVER_LEFT);
+        frame->setWidth(GameTile::room() + GameTile::COVER_LEFT);
         frame->setHeight(GameTile::HEIGHT);
         auto* row = new aurore::Box(aurore::Axis::ROW);
         frame->addView(row);

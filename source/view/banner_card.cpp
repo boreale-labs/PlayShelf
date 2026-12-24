@@ -31,7 +31,7 @@ BannerCard::BannerCard(float width, float height)
     this->setHeight(height);
     this->setShrink(0);
     this->setPadding(18, 22, 18, 22);
-    this->setMargins(8, 8, 8, 8);
+    this->setMargins(LEFT, LEFT, LEFT, LEFT);
     this->setCornerRadius(RADIUS);
     this->setHighlightCornerRadius(RADIUS + 2);
     this->setFocusable(true);

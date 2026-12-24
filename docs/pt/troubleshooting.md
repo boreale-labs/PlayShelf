@@ -1,4 +1,4 @@
-<!-- translated from docs/troubleshooting.md, sha256 7ab944a35d03 -->
+<!-- translated from docs/troubleshooting.md, sha256 0d5cc33f65d4 -->
 # Resolução de problemas
 
 O que fazer quando não é possível ler um catálogo, um servidor não é encontrado, uma transferência falha ou um jogo instalado não arranca, e como enviar um relatório.
@@ -7,6 +7,7 @@ O que fazer quando não é possível ler um catálogo, um servidor não é encon
 
 *Não foi possível ler o catálogo*, com o motivo:
 
+- **o servidor não responde**: verifique se está ligado e se esta consola está ligada à rede.
 - **Sessão não iniciada**: inicie sessão a partir da pergunta que o Pulka faz ou do perfil do servidor. Veja [Emparelhamento](servers.md#emparelhamento).
 - **a sua sessão foi fechada**: o servidor já não aceita esta consola, porque foi retirada aí ou o seu acesso expirou. Inicie sessão de novo quando o Pulka o propuser.
 - **recusado (a chave do servidor não é a que foi fixada)**: o servidor foi reinstalado ou recebeu outro certificado. Escolha *Esta consola › Terminar sessão* no perfil do servidor e inicie sessão de novo, depois de comparar a nova chave. Veja [Certificados](servers.md#certificados).

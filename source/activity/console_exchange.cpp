@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "action/peer_flow.hpp"
+#include "action/safe_sheet.hpp"
 #include "action/settings_facts.hpp"
 #include "activity/prefs_screens.hpp"
 #include "ui/ui.hpp"
@@ -81,7 +82,7 @@ void console_sheet(const std::string& uid, const After& after)
             after();
         });
     }, "trash", "", "", ui::Choice::Tone::DANGER);
-    ui::pick_actions(name, lines, text);
+    safe_sheet::open(name, lines, text);
 }
 
 void consoles_sheet(const After& after)
@@ -92,7 +93,7 @@ void consoles_sheet(const After& after)
                            peer.pin.spki ? peer_flow::fingerprint(*peer.pin.spki) : "pulka/peers/plain"_i18n);
     klog::debug("prefs", "trusted consoles: {} listed", lines.size());
     if (lines.empty()) return ui::info("pulka/peers/none_info"_i18n);
-    ui::pick_actions("pulka/peers/row"_i18n, lines, "pulka/peers/info"_i18n);
+    safe_sheet::open("pulka/peers/row"_i18n, lines, "pulka/peers/info"_i18n);
 }
 
 Lines lines()

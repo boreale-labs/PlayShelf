@@ -14,6 +14,7 @@
 #include "action/installed_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
+#include "action/safe_sheet.hpp"
 #include "action/space_logic.hpp"
 #include "action/wishlist.hpp"
 #include "activity/tabs.hpp"
@@ -481,7 +482,7 @@ void ShorePage::open_more()
                 if (run) aurore::sync(run);
             });
         };
-    ui::pick_actions(this->page.name, choices, this->page.lines.facts);
+    safe_sheet::open(this->page.name, choices, this->page.lines.facts);
 }
 
 void ShorePage::open_whole()

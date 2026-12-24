@@ -6,6 +6,7 @@ What to do when a catalogue cannot be read, a server is not found, a download fa
 
 *The catalogue could not be read*, with the reason:
 
+- **the server does not answer**: check that it is on, and that this console is connected to the network.
 - **Not signed in**: sign in from the question Pulka asks or from the server's profile. See [Pairing](servers.md#pairing).
 - **your session was closed**: the server no longer accepts this console, because it was removed there or its access ran out. Sign in again when Pulka offers to.
 - **refused (the server's key is not the one pinned)**: the server was reinstalled or given another certificate. Choose *This console › Sign out* in the server's profile, then sign in again after comparing the new key. See [Certificates](servers.md#certificates).

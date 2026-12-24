@@ -15,6 +15,7 @@
 #include "action/notices.hpp"
 #include "action/popular_flow.hpp"
 #include "action/registry.hpp"
+#include "action/safe_sheet.hpp"
 #include "action/screen_flow.hpp"
 #include "action/wishlist.hpp"
 #include "app.hpp"
@@ -202,7 +203,7 @@ void choose()
     if (servers.size() == 1) return open(servers.front());
     std::vector<ui::Choice> lines;
     for (const lantern_kit::Server& s : servers) lines.emplace_back(s.name, [s]() { open(s); }, "server");
-    ui::pick_actions(kit_text::str("backup/title"), lines);
+    safe_sheet::open(kit_text::str("backup/title"), lines);
 }
 
 }   // namespace server_backup_flow

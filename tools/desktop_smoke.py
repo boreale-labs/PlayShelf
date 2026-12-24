@@ -81,7 +81,10 @@ The "server_charts" scenario has a server that ranks its games (PULKA_SIM_RANKIN
 four charts above Atlas' ones, each with its own, a game's page with its places, a section of the Catalogue in the server's
 order; the light theme; then a server that asks to count games and has no list yet, which says why.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|server_charts|horizon|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+The "server_down" scenario has a server that never answers, in the Horizon look: a game of the console still has its page and
+what can be done with it, none of its lists opening on what deletes, and the Catalogue says in the app's language what is wrong.
+
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|server_charts|server_down|horizon|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -129,9 +132,10 @@ SERVER_SHARING = SCENARIO == "server_sharing"
 SERVER_CHARTS = SCENARIO == "server_charts"
 SHEET = SCENARIO == "sheet"
 HORIZON = SCENARIO == "horizon"
+SERVER_DOWN = SCENARIO == "server_down"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_charts", "horizon", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_charts", "server_down", "horizon", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -182,10 +186,15 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON:
+if HORIZON or SERVER_DOWN:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": "horizon"}}}) + "\n")
+
+# The "server_down" scenario: the demo's server silent from the start (source/sim/sim_lantern_telemetry.cpp).
+if SERVER_DOWN:
+    os.makedirs(os.path.join(run_dir, "pulka_data", "sim_lantern"), exist_ok=True)
+    open(os.path.join(run_dir, "pulka_data", "sim_lantern", "down"), "w").close()
 
 # The "earlierlook" scenario: the settings of a build from before the look was asked, with a palette of their own.
 config_file = os.path.join(run_dir, "pulka_data", "config.json")
@@ -677,6 +686,7 @@ JOURNAL_BUDGET = {
     "server_backup": (400, 28000, None, None),
     "server_sharing": (400, 28000, None, None),
     "server_charts": (300, 20000, None, None),
+    "server_down": (200, 14000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
     "firstlook": (300, 20000, None, None),
     "earlierlook": (200, 12000, None, None),
@@ -859,6 +869,14 @@ if HORIZON:
     key("r")                     # the downloads
     time.sleep(1.5)
     shot("09_downloads")
+    # The last game asked, alone in the list by then. Paused while its package
+    # is only being prepared, it would have measured nothing: wait for it to be
+    # written.
+    end = time.time() + 20
+    while "install starts: " not in journal_text().partition("Paper Kingdoms started")[2]:
+        if time.time() >= end:
+            fail("the last download was not being written")
+        time.sleep(0.1)
     key("x")                     # X: all paused
     time.sleep(1)
     shot("10_paused")
@@ -900,6 +918,39 @@ if HORIZON:
     for needle in ("shore: list 'like'", "shore page shown:", "line 0 left out", "line 0 taken", "thing(s) to get of", "shore: pause all", "everything:"):
         if not logged(needle):
             fail(f"the log has no line for: {needle}")
+    finish()
+
+if SERVER_DOWN:
+    time.sleep(2.5)
+    shot("01_home")
+    key("r")                     # the games of the console
+    time.sleep(1.2)
+    shot("02_library")
+    key("Return")                # the first one's page
+    time.sleep(1)
+    shot("03_game")
+    key("Right", 2)              # "…": what can be done with it
+    key("Return")
+    time.sleep(0.5)
+    shot("04_game_more")
+    if focused() != "Back up the saves":
+        fail(f"a game's list of actions opens on {focused()!r}")
+    key("Escape")
+    key("r")                     # R: the whole page
+    time.sleep(1.5)
+    shot("05_whole_page")
+    if focused() != "Back up the saves":
+        fail(f"a game's whole page opens on {focused()!r}")
+    key("Escape")
+    key("Escape")
+    key("r")                     # the games of the servers
+    time.sleep(1.5)
+    shot("06_catalogue")
+    if not logged("server not read: transport"):
+        fail("the journal does not say why the server was not read")
+    key("r")                     # the downloads: none
+    time.sleep(1)
+    shot("07_downloads")
     finish()
 
 def look_saved():
@@ -1681,9 +1732,10 @@ if PEERS:
     key("Return")
     time.sleep(1)
     shot("05_trusted_consoles")
-    key("Return")                # the console: its fingerprint, the date, Forget
+    key("Return")                # the console: its fingerprint, the date, Cancel, Forget
     time.sleep(1)
     shot("06_console")
+    key("Down")                  # Cancel comes first: a sheet never opens on a line that deletes
     key("Return")
     time.sleep(1)
     shot("07_forget")

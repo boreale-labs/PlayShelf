@@ -3,14 +3,19 @@
 
 #include <algorithm>
 
-#include "action/library_icons.hpp"
+#include "action/check_flow.hpp"
+#include "action/compress_flow.hpp"
 #include "action/insights.hpp"
+#include "action/library_icons.hpp"
+#include "action/local_saves_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/services_flow.hpp"
 #include "activity/game_activity.hpp"
+#include "core/capabilities.h"
 #include "lantern_kit/servers.hpp"
 #include "ui/ui.hpp"
+#include "util/config.hpp"
 #include "util/klog.hpp"
 
 using namespace aurore::literals;
@@ -128,10 +133,32 @@ GameActivity::IconAsk console_icon(uint64_t game_id, const std::shared_ptr<const
     };
 }
 
-// Deleting it, asked first: its base game, update and add-ons; its saves stay.
-ui::Choice delete_line(uint64_t game_id, const std::string& name, const std::function<void(const Games&)>& deleted)
+}   // namespace
+
+std::vector<ui::Choice> console_lines(uint64_t game_id, const std::string& name, const std::function<void(const Games&)>& deleted)
 {
-    return ui::Choice("pulka/installed/delete"_i18n, [game_id, name, deleted]() {
+    const std::string       group = "pulka/installed/group_console"_i18n;
+    std::vector<ui::Choice> lines;
+    lines.emplace_back("pulka/saves_local/action"_i18n, [game_id, name]() {
+        klog::info("library", "action: back up saves of {:016X}", game_id);
+        local_saves_flow::open(game_id, name);
+    }, "save", "", group);
+    lines.emplace_back("pulka/saves_local/restore_action"_i18n, [game_id, name]() {
+        klog::info("library", "action: restore saves of {:016X}", game_id);
+        local_saves_flow::open_restore(game_id, name);
+    }, "restore", "", group);
+    lines.emplace_back("pulka/check/action"_i18n, [game_id, name]() {
+        klog::info("library", "action: check {:016X}", game_id);
+        const insights::Pick found = insights::found_of(game_id);
+        check_flow::open(game_id, name, found.data, found.index);
+    }, "check", "", group);
+    if (config::get().compression && sys_capable(SysCap_Compression))
+        lines.emplace_back("pulka/compress/action"_i18n, [game_id]() {
+            klog::info("library", "action: compress {:016X}", game_id);
+            compress_flow::open_game(game_id);
+        }, "save", "", group);
+    // Asked first: its base game, update and add-ons; its saves stay.
+    lines.emplace_back("pulka/installed/delete"_i18n, [game_id, name, deleted]() {
         klog::info("library", "action: delete {:016X}", game_id);
         if (ui::refuse_read_only()) {
             klog::warn("library", "delete of {:016X} refused: read-only mode", game_id);
@@ -144,9 +171,9 @@ ui::Choice delete_line(uint64_t game_id, const std::string& name, const std::fun
                 if (deleted) deleted(games);
             });
         });
-    }, "trash", "", "pulka/installed/group_console"_i18n, ui::Choice::Tone::DANGER);
+    }, "trash", "", group, ui::Choice::Tone::DANGER);
+    return lines;
 }
-}   // namespace
 
 void open_console(uint64_t game_id, const std::function<void(const Games&)>& deleted)
 {
@@ -164,11 +191,11 @@ void open_console(uint64_t game_id, const std::function<void(const Games&)>& del
     page.name = insights::name_of(game_id, own.name);
     page.title_id = game_id;
     page.icon = console_icon(game_id, own.icon);
-    std::vector<ui::Choice> lines{ delete_line(game_id, page.name, deleted) };
+    std::vector<ui::Choice> lines = console_lines(game_id, page.name, deleted);
     if (found.data) {
         // Its server's cheats and save backups, when it is an AeroFoil one.
         const auto services = services_flow::game_choices(found.data, game_id);
-        lines.insert(lines.end(), services.begin(), services.end());
+        lines.insert(lines.begin(), services.begin(), services.end());
         page.lines = library_flow::game_lines(found.data, found.index, lines);
         page.data = found.data;
         page.index = found.index;
