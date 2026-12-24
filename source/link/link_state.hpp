@@ -5,8 +5,9 @@
 // the part that talks to the agent is action/link_flow.
 //
 // The document is retained and small: the downloads' counts, the running
-// one's progress (whole percents, so it does not change every second), the
-// last game installed, the SD card's room, the version. A key added keeps
+// one's game and progress (whole percents, so it does not change every
+// second), the last failure and its cause, the last game installed, the SD
+// card's room, the version, the orders taken. A key added keeps
 // the schema; a key that changes meaning raises it (AGENTS.md of the
 // workbench, "Formats versionnés").
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -33,6 +34,9 @@ struct Summary
     uint32_t    paused = 0;
     uint32_t    failed = 0;
     int         progress = -1;   // the running job's, 0..100; -1 when none runs or its size is unknown
+    std::string current;         // the running job's game, "" when none runs
+    std::string failed_title;    // the last failed job's game in the queue, "" when none
+    std::string failed_cause;    // ... why, as a code (download::cause_name)
     std::string last_installed;  // the last finished game's name in the queue, "" when none
     bool        free_known = false;
     uint64_t    free_bytes = 0;  // the SD card's
@@ -46,10 +50,11 @@ Summary summarize(const std::vector<download::Job>& jobs, uint64_t running_done,
 // The `state` document, one JSON object. The same summary gives the same text.
 std::string state_json(const Summary& s);
 
-enum class Order { None, PauseDownloads };
+enum class Order { None, PauseDownloads, ResumeDownloads };
 
 // The order a message below the module's level is: `sub` is the topic
-// after `pulka/` (e.g. "pause_downloads/set"), `payload` what came. A
+// after `pulka/` (e.g. "pause_downloads/set"), `payload` what came. The
+// state's `orders` lists them, for a reader to offer no more than this build takes. A
 // button is pressed with "PRESS"; anything else, another entity or an empty
 // payload (a retained order cleared) is no order.
 Order parse_order(std::string_view sub, std::string_view payload);
@@ -68,7 +73,8 @@ struct Event
 {
     std::string type;     // "download_finished", "download_failed", "queue_empty"
     std::string title;    // the game's name, else the job's ("" for queue_empty)
-    std::string reason;   // download_failed: why, cut short ("" otherwise)
+    std::string reason;   // download_failed: why, technical, cut short ("" otherwise)
+    std::string cause;    // download_failed: why, as a code a reader puts in words (download::cause_name; "" otherwise)
     uint32_t    pending = 0;   // jobs left not finished (waiting, running or paused) once it happened
 };
 

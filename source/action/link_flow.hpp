@@ -3,7 +3,7 @@
 // `bl:link` service, boreale-link's bl_relay_nx), Pulka hands it its
 // `state` document (link/link_state) to publish under
 // boreale/<id>/pulka/, and takes back the orders for its module (the
-// pause button). Without an agent nothing is published: Pulka opens no
+// pause and resume buttons). Without an agent nothing is published: Pulka opens no
 // connection of its own yet.
 //
 // Everything runs on the UI thread, one turn a second: the session is opened

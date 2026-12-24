@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 d1d023d6279d -->
+<!-- translated from docs/home-assistant.md, sha256 ecc152f7113c -->
 # Home Assistant e l'agente Boréale
 
 Pulka può dire a [Home Assistant](https://www.home-assistant.io/) che cosa sta facendo: i download rimasti, quello in corso, lo spazio libero della scheda SD. Lo fa tramite l'**agente Boréale**, un piccolo programma che gira in background sulla console e mantiene un'unica connessione al tuo broker MQTT per ogni homebrew Boréale (oggi PlayGuard e Pulka). Ogni homebrew vi aggiunge le proprie informazioni e i propri comandi; l'agente pubblica da sé quelli della console.
@@ -8,7 +8,7 @@ Ti servono un broker MQTT (l'app Mosquitto di Home Assistant va bene), l'[integr
 ## Che cosa compare in Home Assistant
 
 - **Dal solo agente**, senza alcun homebrew aperto: l'hardware, l'alimentazione, la rete e la memoria della console, se è online e quando è stata vista l'ultima volta, e le notifiche degli homebrew Boréale.
-- **Con Pulka**: *Download Pulka rimasti*, *Avanzamento del download Pulka*, *Ultima installazione Pulka*, *Spazio libero della scheda SD (Pulka)*, *Pulka sta scaricando* e *Problema di download Pulka*, e il pulsante *Metti in pausa i download Pulka*. Compaiono mentre Pulka è aperto e diventano non disponibili quando si chiude. Il pulsante mette in pausa la coda; per riprendere, usa la console.
+- **Con Pulka**: *Download Pulka rimasti*, *Avanzamento del download Pulka*, *Ultima installazione Pulka*, *Spazio libero della scheda SD (Pulka)*, *Pulka sta scaricando* e *Problema di download Pulka*, e i pulsanti *Metti in pausa i download Pulka* e *Riprendi i download Pulka*. Compaiono mentre Pulka è aperto e diventano non disponibili quando si chiude. I pulsanti mettono in pausa la coda e la fanno riprendere. Il gioco in corso di download e il motivo dell'ultimo errore vengono inviati insieme, perché l'integrazione li mostri.
 - **Con PlayGuard**: il filtro famiglia, il tempo di gioco, i giochi e i comandi da Home Assistant, come dice la sua documentazione.
 
 ## Configurarlo da Pulka

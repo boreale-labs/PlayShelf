@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 d1d023d6279d -->
+<!-- translated from docs/home-assistant.md, sha256 ecc152f7113c -->
 # Home Assistant e o agente Boréale
 
 O Pulka pode dizer ao [Home Assistant](https://www.home-assistant.io/) o que está a fazer: as transferências que faltam, a que está em curso, o espaço livre do cartão SD. Fá-lo através do **agente Boréale**, um pequeno programa que corre em segundo plano na consola e mantém uma só ligação ao seu broker MQTT para todos os homebrews Boréale (PlayGuard e Pulka, por agora). Cada homebrew acrescenta-lhe as suas próprias informações e ordens; o agente publica por si só as da própria consola.
@@ -8,7 +8,7 @@ Precisa de um broker MQTT (a aplicação Mosquitto do Home Assistant serve), da 
 ## O que aparece no Home Assistant
 
 - **Só do agente**, sem nenhum homebrew aberto: o hardware, a energia, a rede e o armazenamento da consola, se está online e quando foi vista pela última vez, e as notificações dos homebrews Boréale.
-- **Com o Pulka**: *Pulka downloads left*, *Pulka download progress*, *Pulka last installed*, *Pulka SD card free space*, *Pulka downloading* e *Pulka download problem*, e o botão *Pause Pulka downloads*. Aparecem enquanto o Pulka está aberto e ficam indisponíveis quando ele fecha. O botão pausa a fila; para retomar, use a consola.
+- **Com o Pulka**: *Pulka downloads left*, *Pulka download progress*, *Pulka last installed*, *Pulka SD card free space*, *Pulka downloading* e *Pulka download problem*, e os botões *Pause Pulka downloads* e *Resume Pulka downloads*. Aparecem enquanto o Pulka está aberto e ficam indisponíveis quando ele fecha. Os botões pausam a fila e retomam-na. O jogo que está a ser transferido e o motivo da última falha seguem com eles, para a integração os mostrar.
 - **Com o PlayGuard**: o controlo parental, o tempo de jogo, os jogos e as ordens do Home Assistant, como diz a sua própria documentação.
 
 ## Configurar a partir do Pulka

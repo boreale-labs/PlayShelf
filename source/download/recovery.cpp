@@ -51,7 +51,7 @@ static Cause classify(const std::string& why, bool unsigned_content);
 Cause cause_of(const std::string& why, bool unsigned_content)
 {
     const Cause c = classify(why, unsigned_content);
-    klog::debug("download", "failure classified as {} (http status {})", cause_name(c), http_status(why));
+    klog::verbose("download", "failure classified as {} (http status {})", cause_name(c), http_status(why));
     return c;
 }
 

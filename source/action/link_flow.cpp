@@ -131,13 +131,22 @@ void take_orders()
         const std::string sub = in.sub;
         klog::debug("link", "order '{}' received ({} bytes, retained={})", sub, in.payload_len, in.retained);
         const std::string_view payload(static_cast<const char*>(in.payload), in.payload_len);
-        if (link_state::parse_order(sub, payload) == link_state::Order::PauseDownloads) {
+        switch (link_state::parse_order(sub, payload)) {
+        case link_state::Order::PauseDownloads:
             download_flow::pause_all();
             s_since_build = BUILD_EVERY;   // say so soon
             aurore::Logger::info("link: downloads paused from Home Assistant");
             klog::info("link", "order: pause all downloads");
-        } else {
+            break;
+        case link_state::Order::ResumeDownloads:
+            download_flow::resume_all();
+            s_since_build = BUILD_EVERY;
+            aurore::Logger::info("link: downloads resumed from Home Assistant");
+            klog::info("link", "order: resume all downloads");
+            break;
+        case link_state::Order::None:
             klog::verbose("link", "order '{}' not known, ignored", sub);
+            break;
         }
         // Taken: the retained order is cleared on the broker, or a reconnection would bring it back.
         if (in.retained && bl_relay_publish(sub.c_str(), "", 0, true) != 0) {
