@@ -606,14 +606,14 @@ void CatalogueTab::server_sheet()
     menu.servers = this->servers;
     menu.shown = s_server_id;
     menu.data = this->shown_data;
-    menu.choose = ui::guarded(this->alive, [this](const std::string& id) {
-        s_server_id = id;
+    menu.choose = ui::guarded(this->alive, [this](const std::string& server_id) {
+        s_server_id = server_id;
         this->why_failed.clear();
         choose_section("");
         this->refresh();
     });
     menu.saved = ui::guarded(this->alive, [this](const std::string& saved_id) { this->after_saved(saved_id); });
-    menu.access_changed = ui::guarded(this->alive, [this](const std::string& id, bool signed_in) { this->access_changed(id, signed_in); });
+    menu.access_changed = ui::guarded(this->alive, [this](const std::string& server_id, bool signed_in) { this->access_changed(server_id, signed_in); });
     menu.reload = ui::guarded(this->alive, [this]() { this->load(true); });
     server_menu::open(std::move(menu));
 }
