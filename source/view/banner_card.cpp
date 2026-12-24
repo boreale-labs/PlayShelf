@@ -51,6 +51,8 @@ BannerCard::BannerCard(float width, float height)
 
     this->title = cadran::kit::display("", 24);
     this->title->setSingleLine(true);
+    this->title->setShrinkToFit(true);   // smaller before it is cut, at the largest text size
+    this->title->setShrinkToFitMin(16);
     this->addView(this->title);
     this->line = cadran::kit::label("", 15, "cadran/text2");
     this->line->setSingleLine(true);

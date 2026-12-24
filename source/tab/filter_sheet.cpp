@@ -186,7 +186,7 @@ void show(std::shared_ptr<Sheet> sheet)
     fine("pulka/filters/publisher", "server", publishers, &library::Filter::publisher);
     fine("pulka/filters/studio", "server", studios, &library::Filter::studio);
     fine("pulka/filters/series", "folder", series, &library::Filter::series);
-    fine("pulka/filters/theme", "sparkle", themes, &library::Filter::theme);
+    fine("pulka/filters/theme", "sparkle", themes, &library::Filter::theme, nlib_flow::theme_name);
     fine("pulka/filters/mode", "gamepad", modes, &library::Filter::mode, [](const std::string& id) {
         const char* key = mode_key(id);
         return aurore::getStr(key ? key : "pulka/filters/any");
@@ -252,7 +252,7 @@ std::string summary(const library::Filter& f)
     if (!f.series.empty()) parts.push_back(f.series);
     if (!f.studio.empty()) parts.push_back(f.studio);
     if (const char* key = f.mode.empty() ? nullptr : mode_key(f.mode)) parts.push_back(aurore::getStr(key));
-    if (!f.theme.empty()) parts.push_back(f.theme);
+    if (!f.theme.empty()) parts.push_back(nlib_flow::theme_name(f.theme));
     if (f.players) parts.push_back(players_text(f.players));
     if (!f.language.empty()) parts.push_back("pulka/game/language_chip"_i18n);
     if (f.state != State::Any) parts.push_back(aurore::getStr(state_key(f.state)));

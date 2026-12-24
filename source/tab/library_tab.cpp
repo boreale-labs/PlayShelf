@@ -427,9 +427,10 @@ void LibraryTab::add_page()
         const size_t at = this->built;
         const Entry& e = this->entries[at];
         shown_ids.push_back(e.game->game.id);
-        // What stands out: something to get (amber), else its version.
+        // What stands out: something to get (amber), else its version or its size.
         const library::TitleState st = state_in(e.data, e.title);
         std::string               detail = installed_flow::version_text(*e.game);
+        if (detail.empty() && e.game->size) detail = library_flow::size_text(e.game->size);   // no version worth saying
         // Ordered by play: how much, unless something is to get.
         if ((s_order == Order::MostPlayed || s_order == Order::RecentlyPlayed) && e.game->play_s)
             detail = installed_flow::play_text(e.game->play_s);

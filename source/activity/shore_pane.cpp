@@ -85,7 +85,10 @@ void GamePane::show_game(const Game& game)
     ui::set_text(this->about, said);
     ui::set_visible(this->about, !said.empty());
     ui::set_visible(this->intro, false);
-    std::string here = game.own ? "pulka/installed/summary"_i18n : "";
+    // Of the largest text, its size alone: with the words before it, it wouldn't hold on one line
+    const bool  large = aurore::Label::getFontScale() > 1.2f;
+    std::string here = game.own && !(large && game.own->size) ? "pulka/installed/summary"_i18n : "";
+    if (game.own && game.own->size) here += (here.empty() ? "" : " · ") + library_flow::size_text(game.own->size);
     if (game.own && game.own->play_s) here += " · " + installed_flow::play_text(game.own->play_s);
     if (const int score = game_parts::score_of(game.id))
         here += (here.empty() ? "" : "\n") + aurore::getStr("pulka/game/critics_score", score) +
@@ -120,7 +123,7 @@ void GamePane::show_game(const Game& game)
             if (now != this->asked || !d || d->intro.empty()) return;
             // Three lines; of the largest text two, or one over two lines of what the console has of it
             const int lines = aurore::Label::getFontScale() <= 1.2f ? 3 : this->where->getFullText().contains('\n') ? 1 : 2;
-            shore_parts::set_lines(this->intro, d->intro, aurore::dp(TEXT_W), lines);
+            game_parts::set_lines(this->intro, d->intro, aurore::dp(TEXT_W), lines);
             ui::set_visible(this->intro, true);
         }));
     });

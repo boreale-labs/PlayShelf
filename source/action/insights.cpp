@@ -259,7 +259,7 @@ void make()
                 if (known->version && *known->version > std::max(served, g.game.update) && !all.empty())
                     s.missing.push_back({ g.game.id, name_of(g.game.id, g.name), *known->version, served });
             // Not played for months, and large.
-            if (g.size >= IDLE_SIZE && (!g.last_played || now - g.last_played > IDLE_S))
+            if (g.size >= IDLE_SIZE && (!g.last_played || (now > g.last_played && now - g.last_played > IDLE_S)))   // a clock set back since: just played
                 s.idle.push_back({ g, name_of(g.game.id, g.name), found });
             if (g.last_played) s.recent.push_back({ g, name_of(g.game.id, g.name), found });
             // Hardly played, and well rated: worth an evening (library/rows).
@@ -629,8 +629,11 @@ std::pair<std::string, const char*> reason_text(const library::Reason& r)
         case Kind::Like:
             if (r.hours >= PLAYED_HOURS)
                 return { aurore::getStr("pulka/home/because_played", name_of(r.because), r.hours), "cadran/teal" };
-            if (!r.traits.empty())
-                return { aurore::getStr("pulka/home/because_like_traits", name_of(r.because), r.traits), "cadran/teal" };
+            if (!r.traits.empty()) {
+                std::string shared;
+                for (const std::string& t : r.traits) shared += (shared.empty() ? "" : ", ") + nlib_flow::theme_name(t);
+                return { aurore::getStr("pulka/home/because_like_traits", name_of(r.because), shared), "cadran/teal" };
+            }
             return { aurore::getStr("pulka/home/because_like", name_of(r.because)), "cadran/teal" };
         case Kind::Series: return { aurore::getStr("pulka/home/because_series", r.label), "cadran/teal" };
         case Kind::Developer: return { aurore::getStr("pulka/home/because_developer", r.label), "cadran/teal" };

@@ -26,6 +26,7 @@ class StorageActivity : public aurore::Activity
     int  listener = 0;
     std::shared_ptr<bool> alive = std::make_shared<bool>(true);
     aurore::Box* content = nullptr;
+    std::vector<std::string> ids;   // its lines, in their order
 
     void rebuild();
     aurore::DetailCell* game_cell(const insights::Played& p);

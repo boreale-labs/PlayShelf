@@ -10,13 +10,15 @@
 
 #include "ui/ui.hpp"
 #include "view/cover_placeholder.hpp"
+#include "view/game_parts.hpp"
 
 namespace
 {
 constexpr float MARGIN = 8;
 constexpr float FADE_US = 180000.0f;   // a cover's arrival
-constexpr float PADDING = 8;
+constexpr float PADDING = GameTile::COVER_LEFT - MARGIN;
 constexpr float COVER = GameTile::WIDTH - 2 * MARGIN - 2 * PADDING;   // 144
+constexpr float LARGE_TEXT = 1.2f;     // over it, the text is at its largest size
 }   // namespace
 
 float GameTile::room()
@@ -62,8 +64,11 @@ GameTile::GameTile()
     this->addView(this->cover);
 
     this->name = new aurore::Label();
-    this->name->setFontSize(17);
-    this->name->setSingleLine(true);
+    // Two lines: the games of a series differ by the end of their names
+    this->name->setSingleLine(false);
+    this->name->setShrinkToFit(false);
+    this->name->setLineHeight(1.2f);
+    this->name->setMaxWidth(COVER);
     this->name->setMarginTop(8);
     this->addView(this->name);
 
@@ -78,7 +83,9 @@ GameTile::GameTile()
 
 void GameTile::set_name(const std::string& text)
 {
-    this->name->setText(text);
+    const float size = aurore::Label::getFontScale() > LARGE_TEXT ? 14 : 17;
+    this->name->setFontSize(size);
+    game_parts::set_lines(this->name, text, COVER, 2, size - 3);
 }
 
 void GameTile::set_detail(const std::string& text)

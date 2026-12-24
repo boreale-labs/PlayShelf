@@ -1850,7 +1850,7 @@ if SERVER_CHARTS:
     time.sleep(3)
     key("l")                     # L: Details, the last tab
     time.sleep(1)
-    go_to("Installed version")   # just below the figures and places
+    go_to("Title ID")   # just above the figures and places
     time.sleep(1)
     shot("06_game_places")
     key("Escape")

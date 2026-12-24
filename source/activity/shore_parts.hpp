@@ -91,10 +91,6 @@ class KeyPill : public aurore::Box
     aurore::Label* words = nullptr;
 };
 
-// `text` on `lines` lines of `width` at most (in pixels), the rest cut after a word: a label with
-// more lines than its room shows only one.
-void set_lines(aurore::Label* label, const std::string& text, float width, int lines);
-
 // What A does first on a screen, or the choice that stands: filled with the text's ink, as the pill
 // of the place shown at the top. `icon` "": none. Its words are the last of its children.
 aurore::Box* filled(const std::string& id, const std::string& icon, const std::string& text, std::function<void()> run, float height = PILL);

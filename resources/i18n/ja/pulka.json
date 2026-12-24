@@ -683,6 +683,30 @@
         "utility": "ユーティリティ",
         "video": "ビデオ"
     },
+    "themes": {
+        "action": "アクション",
+        "fantasy": "ファンタジー",
+        "science_fiction": "SF",
+        "horror": "ホラー",
+        "thriller": "スリラー",
+        "survival": "サバイバル",
+        "historical": "歴史",
+        "stealth": "ステルス",
+        "comedy": "コメディ",
+        "business": "経営",
+        "drama": "ドラマ",
+        "non_fiction": "ノンフィクション",
+        "sandbox": "サンドボックス",
+        "educational": "教育",
+        "kids": "キッズ",
+        "open_world": "オープンワールド",
+        "warfare": "戦争",
+        "party": "パーティー",
+        "erotic": "アダルト",
+        "mystery": "ミステリー",
+        "romance": "恋愛",
+        "4x": "4Xストラテジー"
+    },
     "languages": {
         "en": "英語",
         "fr": "フランス語",
@@ -838,8 +862,8 @@
         "place": "{}位"
     },
     "wishlist": {
-        "add": "ほしいものリストに追加",
-        "remove": "ほしいものリストから外す",
+        "add": "ほしいものに追加",
+        "remove": "ほしいものから外す",
         "added": "{} をほしいものリストに追加しました",
         "removed": "{} をほしいものリストから外しました",
         "full": "ほしいものリストがいっぱいです（500本）"

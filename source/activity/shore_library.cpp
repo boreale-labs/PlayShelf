@@ -218,7 +218,9 @@ std::string ShoreLibrary::line_of(const Entry& e, const char** ink) const
     if (scored(order))
         if (const int score = filter_sheet::selection({}, nullptr, nullptr).score(e.id, score_of(order)); score > 0)
             return aurore::getStr("pulka/game/critics_score", score);
-    return installed_flow::version_text(*e.own);
+    // Its version; without one worth saying, the room it takes
+    if (const std::string version = installed_flow::version_text(*e.own); !version.empty()) return version;
+    return e.size ? library_flow::size_text(e.size) : "";
 }
 
 void ShoreLibrary::open_page(const Entry& e)

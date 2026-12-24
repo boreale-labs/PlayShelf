@@ -1,7 +1,7 @@
 // GameTile — a game as a cover in a grid (tab/catalogue_tab, tab/library_tab):
 // its icon (a CoverPlaceholder on the well until one arrives, or for a game
 // without one), a mark on its corner when the console has it, its number
-// on the other one in a chart, its name on one line
+// on the other one in a chart, its name on two lines at most
 // and a value under it (its size, what the server has of it). From
 // PlayGuard's.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -17,6 +17,10 @@ class GameTile : public aurore::Box
     // Its width, margins included: the grid fits as many a row as its width
     // takes.
     static constexpr float WIDTH = 176;
+    // The room a row of them takes, margins included, whatever their names' length.
+    static constexpr float HEIGHT = WIDTH + 84;
+    // From its left side to its cover's.
+    static constexpr float COVER_LEFT = 16;
     // The side, in pixels, a cover is kept at: its 144 on screen, 1.5 times for the docked 1080p.
     static constexpr int COVER_PX = 216;
     // The tab's room (the screen less the rail and the column's sides) and
