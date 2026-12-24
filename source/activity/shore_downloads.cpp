@@ -191,7 +191,10 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
         if (this->stuck) {
             // What it needs first; pausing the others stays on X
             const bool at_once = only_retry(groups[(size_t)subject]);
-            all = shore_parts::filled("retry", at_once ? "refresh" : "", !at_once ? "hints/options"_i18n : rank_of(groups[(size_t)subject]) == NEXT_RANK ? "pulka/downloads/retry_now"_i18n : "pulka/downloads/retry"_i18n, [ids, at_once, failed = failed_of(groups[(size_t)subject])->id]() {
+            const std::string said = !at_once                                           ? "hints/options"_i18n
+                                     : rank_of(groups[(size_t)subject]) == NEXT_RANK ? "pulka/downloads/retry_now"_i18n
+                                                                                     : "pulka/downloads/retry"_i18n;
+            all = shore_parts::filled("retry", at_once ? "refresh" : "", said, [ids, at_once, failed = failed_of(groups[(size_t)subject])->id]() {
                 klog::info("downloads", "shore: {} for {} package(s)", at_once ? "retry" : "what to do", ids.size());
                 if (!at_once) return download_actions::open_job(failed);
                 for (const std::string& id : ids) download_flow::resume(id);   // the ones that failed
