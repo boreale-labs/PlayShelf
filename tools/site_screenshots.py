@@ -234,7 +234,7 @@ def press(page, steps):
 
 def queue(page):
     """From Home to the Downloads, four games asked for on the way."""
-    reach(page, "r", "place 'games'", "downloads")
+    reach(page, "r.r", "place 'catalogue'", "downloads")
     settle(page)
     reach(page, site_shots.QUEUE, "place 'downloads'", "downloads")
 
@@ -298,19 +298,16 @@ def take(browser, base, lang, theme, out):
 
     page = start(browser, base, lang, theme, f"speed={SPEED}", frozen=True)
     try:
-        # Three of the tabs, each on its own screen, from Home's panel of every tab.
-        reach(page, "plus.w10.down*2.a", "ui tab tab/library shown", "library")
-        settle(page)
-        press(page, "down")
+        reach(page, "r", "place 'library'", "library")
         shot(page, "library")
-        press(page, "b")
-        settle(page)
-        reach(page, "plus.w10.down*5.a", "ui tab tab/preferences shown", "preferences")
+        # The Preferences, from the menu of what is not named at the top.
+        reach(page, "plus.w10.down*2.a", "ui tab tab/preferences shown", "preferences")
         shot(page, "preferences")
         press(page, "b")
         settle(page)
-        reach(page, "plus.w10.down*3.a", "ui tab tab/catalogue shown", "catalogue")
+        reach(page, "r", "place 'catalogue'", "catalogue")
         settle(page)
+        press(page, "up")   # the servers' button
         # The server's menu, its line about the saves, then the third game that has some;
         # back to the menu's button. The menu does not change while it is open: on a slow
         # machine, opened again until the server has answered.
@@ -338,9 +335,10 @@ def take(browser, base, lang, theme, out):
         shot(page, "catalogue")
         reach(page, "right.a", f"shore page shown: {FENNEC}", "game_sheet")
         shot(page, "game_sheet", 2.5)
-        # Back to the catalogue, then Home and its games for tonight.
+        # Back to the catalogue, on its first game for later, then Home and its games for tonight.
         press(page, "b")
         settle(page)
+        press(page, "left")
         press(page, "b")
         settle(page)
         reach(page, "down", "shore: list 'tonight'", "home")

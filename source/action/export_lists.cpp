@@ -87,6 +87,22 @@ std::vector<export_logic::ToGet> to_get(const insights::Snapshot& s)
 }
 }   // namespace
 
+export_logic::Game row_of(const installed_flow::Game& g, const std::string& name, const library::TitleState& state, bool listed)
+{
+    export_logic::Game row;
+    row.name             = name;
+    row.id               = g.game.id;
+    row.version          = g.version.empty() ? std::to_string(library::running_version(g.game)) : g.version;
+    row.listed           = listed;
+    row.update_available = state.update_available;
+    row.dlcs_missing     = state.dlcs_missing;
+    row.dlcs             = g.game.dlcs.size();
+    row.size             = g.size;
+    if (g.play_known) row.play_s = g.play_s;
+    if (g.last_played) row.last_played = ui::time_text(g.last_played);
+    return row;
+}
+
 void choose(std::vector<export_logic::Game> shown)
 {
     std::vector<List> lists;

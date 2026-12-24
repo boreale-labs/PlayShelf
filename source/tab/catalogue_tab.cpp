@@ -13,22 +13,18 @@
 #include <aurore/cadran/ui/cadran_modal.hpp>
 #include <aurore/cadran/view/tool_chip.hpp>
 
-#include "action/account_flow.hpp"
 #include "action/charts_flow.hpp"
 #include "action/download_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/library_icons.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
-#include "action/server_backup_flow.hpp"
-#include "action/server_messages_flow.hpp"
-#include "action/server_sharing_flow.hpp"
-#include "action/services_flow.hpp"
 #include "activity/charts_activity.hpp"
 #include "activity/tabs.hpp"
-#include "kit_text.hpp"
 #include "lantern_kit/servers.hpp"
 #include "tab/filter_sheet.hpp"
+#include "tab/server_menu.hpp"
+#include "tab/shelf_choice.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
@@ -40,41 +36,32 @@ namespace
 {
 constexpr size_t PAGE = 40;   // covers built at a time
 
-// What is chosen stays for this run (a tab is made again each time it opens).
-std::string   s_server_id;
-std::string   s_query;
-size_t        s_order = 0;   // in ORDERS
-std::string   s_section;
-bool          s_homebrew = false;   // the server's homebrew shown, not its games
-size_t        s_horder = 0;         // its order, as HomebrewPanel::Order
-std::string   s_open_homebrew;      // the one whose sheet opens once they are read (show_homebrew)
-library::Filter s_filter;
-CatalogueTab*   s_live = nullptr;   // the one on screen, when there is one
+// What is chosen stays for this run (a tab is made again each time it opens): tab/shelf_choice.
+std::string&     s_server_id = shelf_choice::catalogue().server_id;
+std::string&     s_query = shelf_choice::catalogue().query;
+size_t&          s_order = shelf_choice::catalogue().order;
+std::string&     s_section = shelf_choice::catalogue().section;
+bool&            s_homebrew = shelf_choice::catalogue().homebrew;
+size_t&          s_horder = shelf_choice::catalogue().homebrew_order;
+std::string&     s_open_homebrew = shelf_choice::catalogue().open_homebrew;
+library::Filter& s_filter = shelf_choice::catalogue().filter;
+CatalogueTab*    s_live = nullptr;   // the one on screen, when there is one
 
-// The orders, as library::Sort's, then the shelves: a row of covers a
-// genre, by name.
-const char* const ORDERS[] = { "name", "newest", "largest", "publisher", "best_known", "best_reviewed", "best_rated", "shelves", "section" };
-constexpr size_t  SHELVES = 7;
-constexpr size_t  IN_SECTION = 8;   // the server's own order, with a section chosen only
-constexpr size_t  SHELF_MAX = 12;   // covers a shelf, "See all" after them
+constexpr size_t SHELF_MAX = 12;   // covers a shelf, "See all" after them
 
 bool shelves()
 {
-    return s_order == SHELVES;
+    return s_order == shelf_choice::SHELVES;
 }
 
 library::Sort sort_of()
 {
-    if (s_order == IN_SECTION) return library::Sort::Section;
-    return shelves() ? library::Sort::Name : (library::Sort)s_order;
+    return shelf_choice::sort_of(s_order);
 }
 
-// A section is shown in the server's order until another one is chosen.
 void choose_section(const std::string& id)
 {
-    s_section = id;
-    if (!id.empty()) s_order = IN_SECTION;
-    else if (s_order == IN_SECTION) s_order = 0;
+    shelf_choice::catalogue().choose_section(id);
 }
 
 // A filter or an order that needs the games' facts (Nlib API's, gathered
@@ -82,19 +69,6 @@ void choose_section(const std::string& id)
 bool needs_facts()
 {
     return filter_sheet::needs_facts(s_filter) || sort_of() == library::Sort::Publisher || shelves();
-}
-
-// The homebrew's orders, as HomebrewPanel::Order: by name, the updates first, the largest first.
-constexpr const char* HORDERS[] = { "name", "updates", "largest" };
-
-std::string homebrew_order_text(size_t order)
-{
-    return aurore::getStr(std::string("pulka/library/sort_values/") + HORDERS[order]);
-}
-
-std::string order_text(size_t order)
-{
-    return aurore::getStr(std::string("pulka/library/sort_values/") + ORDERS[order]);
 }
 
 // What a cover says under the name: installed (an update to get, in
@@ -308,7 +282,7 @@ void CatalogueTab::refresh()
     homebrew_kind::show(kind_cell, s_homebrew);
     search_cell->set_value(s_query.empty() ? "pulka/library/search_all"_i18n : s_query);
     search_cell->set_active(!s_query.empty());
-    sort_cell->set_value(s_homebrew ? homebrew_order_text(s_horder) : order_text(s_order));
+    sort_cell->set_value(s_homebrew ? shelf_choice::homebrew_order_text(s_horder) : shelf_choice::catalogue_order_text(s_order));
     const std::string filtered = filter_sheet::summary(s_filter);
     filter_cell->set_value(filtered.empty() ? "pulka/filters/none"_i18n : filtered);
     filter_cell->set_active(!filtered.empty());
@@ -628,89 +602,27 @@ void CatalogueTab::open_title(size_t index)
 
 void CatalogueTab::server_sheet()
 {
-    using Choice = ui::Choice;
-    std::vector<Choice> choices;
-    auto saved = ui::guarded(this->alive, [this](const std::string& saved_id) { this->after_saved(saved_id); });
-    for (const lantern_kit::Server& s : this->servers) {
-        if (s.id == s_server_id) continue;
-        const std::string other = s.id;
-        choices.emplace_back(s.name, ui::guarded(this->alive, [this, other]() {
-                                 klog::info("catalogue", "another server chosen");
-                                 s_server_id = other;
-                                 this->why_failed.clear();
-                                 choose_section("");
-                                 this->refresh();
-                             }),
-                             "server", "", "pulka/library/group_servers"_i18n);
-    }
-    if (const lantern_kit::Server* s = this->server()) {
-        const lantern_kit::Server copy = *s;
-        const std::string         group = "pulka/library/group_this"_i18n;
-        // What it offers to the player first; what is set once or read now and then in a sheet of its own.
-        std::vector<Choice> settings;
-        bool                asks_again = false;   // one of them waits for a new sign-in
-        settings.emplace_back("pulka/library/reload"_i18n, ui::guarded(this->alive, [this]() {
-                                  klog::info("catalogue", "server menu: reload");
-                                  this->load(true);
-                              }), "refresh", "", group);
-        settings.emplace_back("pulka/library/edit_server"_i18n, [copy, saved]() { library_flow::edit(copy, saved); }, "pencil", "", group);
-        // Who runs it and the person's account there, once signed in.
-        if (!copy.uid.empty()) {
-            const auto changed = ui::guarded(this->alive, [this, id = copy.id](bool signed_in) { this->access_changed(id, signed_in); });
-            if (server_messages_flow::shown(copy)) {
-                const int unread = server_messages_flow::unread(copy);
-                choices.emplace_back(kit_text::str("messages/title"), [copy, changed]() { account_flow::open_messages(copy, changed); }, "bell",
-                                     unread > 0 ? kit_text::str("messages/unread", unread) : "", group);
-            }
-            if (this->shown_data && this->shown_data->fetch.account)
-                choices.emplace_back(kit_text::str("account/title"), [copy, changed]() { account_flow::open(copy, changed); }, "user", "", group);
-            if (server_backup_flow::offered_by(copy)) {
-                const bool again = server_backup_flow::again(copy);
-                asks_again |= again;
-                settings.emplace_back("pulka/backup/title"_i18n, [copy, changed]() { server_backup_flow::open(copy, changed); }, "lock",
-                                      again ? kit_text::str("account/again") : "", group);
-            }
-            if (server_sharing_flow::offered_by(copy)) {
-                const bool again = server_sharing_flow::again(copy);
-                asks_again |= again;
-                settings.emplace_back(kit_text::str("sharing/title"), [copy]() { server_sharing_flow::open(copy); }, "eye",
-                                      again ? kit_text::str("account/again") : "", group);
-            }
-            settings.emplace_back("pulka/library/about_server"_i18n, [copy, changed]() { account_flow::open_server(copy, changed); }, "info", "", group);
-        }
-        // The server's services, once its catalogue is read.
-        if (const auto data = this->shown_data; data && services_flow::offered(*data)) {
-            if (data->fetch.cheats)
-                choices.emplace_back("pulka/services/cheats"_i18n, [data]() { services_flow::cheats(data); }, "code", "", group);
-            if (data->fetch.saves)
-                choices.emplace_back("pulka/services/saves"_i18n, [data]() { services_flow::saves(data); }, "save", "", group);
-            if (data->fetch.requests)
-                choices.emplace_back("pulka/services/requests"_i18n, [data]() { services_flow::requests(data); }, "plus", "", group);
-        }
-        // Two lines are not worth a sheet of their own
-        if (settings.size() <= 2) choices.insert(choices.end(), settings.begin(), settings.end());
-        else
-            choices.emplace_back("pulka/library/server_settings"_i18n, [settings, name = copy.name]() {
-                klog::info("catalogue", "server menu: its settings, {} line(s)", settings.size());
-                ui::pick_actions("pulka/library/server_settings"_i18n, settings, name);
-            }, "tools", asks_again ? kit_text::str("account/again") : "", group);
-    }
-    if (this->servers.size() < lantern_kit::MAX_SERVERS) {
-        choices.emplace_back("pulka/library/add_server"_i18n, [saved]() { library_flow::add(saved); }, "plus", "",
-                             "pulka/library/group_add"_i18n);
-        choices.emplace_back("pulka/library/discover"_i18n, [saved]() { library_flow::discover(saved); }, "globe",
-                             "", "pulka/library/group_add"_i18n);
-    }
-    const lantern_kit::Server* s = this->server();
-    klog::debug("catalogue", "server menu: {} choice(s)", choices.size());
-    ui::pick_actions("pulka/library/server"_i18n, choices, s ? s->name : "");
+    server_menu::Menu menu;
+    menu.servers = this->servers;
+    menu.shown = s_server_id;
+    menu.data = this->shown_data;
+    menu.choose = ui::guarded(this->alive, [this](const std::string& server_id) {
+        s_server_id = server_id;
+        this->why_failed.clear();
+        choose_section("");
+        this->refresh();
+    });
+    menu.saved = ui::guarded(this->alive, [this](const std::string& saved_id) { this->after_saved(saved_id); });
+    menu.access_changed = ui::guarded(this->alive, [this](const std::string& server_id, bool signed_in) { this->access_changed(server_id, signed_in); });
+    menu.reload = ui::guarded(this->alive, [this]() { this->load(true); });
+    server_menu::open(std::move(menu));
 }
 
 void CatalogueTab::pick_sort()
 {
     if (s_homebrew) {
         std::vector<std::string> names;
-        for (size_t i = 0; i < std::size(HORDERS); i++) names.push_back(homebrew_order_text(i));
+        for (size_t i = 0; i < shelf_choice::HOMEBREW_ORDERS; i++) names.push_back(shelf_choice::homebrew_order_text(i));
         ui::pick("pulka/library/sort"_i18n, names, (int)s_horder, ui::guarded(this->alive, [this](int i) {
                      klog::info("catalogue", "homebrew order {} -> {}", s_horder, i);
                      s_horder = (size_t)i;
@@ -719,8 +631,8 @@ void CatalogueTab::pick_sort()
         return;
     }
     std::vector<std::string> labels;
-    const size_t orders = s_section.empty() ? IN_SECTION : std::size(ORDERS);
-    for (size_t i = 0; i < orders; i++) labels.push_back(order_text(i));
+    const size_t orders = s_section.empty() ? shelf_choice::IN_SECTION : shelf_choice::CATALOGUE_ORDERS;
+    for (size_t i = 0; i < orders; i++) labels.push_back(shelf_choice::catalogue_order_text(i));
     ui::pick("pulka/library/sort"_i18n, labels, (int)s_order, ui::guarded(this->alive, [this](int i) {
                  klog::info("catalogue", "sort order {} -> {}", s_order, i);
                  s_order = (size_t)i;

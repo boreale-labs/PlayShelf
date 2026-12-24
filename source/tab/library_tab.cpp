@@ -25,6 +25,7 @@
 #include "lantern_kit/servers.hpp"
 #include "library/titles.hpp"
 #include "tab/filter_sheet.hpp"
+#include "tab/shelf_choice.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
 #include "util/klog.hpp"
@@ -67,12 +68,11 @@ bool something_to_get(const library::TitleState& st)
     return st.update_available || st.dlcs_missing;
 }
 
-// The order and the filter chosen: they stay for this run.
-enum class Order : int { Name, Publisher, Newest, ToGetFirst, MostPlayed, RecentlyPlayed, BestKnown, BestReviewed, BestRated };
-const char* const ORDERS[] = { "name", "publisher", "newest", "to_get_first", "most_played", "recently_played", "best_known", "best_reviewed", "best_rated" };
-Order           s_order = Order::Name;
-library::Filter s_filter;
-bool            s_homebrew = false;   // the homebrew the console has shown, not its games
+// The order and the filter chosen: they stay for this run (tab/shelf_choice).
+using Order = shelf_choice::Order;
+Order&           s_order = shelf_choice::library().order;
+library::Filter& s_filter = shelf_choice::library().filter;
+bool&            s_homebrew = shelf_choice::library().homebrew;
 
 // The server whose homebrew is shown: the first one paired.
 std::optional<lantern_kit::Server> first_server()
@@ -213,6 +213,8 @@ void LibraryTab::preset(library::Filter::State state)
     klog::info("library", "preset: filter state {}", (int)state);
     s_filter = library::Filter();
     s_filter.state = state;
+    s_homebrew = false;
+    shelf_choice::library().to_get = false;
 }
 
 void LibraryTab::preset_homebrew()
@@ -326,7 +328,7 @@ void LibraryTab::show_games(std::shared_ptr<const std::vector<installed_flow::Ga
     {
         bool        to_get  = false;
         uint32_t    release = 0;
-        int         figure = 0;   // BestKnown, BestReviewed, BestRated: its score, 0 when not known
+        uint64_t    figure = 0;   // BestKnown, BestReviewed, BestRated: its score, 0 when not known; Largest: its size
         std::string publisher, name;
     };
     std::vector<Key> keys(this->entries.size());
@@ -341,7 +343,8 @@ void LibraryTab::show_games(std::shared_ptr<const std::vector<installed_flow::Ga
             k.release = f.release_date;
         }
         if (s_order == Order::BestKnown || s_order == Order::BestReviewed || s_order == Order::BestRated)
-            k.figure = figure_of(e.game->game.id, *signals);
+            k.figure = (uint64_t)figure_of(e.game->game.id, *signals);
+        else if (s_order == Order::Largest) k.figure = e.game->size;
     }
     std::vector<size_t> order(this->entries.size());
     std::iota(order.begin(), order.end(), size_t{ 0 });
@@ -360,7 +363,7 @@ void LibraryTab::show_games(std::shared_ptr<const std::vector<installed_flow::Ga
             if (ka.publisher != kb.publisher) return kb.publisher.empty() || (!ka.publisher.empty() && ka.publisher < kb.publisher);
         } else if (s_order == Order::Newest) {
             if (ka.release != kb.release) return ka.release > kb.release;
-        } else if (s_order == Order::BestKnown || s_order == Order::BestReviewed || s_order == Order::BestRated) {
+        } else if (s_order == Order::BestKnown || s_order == Order::BestReviewed || s_order == Order::BestRated || s_order == Order::Largest) {
             // The best first; the games nothing is known of last, by name.
             if (ka.figure != kb.figure) return ka.figure > kb.figure;
         }
@@ -380,7 +383,7 @@ void LibraryTab::show_games(std::shared_ptr<const std::vector<installed_flow::Ga
         nlib_flow::enrich(waiting);
     }
     const std::string filtered = filter_sheet::summary(s_filter);
-    filter_cell->set_value(aurore::getStr(std::string("pulka/installed/order_values/") + ORDERS[std::to_underlying(s_order)]) +
+    filter_cell->set_value(shelf_choice::order_text(s_order) +
                            (filtered.empty() ? "" : " · " + filtered));
     filter_cell->set_active(!filtered.empty());
     ui::set_visible(empty_box, count == 0);
@@ -538,22 +541,7 @@ void LibraryTab::export_list() const
     }
     std::vector<export_logic::Game> games;
     games.reserve(this->entries.size());
-    for (const Entry& e : this->entries) {
-        const installed_flow::Game& g = *e.game;
-        const library::TitleState   st = state_in(e.data, e.title);
-        export_logic::Game          row;
-        row.name             = e.name;
-        row.id               = g.game.id;
-        row.version          = g.version.empty() ? std::to_string(library::running_version(g.game)) : g.version;
-        row.listed           = e.data != nullptr;
-        row.update_available = st.update_available;
-        row.dlcs_missing     = st.dlcs_missing;
-        row.dlcs             = g.game.dlcs.size();
-        row.size             = g.size;
-        if (g.play_known) row.play_s = g.play_s;
-        if (g.last_played) row.last_played = ui::time_text(g.last_played);
-        games.push_back(std::move(row));
-    }
+    for (const Entry& e : this->entries) games.push_back(export_lists::row_of(*e.game, e.name, state_in(e.data, e.title), e.data != nullptr));
     export_lists::choose(std::move(games));
 }
 
@@ -563,7 +551,7 @@ void LibraryTab::pick_filter()
     if (this->shown_games)
         for (const installed_flow::Game& g : *this->shown_games) games.push_back(g.game.id);
     filter_sheet::Order order;
-    for (const char* o : ORDERS) order.labels.push_back(aurore::getStr(std::string("pulka/installed/order_values/") + o));
+    for (size_t i = 0; i < shelf_choice::ORDERS; i++) order.labels.push_back(shelf_choice::order_text((Order)i));
     order.chosen = std::to_underlying(s_order);
     auto again = ui::guarded(this->alive, [this]() {
         if (this->shown_games) this->show_games(this->shown_games);

@@ -153,7 +153,7 @@ void MainActivity::apply_hidden_tabs()
     }
     s_revealed.clear();
     klog::info("ui", "sidebar: {} hidden tab(s)", config::get().hidden_tabs.size());
-    if (s_live->shore) return;   // its sheet reads them each time it opens
+    if (s_live->shore) return;   // its places are those of its start, its sheet has the others
     apply_hidden(s_live->getView("main_tabs"));
 }
 
@@ -341,7 +341,12 @@ void MainActivity::open_tab(int position, const std::string& row)
         const std::string place = shore_home::place_of(position, row);
         klog::info("ui", "opening tab {} row \"{}\", place '{}'", position, row, place);
         aurore::sync([this, position, row, place]() {
-            if (place.empty() || !this->shore->show_place(place)) TabScreenActivity::open(position, row);
+            if (place.empty()) return TabScreenActivity::open(position, row);
+            // A place is on this screen: nothing stays over it. It may be the one shown, what it keeps chosen elsewhere
+            TabScreenActivity::back_to(this, [this, position, place]() {
+                if (this->shore->show_place(place)) this->shore->refresh();
+                else TabScreenActivity::open(position);   // hidden: on a screen of its own
+            });
         });
         return;
     }

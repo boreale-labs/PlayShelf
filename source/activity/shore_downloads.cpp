@@ -13,7 +13,7 @@
 #include "action/download_flow.hpp"
 #include "action/insights.hpp"
 #include "action/library_flow.hpp"
-#include "activity/shore_home.hpp"
+#include "activity/tabs.hpp"
 #include "core/led.h"
 #include "download/recovery.hpp"
 #include "lantern_kit/servers.hpp"
@@ -100,8 +100,8 @@ std::string packages(size_t count)
 }
 }   // namespace
 
-ShoreDownloads::ShoreDownloads(shore_parts::Home screen, horizon_scene::Canvas& laid, horizon_scene::Scene&)
-    : home(std::move(screen)), canvas(laid)
+ShoreDownloads::ShoreDownloads(shore_parts::Home, horizon_scene::Canvas& laid, horizon_scene::Scene&)
+    : canvas(laid)
 {
     this->listener = download_flow::listen(ui::guarded(this->alive, [this]() { this->refresh(); }));
     led_ack();
@@ -224,10 +224,8 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
             }));
         }));
     } else {
-        buttons->addView(shore_parts::filled("games", "server", "pulka/shore/see"_i18n, [this]() {
-            aurore::sync(ui::guarded(this->alive, [this]() {
-                if (*this->home) (*this->home)->show_place(shore_home::GAMES);
-            }));
+        buttons->addView(shore_parts::filled("games", "server", "pulka/shore/see"_i18n, []() {
+            ui::open_tab(tabs::catalogue);   // once this press is over
         }));
     }
 

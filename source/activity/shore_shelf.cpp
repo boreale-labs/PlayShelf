@@ -1,0 +1,473 @@
+// Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "activity/shore_shelf.hpp"
+
+#include <algorithm>
+#include <utility>
+
+#include <aurore/cadran/ui/cadran_kit.hpp>
+#include <aurore/cadran/ui/guarded.hpp>
+#include <aurore/cadran/ui/mosaic.hpp>
+
+#include "action/download_flow.hpp"
+#include "action/library_flow.hpp"
+#include "ui/ui.hpp"
+#include "view/game_tile.hpp"
+#include "util/klog.hpp"
+#include "util/perf.hpp"
+
+using namespace aurore::literals;
+namespace scene_ = horizon_scene;
+namespace kit = cadran::kit;
+
+namespace
+{
+constexpr float  CHIPS_TOP = 104, CHIP = 50, GRID_TOP = 166, GRID_BOTTOM = 645;
+constexpr float  COVER = 138, STEP_X = 156, STEP_Y = 222, RING = 10;   // RING: room for the focus around a cover
+constexpr float  LINE = 72, LINE_COVER = 52;
+constexpr size_t COLUMNS = 5, PAGE = 30, FEW_CHIPS = 5;
+constexpr float  GRID_W = STEP_X * COLUMNS;
+}   // namespace
+
+ShoreShelf::ShoreShelf(horizon_scene::Canvas& laid, uint64_t& kept) : canvas(laid), last(kept)
+{
+    this->chips = new aurore::Box(aurore::Axis::ROW);
+    this->chips->setAlignItems(aurore::AlignItems::CENTER);
+    this->chips->setGap(aurore::dp(12));
+    this->chips->setPadding(aurore::dp(RING));
+    this->chips_frame = new aurore::HScrollingFrame();
+    this->chips_frame->setContentView(this->chips);
+    this->chips_frame->setScrollingIndicatorVisible(false);
+    this->chips_frame->setHeight(aurore::dp(CHIP + 2 * RING));
+    this->canvas.put(this->chips_frame, CHIPS_TOP);
+    this->chips_frame->setMarginTop(-aurore::dp(RING));
+    this->chips_frame->setPositionLeft(aurore::dp(scene_::SIDES - RING));
+
+    this->content = new Content(*this);
+    this->content->setAlignItems(aurore::AlignItems::FLEX_START);
+    this->grid = new aurore::Box(aurore::Axis::COLUMN);
+    this->grid->setAlignItems(aurore::AlignItems::FLEX_START);
+    this->grid->setPadding(aurore::dp(RING), 0, aurore::dp(RING), aurore::dp(scene_::SIDES - RING));
+    this->content->addView(this->grid);
+    this->homebrew_status = scene_::words(" ", 17, "cadran/text2");
+    this->homebrew_status->setMargins(aurore::dp(14), aurore::dp(scene_::SIDES), 0, aurore::dp(scene_::SIDES));
+    this->homebrew_status->setShrinkToFit(false);
+    this->content->addView(this->homebrew_status);
+    this->homebrew_box = new aurore::Box(aurore::Axis::COLUMN);
+    this->homebrew_box->setAlignItems(aurore::AlignItems::FLEX_START);
+    this->homebrew_box->setMarginTop(aurore::dp(14));
+    this->content->addView(this->homebrew_box);
+    this->scroll = new aurore::ScrollingFrame();
+    this->scroll->setContentView(this->content);
+    this->scroll->setScrollingIndicatorVisible(false);
+    this->scroll->setScrollingBehavior(aurore::ScrollingBehavior::CENTERED);   // a row at a time, then the chips
+    this->canvas.put(this->scroll, GRID_TOP);
+    this->scroll->setPositionLeft(0);
+    this->scroll->setHeight(cadran::mosaic::Landscape::down(GRID_BOTTOM) - cadran::mosaic::Landscape::down(GRID_TOP));
+
+    this->none = scene_::words("", 21, "cadran/text2");
+    this->none->setSingleLine(false);
+    this->none->setShrinkToFit(false);
+    this->canvas.put(this->none, GRID_TOP + 40);
+    this->none->setPositionRight(aurore::dp(scene_::SIDES + GamePane::WIDTH + 40));
+    this->ways = this->canvas.row(GRID_TOP + 150);
+
+    this->pane = new GamePane([this]() { this->get(); }, [this]() {
+        if (const Entry* e = this->current()) this->open_page(*e);
+    });
+    this->canvas.put(this->pane, CHIPS_TOP + 6);
+    this->pane->setPositionLeft(aurore::View::AUTO);
+    this->pane->setWidth(aurore::dp(GamePane::WIDTH));
+
+    this->homebrew = std::make_unique<HomebrewPanel>(this->homebrew_box, this->homebrew_status);
+    this->wide(false);
+    this->listener = download_flow::listen(ui::guarded(this->alive, [this]() {
+        if (this->current() && this->pane->stale()) this->show_pane();
+    }));
+}
+
+ShoreShelf::~ShoreShelf()
+{
+    download_flow::unlisten(this->listener);
+    *this->alive = false;
+}
+
+void ShoreShelf::set_keys(const std::string& y_text)
+{
+    this->scroll->registerAction("pulka/shore/install_short"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
+        if (this->homebrew_box->getVisibility() == aurore::Visibility::VISIBLE) this->reload();
+        else this->get();
+        return true;
+    }, true);
+    for (aurore::View* view : { (aurore::View*)this->scroll, (aurore::View*)this->chips }) {
+        view->registerAction(y_text, aurore::BUTTON_Y, [this](aurore::View*) {
+            klog::info("home", "Y: search");
+            aurore::sync(ui::guarded(this->alive, [this]() { this->search(); }));
+            return true;
+        });
+        const auto sort = [this](aurore::View*) {
+            this->sort_and_filter();
+            return true;
+        };
+        view->registerAction("pulka/shore/sort"_i18n, aurore::BUTTON_BACK, sort);
+#if !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
+        view->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_MINUS), sort);
+#endif
+    }
+}
+
+void ShoreShelf::wide(bool on)
+{
+    // The panel centres its tiles in a tab's width: from the left here, as the pills
+    if (on) this->homebrew_box->setMarginLeft(aurore::dp(scene_::SIDES) - (GameTile::room() - (float)GameTile::columns() * GameTile::WIDTH) / 2);
+    this->scroll->setPositionRight(on ? 0 : aurore::View::AUTO);
+    this->scroll->setWidth(on ? aurore::View::AUTO : aurore::dp(scene_::SIDES + GRID_W + RING));
+    const float right = aurore::dp((on ? scene_::SIDES : scene_::SIDES + GamePane::WIDTH + 20) - RING);
+    this->chips_frame->setPositionRight(right);
+    // A few pills shrink to stand together; with what is chosen beside them, they are read whole and the row scrolls
+    const bool few = this->chips->getChildren().size() <= FEW_CHIPS;
+    this->chips->setMaxWidth(few ? aurore::Application::contentWidth - aurore::dp(scene_::SIDES - RING) - right : aurore::View::AUTO);
+    for (aurore::View* pill : this->chips->getChildren()) pill->setShrink(few ? 1 : 0);
+    ui::set_visible_all({ { this->grid, !on }, { this->homebrew_status, on }, { this->homebrew_box, on } });
+}
+
+// ---- The console
+
+void ShoreShelf::read_console()
+{
+    this->games = installed_flow::games();
+}
+
+const installed_flow::Game* ShoreShelf::own_of(uint64_t id) const
+{
+    if (!this->games || !id) return nullptr;
+    const auto it = std::ranges::find(*this->games, id, [](const installed_flow::Game& g) { return g.game.id; });
+    return it == this->games->end() ? nullptr : &*it;
+}
+
+std::string ShoreShelf::lacks(const Entry& e)
+{
+    if (!e.to_get()) return "";
+    if (e.state.update_available) return "pulka/library/update_available"_i18n;
+    return e.state.dlcs_missing == 1 ? "pulka/installed/dlcs_missing_one"_i18n : aurore::getStr("pulka/installed/dlcs_missing", e.state.dlcs_missing);
+}
+
+// ---- The pills
+
+void ShoreShelf::chip(const std::string& id, const std::string& icon, const std::string& text, bool on, std::function<void()> run)
+{
+    // Once this press is over: the chips are made again
+    auto later = [run = ui::guarded(this->alive, std::move(run)), id]() {
+        klog::info("home", "shore: chip '{}'", id);
+        aurore::sync(run);
+    };
+    // The one that stands as the pill of the place shown, at the top
+    aurore::Box* pill = on ? shore_parts::filled("chip_" + id, icon, text, std::move(later), CHIP)
+                           : scene_::button("chip_" + id, icon, text, std::move(later));
+    pill->setHeight(aurore::dp(CHIP));
+    pill->setPaddingLeft(aurore::dp(icon.empty() ? 20 : 16));
+    pill->setPaddingRight(aurore::dp(20));
+    for (aurore::View* part : pill->getChildren())
+        if (auto* label = dynamic_cast<aurore::Label*>(part)) {
+            label->setShrink(1);
+            label->setShrinkToFit(true);
+        }
+    this->chips->addView(pill);
+}
+
+// ---- What is shown
+
+bool ShoreShelf::again_chips()
+{
+    // The chip with the focus keeps it, by its name: they are made again
+    aurore::View*     now = aurore::Application::getCurrentFocus();
+    const bool        on_chips = this->chips->isChildFocused();
+    // Or has it once the sheet over the place closes
+    const aurore::View* kept = this->chips->getLastFocusedView();
+    const bool          under = !now || now->getParentActivity() != this->canvas.getParentActivity();
+    this->rests_on_chip = under && kept && this->canvas.getLastFocusedView() == this->chips_frame;
+    const std::string was = on_chips && now ? now->getId() : this->rests_on_chip ? kept->getId() : "";
+    this->chips->clearViews();
+    this->make_chips();
+    ui::set_visible(this->chips_frame, !this->chips->getChildren().empty());
+    if (!on_chips && !this->rests_on_chip) return false;
+    const auto& made = this->chips->getChildren();
+    const auto  same = std::ranges::find_if(made, [&](aurore::View* v) { return v->getId() == was; });
+    if (this->rests_on_chip) {
+        if (same == made.end()) this->rests_on_chip = false;
+        else this->chips->setLastFocusedView(*same);
+        return false;
+    }
+    if (!made.empty()) aurore::Application::giveFocus(same == made.end() ? made.front() : *same);
+    return made.empty();
+}
+
+bool ShoreShelf::begin()
+{
+    bool focused = this->scroll->isChildFocused() || this->ways->isChildFocused();
+    // Nothing had come to have the focus yet, and it stayed where the place gave it
+    const auto& pills = this->chips->getChildren();
+    focused |= this->bare && !pills.empty() && pills.front()->isFocused();
+    focused |= this->again_chips();
+    if (focused && !this->chips->getChildren().empty()) aurore::Application::giveFocus(this->chips);
+    library_icons::drop_pending();
+    this->tiles.clear();
+    this->tile_games.clear();
+    this->shown.clear();
+    this->at = 0;
+    this->grid->clearViews();
+    ui::set_visible(this->none, false);
+    ui::set_visible(this->ways, false);
+    return focused;
+}
+
+void ShoreShelf::show(std::vector<size_t> kept, bool lines, const std::string& why, std::vector<Way> what)
+{
+    perf::Timed timed("Games grid");   // the diagnostic report's timings
+    const bool focused = this->begin();
+    this->wide(false);
+    this->shown = std::move(kept);
+    this->columns = lines ? 1 : COLUMNS;
+    const auto same = std::ranges::find(this->shown, this->last, [this](size_t i) { return this->all[i].id; });
+    this->at = !this->last || same == this->shown.end() ? 0 : (size_t)(same - this->shown.begin());
+    this->add_page();
+    while (this->tiles.size() <= this->at && this->tiles.size() < this->shown.size()) this->add_page();
+    klog::debug("home", "shore: {} of {} game(s) shown", this->shown.size(), this->all.size());
+    if (this->shown.empty()) {
+        ui::set_text(this->none, why);
+        ui::set_visible(this->none, true);
+        this->ways->clearViews();
+        for (Way& way : what)
+            this->ways->addView(this->ways->getChildren().empty() ? shore_parts::filled(way.id, way.icon, way.text, std::move(way.run))
+                                                                 : scene_::button(way.id, way.icon, way.text, std::move(way.run)));
+        ui::set_visible(this->ways, !what.empty());
+    }
+    this->end(focused);
+}
+
+void ShoreShelf::show(std::vector<Shelf> shelves)
+{
+    perf::Timed timed("Games grid");   // the diagnostic report's timings
+    const bool focused = this->begin();
+    this->wide(false);
+    this->columns = 0;
+    std::vector<uint64_t> ids;
+    for (Shelf& shelf : shelves) {
+        auto* title = new aurore::Box(aurore::Axis::ROW);
+        title->setAlignItems(aurore::AlignItems::CENTER);
+        title->setGap(aurore::dp(12));
+        title->setMargins(aurore::dp(this->tiles.empty() ? 0 : 14), 0, 0, aurore::dp(RING));
+        title->addView(scene_::words(shelf.name, 22, "cadran/text", true));
+        title->addView(scene_::words(std::to_string(shelf.count), 17, "cadran/text2"));
+        this->grid->addView(title);
+        auto* frame = new aurore::HScrollingFrame();
+        frame->setWidth(aurore::dp(GRID_W));
+        frame->setHeight(aurore::dp(STEP_Y));
+        auto* row = new aurore::Box(aurore::Axis::ROW);
+        for (const size_t game : shelf.games) {
+            row->addView(this->tile(game));
+            ids.push_back(this->all[game].id);
+        }
+        if (shelf.see_all) {
+            auto* place = new aurore::Box();
+            place->setPadding(aurore::dp(RING), 0, 0, aurore::dp(RING));
+            aurore::Box* rest = scene_::button("shelf_all", "", "pulka/library/shelf_all"_i18n, [run = std::move(shelf.see_all)]() { aurore::sync(run); });
+            rest->setMarginTop(aurore::dp((COVER - CHIP) / 2));
+            rest->setHeight(aurore::dp(CHIP));
+            place->addView(rest);
+            row->addView(place);
+        }
+        frame->addView(row);
+        this->grid->addView(frame);
+    }
+    const auto same = std::ranges::find(this->tile_games, this->last, [this](size_t i) { return this->all[i].id; });
+    this->at = !this->last || same == this->tile_games.end() ? 0 : (size_t)(same - this->tile_games.begin());
+    klog::debug("home", "shore: {} shelf(ves), {} cover(s)", shelves.size(), this->tiles.size());
+    this->built(ids);
+    this->end(focused);
+}
+
+void ShoreShelf::show_homebrew(const lantern_kit::Server* server, const std::string& query, bool installed_only, HomebrewPanel::Order order)
+{
+    const bool focused = this->scroll->isChildFocused();
+    const bool there = this->homebrew_box->getVisibility() == aurore::Visibility::VISIBLE && focused;
+    if (there) this->again_chips();   // its tiles keep the focus by themselves
+    else this->begin();
+    this->wide(true);
+    this->bare = false;
+    ui::set_visible(this->pane, false);
+    if (server) this->homebrew->show(*server, query, installed_only, order);
+    else ui::set_text(this->homebrew_status, "pulka/homebrew/no_server"_i18n);
+    if (!there) this->canvas.setLastFocusedView(this->chips_frame);
+}
+
+void ShoreShelf::end(bool focused)
+{
+    const bool some = !this->tiles.empty();
+    this->bare = !some;
+    ui::set_visible(this->pane, some);
+    if (!some) {
+        aurore::View* to = this->ways->getVisibility() == aurore::Visibility::VISIBLE ? (aurore::View*)this->ways : this->chips_frame;
+        this->canvas.setLastFocusedView(to);
+        if (focused) aurore::Application::giveFocus(to);
+        return;
+    }
+    if (!this->rests_on_chip) this->canvas.setLastFocusedView(this->scroll);
+    this->content->setLastFocusedView(this->grid);
+    for (aurore::View* v = this->tiles[this->at]; v != this->grid && v->hasParent(); v = v->getParent())
+        v->getParent()->setLastFocusedView(v);
+    if (focused) aurore::Application::giveFocus(this->tiles[this->at]);
+    this->show_pane();
+}
+
+void ShoreShelf::add_page()
+{
+    const size_t          until = std::min(this->shown.size(), this->tiles.size() + PAGE);
+    std::vector<uint64_t> ids;
+    while (this->tiles.size() < until) {
+        if (this->columns == 1) {
+            ids.push_back(this->all[this->shown[this->tiles.size()]].id);
+            this->grid->addView(this->line(this->shown[this->tiles.size()]));
+            continue;
+        }
+        auto* row = new aurore::Box(aurore::Axis::ROW);
+        row->setHeight(aurore::dp(STEP_Y));
+        for (size_t c = 0; c < this->columns && this->tiles.size() < until; c++) {
+            ids.push_back(this->all[this->shown[this->tiles.size()]].id);
+            row->addView(this->tile(this->shown[this->tiles.size()]));
+        }
+        this->grid->addView(row);
+    }
+    if (!ids.empty()) this->built(ids);
+}
+
+void ShoreShelf::bind(aurore::Box* view, size_t game)
+{
+    const size_t i = this->tiles.size();
+    view->setFocusable(true);
+    view->registerClickAction([this, i](aurore::View*) {
+        this->point(i);
+        if (const Entry* e = this->current()) this->open_page(*e);
+        return true;
+    });
+    view->addGestureRecognizer(new aurore::TapGestureRecognizer(view));
+    view->getFocusEvent()->subscribe([this, i](aurore::View*) { this->point(i); });
+    this->tiles.push_back(view);
+    this->tile_games.push_back(game);
+}
+
+aurore::Box* ShoreShelf::tile(size_t game)
+{
+    const Entry& e = this->all[game];
+    auto* column = new aurore::Box(aurore::Axis::COLUMN);
+    column->setWidth(aurore::dp(STEP_X));
+    column->setHeight(aurore::dp(STEP_Y));
+    column->setPaddingTop(aurore::dp(RING));
+    column->setPaddingLeft(aurore::dp(RING));
+    auto* cover = new shore_parts::Cover(COVER, 14);
+    cover->setHighlightCornerRadius(aurore::dp(16));
+    cover->show_game(e.id, e.own ? e.own->icon : nullptr);
+    this->bind(cover, game);
+    column->addView(cover);
+    const char*       ink = "cadran/text2";
+    const std::string text = this->line_of(e, &ink);
+    aurore::Label*    title = kit::label(e.name, 17);
+    aurore::Label*    under = kit::label(text, 15, ink);
+    title->setMarginTop(aurore::dp(9));
+    under->setMarginTop(aurore::dp(3));
+    for (aurore::Label* label : { title, under }) {
+        label->setSingleLine(true);
+        label->setMaxWidth(aurore::dp(COVER));
+        label->setShrinkToFit(label == under);
+        column->addView(label);
+    }
+    return column;
+}
+
+aurore::Box* ShoreShelf::line(size_t game)
+{
+    const Entry& e = this->all[game];
+    auto* row = new aurore::Box(aurore::Axis::ROW);
+    row->setAlignItems(aurore::AlignItems::CENTER);
+    row->setWidth(aurore::dp(GRID_W - RING));
+    row->setHeight(aurore::dp(LINE));
+    row->setPadding(0, aurore::dp(16), 0, aurore::dp(RING));
+    row->setCornerRadius(aurore::dp(14));
+    row->setHighlightCornerRadius(aurore::dp(14));
+    auto* cover = new shore_parts::Cover(LINE_COVER, 9);
+    cover->show_game(e.id, e.own ? e.own->icon : nullptr);
+    row->addView(cover);
+    const char*       ink = "cadran/text2";
+    const std::string text = this->line_of(e, &ink);
+    aurore::Label*    title = kit::label(e.name, 20);
+    title->setSingleLine(true);
+    title->setGrow(1);
+    title->setShrink(1);
+    title->setMargins(0, aurore::dp(16), 0, aurore::dp(16));
+    row->addView(title);
+    aurore::Label* under = kit::label(text, 17, ink);
+    under->setSingleLine(true);
+    under->setShrink(0);
+    row->addView(under);
+    this->bind(row, game);
+    return row;
+}
+
+// ---- The one under the focus
+
+const ShoreShelf::Entry* ShoreShelf::current() const
+{
+    return this->at < this->tile_games.size() ? &this->all[this->tile_games[this->at]] : nullptr;
+}
+
+void ShoreShelf::point(size_t i)
+{
+    if (i >= this->tiles.size()) return;
+    const bool moved = this->at != i;
+    this->at = i;
+    this->last = this->current()->id;
+    if (moved) this->show_pane();
+    if (!this->columns) return;   // shelves: all built, each keeps its own place
+    // Up and Down keep the column
+    if (this->columns > 1)
+        for (const size_t row : { i / this->columns - 1, i / this->columns + 1 })
+            if (row < (this->tiles.size() + this->columns - 1) / this->columns) {
+                aurore::View* tile = this->tiles[std::min(row * this->columns + i % this->columns, this->tiles.size() - 1)];
+                tile->getParent()->getParent()->setLastFocusedView(tile->getParent());
+                tile->getParent()->setLastFocusedView(tile);
+            }
+    // Near the end: the next ones, once this frame is over
+    const auto near_end = [this, i]() { return this->tiles.size() < this->shown.size() && i + COLUMNS * 2 >= this->tiles.size(); };
+    if (near_end())
+        aurore::sync(ui::guarded(this->alive, [this, near_end]() {
+            if (near_end()) this->add_page();
+        }));
+}
+
+void ShoreShelf::show_pane()
+{
+    if (const Entry* e = this->current()) this->pane->show_game({ e->id, e->name, e->found, e->own, lacks(*e) });
+}
+
+void ShoreShelf::get()
+{
+    const Entry* e = this->current();
+    if (!e || !e->found.data) return;
+    const std::vector<size_t> items = library_flow::missing_of(*e->found.data, e->found.index);
+    klog::info("home", "X: {} thing(s) to get of {:016X}", items.size(), e->id);
+    if (!items.empty() && !GamePane::queued(e->id)) library_flow::take(*e->found.data, items);
+}
+
+TypeToFind::Rows ShoreShelf::find_rows()
+{
+    if (this->homebrew_box->getVisibility() == aurore::Visibility::VISIBLE) return this->homebrew->find_rows();
+    TypeToFind::Rows rows;
+    // The shelves are all built; the grid is, up to the game found
+    rows.count = (int)(this->columns ? this->shown.size() : this->tiles.size());
+    rows.text = [this](int i) { return this->all[this->columns ? this->shown[(size_t)i] : this->tile_games[(size_t)i]].name; };
+    rows.view = [this](int i) -> aurore::View* {
+        while (this->columns && (size_t)i >= this->tiles.size() && this->tiles.size() < this->shown.size()) this->add_page();
+        return (size_t)i < this->tiles.size() ? this->tiles[(size_t)i] : nullptr;
+    };
+    rows.current = focused_in(this->tiles);
+    return rows;
+}

@@ -5,6 +5,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <functional>
 #include <string>
 
 #include <aurore.hpp>
@@ -24,6 +25,9 @@ class TabScreenActivity : public aurore::Activity
     static void open(int position, const std::string& row = "");
     // What a tab is called here: the Home tab, beside the home itself, says what it is for.
     static std::string name_of(int position);
+
+    // Closes the screens over `screen`, one after the other; then `next`.
+    static void back_to(aurore::Activity* screen, const std::function<void()>& next);
 
   private:
     void focus_row(const std::string& row);

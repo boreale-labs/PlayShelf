@@ -35,7 +35,6 @@ class ShoreDownloads : public shore_parts::Place
     void show_nothing();
     void set_keys();
 
-    shore_parts::Home       home;
     horizon_scene::Canvas&  canvas;
     std::string             key;   // what is laid out: made again when it changes
     bool                    stuck = false;        // what comes first has failed: the button tries it again

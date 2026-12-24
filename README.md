@@ -69,8 +69,8 @@ There is nothing to install yet. The first release will come as `pulka.zip`, to 
 <td width="33%">
 
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset=".github/readme/games-light.webp">
-  <img src=".github/readme/games-dark.webp" alt="Games: every game of the servers and of the console, and what the chosen one lacks" width="100%">
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/catalogue-light.webp">
+  <img src=".github/readme/catalogue-dark.webp" alt="Catalogue: the games of the servers, and what the console has or lacks of the chosen one" width="100%">
 </picture>
 
 </td>
@@ -85,7 +85,7 @@ There is nothing to install yet. The first release will come as `pulka.zip`, to 
 </tr>
 </table>
 
-<sub>From left to right: a game's page, the games, the downloads. The Horizon look, with the demo's made-up games.</sub>
+<sub>From left to right: a game's page, the Catalogue, the downloads. The Horizon look, with the demo's made-up games.</sub>
 
 ## Build
 
