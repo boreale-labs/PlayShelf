@@ -11,12 +11,14 @@
 #include <aurore/cadran/ui/guarded.hpp>
 #include <aurore/cadran/ui/mosaic.hpp>
 
+#include "action/download_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/library_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "activity/search_activity.hpp"
 #include "activity/tab_screen_activity.hpp"
 #include "activity/tabs.hpp"
+#include "lantern_kit/servers.hpp"
 #include "library/titles.hpp"
 #include "tab/filter_sheet.hpp"
 #include "tab/library_tab.hpp"
@@ -31,6 +33,14 @@ namespace kit = cadran::kit;
 
 namespace
 {
+// In the downloads, not installed yet.
+bool queued(uint64_t id)
+{
+    return std::ranges::any_of(download_flow::jobs(), [game = library::base_of(id)](const download::Job& j) {
+        return j.game_id && library::base_of(j.game_id) == game && j.state != download::State::Done;
+    });
+}
+
 constexpr float  CHIPS_TOP = 104, CHIP = 50, GRID_TOP = 166, GRID_BOTTOM = 645;
 constexpr float  COVER = 138, STEP_X = 156, STEP_Y = 222, RING = 10;   // RING: room for the focus around a cover
 constexpr float  PANE_W = 354, PANE_H = 526, BANNER_H = 199;
@@ -79,6 +89,13 @@ ShoreGames::ShoreGames(shore_parts::Home screen, horizon_scene::Canvas& laid, ho
     this->none->setShrinkToFit(false);
     this->canvas.put(this->none, GRID_TOP + 40);
     this->none->setPositionRight(aurore::dp(scene_::SIDES + PANE_W + 40));
+    this->start = this->canvas.row(GRID_TOP + 120);
+    this->start->addView(shore_parts::filled("add_server", "server", "pulka/library/add_server"_i18n, [this]() {
+        library_flow::add(ui::guarded(this->alive, [this](const std::string&) {
+            insights::refresh();
+            this->show();
+        }));
+    }));
 
     auto* glass = new horizon_parts::Glass(aurore::Axis::COLUMN);
     this->pane = glass;
@@ -144,11 +161,15 @@ ShoreGames::ShoreGames(shore_parts::Home screen, horizon_scene::Canvas& laid, ho
         view->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_MINUS), sort);
 #endif
     }
+    this->listener = download_flow::listen(ui::guarded(this->alive, [this]() {
+        if (this->at < this->shown.size() && queued(this->all[this->shown[this->at]].id) != this->waiting) this->show_pane();
+    }));
     this->refresh();
 }
 
 ShoreGames::~ShoreGames()
 {
+    download_flow::unlisten(this->listener);
     *this->alive = false;
 }
 
@@ -294,6 +315,16 @@ void ShoreGames::show()
     const bool empty = this->shown.empty();
     ui::set_visible(this->none, empty);
     ui::set_visible(this->pane, !empty);
+    // Nothing on the console and no server: the way to one, and nothing to filter
+    const bool serverless = this->all.empty() && lantern_kit::load_servers().empty();
+    ui::set_visible(this->start, serverless);
+    ui::set_visible(this->chips, !serverless);
+    if (serverless) {
+        ui::set_text(this->none, "pulka/shore/no_server"_i18n);
+        this->canvas.setLastFocusedView(this->start);
+        if (focused || this->chips->isChildFocused()) aurore::Application::giveFocus(this->start);
+        return;
+    }
     if (empty) {
         ui::set_text(this->none, insights::now()->loading ? "pulka/library/loading"_i18n
                                  : this->all.empty()      ? "pulka/installed/empty_text"_i18n
@@ -409,9 +440,10 @@ void ShoreGames::show_pane()
     const std::string         size = items.empty() ? "" : library_flow::size_text(library_flow::size_of(*e.found.data, items));
     const char*               ink = nullptr;
     const std::string         line = this->line_of(e, &ink);
-    ui::set_text(this->offer, items.empty() ? "" : e.own ? line + " · " + size : aurore::getStr("pulka/shore/to_download", size));
-    this->offer->setThemeColor("textColor", e.own ? "cadran/amber" : "cadran/text2");
-    this->take->set(items.empty() ? "" : "pulka/shore/install_short"_i18n);
+    this->waiting = queued(e.id);
+    ui::set_text(this->offer, this->waiting ? "pulka/shore/in_downloads"_i18n : items.empty() ? "" : e.own ? line + " · " + size : aurore::getStr("pulka/shore/to_download", size));
+    this->offer->setThemeColor("textColor", this->waiting ? "cadran/teal" : e.own ? "cadran/amber" : "cadran/text2");
+    this->take->set(items.empty() || this->waiting ? "" : "pulka/shore/install_short"_i18n);
     this->page->set("pulka/shore/page"_i18n);
     this->pane_keys->again();
 
@@ -420,10 +452,10 @@ void ShoreGames::show_pane()
     this->rest.run([this, now, id = e.id, title = e.name]() {
         game_parts::banner_of(library::base_of(id), "", ui::guarded(this->alive, [this, now, id](const library_icons::Picture& p) {
             if (now != this->asked) return;
-            if (p) return this->show_banner(p);
-            // Without one, its cover's middle
+            if (p) return this->show_banner(p, aurore::ImageScalingType::FILL);
+            // Without one, its cover, whole
             shore_parts::cover_of(id, nullptr, ui::guarded(this->alive, [this, now](const library_icons::Picture& cover) {
-                if (now == this->asked) this->show_banner(cover);
+                if (now == this->asked) this->show_banner(cover, aurore::ImageScalingType::FIT);
             }));
         }));
         nlib_flow::details(id, ui::guarded(this->alive, [this, now](const std::shared_ptr<const titledb::Details>& d) {
@@ -432,8 +464,9 @@ void ShoreGames::show_pane()
     });
 }
 
-void ShoreGames::show_banner(const library_icons::Picture& picture)
+void ShoreGames::show_banner(const library_icons::Picture& picture, aurore::ImageScalingType scaling)
 {
+    this->banner->setScalingType(scaling);
     ui::set_visible(this->banner, library_icons::show(this->banner, picture));
 }
 
@@ -453,7 +486,7 @@ void ShoreGames::get()
     if (!e.found.data) return;
     const std::vector<size_t> items = library_flow::missing_of(*e.found.data, e.found.index);
     klog::info("home", "X: {} thing(s) to get of {:016X}", items.size(), e.id);
-    if (!items.empty()) library_flow::take(*e.found.data, items);
+    if (!items.empty() && !queued(e.id)) library_flow::take(*e.found.data, items);
 }
 
 void ShoreGames::sort_and_filter()

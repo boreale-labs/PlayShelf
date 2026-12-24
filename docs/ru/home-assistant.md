@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 ecc152f7113c -->
+<!-- translated from docs/home-assistant.md, sha256 d57cdc5a6c70 -->
 # Home Assistant и агент Boréale
 
 Pulka может сообщать [Home Assistant](https://www.home-assistant.io/), что он делает: сколько загрузок осталось, какая идёт, сколько свободно на SD-карте. Он делает это через **агент Boréale** — небольшую программу, которая работает в фоне на консоли и держит одно соединение с вашим MQTT-брокером для каждого homebrew Boréale (сегодня это PlayGuard и Pulka). Каждый homebrew добавляет к нему свою информацию и свои команды; агент сам публикует то, что относится к консоли.
@@ -8,7 +8,7 @@ Pulka может сообщать [Home Assistant](https://www.home-assistant.io
 ## Что появляется в Home Assistant
 
 - **От одного агента**, без открытых homebrew: оборудование, питание, сеть и хранилище консоли, в сети ли она и когда её видели в последний раз, и уведомления homebrew Boréale.
-- **С Pulka**: *Pulka downloads left*, *Pulka download progress*, *Pulka last installed*, *Pulka SD card free space*, *Pulka downloading* и *Pulka download problem*, и кнопки *Pause Pulka downloads* и *Resume Pulka downloads*. Они появляются, пока Pulka открыт, и становятся недоступными, когда он закрывается. Кнопки ставят очередь на паузу и возобновляют её. Вместе с ними передаются загружаемая игра и причина последней ошибки, чтобы интеграция их показала.
+- **С Pulka**: *Pulka downloads left*, *Pulka download progress*, *Pulka last installed*, *Pulka SD card free space*, *Pulka downloading* и *Pulka download problem*, и кнопки *Pause Pulka downloads* и *Resume Pulka downloads*. Они появляются, пока Pulka открыт, и становятся недоступными, когда он закрывается. Кнопки ставят очередь на паузу и возобновляют её. Вместе с ними передаются загружаемая игра и причина последней ошибки, чтобы интеграция их показала. Прерванная загрузка, которую Pulka повторяет сам, считается оставшейся, а не неудачной, пока он не прекратит попытки.
 - **С PlayGuard**: родительский контроль, время игры, игры и команды из Home Assistant, как говорит его собственная документация.
 
 ## Настройка из Pulka

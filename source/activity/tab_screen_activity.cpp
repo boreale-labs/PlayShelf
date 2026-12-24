@@ -35,7 +35,7 @@ aurore::View* make_tab(int position)
 aurore::AppletFrame* make_frame(int position)
 {
     auto* frame = new aurore::AppletFrame(make_tab(position));
-    frame->setTitle(aurore::getStr(std::string("pulka/tabs/") + tabs::name_of(position)));
+    frame->setTitle(TabScreenActivity::name_of(position));
     frame->setId("tab_screen");
     return frame;
 }
@@ -57,6 +57,11 @@ bool quick_settings(aurore::View*)
 
 TabScreenActivity::TabScreenActivity(int position) : aurore::Activity(make_frame(position)), tab(position)
 {
+}
+
+std::string TabScreenActivity::name_of(int position)
+{
+    return position == tabs::home ? "pulka/shore/discover"_i18n : aurore::getStr(std::string("pulka/tabs/") + tabs::name_of(position));
 }
 
 TabScreenActivity::~TabScreenActivity()

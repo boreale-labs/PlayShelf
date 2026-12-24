@@ -44,7 +44,7 @@ class ShoreGames : public shore_parts::Place
     aurore::Box* tile(size_t i);
     void point(size_t i);    // the focus is on this one
     void show_pane();
-    void show_banner(const library_icons::Picture& picture);
+    void show_banner(const library_icons::Picture& picture, aurore::ImageScalingType scaling);
     void open_page();
     void get();
     void sort_and_filter();
@@ -60,11 +60,14 @@ class ShoreGames : public shore_parts::Place
     std::string          key;
     shore_parts::Later   rest{ 180 };
     int                  asked = 0;   // the banner's
+    int                  listener = 0;
+    bool                 waiting = false;   // the one shown is in the downloads
 
     aurore::Box*            chips = nullptr;
     aurore::ScrollingFrame* scroll = nullptr;
     aurore::Box*            grid = nullptr;
     aurore::Label*          none = nullptr;
+    aurore::Box*            start = nullptr;   // the way to a first server
     aurore::Box*            pane = nullptr;
     aurore::Image*          banner = nullptr;
     aurore::Label*          name = nullptr;

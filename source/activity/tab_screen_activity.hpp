@@ -22,6 +22,8 @@ class TabScreenActivity : public aurore::Activity
     // the view with id `row` when given and shown. A tab already open under other
     // tabs only is gone back to rather than opened twice.
     static void open(int position, const std::string& row = "");
+    // What a tab is called here: the Home tab, beside the home itself, says what it is for.
+    static std::string name_of(int position);
 
   private:
     void focus_row(const std::string& row);

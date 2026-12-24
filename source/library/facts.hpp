@@ -33,13 +33,18 @@ struct Facts
 
 // The games known so far, by their base game's title id; MAX_FACTS at most
 // (a game more is not kept).
+// Genres in one set of words, once each: a server writes them its own way
+// ("action-adventure", "3D platformer"), Nlib API as "Action", "Adventure",
+// "Platformer". One it has no word for stays, with a capital.
+std::vector<std::string> genre_words(const std::vector<std::string>& genres);
+
 class FactsBook
 {
   public:
     static constexpr size_t MAX_FACTS = 50000;
 
     const Facts* find(uint64_t base_id) const;
-    // Kept (in place of what was known of it); false when the book is full.
+    // Kept (in place of what was known of it), its genres by genre_words(); false when the book is full.
     bool put(uint64_t base_id, Facts facts);
     size_t size() const { return this->games.size(); }
     // The games of `older` this book does not know yet, kept (as room allows).

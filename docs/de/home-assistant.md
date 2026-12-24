@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 ecc152f7113c -->
+<!-- translated from docs/home-assistant.md, sha256 d57cdc5a6c70 -->
 # Home Assistant und der Boréale-Agent
 
 Pulka kann [Home Assistant](https://www.home-assistant.io/) sagen, was es gerade tut: die verbleibenden Downloads, den laufenden, den freien Platz der SD-Karte. Es tut das über den **Boréale-Agent**, ein kleines Programm, das im Hintergrund der Konsole läuft und für alle Boréale-Homebrews eine Verbindung zu Ihrem MQTT-Broker hält (heute PlayGuard und Pulka). Jedes Homebrew steuert seine eigenen Informationen und Befehle bei; der Agent veröffentlicht die der Konsole selbst von allein.
@@ -8,7 +8,7 @@ Sie brauchen einen MQTT-Broker (die Mosquitto-App von Home Assistant genügt), d
 ## Was in Home Assistant erscheint
 
 - **Vom Agenten allein**, ohne ein geöffnetes Homebrew: die Hardware, der Strom, das Netzwerk und der Speicher der Konsole, ob sie online ist und wann sie zuletzt gesehen wurde, und die Benachrichtigungen der Boréale-Homebrews.
-- **Mit Pulka**: *Pulka downloads left*, *Pulka download progress*, *Pulka last installed*, *Pulka SD card free space*, *Pulka downloading* und *Pulka download problem* sowie die Schaltflächen *Pause Pulka downloads* und *Resume Pulka downloads*. Sie erscheinen, solange Pulka geöffnet ist, und werden nicht verfügbar, wenn es sich schließt. Die Schaltflächen pausieren die Warteschlange und setzen sie fort. Das Spiel, das gerade heruntergeladen wird, und der Grund des letzten Fehlschlags werden mitgeschickt, damit die Integration sie anzeigen kann.
+- **Mit Pulka**: *Pulka downloads left*, *Pulka download progress*, *Pulka last installed*, *Pulka SD card free space*, *Pulka downloading* und *Pulka download problem* sowie die Schaltflächen *Pause Pulka downloads* und *Resume Pulka downloads*. Sie erscheinen, solange Pulka geöffnet ist, und werden nicht verfügbar, wenn es sich schließt. Die Schaltflächen pausieren die Warteschlange und setzen sie fort. Das Spiel, das gerade heruntergeladen wird, und der Grund des letzten Fehlschlags werden mitgeschickt, damit die Integration sie anzeigen kann. Ein abgebrochener Download, den Pulka von selbst erneut versucht, zählt als ausstehend und nicht als fehlgeschlagen, bis Pulka aufgibt.
 - **Mit PlayGuard**: der Jugendschutz, die Spielzeit, die Spiele und die Befehle von Home Assistant, wie seine eigene Dokumentation es sagt.
 
 ## Von Pulka aus einrichten

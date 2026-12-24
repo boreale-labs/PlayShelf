@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 ecc152f7113c -->
+<!-- translated from docs/home-assistant.md, sha256 d57cdc5a6c70 -->
 # Home Assistant と Boréale エージェント
 
 Pulka は、していることを [Home Assistant](https://www.home-assistant.io/) に伝えられます。残りのダウンロード、進行中のダウンロード、SD カードの空き容量です。これは **Boréale エージェント** を通して行います。エージェントは本体のバックグラウンドで動く小さなプログラムで、すべての Boréale のホームブリュー（現在は PlayGuard と Pulka）のために、MQTT ブローカーへの接続を 1 本保ちます。各ホームブリューが自分の情報と命令を追加し、本体自身の情報はエージェントが自分で公開します。
@@ -8,7 +8,7 @@ MQTT ブローカー（Home Assistant の Mosquitto アドオンで十分です�
 ## Home Assistant に表示されるもの
 
 - **エージェントだけで**（ホームブリューを開いていなくても）：本体のハードウェア、電源、ネットワーク、ストレージ、オンラインかどうかと最後に確認された時刻、そして Boréale のホームブリューの通知。
-- **Pulka があると**：*Pulka downloads left*、*Pulka download progress*、*Pulka last installed*、*Pulka SD card free space*、*Pulka downloading*、*Pulka download problem*、そしてボタン *Pause Pulka downloads* と *Resume Pulka downloads*。Pulka を開いている間だけ表示され、閉じると利用不可になります。ボタンでキューを一時停止したり、再開したりできます。ダウンロード中のゲームと、最後に失敗した理由も一緒に送られ、統合が表示します。
+- **Pulka があると**：*Pulka downloads left*、*Pulka download progress*、*Pulka last installed*、*Pulka SD card free space*、*Pulka downloading*、*Pulka download problem*、そしてボタン *Pause Pulka downloads* と *Resume Pulka downloads*。Pulka を開いている間だけ表示され、閉じると利用不可になります。ボタンでキューを一時停止したり、再開したりできます。ダウンロード中のゲームと、最後に失敗した理由も一緒に送られ、統合が表示します。途中で切れて Pulka が自動でやり直しているダウンロードは、あきらめるまでは失敗ではなく残りとして数えます。
 - **PlayGuard があると**：みまもり設定、プレイ時間、ゲーム、Home Assistant からの命令。PlayGuard 自身のドキュメントのとおりです。
 
 ## Pulka から設定する

@@ -349,9 +349,15 @@ void finished(const std::string& id, const Outcome& o)
         j->journal.reset();
         j->done = j->total;
         j->attempts = 0;
-        ui::notify(aurore::getStr(j->place ? "pulka/downloads/placed_toast" : "pulka/downloads/done_toast", j->name),
-                   ui::Toast::Done);
-        ui::haptic(haptics::Event::DONE);
+        // Once for a game, with its last package: not one message for each of its updates and add-ons
+        const bool more = j->game_id && std::ranges::any_of(s_jobs, [j](const download::Job& x) {
+            return x.game_id == j->game_id && (x.state == download::State::Waiting || x.retry_at > 0);
+        });
+        if (!more) {
+            ui::notify(aurore::getStr(j->place ? "pulka/downloads/placed_toast" : "pulka/downloads/done_toast", j->game.empty() ? j->name : j->game),
+                       ui::Toast::Done);
+            ui::haptic(haptics::Event::DONE);
+        }
     } else if (j && o.paused) {
         klog::info("download", "job {} paused", id);
         j->state = download::State::Paused;

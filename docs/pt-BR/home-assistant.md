@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 ecc152f7113c -->
+<!-- translated from docs/home-assistant.md, sha256 d57cdc5a6c70 -->
 # Home Assistant e o agente Boréale
 
 O Pulka pode dizer ao [Home Assistant](https://www.home-assistant.io/) o que está fazendo: os downloads restantes, o que está em andamento, o espaço livre do cartão SD. Ele faz isso pelo **agente Boréale**, um pequeno programa que roda em segundo plano no console e mantém uma única conexão com o seu broker MQTT para todos os homebrews Boréale (PlayGuard e Pulka hoje). Cada homebrew acrescenta a ele as próprias informações e ordens; o agente publica sozinho as do console.
@@ -8,7 +8,7 @@ Você precisa de um broker MQTT (o add-on Mosquitto do Home Assistant serve), da
 ## O que aparece no Home Assistant
 
 - **Só pelo agente**, sem nenhum homebrew aberto: o hardware, a energia, a rede e o armazenamento do console, se ele está online e quando foi visto pela última vez, e as notificações dos homebrews Boréale.
-- **Com o Pulka**: *Pulka downloads left*, *Pulka download progress*, *Pulka last installed*, *Pulka SD card free space*, *Pulka downloading* e *Pulka download problem*, e os botões *Pause Pulka downloads* e *Resume Pulka downloads*. Eles aparecem enquanto o Pulka está aberto e ficam indisponíveis quando ele fecha. Os botões pausam e retomam a fila. O jogo que está sendo baixado e o motivo da última falha vão junto, para a integração mostrar.
+- **Com o Pulka**: *Pulka downloads left*, *Pulka download progress*, *Pulka last installed*, *Pulka SD card free space*, *Pulka downloading* e *Pulka download problem*, e os botões *Pause Pulka downloads* e *Resume Pulka downloads*. Eles aparecem enquanto o Pulka está aberto e ficam indisponíveis quando ele fecha. Os botões pausam e retomam a fila. O jogo que está sendo baixado e o motivo da última falha vão junto, para a integração mostrar. Um download interrompido que o Pulka tenta de novo sozinho conta como restante, não como falho, até ele desistir.
 - **Com o PlayGuard**: o controle parental, o tempo de jogo, os jogos e as ordens vindas do Home Assistant, como a documentação dele diz.
 
 ## Configurar pelo Pulka

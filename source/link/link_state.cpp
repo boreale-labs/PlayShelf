@@ -19,6 +19,12 @@ const char* cause_code(const download::Job& j)
     return download::cause_name(download::cause_of(j.error, j.unsigned_content));
 }
 
+// Failed, and Pulka tries it again by itself (Job::retry_at): not given up.
+bool tried_again(const download::Job& j)
+{
+    return j.state == download::State::Failed && j.retry_at > 0;
+}
+
 constexpr struct
 {
     const char* entity;
@@ -36,7 +42,10 @@ Summary summarize(const std::vector<download::Job>& jobs, uint64_t running_done,
         case download::State::Running: s.running++; s.pending++; s.current = title_of(j); break;
         case download::State::Waiting: s.pending++; break;
         case download::State::Paused:  s.paused++; s.pending++; break;
-        case download::State::Failed:  s.failed++; failed = &j; break;
+        case download::State::Failed:
+            if (tried_again(j)) s.pending++;
+            else s.failed++, failed = &j;
+            break;
         case download::State::Done:    s.last_installed = title_of(j); break;
         }
     }
@@ -100,20 +109,23 @@ std::vector<Event> watch_events(Watch& w, const std::vector<download::Job>& jobs
     uint32_t           pending = 0;
     bool               ended = false;   // a job finished or failed at this look
     for (const download::Job& j : jobs) {
-        if (j.state == download::State::Waiting || j.state == download::State::Running || j.state == download::State::Paused)
+        if (j.state == download::State::Waiting || j.state == download::State::Running || j.state == download::State::Paused ||
+            tried_again(j))
             pending++;
     }
     std::map<std::string, download::State> now;
     for (const download::Job& j : jobs) {
-        now[j.id] = j.state;
+        // Failed and tried again soon: waiting, as far as a reader is concerned
+        const download::State state = tried_again(j) ? download::State::Waiting : j.state;
+        now[j.id] = state;
         if (!w.primed) continue;
         const auto it = w.seen.find(j.id);
-        if (it != w.seen.end() && it->second == j.state) continue;
+        if (it != w.seen.end() && it->second == state) continue;
         const std::string& title = title_of(j);
-        if (j.state == download::State::Done) {
+        if (state == download::State::Done) {
             out.push_back({"download_finished", title, "", "", pending});
             ended = true;
-        } else if (j.state == download::State::Failed) {
+        } else if (state == download::State::Failed) {
             std::string reason = j.error;
             if (reason.size() > EVENT_REASON_MAX) {   // not in the middle of a UTF-8 character
                 size_t cut = EVENT_REASON_MAX;

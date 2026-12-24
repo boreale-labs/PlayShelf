@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 ecc152f7113c -->
+<!-- translated from docs/home-assistant.md, sha256 d57cdc5a6c70 -->
 # Home Assistant 与 Boréale 代理
 
 Pulka 可以告诉 [Home Assistant](https://www.home-assistant.io/) 它在做什么：剩余的下载、正在进行的下载、SD 卡的剩余空间。它通过 **Boréale 代理**来实现，这是一个在主机后台运行的小程序，为所有 Boréale 自制软件（目前是 PlayGuard 和 Pulka）保持与你的 MQTT broker 的同一个连接。每个自制软件把自己的信息和指令加进去；代理则自行发布主机本身的信息。
@@ -8,7 +8,7 @@ Pulka 可以告诉 [Home Assistant](https://www.home-assistant.io/) 它在做什
 ## 在 Home Assistant 中会出现什么
 
 - **仅由代理提供**，没有打开任何自制软件时：主机的硬件、电源、网络和存储、它是否在线以及上次出现的时间，以及 Boréale 自制软件的通知。
-- **有 Pulka 时**：*Pulka 剩余下载*、*Pulka 下载进度*、*Pulka 最近安装*、*Pulka SD 卡剩余空间*、*Pulka 正在下载*和 *Pulka 下载问题*，以及按钮*暂停 Pulka 下载*和*继续 Pulka 下载*。它们在 Pulka 打开时出现，在它关闭时变为不可用。这两个按钮可以暂停和继续队列。正在下载的游戏和上次失败的原因也会一并发送，由集成显示。
+- **有 Pulka 时**：*Pulka 剩余下载*、*Pulka 下载进度*、*Pulka 最近安装*、*Pulka SD 卡剩余空间*、*Pulka 正在下载*和 *Pulka 下载问题*，以及按钮*暂停 Pulka 下载*和*继续 Pulka 下载*。它们在 Pulka 打开时出现，在它关闭时变为不可用。这两个按钮可以暂停和继续队列。正在下载的游戏和上次失败的原因也会一并发送，由集成显示。中断后由 Pulka 自动重试的下载在放弃之前算作剩余，而不算失败。
 - **有 PlayGuard 时**：家长控制、游戏时间、游戏，以及来自 Home Assistant 的指令，详见它自己的文档。
 
 ## 从 Pulka 中设置

@@ -117,6 +117,12 @@ for path in glob.glob(f"{ROOT}/resources/i18n/*/*.json"):
             json.load(open(path, encoding="utf-8"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"{path}: {e}")
+# A catalog of the same name as one of Aurore's replaces it whole in the app: a
+# copy hides the texts Aurore adds later (English in every language).
+for path in glob.glob(f"{ROOT}/resources/i18n/*/*.json"):
+    lang, name = path.split("/")[-2:]
+    if os.path.exists(f"{ROOT}/library/aurore/resources/i18n/{lang}/{name}"):
+        errors.append(f"resources/i18n/{lang}/{name} hides Aurore's catalog of that name: remove it")
 if BASE not in catalogs:
     errors.append(f"resources/i18n/{BASE}/pulka.json is missing")
 

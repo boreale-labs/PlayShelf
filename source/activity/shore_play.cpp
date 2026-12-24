@@ -107,9 +107,8 @@ std::vector<ShorePlay::List> ShorePlay::read() const
     };
 
     add("recent", "pulka/home/recent"_i18n, first(snap->recent, [&](const insights::Played& p) {
-        std::string line = p.game.play_s ? installed_flow::play_text(p.game.play_s) : "";
-        if (const std::string when = game_parts::since_text(p.game.last_played); !when.empty())
-            line += (line.empty() ? "" : " · ") + aurore::getStr("pulka/shore/last_played", when);
+        std::string line = game_parts::since_text(p.game.last_played);
+        if (p.game.play_s) line += (line.empty() ? "" : " · ") + installed_flow::play_text(p.game.play_s);
         return played(p, line);
     }));
     add("tonight", "pulka/home/tonight"_i18n, first(snap->tonight, [&](const insights::Played& p) {
@@ -127,8 +126,8 @@ std::vector<ShorePlay::List> ShorePlay::read() const
     // What a console with nothing played yet still has to show
     if (out.size() < 4)
         add("newest", "pulka/home/newest"_i18n, first(snap->added.empty() ? snap->newest : snap->added, [&](const insights::Pick& p) {
-            const library::Facts f = nlib_flow::facts(p.title().id);
-            return served(p, f.publisher);
+            const uint32_t since = snap->added.empty() ? 0 : insights::first_seen(p);
+            return served(p, since ? game_parts::added_text(since) : "");
         }));
     return out;
 }

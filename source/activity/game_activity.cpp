@@ -231,8 +231,8 @@ void GameActivity::add_tabs()
     this->getContentView()->registerAction("pulka/game/tab_previous"_i18n, aurore::BUTTON_LB, step(-1));
     this->getContentView()->registerAction("pulka/game/tab_next"_i18n, aurore::BUTTON_RB, step(1));
     // X: on the wishlist (Home shows it, the bell says when a server has
-    // it), or off it.
-    if (this->page.title_id) {
+    // it), or off it. A game on the console has nothing to wish for.
+    if (this->page.title_id && (!l.installed || wishlist::has(this->page.title_id))) {
         const uint64_t    game_id = this->page.title_id;
         const std::string name = this->page.name;
         auto hint = [game_id]() { return wishlist::has(game_id) ? "pulka/wishlist/remove"_i18n : "pulka/wishlist/add"_i18n; };
@@ -389,8 +389,9 @@ void GameActivity::show_details(std::shared_ptr<const titledb::Details> d)
     if (this->page.similar) this->add_others("pulka/game/similar"_i18n, this->page.similar());
     if (this->page.by_publisher && !d->publisher.empty())
         this->add_others(aurore::getStr("pulka/game/more_publisher", d->publisher), this->page.by_publisher(d->publisher));
-    const auto genre = std::find_if(d->categories.begin(), d->categories.end(), [](const std::string& g) { return g != "Other"; });
-    if (this->page.by_genre && genre != d->categories.end())
+    const std::vector<std::string> genres = library::genre_words(d->categories);   // as the other games' facts have them
+    const auto genre = std::ranges::find_if(genres, [](const std::string& g) { return g != "Other"; });
+    if (this->page.by_genre && genre != genres.end())
         this->add_others(aurore::getStr("pulka/game/more_genre", nlib_flow::genre_name(*genre)), this->page.by_genre(*genre));
 
     // Its banner, over the page once it came.

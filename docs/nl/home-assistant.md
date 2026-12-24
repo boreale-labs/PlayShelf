@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 ecc152f7113c -->
+<!-- translated from docs/home-assistant.md, sha256 d57cdc5a6c70 -->
 # Home Assistant en de Boréale-agent
 
 Pulka kan [Home Assistant](https://www.home-assistant.io/) laten weten wat het doet: de resterende downloads, de lopende download, de vrije ruimte op de SD-kaart. Het doet dat via de **Boréale-agent**, een klein programma dat op de achtergrond op de console draait en één verbinding met je MQTT-broker onderhoudt voor elke Boréale-homebrew (vandaag PlayGuard en Pulka). Elke homebrew voegt er zijn eigen informatie en opdrachten aan toe; de agent publiceert zelf die van de console.
@@ -8,7 +8,7 @@ Je hebt een MQTT-broker nodig (de Mosquitto-app van Home Assistant volstaat), de
 ## Wat er in Home Assistant verschijnt
 
 - **Alleen van de agent**, zonder dat er een homebrew open is: de hardware, de voeding, het netwerk en de opslag van de console, of hij online is en wanneer hij voor het laatst is gezien, en de meldingen van de Boréale-homebrews.
-- **Met Pulka**: *Pulka downloads left*, *Pulka download progress*, *Pulka last installed*, *Pulka SD card free space*, *Pulka downloading* en *Pulka download problem*, en de knoppen *Pause Pulka downloads* en *Resume Pulka downloads*. Ze verschijnen terwijl Pulka open is en worden niet beschikbaar als het sluit. De knoppen pauzeren de wachtrij en hervatten haar. Het spel dat wordt gedownload en de reden van de laatste mislukking gaan mee, zodat de integratie ze kan tonen.
+- **Met Pulka**: *Pulka downloads left*, *Pulka download progress*, *Pulka last installed*, *Pulka SD card free space*, *Pulka downloading* en *Pulka download problem*, en de knoppen *Pause Pulka downloads* en *Resume Pulka downloads*. Ze verschijnen terwijl Pulka open is en worden niet beschikbaar als het sluit. De knoppen pauzeren de wachtrij en hervatten haar. Het spel dat wordt gedownload en de reden van de laatste mislukking gaan mee, zodat de integratie ze kan tonen. Een afgebroken download die Pulka zelf opnieuw probeert, telt als resterend en niet als mislukt, tot Pulka het opgeeft.
 - **Met PlayGuard**: het ouderlijk toezicht, de speeltijd, de games en de opdrachten vanuit Home Assistant, zoals zijn eigen documentatie zegt.
 
 ## Instellen vanuit Pulka

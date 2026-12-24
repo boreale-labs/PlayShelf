@@ -1,6 +1,6 @@
 // ShoreDownloads — the downloads on the shore: how far the game being installed
 // is in large figures, its sled (view/sled) pulled along the line to the house
-// as far; under it the others as cards, next or installed. A on one: its
+// as far; under it the others as cards, next, stopped, then installed. A on one: its
 // packages (action/download_actions). Ⓧ pauses or resumes them all, Ⓨ clears
 // the installed ones.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -38,6 +38,8 @@ class ShoreDownloads : public shore_parts::Place
     shore_parts::Home       home;
     horizon_scene::Canvas&  canvas;
     std::string             key;   // what is laid out: made again when it changes
+    bool                    stuck = false;        // what comes first has failed: the button tries it again
+    bool                    serverless = false;   // nothing here, and no server to get anything from
     std::vector<Card>       cards;
     std::vector<aurore::View*> rows;   // the buttons, then the cards: what takes the focus, and the keys
     int                     listener = 0;

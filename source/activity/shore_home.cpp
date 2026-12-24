@@ -81,15 +81,18 @@ horizon_home::HorizonHome* make(std::function<void(bool first)> on_place)
 void open_all()
 {
     static constexpr std::pair<int, const char*> TABS[] = {
-        { tabs::home, "home" },          { tabs::library, "shelf" },        { tabs::catalogue, "server" },
+        { tabs::home, "eye" },          { tabs::library, "shelf" },        { tabs::catalogue, "server" },
         { tabs::downloads, "download" }, { tabs::preferences, "settings" }, { tabs::about, "info" },
     };
     std::vector<horizon_parts::Tab> entries;
     entries.push_back({ "pulka/shore/notices"_i18n, "bell", notices::bell_count(), []() { notices::open(); } });
     for (const auto& [position, icon] : TABS)
         if (shown(position))
-            entries.push_back({ aurore::getStr(std::string("pulka/tabs/") + tabs::name_of(position)), icon,
-                                notices::tab_count(tabs::name_of(position)), [position]() { TabScreenActivity::open(position); } });
+            entries.push_back({ TabScreenActivity::name_of(position), icon, notices::tab_count(tabs::name_of(position)), [position]() {
+                                   // The downloads have their place here; the others say more than theirs
+                                   if (position == tabs::downloads) ui::open_tab(position);
+                                   else TabScreenActivity::open(position);
+                               } });
     entries.push_back({ "pulka/quick/hint"_i18n, "palette", 0, []() { ui::quick_settings(TabBase::refresh_shown); } });
     klog::info("home", "everything: {} entries in the sheet", entries.size());
     horizon_parts::open_all_tabs("pulka/shore/all"_i18n, std::move(entries));

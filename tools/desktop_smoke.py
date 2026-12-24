@@ -822,6 +822,8 @@ if HORIZON:
     key("x")                     # X: what this one lacks is asked for
     key("Down")
     key("x")
+    key("Right", 2)              # one more: something is still to come when they are paused
+    key("x")
     shot("07_games_asked")
     key("r")                     # the downloads
     time.sleep(1.5)
@@ -1366,8 +1368,8 @@ if SERVER_BACKUP:
     key("Escape")
     key("Up", 2)                 # the Catalogue
     key("Right")
-    key("Down", 2)
-    key("Return")                # a game's page
+    key("Down")
+    key("Return")                # the page of a game the console does not have
     time.sleep(1)
     key("x")                     # wished for too
     time.sleep(1)
