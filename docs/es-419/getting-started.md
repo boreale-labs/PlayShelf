@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 854157efa78f -->
+<!-- translated from docs/getting-started.md, sha256 5bb97bc1b2c8 -->
 # Primeros pasos
 
 Pulka explora un servidor de biblioteca que administras tú e instala desde él tus propias copias de seguridad y tu homebrew: la base de un juego, sus actualizaciones y su contenido adicional, como NSP, NSZ, XCI o XCZ, por HTTPS. Esta página va de la tarjeta SD hasta un primer juego instalado.
@@ -24,7 +24,7 @@ Pulka guarda sus ajustes y sus datos en `sd:/config/pulka/`: sus servidores, sus
 
 ## Agregar tu servidor
 
-El primer inicio se abre en **Inicio**, que te da la bienvenida: todavía no hay ningún servidor.
+El primer inicio pregunta qué apariencia usar: *Horizonte* o *Boréale*, cada una con una imagen. Ⓐ elige la seleccionada y Ⓑ lo deja para más tarde, con Horizonte. Después, **Inicio** te da la bienvenida: todavía no hay ningún servidor.
 
 - **Agregar un servidor**: su nombre y su dirección `https://` en tu red, por Internet o ambas; luego **inicia sesión** con el celular, desde el código QR que muestra Pulka, o con un código de invitación. Consulta [Agregar un servidor](servers.md#agregar-un-servidor) y [Emparejamiento](servers.md#emparejamiento).
 - **Buscar en esta red**: lista los servidores Lantern que responden en la red de la consola, para elegir uno.
@@ -79,7 +79,7 @@ Un ícono que ninguna de ellas tiene se pide a [Nlib API](https://api.nlib.cc/nx
 
 Las *Preferencias* ajustan el idioma (el de la consola, o uno de 15), el tema y su paleta (la de Pulka, una predefinida o [la tuya](themes.md)), el tamaño del texto, la pestaña en que se abre Pulka, las actualizaciones y la base de datos de títulos. Mientras se muestra la intro al iniciar, Ⓐ omite el resto y Ⓑ sale de Pulka. *Mismo aspecto que los otros homebrews de Boréale* (activado de forma predeterminada) comparte con ellos el idioma, el tema, el tamaño del texto y los efectos visuales (`config/boreale/prefs.conf`): Pulka toma al iniciar los que eligió otro homebrew, y un cambio hecho aquí llega a los demás cuando se inician de nuevo. Todos los ajustes también están en [`config.json`](../config.md).
 
-*Preferencias › Apariencia* elige el aspecto: *Boréale*, con su barra lateral, el de la consola, u *Horizon*, que pone toda la aplicación sobre un paisaje, al amanecer con el tema claro y de noche con el oscuro. **L** y **R** pasan entre tres lugares. *Inicio*: la imagen del juego elegido es el cielo, y su carátula y los demás juegos de la lista están en la orilla; arriba y abajo cambian de lista. *Juegos*: todos los de los servidores y de la consola, y al lado lo que le falta al elegido. *Descargas*: un esquiador jala el trineo por la orilla, hasta donde llegó la descarga. **＋** abre todos los ajustes y todas las pestañas en un panel.
+*Preferencias › Apariencia* elige el aspecto: *Boréale*, con su barra lateral, el de la consola, u *Horizonte*, que pone toda la aplicación sobre un paisaje, al amanecer con el tema claro y de noche con el oscuro. **L** y **R** pasan entre tres lugares. *Inicio*: la imagen del juego elegido es el cielo, y su carátula y los demás juegos de la lista están en la orilla; arriba y abajo cambian de lista. *Juegos*: todos los de los servidores y de la consola, y al lado lo que le falta al elegido. *Descargas*: un esquiador jala el trineo por la orilla, hasta donde llegó la descarga. **＋** abre todos los ajustes y todas las pestañas en un panel. Una instalación nueva empieza con *Horizonte*. Los ajustes de una versión que no preguntaba conservan su apariencia y sus colores, y la pregunta sale una sola vez. Cada apariencia trae su paleta: *Boréale*, la paleta *Paisaje*; *Horizonte*, sus propios colores; y una paleta que hayas elegido con una apariencia vuelve con ella.
 
 ![Las Preferencias](../../images/screenshots/preferences.png)
 

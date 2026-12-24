@@ -111,6 +111,15 @@ test('the look: the URL\'s, else the one kept, else the page\'s', () => {
   assert.deepEqual(merged(newer, { look: 'horizon' }).look_extra, newer.look_extra);
 });
 
+test('a console with nothing on it asks for its look first', () => {
+  const asked = (query) => L.startEnvironment(new Map(Object.entries(query)), known, 'en-US', 'dark').config.look_extra.values['kit/look_ask'];
+  assert.equal(asked({ no_demo: '1' }), 'first');
+  assert.equal(asked({}), undefined);
+  assert.equal(asked({ no_demo: '1', look: 'boreale' }), undefined);
+  assert.equal(asked({ no_demo: '1', tour: '1' }), undefined);
+  assert.equal(asked({ no_demo: '1', rec: 'down' }), undefined);
+});
+
 test('steps: read before any is played', () => {
   assert.deepEqual(L.parseSteps('down*3.w15.t640,360.s:skip=3600.say:end.a').map((s) => {
     const { step, ...rest } = s;

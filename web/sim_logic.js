@@ -119,6 +119,10 @@
     }
     // What the page starts with where the URL says nothing (`default`).
     for (const p of known.values()) if (p.config && p.default && !values.get(p.name)) setConfig(config, p, p.default);
+    // A console with nothing on it asks for the look first, as a new install
+    // does; not when the URL already names one, nor before steps to replay.
+    if (isOn(values.get('no_demo')) && !values.get('look') && !values.get('rec') && !isOn(values.get('tour')))
+      config.look_extra.values['kit/look_ask'] = 'first';
     return { env, config };
   }
 

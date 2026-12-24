@@ -350,6 +350,8 @@ jobs:
           smoke smoke-server-sharing server_sharing
           smoke smoke-server-charts server_charts
           smoke smoke-horizon horizon
+          smoke smoke-firstlook firstlook
+          smoke smoke-earlierlook earlierlook
       # The screens the pull request announces it changes: its description's
       # `Screens:` line (tests/visual/README.md). `none` or no line: none;
       # `any`: every screen; else `scenario/name` patterns.

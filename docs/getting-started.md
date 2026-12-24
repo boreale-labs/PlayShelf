@@ -23,7 +23,7 @@ Installed it when it was called PlayShelf? At its first start, Pulka brings over
 
 ## Add your server
 
-The first start opens on **Home**, which welcomes you: there is no server yet.
+The first start asks which look to wear: *Horizon* or *Boréale*, each shown with a picture. Ⓐ takes the one with the focus, Ⓑ leaves it for later, with Horizon. Then **Home** welcomes you: there is no server yet.
 
 - **Add a server**: its name and its `https://` address on your network, over the Internet or both; then **sign in** with your phone, from the QR code Pulka shows, or with an invitation code. See [Adding a server](servers.md#adding-a-server) and [Pairing](servers.md#pairing).
 - **Find on this network**: lists the Lantern servers that answer on the console's network, to pick one.
@@ -78,7 +78,7 @@ An icon that none of them has is asked of [Nlib API](https://api.nlib.cc/nx/) ov
 
 *Preferences* sets the language (the console's, or one of 15), the theme and its palette (Pulka's, a preset or [your own](themes.md)), the text size, the tab Pulka starts on, the updates and the title database. While the intro shows at start-up, Ⓐ skips the rest of it and Ⓑ quits Pulka. *Same look as the other Boréale homebrews* (on by default) shares the language, the theme, the text size and the visual effects with them (`config/boreale/prefs.conf`): Pulka takes at start-up the ones another homebrew chose, and a change made here reaches the others when they next start. Every setting is also in [`config.json`](config.md).
 
-*Preferences › Appearance* chooses the look: *Boréale*, with its sidebar, the console's own, or *Horizon*, which sets the whole app over a landscape, at dawn on the light theme and at night on the dark one. **L** and **R** go between three places. *Home*: the picture of the game chosen is the sky, and its cover, the games of the list beside it, stand on the shore; up and down change the list. *Games*: every game of the servers and of the console, what one of them lacks beside it. *Downloads*: a skier pulls the sled along the shore, as far as the download has gone. **＋** opens all the settings and every tab in a panel.
+*Preferences › Appearance* chooses the look: *Boréale*, with its sidebar, the console's own, or *Horizon*, which sets the whole app over a landscape, at dawn on the light theme and at night on the dark one. **L** and **R** go between three places. *Home*: the picture of the game chosen is the sky, and its cover, the games of the list beside it, stand on the shore; up and down change the list. *Games*: every game of the servers and of the console, what one of them lacks beside it. *Downloads*: a skier pulls the sled along the shore, as far as the download has gone. **＋** opens all the settings and every tab in a panel. A new install starts with *Horizon*. Settings from a build that did not ask keep their look and their colours, and are asked once. Each look comes with its palette: *Boréale* with *Landscape*, *Horizon* with its own colours, and a palette you chose with a look comes back with it.
 
 ![The Preferences](../images/screenshots/preferences.png)
 
