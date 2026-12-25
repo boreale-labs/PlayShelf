@@ -35,8 +35,9 @@ constexpr size_t SHELVES = 7, IN_SECTION = 8, CATALOGUE_ORDERS = 9;
 std::string catalogue_order_text(size_t order);
 library::Sort sort_of(size_t order);
 
-// The homebrew's, as HomebrewPanel::Order: by name, the updates first, the largest first.
-constexpr size_t HOMEBREW_ORDERS = 3;
+// The homebrew's, as HomebrewPanel::Order: by name, the updates first, the largest first, the best
+// rated by their source first, the newest first.
+constexpr size_t HOMEBREW_ORDERS = 5, HOMEBREW_BEST = 3;
 std::string homebrew_order_text(size_t order);
 
 struct Catalogue
@@ -45,8 +46,10 @@ struct Catalogue
     std::string     query;
     size_t          order = 0;
     std::string     section;
-    bool            homebrew = false;    // the server's homebrew shown, not its games
-    size_t          homebrew_order = 0;
+    bool            homebrew = false;    // the homebrew shown, not the games
+    size_t          homebrew_order = HOMEBREW_BEST;
+    std::string     homebrew_from;       // "" everywhere, a server's id or a source's address
+    std::string     homebrew_category;   // of the sources', "" all
     std::string     open_homebrew;       // the one whose sheet opens once they are read
     library::Filter filter;
 

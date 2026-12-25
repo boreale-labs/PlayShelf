@@ -177,6 +177,17 @@ void homebrews()
     // No catalogue read: what the book says.
     CHECK(homebrew_rows(book, nullptr).size() == 3 && homebrew_rows(book, nullptr)[2].available.empty());
     CHECK(homebrew_rows({}, &list).empty());
+    // One of a source: its own name and id, never where it is from; a server's of the same id says nothing of it.
+    homebrew::Record lamp;
+    lamp.id      = "org.example.tide";
+    lamp.name    = "Paper Lamp";
+    lamp.version = "1.0.0";
+    lamp.source  = "https://homebrew.example.org/source.json";
+    const std::string key = "a source|org.example.tide";
+    const auto        of_source = homebrew_rows({ { key, lamp } }, &list, { { key, "1.2.0" } });
+    CHECK(of_source.size() == 1 && of_source[0].name == "Paper Lamp" && of_source[0].id == "org.example.tide" && of_source[0].available == "1.2.0");
+    nothing_private(homebrew_table(of_source, words()));
+    CHECK(homebrew_rows({ { key, lamp } }, &list)[0].available.empty());
 }
 }   // namespace
 

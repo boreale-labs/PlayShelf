@@ -51,6 +51,16 @@ bool demo_file(const std::string& url, std::string* path, bool* paced = nullptr)
         rest = url.substr(std::string(DEMO_ORIGIN).size());
         if (!rest.starts_with("/icons/") && !rest.starts_with("/banners/")) return false;
     }
+    else if (url.starts_with(SOURCE_BASE)) rest = "/sources/bivouac/" + url.substr(std::string(SOURCE_BASE).size());
+    else if (url.starts_with(MAKERS_ORIGIN)) {
+        // The second source, and what the authors of both publish, at the simulated speed.
+        const std::string at = url.substr(std::string(MAKERS_ORIGIN).size());
+        const bool        file = at.starts_with("/files/");
+        if (paced) *paced = file;
+        struct stat st;
+        rest = "/sources/bivouac" + at;
+        if (!file || ::stat((dir() + rest).c_str(), &st) != 0) rest = "/sources/makers" + at;
+    }
     else if (url.starts_with(nlib) && url.size() >= nlib.size() + 16) {
         // <id>?lang=<language>&fields=…, <id>/icon/<size>, <id>/banner/480p,
         // <id>/screen/<n>: the demo's details in English or French, its

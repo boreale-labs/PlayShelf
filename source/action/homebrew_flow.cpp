@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "action/homebrew_flow.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -12,6 +13,7 @@
 #include "action/homebrew_console.hpp"
 #include "action/library_flow.hpp"
 #include "action/peer_flow.hpp"
+#include "action/source_flow.hpp"
 #include "lantern_app/delta.hpp"
 #include "lantern_app/package.hpp"
 #include "lantern_kit/platform.hpp"
@@ -112,11 +114,52 @@ bool busy() { return s_busy; }
 
 void on_change(std::function<void()> fn) { s_changed = std::move(fn); }
 
+void tell_changed() { changed(); }
+
+bool take_turn()
+{
+    if (s_busy) return false;
+    read_book();
+    return s_busy = true;
+}
+
+void end_turn() { s_busy = false; }
+
+std::string package_path() { return package_file(); }
+std::string staging_path() { return staging_dir(); }
+
+bool note_pending(const homebrew::Record& pending)
+{
+    // The book on disk only: the screen's copy changes when it ends.
+    homebrew::Book b;
+    (void)b.load(book_file());   // unreadable: started afresh, as the end does
+    if (b.newer) return true;
+    b.put(pending);
+    return b.save(book_file());
+}
+
+void placed(const homebrew::Record& record)
+{
+    read_book();
+    s_book.put(record);
+    s_book.claim(record);
+    if (!s_book.newer) s_book.save(book_file());
+    klog::debug("homebrew", "book saved: {}", !s_book.newer);
+    changed();
+}
+
+void source_moved(const std::string& from, const std::string& to)
+{
+    read_book();
+    s_book.source_moved(from, to);
+    if (!s_book.newer) s_book.save(book_file());
+}
+
 size_t updates_count()
 {
     const auto all = loaded(paired());
-    if (!all) return 0;
-    size_t n = 0;
+    size_t     n = source_flow::updates().size();
+    if (!all) return n;
     for (const auto& item : all->list.items) n += standing(item) == Standing::Update;
     return n;
 }
@@ -138,6 +181,7 @@ void preload()
         klog::debug("homebrew", "preload: reading the catalogue of a paired server");
         load(s, [](std::shared_ptr<const Loaded>, std::string) {});
     }
+    source_flow::preload();
 }
 
 Standing standing(const lantern_app::HomebrewItem& item)
@@ -299,14 +343,9 @@ void fetch_and_place(const std::shared_ptr<const Loaded>& data, size_t index, ho
                 out = homebrew::install(item.entry, package_file(), paths::sd_root(), staging_dir(),
                                         old_copy ? &*old_copy : nullptr, [](const std::vector<std::string>&) { return true; },
                                         [uid = server.uid](const homebrew::Record& pending) {
-                                            // The book on disk only: the screen's copy changes when it ends.
-                                            homebrew::Book b;
-                                            (void)b.load(book_file());   // unreadable: started afresh, as the end does
-                                            if (b.newer) return true;
                                             homebrew::Record r = pending;
                                             r.server_uid = uid;
-                                            b.put(r);
-                                            return b.save(book_file());
+                                            return note_pending(r);
                                         },
                                         suits);
                 if (out.declined) why = DECLINED;
@@ -341,9 +380,8 @@ void fetch_and_place(const std::shared_ptr<const Loaded>& data, size_t index, ho
                 if (why.empty()) {
                     homebrew::Record record = out.record;
                     record.server_uid = uid;
-                    s_book.put(record);
-                    if (!s_book.newer) s_book.save(book_file());
-                    klog::debug("homebrew", "book saved: {}, held for peers {}", !s_book.newer, !held_sha.empty());
+                    placed(record);
+                    klog::debug("homebrew", "held for peers {}", !held_sha.empty());
                     if (!held_sha.empty()) peer_flow::hold(held_sha, held_size, held_path);
                 }
                 done(why);
@@ -408,26 +446,27 @@ void install(const std::shared_ptr<const Loaded>& data, size_t index, const std:
     });
 }
 
-std::string remove(const std::string& id)
+std::string remove(const std::string& key)
 {
     read_book();
-    const homebrew::Record* r = s_book.find(id);
+    const homebrew::Record* r = s_book.find(key);
     if (!r) {
-        klog::debug("homebrew", "remove: {} not in the book", id);
+        klog::debug("homebrew", "remove: {} not in the book", key);
         return {};
     }
-    klog::info("homebrew", "remove {}: {} file(s)", id, r->files.size());
+    klog::info("homebrew", "remove {}: {} file(s)", key, r->files.size());
     const homebrew::Record copy = *r;
     peer_flow::release(copy.files);
-    const auto left = homebrew::uninstall(copy, paths::sd_root());
-    s_book.erase(id);
+    (void)homebrew::uninstall(copy, paths::sd_root());
+    const auto left = std::ranges::count_if(copy.files, [](const std::string& f) { return paths::file_exists(paths::sd_root() + f); });
+    s_book.erase(key);
     changed();
-    klog::debug("homebrew", "remove: {} file(s) could not be removed", left.size());
+    klog::debug("homebrew", "remove: {} file(s) could not be removed", left);
     if (!s_book.newer && !s_book.save(book_file())) {
         klog::warn("homebrew", "remove: book not written");
         return "homebrew.json could not be written";
     }
-    return left.empty() ? std::string() : "some files could not be removed";
+    return !left ? std::string() : "some files could not be removed";
 }
 
 void check_data(const lantern_app::HomebrewItem& item, const std::function<void(lantern_app::PortData)>& done)

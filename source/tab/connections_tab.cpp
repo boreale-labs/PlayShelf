@@ -12,8 +12,10 @@
 #include "action/server_backup_flow.hpp"
 #include "action/server_sharing_flow.hpp"
 #include "action/settings_facts.hpp"
+#include "action/source_flow.hpp"
 #include "action/titledb_flow.hpp"
 #include "activity/console_exchange.hpp"
+#include "activity/homebrew_sources.hpp"
 #include "activity/game_info_screens.hpp"
 #include "activity/link_conf_activity.hpp"
 #include "activity/prefs_screens.hpp"
@@ -104,12 +106,14 @@ ConnectionsTab::ConnectionsTab()
     // The day's check of the agent's releases, a change made from its screen; the title database's progress.
     this->component_listener = component_flow::changes().listen(this->refresher());
     this->titledb_listener   = titledb_flow::listen(ui::guarded(this->alive, [this]() { this->rows.refresh(); }));
+    this->sources_listener   = source_flow::listen(ui::guarded(this->alive, [this]() { this->rows.refresh(); }));
 }
 
 ConnectionsTab::~ConnectionsTab()
 {
     component_flow::changes().unlisten(this->component_listener);
     titledb_flow::unlisten(this->titledb_listener);
+    source_flow::unlisten(this->sources_listener);
 }
 
 // A server's service: its line only with a server that has it, in amber when it asks to sign in again.
@@ -143,7 +147,7 @@ Lines ConnectionsTab::menu()
         return settings_lines::summary(names);
     }, [this]() { open_homebrews(this->others); });
     homebrews.applies = [this]() { return !this->others.empty(); };
-    return { account, shared, backup, console_exchange::line(), game_info_screens::line(), home, parts, homebrews };
+    return { account, shared, backup, console_exchange::line(), homebrew_sources::line(), game_info_screens::line(), home, parts, homebrews };
 }
 
 // What the lines say, from the SD card.
