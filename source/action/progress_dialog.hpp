@@ -8,11 +8,15 @@
 #include <atomic>
 #include <cstdint>
 #include <format>
+#include <functional>
 #include <string>
+#include <utility>
 
 #include <aurore.hpp>
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/cadran_modal.hpp>
+
+#include "view/waiting.hpp"
 
 namespace progress_dialog
 {
@@ -63,10 +67,11 @@ class Progress
         this->body.show(part, std::format("{} / {} MB", mb_text(done), mb_text(total)));
     }
 
-    void close()
+    // `then` once it is gone, at once when Cancel closed it before.
+    void close(std::function<void()> then = []() {})
     {
-        if (this->dialog) this->dialog->close();
-        this->dialog = nullptr;
+        if (aurore::Dialog* shown = std::exchange(this->dialog, nullptr)) close_opened(shown, std::move(then));
+        else then();
     }
 
   private:

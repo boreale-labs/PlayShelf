@@ -88,15 +88,18 @@ table_export::Table wishlist_table(const std::vector<Wish>& wishes, const Words&
     return t;
 }
 
-std::vector<Homebrew> homebrew_rows(const std::map<std::string, homebrew::Record>& installed, const lantern_app::HomebrewList* list)
+std::vector<Homebrew> homebrew_rows(const std::map<std::string, homebrew::Record>& installed, const lantern_app::HomebrewList* list,
+                                    const std::map<std::string, std::string>& of_sources)
 {
     std::map<std::string, const lantern_app::HomebrewItem*> known;
     if (list)
         for (const lantern_app::HomebrewItem& item : list->items) known.emplace(std::string(item.entry.id), &item);
     std::vector<Homebrew> rows;
-    for (const auto& [id, record] : installed) {
-        Homebrew h{ .name = id, .id = id, .version = record.pending ? "" : record.version, .available = "" };
-        if (const auto it = known.find(id); it != known.end()) {
+    for (const auto& [key, record] : installed) {
+        Homebrew h{ .name = record.name.empty() ? record.id : record.name, .id = record.id, .version = record.pending ? "" : record.version, .available = "" };
+        if (!record.source.empty()) {
+            if (const auto it = of_sources.find(key); it != of_sources.end()) h.available = it->second;
+        } else if (const auto it = known.find(record.id); it != known.end()) {
             if (!it->second->name.empty()) h.name = it->second->name;
             h.available = it->second->version;
         }

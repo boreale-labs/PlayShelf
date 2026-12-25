@@ -448,12 +448,13 @@ bool read_entries(const std::string& zip_path, std::vector<Entry>* out, std::str
 }
 
 bool unzip_to(const std::string& zip_path, const std::string& dir, const std::function<bool(const std::string&)>& after_file,
-              const Progress& progress, std::string* why)
+              const Progress& progress, std::string* why, const std::function<bool(const std::string&)>& wanted)
 {
     const auto t0 = std::chrono::steady_clock::now();
     klog::info("saves", "unzip: starting");
     std::vector<Entry> entries;
     if (!read_entries(zip_path, &entries, why)) return false;
+    if (wanted) std::erase_if(entries, [&](const Entry& en) { return en.folder || !wanted(en.name); });
     File in(std::fopen(zip_path.c_str(), "rb"));
     if (!in) return fail(why, "cannot read " + zip_path);
     const std::string root = dir.empty() || dir.back() == '/' ? dir : dir + "/";

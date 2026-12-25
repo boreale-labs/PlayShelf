@@ -14,7 +14,7 @@ constexpr const char* LIBRARY_WORDS[] = { "name", "publisher", "newest", "to_get
                                           "best_reviewed", "best_rated" };   // then the largest, said as in the Catalogue
 constexpr const char* CATALOGUE_WORDS[CATALOGUE_ORDERS] = { "name", "newest", "largest", "publisher", "best_known", "best_reviewed", "best_rated",
                                                             "shelves", "section" };
-constexpr const char* HOMEBREW_WORDS[HOMEBREW_ORDERS] = { "name", "updates", "largest" };
+constexpr const char* HOMEBREW_WORDS[HOMEBREW_ORDERS] = { "name", "updates", "largest", "best_level", "newest" };
 }   // namespace
 
 std::string order_text(Order order)

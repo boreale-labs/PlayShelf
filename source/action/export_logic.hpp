@@ -81,8 +81,9 @@ struct Homebrew
     std::string available;   // the server's, "" when not known
 };
 // The homebrew installed (the book's records), by name; `list`: the server's catalogue read (nullptr: none), which names
-// them and says the version it has.
-std::vector<Homebrew> homebrew_rows(const std::map<std::string, homebrew::Record>& installed, const lantern_app::HomebrewList* list);
+// them and says the version it has; `of_sources`: the version the sources have, by the book's key.
+std::vector<Homebrew> homebrew_rows(const std::map<std::string, homebrew::Record>& installed, const lantern_app::HomebrewList* list,
+                                    const std::map<std::string, std::string>& of_sources = {});
 table_export::Table homebrew_table(const std::vector<Homebrew>& rows, const Words& words);
 
 }   // namespace export_logic

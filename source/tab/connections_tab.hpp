@@ -52,4 +52,5 @@ class ConnectionsTab : public TabBase
     settings_rows::Rows rows;
     int                 component_listener = 0;
     int                 titledb_listener   = 0;
+    int                 sources_listener   = 0;
 };

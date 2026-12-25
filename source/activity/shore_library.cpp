@@ -151,7 +151,10 @@ std::vector<size_t> ShoreLibrary::select() const
 void ShoreLibrary::present()
 {
     if (choice().homebrew) {
-        return this->show_homebrew(homebrew_flow::paired(), "", true, HomebrewPanel::Order::Name);
+        HomebrewPanel::What what;
+        what.servers        = homebrew_flow::paired();
+        what.installed_only = true;
+        return this->show_homebrew(std::move(what));
     }
     std::vector<Way> offered;
     Why              why{ "pulka/shore/none_kept"_i18n, "" };
@@ -180,7 +183,6 @@ void ShoreLibrary::present()
 void ShoreLibrary::make_chips()
 {
     shelf_choice::Library& c = choice();
-    if (this->all.empty() && !c.homebrew && lantern_kit::load_servers().empty()) return;   // nothing to keep, no homebrew
     const auto pick = [this](bool others, bool to_get) {
         return [this, others, to_get]() {
             choice().homebrew = others;

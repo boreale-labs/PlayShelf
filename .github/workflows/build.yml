@@ -77,7 +77,7 @@ jobs:
             # Anything but documents, plans, issue and PR templates.
             if printf '%s\n' "$files" | grep -vqE '^(docs/|plans/|\.github/(ISSUE_TEMPLATE/|pull_request_template\.md)|.*\.md$|LICENSE|NOTICE)'; then code=true; else code=false; fi
             full=false
-            if printf '%s\n' "$files" | grep -qE '^(source/(install|library|lantern_app|download|saves|titledb)/|tests/fuzz/|library/|extern/|CMakeLists\.txt|Makefile|\.github/|tools/(check_|gen_))'; then full=true; fi
+            if printf '%s\n' "$files" | grep -qE '^(source/(install|library|homebrew|lantern_app|download|saves|titledb)/|tests/fuzz/|library/|extern/|CMakeLists\.txt|Makefile|\.github/|tools/(check_|gen_))'; then full=true; fi
             case ",$LABELS," in *,ci-full,*) full=true ;; esac
             if [ "$code" = false ]; then full=false; fi
           fi
@@ -354,6 +354,7 @@ jobs:
           smoke smoke-server-down server_down
           smoke smoke-maintenance maintenance
           smoke smoke-two-servers two_servers
+          smoke smoke-sources sources
           smoke smoke-horizon horizon
           smoke smoke-tips tips
           smoke smoke-firstlook firstlook

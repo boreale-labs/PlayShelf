@@ -21,6 +21,9 @@ class GameTile : public aurore::Box
     static constexpr float HEIGHT = WIDTH + 84;
     // From its left side to its cover's.
     static constexpr float COVER_LEFT = 16;
+    // The side of its cover, and of the smaller one the "horizon" look's grids have (activity/shore_shelf),
+    // which stands SMALL_LEFT from its left side, 156 from one to the next.
+    static constexpr float COVER = WIDTH - 2 * COVER_LEFT, SMALL = 134, SMALL_LEFT = 11;
     // The side, in pixels, a cover is kept at: its 144 on screen, 1.5 times for the docked 1080p.
     static constexpr int COVER_PX = 216;
     // The tab's room (the screen less the rail and the column's sides) and
@@ -28,10 +31,11 @@ class GameTile : public aurore::Box
     static float room();
     static int   columns();
 
-    GameTile();
+    explicit GameTile(float cover = COVER);
 
     void set_name(const std::string& text);
     void set_detail(const std::string& text);
+    void wrap_detail();                       // on two lines rather than cut
     void set_detail_color(const char* key);   // a theme key ("cadran/amber")
     // A round mark on the cover's corner: `icon_name` on `ink` ("cadran/teal"
     // installed, "cadran/amber" an update to get); nullptr, none.
@@ -46,6 +50,7 @@ class GameTile : public aurore::Box
               aurore::FrameContext* ctx) override;
 
   private:
+    const float    side;   // its cover's
     aurore::Box*   cover = nullptr;
     aurore::View*  placeholder = nullptr;   // a CoverPlaceholder
     aurore::Image* icon = nullptr;

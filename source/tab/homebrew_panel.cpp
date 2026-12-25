@@ -6,17 +6,23 @@
 #include <chrono>
 #include <utility>
 
+#include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/view/tool_chip.hpp>
 
 #include "action/library_flow.hpp"
 #include "action/library_icons.hpp"
 #include "action/maintenance_flow.hpp"
 #include "action/safe_sheet.hpp"
+#include "action/source_install.hpp"
+#include "activity/homebrew_activity.hpp"
 #include "library/server_reason.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
 #include "view/game_tile.hpp"
+#include "view/sight.hpp"
+#include "view/source_words.hpp"
+#include "view/waiting.hpp"
 
 using namespace aurore::literals;
 
@@ -41,6 +47,8 @@ void pick(bool homebrew, std::function<void(bool)> then)
 
 namespace
 {
+constexpr size_t PAGE = 60;   // tiles built at a time
+
 bool holds(const std::string& name, const std::string& query)
 {
     if (query.empty()) return true;
@@ -54,20 +62,6 @@ bool lower_before(const std::string& a, const std::string& b)
     return std::lexicographical_compare(a.begin(), a.end(), b.begin(), b.end(),
                                         [](char x, char y) { return std::tolower((unsigned char)x) < std::tolower((unsigned char)y); });
 }
-
-// `a` before `b`: by name always in the end; the ones with an update first
-// (then the ones not on the console yet), or the largest first.
-bool before(const lantern_app::HomebrewItem& a, const lantern_app::HomebrewItem& b, HomebrewPanel::Order order)
-{
-    if (order == HomebrewPanel::Order::Updates) {
-        const int ra = homebrew_flow::standing(a) == homebrew_flow::Standing::Update ? 0 : 1;
-        const int rb = homebrew_flow::standing(b) == homebrew_flow::Standing::Update ? 0 : 1;
-        if (ra != rb) return ra < rb;
-    } else if (order == HomebrewPanel::Order::Largest && a.size != b.size) {
-        return a.size > b.size;
-    }
-    return lower_before(a.name, b.name);
-}
 }   // namespace
 
 HomebrewPanel::HomebrewPanel(aurore::Box* tiles_box, aurore::Label* status_label)
@@ -75,40 +69,72 @@ HomebrewPanel::HomebrewPanel(aurore::Box* tiles_box, aurore::Label* status_label
 {
     klog::debug("homebrew", "homebrew panel built");
     this->status->setSingleLine(false);   // a long reason wraps instead of running under the rail
+    // A source read, one installed from its page
+    this->listener = source_flow::listen(ui::guarded(this->alive, [this]() {
+        if (this->box) this->rebuild();
+    }));
 }
 
 HomebrewPanel::~HomebrewPanel()
 {
     klog::debug("homebrew", "homebrew panel deleted");
+    source_flow::unlisten(this->listener);
     *this->alive = false;
+    if (this->tiles_alive) *this->tiles_alive = false;
 }
 
-void HomebrewPanel::show(const std::vector<lantern_kit::Server>& of, const std::string& q, bool only_installed, Order by)
+void HomebrewPanel::beside(int covers, std::function<void(const Item*)> say)
 {
-    if (!std::ranges::equal(of, this->servers, {}, &lantern_kit::Server::id, &lantern_kit::Server::id)) {
-        klog::debug("homebrew", "panel: other servers shown ({}), state dropped", of.size());
+    this->columns = covers;
+    this->told = std::move(say);
+}
+
+void HomebrewPanel::tell()
+{
+    if (this->told) this->told(this->current < this->items.size() ? &this->items[this->current] : nullptr);
+}
+
+bool HomebrewPanel::Item::offers() const
+{
+    if (this->from != From::Source) return this->from == From::Server && this->state != 1;
+    const homebrew::ByHand* there = this->state == 3 ? source_flow::by_hand(this->source, this->row->id) : nullptr;
+    return this->row->installs && this->state != 1 && !(there && there->same);
+}
+
+void HomebrewPanel::take_current()
+{
+    if (this->current >= this->items.size()) return;
+    const Item& item = this->items[this->current];
+    klog::info("homebrew", "X: item {}, state {}", this->current, item.state);
+    if (!item.offers()) return;
+    if (item.from == Item::From::Server) return this->install(this->data, item.index);
+    source_install::get(item.source, *item.row, [](bool) {});   // the panel hears of it
+}
+
+void HomebrewPanel::show(What wanted_now)
+{
+    if (!std::ranges::equal(wanted_now.servers, this->what.servers, {}, &lantern_kit::Server::id, &lantern_kit::Server::id)) {
+        klog::debug("homebrew", "panel: other servers shown ({}), state dropped", wanted_now.servers.size());
         this->unread.clear();
         this->built_key.clear();
     }
-    this->servers = of;
+    this->what = std::move(wanted_now);
     // Out of maintenance: read now
-    for (const lantern_kit::Server& s : of)
+    for (const lantern_kit::Server& s : this->what.servers)
         if (this->closed.contains(s.id) && !maintenance_flow::closed(s)) {
             klog::debug("homebrew", "panel: a maintenance is over, its server read again");
             this->closed.erase(s.id);
             this->unread.erase(s.id);
         }
-    this->query = q;
-    this->installed_only = only_installed;
-    this->order = by;
     this->take();
-    if (this->load_next() && !this->data) return;
+    if (this->what.sources && !std::exchange(this->asked, true)) source_flow::load(false, ui::guarded(this->alive, [this]() { this->rebuild(); }));
+    this->load_next();
     this->rebuild();
 }
 
 void HomebrewPanel::take()
 {
-    const Data now = homebrew_flow::loaded(this->servers);
+    const Data now = homebrew_flow::loaded(this->what.servers);
     if (now == this->data) return;
     klog::debug("homebrew", "panel: {} item(s) read", now ? now->list.items.size() : 0);
     this->data = now;
@@ -125,12 +151,12 @@ void HomebrewPanel::open_asked()
 {
     if (this->wanted.empty()) return;
     if (this->data) {
-        const auto& items = this->data->list.items;
-        const auto  it = std::ranges::find_if(items, [this](const auto& item) { return this->wanted == std::string_view(item.entry.id); });
-        if (it != items.end()) {
+        const auto& list = this->data->list.items;
+        const auto  it = std::ranges::find_if(list, [this](const auto& item) { return this->wanted == std::string_view(item.entry.id); });
+        if (it != list.end()) {
             this->wanted.clear();
             // Once the tab has the focus.
-            aurore::sync(ui::guarded(this->alive, [this, index = (size_t)(it - items.begin())]() { this->open_item(index); }));
+            aurore::sync(ui::guarded(this->alive, [this, index = (size_t)(it - list.begin())]() { this->open_item(index); }));
             return;
         }
     }
@@ -143,24 +169,26 @@ void HomebrewPanel::open_asked()
 
 void HomebrewPanel::reload()
 {
-    klog::info("homebrew", "reload of the homebrew list asked, waiting {}", this->waiting);
-    if (this->waiting) return;
-    homebrew_flow::forget(this->servers);
-    this->unread.clear();
-    this->take();
-    this->load_next();
+    klog::info("homebrew", "reload of the homebrew list asked, reading {}", this->reading());
+    if (this->what.sources) source_flow::load(true, ui::guarded(this->alive, [this]() { this->rebuild(); }));
+    if (!this->waiting) {
+        homebrew_flow::forget(this->what.servers);
+        this->unread.clear();
+        this->take();
+        this->load_next();
+    }
+    this->rebuild();
 }
 
 bool HomebrewPanel::load_next()
 {
     if (this->waiting) return true;
-    const auto next = std::ranges::find_if(this->servers, [this](const lantern_kit::Server& s) {
+    const auto next = std::ranges::find_if(this->what.servers, [this](const lantern_kit::Server& s) {
         return !this->unread.contains(s.id) && !homebrew_flow::loaded({ s });
     });
-    if (next == this->servers.end()) return false;
+    if (next == this->what.servers.end()) return false;
     this->waiting = true;
     klog::debug("homebrew", "reading a homebrew list");
-    if (!this->data) ui::set_text(this->status, "pulka/homebrew/reading"_i18n);
     homebrew_flow::load(*next, ui::guarded(this->alive, [this, id = next->id](const Data& read, const std::string& reason) {
         this->waiting = false;
         if (!read) {
@@ -171,159 +199,360 @@ bool HomebrewPanel::load_next()
             this->unread[id] = library_flow::reason_text(reason);
         }
         this->take();
-        const bool more = this->load_next();
-        if (this->data || !more) this->rebuild();
+        this->load_next();
+        this->rebuild();
         this->open_asked();
     }));
     return true;
 }
 
+std::vector<HomebrewPanel::Item> HomebrewPanel::gather() const
+{
+    std::vector<Item> out;
+    // A category is the sources' word
+    if (this->data && this->what.category.empty())
+        for (size_t i = 0; i < this->data->list.items.size(); i++) {
+            const lantern_app::HomebrewItem& one = this->data->list.items[i];
+            const auto                       standing = homebrew_flow::standing(one);
+            if (this->what.installed_only && standing == homebrew_flow::Standing::New) continue;
+            if (!holds(one.name, this->what.query)) continue;
+            Item item;
+            item.index = i;
+            item.key = std::string(one.entry.id);
+            item.name = one.name;
+            item.version = one.version;
+            item.icon = one.icon;
+            item.author = one.author;
+            item.summary = one.summary.empty() ? one.description : one.summary;
+            item.size = one.size;
+            if (this->what.source.empty() && (this->what.sources || this->what.servers.size() > 1)) item.place = homebrew_flow::server_of(*this->data, i).name;
+            item.state = standing == homebrew_flow::Standing::Update ? 2 : standing == homebrew_flow::Standing::Installed ? 1 : 0;
+            out.push_back(std::move(item));
+        }
+    if (!this->what.sources) return out;
+    for (const source_flow::Data& from : source_flow::read()) {
+        if (!this->what.source.empty() && from->address != this->what.source) continue;
+        for (const open_source::Row& row : from->rows) {
+            const auto standing = source_flow::standing(from, row);
+            if (this->what.installed_only && standing == source_flow::Standing::New) continue;
+            if (!this->what.category.empty() && row.category != this->what.category) continue;
+            if (!holds(row.name, this->what.query) && !holds(row.summary, this->what.query) && !holds(row.author, this->what.query)) continue;
+            Item item;
+            item.from = Item::From::Source;
+            item.source = from;
+            item.row = &row;
+            if (this->what.source.empty() && from->address != open_source::BIVOUAC) item.place = from->source.name;
+            item.key = homebrew::key_of(from->address, row.id);
+            item.name = row.name;
+            item.version = row.version;
+            item.icon = source_flow::picture(from, row.icon);
+            item.date = row.date;
+            item.size = row.size;
+            item.state = standing == source_flow::Standing::Update ? 2 : standing == source_flow::Standing::Installed ? 1 : standing == source_flow::Standing::ByHand ? 3 : 0;
+            out.push_back(std::move(item));
+        }
+    }
+    if (this->what.installed_only && this->what.source.empty() && !source_flow::loading())
+        for (const homebrew::Record& record : source_flow::strays()) {
+            Item item;
+            item.from = Item::From::Gone;
+            item.key = homebrew::key_of(record);
+            item.name = record.name.empty() ? record.id : record.name;
+            item.version = record.version;
+            item.state = 1;
+            out.push_back(std::move(item));
+        }
+    std::ranges::stable_sort(out, [order = this->what.order](const Item& a, const Item& b) {
+        switch (order) {
+        case Order::Updates:
+            if ((a.state == 2) != (b.state == 2)) return a.state == 2;
+            break;
+        case Order::Largest:
+            if (a.size != b.size) return a.size > b.size;
+            break;
+        case Order::Newest:
+            if (a.date != b.date) return a.date > b.date;   // the servers do not say: last
+            break;
+        case Order::Best:
+            if (!a.row != !b.row) return a.row != nullptr;
+            if (a.row) return open_source::better(*a.row, *b.row);
+            break;
+        case Order::Name: break;
+        }
+        return lower_before(a.name, b.name);
+    });
+    return out;
+}
+
+// How many, and from where; what could not be read, by its name.
+std::string HomebrewPanel::state_line(const std::vector<Item>& shown) const
+{
+    std::vector<std::string> from;
+    std::string              failed;
+    const auto               fail = [&failed](const std::string& name, const std::string& text) { failed += (failed.empty() ? "" : "\n") + name + " · " + text; };
+    if (this->what.category.empty())
+        for (const lantern_kit::Server& s : this->what.servers) {
+            if (const auto it = this->unread.find(s.id); it != this->unread.end()) fail(s.name, aurore::getStr("pulka/homebrew/failed", it->second));
+            else if (homebrew_flow::loaded({ s })) from.push_back(s.name);
+        }
+    bool one_on = false;
+    if (this->what.sources)
+        for (const homebrew::Source& s : source_flow::sources().all()) {
+            if (!s.on || (!this->what.source.empty() && s.address != this->what.source)) continue;
+            one_on = true;
+            const std::string name = s.name.empty() ? open_source::host_of(s.address) : s.name;
+            if (const source_flow::Data read = source_flow::read_of(s.address)) {
+                from.push_back(name);
+                if (read->kept) fail(name, "pulka/sources/kept"_i18n);
+            } else if (const std::string why = source_flow::failure(s.address); !why.empty()) {
+                fail(name, aurore::getStr("pulka/homebrew/failed", library_flow::reason_text(why)));
+            }
+        }
+    std::string names;
+    for (const std::string& name : from) names += (names.empty() ? "" : ", ") + name;
+    std::string line;
+    if (shown.empty()) {
+        const bool kept_out = !this->what.query.empty() || !this->what.category.empty();
+        line = this->reading()                              ? "pulka/homebrew/reading"_i18n
+               : this->what.servers.empty() && !one_on      ? "pulka/sources/none_on"_i18n
+               : from.empty()                               ? ""
+               : kept_out                                   ? "pulka/sources/none_kept"_i18n
+               : this->what.installed_only                  ? "pulka/homebrew/none_installed_many"_i18n
+                                                            : "pulka/homebrew/none_many"_i18n;
+    } else {
+        line = shown.size() == 1 ? aurore::getStr("pulka/homebrew/count_one", names) : aurore::getStr("pulka/homebrew/count", shown.size(), names);
+        if (names.empty()) line = "pulka/homebrew/reading"_i18n;
+    }
+    if (!failed.empty()) line += (line.empty() ? "" : "\n") + failed;
+    return line.empty() ? " " : line;
+}
+
 void HomebrewPanel::rebuild()
 {
     perf::Timed timed("Homebrew list");   // the diagnostic report's timings
-    // Those that could not be read: one alone says why, one of several is named
-    std::string failed;
-    for (const lantern_kit::Server& s : this->servers)
-        if (const auto it = this->unread.find(s.id); it != this->unread.end())
-            failed += (failed.empty() ? "" : "\n") + (this->servers.size() > 1 ? s.name + " · " : "") + aurore::getStr("pulka/homebrew/failed", it->second);
-    if (!this->data) {
-        klog::debug("homebrew", "rebuild: no data, {} failed", this->unread.size());
-        this->shown_count = 0;
-        if (!this->waiting && !failed.empty()) ui::set_text(this->status, failed);
+    const auto        started = std::chrono::steady_clock::now();
+    std::vector<Item> now = this->gather();
+    const size_t      updates = (size_t)std::ranges::count(now, 2, &Item::state);
+    const std::string said = this->state_line(now);
+    // Beside a pane, on the pill's own line when there is one: the first covers stay high
+    const bool        on_pill = this->columns && updates && !said.contains('\n');
+    ui::set_text(this->status, on_pill ? "" : said);
+    ui::set_visible(this->status, !on_pill);
+    std::string  key = (on_pill ? said : "") + std::to_string(now.size()) + "\n";
+    for (const Item& item : now) key += item.key + "|" + std::to_string(item.state) + "|" + (item.row ? item.row->rev : item.version) + "\n";
+    if (key == this->built_key && this->box) {
+        // The same ones: only read again, their tiles stay
+        this->items = std::move(now);
+        this->tell();
+        klog::verbose("homebrew", "rebuild skipped: {} item(s) unchanged", this->items.size());
         return;
     }
-    const auto& items = this->data->list.items;
-    const auto  started = std::chrono::steady_clock::now();
-    std::vector<size_t> keep;
-    for (size_t i = 0; i < items.size(); i++) {
-        const auto standing = homebrew_flow::standing(items[i]);
-        if (this->installed_only && standing == homebrew_flow::Standing::New) continue;
-        if (!holds(items[i].name, this->query)) continue;
-        keep.push_back(i);
+    // The one under the focus, or the first of those left there, has it again; the one it comes back to once a page or a dialog closes too
+    int focused = focused_in(this->tiles);
+    if (focused < 0) {
+        aurore::View* last = this->host->getLastFocusedView();
+        for (auto* in = dynamic_cast<aurore::Box*>(last); in && in->getLastFocusedView(); in = dynamic_cast<aurore::Box*>(last)) last = in->getLastFocusedView();
+        for (; last && focused < 0; last = last->getParent())
+            if (const auto tile = std::ranges::find(this->tiles, last); tile != this->tiles.end()) focused = (int)(tile - this->tiles.begin());
     }
-    std::stable_sort(keep.begin(), keep.end(), [&](size_t a, size_t b) { return before(items[a], items[b], this->order); });
-    std::string key = this->query + (this->installed_only ? "\n1\n" : "\n0\n") + std::to_string((int)this->order) + "\n";
-    for (size_t i : keep) key += std::string(items[i].entry.id) + "|" + std::to_string((int)homebrew_flow::standing(items[i])) + "\n";
-    this->shown_count = keep.size();
-    std::string from;
-    for (const lantern_kit::Server& s : this->servers)
-        if (homebrew_flow::loaded({ s })) from += (from.empty() ? "" : ", ") + s.name;
-    const bool  many = this->servers.size() > 1;
-    std::string line = items.empty()    ? (many ? "pulka/homebrew/none_many"_i18n : "pulka/homebrew/none"_i18n)
-                       : keep.empty()   ? (!this->installed_only || !this->query.empty() ? " "
-                                           : many                                        ? "pulka/homebrew/none_installed_many"_i18n
-                                                                                         : "pulka/homebrew/none_installed"_i18n)
-                       : keep.size() == 1 ? aurore::getStr("pulka/homebrew/count_one", from)
-                                          : aurore::getStr("pulka/homebrew/count", keep.size(), from);
-    if (!failed.empty()) line += "\n" + failed;
-    ui::set_text(this->status, line);
-    if (key == this->built_key) {
-        klog::verbose("homebrew", "rebuild skipped: {} item(s) unchanged", keep.size());
-        return;
-    }
+    const std::string was = focused >= 0 && (size_t)focused < this->items.size() ? this->items[(size_t)focused].key : "";
     this->built_key = key;
+    this->items = std::move(now);
 
     // New tiles in a new box, the focus moved, then the old one removed.
-    auto* box = new aurore::Box(aurore::Axis::COLUMN);
-    box->setAlignItems(aurore::AlignItems::FLEX_START);
-    box->setPaddingLeft((GameTile::room() - (float)GameTile::columns() * GameTile::WIDTH) / 2);
+    const Sight sight(this->host);
+    if (this->tiles_alive) *this->tiles_alive = false;
+    this->tiles_alive = ui::make_alive();
+    this->box = new aurore::Box(aurore::Axis::COLUMN);
+    this->box->setAlignItems(aurore::AlignItems::FLEX_START);
+    if (!this->columns) this->box->setPaddingLeft((GameTile::room() - (float)GameTile::columns() * GameTile::WIDTH) / 2);
     this->tiles.clear();
-    this->entries = keep;
+    this->current = 0;
     ++this->generation;
-    aurore::Box*  row = nullptr;
     aurore::View* first = nullptr;
-    size_t        updates = 0;
-    for (size_t i : keep) updates += homebrew_flow::standing(items[i]) == homebrew_flow::Standing::Update;
     if (updates > 0) {
         // One pill to bring every update, above the tiles.
         auto* all = new ToolChip("download", "pulka/homebrew/update_all"_i18n);
         all->set_value(std::to_string(updates));
         all->set_active(true);
         all->setMarginBottom(12);
-        all->registerClickAction([this](aurore::View*) {
-            klog::info("homebrew", "A: update all ({} update(s))", this->entries.size());
+        if (!this->columns) all->setMarginLeft((GameTile::WIDTH - GameTile::COVER) / 2);   // where the covers begin
+        all->registerClickAction([this, updates](aurore::View*) {
+            klog::info("homebrew", "A: update all ({} update(s))", updates);
             this->update_all();
             return true;
         });
-        box->addView(all);
         first = all;
-    }
-    for (size_t at = 0; at < keep.size(); at++) {
-        if (!row || (int)row->getChildren().size() >= GameTile::columns()) {
-            row = new aurore::Box(aurore::Axis::ROW);
-            if (this->covers_first) row->setMarginLeft(-GameTile::COVER_LEFT);
-            box->addView(row);
+        if (on_pill) {
+            auto* line = new aurore::Box(aurore::Axis::ROW);
+            line->setAlignItems(aurore::AlignItems::CENTER);
+            line->addView(all);
+            aurore::Label* beside = cadran::kit::label(said, 17, "cadran/text2");
+            beside->setMarginLeft(16);
+            beside->setMarginBottom(12);
+            line->addView(beside);
+            this->box->addView(line);
+        } else {
+            this->box->addView(all);
         }
-        GameTile* tile = this->make_tile(keep[at]);
-        row->addView(tile);
-        if (!first) first = tile;
     }
+    this->add_tiles();
+    const auto same = std::ranges::find(this->items, was, &Item::key);
+    if (!was.empty() && same != this->items.end()) {
+        this->current = (size_t)(same - this->items.begin());
+        while (this->tiles.size() <= this->current) this->add_tiles();
+        first = this->tiles[this->current];
+    }
+    if (!first && !this->tiles.empty()) first = this->tiles.front();
     aurore::View* old = this->host->getChildren().empty() ? nullptr : this->host->getChildren()[0];
-    this->host->addView(box);
+    this->host->addView(this->box);
     if (old) {
         bool inside = false;
         for (aurore::View* v = aurore::Application::getCurrentFocus(); v; v = v->hasParent() ? v->getParent() : nullptr)
             inside |= v == old;
+        // Or it comes back once a dialog over them closes: to the first, not up to the pills
+        bool rested = false;
+        if (!inside)
+            for (aurore::View* v = this->host->getLastFocusedView(); v; v = v->getParent()) rested |= v == old;
         if (inside && first) aurore::Application::giveFocus(first);
         this->host->removeView(old);
+        if (rested && first)
+            for (aurore::Box* up = this->host; up; up = up->getParent()) up->setLastFocusedView(first);
+        sight.restore(this->tiles_alive, inside || rested ? first : nullptr);
     }
-    klog::debug("homebrew", "rebuilt: {} of {} item(s) shown, {} update(s), order {}, {} query char(s), {} ms", keep.size(), items.size(),
-                updates, (int)this->order, this->query.size(),
+    this->tell();
+    klog::debug("homebrew", "rebuilt: {} item(s) shown, {} update(s), order {}, {} query char(s), {} ms", this->items.size(), updates,
+                (int)this->what.order, this->what.query.size(),
                 std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count());
 }
 
-GameTile* HomebrewPanel::make_tile(size_t index)
+void HomebrewPanel::add_tiles()
 {
-    const auto& item = this->data->list.items[index];
-    auto*       tile = new GameTile();
-    tile->set_name(item.name);
-    switch (homebrew_flow::standing(item)) {
-    case homebrew_flow::Standing::Update:
-        tile->set_detail("pulka/homebrew/update_available"_i18n);
-        tile->set_detail_color("cadran/amber");
-        tile->set_badge("download", "cadran/amber");
-        break;
-    case homebrew_flow::Standing::Installed:
-        tile->set_detail("pulka/homebrew/installed"_i18n);
-        tile->set_detail_color("cadran/teal");
-        tile->set_badge("check", "cadran/teal");
-        break;
-    default:
-        tile->set_detail(item.version);
-        tile->set_detail_color("cadran/text3");
-        break;
+    const size_t per_row = (size_t)(this->columns ? this->columns : GameTile::columns());
+    const size_t until = std::min(this->items.size(), this->tiles.size() + PAGE / per_row * per_row);
+    aurore::Box* row = nullptr;
+    while (this->tiles.size() < until) {
+        if (this->tiles.size() % per_row == 0) {
+            row = new aurore::Box(aurore::Axis::ROW);
+            if (this->columns) row->setMarginLeft(-GameTile::SMALL_LEFT);
+            this->box->addView(row);
+        }
+        row->addView(this->make_tile(this->tiles.size()));
     }
-    tile->registerClickAction([this, index](aurore::View*) {
-        klog::info("homebrew", "A: item {} opened", index);
-        this->open_item(index);
+}
+
+void HomebrewPanel::keep_column()
+{
+    const size_t per_row = (size_t)(this->columns ? this->columns : GameTile::columns());
+    for (const size_t row : { this->current / per_row - 1, this->current / per_row + 1 }) {
+        if (row >= (this->tiles.size() + per_row - 1) / per_row) continue;
+        aurore::View* tile = this->tiles[std::min(row * per_row + this->current % per_row, this->tiles.size() - 1)];
+        tile->getParent()->setLastFocusedView(tile);
+    }
+}
+
+GameTile* HomebrewPanel::make_tile(size_t at)
+{
+    const Item& item = this->items[at];
+    auto*       tile = new GameTile(this->columns ? GameTile::SMALL : GameTile::COVER);
+    tile->set_name(item.name);
+    // Under a small cover there is no room for both what is new and where it is from: its pane says it
+    const std::string place = this->columns && item.state ? "" : item.place;
+    const auto say = [&](const std::string& text, const char* ink) {
+        // Its place is worth more than its level, or the end of both would be cut
+        const bool alone = this->columns && !place.empty();
+        tile->set_detail(alone ? place : text + (text.empty() || place.empty() ? "" : " · ") + place);
+        tile->set_detail_color(ink);
+        if (!this->columns && !text.empty() && !place.empty()) tile->wrap_detail();   // both are read whole, on two lines
+    };
+    if (item.from == Item::From::Gone) {
+        say("pulka/sources/gone"_i18n, "cadran/amber");
+        tile->wrap_detail();
+    } else if (item.state == 2) {
+        say("pulka/homebrew/update_available"_i18n, "cadran/amber");
+        tile->set_badge("download", "cadran/amber");
+    } else if (item.state == 1) {
+        say("pulka/homebrew/installed"_i18n, "cadran/teal");
+        tile->set_badge("check", "cadran/teal");
+    } else if (item.state == 3) {
+        say("pulka/sources/by_hand"_i18n, "cadran/text2");
+    } else if (item.row) {
+        const source_words::Word level = source_words::level(item.row->level);
+        say(item.row->ended() ? source_words::upkeep(item.row->upkeep).text : level.text, item.row->ended() ? "cadran/amber" : "cadran/text2");
+    } else {
+        say(item.version, "cadran/text3");
+    }
+    // A grave risk is seen before the page is opened; an update keeps its own mark
+    if (item.row && item.state != 2 && item.row->risk <= open_source::Risk::Crash) {
+        const source_words::Word risk = source_words::risk(item.row->risk);
+        tile->set_badge(risk.icon, risk.ink);
+        if (item.state == 0) {
+            tile->set_detail(risk.text);
+            tile->set_detail_color(risk.ink);
+        }
+    }
+    tile->registerClickAction([this, at](aurore::View*) {
+        klog::info("homebrew", "A: item {} opened", at);
+        this->open_tile(at);
         return true;
     });
+    tile->addGestureRecognizer(new aurore::TapGestureRecognizer(tile));
+    tile->getFocusEvent()->subscribe([this, at](aurore::View*) {
+        const bool moved = std::exchange(this->current, at) != at;
+        if (moved) this->tell();
+        this->keep_column();
+        if (at + (size_t)GameTile::columns() < this->tiles.size() || this->tiles.size() == this->items.size()) return;
+        aurore::sync(ui::guarded(this->alive, [this, gen = this->generation]() {
+            if (gen != this->generation) return;
+            this->add_tiles();
+            this->keep_column();
+        }));
+    });
     this->tiles.push_back(tile);
-    if (!item.icon.empty()) {
-        const size_t at = this->tiles.size() - 1;
-        const int    gen = this->generation;
+    if (!item.icon.empty())
         library_icons::picture(item.icon, 256, 256,
-                               [weak = ui::Weak(this->alive), this, at, gen](const library_icons::Picture& p) {
+                               [weak = ui::Weak(this->alive), this, at, gen = this->generation](const library_icons::Picture& p) {
                                    const ui::Alive held = weak.lock();
                                    if (p && held && *held && gen == this->generation && at < this->tiles.size())
                                        this->tiles[at]->set_icon(p->rgba.data(), p->width, p->height);
                                });
-    }
     return tile;
 }
 
-// The sheet of an entry: what it is, then what can be done with it.
 TypeToFind::Rows HomebrewPanel::find_rows()
 {
     TypeToFind::Rows rows;
-    if (!this->data) return rows;
-    rows.count = (int)std::min(this->tiles.size(), this->entries.size());
-    rows.text = [this](int i) { return std::string(this->data->list.items[this->entries[(size_t)i]].name); };
-    rows.view = [this](int i) -> aurore::View* { return this->tiles[(size_t)i]; };
+    rows.count = (int)this->items.size();
+    rows.text = [this](int i) { return this->items[(size_t)i].name; };
+    rows.view = [this](int i) -> aurore::View* {
+        while ((size_t)i >= this->tiles.size() && this->tiles.size() < this->items.size()) this->add_tiles();
+        return (size_t)i < this->tiles.size() ? this->tiles[(size_t)i] : nullptr;
+    };
     rows.current = focused_in(this->tiles);
     return rows;
 }
 
+void HomebrewPanel::open_tile(size_t at)
+{
+    if (at >= this->items.size()) return;
+    const Item& item = this->items[at];
+    switch (item.from) {
+    case Item::From::Server: return this->open_item(item.index);
+    case Item::From::Source: return HomebrewActivity::open(item.source, item.row->id);
+    case Item::From::Gone: return this->open_gone(item.key, item.name);
+    }
+}
+
+// Its source has it no longer, or is off: it stays, and can go.
+void HomebrewPanel::open_gone(const std::string& key, const std::string& name)
+{
+    safe_sheet::open(name, { { "pulka/homebrew/remove"_i18n, ui::guarded(this->alive, [this, key, name]() {
+                                  source_install::remove(key, name, ui::guarded(this->alive, [this]() { this->rebuild(); }));
+                              }), "trash", "", "", ui::Choice::Tone::DANGER } },
+                     "pulka/sources/gone_text"_i18n);
+}
+
+// The sheet of an entry: what it is, then what can be done with it.
 void HomebrewPanel::open_item(size_t index)
 {
     if (!this->data || index >= this->data->list.items.size()) {
@@ -372,10 +601,8 @@ void HomebrewPanel::install(const Data& from, size_t index)
     }
     const std::string name = from->list.items[index].name;
     klog::info("homebrew", "install asked: item {}", std::string(from->list.items[index].entry.id));
-    aurore::Dialog*   dialog = ui::dialog(aurore::getStr("pulka/homebrew/installing", name));
-    dialog->open();
-    homebrew_flow::install(from, index, ui::guarded(this->alive, [this, dialog, name](std::string why) {
-        dialog->close();
+    const auto wait = Waiting::now(aurore::getStr("pulka/homebrew/installing", name));
+    homebrew_flow::install(from, index, ui::guarded(this->alive, [this, wait, name](std::string why) { wait->close(ui::guarded(this->alive, [this, name, why]() {
         if (why == homebrew_flow::DECLINED) {
             klog::info("homebrew", "install declined");
             return;   // nothing changed: the focus stays on its tile
@@ -391,13 +618,13 @@ void HomebrewPanel::install(const Data& from, size_t index)
         }
         this->built_key.clear();
         this->rebuild();
-    }));
+    })); }));
 }
 
 void HomebrewPanel::update_all()
 {
-    if (ui::refuse_read_only() || !this->data) {
-        klog::warn("homebrew", "update all refused: read-only mode or no data");
+    if (ui::refuse_read_only()) {
+        klog::warn("homebrew", "update all refused: read-only mode");
         return;
     }
     if (homebrew_flow::busy()) {
@@ -406,10 +633,19 @@ void HomebrewPanel::update_all()
         return;
     }
     auto todo = std::make_shared<std::vector<size_t>>();
-    for (size_t i = 0; i < this->data->list.items.size(); i++)
-        if (homebrew_flow::standing(this->data->list.items[i]) == homebrew_flow::Standing::Update) todo->push_back(i);
-    klog::info("homebrew", "update all: {} item(s) to update", todo->size());
+    for (const Item& item : this->items)
+        if (item.state == 2 && item.from == Item::From::Server) todo->push_back(item.index);
+    klog::info("homebrew", "update all: {} item(s) of the servers", todo->size());
     if (!todo->empty()) this->update_step(this->data, todo, 0, 0);
+    else this->update_sources(0);
+}
+
+void HomebrewPanel::update_sources(size_t done)
+{
+    std::vector<source_flow::Pending> pending;
+    for (const Item& item : this->items)
+        if (item.state == 2 && item.row) pending.push_back({ item.source, *item.row });
+    if (!pending.empty()) source_install::update_all(pending, done, [](bool) {});   // the panel hears of each
 }
 
 // The `at`th of `todo`; on to the next when it is done or its paths were
@@ -420,7 +656,10 @@ void HomebrewPanel::update_step(const Data& from, const std::shared_ptr<std::vec
     if (at >= todo->size()) {
         klog::info("homebrew", "update all finished: {} of {} installed", done, todo->size());
         this->built_key.clear();
+        // The sources' have the last word
+        const bool more = std::ranges::any_of(this->items, [](const Item& item) { return item.state == 2 && item.row; });
         this->rebuild();
+        if (more) return this->update_sources(done);
         if (done > 0) {
             std::string line = aurore::getStr("pulka/homebrew/updated_all", done);
             if (const std::string note = homebrew_flow::exchange_note(); !note.empty()) line += "\n\n" + note;
@@ -430,10 +669,8 @@ void HomebrewPanel::update_step(const Data& from, const std::shared_ptr<std::vec
     }
     const std::string name = from->list.items[(*todo)[at]].name;
     klog::debug("homebrew", "update step {}/{}", at + 1, todo->size());
-    aurore::Dialog*   dialog = ui::dialog(aurore::getStr("pulka/homebrew/updating", name, at + 1, todo->size()));
-    dialog->open();
-    homebrew_flow::install(from, (*todo)[at], ui::guarded(this->alive, [this, from, dialog, name, todo, at, done](std::string why) {
-        dialog->close();
+    const auto wait = Waiting::now(aurore::getStr("pulka/homebrew/updating", name, at + 1, todo->size()));
+    homebrew_flow::install(from, (*todo)[at], ui::guarded(this->alive, [this, from, wait, name, todo, at, done](std::string why) { wait->close(ui::guarded(this->alive, [this, from, name, todo, at, done, why]() {
         this->built_key.clear();
         if (!why.empty() && why != homebrew_flow::DECLINED) {
             klog::warn("homebrew", "update step {} failed: {}", at + 1, why);
@@ -442,7 +679,7 @@ void HomebrewPanel::update_step(const Data& from, const std::shared_ptr<std::vec
             return;
         }
         this->update_step(from, todo, at + 1, done + (why.empty() ? 1 : 0));
-    }));
+    })); }));
 }
 
 void HomebrewPanel::remove(const std::string& id)
@@ -463,10 +700,8 @@ void HomebrewPanel::check_data(const Data& from, size_t index)
     if (!from || index >= from->list.items.size()) return;
     const std::string name = from->list.items[index].name;
     klog::info("homebrew", "check of the game data asked: item {}", std::string(from->list.items[index].entry.id));
-    aurore::Dialog*   dialog = ui::dialog("pulka/homebrew/checking_data"_i18n);
-    dialog->open();
-    homebrew_flow::check_data(from->list.items[index], ui::guarded(this->alive, [dialog, name](lantern_app::PortData got) {
-        dialog->close();
+    const auto wait = Waiting::now("pulka/homebrew/checking_data"_i18n);
+    homebrew_flow::check_data(from->list.items[index], ui::guarded(this->alive, [wait, name](lantern_app::PortData got) { wait->close([name, got]() {
         klog::debug("homebrew", "data check: error \"{}\", ready {}, unverified {}, {} missing", got.error, got.ready, got.unverified,
                     got.missing.size());
         if (!got.error.empty()) {
@@ -478,5 +713,5 @@ void HomebrewPanel::check_data(const Data& from, size_t index)
             for (const std::string& m : got.missing) lines += (lines.empty() ? "" : "\n") + m;
             ui::info(aurore::getStr("pulka/homebrew/data_missing", name, lines));
         }
-    }));
+    }); }));
 }
