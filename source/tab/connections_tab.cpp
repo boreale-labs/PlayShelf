@@ -11,6 +11,7 @@
 #include "action/registry.hpp"
 #include "action/sent_games_flow.hpp"
 #include "action/server_backup_flow.hpp"
+#include "action/server_order_flow.hpp"
 #include "action/server_sharing_flow.hpp"
 #include "action/settings_facts.hpp"
 #include "action/source_flow.hpp"
@@ -159,7 +160,8 @@ Lines ConnectionsTab::menu()
         return settings_lines::summary(names);
     }, [this]() { open_homebrews(this->others); });
     homebrews.applies = [this]() { return !this->others.empty(); };
-    return { account, games, list_shared, shared, backup, console_exchange::line(), homebrew_sources::line(), game_info_screens::line(), home, parts, homebrews };
+    // Whose words and pictures come first when several have a game; there with two servers or more
+    return { server_order_flow::line(), account, games, list_shared, shared, backup, console_exchange::line(), homebrew_sources::line(), game_info_screens::line(), home, parts, homebrews };
 }
 
 // What the lines say, from the SD card.

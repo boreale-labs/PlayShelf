@@ -70,6 +70,7 @@
 #include "activity/insight_notices.hpp"
 #include "tab/about_tab.hpp"
 #include "tab/catalogue_tab.hpp"
+#include "tab/shelf_choice.hpp"
 #include "tab/connections_tab.hpp"
 #include "tab/downloads_tab.hpp"
 #include "tab/home_tab.hpp"
@@ -548,6 +549,7 @@ int main(int argc, char* argv[])
     // Preferences first: their language replaces the console's once Aurore
     // has read it (Aurore's Cadran, in Application::init()).
     config::load();
+    shelf_choice::restore();   // the servers the Catalogue showed
     follow_developer_mode();   // before the journal's level: Debug and Verbose are developer levels
     log_prefs_flow::apply();   // the journal's level and rotation (Help and about › Logs and reports), for the app, the kit and the link
     platform_report::log_startup();   // the system, model and firmware, and what this platform lets the app do (kit core/capabilities)

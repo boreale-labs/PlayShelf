@@ -280,7 +280,9 @@
       "label": "Library servers",
       "options": {
         "": "One",
-        "2": "Two, each with its part of some games"
+        "2": "Two, each with its part of some games",
+        "slow": "Two, the second slow",
+        "down": "Two, the second silent"
       }
     },
     "messages": {

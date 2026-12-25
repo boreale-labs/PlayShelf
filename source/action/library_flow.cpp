@@ -64,6 +64,17 @@ struct Joined
     std::shared_ptr<const Loaded>              all;
 };
 Joined s_joined;
+// Each on its own, while a screen shows them so.
+std::vector<std::shared_ptr<const Loaded>> s_apart_of;
+std::weak_ptr<const Loaded>                s_apart;
+
+// The servers that could not be read, why, and when.
+struct Failure
+{
+    std::string                           why;
+    std::chrono::steady_clock::time_point at;
+};
+std::map<std::string, Failure> s_failed;
 
 // On a worker thread: what is installed, read now.
 std::shared_ptr<const Installed> read_installed()
@@ -101,6 +112,7 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
         s_loaded[server.id] = l;
         s_joined = {};
         s_declined.erase(server.id);
+        s_failed.erase(server.id);
         done(l, "");
         return;
     }
@@ -145,6 +157,7 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
     }
     klog::warn("library", "server not read: {}", f.why);
     aurore::Logger::warning("library: {} could not be read: {}", server.name, f.why);
+    s_failed[server.id] = { f.why, std::chrono::steady_clock::now() };
     done(nullptr, f.why);
 }
 
@@ -156,6 +169,36 @@ void open_editor(const lantern_kit::Server& server, bool is_new, const std::func
         forget(id);
         if (saved) saved(id);
     }));
+}
+}   // namespace
+
+namespace
+{
+// What `l`'s server has of its game `t`.
+Source source_of(const Loaded& l, const library::Title& t)
+{
+    const std::vector<library::Item>& items = l.fetch.catalog.items;
+    Source src;
+    src.server_id = l.server.id;
+    src.server = l.server.name;
+    src.base = t.base >= 0;
+    src.updates = t.updates.size();
+    src.dlcs = t.dlcs.size();
+    const library::Item* newest = t.updates.empty() ? nullptr : &items[t.updates.front()];
+    if (newest) src.newest = newest->version;
+    if (src.base)
+        if (const library::Item& game = items[(size_t)t.base]; !game.sha256.empty()) src.file = std::format("{} {}", game.sha256, game.size);
+    const auto add = [](std::string& to, const std::string& part) { to += (to.empty() ? "" : " · ") + part; };
+    if (src.base) add(src.what, "pulka/game/source_base"_i18n);
+    if (src.updates == 1) add(src.what, aurore::getStr("pulka/game/source_update_one", src.newest));
+    else if (src.updates) add(src.what, aurore::getStr("pulka/game/source_update", src.updates, src.newest));
+    if (src.dlcs == 1) add(src.what, "pulka/game/source_dlc_one"_i18n);
+    else if (src.dlcs) add(src.what, aurore::getStr("pulka/game/source_dlc", src.dlcs));
+    if (src.base) add(src.brief, "pulka/shore/source_game"_i18n);
+    if (newest) add(src.brief, !src.base ? update_text(*newest) : newest->version_name.empty() ? std::format("v{}", src.newest) : newest->version_name);
+    if (src.dlcs) add(src.brief, src.dlcs == 1 ? "pulka/library/dlc_count_one"_i18n : aurore::getStr("pulka/library/dlc_count", src.dlcs));
+    klog::verbose("library", "source {:016X}: base {}, {} update(s), {} add-on(s)", t.id, src.base, src.updates, src.dlcs);
+    return src;
 }
 }   // namespace
 
@@ -173,34 +216,53 @@ std::vector<Source> sources(uint64_t title_id)
             continue;
         }
         const long at = library::title_of(l->titles, title_id);
-        if (at < 0) continue;
-        const library::Title& t = l->titles[(size_t)at];
-        Source src;
-        src.server_id = s.id;
-        src.server = s.name;
-        src.base = t.base >= 0;
-        src.updates = t.updates.size();
-        src.dlcs = t.dlcs.size();
-        if (!t.updates.empty()) src.newest = l->fetch.catalog.items[t.updates.front()].version;
-        std::vector<std::string> parts;
-        if (src.base) parts.push_back("pulka/game/source_base"_i18n);
-        if (src.updates == 1) parts.push_back(aurore::getStr("pulka/game/source_update_one", src.newest));
-        else if (src.updates) parts.push_back(aurore::getStr("pulka/game/source_update", src.updates, src.newest));
-        if (src.dlcs == 1) parts.push_back("pulka/game/source_dlc_one"_i18n);
-        else if (src.dlcs) parts.push_back(aurore::getStr("pulka/game/source_dlc", src.dlcs));
-        for (size_t i = 0; i < parts.size(); i++) src.what += (i ? " · " : "") + parts[i];
-        klog::verbose("library", "sources {:016X}: base {}, {} update(s), {} add-on(s)", title_id, src.base,
-                      src.updates, src.dlcs);
-        out.push_back(std::move(src));
+        if (at >= 0) out.push_back(source_of(*l, l->titles[(size_t)at]));
     }
     klog::debug("library", "sources {:016X}: {} server(s) have it", title_id, out.size());
     return out;
+}
+
+std::vector<Source> sources_of(const std::shared_ptr<const Loaded>& data, size_t index)
+{
+    std::vector<Source> out;
+    if (!data || index >= data->titles.size()) return out;
+    const uint64_t id = data->titles[index].id;
+    if (data->servers.empty()) out.push_back(source_of(*data, data->titles[index]));
+    else if (!id) {
+        // A file nothing names: its server, no more
+        Source src;
+        src.server_id = server_of(*data, index).server.id;
+        src.server = server_of(*data, index).server.name;
+        out.push_back(std::move(src));
+    } else
+        for (const auto& l : data->servers)
+            if (const long at = library::title_of(l->titles, id); at >= 0) out.push_back(source_of(*l, l->titles[(size_t)at]));
+    return out;
+}
+
+bool same_file(const std::vector<Source>& sources)
+{
+    return sources.size() > 1 && !sources.front().file.empty() &&
+           std::ranges::all_of(sources, [&](const Source& s) {
+               const Source& one = sources.front();
+               return s.file == one.file && s.newest == one.newest && s.dlcs == one.dlcs;
+           });
 }
 
 std::string update_text(const library::Item& item)
 {
     return item.version_name.empty() ? aurore::getStr("pulka/library/update", item.version)
                                      : aurore::getStr("pulka/shore/update_named", item.version_name);
+}
+
+std::string games_count(size_t games)
+{
+    return games == 1 ? "pulka/library/shelf_games_one"_i18n : aurore::getStr("pulka/library/shelf_games", games);
+}
+
+std::string games_text(const Loaded& l, size_t games)
+{
+    return aurore::getStr(l.fetch.on_lan ? "pulka/library/has_lan" : "pulka/library/has_wan", games_count(games));
 }
 
 std::string size_text(uint64_t bytes)
@@ -237,6 +299,13 @@ void forget(const std::string& server_id)
     s_loaded.erase(server_id);
     s_joined = {};
     s_declined.erase(server_id);
+    s_failed.erase(server_id);
+}
+
+std::string failed(const std::string& server_id)
+{
+    const auto it = s_failed.find(server_id);
+    return it == s_failed.end() || std::chrono::steady_clock::now() - it->second.at > std::chrono::seconds(FAILED_S) ? "" : it->second.why;
 }
 
 bool loading()
@@ -479,34 +548,75 @@ void show_too_new()
 }
 }   // namespace
 
+namespace
+{
+// Those read, the servers' order.
+std::vector<std::shared_ptr<const Loaded>> every_loaded()
+{
+    std::vector<std::shared_ptr<const Loaded>> of;
+    for (const lantern_kit::Server& s : lantern_kit::load_servers())
+        if (auto l = loaded(s.id)) of.push_back(std::move(l));
+    return of;
+}
+
+std::vector<library::Shelf> shelves_of(const std::vector<std::shared_ptr<const Loaded>>& of)
+{
+    std::vector<library::Shelf> shelves;
+    for (const auto& l : of) shelves.push_back({ &l->fetch.catalog, &l->titles });
+    return shelves;
+}
+
+std::shared_ptr<Loaded> made_of(library::OneShelf made, const std::vector<std::shared_ptr<const Loaded>>& of)
+{
+    auto all = std::make_shared<Loaded>();
+    all->fetch.status = lantern_kit::Status::Ok;
+    all->fetch.catalog = std::move(made.catalog);
+    all->titles = std::move(made.titles);
+    all->servers = of;
+    all->from = std::move(made.from);
+    all->first = std::move(made.first);
+    return all;
+}
+}   // namespace
+
 std::shared_ptr<const Loaded> together()
 {
     Joined now;
-    for (const lantern_kit::Server& s : lantern_kit::load_servers())
-        if (auto l = loaded(s.id)) now.of.push_back(std::move(l));
+    now.of = every_loaded();
     if (now.of.empty()) return nullptr;
     if (now.of.size() == 1) return now.of.front();
     now.installs = sys_capable(SysCap_Installer);
     now.launcher = launcher_declared();
     if (s_joined.all && now.of == s_joined.of && now.installs == s_joined.installs && now.launcher == s_joined.launcher) return s_joined.all;
 
-    std::vector<library::Shelf> shelves;
-    for (const auto& l : now.of) shelves.push_back({ &l->fetch.catalog, &l->titles });
-    library::OneShelf made = library::together(shelves, [&now](const library::Item& it) {
+    library::OneShelf made = library::together(shelves_of(now.of), [&now](const library::Item& it) {
         return it.placed() ? (now.launcher ? 1 : 0) : now.installs ? 2 : 0;
     });
-    auto all = std::make_shared<Loaded>();
-    all->fetch.status = lantern_kit::Status::Ok;
-    all->fetch.catalog = std::move(made.catalog);
-    all->titles = std::move(made.titles);
-    all->servers = now.of;
-    all->from = std::move(made.from);
-    all->first = std::move(made.first);
+    auto all = made_of(std::move(made), now.of);
     klog::info("library", "{} servers' catalogues together: {} item(s), {} game(s)", now.of.size(), all->fetch.catalog.items.size(),
                all->titles.size());
     now.all = std::move(all);
     s_joined = std::move(now);
     return s_joined.all;
+}
+
+std::shared_ptr<const Loaded> apart()
+{
+    auto of = every_loaded();
+    if (of.empty()) return nullptr;
+    if (auto made = s_apart.lock(); made && of == s_apart_of) return made;
+    auto all = made_of(library::apart(shelves_of(of)), of);
+    all->apart = true;
+    klog::info("library", "{} servers' catalogues side by side: {} item(s), {} game(s)", of.size(), all->fetch.catalog.items.size(), all->titles.size());
+    s_apart = all;
+    s_apart_of = std::move(of);
+    return all;
+}
+
+std::pair<std::shared_ptr<const Loaded>, size_t> own_place(const std::shared_ptr<const Loaded>& data, size_t index)
+{
+    if (!data || !data->apart || index >= data->titles.size()) return { data, index };
+    return { data->servers[data->first[index]], library::place_apart(data->first, index) };
 }
 
 const Loaded& server_of(const Loaded& data, size_t index)
@@ -518,6 +628,7 @@ std::vector<std::shared_ptr<const Loaded>> servers_of(const std::shared_ptr<cons
 {
     if (!data || index >= data->titles.size()) return {};
     if (data->servers.empty()) return { data };
+    if (data->apart) return { data->servers[data->first[index]] };
     std::vector<std::shared_ptr<const Loaded>> out;
     const uint64_t                             id = data->titles[index].id;
     for (size_t s = 0; s < data->servers.size(); s++)

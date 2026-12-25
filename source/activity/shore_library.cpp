@@ -28,7 +28,7 @@ using shelf_choice::Order;
 
 namespace
 {
-uint64_t s_game = 0;   // the one last under the focus
+LastGame s_game;   // the one last under the focus
 
 shelf_choice::Library& choice()
 {

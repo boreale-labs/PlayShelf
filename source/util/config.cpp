@@ -116,6 +116,7 @@ void sanitize(Config& c)
     // Any chart's id is kept: one this console cannot show now leaves its place to another one (action/charts_flow).
     if (c.home_chart.size() > MAX_HOME_CHART) c.home_chart.clear();
     one_of(c.library_view, { "grid", "list" }, "grid");
+    if (c.catalogue_servers.empty() || c.catalogue_servers.size() > MAX_SERVER_ID) c.catalogue_servers = "all";
     one_of(c.nup_split, { "auto", "always", "never" }, "auto");
     if (c.ntp_server.size() > MAX_HOST) c.ntp_server.clear();
     {
@@ -261,6 +262,7 @@ static void load_shared()
             if (v.is_string()) c.custom_servers.push_back(v.get<std::string>());
     read_string(j, "home_chart", c.home_chart);
     read_string(j, "library_view", c.library_view);
+    read_string(j, "catalogue_servers", c.catalogue_servers);
     read_bool(j, "support_reminder", c.support_reminder);
     look_extra::read(j, c.look);   // the kit's own: Seasonal decor, Appearance
     read_bool(j, "notices_others", c.notices_others);
@@ -371,6 +373,7 @@ bool snapshot(Snapshot& snap)
     j["custom_servers"]   = s_config.custom_servers;
     j["home_chart"] = s_config.home_chart;
     j["library_view"] = s_config.library_view;
+    j["catalogue_servers"] = s_config.catalogue_servers;
     j["support_reminder"] = s_config.support_reminder;
     look_extra::write(j, s_config.look);
     j["notices_others"]   = s_config.notices_others;

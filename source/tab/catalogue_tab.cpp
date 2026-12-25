@@ -6,6 +6,7 @@
 #include <format>
 #include <iterator>
 #include <map>
+#include <numeric>
 #include <utility>
 
 #include <aurore/cadran/ui/cadran_frame.hpp>
@@ -24,7 +25,6 @@
 #include "lantern_kit/servers.hpp"
 #include "tab/filter_sheet.hpp"
 #include "tab/homebrew_origin.hpp"
-#include "tab/server_menu.hpp"
 #include "tab/shelf_choice.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -50,26 +50,9 @@ CatalogueTab*    s_live = nullptr;   // the one on screen, when there is one
 
 constexpr size_t SHELF_MAX = 12;   // covers a shelf, "See all" after them
 
-bool shelves()
-{
-    return s_order == shelf_choice::SHELVES;
-}
-
-library::Sort sort_of()
-{
-    return shelf_choice::sort_of(s_order);
-}
-
 void choose_section(const std::string& id)
 {
     shelf_choice::catalogue().choose_section(id);
-}
-
-// A filter or an order that needs the games' facts (Nlib API's, gathered
-// as games show): the ones not known yet are asked meanwhile.
-bool needs_facts()
-{
-    return filter_sheet::needs_facts(s_filter) || sort_of() == library::Sort::Publisher || shelves();
 }
 
 // What a cover says under the name: installed (an update to get, in
@@ -103,7 +86,7 @@ bool inside(aurore::View* view, aurore::View* parent)
 }   // namespace
 
 CatalogueTab::CatalogueTab()
-    : TabBase("xml/tab/catalogue.xml", false), list(this)
+    : TabBase("xml/tab/catalogue.xml", false), list(this), servers([this]() { this->refresh(); })
 {
     s_live = this;
     klog::debug("catalogue", "catalogue tab built");
@@ -128,7 +111,7 @@ CatalogueTab::CatalogueTab()
         row->addView(b);
         cadran::kit::fit_button(b);
     };
-    auto saved = ui::guarded(this->alive, [this](const std::string& saved_id) { this->after_saved(saved_id); });
+    auto saved = ui::guarded(this->alive, [this](const std::string& saved_id) { this->servers.saved(saved_id); });
     button("pulka/library/add_server"_i18n, [saved]() { library_flow::add(saved); });
     button("pulka/library/discover"_i18n, [saved]() { library_flow::discover(saved); });
     cadran::kit::wrap(row);
@@ -156,7 +139,7 @@ CatalogueTab::CatalogueTab()
     server_cell->registerClickAction([this](aurore::View*) {
         klog::info("catalogue", "A: {}", s_homebrew ? "where the homebrew is from" : "server menu");
         if (s_homebrew) homebrew_origin::pick(ui::guarded(this->alive, [this]() { this->refresh(); }));
-        else this->server_sheet();
+        else this->servers.open_menu(this->selection.size());
         return true;
     });
     kind_cell->registerClickAction([this](aurore::View*) {
@@ -209,22 +192,16 @@ CatalogueTab::CatalogueTab()
     });
     this->registerAction("pulka/library/search"_i18n, aurore::BUTTON_Y, [this](aurore::View*) {
         klog::info("catalogue", "Y: search");
-        if (this->server() || s_homebrew) this->search();
+        if (!this->servers.all().empty() || s_homebrew) this->search();
         return true;
     });
     this->registerAction("pulka/library/reload"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
         klog::info("catalogue", "X: reload, {}", s_homebrew ? "homebrew" : "games");
         if (s_homebrew) this->homebrew_panel->reload();
-        else if (this->server()) this->load(true);
+        else if (!this->servers.all().empty()) this->servers.again();
         return true;
     });
     cadran::style_button(more);
-}
-
-const lantern_kit::Server* CatalogueTab::server() const
-{
-    if (const lantern_kit::Server* s = lantern_kit::find_server(this->servers, s_server_id)) return s;
-    return this->servers.empty() ? nullptr : &this->servers.front();
 }
 
 CatalogueTab::~CatalogueTab()
@@ -267,25 +244,28 @@ void CatalogueTab::refresh()
 {
     perf::Timed timed("Catalogue refresh");   // the diagnostic report's timings
     download_flow::show_pill();
-    this->servers = lantern_kit::load_servers();
-    const lantern_kit::Server* s = this->server();
-    klog::debug("catalogue", "refresh: {} server(s), one shown {}, {}, sort {}, query {} char(s)", this->servers.size(), s != nullptr,
+    this->servers.refresh();
+    const lantern_kit::Server* one = this->servers.alone();
+    const bool                 some = !this->servers.all().empty();
+    klog::debug("catalogue", "refresh: {} server(s), one shown {}, {}, sort {}, query {} char(s)", this->servers.all().size(), one != nullptr,
                 s_homebrew ? "homebrew" : "games", s_homebrew ? s_horder : s_order, s_query.size());
-    if (s) s_server_id = s->id;
-    ui::set_visible_all({ { empty_box, !s && !s_homebrew }, { server_cell, s || s_homebrew }, { search_cell, s || s_homebrew },
-                          { sort_cell, s || s_homebrew }, { filter_cell, s != nullptr && !s_homebrew }, { homebrew, s_homebrew } });
+    ui::set_visible_all({ { empty_box, !some && !s_homebrew }, { server_cell, some || s_homebrew }, { search_cell, some || s_homebrew },
+                          { sort_cell, some || s_homebrew }, { filter_cell, some && !s_homebrew }, { homebrew, s_homebrew } });
     this->show_charts();
     homebrew_kind::show(kind_cell, s_homebrew);   // the homebrew needs no server
-    if (!s && !s_homebrew) {
+    if (!some && !s_homebrew) {
         klog::debug("catalogue", "no server: empty state shown");
         ui::set_visible_all({ { section_cell, false }, { status, false }, { grid, false }, { more, false } });
         this->shown_data = nullptr;
         return;
     }
-    server_cell->set_value(s_homebrew ? homebrew_origin::text() : s->name);
+    server_cell->set_value(s_homebrew                  ? homebrew_origin::text()
+                           : one                       ? one->name
+                           : this->servers.by_server() ? "pulka/shore/by_server"_i18n
+                                                       : "pulka/shore/every_server"_i18n);
     search_cell->set_value(!s_query.empty() ? s_query : s_homebrew ? "pulka/tabs/homebrew"_i18n : "pulka/library/search_all"_i18n);
     search_cell->set_active(!s_query.empty());
-    sort_cell->set_value(s_homebrew ? shelf_choice::homebrew_order_text(s_horder) : shelf_choice::catalogue_order_text(s_order));
+    sort_cell->set_value(s_homebrew ? shelf_choice::homebrew_order_text(s_horder) : shelf_choice::catalogue_order_text(this->servers.order()));
     const std::string filtered = filter_sheet::summary(s_filter);
     filter_cell->set_value(filtered.empty() ? "pulka/filters/none"_i18n : filtered);
     filter_cell->set_active(!filtered.empty());
@@ -302,8 +282,7 @@ void CatalogueTab::refresh()
     }
     ui::set_visible_all({ { status, true }, { grid, true } });
 
-    this->shown_data = library_flow::loaded(s->id);
-    if (!this->shown_data && this->why_failed.empty()) this->load(false);
+    this->shown_data = this->servers.games();
     this->build_grid(false);
     this->show_status();
     this->list.sync();
@@ -311,60 +290,53 @@ void CatalogueTab::refresh()
 
 void CatalogueTab::show_charts()
 {
-    ui::set_visible(charts_cell, this->server() && !s_homebrew && !charts_flow::lists()->empty());
+    ui::set_visible(charts_cell, !this->servers.all().empty() && !s_homebrew && !charts_flow::lists()->empty());
 }
 
-void CatalogueTab::load(bool again)
+bool CatalogueTab::rows() const
 {
-    const lantern_kit::Server* s = this->server();
-    // A fetch already running (this tab made again meanwhile): told when
-    // it ends, once.
-    if (!s || this->waiting || (again && library_flow::loading())) {
-        klog::debug("catalogue", "load skipped: server {}, waiting {}, another fetch running {}", s != nullptr, this->waiting,
-                    library_flow::loading());
-        return;
-    }
-    klog::debug("catalogue", "load of the catalogue, {}", again ? "forced again" : "first time");
-    if (again) library_flow::forget(s->id);
-    this->why_failed.clear();
-    this->shown_data = nullptr;
-    this->waiting = true;
-    const std::string asked = s->id;
-    library_flow::load(*s, ui::guarded(this->alive, [this, asked](const std::shared_ptr<const library_flow::Loaded>& l, const std::string& why) {
-        this->waiting = false;
-        if (!l) klog::warn("catalogue", "catalogue not loaded: {}", why.empty() ? "not trusted" : why);
-        else klog::debug("catalogue", "catalogue loaded: {} title(s)", l->titles.size());
-        // Another server shown meanwhile: its catalogue read now (this one's
-        // stays for when it comes back).
-        if (asked == s_server_id) this->why_failed = l ? "" : why.empty() ? "pulka/library/not_trusted"_i18n : library_flow::reason_text(why);
-        this->refresh();
-    }));
-    this->show_status();
-    this->build_grid(true);
+    return this->servers.by_server() || this->servers.order() == shelf_choice::SHELVES;
+}
+
+// A filter or an order that needs the games' facts (Nlib API's, gathered
+// as games show): the ones not known yet are asked meanwhile.
+bool CatalogueTab::needs_facts() const
+{
+    const size_t order = this->servers.order();
+    return filter_sheet::needs_facts(s_filter) || shelf_choice::sort_of(order) == library::Sort::Publisher || order == shelf_choice::SHELVES;
 }
 
 void CatalogueTab::show_status()
 {
     if (s_homebrew) return;   // the homebrew view has its own line
-    std::string text;
-    const char* color = "cadran/text3";
-    if (library_flow::loading()) {
-        text = "pulka/library/loading"_i18n;
-    } else if (!this->why_failed.empty()) {
-        text = aurore::getStr("pulka/library/failed", this->why_failed);
-        color = "cadran/coral";
-    } else if (this->shown_data) {
+    std::string       text;
+    const char*       color = "cadran/text3";
+    const std::string why = this->servers.why();
+    const bool        reading = this->servers.reading() || library_flow::loading();
+    if (!this->shown_data) {
+        text = reading ? "pulka/library/loading"_i18n : why;
+        if (!reading) color = "cadran/coral";
+    } else {
+        std::vector<size_t> every(this->shown_data->titles.size());
+        std::iota(every.begin(), every.end(), 0);
+        const size_t                shown_count = this->servers.different(this->selection), games = this->servers.different(every);
         const lantern_app::Fetched& f = this->shown_data->fetch;
-        text = aurore::getStr(f.on_lan ? "pulka/library/count_lan" : "pulka/library/count_wan",
-                            this->selection.size(), this->shown_data->titles.size());
+        text = this->servers.alone() ? aurore::getStr(f.on_lan ? "pulka/library/count_lan" : "pulka/library/count_wan", shown_count, games)
+                                     : aurore::getStr("pulka/library/count_every", shown_count, games);
         if (f.catalog.truncated) text += "\n" + "pulka/library/truncated"_i18n;
-        if (needs_facts()) {
-            size_t known = 0;
-            for (const library::Title& t : this->shown_data->titles)
-                if (t.id && nlib_flow::book().find(t.id)) known++;
-            text += "\n" + aurore::getStr("pulka/filters/known", known, this->shown_data->titles.size());
+        if (this->needs_facts()) {
+            std::vector<size_t> known;
+            for (const size_t i : every)
+                if (const uint64_t title = this->shown_data->titles[i].id; title && nlib_flow::book().find(title)) known.push_back(i);
+            text += "\n" + aurore::getStr("pulka/filters/known", this->servers.different(known), games);
         }
-        if (!f.catalog.motd.empty()) text += "\n" + f.catalog.motd;
+        if (this->servers.alone() && !f.catalog.motd.empty()) text += "\n" + f.catalog.motd;
+        // Each on a row of its own: said there
+        if (!this->servers.by_server()) {
+            if (reading) text += "\n" + "pulka/library/loading"_i18n;
+            if (!why.empty()) text += "\n" + why;
+            if (!why.empty()) color = "cadran/amber";
+        }
     }
     status->setThemeColor("textColor", color);
     ui::set_text(status, text.empty() ? " " : text);
@@ -375,10 +347,11 @@ void CatalogueTab::build_grid(bool force)
     perf::Timed timed("Catalogue grid");   // the diagnostic report's timings
     const auto* data = this->shown_data.get();
     const library::Filter& f = s_filter;
-    const std::string      key = std::format("{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}{}{}", s_query, s_order, s_section, f.genre, f.publisher,
+    // A row a server says what became of each
+    const std::string      key = (this->servers.by_server() ? this->servers.key() : "") + std::format("{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}{}{}", s_query, this->servers.order(), s_section, f.genre, f.publisher,
                                              f.language, f.series, f.studio, f.mode, f.theme, f.players, std::to_underlying(f.state), f.hide_demos);
     // Its sections: a choice only when the server has several.
-    const bool sections = data && data->fetch.catalog.sections.size() > 1;
+    const bool sections = this->servers.sections();
     ui::set_visible(section_cell, sections);
     if (sections) {
         std::string name = "pulka/library/section_all"_i18n;
@@ -415,14 +388,15 @@ void CatalogueTab::build_grid(bool force)
     this->grid_row = nullptr;
     this->built = 0;
     // The covers centred in the tab's room; a shelf scrolls across it all.
-    grid->setPaddingLeft(shelves() ? 0 : (GameTile::room() - (float)GameTile::columns() * GameTile::WIDTH) / 2);
+    grid->setPaddingLeft(this->rows() ? 0 : (GameTile::room() - (float)GameTile::columns() * GameTile::WIDTH) / 2);
     this->selection = this->select();
     this->ask_facts();
-    if (shelves()) this->add_shelves();
+    if (this->servers.by_server()) this->add_servers();
+    else if (this->rows()) this->add_genres();
     else this->add_page();
     this->show_status();
     klog::debug("catalogue", "grid built: {} of {} title(s) selected, {} cover(s) shown, {}, forced {}, {} ms",
-                this->selection.size(), data ? data->titles.size() : 0, this->tiles.size(), shelves() ? "shelves" : "pages", force,
+                this->selection.size(), data ? data->titles.size() : 0, this->tiles.size(), this->rows() ? "shelves" : "pages", force,
                 std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count());
 }
 
@@ -430,8 +404,7 @@ std::vector<size_t> CatalogueTab::select() const
 {
     const auto& data = this->shown_data;
     if (!data) return {};
-    const bool sections = data->fetch.catalog.sections.size() > 1;
-    return library::select_titles(data->titles, s_query, sort_of(), sections ? s_section : "",
+    return library::select_titles(data->titles, s_query, shelf_choice::sort_of(this->servers.order()), this->servers.sections() ? s_section : "",
                                   filter_sheet::selection(s_filter, data, this->built_installed));
 }
 
@@ -440,7 +413,7 @@ void CatalogueTab::ask_facts()
     // The games not known yet, asked a page at a time while a filter or
     // the order needs their facts.
     const auto* data = this->shown_data.get();
-    if (!data || !needs_facts()) return;
+    if (!data || !this->needs_facts()) return;
     std::vector<uint64_t> unknown;
     for (const library::Title& t : data->titles)
         if (t.id && nlib_flow::waiting(t.id) && unknown.size() < PAGE) unknown.push_back(t.id);
@@ -451,7 +424,7 @@ void CatalogueTab::ask_facts()
 void CatalogueTab::facts_came()
 {
     if (!this->shown() || !this->shown_data) return;
-    if (!needs_facts()) return;
+    if (!this->needs_facts()) return;
     // The covers built again only when what they show changed (one may
     // have the focus); the next games asked either way.
     const bool changed = this->select() != this->selection;
@@ -480,7 +453,7 @@ void CatalogueTab::add_page()
     klog::debug("catalogue", "page added: {} of {} cover(s) built, {} per row", this->built, this->selection.size(), per_row);
     // What Nlib API knows of the games just shown, gathered meanwhile (the
     // ones a filter needs are asked instead: build_grid()).
-    if (!needs_facts()) nlib_flow::enrich(shown_ids);
+    if (!this->needs_facts()) nlib_flow::enrich(shown_ids);
 }
 
 TypeToFind::Rows CatalogueTab::find_rows()
@@ -490,13 +463,13 @@ TypeToFind::Rows CatalogueTab::find_rows()
     if (!this->shown_data) return rows;
     // The shelves are all built, a game on each of its genres'; the pages
     // are built up to the game found.
-    const bool all_built = shelves();
+    const bool all_built = this->rows();
     rows.count = (int)(all_built ? this->tile_titles.size() : this->selection.size());
     rows.text = [this, all_built](int i) {
         return this->shown_data->titles[all_built ? this->tile_titles[(size_t)i] : this->selection[(size_t)i]].name;
     };
     rows.view = [this](int i) -> aurore::View* {
-        while ((size_t)i >= this->tiles.size() && this->built < this->selection.size() && !shelves()) this->add_page();
+        while ((size_t)i >= this->tiles.size() && this->built < this->selection.size() && !this->rows()) this->add_page();
         return (size_t)i < this->tiles.size() ? this->tiles[(size_t)i] : nullptr;
     };
     rows.current = focused_in(this->tiles);
@@ -528,7 +501,7 @@ GameTile* CatalogueTab::make_tile(size_t index)
     return tile;
 }
 
-void CatalogueTab::add_shelves()
+void CatalogueTab::add_genres()
 {
     ui::set_visible(more, false);
     const auto* data = this->shown_data.get();
@@ -549,89 +522,135 @@ void CatalogueTab::add_shelves()
         if ((a.first == "Other") != (b.first == "Other")) return b.first == "Other";
         return a.second.size() > b.second.size();
     });
-    if (!unknown.empty()) shelves.emplace_back("", std::move(unknown));
-    for (auto& [genre, games] : shelves) {
-        // Its genre in the display face, how many games in a soft chip.
-        auto* header = new aurore::Box(aurore::Axis::ROW);
-        header->setAlignItems(aurore::AlignItems::CENTER);
-        header->setMarginTop(this->tiles.empty() ? 12 : 28);
-        header->setMarginBottom(4);
-        header->addView(cadran::kit::display(
-            genre.empty() ? "pulka/library/shelf_unknown"_i18n : nlib_flow::genre_name(genre), 24,
-            genre.empty() ? "cadran/text2" : "cadran/text"));
-        auto* count = new aurore::Box(aurore::Axis::ROW);
-        count->setHeight(26);
-        count->setAlignItems(aurore::AlignItems::CENTER);
-        count->setPaddingLeft(10);
-        count->setPaddingRight(10);
-        count->setCornerRadius(13);
-        count->setMarginLeft(12);
-        count->setThemeColor("backgroundColor", genre.empty() ? "cadran/surf2" : "cadran/teal_soft");
-        count->addView(cadran::kit::label(std::to_string(games.size()), 15, genre.empty() ? "cadran/text2" : "cadran/teal"));
-        header->addView(count);
-        grid->addView(header);
-        auto* frame = new aurore::HScrollingFrame();
-        // Its first cover starts under the genre, the tile's own margin left of it.
-        frame->setMarginLeft(-GameTile::COVER_LEFT);
-        frame->setWidth(GameTile::room() + GameTile::COVER_LEFT);
-        frame->setHeight(GameTile::HEIGHT);
-        auto* row = new aurore::Box(aurore::Axis::ROW);
-        frame->addView(row);
-        grid->addView(frame);
-        for (size_t i = 0; i < games.size() && i < SHELF_MAX; i++) row->addView(this->make_tile(games[i]));
-        // The whole genre: the grid, filtered by it.
-        if (games.size() > SHELF_MAX && !genre.empty()) {
-            auto* all = new GameTile();
-            all->set_name("pulka/library/shelf_all"_i18n);
-            all->set_detail(aurore::getStr("pulka/library/shelf_games", games.size()));
-            all->set_detail_color("cadran/teal");
-            const std::string g = genre;
-            // The grid built again once this click is over (it frees this cover).
-            all->registerClickAction([this, g](aurore::View*) {
-                klog::info("catalogue", "A: whole genre \"{}\" opened", g);
-                aurore::sync(ui::guarded(this->alive, [this, g]() {
-                    s_filter.genre = g;
-                    s_order = 0;
-                    this->refresh();
-                }));
-                return true;
-            });
-            row->addView(all);
-        }
+    for (const auto& [genre, games] : shelves)
+        this->add_shelf(nlib_flow::genre_name(genre), std::to_string(games.size()), false, games, [this, g = genre]() {
+            klog::info("catalogue", "A: whole genre \"{}\" opened", g);
+            s_filter.genre = g;
+            s_order = 0;
+            this->refresh();
+        });
+    if (!unknown.empty()) this->add_shelf("pulka/library/shelf_unknown"_i18n, std::to_string(unknown.size()), true, unknown, nullptr);
+}
+
+void CatalogueTab::add_servers()
+{
+    ui::set_visible(more, false);
+    std::map<std::string, std::vector<size_t>> by_server;
+    for (const size_t index : this->selection) by_server[library_flow::server_of(*this->shown_data, index).server.id].push_back(index);
+    // One with no game that passes the filters has no shelf; one that did not answer says so
+    for (const lantern_kit::Server& s : this->servers.all())
+        if (const auto of = by_server.find(s.id); of != by_server.end())
+            this->add_shelf(s.name, library_flow::games_text(*library_flow::loaded(s.id), of->second.size()), false, of->second,
+                            [this, id = s.id]() { this->servers.look_at(id); });
+        else if (const ShelfServers::Unread* unread = this->servers.unread(s.id))
+            this->add_note(s.name, aurore::getStr("pulka/library/failed", unread->text), [this, id = s.id]() { this->servers.again(id); });
+        else if (!library_flow::loaded(s.id)) this->add_note(s.name, "pulka/library/loading"_i18n, nullptr);
+}
+
+// Its name in the display face, how many games in a soft chip.
+aurore::Box* CatalogueTab::add_header(const std::string& name, const std::string& about, bool quiet)
+{
+    auto* header = new aurore::Box(aurore::Axis::ROW);
+    header->setAlignItems(aurore::AlignItems::CENTER);
+    header->setMarginTop(this->grid->getChildren().empty() ? 12 : 28);
+    header->setMarginBottom(4);
+    aurore::Label* title = cadran::kit::display(name, 24, quiet ? "cadran/text2" : "cadran/text");
+    title->setShrink(1);
+    header->addView(title);
+    grid->addView(header);
+    if (about.empty()) return header;
+    auto* count = new aurore::Box(aurore::Axis::ROW);
+    count->setHeight(26);
+    count->setAlignItems(aurore::AlignItems::CENTER);
+    count->setPaddingLeft(10);
+    count->setPaddingRight(10);
+    count->setCornerRadius(13);
+    count->setMarginLeft(12);
+    count->setShrink(0);
+    count->setThemeColor("backgroundColor", quiet ? "cadran/surf2" : "cadran/teal_soft");
+    count->addView(cadran::kit::label(about, 15, quiet ? "cadran/text2" : "cadran/teal"));
+    header->addView(count);
+    return header;
+}
+
+void CatalogueTab::open_all(std::function<void()> change)
+{
+    // The grid built again once this click is over (it frees what was pressed)
+    aurore::sync(ui::guarded(this->alive, std::move(change)));
+}
+
+void CatalogueTab::add_note(const std::string& name, const std::string& note, std::function<void()> again)
+{
+    this->add_header(name, "", false);
+    auto* row = new aurore::Box(aurore::Axis::ROW);
+    row->setAlignItems(aurore::AlignItems::CENTER);
+    row->setMarginTop(8);
+    aurore::Label* label = cadran::kit::label(note, 17, again ? "cadran/amber" : "cadran/text2");
+    label->setSingleLine(false);
+    label->setShrink(1);
+    row->addView(label);
+    if (again) {
+        auto* button = new aurore::Button();
+        button->setText("pulka/downloads/retry"_i18n);
+        cadran::style_button(button);
+        button->setMarginLeft(20);
+        button->registerClickAction([this, again](aurore::View*) {
+            this->open_all(again);
+            return true;
+        });
+        row->addView(button);
+        cadran::kit::fit_button(button);
     }
+    grid->addView(row);
+}
+
+void CatalogueTab::add_shelf(const std::string& name, const std::string& about, bool quiet, const std::vector<size_t>& games, std::function<void()> all)
+{
+    this->add_header(name, about, quiet);
+    auto* frame = new aurore::HScrollingFrame();
+    frame->setScrollingBehavior(aurore::ScrollingBehavior::CENTERED);   // a cover a press
+    // Its first cover starts under the name, the tile's own margin left of it.
+    frame->setMarginLeft(-GameTile::COVER_LEFT);
+    frame->setWidth(GameTile::room() + GameTile::COVER_LEFT);
+    frame->setHeight(GameTile::HEIGHT);
+    auto* row = new aurore::Box(aurore::Axis::ROW);
+    frame->addView(row);
+    grid->addView(frame);
+    std::vector<uint64_t> ids;
+    for (size_t i = 0; i < games.size() && i < SHELF_MAX; i++) {
+        row->addView(this->make_tile(games[i]));
+        if (const uint64_t title = this->shown_data->titles[games[i]].id) ids.push_back(title);
+    }
+    if (!this->needs_facts()) nlib_flow::enrich(ids);
+    if (games.size() <= SHELF_MAX || !all) return;
+    // The whole of it
+    auto* rest = new GameTile();
+    rest->set_name("pulka/library/shelf_all"_i18n);
+    rest->set_detail(library_flow::games_count(games.size()));
+    rest->set_detail_color("cadran/teal");
+    rest->registerClickAction([this, all = std::move(all)](aurore::View*) {
+        this->open_all(all);
+        return true;
+    });
+    row->addView(rest);
 }
 
 void CatalogueTab::open_title(size_t index)
 {
     klog::info("catalogue", "A: title {} opened", index);
-    game_page::open(this->shown_data, index);
-}
-
-void CatalogueTab::server_sheet()
-{
-    server_menu::Menu menu;
-    menu.servers = this->servers;
-    menu.shown = s_server_id;
-    menu.data = this->shown_data;
-    menu.choose = ui::guarded(this->alive, [this](const std::string& server_id) {
-        s_server_id = server_id;
-        this->why_failed.clear();
-        choose_section("");
-        this->refresh();
-    });
-    menu.saved = ui::guarded(this->alive, [this](const std::string& saved_id) { this->after_saved(saved_id); });
-    menu.access_changed = ui::guarded(this->alive, [this](const std::string& server_id, bool signed_in) { this->access_changed(server_id, signed_in); });
-    menu.reload = ui::guarded(this->alive, [this]() { this->load(true); });
-    server_menu::open(std::move(menu));
+    const auto [data, at] = library_flow::own_place(this->shown_data, index);
+    game_page::open(data, at);
 }
 
 void CatalogueTab::pick_sort()
 {
     if (s_homebrew) return homebrew_origin::pick_order(ui::guarded(this->alive, [this]() { this->refresh(); }));
     std::vector<std::string> labels;
-    const size_t orders = s_section.empty() ? shelf_choice::IN_SECTION : shelf_choice::CATALOGUE_ORDERS;
+    const size_t orders = this->servers.sections() && !s_section.empty() ? shelf_choice::CATALOGUE_ORDERS
+                          : this->servers.by_server()                    ? shelf_choice::SHELVES
+                                                                         : shelf_choice::IN_SECTION;
     for (size_t i = 0; i < orders; i++) labels.push_back(shelf_choice::catalogue_order_text(i));
-    ui::pick("pulka/library/sort"_i18n, labels, (int)s_order, ui::guarded(this->alive, [this](int i) {
+    ui::pick("pulka/library/sort"_i18n, labels, (int)std::min(this->servers.order(), orders - 1), ui::guarded(this->alive, [this](int i) {
                  klog::info("catalogue", "sort order {} -> {}", s_order, i);
                  s_order = (size_t)i;
                  this->refresh();
@@ -645,6 +664,9 @@ void CatalogueTab::pick_filter()
     if (data)
         for (const library::Title& t : data->titles)
             if (t.id) games.push_back(t.id);
+    // A row a server: one that two have is there twice
+    std::ranges::sort(games);
+    games.erase(std::ranges::unique(games).begin(), games.end());
     klog::debug("catalogue", "filter sheet over {} game(s)", games.size());
     filter_sheet::open(&s_filter, std::move(games), filter_sheet::States::Catalogue, {},
                        ui::guarded(this->alive, [this]() { this->refresh(); }));
@@ -688,26 +710,6 @@ void CatalogueTab::search()
                         s_query = q;
                         this->refresh();
                     }));
-}
-
-void CatalogueTab::access_changed(const std::string& server_id, bool signed_in)
-{
-    if (server_id != s_server_id) return;
-    klog::info("catalogue", "the server's access changed: {}", signed_in ? "signed in again" : "signed out");
-    // Signed out on purpose: said in place, rather than asked to sign in.
-    this->why_failed = signed_in ? "" : "pulka/pairing/not_paired"_i18n;
-    this->refresh();
-}
-
-void CatalogueTab::after_saved(const std::string& saved_id)
-{
-    // Saved: shown (and read again, its catalogue forgotten); deleted: the
-    // first one left.
-    klog::info("catalogue", "server saved or removed: {}", saved_id.empty() ? "removed" : "saved");
-    s_server_id = saved_id;
-    this->why_failed.clear();
-    choose_section("");
-    this->refresh();
 }
 
 aurore::View* CatalogueTab::create()

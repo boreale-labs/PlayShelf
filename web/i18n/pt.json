@@ -280,7 +280,9 @@
       "label": "Servidores de jogos",
       "options": {
         "": "Um",
-        "2": "Dois, cada um com a sua parte de alguns jogos"
+        "2": "Dois, cada um com a sua parte de alguns jogos",
+        "slow": "Dois, o segundo é lento",
+        "down": "Dois, o segundo não responde"
       }
     },
     "messages": {

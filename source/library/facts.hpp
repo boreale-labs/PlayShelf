@@ -46,6 +46,8 @@ class FactsBook
     const Facts* find(uint64_t base_id) const;
     // Kept (in place of what was known of it), its genres by genre_words(); false when the book is full.
     bool put(uint64_t base_id, Facts facts);
+    // What the book does not say of it, field by field: what it says stays. True when something was added.
+    bool fill(uint64_t base_id, Facts facts);
     size_t size() const { return this->games.size(); }
     // The games of `older` this book does not know yet, kept (as room allows).
     void add_missing(const FactsBook& older);

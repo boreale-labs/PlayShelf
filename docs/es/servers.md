@@ -18,6 +18,16 @@ Pulka nunca envía a un servidor el número de serie de la consola, y no dice na
 
 **Buscar en esta red** envía una solicitud de descubrimiento por la red de la consola (puerto UDP 47115) y enumera los servidores Lantern que responden, para añadir uno con su dirección ya rellenada.
 
+## Varios servidores
+
+Con dos servidores o más, la píldora **Servidor** del *Catálogo* dice también qué se muestra, y Pulka conserva esa elección de un inicio a otro:
+
+- **Todos los servidores**: un solo catálogo para todos. Un juego que tienen varios servidores aparece una vez, con las actualizaciones y los DLC de cada uno, y cada paquete viene de un servidor que lo tiene. El panel junto a las carátulas nombra los servidores que tienen el juego y lo que tiene cada uno, y dice cuándo es exactamente el mismo archivo.
+- **Por servidor**: una fila de carátulas por servidor, con cuántos juegos tiene y si se llegó a él en esta red o por Internet. **Ver todo**, al final de una fila, muestra solo ese servidor.
+- **Un solo servidor**, por su nombre: solo sus juegos, con sus secciones, sus mensajes y sus servicios.
+
+El nombre, la imagen, la descripción y la nota de un juego vienen del primer servidor que los tiene, y los siguientes completan lo que falta. **Orden de los servidores**, en *Conexiones*, cambia ese orden; no decide de dónde se descarga un juego. Un servidor que no responde no bloquea nada: los juegos de los demás están ahí, y la píldora, o su fila, dice por qué faltan los suyos y permite reintentarlo. **Peticiones** se dirige al servidor que elijas, y Pulka te dice antes si otro de tus servidores ya tiene el juego. Ningún servidor se entera de que tienes otro, y cada uno recibe solo su propio acceso.
+
 ## Emparejamiento
 
 Un servidor deja entrar a una consola cuando una persona lo ha aceptado en el lado del servidor:
