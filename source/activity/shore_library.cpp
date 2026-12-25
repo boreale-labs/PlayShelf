@@ -12,6 +12,7 @@
 #include "action/library_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/safe_sheet.hpp"
+#include "activity/camp_activity.hpp"
 #include "activity/search_activity.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/titles.hpp"
@@ -292,6 +293,7 @@ void ShoreLibrary::open_menu()
             ui::save_config();
             this->refresh();
         }), as_lines() ? "gamepad" : "list");
+    else if (auto camp = CampActivity::choice()) choices.push_back(std::move(*camp));
     choices.emplace_back("pulka/export/button"_i18n, ui::guarded(this->alive, [this]() {
         if (choice().homebrew) export_lists::homebrew();
         else this->export_games();

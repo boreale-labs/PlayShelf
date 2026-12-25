@@ -1,4 +1,4 @@
-<!-- translated from docs/homebrew-sources.md, sha256 a8e7bf0a71e6 -->
+<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
 # Fonti di homebrew
 
 Una fonte è un elenco di homebrew che qualcuno pubblica su un sito. Pulka legge [Bivouac](https://boreale-labs.github.io/Bivouac/) dal primo avvio: l'indice del progetto Boréale, che apre ogni file elencato e dice che cosa ha trovato. Puoi aggiungere altre fonti nello stesso formato. Non serve alcun server di libreria.
@@ -30,6 +30,15 @@ Il file viene dalla pagina del suo autore. Pulka confronta dimensione e SHA-256 
 - **Non più nella sua fonte**: resta sulla scheda SD e funziona ancora, senza aggiornamenti.
 - **Installato a mano**: Pulka riconosce il file esatto di una fonte e può **seguirne gli aggiornamenti**. Se coincide solo il nome, chiede prima di sostituire qualcosa.
 - **Non più mantenuto**: la scheda mette in alto i sostituti, il meglio valutato per primo.
+
+## Il tuo accampamento, tra il telefono e la console
+
+«Il mio accampamento» è l'elenco degli homebrew che tieni sul sito di Bivouac. Nel menu degli homebrew, **Il mio accampamento Bivouac** lo passa nei due sensi con un codice QR.
+
+- **Invia al telefono**: il codice contiene gli homebrew installati qui che Bivouac conosce. Scansionalo e Bivouac li apre sul telefono. Oltre una novantina di homebrew, il codice contiene i primi e lo schermo lo dice.
+- **Ricevi dal telefono**: scansiona il codice, poi conferma sul telefono, che deve essere sulla stessa rete locale. La console mostra allora ciò che è arrivato, con i rischi di ciascuno. Niente è spuntato: scegli tu, poi arrivano le stesse domande di ogni installazione; un rischio di brick si conferma due volte.
+
+Per ricevere, Pulka ascolta sulla rete locale solo finché quella schermata è aperta, cinque minuti al massimo, per un solo accampamento e con un codice casuale ogni volta. Ne prende solo un elenco di nomi. Quella connessione non è cifrata: qualcuno sulla stessa rete potrebbe leggere quei nomi.
 
 ## Aggiungere una fonte
 

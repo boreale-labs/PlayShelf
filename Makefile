@@ -275,6 +275,12 @@ open_source_LIBS := -lz
 homebrew_sources_SRC  := source/homebrew/sources.cpp source/homebrew/open_source.cpp source/library/catalog.cpp source/library/facts.cpp source/saves/archive.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_sources/test.cpp
 homebrew_sources_LIBS := -lz
 
+# Bivouac's camp between a phone and the console: its links, the request read, then the listener over loopback.
+camp_SRC  := source/homebrew/camp.cpp $(filter-out tests/%,$(open_source_SRC)) tests/camp/test.cpp
+camp_LIBS := -lz
+camp_server_SRC  := source/homebrew/camp_server.cpp $(filter-out tests/%,$(camp_SRC)) tests/camp_server/test.cpp
+camp_server_LIBS := -lz -lpthread
+
 # Which console a homebrew was built for (Switch 1 or Switch 2), and what may go where.
 homebrew_console_SRC := source/homebrew/console_check.cpp tests/homebrew_console/test.cpp
 
@@ -647,6 +653,8 @@ install_ivfc_FUZZ       := $(filter-out tests/%,$(ivfc_SRC)) tests/fuzz/install_
 install_recompress_FUZZ := $(filter-out tests/%,$(recompress_SRC)) tests/fuzz/install_recompress/fuzz.cpp
 save_archive_FUZZ      := source/saves/archive.cpp tests/fuzz/save_archive/fuzz.cpp
 save_archive_FUZZ_LIBS := -lz
+camp_FUZZ              := $(filter-out tests/%,$(camp_SRC)) tests/fuzz/camp/fuzz.cpp
+camp_FUZZ_LIBS         := -lz
 open_source_FUZZ       := $(filter-out tests/%,$(open_source_SRC)) tests/fuzz/open_source/fuzz.cpp
 open_source_FUZZ_LIBS  := -lz
 titledb_FUZZ           := $(filter-out tests/%,$(titledb_SRC)) tests/fuzz/titledb/fuzz.cpp

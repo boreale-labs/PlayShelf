@@ -45,12 +45,6 @@ std::string https_at(const json& j, const char* key)
     return url.starts_with("https://") && url.size() <= 2048 ? url : std::string();
 }
 
-bool is_id(const std::string& s)
-{
-    return !s.empty() && s.size() <= MAX_ID && s.front() != '-' && s.back() != '-' &&
-           std::ranges::all_of(s, [](unsigned char c) { return std::islower(c) || std::isdigit(c) || c == '-'; });
-}
-
 std::string digest_at(const json& j, const char* key)
 {
     std::string s = string_at(j, key);
@@ -175,6 +169,12 @@ int weight(Risk risk)
     }
 }
 }   // namespace
+
+bool is_id(const std::string& s)
+{
+    return !s.empty() && s.size() <= MAX_ID && s.front() != '-' && s.back() != '-' &&
+           std::ranges::all_of(s, [](unsigned char c) { return std::islower(c) || std::isdigit(c) || c == '-'; });
+}
 
 const List* Source::list_of(const std::string& console) const
 {

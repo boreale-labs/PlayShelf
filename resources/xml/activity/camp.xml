@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Bivouac's camp, to a phone or from one. Built by
+     source/activity/camp_activity.cpp. -->
+
+<aurore:AppletFrame
+    iconInterpolation="linear">
+
+    <ScrollView
+        title="@i18n/pulka/camp/title"
+        icon="@res/img/app_icon.png"
+        width="auto"
+        height="auto"
+        axis="column"
+        alignItems="stretch"
+        grow="1.0">
+
+        <aurore:Box
+            id="camp_root"
+            width="auto"
+            height="auto"
+            axis="column"
+            alignItems="stretch"/>
+
+    </ScrollView>
+
+</aurore:AppletFrame>

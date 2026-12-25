@@ -1,6 +1,6 @@
 // core/net_link — how the console is connected now: nifm on the Switch, PULKA_SIM_LINK on the desktop
 // (sim/sim_net_link.cpp). It says nothing of the band, the channel or the speed of the link, nor of what a
-// network adapter can do: the console does not tell.
+// network adapter can do: the console does not tell. And its address, for a phone beside it.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -20,6 +20,9 @@ typedef struct {
 
 // From any thread; one call to the system.
 void core_net_link_read(CoreNetLink *out);
+
+// This console's IPv4 address on its network, "192.168.1.20"; false, and "", when it has none.
+bool core_net_link_address(char out[16]);
 
 #ifdef __cplusplus
 }

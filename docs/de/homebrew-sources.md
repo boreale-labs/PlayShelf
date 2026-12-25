@@ -1,4 +1,4 @@
-<!-- translated from docs/homebrew-sources.md, sha256 a8e7bf0a71e6 -->
+<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
 # Homebrew-Quellen
 
 Eine Quelle ist eine Liste von Homebrew, die jemand auf einer Website veröffentlicht. Pulka liest [Bivouac](https://boreale-labs.github.io/Bivouac/) vom ersten Start an: den Index des Boréale-Projekts, der jede gelistete Datei öffnet und sagt, was er darin gefunden hat. Sie können weitere Quellen im selben Format hinzufügen. Ein Bibliotheksserver ist dafür nicht nötig.
@@ -30,6 +30,15 @@ Die Datei kommt von der Seite ihres Autors. Pulka vergleicht Größe und SHA-256
 - **Nicht mehr in seiner Quelle**: Es bleibt auf der SD-Karte und läuft weiter, ohne Updates.
 - **Von Hand installiert**: Pulka erkennt genau die Datei einer Quelle und kann ihre **Updates verfolgen**. Stimmt nur der Name, fragt es, bevor es etwas ersetzt.
 - **Nicht mehr gepflegt**: Die Seite zeigt oben den Ersatz, den bestbewerteten zuerst.
+
+## Ihr Camp, zwischen Smartphone und Konsole
+
+„Mein Camp“ ist die Liste der Homebrew, die Sie auf der Website von Bivouac behalten. Im Menü der Homebrew überträgt **Mein Bivouac-Camp** sie per QR-Code in beide Richtungen.
+
+- **An das Smartphone senden**: Der Code enthält die hier installierte Homebrew, die Bivouac führt. Scannen Sie ihn, und Bivouac öffnet sie auf dem Smartphone. Ab etwa neunzig Homebrew enthält der Code nur die ersten, und der Bildschirm sagt es.
+- **Vom Smartphone empfangen**: Scannen Sie den Code und bestätigen Sie auf dem Smartphone. Es muss im selben lokalen Netzwerk sein. Die Konsole zeigt dann, was angekommen ist, mit den Risiken jeder Homebrew. Nichts ist angehakt: Sie wählen, dann folgen dieselben Fragen wie bei jeder Installation; ein Brick-Risiko wird zweimal bestätigt.
+
+Zum Empfangen lauscht Pulka im lokalen Netzwerk nur, solange dieser Bildschirm offen ist, höchstens fünf Minuten, für ein einziges Camp und mit einem jedes Mal zufälligen Code. Es übernimmt daraus nur eine Liste von Namen. Diese Verbindung ist nicht verschlüsselt: Jemand im selben Netzwerk könnte diese Namen lesen.
 
 ## Eine Quelle hinzufügen
 

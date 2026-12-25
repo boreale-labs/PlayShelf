@@ -21,6 +21,7 @@
 #include "action/safe_sheet.hpp"
 #include "action/services_flow.hpp"
 #include "action/titledb_flow.hpp"
+#include "activity/camp_activity.hpp"
 #include "activity/game_activity.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/titles.hpp"
@@ -506,6 +507,8 @@ void LibraryTab::show_menu()
         const bool list = config::get().library_view == "list";
         choices.emplace_back(list ? "pulka/installed/as_grid"_i18n : "pulka/installed/as_list"_i18n,
                              ui::guarded(this->alive, [this]() { this->change_view(); }), list ? "gamepad" : "list");
+    } else if (auto camp = CampActivity::choice()) {
+        choices.push_back(std::move(*camp));
     }
     choices.emplace_back("pulka/export/button"_i18n, ui::guarded(this->alive, [this]() { this->export_list(); }), "download");
     safe_sheet::open(s_homebrew ? "pulka/tabs/homebrew"_i18n : "pulka/tabs/library"_i18n, choices);
