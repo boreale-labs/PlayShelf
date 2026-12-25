@@ -365,6 +365,8 @@
         "message_no_homebrew": "Este homebrew não está na lista do servidor.",
         "messages_again": "Inicie sessão de novo em {} para ler as mensagens",
         "messages_again_detail": "Esta consola ainda não pode ler nem escrever mensagens no servidor. Tudo o resto funciona como antes, mesmo que não o faça.",
+        "sent_again": "Volte a iniciar sessão em {} para receber os jogos enviados",
+        "sent_again_detail": "Esta consola ainda não pode receber os jogos que envia a partir do servidor. Tudo o resto funciona como antes, mesmo que não o faça.",
         "backups_again": "Inicie sessão de novo em {} para guardar lá cópias do Pulka",
         "backups_again_detail": "Este servidor pode guardar cópias encriptadas das suas definições e da sua lista de desejos. Esta consola iniciou sessão antes de o Pulka pedir essa permissão: basta iniciar sessão de novo uma vez. Tudo o resto funciona como antes, mesmo que não o faça.",
         "storage": "O cartão SD está quase cheio",
@@ -1102,6 +1104,33 @@
             "on_server": "Num servidor"
         }
     },
+    "sent": {
+        "title": "Jogos enviados para aqui",
+        "home": "Enviados para si",
+        "from": "Enviado de {}",
+        "see": "Vê-los",
+        "notice_one": "Foi enviado um jogo para esta consola em {}",
+        "notice": "Foram enviados {} jogos para esta consola em {}",
+        "arrived_one": "{} foi enviado para aqui de {}",
+        "arrived": "Foram enviados {} jogos para esta consola",
+        "out_space": "{} não foi aceite: não há espaço no cartão SD",
+        "out_gone": "{} não foi aceite: o servidor já não o tem",
+        "out_system": "{} não foi aceite: precisa de um sistema mais recente",
+        "accept": "Quando é enviado um jogo",
+        "accept_ask": "Perguntar-me primeiro",
+        "accept_auto": "Transferi-lo logo",
+        "accept_none": "Não aceitar nenhum",
+        "accept_about": "O que esta consola faz com um jogo enviado de {}. O servidor fica a saber o que acontece a cada um: visto, em transferência, instalado, recusado ou falhado.",
+        "accept_capped": "Esta conta tem um limite de idade: esta consola pergunta sempre primeiro.",
+        "chosen": "Escolhido",
+        "take": "Transferir",
+        "refuse": "Não, obrigado",
+        "downloads": "Ver as transferências",
+        "reading": "A ler o servidor…",
+        "none": "Nenhum jogo espera a sua resposta.",
+        "no_room_tell": "Recusá-lo",
+        "no_room_detail": "O servidor fica a saber que não há espaço"
+    },
     "shore": {
         "all": "Menu",
         "discover": "Descobrir",
@@ -1221,6 +1250,11 @@
         },
         "backups": {
             "what": "Encriptada nesta consola antes de sair: o servidor não a consegue ler. Depois de aceitar, o Pulka envia no máximo uma por dia, quando algo mudou. Nunca inclui os seus servidores nem os respetivos acessos."
+        },
+        "sent": {
+            "what": "Na página do seu servidor ou noutro dos seus dispositivos, envia um jogo para esta consola. Ela mostra-lhe o jogo, quem o enviou e o tamanho, e decide. Verifica quando o Pulka abre, quando a consola acorda e a cada poucos minutos.",
+            "advice": "Transferi-lo logo serve para uma consola que só o próprio usa: os jogos já lá estão quando se senta para jogar.",
+            "limits": "Nunca com um jogo aberto, nunca sem espaço, e nada é eliminado para o arranjar. O servidor fica a saber o que acontece a cada jogo enviado."
         }
     }
 }

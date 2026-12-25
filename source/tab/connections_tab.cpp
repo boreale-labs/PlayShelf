@@ -9,6 +9,7 @@
 #include "action/component_flow.hpp"
 #include "action/download_flow.hpp"
 #include "action/registry.hpp"
+#include "action/sent_games_flow.hpp"
 #include "action/server_backup_flow.hpp"
 #include "action/server_sharing_flow.hpp"
 #include "action/settings_facts.hpp"
@@ -132,6 +133,11 @@ Lines ConnectionsTab::menu()
     });
     Line backup = this->service("pf_backups", "lock", "pulka/backup/title"_i18n, this->backups, []() { server_backup_flow::choose(); });
     backup.help = "pulka/help/backups";
+    Line games = this->service("pf_sent", "download", "pulka/sent/title"_i18n, this->sent, []() {
+        klog::info("prefs", "A: games sent to this console");
+        sent_games_flow::choose();
+    });
+    games.help = "pulka/help/sent";
     const Line home = prefs_screens::section({ .id = "cn_home", .icon = "home", .title = "pulka/connections/home_assistant"_i18n, .lines = home_assistant,
                                                .says = broker_text });
     // The Boréale agent: boreale-kit's Components screen (its versions, which ones go with this Pulka).
@@ -143,7 +149,7 @@ Lines ConnectionsTab::menu()
         return settings_lines::summary(names);
     }, [this]() { open_homebrews(this->others); });
     homebrews.applies = [this]() { return !this->others.empty(); };
-    return { account, shared, backup, console_exchange::line(), game_info_screens::line(), home, parts, homebrews };
+    return { account, games, shared, backup, console_exchange::line(), game_info_screens::line(), home, parts, homebrews };
 }
 
 // What the lines say, from the SD card.
@@ -161,6 +167,9 @@ void ConnectionsTab::read()
     const auto    keeps = server_backup_flow::offering();
     const int64_t last  = server_backup_flow::last();
     this->backups = told(keeps, std::ranges::any_of(keeps, server_backup_flow::again), last ? server_card::ago(last) : "");
+
+    const auto sends = sent_games_flow::offering();
+    this->sent = told(sends, std::ranges::any_of(sends, sent_games_flow::again), sends.size() == 1 ? sent_games_flow::accept_text(sends.front()) : "");
 
     // The components with something to do, else those installed.
     std::vector<std::string> news, installed;

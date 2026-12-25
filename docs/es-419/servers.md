@@ -56,6 +56,18 @@ Cuando quienes administran el servidor preguntan qué hay en tu consola, una sol
 
 Después, Pulka lo envía una vez al día como máximo, y tras un cambio; nunca por sí solo mientras hay un juego abierto. **Compartir con el servidor** (*Conexiones*, o el botón **Servidor** del *Catálogo*) muestra lo que está activado y detiene una cosa o todo: lo que apagas se borra del servidor. Cerrar sesión, eliminar el servidor o cambiar su dirección también borra todo ahí, y conserva tus respaldos cifrados. Si en ese momento no se puede contactar al servidor, Pulka lo dice: quita esta consola de tu cuenta ahí, y lo que compartía se va con ella.
 
+## Juegos enviados a esta consola
+
+Desde tu cuenta en el servidor, o desde otra aplicación que tenga permiso, puedes enviar un juego a esta consola en lugar de buscarlo aquí. **Juegos enviados aquí**, que se abre desde la campana, la primera lista de *Inicio* o *Conexiones*, muestra lo que llegó: cada juego con su portada, quién lo envió, su tamaño con sus actualizaciones y contenidos adicionales, y el espacio que queda en la tarjeta SD.
+
+- **Descargar** lo añade a las *Descargas*, como cualquier juego del *Catálogo*.
+- **No, gracias** lo rechaza: sale de la lista.
+- Si no hay espacio suficiente, el juego dice cuánto falta: libera espacio o recházalo.
+
+**Cuando se envía un juego** (debajo de los juegos, o el botón **Servidor** del *Catálogo*) se elige servidor por servidor, solo para esta consola: **Preguntarme antes**, como al principio; **Descargarlo de inmediato**, salvo un juego que necesite tu respuesta, por ejemplo uno hecho para un sistema más reciente; o **No aceptar ninguno**, que también rechaza los que esperan. Con un límite de edad en la cuenta, Pulka siempre pregunta antes.
+
+Pulka mira al iniciar y luego cada cinco minutos mientras está abierto. El servidor sabe qué pasa con cada juego enviado, y nada más: visto, descargándose, instalado, rechazado, o fallido y por qué. Una respuesta dada cuando el servidor no responde se guarda en la tarjeta SD y se comunica más tarde; una descarga interrumpida sigue donde se quedó. Una consola que inició sesión antes de que Pulka pudiera recibir juegos la inicia de nuevo una sola vez: la campana lo propone.
+
 ## Lo que ofrece un servidor
 
 El catálogo son las secciones del servidor y sus juegos, con sus tamaños y versiones, y su mensaje del día. Cuando el servidor guarda fichas de títulos, Pulka pide las de los primeros 300 juegos: su editor, su fecha, sus géneros y su ícono completan lo que Nlib API no conoce (un juego del que no tiene página, o sin red), y el ícono aparece en *Descargas*. La página del juego usa además la imagen ancha de la ficha como banner, su texto corto como introducción (el de Nlib API lo sustituye cuando lo tiene), sus clasificaciones por edad y, cuando el servidor lo indica, el nombre de la versión junto a su número y el espacio que ocupa el juego una vez instalado. Un servidor ofrece más o menos que eso, y Pulka muestra lo que ofrece. Una vez leído su catálogo, su píldora **Servidor** en el *Catálogo* tiene hasta tres líneas más, y la ficha de un juego hasta dos (en el *Catálogo*, y en la *Biblioteca* para un juego de ese servidor):

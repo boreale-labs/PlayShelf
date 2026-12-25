@@ -65,6 +65,8 @@
   "more_title": "雪橇上還有這些",
   "more_homebrew": "你的自製軟體",
   "more_homebrew_text": "伺服器上的自製軟體也能像遊戲一樣安裝和更新。",
+  "more_sent": "從手機傳送的遊戲",
+  "more_sent_text": "在伺服器的頁面上選一款：它會在主機上等待，下載前先詢問你。",
   "more_messages": "來自伺服器的訊息",
   "more_messages_text": "伺服器管理者可以傳送附圖片和按鈕的訊息給你。",
   "more_ha": "Home Assistant",

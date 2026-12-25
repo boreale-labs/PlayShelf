@@ -55,6 +55,18 @@ When the people who run the server ask what your console has, one screen says it
 
 Then Pulka sends it once a day at most, and after a change; never by itself while a game is open. **Sharing with the server** (*Connections*, or the *Catalogue*'s **Server** pill) shows what is on, and stops one thing or all of it: what you turn off is erased from the server. Signing out, deleting the server or changing its address erases all of it there too, and keeps your encrypted backups. When the server cannot be reached then, Pulka says so: remove this console from your account there, and what it shared goes with it.
 
+## Games sent to this console
+
+From your account on the server, or from another app that is allowed to, you can send a game to this console instead of looking for it here. **Games sent here**, which opens from the bell, from the first list of *Home* or from *Connections*, shows what arrived: each game with its cover, who sent it, its size with its updates and add-ons, and the room left on the SD card.
+
+- **Download** adds it to the *Downloads*, like any game of the *Catalogue*.
+- **No thanks** refuses it: it leaves the list.
+- Without enough room, the game says how much is missing: make some, or refuse it.
+
+**When a game is sent here** (below the games, or the *Catalogue*'s **Server** pill) is chosen server by server, for this console alone: **Ask me first**, as it is from the start; **Download it at once**, but for a game that needs your answer, one made for a newer system say; or **Take none**, which also refuses the ones that wait. With an age limit on the account, Pulka always asks first.
+
+Pulka looks when it starts, then every five minutes while it is open. The server learns what becomes of each game sent, and nothing else: seen, downloading, installed, refused, or failed and why. An answer given while the server cannot be reached is kept on the SD card and told later; a download cut short goes on from where it stopped. A console that signed in before Pulka could receive games signs in again once: the bell offers it.
+
 ## What a server offers
 
 The catalogue is the server's sections and its games, with their sizes and versions, and its message of the day. When the server keeps title sheets, Pulka asks for those of the first 300 games: their publisher, date, genres and icon fill what Nlib API does not know (a game it has no page for, or no network), and the icon shows in *Downloads*. The game's page also uses the sheet's wide picture as its banner, its short text as its introduction (Nlib API's replaces it when it has one), its age ratings and, when the server says so, the version's name next to its number and the room the game takes once installed. A server offers more or less than that, and Pulka shows what it offers. Once its catalogue is read, its **Server** pill in the *Catalogue* has up to three more lines, and a game's sheet up to two (in the *Catalogue*, and in the *Library* for a game of that server):

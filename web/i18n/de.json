@@ -259,6 +259,15 @@
     "rankings": {
       "label": "Eigene Ranglisten des Demoservers"
     },
+    "sent": {
+      "label": "Vom Demo-Server an die Konsole gesendete Spiele",
+      "options": {
+        "": "Keine",
+        "on": "Drei zum Beantworten",
+        "child": "Drei, Konto mit Altersgrenze",
+        "old": "Angemeldet, bevor es sie gab"
+      }
+    },
     "servers": {
       "label": "Bibliotheksserver",
       "options": {

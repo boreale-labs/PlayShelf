@@ -365,6 +365,8 @@
         "message_no_homebrew": "This homebrew is not on the server's list.",
         "messages_again": "Sign in to {} again to read its messages",
         "messages_again_detail": "This console may not read or write messages on the server yet. Everything else works as before, even if you do not.",
+        "sent_again": "Sign in to {} again to receive games sent here",
+        "sent_again_detail": "This console may not receive the games you send from the server yet. Everything else works as before, even if you do not.",
         "backups_again": "Sign in to {} again to back up Pulka there",
         "backups_again_detail": "This server can keep encrypted backups of your settings and your wishlist. This console signed in before Pulka asked for that right: signing in again once is enough. Everything else works as before, even if you do not.",
         "storage": "The SD card is nearly full",
@@ -1102,6 +1104,33 @@
             "on_server": "On a server"
         }
     },
+    "sent": {
+        "title": "Games sent here",
+        "home": "Sent to you",
+        "from": "Sent from {}",
+        "see": "See them",
+        "notice_one": "A game was sent to this console from {}",
+        "notice": "{} games were sent to this console from {}",
+        "arrived_one": "{} was sent here from {}",
+        "arrived": "{} games were sent to this console",
+        "out_space": "{} was not taken: no room for it on the SD card",
+        "out_gone": "{} was not taken: its server no longer has it",
+        "out_system": "{} was not taken: it needs a newer system",
+        "accept": "When a game is sent here",
+        "accept_ask": "Ask me first",
+        "accept_auto": "Download it at once",
+        "accept_none": "Take none",
+        "accept_about": "What this console does with a game sent from {}. The server learns what becomes of each one: seen, downloading, installed, refused or failed.",
+        "accept_capped": "This account has an age limit: this console always asks first.",
+        "chosen": "Chosen",
+        "take": "Download",
+        "refuse": "No thanks",
+        "downloads": "See the downloads",
+        "reading": "Its server is being read…",
+        "none": "No game is waiting for your answer.",
+        "no_room_tell": "Refuse it",
+        "no_room_detail": "The server learns there is no room"
+    },
     "shore": {
         "all": "Menu",
         "discover": "Discover",
@@ -1221,6 +1250,11 @@
         },
         "backups": {
             "what": "Encrypted on this console before it leaves: the server cannot read it. Once you agree, Pulka sends one a day at most, when something changed. Never in it: your servers and their accesses."
+        },
+        "sent": {
+            "what": "From the page of your server or another of your devices, you send a game to this console. It shows you the game, who sent it and its size, and you decide. It looks when Pulka opens, when the console wakes and every few minutes.",
+            "advice": "Download it at once suits a console that you alone use: the games are there when you sit down to play.",
+            "limits": "Never while a game is open, never without the room, and nothing is deleted to make some. The server learns what becomes of each game sent."
         }
     }
 }

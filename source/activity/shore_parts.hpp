@@ -113,4 +113,18 @@ class Cover : public aurore::Box
     std::shared_ptr<int> asked = std::make_shared<int>(0);
 };
 
+// The SD card: what is on it, then what would come.
+class RoomBar : public aurore::View
+{
+  public:
+    RoomBar();
+    // Shares of the card, 0 to 1.
+    void set(float is_used, float would_come);
+    void draw(NVGcontext* vg, float x, float y, float width, float height, aurore::Style style, aurore::FrameContext* ctx) override;
+
+  private:
+    float used = 0, comes = 0;
+    bool  over = false;
+};
+
 }   // namespace shore_parts

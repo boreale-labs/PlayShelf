@@ -365,6 +365,8 @@
         "message_no_homebrew": "Questo homebrew non è nell'elenco del server.",
         "messages_again": "Accedi di nuovo a {} per leggere i messaggi",
         "messages_again_detail": "Questa console non può ancora leggere né scrivere messaggi sul server. Tutto il resto funziona come prima, anche se non lo fai.",
+        "sent_again": "Accedi di nuovo a {} per ricevere i giochi inviati",
+        "sent_again_detail": "Questa console non può ancora ricevere i giochi che invii dal server. Tutto il resto funziona come prima, anche se non lo fai.",
         "backups_again": "Accedi di nuovo a {} per salvarvi i backup di Pulka",
         "backups_again_detail": "Questo server può conservare backup cifrati delle tue impostazioni e della tua lista dei desideri. Questa console ha effettuato l'accesso prima che Pulka chiedesse questo permesso: basta accedere di nuovo una volta. Tutto il resto funziona come prima, anche se non lo fai.",
         "storage": "La scheda SD è quasi piena",
@@ -1102,6 +1104,33 @@
             "on_server": "Su un server"
         }
     },
+    "sent": {
+        "title": "Giochi inviati qui",
+        "home": "Inviati per te",
+        "from": "Inviato da {}",
+        "see": "Vedili",
+        "notice_one": "Un gioco è stato inviato a questa console su {}",
+        "notice": "{} giochi sono stati inviati a questa console su {}",
+        "arrived_one": "{} è stato inviato qui da {}",
+        "arrived": "{} giochi sono stati inviati a questa console",
+        "out_space": "{} non è stato accettato: non c'è spazio sulla scheda SD",
+        "out_gone": "{} non è stato accettato: il suo server non lo ha più",
+        "out_system": "{} non è stato accettato: richiede un sistema più recente",
+        "accept": "Quando viene inviato un gioco",
+        "accept_ask": "Chiedimi prima",
+        "accept_auto": "Scaricalo subito",
+        "accept_none": "Non accettarne",
+        "accept_about": "Cosa fa questa console con un gioco inviato da {}. Il server viene a sapere che fine fa ciascuno: visto, in download, installato, rifiutato o non riuscito.",
+        "accept_capped": "Questo account ha un limite di età: questa console chiede sempre prima.",
+        "chosen": "Scelto",
+        "take": "Scarica",
+        "refuse": "No, grazie",
+        "downloads": "Vedi i download",
+        "reading": "Lettura del suo server…",
+        "none": "Nessun gioco aspetta la tua risposta.",
+        "no_room_tell": "Rifiutalo",
+        "no_room_detail": "Il server saprà che non c'è spazio"
+    },
     "shore": {
         "all": "Menu",
         "discover": "Da scoprire",
@@ -1221,6 +1250,11 @@
         },
         "backups": {
             "what": "Cifrato su questa console prima di partire: il server non può leggerlo. Con il tuo consenso, Pulka ne invia al massimo uno al giorno, se qualcosa è cambiato. Mai inclusi: i tuoi server e i loro accessi."
+        },
+        "sent": {
+            "what": "Dalla pagina del tuo server o da un altro tuo dispositivo invii un gioco a questa console. Ti mostra il gioco, chi lo ha inviato e quanto pesa, e decidi tu. Controlla quando Pulka si apre, quando la console si riattiva e ogni pochi minuti.",
+            "advice": "Scaricalo subito va bene per una console che usi solo tu: i giochi sono già lì quando ti siedi a giocare.",
+            "limits": "Mai mentre un gioco è aperto, mai senza spazio, e non viene eliminato nulla per farne. Il server viene a sapere che fine fa ogni gioco inviato."
         }
     }
 }
