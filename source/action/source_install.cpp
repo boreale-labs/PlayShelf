@@ -208,7 +208,7 @@ void get(const Data& from, const Row& row, const Sheet& sheet, const source_flow
     jobs.push_back({ row, sheet, "", from });
     const source_flow::Standing standing = source_flow::standing(from, row);
     const bool                  update = standing == source_flow::Standing::Update || standing == source_flow::Standing::Installed;
-    const auto                  go = [jobs, needs, update, done, title = aurore::getStr(update ? "pulka/sources/ask_update" : "pulka/sources/ask_install", row.name)](const std::string& replaces) {
+    const auto                  go = [jobs, needs, done, title = aurore::getStr(update ? "pulka/sources/ask_update" : "pulka/sources/ask_install", row.name)](const std::string& replaces) {
         auto all = jobs;
         all.back().replaces = replaces;
         explain(std::move(all), title, needs.by_hand, false, 0, done);
