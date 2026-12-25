@@ -34,6 +34,7 @@
 #include "action/compress_flow.hpp"
 #include "action/rebuilt.hpp"
 #include "action/sidebar_logic.hpp"
+#include "action/wish_sync_flow.hpp"
 #include "action/wishlist.hpp"
 #include "activity/insight_notices.hpp"
 #include "activity/look_activity.hpp"
@@ -44,6 +45,7 @@
 #include "activity/tab_screen_activity.hpp"
 #include "activity/tabs.hpp"
 #include "activity/whats_new_activity.hpp"
+#include "activity/wishes_activity.hpp"
 #include "app.hpp"
 #include "tab/tab_base.hpp"
 #include "ui/ui.hpp"
@@ -189,6 +191,7 @@ void MainActivity::onContentAvailable()
     popular_flow::start();
     changes_flow::start();
     wishlist::start();
+    wish_sync_flow::load();   // the names a server gives to what is wished for
     not_interested::start();
     rebuilt::start();
     if (sys_capable(SysCap_Compression)) compress_flow::recover_at_start();
@@ -293,6 +296,7 @@ void MainActivity::onContentAvailable()
                               .see_label = "pulka/shore/see"_i18n,
                               .see = [](const lantern_kit::Server& server) { maintenance_sheet::open(server); } });
     sent_games_flow::start([]() { SentGamesActivity::open(); });
+    wish_sync_flow::start([]() { WishesActivity::open(); });
     this->minute_timer.setPeriod(60000);
     this->minute_timer.setCallback([this]() {
         if (!app::in_focus() || !ui::on_top(this)) return;
@@ -300,6 +304,7 @@ void MainActivity::onContentAvailable()
         server_messages_flow::tick();
         server_sharing_flow::tick();
         sent_games_flow::tick();
+        wish_sync_flow::tick();
     });
     this->minute_timer.start();
 }
@@ -424,5 +429,6 @@ void MainActivity::onResume()
         server_messages_flow::tick();
         server_sharing_flow::tick();
         sent_games_flow::tick();
+        wish_sync_flow::tick();
     });
 }

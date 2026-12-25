@@ -67,6 +67,8 @@
   "more_homebrew_text": "El de tu servidor y el de Bivouac: se instala y se actualiza como tus juegos, con sus riesgos por delante. Tu campamento de Bivouac llega desde el teléfono con un código QR.",
   "more_sent": "Juegos enviados desde el celular",
   "more_sent_text": "Elige uno en la página de tu servidor: espera en la consola, que pregunta antes de descargarlo.",
+  "more_wishes": "Una sola lista de deseos",
+  "more_wishes_text": "Desea un juego en el celular, en Atlas o en la consola: es la misma lista, y la campana avisa cuando un servidor lo tiene.",
   "more_messages": "Mensajes de tu servidor",
   "more_messages_text": "Quienes lo gestionan pueden escribirte, con una imagen y botones.",
   "more_ha": "Home Assistant",

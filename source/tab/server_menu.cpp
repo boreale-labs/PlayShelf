@@ -11,6 +11,7 @@
 #include "action/server_messages_flow.hpp"
 #include "action/server_sharing_flow.hpp"
 #include "action/services_flow.hpp"
+#include "action/wish_sync_flow.hpp"
 #include "kit_text.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -112,6 +113,12 @@ void open(Menu menu)
                 asks_again |= again;
                 settings.emplace_back("pulka/sent/title"_i18n, [copy]() { sent_games_flow::choose(copy); }, "download",
                                       again ? kit_text::str("account/again") : sent_games_flow::accept_text(copy), group);
+            }
+            if (wish_sync_flow::offered_by(copy)) {
+                const bool again = wish_sync_flow::again(copy);
+                asks_again |= again;
+                settings.emplace_back("pulka/wishes/title"_i18n, [copy]() { wish_sync_flow::choose(copy); }, "heart",
+                                      again ? kit_text::str("account/again") : wish_sync_flow::state_text(copy), group);
             }
             settings.emplace_back("pulka/library/about_server"_i18n, [copy, changed]() { account_flow::open_server(copy, changed); }, "info", "", group);
         }
