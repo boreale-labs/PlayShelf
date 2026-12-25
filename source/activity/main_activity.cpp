@@ -23,6 +23,8 @@
 #include <aurore/cadran/ui/horizon.hpp>
 #include <aurore/cadran/view/tab_badge.hpp>
 
+#include "action/maintenance_flow.hpp"
+#include "action/maintenance_sheet.hpp"
 #include "action/server_messages_flow.hpp"
 #include "action/server_sharing_flow.hpp"
 #include "action/start_path.hpp"
@@ -285,9 +287,13 @@ void MainActivity::onContentAvailable()
     // Then what the servers have to say, once they answered and this screen is free.
     server_sharing_flow::start(this);   // first: its question is asked once, their messages stay
     message_links::start();
+    maintenance_flow::start({ .servers = lantern_kit::load_servers,
+                              .see_label = "pulka/shore/see"_i18n,
+                              .see = [](const lantern_kit::Server& server) { maintenance_sheet::open(server); } });
     this->minute_timer.setPeriod(60000);
     this->minute_timer.setCallback([this]() {
         if (!app::in_focus() || !ui::on_top(this)) return;
+        maintenance_flow::tick();
         server_messages_flow::tick();
         server_sharing_flow::tick();
     });
@@ -410,6 +416,7 @@ void MainActivity::onResume()
     // Once the focus is back here, and what came over it gone.
     aurore::sync([held = std::weak_ptr<bool>(this->alive)]() {
         if (held.expired()) return;
+        maintenance_flow::tick();
         server_messages_flow::tick();
         server_sharing_flow::tick();
     });

@@ -66,6 +66,7 @@
         "why_unreadable": "zijn antwoord kon niet worden gelezen",
         "why_newer": "hij is te nieuw voor deze versie van Pulka",
         "why_not_offered": "deze server biedt dit niet aan",
+        "why_maintenance": "hij is in onderhoud",
         "count_lan": "Getoonde games: {} van {} · op dit netwerk",
         "count_wan": "Getoonde games: {} van {} · via internet",
         "size_mb": "{} MB",
@@ -552,6 +553,7 @@
         "remove_game": "Dit spel verwijderen",
         "remove_game_body": "{} en al zijn pakketten uit de downloads verwijderen? Wat al geïnstalleerd is, wordt gewist.",
         "failed_short": "Mislukt",
+        "held_help": "De downloads van deze server wachten en gaan vanzelf verder waar ze stopten.",
         "group_packages": "Pakketten",
         "cause": {
             "network": "verbinding verbroken",
@@ -561,7 +563,8 @@
             "certificate": "serversleutel niet vertrouwd",
             "no_space": "niet genoeg vrije ruimte",
             "corrupt": "beschadigd pakket",
-            "server_gone": "server verwijderd"
+            "server_gone": "server verwijderd",
+            "maintenance": "server in onderhoud"
         },
         "help": {
             "network": "De verbinding met de server is verbroken. Pulka probeert het zelf drie keer opnieuw, vanaf waar het stopte.",
@@ -571,7 +574,8 @@
             "certificate": "De sleutel van de server is niet de vertrouwde. Is de server opnieuw geïnstalleerd, vergeet dan zijn sleutel in zijn profiel en vertrouw hem opnieuw.",
             "no_space": "De SD-kaart heeft niet genoeg vrije ruimte voor dit pakket: maak ruimte vrij en probeer het opnieuw.",
             "corrupt": "Een inhoud van het pakket is niet wat hij moet zijn: het bestand op de server is misschien beschadigd.",
-            "server_gone": "De bibliotheekserver van deze download is uit Pulka verwijderd: verwijder de download of voeg de server opnieuw toe."
+            "server_gone": "De bibliotheekserver van deze download is uit Pulka verwijderd: verwijder de download of voeg de server opnieuw toe.",
+            "maintenance": "De server is in onderhoud. De download gaat daarna vanzelf verder waar hij stopte."
         },
         "saves_before_update": "Savegames kopiëren vóór een update",
         "sd_launcher": "Ik heb een launcher voor NUP-pakketten",

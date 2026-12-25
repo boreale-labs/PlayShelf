@@ -10,7 +10,9 @@
 
 #include "action/library_flow.hpp"
 #include "action/library_icons.hpp"
+#include "action/maintenance_flow.hpp"
 #include "action/safe_sheet.hpp"
+#include "library/server_reason.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
@@ -89,6 +91,13 @@ void HomebrewPanel::show(const std::vector<lantern_kit::Server>& of, const std::
         this->built_key.clear();
     }
     this->servers = of;
+    // Out of maintenance: read now
+    for (const lantern_kit::Server& s : of)
+        if (this->closed.contains(s.id) && !maintenance_flow::closed(s)) {
+            klog::debug("homebrew", "panel: a maintenance is over, its server read again");
+            this->closed.erase(s.id);
+            this->unread.erase(s.id);
+        }
     this->query = q;
     this->installed_only = only_installed;
     this->order = by;
@@ -155,7 +164,10 @@ bool HomebrewPanel::load_next()
     homebrew_flow::load(*next, ui::guarded(this->alive, [this, id = next->id](const Data& read, const std::string& reason) {
         this->waiting = false;
         if (!read) {
-            klog::warn("homebrew", "homebrew list not read: {}", reason);
+            if (library::in_maintenance(reason)) {
+                klog::info("homebrew", "homebrew list not read: its server is in maintenance");
+                this->closed.insert(id);
+            } else klog::warn("homebrew", "homebrew list not read: {}", reason);
             this->unread[id] = library_flow::reason_text(reason);
         }
         this->take();

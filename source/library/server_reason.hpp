@@ -18,4 +18,7 @@ inline constexpr const char* NO_ANSWER = "pulka/library/why_no_answer";
 // for the screen, or an error nothing better can be said of.
 std::string reason_key(const std::string& why);
 
+// Its server is in maintenance: nothing failed, it is asked again when that is over.
+bool in_maintenance(const std::string& why);
+
 }   // namespace library

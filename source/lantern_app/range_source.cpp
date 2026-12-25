@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "install/split_stream.hpp"
+#include "lantern_kit/maintenance.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
@@ -28,9 +29,11 @@ double seconds_since(Clock::time_point t) { return std::chrono::duration<double>
 
 bool is_set(const std::atomic<bool>* stop) { return stop && stop->load(); }
 
-// The network or a server busy for now: not a refusal, nor an answer that is wrong.
+// The network or a server busy for now: not a refusal, nor an answer that is wrong. Nor a maintenance: it has
+// its own end, waited for apart (Options::stay).
 bool passing(const lantern::Error& e)
 {
+    if (lantern_kit::maintenance::in_maintenance(e)) return false;
     return e.category() == lantern::Category::transport || e.status() == 408 || e.status() == 429 || e.status() >= 500;
 }
 
@@ -272,6 +275,19 @@ bool RangeSource::wait(std::chrono::milliseconds time, const std::atomic<bool>* 
     return !is_set(stop);
 }
 
+// One more piece waits for the end of a maintenance, or one less.
+void RangeSource::hold(bool on)
+{
+    bool told = false;
+    {
+        const std::lock_guard<std::mutex> g(lock);
+        told = on ? holds++ == 0 : --holds == 0;
+    }
+    if (!told) return;
+    klog::info("install", "range source: {}", on ? "the server is in maintenance, waiting for its end" : "the maintenance is over, or no longer waited for");
+    if (options.held) options.held(on);
+}
+
 // `out` from `offset`, tried again from the byte reached while failures pass.
 install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& told,
                                 const std::atomic<bool>* stop)
@@ -282,6 +298,16 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
     bool                          refused = false;   // by `told`: not a cut, not asked again
     auto                          pause = options.pause;
     std::chrono::seconds          later{0};          // waited for the server since its last byte
+    struct Holding
+    {
+        RangeSource& source;
+        bool         on = false;
+        void         set(bool to)
+        {
+            if (to != on) source.hold(on = to);
+        }
+        ~Holding() { set(false); }
+    } holding{ *this };
     for (;;) {
         const Lease lease = take(offset + at, stop);
         if (!lease.link) return install::fail("cancelled");
@@ -298,6 +324,7 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
                 if (!answered) {
                     note(offset, asked, false);
                     heard(lease.link->tap->pace());
+                    holding.set(false);
                 }
                 answered = true;
                 at += n;
@@ -331,11 +358,20 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
             pause = options.pause;
             later = {};
         }
+        if (lantern_kit::maintenance::in_maintenance(got.error()) && options.stay && options.stay()) {
+            holding.set(true);
+            const Moment paused = Clock::now();
+            const bool   go_on = wait(options.look, stop);
+            note(offset, paused, true);
+            if (!go_on) return install::fail("cancelled");
+            continue;
+        }
         // Asked to come back later: not one of the tries, as long as it is not too long in all.
         const std::chrono::seconds asked_for(got.error().retry_after());
         const bool                 waits = asked_for.count() > 0 && passing(got.error());
         if (!passing(got.error()) || (waits ? (later += asked_for) > options.longest_wait : ++tries >= TRIES)) {
-            klog::warn("install", "range read failed at {}: {}", offset + at, why);
+            if (lantern_kit::maintenance::in_maintenance(got.error())) klog::info("install", "range read stops at {}: the server is in maintenance", offset + at);
+            else klog::warn("install", "range read failed at {}: {}", offset + at, why);
             return install::fail(why);
         }
         klog::debug("install", "range read cut at {} (try {}): {}", offset + at, tries, why);

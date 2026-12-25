@@ -16,6 +16,11 @@ int main()
     // Its key is not the one trusted
     CHECK(reason_key("transport: SSL certificate problem: self-signed certificate") == "pulka/library/not_trusted");
     CHECK(reason_key("refused: simulated: the server's key is not the one pinned") == "pulka/library/not_trusted");
+    // In maintenance, whatever its operator wrote
+    CHECK(reason_key("maintenance: a larger disk, no connection until then") == "pulka/library/why_maintenance");
+    CHECK(library::in_maintenance("maintenance: a larger disk"));
+    CHECK(!library::in_maintenance("transport: maintenance: none"));
+    CHECK(!library::in_maintenance(""));
     // It answered, and refused or could not
     CHECK(reason_key("protocol: HTTP 503") == "pulka/downloads/cause/server");
     CHECK(reason_key("protocol: HTTP 403") == "pulka/downloads/cause/auth");

@@ -12,6 +12,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -82,6 +83,7 @@ class HomebrewPanel
 
     std::vector<lantern_kit::Server>   servers;
     std::map<std::string, std::string> unread;   // those that could not be read, by id: in words
+    std::set<std::string>              closed;   // of these, the ones in maintenance: read again when it is over
     std::string     query, built_key;
     std::string     wanted;   // open()'s, until the homebrew is read
     bool            installed_only = false, waiting = false;

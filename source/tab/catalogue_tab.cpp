@@ -17,6 +17,7 @@
 #include "action/download_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/library_icons.hpp"
+#include "action/maintenance_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "activity/charts_activity.hpp"
@@ -179,6 +180,7 @@ CatalogueTab::CatalogueTab()
     });
     // Facts came while a filter or an order needs them: the games again.
     this->nlib_listener = nlib_flow::listen(ui::guarded(this->alive, [this]() { this->facts_came(); }));
+    this->maintenance_listener = maintenance_flow::listen(ui::guarded(this->alive, [this]() { this->refresh(); }));
     section_cell->registerClickAction([this](aurore::View*) {
         klog::info("catalogue", "A: section picker");
         this->pick_section();
@@ -232,6 +234,7 @@ CatalogueTab::~CatalogueTab()
     download_flow::unlisten(this->downloads_listener);
     nlib_flow::unlisten(this->nlib_listener);
     insights::unlisten(this->insights_listener);
+    maintenance_flow::unlisten(this->maintenance_listener);
 }
 
 void CatalogueTab::browse(const library::Filter& filter)
@@ -297,7 +300,11 @@ void CatalogueTab::refresh()
     ui::set_visible_all({ { status, true }, { grid, true } });
 
     this->shown_data = library_flow::loaded(s->id);
-    if (!this->shown_data && this->why_failed.empty()) this->load(false);
+    // Its maintenance is over: read again, once
+    const bool closed = maintenance_flow::closed(*s);
+    if (!closed && std::exchange(this->was_closed, closed) && !this->shown_data) this->why_failed.clear();
+    this->was_closed = closed;
+    if (this->why_failed.empty() && (!this->shown_data || library_flow::stale(*s))) this->load(false);
     this->build_grid(false);
     this->show_status();
     this->list.sync();
@@ -321,7 +328,7 @@ void CatalogueTab::load(bool again)
     klog::debug("catalogue", "load of the catalogue, {}", again ? "forced again" : "first time");
     if (again) library_flow::forget(s->id);
     this->why_failed.clear();
-    this->shown_data = nullptr;
+    if (!library_flow::loaded(s->id)) this->shown_data = nullptr;   // else a kept one, shown until it is read
     this->waiting = true;
     const std::string asked = s->id;
     library_flow::load(*s, ui::guarded(this->alive, [this, asked](const std::shared_ptr<const library_flow::Loaded>& l, const std::string& why) {
@@ -344,6 +351,9 @@ void CatalogueTab::show_status()
     const char* color = "cadran/text3";
     if (library_flow::loading()) {
         text = "pulka/library/loading"_i18n;
+    } else if (const std::string in = this->server() && !this->shown_data ? maintenance_flow::sentence_and_words(*this->server()) : "";
+               !in.empty() && maintenance_flow::closed(*this->server())) {
+        text = in;   // never read yet: nothing failed
     } else if (!this->why_failed.empty()) {
         text = aurore::getStr("pulka/library/failed", this->why_failed);
         color = "cadran/coral";
@@ -359,6 +369,11 @@ void CatalogueTab::show_status()
             text += "\n" + aurore::getStr("pulka/filters/known", known, this->shown_data->titles.size());
         }
         if (!f.catalog.motd.empty()) text += "\n" + f.catalog.motd;
+        // Under way, or planned
+        if (const std::string now = this->server() ? maintenance_flow::sentence_and_words(*this->server()) : ""; !now.empty()) {
+            text = now + "\n" + text;
+            if (maintenance_flow::closed(*this->server())) color = "cadran/text2";
+        }
     }
     status->setThemeColor("textColor", color);
     ui::set_text(status, text.empty() ? " " : text);

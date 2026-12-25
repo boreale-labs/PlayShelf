@@ -66,6 +66,7 @@
         "why_unreadable": "無法讀取它的回應",
         "why_newer": "它對此版本的 Pulka 來說太新",
         "why_not_offered": "此伺服器不提供此功能",
+        "why_maintenance": "正在維護",
         "count_lan": "已顯示遊戲：{} / {} · 此網路",
         "count_wan": "已顯示遊戲：{} / {} · 透過網際網路",
         "size_mb": "{} MB",
@@ -552,6 +553,7 @@
         "remove_game": "移除此遊戲",
         "remove_game_body": "要從下載中移除{}及其所有套件嗎？已安裝的部分將被刪除。",
         "failed_short": "失敗",
+        "held_help": "來自此伺服器的下載會等待，並從中斷處自動繼續。",
         "group_packages": "套件",
         "cause": {
             "network": "連線中斷",
@@ -561,7 +563,8 @@
             "certificate": "伺服器金鑰不受信任",
             "no_space": "可用空間不足",
             "corrupt": "封包已損毀",
-            "server_gone": "伺服器已刪除"
+            "server_gone": "伺服器已刪除",
+            "maintenance": "伺服器維護中"
         },
         "help": {
             "network": "與伺服器的連線中斷了。Pulka 會從中斷處自動重試三次。",
@@ -571,7 +574,8 @@
             "certificate": "伺服器的金鑰不是已信任的那個。如果伺服器重新安裝過，請在其資料中忘記該金鑰，然後重新信任。",
             "no_space": "SD 卡的可用空間不足以安裝此封包：請釋放一些空間後重試。",
             "corrupt": "封包中的某個內容與應有的不符：伺服器上的檔案可能已損毀。",
-            "server_gone": "此下載的遊戲庫伺服器已從 Pulka 中刪除：請移除該下載，或重新加入伺服器。"
+            "server_gone": "此下載的遊戲庫伺服器已從 Pulka 中刪除：請移除該下載，或重新加入伺服器。",
+            "maintenance": "伺服器正在維護。維護結束後，下載會從中斷處自動繼續。"
         },
         "saves_before_update": "更新前複製存檔",
         "sd_launcher": "我有 NUP 套件的啟動器",

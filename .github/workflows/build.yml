@@ -351,6 +351,7 @@ jobs:
           smoke smoke-server-sharing server_sharing
           smoke smoke-server-charts server_charts
           smoke smoke-server-down server_down
+          smoke smoke-maintenance maintenance
           smoke smoke-two-servers two_servers
           smoke smoke-horizon horizon
           smoke smoke-tips tips

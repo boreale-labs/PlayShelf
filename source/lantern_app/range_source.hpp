@@ -16,7 +16,7 @@
 // from the byte it reached, over fewer connections; they come back one at a
 // time once pieces pass again. A server that takes one request at a time ends
 // up read that way. One that asks to come back later (Retry-After) is waited
-// for, ten minutes at most without a byte.
+// for, ten minutes at most without a byte; one in maintenance until it is over (Options::stay).
 //
 // What the server says slows its bytes (Lantern-Pace, SPEC.md § 6.7) counts the
 // time waited for them apart. It is read off the answers by the tap and not by
@@ -140,6 +140,11 @@ class RangeSource : public install::Source
         // Told that the server asks to come back later, as each such wait begins; on any thread.
         std::function<void(std::chrono::seconds)> later = nullptr;
         std::chrono::seconds      longest_wait{600};   // of those, for a request that brings nothing
+        // The server is in maintenance: whether to wait for its end here, for as long as it takes, asked again all
+        // along on the threads that wait. Unset, or false: the read fails, saying so.
+        std::function<bool()>     stay = nullptr;
+        std::function<void(bool)> held = nullptr;   // told as such a wait begins (true) and as it is over; on any thread
+        std::chrono::milliseconds look{2000};       // between two tries meanwhile: the client asks the server only at the time it gave
     };
 
     RangeSource(std::unique_ptr<RangeLink> first, PackageRequest request, Options options);
@@ -175,6 +180,7 @@ class RangeSource : public install::Source
     void          failed(int epoch, bool refused, const std::string& why);
     void          grow_later();
     bool          wait(std::chrono::milliseconds time, const std::atomic<bool>* stop);
+    void          hold(bool on);
     install::Done fill(uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& told,
                        const std::atomic<bool>* stop);
 
@@ -187,6 +193,7 @@ class RangeSource : public install::Source
     std::vector<RangeLink*>                 idle;
     std::set<uint64_t>                      waiting;   // the offsets that want a link: the lowest first
     int                                     busy = 0;      // links in use or being opened
+    int                                     holds = 0;     // the pieces waiting for the end of a maintenance
     int                                     allowed = 1;   // at most, now
     int                                     epoch = 0;     // failures that lowered it
     int                                     clean = 0;     // pieces passed since it moved, in LEAST_PIECE ones

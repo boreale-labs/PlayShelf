@@ -39,6 +39,7 @@ class ShoreCatalogue : public ShoreShelf
 
     // The one shown alone: the one chosen, or the only one; nullptr, every one.
     const lantern_kit::Server* alone() const;
+    std::vector<lantern_kit::Server> closed_ones() const;   // of those shown, in maintenance
     void                       read_servers();       // those not read yet, one after the other
     std::string                state_key() const;    // what is shown depends on
     void                       read();
@@ -62,9 +63,10 @@ class ShoreCatalogue : public ShoreShelf
     {
         std::string text;
         bool        silent = false;   // it did not answer: something the player can look at
+        bool        maintenance = false;   // nor failed: it comes back by itself
     };
     std::map<std::string, Unread> why;              // by its id
     bool                               asked = false;   // a catalogue, its answer not come yet
     std::string                        key;
-    int                                nlib_listener = 0;
+    int                                nlib_listener = 0, maintenance_listener = 0;
 };

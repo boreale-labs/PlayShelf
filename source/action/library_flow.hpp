@@ -14,9 +14,11 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
+#include "download/queue.hpp"
 #include "lantern_app/fetch.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/titles.hpp"
@@ -31,6 +33,7 @@ struct Loaded
     lantern_kit::Server              server;   // as it was fetched with
     lantern_app::Fetched         fetch;
     std::vector<library::Title>  titles;
+    bool                         kept = false;   // as last read, from the SD card: the server is in maintenance
     // together()'s, of several servers: these, and for each item which one has it, for each title the first that does.
     // `server` and the rest of `fetch` are nobody's then: what is asked of a server goes through these.
     std::vector<std::shared_ptr<const Loaded>> servers;
@@ -38,6 +41,8 @@ struct Loaded
     std::vector<size_t>                        first;
 };
 
+// `server`'s catalogue is the kept one and its maintenance is over: to be read again.
+bool stale(const lantern_kit::Server& server);
 // The catalogue last fetched for `server_id` in this run; nullptr when none.
 std::shared_ptr<const Loaded> loaded(const std::string& server_id);
 // The catalogues read in this run as one (library/together): each game once,
@@ -109,6 +114,13 @@ struct Queued
     size_t asked = 0;   // waiting for the user, or refused: said on the screen already
 };
 Queued install(const Loaded& l, const std::vector<size_t>& items, bool repair = false);
+// The very file of `job` (its SHA-256 and its size) on another server read in this run, that is not in maintenance
+// and may take over from the job's (Connections, "Also download elsewhere"): a download goes on from it at the same byte.
+struct Elsewhere
+{
+    std::string server_id, server, url;   // its name
+};
+std::optional<Elsewhere> elsewhere(const download::Job& job);
 // What a download from `server_id` runs at (bytes a second), kept for
 // install() to choose its server: an average of what it was told.
 void note_speed(const std::string& server_id, double bytes_per_second);

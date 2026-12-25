@@ -16,6 +16,7 @@ notice_logic::Rules table()
         { .id = "server_backup", .tab = "connections", .ignorable = true },   // the kit's (action/app_backup_flow)
         // For information.
         { .id = "messages.", .tab = "catalogue" },
+        { .id = "maintenance.", .tab = "catalogue" },   // the kit's (action/maintenance_flow)
         { .id = "new_games", .tab = "catalogue" },
         { .id = "out.", .tab = "catalogue" },
         { .id = "atlas_new.", .tab = "catalogue" },

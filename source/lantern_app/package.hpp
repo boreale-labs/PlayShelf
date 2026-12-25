@@ -57,13 +57,21 @@ struct RangeLink;
 std::unique_ptr<RangeLink> open_link(lantern_kit::Platform& platform, const lantern_kit::Server& server, const std::string& url,
                                      bool another, std::string* why);
 
+// What is told of the waits, and asked, on any thread (RangeSource::Options).
+struct Waits
+{
+    std::function<void(std::chrono::seconds)> later = nullptr;
+    std::function<bool()>                     stay = nullptr;
+    std::function<void(bool)>                 held = nullptr;
+};
+
 // `request` read over `first` and, when it takes more, other links of the same
-// kind, `connections` at most, `piece` bytes a request (piece_for); given up at once when `stop` is set. `later`:
-// told, on any thread, as a wait the server asked for begins. Must not outlive `platform`.
+// kind, `connections` at most, `piece` bytes a request (piece_for); given up at once when `stop` is set. Must not
+// outlive `platform`.
 class RangeSource;
 std::unique_ptr<RangeSource> open_ranges(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                                          std::unique_ptr<RangeLink> first, int connections, uint64_t piece, const std::atomic<bool>* stop,
-                                         std::function<void(std::chrono::seconds)> later = nullptr);
+                                         Waits waits = {});
 
 // Fetches `request` from `server` into `path` (created, or taken up where it
 // stands: its bytes are hashed again first). `progress(bytes)` is told as the

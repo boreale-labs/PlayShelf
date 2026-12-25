@@ -64,6 +64,8 @@ struct Job
     double retry_at = 0;
     // Nor this: where its time went since Pulka started, over all its runs, and
     // the console's link meanwhile. Nothing for a `nup`, not measured.
+    // Nor this: its server is in maintenance. A waiting job stays so, and lets the others go.
+    bool      held = false;
     TimeSpent spent;
     LinkSeen  link;
     Said      said;   // by its server, last
@@ -92,7 +94,8 @@ std::string new_job_id();
 
 // The job to start next: the first waiting one, -1 when none. Except that an
 // update or an add-on waits for its game when the game is waiting too (it goes
-// first): an update is made to be installed over the game it is for.
+// first): an update is made to be installed over the game it is for. One that
+// is held is left out, and what goes over it too.
 long next_job(const std::vector<Job>& jobs);
 // The jobs not finished: waiting, running or paused.
 size_t pending(const std::vector<Job>& jobs);
@@ -102,7 +105,7 @@ size_t pending(const std::vector<Job>& jobs);
 bool queued(const std::vector<Job>& jobs, const Job& asked);
 
 // Fetching ahead (config prefetch): the jobs to fetch while one installs,
-// the next `count` waiting ones in the queue's order (indexes), the one
+// the next `count` waiting ones not held in the queue's order (indexes), the one
 // that runs aside.
 std::vector<size_t> ahead_jobs(const std::vector<Job>& jobs, const std::string& running_id, int count);
 // Room on the SD card to fetch the rest of a package (`left` bytes) of
@@ -133,6 +136,9 @@ std::vector<Segment> timeline(const Group& g, const std::vector<Job>& jobs, cons
 // The group's state, the jobs' put together: running when one runs, else
 // failed when one did, else waiting, paused, and done when all are.
 State group_state(const Group& g, const std::vector<Job>& jobs);
+// The job a group waits for when none of its waiting ones can go: the first held. Nothing for a group in
+// another state, or when one of them can.
+const Job* held_job(const Group& g, const std::vector<Job>& jobs);
 
 // The placeholders of `present` that no job's journal keeps.
 std::vector<install::ContentId> orphans(const std::vector<install::ContentId>& present, const std::vector<Job>& jobs);

@@ -66,6 +66,7 @@
         "why_unreadable": "não foi possível ler a sua resposta",
         "why_newer": "é demasiado recente para esta versão do Pulka",
         "why_not_offered": "este servidor não o oferece",
+        "why_maintenance": "está em manutenção",
         "count_lan": "Jogos apresentados: {} de {} · nesta rede",
         "count_wan": "Jogos apresentados: {} de {} · pela Internet",
         "size_mb": "{} MB",
@@ -552,6 +553,7 @@
         "remove_game": "Remover este jogo",
         "remove_game_body": "Remover {} e todos os seus pacotes das transferências? O que já foi instalado é eliminado.",
         "failed_short": "Falhou",
+        "held_help": "As suas transferências esperam e continuam sozinhas a partir de onde pararam.",
         "group_packages": "Pacotes",
         "cause": {
             "network": "ligação perdida",
@@ -561,7 +563,8 @@
             "certificate": "chave do servidor não aceite",
             "no_space": "espaço livre insuficiente",
             "corrupt": "pacote danificado",
-            "server_gone": "servidor removido"
+            "server_gone": "servidor removido",
+            "maintenance": "servidor em manutenção"
         },
         "help": {
             "network": "A ligação ao servidor perdeu-se. O Pulka tenta de novo sozinho três vezes, a partir de onde parou.",
@@ -571,7 +574,8 @@
             "certificate": "A chave do servidor não é a que foi aceite. Se o servidor foi reinstalado, esqueça a sua chave no perfil e aceite-a de novo.",
             "no_space": "O cartão SD não tem espaço livre suficiente para este pacote: liberte algum e tente de novo.",
             "corrupt": "Um conteúdo do pacote não é o que devia ser: o ficheiro no servidor pode estar danificado.",
-            "server_gone": "O servidor de biblioteca desta transferência foi removido do Pulka: remova a transferência ou adicione o servidor de novo."
+            "server_gone": "O servidor de biblioteca desta transferência foi removido do Pulka: remova a transferência ou adicione o servidor de novo.",
+            "maintenance": "O servidor está em manutenção. A transferência continuará depois sozinha, a partir de onde parou."
         },
         "saves_before_update": "Copiar os saves antes de uma atualização",
         "sd_launcher": "Tenho um launcher para pacotes NUP",

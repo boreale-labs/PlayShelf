@@ -20,6 +20,7 @@
 #include "lantern_kit/servers.hpp"
 #include "library/catalog.hpp"
 #include "library/installed.hpp"
+#include "library/server_reason.hpp"
 #include "library/services.hpp"
 #include "library/titles.hpp"
 #include "saves/archive.hpp"
@@ -309,7 +310,8 @@ std::shared_ptr<const SaveData> read_saves(const lantern_kit::Server& link, cons
     for (int i = 0; i < n; i++) d->local.insert(ids[(size_t)i]);
     klog::debug("saves", "console saves read: {} game(s) (core_save_titles returned {})", d->local.size(), n);
     if (!lantern_app::list_saves(link, &d->backups, &d->why)) {
-        klog::warn("saves", "server backups not listed: {}", d->why);
+        if (library::in_maintenance(d->why)) klog::info("saves", "server backups not listed: it is in maintenance");
+        else klog::warn("saves", "server backups not listed: {}", d->why);
         d->backups.clear();
     } else {
         klog::debug("saves", "server backups listed: {}", d->backups.size());
@@ -547,12 +549,15 @@ void games_with_saves(const Loaded& l, const std::shared_ptr<const SaveData>& d)
         games.emplace_back(game_name(*l, id, fallback), id);
     }
     library::sort_folded(games, [](const auto& g) -> const std::string& { return g.first; });
+    const std::string        unread = aurore::getStr(library::in_maintenance(d->why) ? "pulka/downloads/cause/maintenance" : "pulka/downloads/cause/server");
     std::vector<std::string> names, details;
     for (const auto& [name, id] : games) {
         names.push_back(name);
         const size_t n = backups.count(id) ? backups.at(id) : 0;
         std::string  detail = d->local.count(id) ? "pulka/services/save_here"_i18n : "pulka/services/save_not_here"_i18n;
-        detail += " · " + (n == 0   ? "pulka/services/no_backup"_i18n
+        // Not read: "no backup" would be said of a server that may have some
+        detail += " · " + (!d->why.empty() ? unread
+                           : n == 0 ? "pulka/services/no_backup"_i18n
                            : n == 1 ? "pulka/services/backups_one"_i18n
                                     : aurore::getStr("pulka/services/backups", n));
         details.push_back(detail);

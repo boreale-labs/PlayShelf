@@ -13,6 +13,12 @@
 // job whose server was removed fails before it starts; one whose package
 // the console has by now is done.
 //
+// A server in maintenance (the kit's action/maintenance_flow): its jobs wait,
+// they never fail. The one that runs stays where it stands when nothing else
+// can go, and goes on at the same byte once it is over; otherwise it stops
+// there, its journal kept, and the jobs of the other servers go. One whose very
+// file another server has goes on from that one.
+//
 // Fetching ahead (config prefetch): see ahead_of() below.
 //
 // Before the first job of a run: whether the console patches signature
@@ -51,6 +57,7 @@ struct Live
     std::optional<double> eta;         // seconds left
     double                quiet = 0;   // seconds since its last byte
     double                later = 0;   // seconds left of a wait its server asked for: nothing comes until then
+    bool                  held = false;      // its server is in maintenance: it goes on by itself when it is over
     bool                  pausing = false;   // asked to pause: it stops once what it waits for comes, or not
 };
 Live live();
@@ -75,6 +82,13 @@ void clear_finished();
 // A failed job Pulka tries again by itself (a cut, a busy server; at
 // most download::RETRIES times): the seconds before it does, -1 when not.
 double retry_in(const download::Job& job);
+// The server a job waits for because it is in maintenance; nothing for any other job.
+std::optional<lantern_kit::Server> held_by(const download::Job& job);
+// "In maintenance, back at about 23:30", for a job held; "" otherwise.
+std::string held_text(const download::Job& job);
+// "Try again" on one: its server is asked now.
+void try_held(const std::string& id);
+
 // What the user can do about a failed job (download/recovery), besides
 // removing it; and those that need the flow:
 std::vector<download::Remedy> remedies(const download::Job& job);

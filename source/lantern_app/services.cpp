@@ -13,6 +13,7 @@
 #include "lantern_app/file_sink.hpp"
 #include "lantern_kit/platform.hpp"
 #include "library/catalog.hpp"
+#include "library/server_reason.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
@@ -21,6 +22,13 @@ using namespace lantern_kit;
 
 namespace
 {
+// A maintenance is no failure: the journal says it as the rest of what goes on.
+void not_done(const char* what, const std::string& why)
+{
+    if (library::in_maintenance(why)) klog::info("lantern", "{}: the server is in maintenance", what);
+    else klog::warn("lantern", "{}: {}", what, why);
+}
+
 constexpr uint64_t MAX_UPLOAD = 256u << 20;   // an archive sent from memory: 256 MiB at most
 
 // A client signed in to the server, with the platform it runs on.
@@ -114,7 +122,7 @@ bool list_cheats(const lantern_kit::Server& server, uint64_t title_id, std::vect
     const auto sets = link->client()->cheats(query);
     if (!sets || !*sets) {
         *why = sets ? "the server lists its cheats in a newer version than this one reads" : describe(sets.error());
-        klog::warn("lantern", "cheats: list failed: {}", *why);
+        not_done("cheats: list failed", *why);
         return false;
     }
     out->clear();
@@ -161,7 +169,7 @@ bool fetch_cheat(const lantern_kit::Server& server, const library::Cheat& cheat,
     const auto got = link->client()->cheat_text(set);
     if (!got) {
         *why = describe(got.error());
-        klog::warn("lantern", "cheat: fetch failed: {}", *why);
+        not_done("cheat: fetch failed", *why);
         return false;
     }
     text->assign(got->data(), got->size());
@@ -177,7 +185,7 @@ bool list_saves(const lantern_kit::Server& server, std::vector<library::SaveBack
     const auto saves = link->client()->saves();
     if (!saves || !*saves) {
         *why = saves ? "the server lists its saves in a newer version than this one reads" : describe(saves.error());
-        klog::warn("lantern", "saves: list failed: {}", *why);
+        not_done("saves: list failed", *why);
         return false;
     }
     out->clear();
@@ -235,7 +243,7 @@ bool upload_save(const lantern_kit::Server& server, uint64_t title_id, const std
     const auto sent = link->client()->upload_save(id, bytes, info);
     if (!sent) {
         *why = describe(sent.error());
-        klog::warn("lantern", "save upload: failed: {}", *why);
+        not_done("save upload: failed", *why);
         return false;
     }
     progress(total, total);
@@ -264,7 +272,7 @@ bool download_save(const lantern_kit::Server& server, const library::SaveBackup&
     if (!done) {
         std::remove(zip_path.c_str());
         *why = describe(done.error());
-        klog::warn("lantern", "save download: failed: {}", *why);
+        not_done("save download: failed", *why);
         return false;
     }
     klog::info("lantern", "save download: done");
@@ -279,7 +287,7 @@ bool delete_save(const lantern_kit::Server& server, const library::SaveBackup& b
     const auto gone = link->client()->delete_save(save_of(backup));
     if (!gone) {
         *why = describe(gone.error());
-        klog::warn("lantern", "save delete: failed: {}", *why);
+        not_done("save delete: failed", *why);
         return false;
     }
     klog::debug("lantern", "save delete: done");
@@ -294,7 +302,7 @@ bool list_requests(const lantern_kit::Server& server, std::vector<library::Title
     const auto list = link->client()->requests();
     if (!list || !*list) {
         *why = list ? "the server lists its requests in a newer version than this one reads" : describe(list.error());
-        klog::warn("lantern", "requests: list failed: {}", *why);
+        not_done("requests: list failed", *why);
         return false;
     }
     out->clear();
@@ -319,7 +327,7 @@ bool request_title(const lantern_kit::Server& server, uint64_t title_id, std::st
     const auto made = link->client()->request_title(request);
     if (!made) {
         *why = describe(made.error());
-        klog::warn("lantern", "request title: failed: {}", *why);
+        not_done("request title: failed", *why);
         return false;
     }
     klog::debug("lantern", "request title: accepted");

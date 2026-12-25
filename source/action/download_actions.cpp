@@ -11,6 +11,8 @@
 #include "action/download_tips.hpp"
 #include "action/installed_flow.hpp"
 #include "action/library_flow.hpp"
+#include "action/maintenance_flow.hpp"
+#include "kit_text.hpp"
 #include "action/progress_dialog.hpp"
 #include "action/safe_sheet.hpp"
 #include "action/space_logic.hpp"
@@ -184,9 +186,9 @@ void open_game(const std::vector<std::string>& ids)
         std::string state;
         Choice::Tone tone = Choice::Tone::PLAIN;
         switch (j->state) {
-        case download::State::Waiting: state = "pulka/downloads/state_waiting"_i18n; break;
+        case download::State::Waiting: state = download_flow::held_by(*j) ? kit_text::str("maintenance/now") : "pulka/downloads/state_waiting"_i18n; break;
         case download::State::Running:
-            state = live.total ? std::format("{} %", (int)std::min<uint64_t>(100, live.done * 100 / live.total))
+            state = live.held ? kit_text::str("maintenance/now") : live.total ? std::format("{} %", (int)std::min<uint64_t>(100, live.done * 100 / live.total))
                                : "pulka/downloads/state_starting"_i18n;
             tone = Choice::Tone::ON;
             break;
@@ -229,6 +231,11 @@ void open_job(const std::string& job_id)
     switch (j->state) {
     case download::State::Waiting:
     case download::State::Running:
+        if (download_flow::held_by(*j))
+            choices.emplace_back("pulka/downloads/retry"_i18n, [job_id]() {
+                klog::info("downloads", "action: ask the server in maintenance again");
+                download_flow::try_held(job_id);
+            }, "refresh");
         choices.emplace_back("pulka/downloads/pause"_i18n, [job_id]() {
             klog::info("downloads", "action: pause");
             download_flow::pause(job_id);
@@ -310,8 +317,12 @@ void open_job(const std::string& job_id)
                                                 "pulka/downloads/remove"_i18n, [job_id]() { download_flow::cancel(job_id); });
                          },
                          "trash", "", "", done ? Choice::Tone::PLAIN : Choice::Tone::DANGER);
-    // A failure: what it means; the error itself is in the journal.
+    // A failure: what it means; the error itself is in the journal. A maintenance: until when, in its server's words.
     std::string subtitle;
+    if (const auto server = download_flow::held_by(*j)) {
+        const std::string said = maintenance_flow::sentence_and_words(*server);
+        subtitle = (said.empty() ? "" : said + "\n\n") + "pulka/downloads/held_help"_i18n;
+    }
     if (j->state == download::State::Failed) {
         const download::Cause c = download::cause_of(j->error, j->unsigned_content);
         subtitle = c == download::Cause::Unsigned ? (j->compressed_content ? "pulka/downloads/rebuilt_note"_i18n
