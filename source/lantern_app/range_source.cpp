@@ -353,8 +353,10 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
             },
             stop);
         const auto got = lease.link->client->read_range(
-            target, lantern::ByteRange{offset + from, offset + out.size() - 1}, std::as_writable_bytes(out.subspan(from)));
+            target, lantern::ByteRange{offset + from, offset + out.size() - 1}, std::as_writable_bytes(out.subspan(from)),
+            lease.link->watch ? lease.link->watch->ended() : nullptr);
         const auto said = lease.link->tap->pace();
+        const bool queued = lease.link->watch && lease.link->watch->in_line();
         give_back(lease.link);
         if (!answered) note(offset, asked, false);
         if (got) {
@@ -368,6 +370,12 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
         }
         if (is_set(stop)) return install::fail("cancelled");
         if (refused) return install::fail("stopped");
+        if (queued) {
+            const std::lock_guard<std::mutex> g(lock);
+            counts.bytes += at - from;
+            klog::info("install", "range read stops at {}: this console waits for its turn", offset + at);
+            return install::fail(IN_LINE);
+        }
         const std::string why = reason(got.error());
         {
             const std::lock_guard<std::mutex> g(lock);

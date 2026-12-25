@@ -66,6 +66,9 @@ void test_why()
     held.failed("a", CUT, 0);
     held.failed("b", "maintenance: a larger disk", 1);
     CHECK(cause_of(held.why()) == Cause::Maintenance);
+    // A turn comes by itself too, and is said first
+    held.failed("c", "queued: this console waits for its turn", 2);
+    CHECK(cause_of(held.why()) == Cause::Queued);
 }
 
 void test_served()

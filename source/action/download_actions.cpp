@@ -19,6 +19,7 @@
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/title_id.hpp"
+#include "view/line_text.hpp"
 #include "view/time_spent_card.hpp"
 
 using namespace aurore::literals;
@@ -186,7 +187,7 @@ void open_game(const std::vector<std::string>& ids)
         std::string state;
         Choice::Tone tone = Choice::Tone::PLAIN;
         switch (j->state) {
-        case download::State::Waiting: state = download_flow::held_by(*j) ? kit_text::str("maintenance/now") : "pulka/downloads/state_waiting"_i18n; break;
+        case download::State::Waiting: state = j->held ? download_flow::held_word(*j) : "pulka/downloads/state_waiting"_i18n; break;
         case download::State::Running:
             state = live.held ? kit_text::str("maintenance/now") : live.total ? std::format("{} %", (int)std::min<uint64_t>(100, live.done * 100 / live.total))
                                : "pulka/downloads/state_starting"_i18n;
@@ -218,6 +219,12 @@ void open_game(const std::vector<std::string>& ids)
     safe_sheet::open(game, choices, size ? library_flow::size_text(size) : "");
 }
 
+std::string server_name(const download::Job& job)
+{
+    const auto server = download_flow::server_of(job);
+    return server ? server->name : "";
+}
+
 static void add_paragraph(std::string& text, const std::string& more)
 {
     if (!more.empty()) text += (text.empty() ? "" : "\n\n") + more;
@@ -236,6 +243,11 @@ void open_job(const std::string& job_id)
     switch (j->state) {
     case download::State::Waiting:
     case download::State::Running:
+        if (const auto place = download_flow::place_of(*j); place && waiting_line::can_pass(*place))
+            choices.emplace_back(kit_text::str("line/pass"), [job_id]() {
+                klog::info("downloads", "action: go first");
+                download_flow::go_first(job_id);
+            }, "bolt", line_text::passes(*place));
         if (download_flow::held_by(*j))
             choices.emplace_back("pulka/downloads/retry"_i18n, [job_id]() {
                 klog::info("downloads", "action: ask the server in maintenance again");
@@ -323,10 +335,18 @@ void open_job(const std::string& job_id)
                          },
                          "trash", "", "", done ? Choice::Tone::PLAIN : Choice::Tone::DANGER);
     // A failure: what it means; the error itself is in the journal. A maintenance: until when, in its server's words.
+    // Its turn waited for: where it stands.
     std::string subtitle;
     if (const auto server = download_flow::held_by(*j)) {
         const std::string said = maintenance_flow::sentence_and_words(*server);
         subtitle = (said.empty() ? "" : said + "\n\n") + "pulka/downloads/held_help"_i18n;
+    }
+    if (const auto place = download_flow::place_of(*j)) {
+        subtitle = line_text::phrase(*place);
+        const std::string server = server_name(*j), passes = line_text::passes(*place);
+        if (!server.empty()) subtitle = server + " · " + subtitle;
+        if (!passes.empty()) subtitle += "\n" + passes;
+        subtitle += "\n\n" + "pulka/downloads/help/queued"_i18n;
     }
     if (j->state == download::State::Failed) {
         const download::Cause c = download::cause_of(j->error, j->unsigned_content);
@@ -347,6 +367,7 @@ std::string elsewhere_text(const download::Job& job)
     if (job.left.empty()) return "";
     const auto is = [&job](Cause c) { return job.left_why == download::cause_name(c); };
     const char* key = is(Cause::Maintenance)                       ? "pulka/downloads/elsewhere/maintenance"
+                      : is(Cause::Queued)                          ? "pulka/downloads/elsewhere/queued"
                       : is(Cause::Corrupt)                         ? "pulka/downloads/elsewhere/wrong"
                       : is(Cause::Network) || is(Cause::Server) ? "pulka/downloads/elsewhere/silent"
                                                                    : "pulka/downloads/elsewhere/refused";

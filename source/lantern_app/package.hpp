@@ -33,6 +33,10 @@ struct PackageRequest
     // Which of them may be used, as the user says (SPEC.md 19.6): without it
     // no peer is asked. It lives for the one package.
     PeerSession* trust = nullptr;
+    // Whether the caller waits for its turn when the server has too many downloads at once (SPEC.md § 25): the server
+    // is told so, and what reads the package then ends with IN_LINE, the console's place kept (lantern_kit/line).
+    // Without it a full server sends the bytes slowly.
+    bool in_turn = false;
 };
 
 struct PackageResult
@@ -46,16 +50,20 @@ struct PackageResult
 // A client of `server` for a package at `url`: made, handshaken, signed in;
 // null with `why` when the url is not the server's, it is not the one that
 // was paired, or the client could not be made. `pace`, which must outlive it:
-// a download then waits for a server that asks to come back later.
+// a download then waits for a server that asks to come back later. `in_turn`:
+// PackageRequest's, for which it takes a LineWatch.
 std::unique_ptr<lantern::Client> open_client(lantern_kit::Platform& platform, const lantern_kit::Server& server, const std::string& url,
-                                             std::string* why, lantern::PaceWatch* pace = nullptr);
+                                             std::string* why, lantern::PaceWatch* pace = nullptr, bool in_turn = false);
+
+// Whether `server` would send the file at `url` now rather than have this console wait: asked of it, no place taken.
+bool sends_now(lantern_kit::Platform& platform, const lantern_kit::Server& server, const std::string& url);
 
 // The same for a package read by ranges (range_source.hpp). The first link
 // goes over the platform's transport and sets its trust; `another`: one more
-// beside it, from any thread, one at a time.
+// beside it, from any thread, one at a time. `in_turn`: PackageRequest's; `stop` ends its waits.
 struct RangeLink;
 std::unique_ptr<RangeLink> open_link(lantern_kit::Platform& platform, const lantern_kit::Server& server, const std::string& url,
-                                     bool another, std::string* why);
+                                     bool another, std::string* why, bool in_turn = false, const std::atomic<bool>* stop = nullptr);
 
 // What is told of the waits, and asked, on any thread (RangeSource::Options).
 struct Waits

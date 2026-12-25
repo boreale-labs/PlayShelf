@@ -316,6 +316,15 @@
         "second": "Só o segundo servidor"
       }
     },
+    "line": {
+      "label": "Servidor cheio: esperar pela vez",
+      "options": {
+        "": "Não",
+        "on": "Cerca de seis minutos",
+        "short": "Meio minuto",
+        "both": "Os dois servidores"
+      }
+    },
     "peer": {
       "label": "Outra consola com o homebrew (par)",
       "options": {

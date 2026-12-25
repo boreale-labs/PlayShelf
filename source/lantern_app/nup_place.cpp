@@ -297,7 +297,7 @@ uint64_t resumable(const std::vector<PlaceFile>& plan, const std::string& sd_roo
 
 PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, const std::vector<PlaceFile>& plan,
                       const std::string& sd_root, const std::atomic<bool>* stop,
-                      const std::function<void(uint64_t)>& progress, install::Source* ranges)
+                      const std::function<void(uint64_t)>& progress, install::Source* ranges, const LineWatch* watch)
 {
     PlaceResult out;
     const auto  t0 = std::chrono::steady_clock::now();
@@ -345,12 +345,17 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
     if (done && stop && stop->load() && state.received < request.size)
         done = lantern::fail(lantern::Category::usage, "stopped");
     // What is still missing in one request, then the SHA-256 of the whole.
-    if (done) done = client.download(target, state, sink);
+    if (done) done = client.download(target, state, sink, watch ? watch->ended() : nullptr);
     sink.close();
     if (!done) {
         if (stop && stop->load()) {
             out.stopped = true;
             klog::info("place", "stopped after {} ms: the parts are kept", took());
+            return out;
+        }
+        if (watch && watch->in_line()) {
+            out.why = IN_LINE;
+            klog::info("place", "waits for its turn after {} ms: the parts are kept", took());
             return out;
         }
         out.why = describe(done.error());

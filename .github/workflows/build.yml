@@ -251,8 +251,8 @@ jobs:
   desktop:
     needs: meta
     runs-on: ubuntu-26.04
-    # Without a compiler cache (a submodule moved) the build takes 16 minutes, the smoke scenarios 13.
-    timeout-minutes: 45
+    # Without a compiler cache (a submodule moved) the build takes 17 to 24 minutes, the smoke scenarios 24.
+    timeout-minutes: 70
     permissions:
       contents: read
       # The pull request's description, for its Screens: line.
@@ -328,7 +328,7 @@ jobs:
             local out="$1" sc="${2:-}"
             run_once() { python3 tools/desktop_smoke.py "$out" $sc 2>&1 | tee "$RUNNER_TEMP/$out.log"; return "${PIPESTATUS[0]}"; }
             if run_once; then return 0; fi
-            if [ "$(grep -c '^SMOKE FAILED:' "$RUNNER_TEMP/$out.log")" = 1 ] && grep -q '^SMOKE FAILED: [0-9]* UI freeze' "$RUNNER_TEMP/$out.log"; then
+            if [ "$(grep -c '^SMOKE FAILED:' "$RUNNER_TEMP/$out.log")" = 1 ] && grep -q '^SMOKE FAILED: [0-9]* freeze(s) of the UI thread' "$RUNNER_TEMP/$out.log"; then
               echo "::warning title=Smoke retry::$out failed on UI freezes only: running it once more"
               rm -rf "$out"
               run_once && return 0
@@ -354,6 +354,7 @@ jobs:
           smoke smoke-server-charts server_charts
           smoke smoke-server-down server_down
           smoke smoke-maintenance maintenance
+          smoke smoke-waiting-line waiting_line
           smoke smoke-two-servers two_servers
           smoke smoke-server-lost server_lost
           smoke smoke-sources sources
@@ -480,9 +481,9 @@ jobs:
   switch:
     needs: meta
     runs-on: ubuntu-26.04
-    # An Aurore bump rebuilds nearly everything: 27 minutes, and pkg.devkitpro.org
-    # can take 4 more to answer.
-    timeout-minutes: 45
+    # An Aurore or boreale-kit bump rebuilds nearly everything: 27 to 45 minutes, as
+    # the runner goes, and pkg.devkitpro.org can take 4 more to answer.
+    timeout-minutes: 70
     container:
       image: devkitpro/devkita64@sha256:1fc388c3a0d34bd2045a6dadcb1020e069d5f876a187fd705de14b4440c00282
       credentials: ${{ (secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '') && fromJSON(format('{{"username":{0},"password":{1}}}', toJSON(secrets.DOCKERHUB_USERNAME), toJSON(secrets.DOCKERHUB_TOKEN))) || fromJSON('{}') }}

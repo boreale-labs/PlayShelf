@@ -316,6 +316,15 @@
         "second": "Nur der zweite Server"
       }
     },
+    "line": {
+      "label": "Server voll: warten, bis man dran ist",
+      "options": {
+        "": "Nein",
+        "on": "Etwa sechs Minuten",
+        "short": "Eine halbe Minute",
+        "both": "Beide Server"
+      }
+    },
     "peer": {
       "label": "Eine andere Konsole mit dem Homebrew (Peer)",
       "options": {

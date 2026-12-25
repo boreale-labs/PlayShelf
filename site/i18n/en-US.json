@@ -108,6 +108,8 @@
   "faq_https_a": "Yes, on your network. Pulka shows you the server's key the first time, you compare it, and it is trusted from then on. If that key changes one day, Pulka refuses the server until you have compared the new one.",
   "faq_maintenance_q": "My server is in maintenance. Do I lose my downloads?",
   "faq_maintenance_a": "No. Pulka says until when, with the words the server's operator left, and the catalogue stays readable. The downloads wait, then go on by themselves from where they stopped.",
+  "faq_line_q": "My server is full. Do I have to wait in front of it?",
+  "faq_line_a": "No. When the server has its consoles wait for their turn, Pulka shows your rank and about how long, then starts by itself. A fast pass, if the server gives some, puts you first. Another of your servers with room takes over at once.",
   "faq_name_q": "Why is it called Pulka?",
   "faq_name_a": "A pulka is the low sled people pull behind them on skis across the snow, with everything they need on it. Until December 2026 the app was called PlayShelf.",
   "close_title": "Try it now, without a console",

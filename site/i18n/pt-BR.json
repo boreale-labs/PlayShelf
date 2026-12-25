@@ -108,6 +108,8 @@
   "faq_https_a": "Sim, na sua rede. Na primeira vez, o Pulka mostra a chave do servidor, você a compara e, a partir daí, ela é confiável. Se essa chave mudar um dia, o Pulka recusa o servidor até você comparar a nova.",
   "faq_maintenance_q": "Meu servidor está em manutenção. Perco meus downloads?",
   "faq_maintenance_a": "Não. O Pulka diz até quando, com as palavras de quem cuida do servidor, e o catálogo continua legível. Os downloads esperam e depois continuam sozinhos de onde pararam.",
+  "faq_line_q": "Meu servidor está cheio. Preciso ficar esperando?",
+  "faq_line_a": "Não. Quando o servidor atende os consoles por vez, o Pulka mostra seu lugar e a espera aproximada, e depois começa sozinho. Um passe rápido, se o servidor der algum, coloca você na frente. Outro dos seus servidores com espaço assume na hora.",
   "faq_name_q": "Por que se chama Pulka?",
   "faq_name_a": "Uma pulka é o trenó baixo que se puxa de esquis pela neve, com tudo o que é preciso em cima. Até dezembro de 2026, o app se chamava PlayShelf.",
   "close_title": "Experimente agora, sem console",

@@ -61,6 +61,8 @@ Avec plusieurs serveurs, un autre qui a le même fichier prend d'abord le relais
 
 Un serveur en maintenance n'est pas un échec : ses téléchargements attendent, disent jusqu'à quand, et reprennent d'eux-mêmes. Voir [Un serveur en maintenance](servers.md#un-serveur-en-maintenance).
 
+Un serveur où beaucoup téléchargent à la fois non plus : le paquet attend son tour, dit son rang et l'attente approximative, et démarre tout seul. Voir [Quand un serveur est complet](servers.md#quand-un-serveur-est-complet).
+
 Un contenu qui n'est pas signé par Nintendo arrête son paquet : il a peut-être été modifié ou endommagé. **Installer quand même** continue, à vos risques.
 
 ## Installer depuis une URL

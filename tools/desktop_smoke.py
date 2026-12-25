@@ -112,11 +112,14 @@ asked about twice.
 The "server_down" scenario has a server that never answers, in the Horizon look: a game of the console still has its page and
 what can be done with it, none of its lists opening on what deletes, and the Catalogue says in the app's language what is wrong.
 
+The "waiting_line" scenario has a server that serves as many downloads as it can (PULKA_SIM_LINE=on), in the Horizon look: a package
+asked, its place in the line and the wait, the pass that goes first used, and the package installed by itself once its turn comes.
+
 The "maintenance" scenario has a server that goes into maintenance once its catalogue was read (PULKA_SIM_MAINTENANCE=short),
 in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
 itself once it is over, and the focus back on the pill it left from.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|two_servers|server_lost|sources|camp|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|two_servers|server_lost|sources|camp|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -172,13 +175,14 @@ HORIZON = SCENARIO == "horizon"
 TIPS = SCENARIO == "tips"
 SERVER_DOWN = SCENARIO == "server_down"
 MAINTENANCE = SCENARIO == "maintenance"
+WAITING_LINE = SCENARIO == "waiting_line"
 TWO_SERVERS = SCENARIO == "two_servers"
 SERVER_LOST = SCENARIO == "server_lost"
 SOURCES = SCENARIO == "sources"
 CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "two_servers", "server_lost", "sources", "camp", "horizon", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "sources", "camp", "horizon", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -229,7 +233,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or TWO_SERVERS or SERVER_LOST or SENT_GAMES or WISHES or SOURCES or CAMP:
+if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or SENT_GAMES or WISHES or SOURCES or CAMP:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -378,11 +382,16 @@ if MAINTENANCE:
     env.setdefault("PULKA_SIM_MAINTENANCE", "short")
     del env["PULKA_SIM_NOW"]                        # its hours are the host's, and the screens' clock with them
 
+if WAITING_LINE:
+    env.setdefault("PULKA_SIM_LINE", "on")
+
 if TWO_SERVERS:
     env.setdefault("PULKA_SIM_SERVERS", "2")
 
 if CAMP:
     env.setdefault("PULKA_SIM_CAMP", "49311/a-code-for-the-smoke")
+    # Freed memory overwritten (glibc): a screen that still reads a line of the list it made again ends here, each time.
+    env.setdefault("MALLOC_PERTURB_", "165")
 
 if SERVER_LOST:
     env.setdefault("PULKA_SIM_SERVERS", "late")
@@ -779,6 +788,7 @@ JOURNAL_BUDGET = {
     "server_charts": (300, 20000, None, None),
     "server_down": (200, 14000, None, None),
     "maintenance": (420, 30000, None, None),
+    "waiting_line": (300, 22000, None, None),
     "two_servers": (420, 30000, None, None),
     "server_lost": (420, 30000, None, None),
     "sources": (420, 30000, None, None),
@@ -969,8 +979,11 @@ if TIPS:
     shot("03_details")
     go_to("Hide these tips", "Left", 3)
     key("Return")
-    if read_json(os.path.join(run_dir, "pulka_data", "config.json")).get("download_tips") is not False:
-        fail("the tips are still on once hidden")
+    end = time.time() + 5        # the choice is written after the press was taken in
+    while read_json(os.path.join(run_dir, "pulka_data", "config.json")).get("download_tips") is not False:
+        if time.time() > end:
+            fail("the tips are still on once hidden")
+        time.sleep(0.1)
     time.sleep(1)
     shot("04_hidden")
     finish()
@@ -1248,6 +1261,46 @@ if MAINTENANCE:
     # Never told as a failure.
     if re.search(r" [EW] (?:download|install|pfs|lantern)", journal_text()):
         fail("the maintenance is written as a failure in the journal")
+    finish()
+
+if WAITING_LINE:
+    time.sleep(5)
+    key("r", 2)                  # the games of the servers
+    time.sleep(1.2)
+    key("x")                     # the first game's package: asked of a full server
+    if not logged("this console waits for its turn", 10):
+        fail("the full server does not have this console wait")
+    time.sleep(1)
+    shot("01_asked")
+    key("r")
+    time.sleep(1.2)
+    shot("02_downloads")
+    key("Left")                  # its packages: the server, the place and what it means
+    key("Return")
+    time.sleep(1)
+    shot("03_packages")
+    key("Escape")
+    time.sleep(0.6)
+    key("Right")
+    key("Return")                # a pass is used only once confirmed
+    time.sleep(1)
+    shot("04_confirm")
+    if focused() != "Cancel":
+        fail(f"the pass is asked for with the focus on {focused()!r}")
+    go_to("Go first", "Right")
+    key("Return")
+    time.sleep(2)
+    shot("05_first")
+    # A minute at most then, and it goes by itself.
+    if not logged("this console's turn has come", 80):
+        fail("the turn never comes")
+    if not logged("installed", 30):
+        fail("the package does not install itself once its turn has come")
+    time.sleep(2)
+    shot("06_installed")
+    # Never told as a failure.
+    if re.search(r" [EW] (?:download|install|pfs|lantern)", journal_text()):
+        fail("the wait is written as a failure in the journal")
     finish()
 
 if SERVER_DOWN:

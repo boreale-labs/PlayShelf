@@ -316,6 +316,15 @@
         "second": "The second server only"
       }
     },
+    "line": {
+      "label": "Server full: waiting for one's turn",
+      "options": {
+        "": "No",
+        "on": "About six minutes",
+        "short": "Half a minute",
+        "both": "Both servers"
+      }
+    },
     "peer": {
       "label": "Another console with the homebrew (peer)",
       "options": {

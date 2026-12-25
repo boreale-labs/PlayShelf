@@ -18,6 +18,7 @@
 #include <lantern/lantern.hpp>
 
 #include "install/package.hpp"
+#include "lantern_app/line_watch.hpp"
 #include "lantern_app/package.hpp"
 
 namespace lantern_app
@@ -74,10 +75,11 @@ uint64_t resumable(const std::vector<PlaceFile>& plan, const std::string& sd_roo
 // its final name. On a failed check the parts are deleted; on `stop` they
 // are kept. `ranges`: the same package read over several connections
 // (range_source.hpp), asked first; what it does not bring, `client` asks for
-// in one request.
+// in one request. `watch`: the client's, when it waits for its turn (IN_LINE).
 PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, const std::vector<PlaceFile>& plan,
                       const std::string& sd_root, const std::atomic<bool>* stop,
-                      const std::function<void(uint64_t)>& progress, install::Source* ranges = nullptr);
+                      const std::function<void(uint64_t)>& progress, install::Source* ranges = nullptr,
+                      const LineWatch* watch = nullptr);
 
 // The same over the server's own link (open_link), `connections` of them at
 // most, `piece` bytes a request (piece_for); false `ok` and `why` when there is none.

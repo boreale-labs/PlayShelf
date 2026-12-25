@@ -578,6 +578,7 @@
             "no_space": "espacio libre insuficiente",
             "corrupt": "paquete dañado",
             "server_gone": "servidor eliminado",
+            "queued": "demasiadas descargas a la vez",
             "maintenance": "servidor en mantenimiento"
         },
         "help": {
@@ -589,6 +590,7 @@
             "no_space": "La tarjeta SD no tiene suficiente espacio libre para este paquete: libera espacio y vuelve a intentarlo.",
             "corrupt": "Un contenido del paquete no es lo que debería: puede que el archivo del servidor esté dañado.",
             "server_gone": "El servidor de biblioteca de esta descarga se eliminó de Pulka: quita la descarga o vuelve a añadir el servidor.",
+            "queued": "El servidor tiene demasiadas descargas a la vez. Esta empieza sola cuando llega su turno, desde donde se paró.",
             "maintenance": "El servidor está en mantenimiento. La descarga continuará sola después, desde donde se detuvo."
         },
         "saves_before_update": "Copiar las partidas antes de una actualización",
@@ -608,6 +610,7 @@
         "elsewhere": {
             "line": "El resto viene de {}",
             "silent": "{0} ya no responde: el resto viene de {1}.",
+            "queued": "Hay cola en {0}: el resto viene de {1}.",
             "maintenance": "{0} está en mantenimiento: el resto viene de {1}.",
             "refused": "{0} ya no entrega este archivo: el resto viene de {1}.",
             "wrong": "Lo que envió {0} no coincide con el juego: ahora viene de {1}.",

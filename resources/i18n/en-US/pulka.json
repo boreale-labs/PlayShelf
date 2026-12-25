@@ -578,6 +578,7 @@
             "no_space": "not enough free space",
             "corrupt": "damaged package",
             "server_gone": "server removed",
+            "queued": "too many downloads at once",
             "maintenance": "server in maintenance"
         },
         "help": {
@@ -589,6 +590,7 @@
             "no_space": "The SD card has not enough free space for this package: free some, then try again.",
             "corrupt": "A content of the package is not what it should be: the file on the server may be damaged.",
             "server_gone": "The library server of this download was removed from Pulka: remove the download, or add the server again.",
+            "queued": "The server has too many downloads at once. This one starts by itself when its turn comes, from where it stopped.",
             "maintenance": "The server is in maintenance. The download goes on by itself afterwards, from where it stopped."
         },
         "saves_before_update": "Copy the saves before an update",
@@ -608,6 +610,7 @@
         "elsewhere": {
             "line": "The rest comes from {}",
             "silent": "{0} no longer answers: the rest comes from {1}.",
+            "queued": "There is a line at {0}: the rest comes from {1}.",
             "maintenance": "{0} is in maintenance: the rest comes from {1}.",
             "refused": "{0} no longer gives this file: the rest comes from {1}.",
             "wrong": "What {0} sent did not match the game: it comes from {1} instead.",

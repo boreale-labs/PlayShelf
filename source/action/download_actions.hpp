@@ -25,6 +25,8 @@ void open_time_spent(const std::string& job_id);
 std::string running_text(const download_flow::Live& live);
 // "12 s" under a minute, else as ui::fmt_duration words it.
 std::string short_duration(double seconds);
+// The name of the job's server, "" when it is gone.
+std::string server_name(const download::Job& job);
 // Why a job failed, in a few words ("network cut"); its own error when none fits.
 std::string cause_text(const download::Job& job);
 // The server it went on without in this run, and the one the rest comes from, in a sentence; "" when it changed of none.

@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "download/recovery.hpp"
+#include "lantern_app/line_watch.hpp"
 #include "lantern_kit/maintenance.hpp"
 #include "lantern_kit/platform.hpp"
 #include "lantern_kit/servers.hpp"
@@ -132,13 +133,23 @@ std::unique_ptr<install::Source> Supplies::open(const download::Place& place, st
     lantern_app::PackageRequest request = options.request;
     request.url = place.url;
     auto platform = std::make_unique<lantern_kit::Platform>();
-    auto link = lantern_app::open_link(*platform, *server, place.url, false, why);
+    auto link = lantern_app::open_link(*platform, *server, place.url, false, why, request.in_turn, options.stop);
     if (!link) return nullptr;
     lantern_app::Waits waits = options.waits;
     waits.other = [this]() { return chooser.other(); };
     waits.stay = [this]() { return options.waits.stay && options.waits.stay() && !chooser.other(); };
     auto ranges = lantern_app::open_ranges(*platform, *server, request, std::move(link), options.connections, options.piece, options.stop, std::move(waits));
     return std::make_unique<ServerSource>(*this, std::move(platform), std::move(ranges));
+}
+
+bool Supplies::sends_now(const download::Place& place) const
+{
+    const auto                 servers = lantern_kit::load_servers();
+    const lantern_kit::Server* server = lantern_kit::find_server(servers, place.server_id);
+    lantern_kit::Platform      platform;
+    const bool                 now = server && lantern_app::sends_now(platform, *server, place.url);
+    klog::info("download", "sources: {} {}", place.server_id, now ? "sends the file now" : "would have this console wait too, or does not answer");
+    return now;
 }
 
 std::expected<install::Supply, std::string> Supplies::next(const install::RelaySource::Failure* failed)
@@ -153,6 +164,11 @@ std::expected<install::Supply, std::string> Supplies::next(const install::RelayS
         }
         if (is_set(options.stop)) return std::unexpected("cancelled");
         std::string why;
+        // Out of a line, not into another one: the place held is worth more than a new one at the end.
+        if (left && download::cause_of(left->why) == download::Cause::Queued && !this->sends_now(*place)) {
+            last = install::RelaySource::Failure{ place->server_id, lantern_app::IN_LINE };
+            continue;
+        }
         if (auto source = this->open(*place, &why)) {
             if (left && !left->doubt && left->id != place->server_id && options.moved)
                 options.moved({ *place, left->id, chooser.name_of(left->id), left->why, left->wrong });

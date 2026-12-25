@@ -10,7 +10,7 @@ namespace download
 namespace
 {
 // It may answer again by itself.
-bool passes(Cause c) { return c == Cause::Network || c == Cause::Server || c == Cause::Maintenance; }
+bool passes(Cause c) { return c == Cause::Network || c == Cause::Server || c == Cause::Maintenance || c == Cause::Queued; }
 }   // namespace
 
 void Roster::failed(const std::string& server_id, const std::string& why, double now, bool wrong)
@@ -36,7 +36,8 @@ const Place* Roster::next(const std::vector<Place>& places, double now) const
 std::string Roster::why() const
 {
     if (failures.empty()) return "";
-    auto it = std::ranges::find(failures, Cause::Maintenance, &Failure::cause);
+    auto it = std::ranges::find(failures, Cause::Queued, &Failure::cause);   // the first that will serve it
+    if (it == failures.end()) it = std::ranges::find(failures, Cause::Maintenance, &Failure::cause);
     if (it == failures.end()) it = std::ranges::find_if(failures, [](const Failure& f) { return passes(f.cause); });
     return it == failures.end() ? failures.front().why : it->why;
 }

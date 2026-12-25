@@ -79,8 +79,9 @@ class CutSource : public install::Source
         if (done || control.stop) return done;
         const download::Cause c = download::cause_of(done.error());
         klog::debug("download", "package read failed ({}): {}", download::cause_name(c), done.error());
-        if (c == download::Cause::Network || c == download::Cause::Server || c == download::Cause::Maintenance) {
-            if (c == download::Cause::Maintenance) klog::info("download", "the server is in maintenance: the job stops where it stands");
+        if (c == download::Cause::Network || c == download::Cause::Server || c == download::Cause::Maintenance || c == download::Cause::Queued) {
+            if (c == download::Cause::Queued) klog::info("download", "the server has this console wait for its turn: the job stops where it stands");
+            else if (c == download::Cause::Maintenance) klog::info("download", "the server is in maintenance: the job stops where it stands");
             else klog::warn("download", "transfer cut, job paused to be tried again");
             *reason = done.error();
             control.cut = true;
@@ -209,7 +210,7 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
                 job.size - have);
     // The servers that have the file, opened when the first byte is asked of them.
     download_sources::Options from;
-    from.request = lantern_app::PackageRequest{job.url, job.size, job.sha256, {}};
+    from.request = lantern_app::PackageRequest{ .url = job.url, .size = job.size, .sha256 = job.sha256, .peers = {}, .in_turn = true };
     from.own = { server.id, server.name, job.url };
     from.others = &ctl->others;
     from.stop = &ctl->stop;
@@ -229,7 +230,9 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     CutSource    src(prefixed, *ctl, &cut_why);
     const auto pkg = package_open(src);
     if (!pkg) {
-        if (download::cause_of(pkg.error()) == download::Cause::Maintenance) klog::info("download", "package not opened: its server is in maintenance");
+        const download::Cause c = download::cause_of(pkg.error());
+        if (c == download::Cause::Queued) klog::info("download", "package not opened: this console waits for its turn");
+        else if (c == download::Cause::Maintenance) klog::info("download", "package not opened: its server is in maintenance");
         else klog::warn("download", "package not opened: {}", pkg.error());
         o.served = supplies.served(remote);
         o.why = pkg.error();
@@ -368,7 +371,9 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     // The transfer cut, the user not pausing: a failure to try again, the
     // journal kept.
     if (!o.ok && inst.paused() && ctl->cut && !ctl->stop) {
-        if (download::cause_of(cut_why) == download::Cause::Maintenance) klog::info("download", "stopped where it stands: its server is in maintenance");
+        const download::Cause c = download::cause_of(cut_why);
+        if (c == download::Cause::Queued) klog::info("download", "stopped where it stands: this console waits for its turn");
+        else if (c == download::Cause::Maintenance) klog::info("download", "stopped where it stands: its server is in maintenance");
         else klog::warn("download", "transfer cut, to try again: {}", cut_why);
         o.why = cut_why;
         return o;
@@ -441,7 +446,7 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
         if (!from) return { .why = download::SERVER_GONE };
         const uint64_t        before = on_card();
         lantern_kit::Platform platform;
-        const lantern_app::PackageRequest request{ place.url, job.size, job.sha256, {} };
+        const lantern_app::PackageRequest request{ .url = place.url, .size = job.size, .sha256 = job.sha256, .peers = {}, .in_turn = true };
         got = lantern_app::place_package(platform, *from, request, plan, root, connections, piece, &ctl->stop, [&](uint64_t n) {
             const auto t = std::chrono::steady_clock::now();
             if (t - last < std::chrono::milliseconds(500) && n < job.size) return;

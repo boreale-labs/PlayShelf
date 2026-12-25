@@ -34,7 +34,7 @@ class Roster
     bool         allows(const std::string& server_id, double now) const;
     // The first of `places` that may be asked now; null for none.
     const Place* next(const std::vector<Place>& places, double now) const;
-    // Of every failure, the one to say: a maintenance, else one that may pass by itself, else the first. "" for none.
+    // Of every failure, the one to say: a wait for its turn, else a maintenance, else one that may pass by itself, else the first. "" for none.
     std::string  why() const;
 
   private:

@@ -108,6 +108,8 @@
   "faq_https_a": "Ja, in Ihrem Netzwerk. Beim ersten Mal zeigt Pulka den Schlüssel des Servers, Sie vergleichen ihn, und danach gilt er als vertrauenswürdig. Ändert sich dieser Schlüssel eines Tages, lehnt Pulka den Server ab, bis Sie den neuen verglichen haben.",
   "faq_maintenance_q": "Mein Server wird gewartet. Sind meine Downloads verloren?",
   "faq_maintenance_a": "Nein. Pulka sagt, bis wann, mit den Worten des Betreibers, und der Katalog bleibt lesbar. Die Downloads warten und gehen dann von selbst dort weiter, wo sie aufgehört haben.",
+  "faq_line_q": "Mein Server ist voll. Muss ich davor warten?",
+  "faq_line_a": "Nein. Wenn der Server die Konsolen der Reihe nach bedient, zeigt Pulka deinen Platz und die ungefähre Wartezeit und startet dann von selbst. Ein Fast Pass, falls der Server welche vergibt, bringt dich nach vorn. Ein anderer deiner Server mit freiem Platz übernimmt sofort.",
   "faq_name_q": "Warum heißt es Pulka?",
   "faq_name_a": "Eine Pulka ist der flache Schlitten, den man auf Skiern durch den Schnee hinter sich herzieht, mit allem Nötigen darauf. Bis Dezember 2026 hieß die App PlayShelf.",
   "close_title": "Jetzt testen, ganz ohne Konsole",

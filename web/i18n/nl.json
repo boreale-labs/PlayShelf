@@ -316,6 +316,15 @@
         "second": "Alleen de tweede server"
       }
     },
+    "line": {
+      "label": "Server vol: op je beurt wachten",
+      "options": {
+        "": "Nee",
+        "on": "Ongeveer zes minuten",
+        "short": "Een halve minuut",
+        "both": "Beide servers"
+      }
+    },
     "peer": {
       "label": "Een andere console met de homebrew (peer)",
       "options": {

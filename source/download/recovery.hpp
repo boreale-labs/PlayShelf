@@ -27,6 +27,7 @@ namespace download
 enum class Cause : uint8_t
 {
     Maintenance,   // the server in one: not a failure, the job waits for its end
+    Queued,        // too many downloads at once there: not a failure, the console waits for its turn (lantern_app::IN_LINE)
     Network,       // the connection cut, timed out, the host not found
     Server,        // HTTP 5xx, 429: the server busy or broken for now
     Auth,          // HTTP 401, 403: the credentials refused

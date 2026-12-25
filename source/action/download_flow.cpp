@@ -19,6 +19,7 @@
 #include "action/download_job.hpp"
 #include "action/download_sources.hpp"
 #include "action/library_flow.hpp"
+#include "action/line_flow.hpp"
 #include "action/local_saves_flow.hpp"
 #include "action/maintenance_flow.hpp"
 #include "action/rebuilt.hpp"
@@ -49,6 +50,7 @@
 #include "util/listeners.hpp"
 #include "util/paths.hpp"
 #include "util/patches.hpp"
+#include "view/line_text.hpp"
 
 using namespace aurore::literals;
 
@@ -86,6 +88,18 @@ struct Aside
 };
 std::map<std::string, Aside> s_aside;
 constexpr double             ASIDE_DOWN = 300, ASIDE_WRONG = 3600;
+
+// The servers in whose line this console waits, by id: their jobs are held until its turn comes.
+struct InLine
+{
+    double looked = 0;        // when the other servers were last asked whether they send its files now
+    bool   looking = false;
+};
+std::map<std::string, InLine> s_lines;
+std::set<std::string>         s_placed;   // those where it may have a place, or a turn, to give back
+std::string                   s_turn;     // the one whose turn has come and is not taken yet
+constexpr double              LOOK_ELSEWHERE = 120;
+constexpr uint32_t            AWAKE_MINUTES = 30;   // a longer wait lets the console sleep: its place is then the server's to keep
 
 // A package fetched ahead (config prefetch) into ahead_path(): how much of
 // it is there, while a worker fetches more.
@@ -134,8 +148,11 @@ download::Job* find(const std::string& id)
     return nullptr;
 }
 
+void tidy_lines();
+
 void changed()
 {
+    if (!s_placed.empty()) tidy_lines();
     show_pill();
     s_listeners.notify();
 }
@@ -190,6 +207,57 @@ bool in_maintenance(const download::Job& job)
 {
     const auto server = server_of(job);
     return server && maintenance_flow::closed(*server);
+}
+
+// It waits for this console's turn: said after a maintenance, during which the line stands still.
+bool in_line(const download::Job& job)
+{
+    return job.held && s_lines.contains(job.server_id) && !s_held_until.contains(job.id) && !in_maintenance(job);
+}
+
+std::optional<lantern_kit::Server> server_by_id(const std::string& id)
+{
+    const auto                 servers = lantern_kit::load_servers();
+    const lantern_kit::Server* s = lantern_kit::find_server(servers, id);
+    return s ? std::optional<lantern_kit::Server>(*s) : std::nullopt;
+}
+
+// Its server has this console wait: the place is kept while something else goes on.
+void wait_in_line(const std::string& server_id)
+{
+    const auto server = server_by_id(server_id);
+    if (!server) return;
+    s_placed.insert(server_id);
+    if (s_turn == server_id) s_turn.clear();
+    if (s_lines.contains(server_id)) return;
+    klog::info("download", "server {}: this console waits for its turn", server_id);
+    s_lines[server_id].looked = now_seconds();   // the job asked them itself
+    line_flow::keep(*server);
+}
+
+// The places nothing here needs any more go back at once; one whose jobs are all paused is left to the server to keep.
+void tidy_lines()
+{
+    for (const std::string& id : std::set<std::string>(s_placed)) {
+        bool needed = false, waits = false;
+        for (const download::Job& j : s_jobs) {
+            if (j.server_id != id) continue;
+            waits |= j.state == download::State::Waiting;
+            needed |= waits || j.state == download::State::Running || j.state == download::State::Paused || j.retry_at > 0;
+        }
+        if (needed && (waits || !s_lines.contains(id))) continue;
+        const auto server = server_by_id(id);
+        if (!needed) {
+            klog::info("download", "server {}: nothing waits there any more, the place is given back", id);
+            s_placed.erase(id);
+            if (server) line_flow::leave(*server);
+        } else {
+            klog::debug("download", "server {}: its jobs are paused, the place is no longer asked about", id);
+            if (server) line_flow::let_go(*server);
+        }
+        s_lines.erase(id);
+        if (s_turn == id) s_turn.clear();
+    }
 }
 
 bool aside(const std::string& server_id)
@@ -269,6 +337,7 @@ void moved(const std::string& id, const download_sources::Move& m)
     const download::Cause cause = m.wrong ? download::Cause::Corrupt : download::cause_of(m.why);
     put_aside(m.from_id, cause, m.wrong);
     if (download::Job* j = find(id)) go_to(*j, m.to, m.from, cause);
+    if (cause == download::Cause::Queued) wait_in_line(m.from_id);   // given back below when no other job needs it
     if (id == s_running) {
         s_last_byte = now_seconds();
         s_later = 0;
@@ -279,7 +348,7 @@ void moved(const std::string& id, const download_sources::Move& m)
     changed();
 }
 
-// Which jobs wait for the end of a maintenance, as it is now; those another server has the file of go on from it.
+// Which jobs wait for the end of a maintenance or for their turn, as it is now; of the first, those another server has the file of go on from it.
 bool hold()
 {
     const double now = now_seconds();
@@ -290,13 +359,16 @@ bool hold()
             j.held = false;
             continue;
         }
-        bool held = s_held_until.contains(j.id) || in_maintenance(j);
+        bool       held = s_held_until.contains(j.id) || in_maintenance(j);
         if (held && (go_elsewhere(j, download::Cause::Maintenance) || take_other_package(j, download::Cause::Maintenance))) {
             s_held_until.erase(j.id);
             held = false;
             any = true;
         }
-        if (held != j.held) klog::info("download", "job {}: {}", j.id, held ? "held, its server is in maintenance" : "no longer held");
+        const bool line = !held && s_lines.contains(j.server_id);
+        held |= line;
+        if (held != j.held)
+            klog::info("download", "job {}: {}", j.id, line ? "held, this console waits for its turn there" : held ? "held, its server is in maintenance" : "no longer held");
         any |= held != j.held;
         j.held = held;
     }
@@ -328,6 +400,97 @@ void maintenance_changed()
     changed();
     start_next();
     fetch_ahead();
+}
+
+// The turn that came is taken: by the first job of that server, now, or fetched ahead of the one that runs, which steps
+// aside when neither can be. A turn not taken within a minute goes to somebody else.
+void take_turn()
+{
+    if (s_turn.empty()) return;
+    const long next = download::next_job(s_jobs, s_turn);
+    if (next < 0) {
+        klog::debug("download", "the turn at {} is of no use any more", s_turn);
+        s_turn.clear();
+        return;
+    }
+    if (s_running.empty()) return start_next();
+    const download::Job* running = find(s_running);
+    if (!s_control || !running || s_control->stop) return;   // it is stopping: what comes next takes it
+    if (running->server_id == s_turn) {
+        s_turn.clear();
+        return;
+    }
+    fetch_ahead();
+    for (const auto& [id, a] : s_ahead)
+        if (const download::Job* j = a.running ? find(id) : nullptr; j && j->server_id == s_turn) {
+            klog::debug("download", "the turn at {} is taken by a fetch ahead", s_turn);
+            s_turn.clear();
+            return;
+        }
+    klog::info("download", "job {}: steps aside, the turn at {} has come", s_running, s_turn);
+    s_take_up = true;
+    s_control->pause = true;
+    s_control->stop = true;
+}
+
+// The other servers asked now and then whether they send now what waits in the line of `server_id`.
+void look_elsewhere(const std::string& server_id, InLine& line)
+{
+    if (line.looking || now_seconds() - line.looked < LOOK_ELSEWHERE) return;
+    const auto job = std::ranges::find_if(s_jobs, [&](const download::Job& j) {
+        return j.server_id == server_id && in_line(j) && !others_of(j).empty();
+    });
+    line.looked = now_seconds();
+    if (job == s_jobs.end()) return;
+    line.looking = true;
+    klog::debug("download", "job {}: the other servers are asked whether they send it now", job->id);
+    ui::in_background("elsewhere", [id = job->id, server_id, places = others_of(*job)]() {
+        std::optional<download::Place> free;
+        const auto                     servers = lantern_kit::load_servers();
+        for (const download::Place& p : places) {
+            const lantern_kit::Server* s = lantern_kit::find_server(servers, p.server_id);
+            lantern_kit::Platform      platform;
+            if (!s || ui::quitting() || !lantern_app::sends_now(platform, *s, p.url)) continue;
+            free = p;
+            break;
+        }
+        aurore::sync([id, server_id, free]() {
+            const auto it = s_lines.find(server_id);
+            if (it != s_lines.end()) it->second.looking = false;
+            download::Job* j = find(id);
+            if (!free || !j || it == s_lines.end() || j->server_id != server_id || !in_line(*j)) return;
+            it->second.looked = 0;   // the next one of this server too
+            go_to(*j, *free, name_of_server(*j), download::Cause::Queued);
+            hold();
+            save();
+            changed();
+            start_next();
+        });
+    });
+}
+
+// What a server said of its line, or a place that ended.
+void lines_changed()
+{
+    bool over = false;
+    for (auto it = s_lines.begin(); it != s_lines.end();) {
+        const auto server = server_by_id(it->first);
+        const auto at = server ? line_flow::place(*server) : std::nullopt;
+        if (at && at->stand == waiting_line::Stand::WAITING) {
+            if (!at->priority) look_elsewhere(it->first, it->second);   // a pass is not wasted
+            ++it;
+            continue;
+        }
+        klog::info("download", "server {}: {}", it->first, at && at->stand == waiting_line::Stand::TURN ? "this console's turn has come" : "nothing to wait for there any more");
+        if (server) line_flow::let_go(*server);
+        s_turn = it->first;
+        it = s_lines.erase(it);
+        over = true;
+    }
+    if (over && hold()) save();
+    changed();
+    if (over) take_turn();
+    if (s_running.empty()) start_next();
 }
 
 // The jobs whose time to be tried again came: waiting again.
@@ -403,6 +566,10 @@ void ahead_ended(const std::string& id, uint64_t have, uint64_t total, const std
         klog::info("download", "fetch ahead of {}: stopped at {} byte(s), its server is in maintenance", id, have);
         maintenance_flow::tick();
         hold();
+    } else if (download::cause_of(why) == download::Cause::Queued) {
+        klog::info("download", "fetch ahead of {}: stopped at {} byte(s), this console waits for its turn", id, have);
+        wait_in_line(find(id)->server_id);
+        hold();
     } else if (!why.empty() && why != "cancelled") {
         aurore::Logger::warning("downloads: fetching ahead of {} stopped: {}", find(id)->name, why);
         a.failed = true;
@@ -448,7 +615,7 @@ void fetch_ahead()
             continue;
         }
         const std::string id = job.id, path = ahead_path(job.id);
-        const lantern_app::PackageRequest request{job.url, job.size, job.sha256, {}};
+        const lantern_app::PackageRequest request{ .url = job.url, .size = job.size, .sha256 = job.sha256, .peers = {}, .in_turn = true };
         const auto        stop = a.stop;
         const auto        others = a.others;
         others->set(others_of(job));
@@ -524,6 +691,7 @@ void finished(const std::string& id, const Outcome& o)
     const download::Cause cause = o.ok || o.cancelled || o.paused ? download::Cause::Other : download::cause_of(o.why, o.unsigned_content);
     const bool maintained = j && !o.undone && (cause == download::Cause::Maintenance ||
                                                ((cause == download::Cause::Network || cause == download::Cause::Server) && in_maintenance(*j)));
+    const bool queued = j && !o.undone && cause == download::Cause::Queued;
     // What no server gives: the same version in another file, what is installed kept.
     const std::string server_id = j ? j->server_id : "";
     if (j && !o.ok && !o.cancelled && !o.paused) put_aside(server_id, cause, false);
@@ -538,7 +706,7 @@ void finished(const std::string& id, const Outcome& o)
     const bool other = j && !maintained && !o.ok && !o.cancelled && !o.paused && download::other_package_now(cause, j->attempts) &&
                        take_other_package(*j, cause);
     // The controller's HOME light: the job's pulse stops; a failure (not a pause or a cancel) blinks until seen.
-    led_work_end(o.ok || o.cancelled || o.paused || maintained || other);
+    led_work_end(o.ok || o.cancelled || o.paused || maintained || queued || other);
     // What was fetched ahead of it: of no use once it is installed or given
     // up (a content that failed may be the file's fault); kept while it may
     // take up again.
@@ -576,6 +744,12 @@ void finished(const std::string& id, const Outcome& o)
             s_held_until[id] = now_seconds() + HELD_AGAIN;
             aurore::delay((long)(HELD_AGAIN * 1000) + 500, []() { maintenance_changed(); });
         }
+    } else if (queued) {
+        klog::info("download", "job {} waits at {} byte(s) for its turn", id, j->done);
+        aurore::Logger::info("downloads: {} waits for its turn, its server has too many downloads at once", j->name);
+        j->state = download::State::Waiting;
+        wait_in_line(j->server_id);
+        hold();
     } else if (other) {
         klog::info("download", "job {} goes on with another package: {}", id, o.why);
         j->state = download::State::Waiting;
@@ -616,6 +790,7 @@ void run(download::Job& job)
     job.unsigned_content = false;
     job.compressed_content = false;
     s_running = job.id;
+    if (s_turn == job.server_id) s_turn.clear();
     led_work_begin();
     s_control = std::make_shared<Control>();
     s_control->others.set(others_of(job));
@@ -749,6 +924,16 @@ void run(download::Job& job)
     fetch_ahead();
 }
 
+// Its turn would be missed by a console that sleeps.
+bool turn_soon()
+{
+    return std::ranges::any_of(s_lines, [](const auto& line) {
+        const auto server = server_by_id(line.first);
+        const auto at = server ? line_flow::place(*server) : std::nullopt;
+        return at && at->minutes && *at->minutes <= AWAKE_MINUTES;
+    });
+}
+
 void start_next()
 {
     if (hold()) {
@@ -761,10 +946,11 @@ void start_next()
                       s_asking, install_flow::busy());
         return;
     }
-    const long i = download::next_job(s_jobs);
+    long i = s_turn.empty() ? -1 : download::next_job(s_jobs, s_turn);   // a turn lasts a minute
+    if (i < 0) i = download::next_job(s_jobs);
     if (i < 0) {
         klog::debug("download", "start_next: nothing to run, {} job(s) in the queue", s_jobs.size());
-        awake(false);
+        awake(turn_soon());
         return;
     }
     const bool placing = s_jobs[(size_t)i].place;   // a `nup` is written to /Games/: the console's patches and its safety are of no concern
@@ -954,6 +1140,7 @@ void init()
     s_loaded = true;
     s_jobs = download::load_queue();
     maintenance_flow::listen([]() { maintenance_changed(); });
+    line_flow::listen([]() { lines_changed(); });
     klog::debug("download", "init: queue read, {} job(s)", s_jobs.size());
     // The files fetched ahead: those of jobs still there taken up, the
     // others deleted.
@@ -1143,11 +1330,33 @@ double retry_in(const download::Job& job)
 
 std::optional<lantern_kit::Server> held_by(const download::Job& job)
 {
-    return job.held || (s_held && job.id == s_running) ? server_of(job) : std::nullopt;
+    return (job.held && !in_line(job)) || (s_held && job.id == s_running) ? server_of(job) : std::nullopt;
+}
+
+std::optional<waiting_line::Place> place_of(const download::Job& job)
+{
+    const auto server = in_line(job) ? server_of(job) : std::nullopt;
+    if (!server) return std::nullopt;
+    return line_flow::place(*server).value_or(waiting_line::Place{ .stand = waiting_line::Stand::WAITING });
+}
+
+void go_first(const std::string& id)
+{
+    const download::Job* j = find(id);
+    const auto           server = j && in_line(*j) ? server_of(*j) : std::nullopt;
+    if (!server) return;
+    klog::info("download", "job {}: the person wants to go first", id);
+    line_flow::use_pass(*server);
+}
+
+std::string held_word(const download::Job& job)
+{
+    return place_of(job) ? kit_text::str("line/in_line") : held_by(job) ? kit_text::str("maintenance/now") : "";
 }
 
 std::string held_text(const download::Job& job)
 {
+    if (const auto place = place_of(job)) return line_text::phrase(*place);
     const auto server = held_by(job);
     if (!server) return "";
     const std::string said = maintenance_flow::sentence(*server);
@@ -1278,6 +1487,8 @@ void sources_changed()
 {
     klog::debug("download", "the servers' files changed");
     tell_others();
+    for (auto& [id, line] : s_lines) line.looked = 0;
+    if (!s_lines.empty()) lines_changed();
     if (std::ranges::any_of(s_jobs, [](const download::Job& j) { return j.held; })) start_next();
 }
 

@@ -578,6 +578,7 @@
             "no_space": "spazio libero insufficiente",
             "corrupt": "pacchetto danneggiato",
             "server_gone": "server rimosso",
+            "queued": "troppi download insieme",
             "maintenance": "server in manutenzione"
         },
         "help": {
@@ -589,6 +590,7 @@
             "no_space": "La scheda SD non ha abbastanza spazio libero per questo pacchetto: liberane un po', poi riprova.",
             "corrupt": "Un contenuto del pacchetto non è come dovrebbe: il file sul server potrebbe essere danneggiato.",
             "server_gone": "Il server della libreria di questo download è stato rimosso da Pulka: rimuovi il download, o aggiungi di nuovo il server.",
+            "queued": "Il server ha troppi download insieme. Questo parte da solo quando arriva il suo turno, da dove si era fermato.",
             "maintenance": "Il server è in manutenzione. Il download riprenderà poi da solo, da dove si era fermato."
         },
         "saves_before_update": "Copia i salvataggi prima di un aggiornamento",
@@ -608,6 +610,7 @@
         "elsewhere": {
             "line": "Il resto arriva da {}",
             "silent": "{0} non risponde più: il resto arriva da {1}.",
+            "queued": "C'è una coda su {0}: il resto arriva da {1}.",
             "maintenance": "{0} è in manutenzione: il resto arriva da {1}.",
             "refused": "{0} non fornisce più questo file: il resto arriva da {1}.",
             "wrong": "Ciò che {0} ha inviato non corrisponde al gioco: ora arriva da {1}.",
