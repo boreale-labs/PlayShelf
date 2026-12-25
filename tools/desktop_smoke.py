@@ -81,9 +81,9 @@ the question, nothing sent before it, "Turn it all on" and what then left; a slo
 server, its figures in the setting from Connections and in the next day's document; that, then the homebrew stopped and erased;
 the server deleted, its access and what was shared withdrawn there too; then a start again, the server gone silent.
 
-The "sent_games" scenario starts with three games sent to the console from its server (PULKA_SIM_SENT=on): the bell, their
-screen, one refused, one downloaded, the last taken at once by the setting, what the server was told of each; then a start
-without room, one for an account with an age limit, and one signed in from before Pulka could receive any.
+The "sent_games" scenario starts with three games sent to the console from its server (PULKA_SIM_SENT=on): Home, their
+screen, one refused, one downloaded, the last taken at once by the setting, what the server was told of each; then, from the bell,
+a start without room, one for an account with an age limit, and one signed in from before Pulka could receive any.
 
 The "server_charts" scenario has a server that ranks its games (PULKA_SIM_RANKINGS=1): Home's row on its most played, its
 four charts above Atlas' ones, each with its own, a game's page with its places, a section of the Catalogue in the server's
@@ -202,7 +202,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or TIPS or SERVER_DOWN or TWO_SERVERS:
+if HORIZON or TIPS or SERVER_DOWN or TWO_SERVERS or SENT_GAMES:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -1707,12 +1707,9 @@ if SENT_GAMES:
     wait_told("the console's choice", lambda t: t["accept"] == "ask")
     time.sleep(3)                # the catalogue read
     shot("01_home")
-    key("y")                     # the bell
-    go_to("3 games were sent to this console from Demo shelf")
-    shot("02_bell")
-    key("Return")
+    key("Return")                # the first of Home's first list
     time.sleep(1.5)
-    shot("03_sent")
+    shot("02_sent")
     wait_told("the games seen", lambda t: set(t["states"].values()) == {"seen"})
     key("Right")                 # the first one's "No thanks"
     key("Return")
@@ -1720,21 +1717,26 @@ if SENT_GAMES:
     time.sleep(0.5)
     key("Return")                # the next one's "Download"
     time.sleep(0.4)
-    shot("04_downloading")
+    shot("03_downloading")
     wait_told("one downloaded", lambda t: t["states"]["Starhop Voyage"] == "installed")
     if told()["states"]["The Quiet Lighthouse"] != "seen":
         fail("a game nobody answered was not left alone")
     go_to("Demo shelf")          # what is chosen for the server
     key("Return")
     time.sleep(0.5)
-    shot("05_choice")
+    shot("04_choice")
     key("Down")
     key("Return")
     wait_told("the last one, at once", lambda t: t["accept"] == "auto" and t["states"]["The Quiet Lighthouse"] == "installed")
     time.sleep(1)
-    shot("06_none")
+    shot("05_none")
 
     def next_starts():
+        """The same in the Boréale look, where the bell is a key away."""
+        config = read_json(os.path.join(data_dir, "config.json"))
+        config["look_extra"]["values"]["kit/appearance"] = "boreale"
+        json.dump(config, open(os.path.join(data_dir, "config.json"), "w", encoding="utf-8"))
+
         def start(name, looks, **more):
             for f in ("sent_games.json", "sim_lantern/pickups.json"):
                 if os.path.exists(os.path.join(data_dir, f)):
@@ -1743,7 +1745,7 @@ if SENT_GAMES:
                 p = subprocess.Popen(cmd, cwd=run_dir, env=dict(env, **more), stdout=run_log, stderr=subprocess.STDOUT,
                                      start_new_session=True)
                 time.sleep(8)
-                looks()
+                looks(os.path.join(OUT, name + ".log"))
                 os.killpg(p.pid, signal.SIGTERM)
                 p.wait()
 
@@ -1751,14 +1753,21 @@ if SENT_GAMES:
             time.sleep(1)
             subprocess.run(IM + ["import", "-window", "root", os.path.join(OUT, name + ".png")], env=env)
 
-        def from_bell():
-            key("y")
-            time.sleep(1)
-            key("Return")
-            time.sleep(1.5)
+        def reach(log_file, line):
+            """Down to the line that starts so, in the list shown."""
+            for _ in range(12):
+                now = [l for l in open(log_file, errors="replace") if "focus: " in l]
+                if now and now[-1].split("focus: ")[1].startswith(line):
+                    return
+                key("Down")
+                time.sleep(0.3)
+            fail(f"no line {line!r} in {log_file}")
 
-        def no_room():
-            from_bell()
+        def no_room(log_file):
+            key("y")             # the bell
+            reach(log_file, "A game was sent")   # the two others are on the console by now
+            picture("06_bell")
+            key("Return")
             picture("07_no_room")
             key("Return")        # what to do about it
             picture("08_make_room")
@@ -1766,17 +1775,25 @@ if SENT_GAMES:
             key("Return")        # refused, the server told why
             wait_told("no room", lambda t: "failed space" in t["states"].values())
 
-        def capped():
-            from_bell()
-            key("Down", 6)
+        def capped(log_file):
+            key("y")
+            reach(log_file, "A game was sent")
+            key("Return")
+            time.sleep(1)
+            reach(log_file, "Demo shelf")
             key("Return")
             picture("09_age_limit")
             if told()["accept"] != "ask":
                 fail("an account with an age limit does more than ask: " + repr(told()))
 
+        def before(log_file):
+            key("y")
+            reach(log_file, "Sign in to Demo shelf again")
+            picture("10_sign_in_again")
+
         start("no_room", no_room, PULKA_SIM_FREE_MB="1024")
         start("age_limit", capped, PULKA_SIM_SENT="child")
-        start("before", lambda: (key("y"), picture("10_sign_in_again")), PULKA_SIM_SENT="old")
+        start("before", before, PULKA_SIM_SENT="old")
         if told()["accept"]:
             fail("an access without the right told the server something")
 

@@ -65,10 +65,10 @@ struct Room
 };
 Room room();
 
-// The player's word on one of games().
-void take(const Game& game);
-void refuse(const Game& game);
-void no_room(const Game& game);   // refused for want of room: its sender is told so
+// The player's word on one of games(). By value: the list it comes from is made again meanwhile.
+void take(Game game);
+void refuse(Game game);
+void no_room(Game game);   // refused for want of room: its sender is told so
 // They are on the screen: their servers are told.
 void seen();
 

@@ -93,7 +93,7 @@ void SentGamesActivity::open()
 
 void SentGamesActivity::onContentAvailable()
 {
-    root->setPadding(10, 72, 32, 72);
+    root->setPadding(24, 72, 32, 72);
     this->rebuild();
     this->listener = sent_games_flow::listen(ui::guarded(this->alive, [this]() {
         // Not under a sheet: the button it came from would go
@@ -122,7 +122,7 @@ void SentGamesActivity::take(const std::string& id)
     klog::info("sent", "{}: no room, asking what to do", id);
     const uint64_t          missing = space_logic::shortfall(sent_games_flow::room().free, g->size);
     std::vector<ui::Choice> lines;
-    lines.emplace_back("pulka/notices/make_room"_i18n, []() { StorageActivity::open(); }, "storage");
+    lines.emplace_back("pulka/notices/make_room"_i18n, []() { StorageActivity::open(); }, "folder");
     lines.emplace_back("pulka/sent/no_room_tell"_i18n, [game = *g]() { sent_games_flow::no_room(game); }, "stop", "pulka/sent/no_room_detail"_i18n);
     safe_sheet::open(g->name, lines, aurore::getStr("pulka/shore/short_of", library_flow::size_text(missing)));
 }

@@ -542,7 +542,7 @@ Room room()
     return r;
 }
 
-void take(const Game& game)
+void take(Game game)
 {
     if (ui::refuse_read_only()) return;
     klog::info("sent", "{}: {:016X} accepted, {} item(s), {} byte(s)", game.id, game.title_id, game.items.size(), game.size);
@@ -560,13 +560,13 @@ void take(const Game& game)
     settle();
 }
 
-void refuse(const Game& game)
+void refuse(Game game)
 {
     klog::info("sent", "{}: {:016X} refused", game.id, game.title_id);
     answer(game, "declined");
 }
 
-void no_room(const Game& game)
+void no_room(Game game)
 {
     klog::info("sent", "{}: {:016X} refused for want of room", game.id, game.title_id);
     answer(game, "failed", "space");
