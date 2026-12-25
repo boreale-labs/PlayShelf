@@ -278,6 +278,7 @@ bool RangeSource::wait(std::chrono::milliseconds time, const std::atomic<bool>* 
 // One more piece waits for the end of a maintenance, or one less.
 void RangeSource::hold(bool on)
 {
+    const std::lock_guard<std::mutex> order(telling);
     bool told = false;
     {
         const std::lock_guard<std::mutex> g(lock);

@@ -194,6 +194,7 @@ class RangeSource : public install::Source
     std::set<uint64_t>                      waiting;   // the offsets that want a link: the lowest first
     int                                     busy = 0;      // links in use or being opened
     int                                     holds = 0;     // the pieces waiting for the end of a maintenance
+    std::mutex                              telling;       // Options::held in the order it happened; taken before `lock`
     int                                     allowed = 1;   // at most, now
     int                                     epoch = 0;     // failures that lowered it
     int                                     clean = 0;     // pieces passed since it moved, in LEAST_PIECE ones

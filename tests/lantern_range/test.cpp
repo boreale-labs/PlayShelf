@@ -37,7 +37,7 @@ struct Server final : lantern::Transport
     std::map<uint64_t, bool> cut_once;
     std::atomic<uint64_t>    close_at{0};   // begins its maintenance as it serves that byte
     std::atomic<bool>        down{false}, slow{false};
-    std::atomic<int>         closed{0};   // in maintenance: the requests refused for it, then 0 again at the handshake after `handshakes_closed`
+    std::atomic<bool>        closed{false};   // in maintenance, until the handshake after `handshakes_closed`
     std::atomic<int>         handshakes{0}, handshakes_closed{0};
     std::atomic<int>         late{0};   // ms before the first byte of an answer
     std::mutex               lock;
@@ -76,14 +76,13 @@ struct Server final : lantern::Transport
         const bool        still = ++handshakes <= handshakes_closed;
         const std::string text = std::string(R"({"schema":1,"uid":"u-1","name":"Shelf","base":"/api/lantern","versions":[1],"platforms":["switch"],"account":{"state":"active","scopes":["library"]},"features":{"library":1})") +
                                  (still ? R"(,"maintenance":{"active":true,"retry":1})" : "") + "}";
-        if (!still) closed = 0;
+        if (!still) closed = false;
         if (h.on_status(200) && h.on_header("Content-Type", "application/json")) (void)h.on_body(std::as_bytes(std::span(text)));
         return {};
     }
 
     lantern::Result<void> refuse(lantern::ResponseHandler& h)
     {
-        closed++;
         const std::string_view text = R"({"schema":1,"status":503,"code":"maintenance","title":"In maintenance","detail":"A larger disk"})";
         if (h.on_status(503) && h.on_header("Content-Type", "application/problem+json") && h.on_header("Retry-After", "1")) (void)h.on_body(std::as_bytes(std::span(text)));
         return {};
@@ -129,7 +128,7 @@ struct Server final : lantern::Transport
             }
             if (close_at && at >= close_at) {
                 close_at = 0;
-                closed   = 1;
+                closed = true;
                 return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
             }
             if (n && !h.on_body({ reinterpret_cast<const std::byte*>(body.data()) + at, (size_t)n })) return {};
@@ -161,6 +160,7 @@ struct World
     Random     random;
     Clock      clock;
     lantern::ServerTrust trust;
+    lantern::ServerMaintenance maintenance;   // one for all the links, as in the app
     std::atomic<bool> stop{false};
     std::atomic<int>  opened{0}, cuts{0}, later{0};   // later: seconds the server asked to wait, in all
     int               most_links = 100;
@@ -195,7 +195,7 @@ struct World
     {
         auto l = std::make_unique<RangeLink>();
         l->tap = std::make_unique<RangeTap>(server);
-        l->client = make(*l->tap, random, clock, trust);
+        l->client = make(*l->tap, random, clock, trust, maintenance);
         return l;
     }
 
@@ -212,7 +212,8 @@ struct World
         return got;
     }
 
-    static std::unique_ptr<lantern::Client> make(lantern::Transport& s, Random& r, Clock& c, lantern::ServerTrust& t)
+    static std::unique_ptr<lantern::Client> make(lantern::Transport& s, Random& r, Clock& c, lantern::ServerTrust& t,
+                                                 lantern::ServerMaintenance& m)
     {
         lantern::ClientConfig config;
         config.origin = "https://shelf.example.org";
@@ -221,6 +222,7 @@ struct World
         config.random = &r;
         config.clock = &c;
         config.trust = &t;
+        config.maintenance = &m;
         auto client = lantern::Client::create(s, config);
         return std::make_unique<lantern::Client>(std::move(*client));
     }
