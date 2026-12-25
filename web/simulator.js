@@ -291,7 +291,7 @@ function buildTry() {
   $('try').replaceChildren(...(manifest.try ?? []).map(({ id, params }) => {
     const values = keepingHeader(() => false);
     for (const [name, value] of Object.entries(params)) values.set(name, presetValue(name, value));
-    const link = el('a', { href: linkFor(values), 'aria-current': toQuery(values) === open ? 'true' : false },
+    const link = el('a', { 'data-audience': `sim:try ${id}`, href: linkFor(values), 'aria-current': toQuery(values) === open ? 'true' : false },
       el('strong', { text: t(`try_${id}`) }), el('small', { text: t(`try_${id}_text`) }));
     return el('li', {}, link);
   }));
@@ -346,6 +346,7 @@ function buildPresets() {
   select.addEventListener('change', () => {
     const preset = manifest.presets.find((p) => p.id === select.value);
     if (!preset) return;
+    window.borealeCount?.('sim', `preset ${preset.id}`);
     // The first tab stays too.
     const values = keepingHeader((n) => known.get(n)?.config);
     for (const [n, v] of Object.entries(preset.params)) values.set(n, presetValue(n, v));
@@ -549,6 +550,7 @@ function start() {
     }],
     onRuntimeInitialized: () => {
       running = true;
+      countOnce('started');
       document.body.dataset.pulka = 'running';
       showStatus(t('starting'));
       showProgress(1, 1);
@@ -574,7 +576,17 @@ function start() {
 
 // ---- Input ------------------------------------------------------------
 
+// What a visitor does here, counted by its name (Umami's tracker, on the
+// published site alone; web/README.md): never a value typed, nor the log.
+const counted = new Set();
+function countOnce(what) {
+  if (counted.has(what)) return;
+  counted.add(what);
+  window.borealeCount?.('sim', what);
+}
+
 function press(button, down) {
+  if (down && !replaying) countOnce('played');
   window.Module?._aurore_web_button?.(button, down ? 1 : 0);
 }
 
@@ -586,6 +598,7 @@ function setUpKeys() {
   canvas.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!e.repeat) noteButton(SDL_KEYS[e.key] ?? KEYS[e.key]);
+    if (SDL_KEYS[e.key] != null) countOnce('played');
     const button = KEYS[e.key];
     if (button == null) return;
     e.preventDefault();
@@ -606,6 +619,7 @@ function setUpKeys() {
     // A touch, in the console's 1280x720.
     const r = canvas.getBoundingClientRect();
     if (!e.isTrusted || !r.width) return;
+    countOnce('played');
     noteStep(`t${Math.round((e.clientX - r.left) / r.width * 1280)},${Math.round((e.clientY - r.top) / r.height * 720)}`);
   });
 }
@@ -835,13 +849,15 @@ function keepAwake() {
 async function replay(text, tour) {
   const notice = $('steps-notice');
   notice.hidden = false;
-  $('steps-stop').onclick = () => { if (replaying) replaying.stopped = true; };
+  let stopped = false;
+  $('steps-stop').onclick = () => { stopped = true; if (replaying) replaying.stopped = true; };
   log(`steps: ${tour ? 'tour' : 'replaying'} ${text}`);
   try {
     await runSteps(text, (n, total, step) => {
       if (!tour && !step.startsWith('w')) $('steps-text').textContent = t('replaying').replace('{n}', n).replace('{total}', total);
     });
     log('steps: done');
+    if (tour && !stopped) window.borealeCount?.('sim', 'tour finished');
   } catch (e) {
     log(String(e), true);
   } finally {
@@ -995,7 +1011,7 @@ function setUpHeader() {
   const theme = $('theme-select');
   for (const choice of THEMES) theme.append(el('option', { value: choice, text: t(`theme_${choice}`) }));
   theme.value = chosenTheme();
-  theme.addEventListener('change', () => chooseTheme(theme.value));
+  theme.addEventListener('change', () => { window.borealeCount?.('sim', `theme ${theme.value}`); chooseTheme(theme.value); });
   dark.addEventListener('change', showTheme);
   $('theme-restart').addEventListener('click', () => location.reload());
 }
@@ -1038,6 +1054,7 @@ async function setUpVersions(build) {
   select.append(el('option', { value: 'dev', text: t('version_dev') }), ...tags.map((tag) => el('option', { value: tag, text: tag })));
   select.value = here;
   select.addEventListener('change', () => {
+    window.borealeCount?.('sim', `version ${select.value}`);
     location.href = `${up}${select.value}/${location.search}`;
   });
   field.hidden = false;
