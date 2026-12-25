@@ -371,8 +371,8 @@ def take(browser, base, lang, theme, out):
         shot(page, "saves")
         press(page, "b")
         settle(page)
-        print(f"site screenshots: DIAG {lang} {theme}: servers {ringed(page, SERVERS_RING)}, first {ringed(page, FIRST_RING)}", flush=True)
-        # The focus is back on the servers' button, or on the first game: up stops at the first.
+        # The focus is back on the servers' button or, on a slow machine of the CI, on the first
+        # game (18 runs of 30): up goes to that button from there, and stays on it.
         press(page, "up")
         if not waited(page, lambda p: ringed(p, SERVERS_RING)):
             raise Wrong("catalogue: the servers' button without the focus")
