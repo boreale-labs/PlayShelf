@@ -1,7 +1,7 @@
-<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
+<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
 # Sources de homebrews
 
-Une source est une liste de homebrews que quelqu'un publie sur un site. Pulka lit [Bivouac](https://boreale-labs.github.io/Bivouac/) dès le premier démarrage : l'index du projet Boréale, qui ouvre chaque fichier listé et dit ce qu'il y a trouvé. Vous pouvez ajouter d'autres sources au même format. Elles n'ont besoin d'aucun serveur de bibliothèque.
+Une source est une liste de homebrews que quelqu'un publie sur un site. Pulka lit [Bivouac](https://bivouac.boreale.dev/) dès le premier démarrage : l'index du projet Boréale, qui ouvre chaque fichier listé et dit ce qu'il y a trouvé. Vous pouvez ajouter d'autres sources au même format. Elles n'ont besoin d'aucun serveur de bibliothèque.
 
 ## Où ils se trouvent
 

@@ -22,7 +22,7 @@ import os
 import random
 import zipfile
 
-BIVOUAC = "https://boreale-labs.github.io/Bivouac/api/1/source.json"
+BIVOUAC = "https://bivouac.boreale.dev/api/1/source.json"
 MAKERS = "https://homebrew.example.org/source.json"
 FILES = "https://homebrew.example.org/files/"
 ICON, SHOT, SMALL = 256, (1280, 720), (480, 270)
@@ -343,7 +343,7 @@ def write(out, shot_html, render):
         return drawn[key]
 
     write_source(f"{out}/sources/bivouac", {"id": "dev.boreale.bivouac", "name": "Bivouac", "about": "Homebrew each accepted by a person and read again every day",
-                                            "home": "https://boreale-labs.github.io/Bivouac/", "languages": ["fr"]}, APPS, draw)
+                                            "home": "https://bivouac.boreale.dev/", "languages": ["fr"]}, APPS, draw)
     write_source(f"{out}/sources/makers", {"id": "org.example.homebrew", "name": "The makers' club", "about": "What a handful of friends make on Sundays",
                                            "home": "https://homebrew.example.org/"}, MAKERS_APPS, draw)
     seed_console(out)

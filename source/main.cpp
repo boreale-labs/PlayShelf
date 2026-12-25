@@ -46,6 +46,7 @@
 #include "lantern_app/nup_place.hpp"
 #include "lantern_kit/platform.hpp"
 #include "lantern_kit/servers.hpp"
+#include "homebrew/bivouac_moved.hpp"
 #include "library/old_servers.hpp"
 #include "action/maintenance_flow.hpp"
 #include "action/notice_rules.hpp"
@@ -511,18 +512,21 @@ int main(int argc, char* argv[])
     // build recorded. Step 1: what the eShop prices left (util/no_prices);
     // step 2: the exported journals to exports/ (util/journal_exports); step
     // 3: what the bell had read to config.json (util/notices_read); step 4:
-    // what else PlayShelf is written in (util/from_playshelf). Each goes
-    // with the first release after the one that brings it.
-    migrations::set_latest(moved_in ? 4 : 3);
+    // what else PlayShelf is written in (util/from_playshelf); step 5:
+    // Bivouac's new address (homebrew/bivouac_moved). Each goes with the first
+    // release after the one that brings it.
+    migrations::set_latest(moved_in ? 5 : 3);
     std::vector<migrations::Step> steps = {
         { 1, "no_prices", []() { return no_prices::clean(paths::config_file(), config::SCHEMA, paths::cache_dir()); } },
         { 2, "journal_exports", []() { return journal_exports::move(paths::logs_dir() + "/exports", paths::exports_dir()); } },
         { 3, "notices_read",
           []() { return notices_read::carry(paths::data_dir() + "/notices_read.txt", paths::config_file(), config::SCHEMA); } },
     };
-    if (moved_in)
+    if (moved_in) {
         steps.push_back({ 4, "from_playshelf",
                           [&tidied]() { return from_playshelf::tidy(paths::data_dir(), paths::sd_root(), &tidied); } });
+        steps.push_back({ 5, "bivouac_moved", []() { return bivouac_moved::carry(paths::data_dir(), paths::cache_dir()); } });
+    }
     migrations::run(paths::migrations_file(), steps, app::version());
     mark_step(StartupStep_Migrations, "Migrations");
 #ifndef __SWITCH__

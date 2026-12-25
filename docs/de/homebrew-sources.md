@@ -1,7 +1,7 @@
-<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
+<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
 # Homebrew-Quellen
 
-Eine Quelle ist eine Liste von Homebrew, die jemand auf einer Website veröffentlicht. Pulka liest [Bivouac](https://boreale-labs.github.io/Bivouac/) vom ersten Start an: den Index des Boréale-Projekts, der jede gelistete Datei öffnet und sagt, was er darin gefunden hat. Sie können weitere Quellen im selben Format hinzufügen. Ein Bibliotheksserver ist dafür nicht nötig.
+Eine Quelle ist eine Liste von Homebrew, die jemand auf einer Website veröffentlicht. Pulka liest [Bivouac](https://bivouac.boreale.dev/) vom ersten Start an: den Index des Boréale-Projekts, der jede gelistete Datei öffnet und sagt, was er darin gefunden hat. Sie können weitere Quellen im selben Format hinzufügen. Ein Bibliotheksserver ist dafür nicht nötig.
 
 ## Wo sie erscheinen
 

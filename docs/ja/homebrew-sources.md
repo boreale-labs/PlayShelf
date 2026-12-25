@@ -1,7 +1,7 @@
-<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
+<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
 # ホームブリューのソース
 
-ソースとは、誰かがウェブサイトで公開しているホームブリューの一覧です。Pulka は最初の起動から [Bivouac](https://boreale-labs.github.io/Bivouac/) を読み込みます。Boréale プロジェクトの索引で、載せたファイルをすべて開き、見つけた内容を伝えます。同じ形式のほかのソースも追加できます。ライブラリサーバーは必要ありません。
+ソースとは、誰かがウェブサイトで公開しているホームブリューの一覧です。Pulka は最初の起動から [Bivouac](https://bivouac.boreale.dev/) を読み込みます。Boréale プロジェクトの索引で、載せたファイルをすべて開き、見つけた内容を伝えます。同じ形式のほかのソースも追加できます。ライブラリサーバーは必要ありません。
 
 ## 表示される場所
 
