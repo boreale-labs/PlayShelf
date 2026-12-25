@@ -215,6 +215,7 @@ void leave_held()
 {
     if (!s_held || !s_control || s_control->leave) return;
     const download::Job* running = find(s_running);
+    if (running && !in_maintenance(*running)) return;   // over: it goes on by itself within the second
     if (!running || (download::next_job(s_jobs) < 0 && !library_flow::elsewhere(*running))) {
         klog::debug("download", "nothing else can go: the running job waits where it stands");
         return;

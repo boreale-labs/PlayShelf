@@ -382,7 +382,8 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     // The transfer cut, the user not pausing: a failure to try again, the
     // journal kept.
     if (!o.ok && inst.paused() && ctl->cut && !ctl->stop) {
-        klog::warn("download", "transfer cut, to try again: {}", cut_why);
+        if (download::cause_of(cut_why) == download::Cause::Maintenance) klog::info("download", "stopped where it stands: its server is in maintenance");
+        else klog::warn("download", "transfer cut, to try again: {}", cut_why);
         o.why = cut_why;
         return o;
     }

@@ -24,7 +24,6 @@
 #include <aurore/cadran/view/tab_badge.hpp>
 
 #include "action/maintenance_flow.hpp"
-#include "action/maintenance_sheet.hpp"
 #include "action/server_messages_flow.hpp"
 #include "action/server_sharing_flow.hpp"
 #include "action/start_path.hpp"
@@ -37,6 +36,7 @@
 #include "action/wishlist.hpp"
 #include "activity/insight_notices.hpp"
 #include "activity/look_activity.hpp"
+#include "activity/maintenance_sheet.hpp"
 #include "activity/message_links.hpp"
 #include "activity/shore_home.hpp"
 #include "activity/tab_screen_activity.hpp"
