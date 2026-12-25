@@ -60,6 +60,8 @@ With several servers, another one that has the same file takes over first, from 
 
 A server in maintenance is no failure: its downloads wait, say until when, and go on by themselves. See [A server in maintenance](servers.md#a-server-in-maintenance).
 
+Neither is a server where many people download at once: the package waits for its turn, says its rank and about how long, and starts by itself. See [When a server is full](servers.md#when-a-server-is-full).
+
 A content that is not signed by Nintendo stops its package: it may have been changed or damaged. **Install anyway** goes on, at your own risk.
 
 ## Install from a URL

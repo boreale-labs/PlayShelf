@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <optional>
 #include <utility>
 
 #include <aurore/cadran/ui/cadran_kit.hpp>
@@ -22,6 +23,7 @@
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
+#include "view/line_text.hpp"
 #include "view/game_parts.hpp"
 #include "view/horizon_feast.hpp"
 #include "view/horizon_parts.hpp"
@@ -74,7 +76,7 @@ const download::Job* failed_of(const download::Group& group)
     return found;
 }
 
-// The package a game waits for because its server is in maintenance, running or not; null when something of it can go.
+// The package a game waits for because its server is in maintenance or has this console wait for its turn, running or not; null when something of it can go.
 const download::Job* held_of(const download::Group& group)
 {
     const auto& jobs = download_flow::jobs();
@@ -109,6 +111,13 @@ bool only_retry(const download::Group& group)
         const auto remedies = download_flow::remedies(job);
         return !remedies.empty() && remedies.front() == download::Remedy::Retry;
     });
+}
+
+// The place in its server's line of a game that waits for its turn there, nothing for any other.
+std::optional<waiting_line::Place> place_of(const download::Group& group)
+{
+    const download::Job* held = held_of(group);
+    return held ? download_flow::place_of(*held) : std::nullopt;
 }
 
 uint64_t size_of(const download::Group& group)
@@ -149,9 +158,12 @@ void ShoreDownloads::refresh()
     this->serverless = groups.empty() && lantern_kit::load_servers().empty();
     // Nothing goes until its server is back: asked again rather than paused
     const bool held = subject >= 0 && rank_of(groups.front()) == HELD_RANK;
+    // Its turn waited for: there may be a pass to use
+    const auto  place = held ? place_of(groups.front()) : std::nullopt;
+    const int   line = !place ? 0 : waiting_line::can_pass(*place) ? 2 : 1;
     // What goes on by itself after it
     const bool follows = subject >= 0 && groups.size() > 1 && rank_of(groups[1]) <= NEXT_RANK;
-    std::string now = std::format("{}.{}.{}.{}.{}.{}.{}|", subject, held, any(State::Done), this->stuck, this->stuck && only_retry(groups.front()),
+    std::string now = std::format("{}.{}.{}.{}.{}.{}.{}.{}|", subject, held, line, any(State::Done), this->stuck, this->stuck && only_retry(groups.front()),
                                   this->serverless, follows);   // one to clear: a key more
     for (const download::Group& g : groups) {
         for (size_t i : g.jobs) now += jobs[i].id + ",";
@@ -168,12 +180,12 @@ void ShoreDownloads::refresh()
         for (const download::Group& g : groups) {
             if (jobs[g.jobs.front()].id != card.ids.front()) continue;
             const State state = download::group_state(g, jobs);
-            const bool  waits = rank_of(g) == HELD_RANK;    // for a maintenance to end
+            const bool  waits = rank_of(g) == HELD_RANK;    // for a maintenance to end, or for its turn
             const bool  again = rank_of(g) == AGAIN_RANK;   // failed, tried again by itself
             const char* ink = state == State::Done ? "cadran/teal" : state == State::Failed && !again ? "cadran/coral" : state == State::Paused ? "cadran/amber" : "cadran/text2";
             std::string text = state == State::Done     ? "pulka/downloads/state_done"_i18n
                                : state == State::Paused ? "pulka/downloads/state_paused"_i18n
-                               : waits                  ? kit_text::str("maintenance/now")
+                               : waits                  ? download_flow::held_word(*held_of(g))
                                : again                  ? "pulka/downloads/state_waiting"_i18n
                                : state == State::Failed ? "pulka/shore/failed"_i18n
                                                         : packages(g.jobs.size());
@@ -234,7 +246,7 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
             // Who gave what, when it went on from another server; else where the time goes
             const auto& all = download_flow::jobs();
             const auto  job = std::ranges::find(all, this->tip_job, &download::Job::id);
-            if (job != all.end() && !job->left.empty()) download_actions::open_job(this->tip_job);
+            if (job != all.end() && (!job->left.empty() || job->held)) download_actions::open_job(this->tip_job);
             else download_actions::open_time_spent(this->tip_job);
             return true;
         });
@@ -269,7 +281,13 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
                 if (!at_once) return download_actions::open_job(failed);
                 for (const std::string& id : ids) download_flow::resume(id);   // the ones that failed
             });
-        } else if (const download::Job* held = held_of(groups[(size_t)subject])) {
+        } else if (const auto place = place_of(groups[(size_t)subject]); place && waiting_line::can_pass(*place)) {
+            // Pausing stays on X
+            all = shore_parts::filled("pass", "bolt", kit_text::str("line/pass"), [held_id = held_of(groups[(size_t)subject])->id]() {
+                klog::info("downloads", "shore: go first");
+                download_flow::go_first(held_id);
+            });
+        } else if (const download::Job* held = held_of(groups[(size_t)subject]); held && !place) {
             // Pausing stays on X
             all = shore_parts::filled("retry", "refresh", "pulka/downloads/retry"_i18n, [held_id = held->id]() {
                 klog::info("downloads", "shore: the server in maintenance asked again");
@@ -393,7 +411,10 @@ void ShoreDownloads::show_subject(const download::Group& group)
     std::string note;
     const auto  add = [&note](const std::string& text) { note += (note.empty() ? "" : " · ") + text; };
     const download::Job* held = held_of(group);
-    if (held && !live.pausing) {
+    const auto           place = place_of(group);
+    if (place) {
+        add(line_text::beside_rank(*place));
+    } else if (held && !live.pausing) {
         add(download_flow::held_text(*held));
         if (live.held && live.total) add(aurore::getStr("pulka/shore/amount", library_flow::size_text(live.done), library_flow::size_text(live.total)));
         else if (const uint64_t size = size_of(group)) add(library_flow::size_text(size));
@@ -421,12 +442,19 @@ void ShoreDownloads::show_subject(const download::Group& group)
             if (const uint64_t size = size_of(group)) add(library_flow::size_text(size));
             break;
     }
-    this->head->set(std::format("{} %", (int)std::floor(far * 100)), group.game, note);
+    // In a line, the place there: what is done of it stays on the bar
+    const std::string rank = place ? line_text::rank(*place) : "";
+    this->head->set(!rank.empty() ? rank : std::format("{} %", (int)std::floor(far * 100)), group.game, note);
     const bool stopped = state == State::Paused || state == State::Failed || live.pausing;
     // The note, just before the tip
     this->head->getChildren().rbegin()[1]->setThemeColor("textColor", state != State::Failed ? "cadran/text2" : this->stuck && rank_of(group) != AGAIN_RANK ? "cadran/coral" : "cadran/amber");
     const auto running = std::ranges::find(jobs, live.id, &download::Job::id);
-    if (running != jobs.end() && !live.pausing && !live.held) {
+    if (place) {
+        std::string       where = download_actions::server_name(*held);
+        const std::string passes = place->priority ? "" : line_text::passes(*place);
+        if (!passes.empty()) where += (where.empty() ? "" : " · ") + passes;
+        this->show_tip(held->id, where);
+    } else if (running != jobs.end() && !live.pausing && !live.held) {
         // Where the rest comes from, sooner than how to go faster
         const std::string elsewhere = download_actions::elsewhere_line(*running);
         this->show_tip(running->id, elsewhere.empty() ? download_tips::line(*running) : elsewhere);

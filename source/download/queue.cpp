@@ -310,10 +310,10 @@ std::string new_job_id()
     return id;
 }
 
-long next_job(const std::vector<Job>& jobs)
+long next_job(const std::vector<Job>& jobs, const std::string& server_id)
 {
     for (size_t i = 0; i < jobs.size(); i++) {
-        if (jobs[i].state != State::Waiting || jobs[i].held) continue;
+        if (jobs[i].state != State::Waiting || jobs[i].held || (!server_id.empty() && jobs[i].server_id != server_id)) continue;
         // An update or an add-on goes over its game: when the game waits too, it goes first, whatever
         // order they were added in.
         const uint64_t id = jobs[i].title_id;

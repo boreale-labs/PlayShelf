@@ -108,6 +108,8 @@
   "faq_https_a": "Oui, sur votre réseau. La première fois, Pulka vous montre la clé du serveur, vous la comparez, et il lui fait ensuite confiance. Si cette clé change un jour, Pulka refuse le serveur jusqu'à ce que vous ayez comparé la nouvelle.",
   "faq_maintenance_q": "Mon serveur est en maintenance. Mes téléchargements sont-ils perdus ?",
   "faq_maintenance_a": "Non. Pulka dit jusqu'à quand, avec le mot de la personne qui tient le serveur, et le catalogue reste lisible. Les téléchargements attendent, puis reprennent d'eux-mêmes là où ils s'étaient arrêtés.",
+  "faq_line_q": "Mon serveur est complet. Dois-je rester devant ?",
+  "faq_line_a": "Non. Quand le serveur fait attendre les consoles à leur tour, Pulka montre votre rang et l'attente approximative, puis démarre tout seul. Un fast pass, si le serveur en donne, vous fait passer devant. Un autre de vos serveurs qui a de la place prend le relais aussitôt.",
   "faq_name_q": "Pourquoi ce nom, Pulka ?",
   "faq_name_a": "Une pulka est le traîneau bas qu'on tire derrière soi, à skis dans la neige, avec tout ce qu'il faut dessus. Jusqu'en décembre 2026, l'app s'appelait PlayShelf.",
   "close_title": "Essayez-le maintenant, sans console",

@@ -77,7 +77,7 @@ struct Job
     std::string              left, taken, left_why;
     // Nor this: where its time went since Pulka started, over all its runs, and
     // the console's link meanwhile. Nothing for a `nup`, not measured.
-    // Nor this: its server is in maintenance. A waiting job stays so, and lets the others go.
+    // Nor this: its server is in maintenance, or has this console wait in its line. A waiting job stays so, and lets the others go.
     bool      held = false;
     TimeSpent spent;
     LinkSeen  link;
@@ -108,8 +108,8 @@ std::string new_job_id();
 // The job to start next: the first waiting one, -1 when none. Except that an
 // update or an add-on waits for its game when the game is waiting too (it goes
 // first): an update is made to be installed over the game it is for. One that
-// is held is left out, and what goes over it too.
-long next_job(const std::vector<Job>& jobs);
+// is held is left out, and what goes over it too. `server_id`: among those of that server only.
+long next_job(const std::vector<Job>& jobs, const std::string& server_id = "");
 // The jobs not finished: waiting, running or paused.
 size_t pending(const std::vector<Job>& jobs);
 // `asked` already in the queue and not finished: the same address, or the same

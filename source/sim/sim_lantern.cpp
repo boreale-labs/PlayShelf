@@ -27,6 +27,7 @@
 #include "sim/sim_lantern_wishes.hpp"
 #include "sim/sim_lantern_second.hpp"
 #include "sim/sim_lantern_telemetry.hpp"
+#include "sim/sim_line.hpp"
 #include "sim/sim_maintenance.hpp"
 #include "sim/sim_rich_messages.hpp"
 #include "sim/sim_server_saves.hpp"
@@ -579,6 +580,7 @@ class DemoTransport final : public lantern::Transport
         if (header_of(r, "Authorization").ends_with(CLOSED_TOKEN) || header_of(r, "Authorization").ends_with(second::TOKEN))
             return answer(h, 401, "{\"status\": 401, \"code\": \"unauthorized\"}", "application/problem+json");
         if (path != "/.well-known/lantern" && maintenance::closed(maintenance::Which::First)) return in_maintenance(h, maintenance::Which::First);
+        if (path.starts_with(QUEUE) && line::there(line::Which::First)) return in_line(r, h, line::Which::First, path);
         const bool early = header_of(r, "Authorization").ends_with(EARLY_TOKEN);
         const bool old = header_of(r, "Authorization").ends_with(OLD_TOKEN);
         const bool unsent = header_of(r, "Authorization").ends_with(UNSENT_TOKEN);
@@ -659,6 +661,7 @@ class DemoTransport final : public lantern::Transport
             body = wishes::handshake(body, !early && !unwished);
             if (telemetry::offered()) body = telemetry::handshake(body);
             if (telemetry::ranks()) body = telemetry::ranking_handshake(body);
+            body = line::handshake(line::Which::First, body);
             body = maintenance::handshake(maintenance::Which::First, body, !header_of(r, "Authorization").empty());
             return answer(h, 200, sign_in_mode().empty() && backups_mode() != "old" && !pickups::old() && !wishes::old() ? body : handshake_with_pairing(body), "application/json");
         }
@@ -684,7 +687,7 @@ class DemoTransport final : public lantern::Transport
             return answer(h, 200, body, "application/json");
         }
         if (path == "/api/lantern/v1/titles") return titles(h, dir, query);
-        if (path.starts_with("/files/")) return file(r, h, dir + path, true);
+        if (path.starts_with("/files/")) return waits(r, line::Which::First) ? queued(h, line::Which::First) : file(r, h, dir + path, true);
         return answer(h, 404, "{\"status\": 404}", "application/problem+json");
     }
 
@@ -706,7 +709,7 @@ class DemoTransport final : public lantern::Transport
         const auto        none = [&h]() { return answer(h, 404, "{\"status\": 404}", "application/problem+json"); };
         if (path == "/.well-known/lantern")
             return read_file(dir + "/lantern/handshake.json", &body)
-                       ? answer(h, 200, maintenance::handshake(maintenance::Which::Second, second::handshake(body), !header_of(r, "Authorization").empty()), "application/json")
+                       ? answer(h, 200, maintenance::handshake(maintenance::Which::Second, line::handshake(line::Which::Second, second::handshake(body)), !header_of(r, "Authorization").empty()), "application/json")
                        : none();
         if (maintenance::closed(maintenance::Which::Second)) return in_maintenance(h, maintenance::Which::Second);
         if (!header_of(r, "Authorization").ends_with(second::TOKEN))
@@ -719,8 +722,25 @@ class DemoTransport final : public lantern::Transport
         if (path == "/api/lantern/v1/homebrew")
             return read_file(dir + "/lantern/homebrew-second.json", &body) ? answer(h, 200, body, "application/json") : none();
         if (path == "/api/lantern/v1/titles") return titles(h, dir, query);
-        if (path.starts_with("/files/")) return file(r, h, dir + path);
+        if (path.starts_with(QUEUE) && line::there(line::Which::Second)) return in_line(r, h, line::Which::Second, path);
+        if (path.starts_with("/files/")) return waits(r, line::Which::Second) ? queued(h, line::Which::Second) : file(r, h, dir + path);
         return none();
+    }
+
+    // § 25: this console's place, and a file asked by one that can wait while others are served.
+    static constexpr std::string_view QUEUE = "/api/lantern/v1/queue";
+    static lantern::Result<void> in_line(const lantern::Request& r, lantern::ResponseHandler& h, line::Which server, const std::string& path)
+    {
+        const line::Answer a = line::handle(server, r.method == lantern::Method::put ? "PUT" : r.method == lantern::Method::delete_ ? "DELETE" : "GET", path.substr(QUEUE.size()));
+        return answer(h, a.status, a.body, a.status < 400 ? "application/json" : "application/problem+json");
+    }
+    static bool waits(const lantern::Request& r, line::Which server) { return header_of(r, "Lantern-Queue") == "?1" && !line::may_have(server); }
+    static lantern::Result<void> queued(lantern::ResponseHandler& h, line::Which server)
+    {
+        const std::string body = line::problem(server);
+        if (h.on_status(503) && h.on_header("Retry-After", std::to_string(line::retry())) && h.on_header("Content-Type", "application/problem+json"))
+            (void)h.on_body(std::as_bytes(std::span(body)));
+        return {};
     }
 
     // § 4.4: what it answers to all but its handshake.

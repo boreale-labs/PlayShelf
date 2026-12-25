@@ -181,6 +181,17 @@ void test_game_first()
     CHECK(next_job(jobs) == 0);   // in order already
 }
 
+// What can go now that its turn came at one server, whatever waits elsewhere.
+void test_of_a_server()
+{
+    std::vector<Job> jobs = { job("1", State::Waiting, "https://a/1.nsp"), job("2", State::Waiting, "https://b/2.nsp"), job("3", State::Waiting, "https://b/3.nsp") };
+    jobs[0].server_id = "a";
+    jobs[1].server_id = jobs[2].server_id = "b";
+    CHECK(next_job(jobs) == 0 && next_job(jobs, "b") == 1 && next_job(jobs, "c") == -1);
+    jobs[1].held = true;
+    CHECK(next_job(jobs, "b") == 2);
+}
+
 void test_queue()
 {
     std::vector<Job> jobs = {job("1", State::Done, "https://a/1.nsp"), job("2", State::Paused, "https://a/2.nsp"),
@@ -343,6 +354,7 @@ int main()
     test_file();
     test_schema();
     test_queue();
+    test_of_a_server();
     test_game_first();
     test_groups();
     test_rate();

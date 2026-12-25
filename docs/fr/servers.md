@@ -119,6 +119,15 @@ Le *Catalogue* liste les homebrews qu'un serveur offre pour la console (SPEC § 
 
 Un paquet est installé à mesure qu'il arrive : l'installeur demande au serveur les plages dont il a besoin, chacune une requête signée du client du SDK, de sorte que l'installation avance pendant le téléchargement et ne prend pas de place en plus d'elle-même. L'installeur vérifie le contenu à mesure qu'il le lit ; le SHA-256 du fichier entier n'est vérifié que pour un paquet récupéré à l'avance, que le client écrit sur la carte SD (un téléchargement interrompu reprend où il s'était arrêté, le fichier d'abord haché de nouveau) et qu'on installe depuis ce fichier une fois entier.
 
+## Quand un serveur est complet
+
+Un serveur peut avoir tant de téléchargements à la fois que chacun se traînerait. Il peut alors faire attendre les consoles à leur tour (SPEC § 25), et la vôtre a une place dans la file. Les *Téléchargements* la montrent : le rang, l'attente approximative, et que cela démarre tout seul. Rien à surveiller : quand le tour vient, le téléchargement démarre, ou reprend là où il s'était arrêté, avant les autres.
+
+- Ce qui vient d'un autre serveur n'attend pas, et quand un autre de vos serveurs a le même fichier et de la place, Pulka le prend chez lui aussitôt. Il regarde de nouveau toutes les deux minutes pendant l'attente.
+- **Passer devant** utilise un *fast pass*, quand le serveur en donne : cette console passe devant les autres, une fois. Pulka demande avant, et dit combien il en reste cette semaine.
+- La place est celle de la console, pour tout ce qu'elle attend de ce serveur. Elle est gardée un quart d'heure quand la console est en veille, que Pulka est fermé ou que le téléchargement est en pause. Quand le tour vient, le serveur le garde une minute.
+- Un téléchargement retiré rend la place quand rien d'autre n'attend ce serveur.
+
 ## Un serveur en maintenance
 
 La personne qui tient un serveur peut le mettre en maintenance pour un moment (SPEC § 4.4). Rien n'est alors en panne : Pulka dit *En maintenance*, jusqu'à quand si le serveur donne une heure, et le mot laissé par son opérateur. Le *Catalogue* reste tel qu'il a été lu la dernière fois. Ce que vous demandez entre-temps attend dans les *Téléchargements* avec ceux en cours, et tout reprend de lui-même, là où il s'était arrêté, au retour du serveur. Quand un autre de vos serveurs a le même fichier, Pulka le prend chez lui, et ce qui vient des autres serveurs n'attend pas. Une maintenance prévue est annoncée dans le menu du serveur et dans les notifications, avec un rappel un quart d'heure avant. **Réessayer** interroge le serveur tout de suite.

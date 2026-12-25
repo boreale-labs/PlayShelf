@@ -578,6 +578,7 @@
             "no_space": "niet genoeg vrije ruimte",
             "corrupt": "beschadigd pakket",
             "server_gone": "server verwijderd",
+            "queued": "te veel downloads tegelijk",
             "maintenance": "server in onderhoud"
         },
         "help": {
@@ -589,6 +590,7 @@
             "no_space": "De SD-kaart heeft niet genoeg vrije ruimte voor dit pakket: maak ruimte vrij en probeer het opnieuw.",
             "corrupt": "Een inhoud van het pakket is niet wat hij moet zijn: het bestand op de server is misschien beschadigd.",
             "server_gone": "De bibliotheekserver van deze download is uit Pulka verwijderd: verwijder de download of voeg de server opnieuw toe.",
+            "queued": "De server heeft te veel downloads tegelijk. Deze begint vanzelf als hij aan de beurt is, waar hij gebleven was.",
             "maintenance": "De server is in onderhoud. De download gaat daarna vanzelf verder waar hij stopte."
         },
         "saves_before_update": "Savegames kopiëren vóór een update",
@@ -608,6 +610,7 @@
         "elsewhere": {
             "line": "De rest komt van {}",
             "silent": "{0} antwoordt niet meer: de rest komt van {1}.",
+            "queued": "Er is een wachtrij bij {0}: de rest komt van {1}.",
             "maintenance": "{0} is in onderhoud: de rest komt van {1}.",
             "refused": "{0} geeft dit bestand niet meer: de rest komt van {1}.",
             "wrong": "Wat {0} stuurde, klopt niet met de game: het komt nu van {1}.",

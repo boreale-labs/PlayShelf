@@ -17,6 +17,8 @@
 // time once pieces pass again. A server that takes one request at a time ends
 // up read that way. One that asks to come back later (Retry-After) is waited
 // for, ten minutes at most without a byte; one in maintenance until it is over (Options::stay).
+// One that has this console wait in its line ends the read there (IN_LINE), the
+// place kept: what waits, and for how long, is the queue's to see to.
 //
 // What the server says slows its bytes (Lantern-Pace, SPEC.md § 6.7) counts the
 // time waited for them apart. It is read off the answers by the tap and not by
@@ -39,6 +41,7 @@
 #include <vector>
 
 #include "install/package.hpp"
+#include "lantern_app/line_watch.hpp"
 #include "lantern_app/package.hpp"
 
 namespace lantern_app
@@ -73,6 +76,7 @@ struct RangeLink
     std::unique_ptr<lantern::ServerTrust> trust;       // a transport of its own's, null when it is the platform's
     std::unique_ptr<lantern::Transport>   transport;   // null when it is the platform's, shared
     std::unique_ptr<RangeTap>             tap;
+    std::unique_ptr<LineWatch>            watch;       // null when the server is not told that this console can wait
     std::unique_ptr<lantern::Client>      client;
 };
 

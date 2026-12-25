@@ -34,6 +34,8 @@ void test_causes()
     // In maintenance, whatever its operator wrote: "HTTP 404" or "no connection" in it change nothing.
     CHECK(cause_of("maintenance: a larger disk; HTTP 404, no connection until then") == Cause::Maintenance);
     CHECK(std::string(cause_name(Cause::Maintenance)) == "maintenance");
+    // A full server that has this console wait.
+    CHECK(cause_of("queued: this console waits for its turn") == Cause::Queued && std::string(cause_name(Cause::Queued)) == "queued");
     // What the install says.
     CHECK(cause_of("not enough free space") == Cause::NoSpace);
     CHECK(cause_of("0123.nca: the content's SHA-256 differs from the content meta's") == Cause::Corrupt);
@@ -52,7 +54,7 @@ void test_retries()
     CHECK(!retry_delay(Cause::Network, RETRIES));
     CHECK(retry_delay(Cause::Server, 0) == 10);
     // What needs the user.
-    for (Cause c : { Cause::Corrupt, Cause::Auth, Cause::Gone, Cause::Certificate, Cause::NoSpace, Cause::Unsigned, Cause::ServerGone, Cause::Other, Cause::Maintenance })
+    for (Cause c : { Cause::Corrupt, Cause::Auth, Cause::Gone, Cause::Certificate, Cause::NoSpace, Cause::Unsigned, Cause::ServerGone, Cause::Other, Cause::Maintenance, Cause::Queued })
         CHECK(!retry_delay(c, 0));
 }
 

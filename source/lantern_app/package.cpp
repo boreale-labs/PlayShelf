@@ -3,8 +3,10 @@
 
 #include "lantern_app/delta.hpp"
 #include "lantern_app/file_sink.hpp"
+#include "lantern_app/line_watch.hpp"
 #include "lantern_app/nup_place.hpp"
 #include "lantern_app/range_source.hpp"
+#include "lantern_kit/line.hpp"
 #include "lantern_kit/maintenance.hpp"
 #include "util/klog.hpp"
 
@@ -87,31 +89,11 @@ void trust_server(lantern::ServerTrust& trust, lantern::CredentialStore& store, 
     if (const auto kept = store.load(server.uid, {}); kept && *kept && (*kept)->spki) trust.pin(*(*kept)->spki);
 }
 
-// For a download that can be stopped: the wait a server asks for is waited, until then.
-class Patience final : public lantern::PaceWatch
-{
-  public:
-    explicit Patience(const std::atomic<bool>* s) : stop(s) {}
-    void heard(const lantern::PaceHeard& said) override
-    {
-        if (said.wait.count() > 0) klog::debug("download", "package fetch: the server asks to wait, {} s left", said.wait.count() / 1000);
-    }
-    bool pause(std::chrono::milliseconds time) override
-    {
-        if (stop->load()) return false;
-        std::this_thread::sleep_for(time);
-        return !stop->load();
-    }
-
-  private:
-    const std::atomic<bool>* stop;
-};
-
 // A client over `transport`, its server recognised. `trust`: the transport's,
 // for signing in to pin the key again; null when others use it meanwhile.
 std::unique_ptr<lantern::Client> greet(Env& env, lantern::Transport& transport, lantern::ServerTrust* trust,
                                        const lantern_kit::Server& server, const std::string& url, std::string* why,
-                                       lantern::PaceWatch* pace = nullptr)
+                                       lantern::PaceWatch* pace = nullptr, bool in_turn = false)
 {
     const std::string     origin = origin_of(url);   // outlives config, which only views it
     lantern::ClientConfig config;
@@ -123,6 +105,7 @@ std::unique_ptr<lantern::Client> greet(Env& env, lantern::Transport& transport, 
     config.trust      = trust;
     config.pace       = pace;
     config.maintenance = lantern_kit::maintenance::shared(server.uid);   // one for all that talks to this server
+    config.line       = in_turn ? lantern_kit::line::shared(server.uid) : nullptr;
     auto client       = lantern::Client::create(transport, config);
     if (!client) {
         *why = describe(client.error());
@@ -145,13 +128,13 @@ std::unique_ptr<lantern::Client> greet(Env& env, lantern::Transport& transport, 
 }
 
 std::unique_ptr<lantern::Client> open_over(Platform& platform, lantern::Transport& transport, const lantern_kit::Server& server,
-                                           const std::string& url, std::string* why, lantern::PaceWatch* pace = nullptr)
+                                           const std::string& url, std::string* why, lantern::PaceWatch* pace = nullptr, bool in_turn = false)
 {
     if (!on_server(server, url, why)) return nullptr;
     klog::debug("download", "package link: opening a client to the server's own address");
     Env& env = platform.env();
     trust_server(env.trust, platform.store(), server);
-    auto link = greet(env, transport, &env.trust, server, url, why, pace);
+    auto link = greet(env, transport, &env.trust, server, url, why, pace, in_turn);
     if (!link) return nullptr;
     if (sign_in(*link, platform.store(), why) != Status::Ok) {
         klog::warn("download", "package link: sign-in: {}", *why);
@@ -163,18 +146,30 @@ std::unique_ptr<lantern::Client> open_over(Platform& platform, lantern::Transpor
 }   // namespace
 
 std::unique_ptr<lantern::Client> open_client(Platform& platform, const lantern_kit::Server& server, const std::string& url,
-                                             std::string* why, lantern::PaceWatch* pace)
+                                             std::string* why, lantern::PaceWatch* pace, bool in_turn)
 {
-    return open_over(platform, platform.env().transport, server, url, why, pace);
+    return open_over(platform, platform.env().transport, server, url, why, pace, in_turn);
+}
+
+bool sends_now(Platform& platform, const lantern_kit::Server& server, const std::string& url)
+{
+    std::string why;
+    const auto  client = open_client(platform, server, url, &why);
+    if (!client) return false;
+    if (client->offers(lantern::Family::queue) == 0) return true;   // it never has anybody wait
+    lantern_kit::line::Place at;
+    if (lantern_kit::line::look(*client, &at) != lantern_kit::line::Asked::OK) return false;
+    return at.stand == waiting_line::Stand::FREE || at.stand == waiting_line::Stand::TURN;
 }
 
 std::unique_ptr<RangeLink> open_link(Platform& platform, const lantern_kit::Server& server, const std::string& url, bool another,
-                                     std::string* why)
+                                     std::string* why, bool in_turn, const std::atomic<bool>* stop)
 {
     auto link = std::make_unique<RangeLink>();
+    if (in_turn) link->watch = std::make_unique<LineWatch>(stop);
     if (!another) {
         link->tap    = std::make_unique<RangeTap>(platform.env().transport);
-        link->client = open_over(platform, *link->tap, server, url, why);
+        link->client = open_over(platform, *link->tap, server, url, why, link->watch.get(), in_turn);
         return link->client ? std::move(link) : nullptr;
     }
     if (!on_server(server, url, why)) return nullptr;
@@ -189,7 +184,7 @@ std::unique_ptr<RangeLink> open_link(Platform& platform, const lantern_kit::Serv
     link->transport = std::move(lane.transport);
     if (link->trust) trust_server(*link->trust, platform.store(), server);
     link->tap    = std::make_unique<RangeTap>(link->transport ? *link->transport : platform.env().transport);
-    link->client = greet(platform.env(), *link->tap, nullptr, server, url, why);
+    link->client = greet(platform.env(), *link->tap, nullptr, server, url, why, link->watch.get(), in_turn);
     if (!link->client) return nullptr;
     // The first link signed in and was let in: the same access, not asked about again.
     const auto signed_in = link->client->sign_in(platform.store());
@@ -207,7 +202,9 @@ std::unique_ptr<RangeSource> open_ranges(Platform& platform, const lantern_kit::
 {
     RangeSource::Options options;
     options.connections = connections;
-    options.open = [&platform, server, url = request.url](std::string* why) { return open_link(platform, server, url, true, why); };
+    options.open = [&platform, server, url = request.url, in_turn = request.in_turn, stop](std::string* why) {
+        return open_link(platform, server, url, true, why, in_turn, stop);
+    };
     options.cut = [&platform]() { platform.close_idle(); };
     options.stop = stop;
     options.piece = piece;
@@ -233,8 +230,8 @@ PackageResult fetch_package(Platform& platform, const lantern_kit::Server& serve
         klog::warn("download", "package fetch: {}", out.why);
         return out;
     }
-    Patience   patience(stop);
-    const auto client = open_client(platform, server, request.url, &out.why, stop ? &patience : nullptr);
+    LineWatch  watch(stop);
+    const auto client = open_client(platform, server, request.url, &out.why, stop ? &watch : nullptr, request.in_turn);
     if (!client) {
         klog::warn("download", "package fetch: no link: {}", out.why);
         return out;
@@ -275,7 +272,7 @@ PackageResult fetch_package(Platform& platform, const lantern_kit::Server& serve
     }
     klog::debug("download", "package fetch: from the server (peers {})",
                 have == 0 && !request.peers.empty() ? "failed or none usable" : "not tried");
-    const auto done = client->download(target, state, sink);
+    const auto done = client->download(target, state, sink, watch.ended());
     std::fclose(f);
     const long long took =
         (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
@@ -289,6 +286,11 @@ PackageResult fetch_package(Platform& platform, const lantern_kit::Server& serve
     if (stop && stop->load()) {
         out.stopped = true;
         klog::info("download", "package fetch: stopped after {} ms", took);
+        return out;
+    }
+    if (watch.in_line()) {
+        klog::info("download", "package fetch: waits for its turn, {} bytes on disk", size_of(path));
+        out.why = IN_LINE;
         return out;
     }
     out.why = describe(done.error());
@@ -337,8 +339,8 @@ DeltaResult fetch_package_delta(Platform& platform, const lantern_kit::Server& s
     for (const auto& h : held) seeds.emplace_back(h.data(), h.size());
 
     std::string why;
-    Patience    patience(stop);
-    const auto  client = open_client(platform, server, request.url, &why, stop ? &patience : nullptr);
+    LineWatch   watch(stop);
+    const auto  client = open_client(platform, server, request.url, &why, stop ? &watch : nullptr, request.in_turn);
     if (!client) {
         out.why = why;
         klog::warn("download", "delta fetch: no link: {}", why);
@@ -355,15 +357,16 @@ PlaceResult place_package(Platform& platform, const lantern_kit::Server& server,
                           const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress)
 {
     PlaceResult out;
-    auto        link = open_link(platform, server, request.url, false, &out.why);
+    auto        link = open_link(platform, server, request.url, false, &out.why, request.in_turn, stop);
     if (!link) {
         klog::warn("place", "no link: {}", out.why);
         return out;
     }
     // No peer: what a peer holds is a homebrew's single file (SPEC.md 19.5), not a game.
     lantern::Client& client = *link->client;   // the source keeps the link
+    const LineWatch* watch  = link->watch.get();
     const auto       ranges = open_ranges(platform, server, request, std::move(link), connections, piece, stop);
-    return place_nup(client, request, plan, sd_root, stop, progress, connections > 1 ? ranges.get() : nullptr);
+    return place_nup(client, request, plan, sd_root, stop, progress, connections > 1 ? ranges.get() : nullptr, watch);
 }
 
 }   // namespace lantern_app

@@ -578,6 +578,7 @@
             "no_space": "espaço livre insuficiente",
             "corrupt": "pacote danificado",
             "server_gone": "servidor removido",
+            "queued": "demasiadas transferências ao mesmo tempo",
             "maintenance": "servidor em manutenção"
         },
         "help": {
@@ -589,6 +590,7 @@
             "no_space": "O cartão SD não tem espaço livre suficiente para este pacote: liberte algum e tente de novo.",
             "corrupt": "Um conteúdo do pacote não é o que devia ser: o ficheiro no servidor pode estar danificado.",
             "server_gone": "O servidor de biblioteca desta transferência foi removido do Pulka: remova a transferência ou adicione o servidor de novo.",
+            "queued": "O servidor tem demasiadas transferências ao mesmo tempo. Esta começa sozinha quando chegar a sua vez, de onde parou.",
             "maintenance": "O servidor está em manutenção. A transferência continuará depois sozinha, a partir de onde parou."
         },
         "saves_before_update": "Copiar os saves antes de uma atualização",
@@ -608,6 +610,7 @@
         "elsewhere": {
             "line": "O resto vem de {}",
             "silent": "{0} deixou de responder: o resto vem de {1}.",
+            "queued": "Há uma fila em {0}: o resto vem de {1}.",
             "maintenance": "{0} está em manutenção: o resto vem de {1}.",
             "refused": "{0} já não dá este ficheiro: o resto vem de {1}.",
             "wrong": "O que {0} enviou não corresponde ao jogo: agora vem de {1}.",

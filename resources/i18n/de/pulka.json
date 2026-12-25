@@ -578,6 +578,7 @@
             "no_space": "nicht genug freier Speicher",
             "corrupt": "beschädigtes Paket",
             "server_gone": "Server entfernt",
+            "queued": "zu viele Downloads gleichzeitig",
             "maintenance": "Server wird gewartet"
         },
         "help": {
@@ -589,6 +590,7 @@
             "no_space": "Auf der SD-Karte ist nicht genug freier Speicher für dieses Paket: Geben Sie Speicher frei und versuchen Sie es erneut.",
             "corrupt": "Ein Inhalt des Pakets ist nicht so, wie er sein sollte: Die Datei auf dem Server ist vielleicht beschädigt.",
             "server_gone": "Der Bibliotheksserver dieses Downloads wurde aus Pulka entfernt: Entfernen Sie den Download oder fügen Sie den Server erneut hinzu.",
+            "queued": "Der Server hat zu viele Downloads gleichzeitig. Dieser startet von selbst, wenn er an der Reihe ist, dort, wo er aufgehört hat.",
             "maintenance": "Der Server wird gerade gewartet. Der Download läuft danach von selbst dort weiter, wo er aufgehört hat."
         },
         "saves_before_update": "Spielstände vor einem Update kopieren",
@@ -608,6 +610,7 @@
         "elsewhere": {
             "line": "Der Rest kommt von {}",
             "silent": "{0} antwortet nicht mehr: Der Rest kommt von {1}.",
+            "queued": "Bei {0} gibt es eine Warteschlange: Der Rest kommt von {1}.",
             "maintenance": "{0} wird gewartet: Der Rest kommt von {1}.",
             "refused": "{0} gibt diese Datei nicht mehr heraus: Der Rest kommt von {1}.",
             "wrong": "Was {0} gesendet hat, passt nicht zum Spiel: Es kommt nun von {1}.",

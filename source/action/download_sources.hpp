@@ -92,6 +92,8 @@ class Supplies
 
   private:
     class ServerSource;
+    // Whether to leave a server's line for `place`: only when it sends the file now.
+    bool                             sends_now(const download::Place& place) const;
     std::unique_ptr<install::Source> open(const download::Place& place, std::string* why);
 
     const Options                   options;

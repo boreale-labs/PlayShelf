@@ -22,7 +22,7 @@ Parsed<Pfs> read_pfs(Source& src, uint64_t offset, uint64_t limit)
 {
     uint8_t base[PFS_BASE_HEADER];
     if (const Done r = src.read(offset, base, sizeof base); !r) {
-        klog::warn("pfs", "archive header at {} unreadable: {}", offset, r.error());
+        klog::info("pfs", "archive header at {} not read: {}", offset, r.error());   // what the job makes of it says whether it is a failure
         return fail(r.error());
     }
     const auto hs = pfs_header_size(base);

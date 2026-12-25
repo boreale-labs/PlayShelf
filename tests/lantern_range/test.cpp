@@ -39,6 +39,7 @@ struct Server final : lantern::Transport
     std::atomic<bool>        down{false}, slow{false};
     std::atomic<bool>        closed{false};   // in maintenance, until the handshake after `handshakes_closed`
     std::atomic<int>         handshakes{0}, handshakes_closed{0};
+    std::atomic<int>         queued_at{0};   // from this request on, this console waits for its turn (0: never)
     std::atomic<int>         late{0};   // ms before the first byte of an answer
     std::mutex               lock;
     int                      now = 0, most = 0, busy_answers = 0;
@@ -56,15 +57,17 @@ struct Server final : lantern::Transport
         std::string range;
         for (const auto& hd : r.headers)
             if (hd.name == "Range") range = std::string(hd.value);
-        bool refused = false;
+        bool refused = false, waits = false;
+        for (const auto& hd : r.headers) waits |= hd.name == "Lantern-Queue" && hd.value == "?1";
         {
             const std::lock_guard<std::mutex> g(lock);
             ranges.push_back(range);
             most = std::max(most, ++now);
             refused = now > most_at_once;
+            waits = waits && queued_at && (int)ranges.size() >= queued_at;
             if (refused) busy_answers++;
         }
-        const auto answered = refused ? busy(h) : answer(h, range);
+        const auto answered = waits ? in_line(h) : refused ? busy(h) : answer(h, range);
         const std::lock_guard<std::mutex> g(lock);
         now--;
         return answered;
@@ -85,6 +88,14 @@ struct Server final : lantern::Transport
     {
         const std::string_view text = R"({"schema":1,"status":503,"code":"maintenance","title":"In maintenance","detail":"A larger disk"})";
         if (h.on_status(503) && h.on_header("Content-Type", "application/problem+json") && h.on_header("Retry-After", "1")) (void)h.on_body(std::as_bytes(std::span(text)));
+        return {};
+    }
+
+    // Too many downloads at once: a place in the line for a client that can wait.
+    lantern::Result<void> in_line(lantern::ResponseHandler& h)
+    {
+        const std::string_view text = R"({"schema":1,"status":503,"code":"queued","title":"Full","queue":{"state":"waiting","position":4,"wait":360,"retry":15,"keep":900}})";
+        if (h.on_status(503) && h.on_header("Content-Type", "application/problem+json") && h.on_header("Retry-After", "15")) (void)h.on_body(std::as_bytes(std::span(text)));
         return {};
     }
 
@@ -161,6 +172,8 @@ struct World
     Clock      clock;
     lantern::ServerTrust trust;
     lantern::ServerMaintenance maintenance;   // one for all the links, as in the app
+    lantern::ServerLine        line;          // the same
+    bool                       in_turn;
     std::atomic<bool> stop{false};
     std::atomic<int>  opened{0}, cuts{0}, later{0};   // later: seconds the server asked to wait, in all
     int               most_links = 100;
@@ -170,8 +183,8 @@ struct World
     std::atomic<bool>          other{false};   // somebody else has the file
     RangeSource source;
 
-    explicit World(int connections = 1, uint64_t piece = PIECE)
-        : source(link(), {"https://shelf.example.org/files/a.nsp", SIZE, std::string(64, 'a'), {}},
+    explicit World(int connections = 1, uint64_t piece = PIECE, bool turn = false)
+        : in_turn(turn), source(link(), {"https://shelf.example.org/files/a.nsp", SIZE, std::string(64, 'a'), {}},
                  { connections,
                    [this](std::string* why) {
                        if (opened + 1 >= most_links) {
@@ -196,7 +209,8 @@ struct World
     {
         auto l = std::make_unique<RangeLink>();
         l->tap = std::make_unique<RangeTap>(server);
-        l->client = make(*l->tap, random, clock, trust, maintenance);
+        if (in_turn) l->watch = std::make_unique<LineWatch>(&stop);
+        l->client = make(*l->tap, random, clock, trust, maintenance, l->watch.get(), in_turn ? &line : nullptr);
         return l;
     }
 
@@ -214,7 +228,8 @@ struct World
     }
 
     static std::unique_ptr<lantern::Client> make(lantern::Transport& s, Random& r, Clock& c, lantern::ServerTrust& t,
-                                                 lantern::ServerMaintenance& m)
+                                                 lantern::ServerMaintenance& m, lantern::PaceWatch* watch = nullptr,
+                                                 lantern::ServerLine* line = nullptr)
     {
         lantern::ClientConfig config;
         config.origin = "https://shelf.example.org";
@@ -224,6 +239,8 @@ struct World
         config.clock = &c;
         config.trust = &t;
         config.maintenance = &m;
+        config.pace = watch;
+        config.line = line;
         auto client = lantern::Client::create(s, config);
         return std::make_unique<lantern::Client>(std::move(*client));
     }
@@ -516,6 +533,30 @@ void test_maintenance()
 }
 
 // Somebody else has the file: a failure is not tried as long, nor a long wait waited for.
+void test_in_line()
+{
+    // A full server: the read ends at once and says so, the bytes had are kept, and the place with them.
+    for (const int connections : { 1, 4 }) {
+        World       w(connections, PIECE, true);
+        std::string why;
+        w.server.queued_at = 4;
+        const std::string before = w.all(0, &why);
+        CHECK(why == IN_LINE);
+        CHECK(before.size() < SIZE && w.server.body.starts_with(before));
+        CHECK(w.later == 0 && w.held.empty() && w.cuts == 0);   // no failure, nothing asked less
+        const auto place = w.line.place();
+        REQUIRE(place.has_value());
+        CHECK(place->position == 4 && place->wait == 360);
+        // Its turn: what is left, from its byte.
+        World after(connections, PIECE, true);
+        CHECK(before + after.all(before.size()) == after.server.body);
+    }
+    // A reader that cannot wait is not made to.
+    World w;
+    w.server.queued_at = 1;
+    CHECK(w.all(0) == w.server.body);
+}
+
 void test_somebody_else()
 {
     std::string why;
@@ -625,6 +666,7 @@ int main()
     test_taken_up();
     test_one_as_it_comes();
     test_maintenance();
+    test_in_line();
     test_somebody_else();
     test_added_up();
     test_piece_for();

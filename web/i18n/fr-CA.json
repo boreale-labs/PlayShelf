@@ -316,6 +316,15 @@
         "second": "Le second serveur seulement"
       }
     },
+    "line": {
+      "label": "Serveur complet : attendre son tour",
+      "options": {
+        "": "Non",
+        "on": "Environ six minutes",
+        "short": "Une demi-minute",
+        "both": "Les deux serveurs"
+      }
+    },
     "peer": {
       "label": "Une autre console qui a le homebrew (pair)",
       "options": {

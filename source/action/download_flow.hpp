@@ -18,6 +18,13 @@
 // can go, and goes on at the same byte once it is over; otherwise it stops
 // there, its journal kept, and the jobs of the other servers go.
 //
+// A server with too many downloads at once (the kit's action/line_flow, SPEC.md § 25):
+// its jobs wait for this console's turn, they never fail either. The others go
+// meanwhile, and the one that runs steps aside when the turn comes, since a turn is
+// kept a minute only. A job whose file another server sends now is read from it. The
+// place is given back once nothing here needs it; paused, or Pulka closed, it is
+// kept as long as the server keeps it.
+//
 // Several servers: a job whose server fails goes on from another one that has
 // its very file, at the byte where it stood (action/download_sources); when none
 // has, with another package of the same version, what is installed kept. A
@@ -44,6 +51,7 @@
 #include "download/queue.hpp"
 #include "download/recovery.hpp"
 #include "lantern_kit/servers.hpp"
+#include "util/waiting_line.hpp"
 
 namespace download_flow
 {
@@ -89,8 +97,14 @@ void clear_finished();
 double retry_in(const download::Job& job);
 // The server a job waits for because it is in maintenance; nothing for any other job.
 std::optional<lantern_kit::Server> held_by(const download::Job& job);
-// "In maintenance, back at about 23:30", for a job held; "" otherwise.
+// This console's place in the line of the job's server, for a job that waits for its turn there.
+std::optional<waiting_line::Place> place_of(const download::Job& job);
+// "Go first" on one: a pass used, once the person said so.
+void go_first(const std::string& id);
+// "In maintenance, back at about 23:30", "4th in line · about 6 min", for a job held; "" otherwise.
 std::string held_text(const download::Job& job);
+// The same in a word or two: "In maintenance", "In line".
+std::string held_word(const download::Job& job);
 // "Try again" on one: its server is asked now.
 void try_held(const std::string& id);
 
