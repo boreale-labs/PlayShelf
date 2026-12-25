@@ -84,7 +84,7 @@ void ShelfServers::refresh()
 {
     this->servers = lantern_kit::load_servers();
     const lantern_kit::Server* one = this->alone();
-    const lantern_kit::Server* next = nullptr;
+    std::vector<const lantern_kit::Server*> next;
     this->loaded = 0;
     for (const lantern_kit::Server& s : this->servers) {
         if (one && s.id != one->id) continue;
@@ -96,7 +96,7 @@ void ShelfServers::refresh()
             this->loaded++;
             // As kept, and its maintenance is over: read again, once, these games shown until it is
             if (!library_flow::stale(s)) this->failed.erase(s.id);
-            else if (!next && !this->failed.contains(s.id)) next = &s;
+            else if (!this->failed.contains(s.id)) next.push_back(&s);
             continue;
         }
         if (this->failed.contains(s.id)) continue;
@@ -106,23 +106,22 @@ void ShelfServers::refresh()
             this->failed[s.id] = unread_for(reason);
             continue;
         }
-        if (!next) next = &s;
+        next.push_back(&s);
     }
     this->data = one ? library_flow::loaded(one->id) : this->by_server() ? library_flow::apart() : library_flow::together();
-    klog::debug("catalogue", "{} server(s), {}, {} read, {} could not be, {}", this->servers.size(),
-                one ? "one shown" : this->by_server() ? "a row each" : "together", this->loaded, this->failed.size(), next ? "one to read" : "none to read");
-    if (next && !this->asked) this->ask(*next);
+    klog::debug("catalogue", "{} server(s), {}, {} read, {} could not be, {} to read", this->servers.size(),
+                one ? "one shown" : this->by_server() ? "a row each" : "together", this->loaded, this->failed.size(), next.size());
+    for (const lantern_kit::Server* s : next)
+        if (!this->asked.contains(s->id)) this->ask(*s);
 }
 
 void ShelfServers::ask(const lantern_kit::Server& server)
 {
-    // A read already running (the start's) may be another server's: this one's is asked after it
-    this->asked = true;
-    const std::string running = library_flow::reading();
-    klog::debug("catalogue", "a catalogue asked, {}", running.empty() ? "now" : running == server.id ? "being read already" : "after another one's");
-    library_flow::load(server, ui::guarded(this->alive, [this, id = server.id, joined = !running.empty() && running != server.id](const Loaded& l, const std::string& reason) {
-        this->asked = false;
-        if (!l && !joined) {
+    this->asked.insert(server.id);
+    klog::debug("catalogue", "a catalogue asked, {} in all", this->asked.size());
+    library_flow::load(server, ui::guarded(this->alive, [this, id = server.id](const Loaded& l, const std::string& reason) {
+        this->asked.erase(id);
+        if (!l) {
             if (library::in_maintenance(reason)) klog::info("catalogue", "catalogue not loaded: its server is in maintenance");
             else klog::warn("catalogue", "catalogue not loaded: {}", reason.empty() ? "not trusted" : reason);
             this->failed[id] = unread_for(reason);
@@ -173,7 +172,7 @@ std::string ShelfServers::why() const
 std::string ShelfServers::key() const
 {
     const lantern_kit::Server* one = this->alone();
-    std::string out = std::format("{} {} {} {}|", one ? one->id : "", this->by_server(), this->asked, (const void*)this->data.get());
+    std::string out = std::format("{} {} {} {}|", one ? one->id : "", this->by_server(), this->asked.size(), (const void*)this->data.get());
     for (const lantern_kit::Server& s : this->servers) out += s.id + " " + s.name + "\n";
     for (const auto& [id, u] : this->failed) out += id + u.text;
     for (const lantern_kit::Server& s : this->closed()) out += s.id + maintenance_flow::sentence_and_words(s);
@@ -200,7 +199,7 @@ void ShelfServers::look_at(const std::string& id)
 
 void ShelfServers::again()
 {
-    if (this->asked || library_flow::loading()) {
+    if (this->reading() || library_flow::loading()) {
         klog::debug("catalogue", "not read again: a catalogue is being read");
         return;
     }

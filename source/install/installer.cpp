@@ -63,6 +63,69 @@ Installer::Installer(Source& src_, Package pkg_, Console& console_, NcaKeys keys
 {
 }
 
+// The content meta of `f`, `id` by its name, into `t`. A content is named after its hash: one that is not, or that
+// cannot be read, is asked again of the source, which may have it from elsewhere. Named otherwise for good, it is taken:
+// some packages are made so.
+Done Installer::read_meta(const PackageFile& f, const ContentId& id, TitlePlan& t)
+{
+    std::optional<std::array<uint8_t, 32>> before;
+    for (;;) {
+        std::vector<uint8_t> file((size_t)f.size);
+        if (const Done r = src.read(f.offset, file.data(), file.size()); !r) {
+            klog::warn("install", "plan: {} unreadable: {}", f.name, r.error());
+            return r;
+        }
+        const Done parsed = parse_meta(f, std::move(file), t);
+        if (parsed) {
+            Sha256 sha;
+            sha.update(t.meta_nca);
+            t.meta_content.hash = sha.digest();
+            if (std::equal(id.begin(), id.end(), t.meta_content.hash.begin())) {
+                if (before) src.compared(false);
+                return {};
+            }
+            if (before == t.meta_content.hash) {
+                klog::info("install", "plan: {} is not named after its hash, and comes the same again: taken", f.name);
+                src.compared(true);
+                return {};
+            }
+            before = t.meta_content.hash;
+        }
+        if (src.again(f.offset, f.size, !parsed)) {
+            klog::warn("install", "plan: {} read again: {}", f.name, parsed ? "not named after its hash" : parsed.error());
+            continue;
+        }
+        if (!parsed) return refuse(parsed.error());
+        klog::debug("install", "plan: {} is not named after its hash: taken", f.name);
+        return {};
+    }
+}
+
+Done Installer::parse_meta(const PackageFile& f, std::vector<uint8_t> file, TitlePlan& t)
+{
+    t.meta_nca.clear();
+    if (f.name.ends_with(".ncz")) {
+        klog::verbose("install", "plan: {} is compressed, decompressing into memory", f.name);
+        // Decompressed into memory: the NCA it stands for.
+        ContentStream cs(
+            keys.header_key.data(), std::nullopt, 0, nullptr,
+            [&](uint64_t offset, const uint8_t* data, size_t size) {
+                if (offset != t.meta_nca.size() || t.meta_nca.size() + size > MAX_META_FILE) return false;
+                t.meta_nca.insert(t.meta_nca.end(), data, data + size);
+                return true;
+            });
+        if (!cs.feed(file) || !cs.finish()) return fail(f.name + ": " + cs.error());
+    } else {
+        t.meta_nca = std::move(file);
+    }
+    const auto bytes = nca_read_cnmt(t.meta_nca, keys);
+    if (!bytes) return fail(f.name + ": " + bytes.error());
+    auto meta = cnmt_parse(*bytes);
+    if (!meta) return fail(f.name + ": " + meta.error());
+    t.meta = std::move(*meta);
+    return {};
+}
+
 Done Installer::prepare()
 {
     const auto started = std::chrono::steady_clock::now();
@@ -79,42 +142,16 @@ Done Installer::prepare()
         if (!id) return refuse(f->name + ": not named after its content id");
         if (f->size > MAX_META_FILE) return refuse(f->name + ": too big for a content meta");
         klog::debug("install", "plan: reading content meta {} ({} bytes)", f->name, f->size);
-        std::vector<uint8_t> file((size_t)f->size);
-        if (const Done r = src.read(f->offset, file.data(), file.size()); !r) {
-            klog::warn("install", "plan: {} unreadable: {}", f->name, r.error());
-            return r;
-        }
-        if (f->name.ends_with(".ncz")) {
-            klog::verbose("install", "plan: {} is compressed, decompressing into memory", f->name);
-            // Decompressed into memory: the NCA it stands for.
-            ContentStream cs(
-                keys.header_key.data(), std::nullopt, 0, nullptr,
-                [&](uint64_t offset, const uint8_t* data, size_t size) {
-                    if (offset != t.meta_nca.size() || t.meta_nca.size() + size > MAX_META_FILE) return false;
-                    t.meta_nca.insert(t.meta_nca.end(), data, data + size);
-                    return true;
-                });
-            if (!cs.feed(file) || !cs.finish()) return refuse(f->name + ": " + cs.error());
-        } else {
-            t.meta_nca = std::move(file);
-        }
-        const auto bytes = nca_read_cnmt(t.meta_nca, keys);
-        if (!bytes) return refuse(f->name + ": " + bytes.error());
-        auto meta = cnmt_parse(*bytes);
-        if (!meta) return refuse(f->name + ": " + meta.error());
+        if (const Done r = read_meta(*f, *id, t); !r) return r;
         // Made for Switch 2 (the cnmt says so since firmware 17.0.0): it does not run here, and
         // nothing of it is written.
-        if (meta->platform != 0)
+        if (t.meta.platform != 0)
             return refuse(f->name + ": made for Nintendo Switch 2, which does not run on this console: install the Switch version of the game");
-        klog::debug("install", "plan: title {:016X} v{} type {} (application {:016X}, platform {})", meta->title_id,
-                    meta->version, (int)std::to_underlying(meta->type), meta->application_id(), meta->platform);
-        t.meta = std::move(*meta);
+        klog::debug("install", "plan: title {:016X} v{} type {} (application {:016X}, platform {})", t.meta.title_id,
+                    t.meta.version, (int)std::to_underlying(t.meta.type), t.meta.application_id(), t.meta.platform);
         t.meta_content.id = *id;
         t.meta_content.size = t.meta_nca.size();
         t.meta_content.type = ContentType::Meta;
-        Sha256 sha;
-        sha.update(t.meta_nca);
-        t.meta_content.hash = sha.digest();
 
         const uint32_t required = as_hos_version(t.meta.required_system_version());
         klog::debug("install", "plan: needs system version 0x{:06X}, console has 0x{:06X}, ignored: {}", required,
@@ -195,28 +232,53 @@ void Installer::save_journal()
     if (cb.journal) cb.journal(state);
 }
 
+// Written, and written again from its start while its bytes are wrong and the source may give others.
 Done Installer::write_content(const ContentInfo& c)
 {
     const PackageFile* f = pkg.content(c.id);
-    const auto started = std::chrono::steady_clock::now();
     if (!f) {
         klog::warn("install", "content {} is not in the package", content_id_hex(c.id));
         return fail(content_id_hex(c.id) + ": a content the package lacks");
     }
+    for (bool first = true;; first = false) {
+        const uint64_t before = done, was_resumed = resumed;
+        bool           wrong = false;
+        const Done     wrote = write_once(c, *f, first, wrong);
+        if (wrote || !wrong || !src.again(f->offset, f->size)) return wrote;
+        klog::warn("install", "{}: written again from its start: {}", f->name, wrote.error());
+        console.delete_placeholder(c.id);
+        std::erase(made, c.id);
+        state.writing.reset();
+        state.at.reset();
+        done = before;
+        resumed = was_resumed;
+        save_journal();
+        if (cb.progress) cb.progress(done, total, f->name);
+    }
+}
+
+// `may_resume`: taken up where an earlier run left it. `wrong`: it failed for its bytes, not for the console, the user
+// or a signature.
+Done Installer::write_once(const ContentInfo& c, const PackageFile& file, bool may_resume, bool& wrong)
+{
+    const PackageFile* f = &file;
+    const auto started = std::chrono::steady_clock::now();
     // Taken up where an earlier run left it: its placeholder still there,
     // its stream's checkpoint kept (a plain .nca).
     const auto& r = resume;
-    const bool  resuming = r && r->writing == c.id && r->at && r->at->offset <= f->size && console.has_placeholder(c.id);
+    const bool  resuming = may_resume && r && r->writing == c.id && r->at && r->at->offset <= f->size && console.has_placeholder(c.id);
     klog::info("install", "writing {} ({} bytes in the package, {} once written)", f->name, f->size, c.size);
     klog::debug("install", "write {}: resuming {}", f->name, resuming);
     if (!resuming) console.delete_placeholder(c.id);
     std::string where;
+    bool        refused = false;   // by the header's look or the console
     ContentStream cs(
         keys.header_key.data(), c.hash, c.size,
         [&](const NcaHeader& h, NcaSignature sig) -> Done {
             if (sig != NcaSignature::Valid && options.signatures != SignaturePolicy::Off && !signatures_accepted) {
                 if (options.signatures == SignaturePolicy::Require || !cb.accept_signature ||
                     !cb.accept_signature(f->name)) {
+                    refused = true;
                     stopped_compressed = h.compressed();
                     klog::warn("install", "{}: not signed by Nintendo (policy {})", f->name, (int)options.signatures);
                     return fail(f->name + ": not signed by Nintendo");
@@ -229,7 +291,10 @@ Done Installer::write_content(const ContentInfo& c)
             if (h.content_type == 0)   // program
                 program_notes[h.program_id & ~0x1fffull] = sig != NcaSignature::Valid && h.compressed();
             const Done made_one = timed(spent.writing, [&]() { return console.create_placeholder(c.id, h.size); });
-            if (!made_one) return made_one;
+            if (!made_one) {
+                refused = true;
+                return made_one;
+            }
             made.push_back(c.id);
             state.writing = c.id;
             state.at.reset();
@@ -240,6 +305,7 @@ Done Installer::write_content(const ContentInfo& c)
             spent.writes++;
             spent.written += size;
             if (!wrote) {
+                refused = true;
                 where = wrote.error();
                 return false;
             }
@@ -321,6 +387,7 @@ Done Installer::write_content(const ContentInfo& c)
             klog::info("install", "{} cancelled at {} of {} bytes", f->name, done, total);
             return fail(where);
         }
+        wrong = !refused && (streamed || streamed.error() == "stopped" || streamed.error() == Source::FROM_ITS_START);
         klog::warn("install", "{} failed at {} of {} bytes: {}", f->name, done, total,
                    !where.empty() && where != "stopped" ? where : cs.error());
         // The console's own reason when a write failed, else the stream's.
@@ -356,6 +423,20 @@ Done Installer::import_tickets()
         klog::verbose("install", "ticket {} imported", tik->name);
     }
     return {};
+}
+
+// What an earlier run registered from another package of the same version, which nothing of this one lists.
+void Installer::drop_strays()
+{
+    if (!resume) return;
+    for (const ContentId& id : resume->registered) {
+        const bool listed = std::ranges::any_of(titles, [&id](const TitlePlan& t) {
+            return t.meta_content.id == id || std::ranges::contains(t.meta.installable(), id, &ContentInfo::id);
+        });
+        if (listed) continue;
+        klog::info("install", "content {} of the package begun before is not in this one: deleted", content_id_hex(id));
+        console.delete_content(id);
+    }
 }
 
 void Installer::undo()
@@ -443,6 +524,7 @@ Done Installer::run()
         console.application_changed(t.meta.application_id(), t.meta.type == MetaType::Patch ? t.meta.version : 0);
         klog::verbose("install", "application record pushed for {:016X}", t.meta.application_id());
     }
+    drop_strays();
     made.clear();
     metas.clear();
     klog::info("install", "install finished: {} titles, {} bytes ({} resumed) in {} ms", titles.size(), done, resumed,

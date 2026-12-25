@@ -604,7 +604,15 @@
         "internal_memory": "In plaats daarvan in het interne geheugen installeren",
         "internal_go": "Daar installeren",
         "internal_body": "Het interne geheugen van de console is klein en het systeem gebruikt het ook. Dit pakket daar installeren in plaats van op de SD-kaart? Alleen deze download gaat daarheen; de rest blijft op de SD-kaart.",
-        "share_failed": "Kon niet starten"
+        "share_failed": "Kon niet starten",
+        "elsewhere": {
+            "line": "De rest komt van {}",
+            "silent": "{0} antwoordt niet meer: de rest komt van {1}.",
+            "maintenance": "{0} is in onderhoud: de rest komt van {1}.",
+            "refused": "{0} geeft dit bestand niet meer: de rest komt van {1}.",
+            "wrong": "Wat {0} stuurde, klopt niet met de game: het komt nu van {1}.",
+            "served": "Ontvangen van: {}"
+        }
     },
     "titledb": {
         "row": "Namen en pictogrammen",

@@ -32,6 +32,14 @@ class Source
     // [offset, offset + length) to `sink`, in order, in pieces of any size;
     // why not when the source fails or `sink` returns false ("stopped").
     virtual Done stream(uint64_t offset, uint64_t length, const std::function<bool(const uint8_t*, size_t)>& sink) = 0;
+    // The error of a stream to begin again, asked with again().
+    static constexpr const char* FROM_ITS_START = "to be read again from its start";
+    // The content at [offset, offset + length) did not match its hash, or its stream failed so: whether reading it again
+    // from its start may give other bytes. `blame`: what is wrong is the bytes, not maybe their name.
+    virtual bool again(uint64_t /*offset*/, uint64_t /*length*/, bool /*blame*/ = true) { return false; }
+    // After an again() without blame, what was read then: the same (nothing was wrong, all goes on as before it), or not
+    // (what came first was wrong).
+    virtual void compared(bool /*same*/) {}
 };
 
 // The source of bytes in memory (the tests, a small download).

@@ -22,6 +22,7 @@
 #include "check.h"
 #include "install/installer.hpp"
 #include "install/package.hpp"
+#include "install/relay_source.hpp"
 
 using namespace install;
 using namespace test_install;
@@ -194,6 +195,7 @@ void check_installed(FakeConsole& c, const Title& t)
     if (CHECK(rec)) {
         const auto meta = cnmt_parse(t.cnmt);
         ContentInfo mc = info_of(t.meta_nca, ContentType::Meta, 0x44);
+        mc.id = t.meta_id;
         CHECK(*rec == cnmt_install_record(*meta, mc));
     }
     CHECK(c.app_records.size() == 1 && c.app_records[0].first == 0x0100000000010000ull);
@@ -684,6 +686,174 @@ void test_pause_resume()
     }
 }
 
+// A server's copy of a package, lost at a byte of it.
+struct Lost final : MemorySource
+{
+    Lost(Bytes b, uint64_t at) : MemorySource(std::move(b), 0x1000), lost_at(at) {}
+    Done read(uint64_t offset, uint8_t* out, size_t n) override
+    {
+        if (offset + n > lost_at) return fail("transport: connection reset");
+        return MemorySource::read(offset, out, n);
+    }
+    Done stream(uint64_t offset, uint64_t length, const std::function<bool(const uint8_t*, size_t)>& sink) override
+    {
+        const uint64_t here = std::min(length, lost_at > offset ? lost_at - offset : 0);
+        if (here)
+            if (const Done r = MemorySource::stream(offset, here, sink); !r) return r;
+        return here == length ? Done{} : fail("transport: connection reset");
+    }
+    uint64_t lost_at;
+};
+
+// `first` lost at `at`, then `second` whole, then nobody.
+Run install_from_two(FakeConsole& console, const Bytes& first, uint64_t at, const Bytes& second, InstallCallbacks cb = {},
+                     std::vector<std::string>* wrong = nullptr)
+{
+    bool        begun = false;
+    RelaySource src(first.size(), [&](const RelaySource::Failure* failed) -> std::expected<Supply, std::string> {
+        if (failed && failed->wrong && wrong) wrong->push_back(failed->id);
+        if (failed && failed->id == "home" && !failed->doubt) return std::unexpected(failed->why);
+        if (!std::exchange(begun, true)) return Supply{ "club", std::make_unique<Lost>(first, at) };
+        return Supply{ "home", std::make_unique<MemorySource>(second, 0x1000) };
+    });
+    Run          r;
+    const auto   pkg = package_open(src);
+    if (!pkg) {
+        r.why = pkg.error();
+        return r;
+    }
+    Installer  inst(src, *pkg, console, test_keys(), { SignaturePolicy::Off, false }, std::move(cb));
+    const Done prepared = inst.prepare();
+    r.prepared = prepared.has_value();
+    r.why = error_of(prepared);
+    if (!prepared) return r;
+    const Done ran = inst.run();
+    r.ok = ran.has_value();
+    r.why = error_of(ran);
+    return r;
+}
+
+// A server lost at any byte: the install goes on from the other one without stopping, a compressed content too.
+void test_goes_on_elsewhere()
+{
+    for (const bool compressed : { false, true }) {
+        const Title t = application(compressed);
+        const Bytes package = nsp(t);
+        for (uint64_t at = 0; at <= package.size(); at += 997) {
+            FakeConsole      c;
+            uint64_t         last = 0;
+            InstallCallbacks cb;
+            cb.progress = [&](uint64_t done, uint64_t, const std::string&) {
+                CHECK(done >= last);   // nothing written twice
+                last = done;
+            };
+            const Run r = install_from_two(c, package, at, package, cb);
+            if (!CHECK(r.ok)) fprintf(stderr, "  lost at %llu: %s\n", (unsigned long long)at, r.why.c_str());
+            check_installed(c, t);
+        }
+    }
+}
+
+// Where the bytes of `file` begin in `package`.
+uint64_t offset_of(const Bytes& package, const Bytes& file)
+{
+    return (uint64_t)(std::search(package.begin(), package.end(), file.begin(), file.end()) - package.begin());
+}
+
+// The same title, its content meta named after its hash as a real one is.
+Title named(Title t)
+{
+    Sha256 sha;
+    sha.update(t.meta_nca);
+    const auto digest = sha.digest();
+    std::copy_n(digest.begin(), t.meta_id.size(), t.meta_id.begin());
+    t.files[0].name = content_id_hex(t.meta_id) + ".cnmt.nca";
+    return t;
+}
+
+// One gave wrong bytes: the content is written again from the other, whether the first gave it all or was lost on the way.
+void test_wrong_bytes_elsewhere()
+{
+    for (const bool compressed : { false, true }) {
+        const Title    t = named(application(compressed));
+        const Bytes    package = nsp(t);
+        const uint64_t program = offset_of(package, t.files[1].data);
+        Bytes          damaged = package;
+        damaged[program + NCA_FULL_HEADER + (compressed ? 0x100 : 0x900)] ^= 0x40;
+        for (const uint64_t at : { (uint64_t)package.size(), program + NCA_FULL_HEADER + 0x1000 }) {
+            FakeConsole              c;
+            uint64_t                 done = 0, total = 0;
+            InstallCallbacks         cb;
+            std::vector<std::string> wrong;
+            cb.progress = [&](uint64_t now, uint64_t all, const std::string&) {
+                done = now;
+                total = all;
+            };
+            const Run r = install_from_two(c, damaged, at, package, cb, &wrong);
+            if (!CHECK(r.ok)) fprintf(stderr, "  %s\n", r.why.c_str());
+            check_installed(c, t);
+            CHECK(done == total);
+            CHECK(wrong == (at == package.size() ? std::vector<std::string>{ "club" } : std::vector<std::string>{}));
+        }
+        // Wrong everywhere: refused, nothing left
+        FakeConsole c;
+        const Run   r = install_from_two(c, damaged, package.size(), damaged);
+        CHECK(!r.ok && c.contents.empty() && c.held.empty());
+    }
+}
+
+// A console that refuses is not a server that is wrong: nothing is asked again.
+void test_console_failure_is_not_the_bytes()
+{
+    const Title              t = application();
+    const Bytes              package = nsp(t);
+    FakeConsole              c;
+    std::vector<std::string> wrong;
+    c.fail_at = "write";
+    c.fail_n = 3;
+    const Run r = install_from_two(c, package, package.size(), package, {}, &wrong);
+    CHECK(!r.ok && r.why.contains("injected: write") && wrong.empty());
+    CHECK(c.contents.empty() && c.held.empty());
+}
+
+// A content meta whose bytes are damaged is read again elsewhere; one that is only not named after its bytes is taken.
+void test_content_meta_elsewhere()
+{
+    const Title t = named(application());
+    const Bytes package = nsp(t);
+    Bytes       damaged = package;
+    damaged[offset_of(package, t.meta_nca) + t.meta_nca.size() - 1] ^= 1;
+    FakeConsole              c;
+    std::vector<std::string> wrong;
+    CHECK(install_from_two(c, damaged, package.size(), package, {}, &wrong).ok);
+    CHECK(c.contents[t.meta_id] == t.meta_nca && wrong == std::vector<std::string>{ "club" });
+    // Named otherwise everywhere: nobody is wrong
+    const Title odd = application();
+    FakeConsole other;
+    wrong.clear();
+    CHECK(install_from_two(other, nsp(odd), UINT64_MAX, nsp(odd), {}, &wrong).ok && wrong.empty());
+}
+
+// Taken up with another package of the same version: a content of the first one that this one does not have goes.
+void test_other_package_leaves_nothing()
+{
+    const Title  t = application();
+    FakeConsole  c;
+    const ContentId stray = id_of(0x77);
+    c.contents[stray] = { 1, 2, 3 };
+    c.contents[t.control_info.id] = t.control;
+    c.contents[id_of(0x66)] = { 4 };   // not this job's
+    Journal j;
+    j.registered = { t.control_info.id, stray };
+    MemorySource src(nsp(t), 0x1000);
+    Installer    inst(src, *package_open(src), c, test_keys(), { SignaturePolicy::Off, false });
+    inst.resume_from(j);
+    CHECK(inst.prepare() && inst.run());
+    CHECK(!c.contents.contains(stray) && c.contents.contains(id_of(0x66)));
+    c.contents.erase(id_of(0x66));
+    check_installed(c, t);
+}
+
 // Where the time went: the console's writes apart from the work on the bytes.
 void test_times()
 {
@@ -712,6 +882,11 @@ int main()
     test_undo();
     test_pause_resume();
     test_flush_before_checkpoint();
+    test_goes_on_elsewhere();
+    test_wrong_bytes_elsewhere();
+    test_console_failure_is_not_the_bytes();
+    test_content_meta_elsewhere();
+    test_other_package_leaves_nothing();
     test_times();
-    CHECK_DONE("install transaction: NSP, NSZ and XCI installed; refusals before writing; every failure undone; paused, resumed, cancelled passed");
+    CHECK_DONE("install transaction: NSP, NSZ and XCI installed; refusals before writing; every failure undone; paused, resumed, cancelled, gone on from another server passed");
 }

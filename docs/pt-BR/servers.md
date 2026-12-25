@@ -28,6 +28,8 @@ Com dois servidores ou mais, o botão **Servidor** do *Catálogo* também diz o 
 
 O nome, a imagem, a descrição e a nota de um jogo vêm do primeiro servidor que os tem, e os seguintes completam o que falta. **Ordem dos servidores**, em *Conexões*, muda essa ordem; ela não escolhe de onde um jogo é baixado. Um servidor que não responde não trava nada: os jogos dos outros estão lá, e o botão, ou a fileira dele, diz por que os dele faltam e permite tentar de novo. **Pedidos** vai para o servidor que você escolher, e o Pulka avisa antes se outro dos seus servidores já tem o jogo. Nenhum servidor fica sabendo que você tem outro, e cada um recebe apenas o próprio acesso.
 
+**Quando um servidor falha durante um download**, o Pulka continua a partir de outro que tenha exatamente o mesmo arquivo, no byte em que parou: nada é baixado duas vezes. O que cada um envia é verificado com as impressões digitais do próprio jogo, e uma parte que não corresponda é pedida de novo a um só servidor. Se nenhum outro servidor tiver esse arquivo, outro pacote da mesma versão é usado, e o que já está instalado fica. O download em andamento, e depois o menu dele, dizem quem falhou e o que veio de cada um. Um servidor com o download a partir de outros desativado em **Ordem dos servidores** fica de fora.
+
 ## Pareamento
 
 Um servidor deixa um console entrar depois que uma pessoa concorda do lado do servidor:

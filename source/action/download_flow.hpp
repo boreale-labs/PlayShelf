@@ -16,8 +16,13 @@
 // A server in maintenance (the kit's action/maintenance_flow): its jobs wait,
 // they never fail. The one that runs stays where it stands when nothing else
 // can go, and goes on at the same byte once it is over; otherwise it stops
-// there, its journal kept, and the jobs of the other servers go. One whose very
-// file another server has goes on from that one.
+// there, its journal kept, and the jobs of the other servers go.
+//
+// Several servers: a job whose server fails goes on from another one that has
+// its very file, at the byte where it stood (action/download_sources); when none
+// has, with another package of the same version, what is installed kept. A
+// server that did not answer is left aside a few minutes by the next jobs, one
+// whose bytes were wrong for an hour. The job keeps who served what (Job::served).
 //
 // Fetching ahead (config prefetch): see ahead_of() below.
 //
@@ -107,6 +112,8 @@ std::optional<std::pair<uint64_t, uint64_t>> ahead_of(const std::string& id);
 void prefetch_changed();
 // What the screens say of the queue changed, not the queue: they say it again.
 void said_again();
+// The servers, or what is known of what they have, changed: who else has the files is worked out again.
+void sources_changed();
 
 
 // Told of every change, on the UI thread; returns an id for unlisten().

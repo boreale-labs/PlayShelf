@@ -67,7 +67,7 @@ static Cause classify(const std::string& why, bool unsigned_content)
     if (status == 404 || status == 410) return Cause::Gone;
     if (status == 429 || status >= 500) return Cause::Server;
     if (w.contains("pinned public key") || w.contains("certificate") || w.contains("ssl")) return Cause::Certificate;
-    if (w.contains("sha-256 differs") || w.contains("came out shorter") || w.contains("does not decompress") ||
+    if (w.starts_with("integrity") || w.contains("sha-256 differs") || w.contains("came out shorter") || w.contains("does not decompress") ||
         w.contains("more decompressed data") || w.contains("cut short") || w.contains("differs from what the content meta"))
         return Cause::Corrupt;
     static const char* const NETWORK[] = { "resolve", "connect", "timed out", "timeout", "too slow", "reset",

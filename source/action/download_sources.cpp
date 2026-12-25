@@ -1,0 +1,219 @@
+// Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "action/download_sources.hpp"
+
+#include <algorithm>
+#include <optional>
+#include <utility>
+
+#include "download/recovery.hpp"
+#include "lantern_kit/maintenance.hpp"
+#include "lantern_kit/platform.hpp"
+#include "lantern_kit/servers.hpp"
+#include "util/klog.hpp"
+
+namespace download_sources
+{
+namespace
+{
+double seconds_now()
+{
+    return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+bool is_set(const std::atomic<bool>* stop) { return stop && stop->load(); }
+}   // namespace
+
+void Others::set(std::vector<download::Place> places)
+{
+    const std::lock_guard g(lock);
+    if (all == places) return;
+    klog::debug("download", "sources: {} other server(s) have the file", places.size());
+    all = std::move(places);
+}
+
+std::vector<download::Place> Others::get() const
+{
+    const std::lock_guard g(lock);
+    return all;
+}
+
+Chooser::Chooser(download::Place o, const Others* s) : own(std::move(o)), others(s) {}
+
+// Read again each time: a server set apart, removed or closed meanwhile is not asked.
+std::vector<download::Place> Chooser::open_to(const std::string& from) const
+{
+    const std::vector<lantern_kit::Server> servers = lantern_kit::load_servers();
+    const lantern_kit::Server*             left = lantern_kit::find_server(servers, from);
+    std::vector<download::Place>           out;
+    const auto                             add = [&](const download::Place& p) {
+        const lantern_kit::Server* s = lantern_kit::find_server(servers, p.server_id);
+        if (!s || p.server_id == from || !left || !lantern_kit::may_help(*left, *s) || lantern_kit::maintenance::closed(s->uid)) return;
+        out.push_back(p);
+    };
+    add(own);
+    if (others)
+        for (const download::Place& p : others->get())
+            if (p.server_id != own.server_id) add(p);
+    return out;
+}
+
+std::expected<download::Place, std::string> Chooser::next(const install::RelaySource::Failure* failed)
+{
+    const std::lock_guard g(lock);
+    const double          t = seconds_now();
+    if (failed && !failed->doubt) roster.failed(failed->id, failed->why, t, failed->wrong);
+    else if (!failed && now.empty()) {
+        now = own.server_id;
+        return own;
+    }
+    const std::vector<download::Place> places = this->open_to(failed ? failed->id : now);
+    const download::Place*             p = roster.next(places, t);
+    if (!p) return std::unexpected(roster.why());
+    now = p->server_id;
+    return *p;
+}
+
+bool Chooser::other() const
+{
+    const std::lock_guard g(lock);
+    return roster.next(this->open_to(now.empty() ? own.server_id : now), seconds_now()) != nullptr;
+}
+
+std::string Chooser::name_of(const std::string& server_id) const
+{
+    if (server_id == own.server_id) return own.server;
+    if (others)
+        for (const download::Place& p : others->get())
+            if (p.server_id == server_id) return p.server;
+    const auto                 servers = lantern_kit::load_servers();
+    const lantern_kit::Server* s = lantern_kit::find_server(servers, server_id);
+    return s ? s->name : "";
+}
+
+// One server's reading: its access, its connections, its trust. What it measured is kept when it goes.
+class Supplies::ServerSource final : public install::Source
+{
+  public:
+    ServerSource(Supplies& s, std::unique_ptr<lantern_kit::Platform> p, std::unique_ptr<lantern_app::RangeSource> r)
+        : owner(s), platform(std::move(p)), ranges(std::move(r))
+    {
+        const std::lock_guard g(owner.lock);
+        owner.reading.push_back(ranges.get());
+    }
+    ~ServerSource() override
+    {
+        const std::lock_guard g(owner.lock);
+        owner.before.push_back(ranges->stats());
+        std::erase(owner.reading, ranges.get());
+    }
+    uint64_t      size() const override { return ranges->size(); }
+    install::Done read(uint64_t offset, uint8_t* out, size_t n) override { return ranges->read(offset, out, n); }
+    install::Done stream(uint64_t offset, uint64_t length, const std::function<bool(const uint8_t*, size_t)>& sink) override
+    {
+        return ranges->stream(offset, length, sink);
+    }
+
+  private:
+    Supplies&                                 owner;
+    std::unique_ptr<lantern_kit::Platform>    platform;   // outlives the source
+    std::unique_ptr<lantern_app::RangeSource> ranges;
+};
+
+Supplies::Supplies(Options o) : options(std::move(o)), chooser(options.own, options.others) {}
+
+std::unique_ptr<install::Source> Supplies::open(const download::Place& place, std::string* why)
+{
+    const auto                 servers = lantern_kit::load_servers();
+    const lantern_kit::Server* server = lantern_kit::find_server(servers, place.server_id);
+    if (!server) {
+        *why = download::SERVER_GONE;
+        return nullptr;
+    }
+    lantern_app::PackageRequest request = options.request;
+    request.url = place.url;
+    auto platform = std::make_unique<lantern_kit::Platform>();
+    auto link = lantern_app::open_link(*platform, *server, place.url, false, why);
+    if (!link) return nullptr;
+    lantern_app::Waits waits = options.waits;
+    waits.other = [this]() { return chooser.other(); };
+    waits.stay = [this]() { return options.waits.stay && options.waits.stay() && !chooser.other(); };
+    auto ranges = lantern_app::open_ranges(*platform, *server, request, std::move(link), options.connections, options.piece, options.stop, std::move(waits));
+    return std::make_unique<ServerSource>(*this, std::move(platform), std::move(ranges));
+}
+
+std::expected<install::Supply, std::string> Supplies::next(const install::RelaySource::Failure* failed)
+{
+    std::optional<install::RelaySource::Failure> left, last;
+    if (failed) left = last = *failed;
+    for (;;) {
+        const auto place = chooser.next(last ? &*last : nullptr);
+        if (!place) {
+            klog::info("download", "sources: no server left to read from: {}", place.error());
+            return std::unexpected(place.error());
+        }
+        if (is_set(options.stop)) return std::unexpected("cancelled");
+        std::string why;
+        if (auto source = this->open(*place, &why)) {
+            if (left && !left->doubt && left->id != place->server_id && options.moved)
+                options.moved({ *place, left->id, chooser.name_of(left->id), left->why, left->wrong });
+            return install::Supply{ place->server_id, std::move(source) };
+        }
+        if (is_set(options.stop)) return std::unexpected("cancelled");
+        if (download::cause_of(why) == download::Cause::Maintenance) klog::info("download", "sources: {} is in maintenance", place->server_id);
+        else klog::warn("download", "sources: {} could not be opened: {}", place->server_id, why);
+        last = install::RelaySource::Failure{ place->server_id, why };
+        if (!left) left = last;
+    }
+}
+
+lantern_app::RangeStats Supplies::stats() const
+{
+    const std::lock_guard                  g(lock);
+    std::optional<lantern_app::RangeStats> all;
+    const auto                             add = [&all](const lantern_app::RangeStats& s) {
+        if (all) *all += s;
+        else all = s;
+    };
+    for (const auto& s : before) add(s);
+    for (const lantern_app::RangeSource* r : reading) add(r->stats());
+    return all.value_or(lantern_app::RangeStats{});
+}
+
+std::vector<download::Served> Supplies::served(const install::RelaySource& relay) const
+{
+    std::vector<download::Served> out;
+    for (const auto& g : relay.given()) out.push_back({ g.id, chooser.name_of(g.id), g.bytes, g.wrong });
+    return out;
+}
+
+Fetched fetch_from_any(Chooser& chooser, const std::function<Fetched(const download::Place&)>& fetch, const std::function<void()>& drop,
+                       bool begun, const std::function<void(const Move&)>& moved)
+{
+    std::optional<install::RelaySource::Failure> failed;
+    bool mixed = begun;    // the file may hold what others gave
+    bool alone = false;    // what several gave did not match: one gives all of it
+    for (;;) {
+        const auto place = chooser.next(failed ? &*failed : nullptr);
+        if (!place) return { .why = place.error() };
+        if (failed && moved && failed->id != place->server_id)
+            moved({ *place, failed->id, chooser.name_of(failed->id), failed->why, failed->wrong });
+        Fetched got = fetch(*place);
+        if (got.ok || got.stopped) return got;
+        bool wrong = download::cause_of(got.why) == download::Cause::Corrupt;
+        if (wrong && mixed) {
+            klog::warn("download", "sources: what several servers gave does not match, all of it asked of one");
+            drop();
+            mixed = false;
+            alone = true;
+            got = fetch(*place);
+            if (got.ok || got.stopped) return got;
+            wrong = download::cause_of(got.why) == download::Cause::Corrupt;
+        }
+        if (wrong || alone) drop();
+        mixed = !wrong && !alone;
+        klog::debug("download", "sources: {} did not bring the file: {}", place->server_id, got.why);
+        failed = install::RelaySource::Failure{ place->server_id, got.why, wrong };
+    }
+}
+
+}   // namespace download_sources

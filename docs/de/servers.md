@@ -28,6 +28,8 @@ Ab zwei Servern sagt die Pille **Server** des *Katalogs* auch, was gezeigt wird,
 
 Name, Bild, Beschreibung und Bewertung eines Spiels kommen vom ersten Server, der sie hat, und die nächsten ergänzen, was fehlt. **Reihenfolge der Server** unter *Verbindungen* ändert diese Reihenfolge; sie bestimmt nicht, woher ein Spiel geladen wird. Ein Server, der nicht antwortet, hält nichts auf: Die Spiele der anderen sind da, und die Pille oder seine Reihe sagt, warum seine fehlen, und lässt es Sie erneut versuchen. **Anfragen** gehen an den Server, den Sie wählen, und Pulka sagt Ihnen zuerst, wenn ein anderer Ihrer Server das Spiel schon hat. Kein Server erfährt, dass Sie einen anderen haben, und jeder erhält nur seinen eigenen Zugang.
 
+**Wenn ein Server während eines Downloads ausfällt**, macht Pulka bei einem anderen weiter, der genau dieselbe Datei hat, und zwar an dem Byte, an dem es aufgehört hat: Nichts wird doppelt geladen. Was jeder liefert, wird mit den Prüfsummen des Spiels selbst geprüft, und ein Teil, der nicht passt, wird noch einmal von einem einzigen Server geholt. Hat kein anderer Server diese Datei, wird ein anderes Paket derselben Version verwendet, und was schon installiert ist, bleibt. Der laufende Download und danach sein Menü sagen, wer ausgefallen ist und was von wem kam. Ein Server, für den die Option zum Laden von anderswo in **Reihenfolge der Server** ausgeschaltet ist, bleibt davon ausgenommen.
+
 ## Kopplung
 
 Ein Server lässt eine Konsole erst ein, wenn eine Person auf der Seite des Servers zugestimmt hat:

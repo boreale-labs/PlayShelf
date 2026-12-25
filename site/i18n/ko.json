@@ -60,7 +60,7 @@
   "servers_folders": "게임 폴더만 있는 경우",
   "servers_folders_text": "Lantern Bridge가 다른 서버 없이 바로 제공합니다.",
   "servers_several": "여러 개인 경우",
-  "servers_several_text": "16개까지, 각각의 계정으로. 같은 게임은 한 번만 나오는 하나의 카탈로그로 보거나, 서버마다 한 줄씩 볼 수 있습니다.",
+  "servers_several_text": "16개까지, 각각의 계정으로. 같은 게임은 한 번만 나오는 하나의 카탈로그로 보거나, 서버마다 한 줄씩 볼 수 있습니다. 다운로드 중에 하나가 멈추면 다른 서버가 그 자리부터 이어 갑니다.",
   "servers_guide": "서버 자세히 알아보기",
   "more_title": "썰매에 함께 실린 것",
   "more_homebrew": "내 홈브루",

@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "download/queue.hpp"
+#include "download/roster.hpp"
 #include "lantern_app/fetch.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/titles.hpp"
@@ -69,23 +70,20 @@ std::string failed(const std::string& server_id);
 // Fetches `server`'s catalogue; `done` on the UI thread with it, or nullptr
 // and why not. A LAN certificate not trusted yet asks first: trusted, the
 // pin is saved with the server and the fetch made again; refused, `done`
-// gets nullptr and "" (nothing to show). Only one fetch at a time: another
-// one asked meanwhile waits for it, its `done` given that fetch's result
-// (a tab made again while its catalogue is read: the one shown is told).
+// gets nullptr and "" (nothing to show). A few servers at a time
+// (library/reads), so that one that does not answer keeps no other waiting; a
+// server already being read is not asked twice, each `done` is given its answer.
 // A server that wants a sign-in asks for it as part of the fetch, which goes
-// on until it is answered: nothing else asks the same question meanwhile.
+// on until it is answered: no other server's question comes meanwhile.
 // `Ask::Once`, for a read the screen can do without: the sign-in already
 // declined for this server in this run is not asked again.
 enum class Ask { Always, Once };
 void load(const lantern_kit::Server& server, const std::function<void(std::shared_ptr<const Loaded>, std::string)>& done,
           Ask ask = Ask::Always);
 bool loading();
-// The id of the server being fetched, "" when none is.
-std::string reading();
+bool reading(const std::string& server_id);   // this one is, or its turn comes
 // Why a server's answer did not come (Done, lantern_app's `why`), in the player's words: the client's own are in the journal.
 std::string reason_text(const std::string& why);
-// `then` once no fetch runs: now, or after this one's `done`s before it.
-void after_reading(const std::function<void()>& then);
 
 // The servers that answer on this network, in a list to add one from
 // (activity/server_activity, its address filled); `saved` as the editor's.
@@ -124,13 +122,19 @@ struct Queued
     size_t asked = 0;   // waiting for the user, or refused: said on the screen already
 };
 Queued install(const Loaded& l, const std::vector<size_t>& items, bool repair = false);
-// The very file of `job` (its SHA-256 and its size) on another server read in this run, that is not in maintenance
-// and may take over from the job's (Connections, "Also download elsewhere"): a download goes on from it at the same byte.
-struct Elsewhere
+// The very file of `job` (its SHA-256 and its size) on the other servers read in this run, that are not in maintenance
+// and may take over from the job's (Connections, "Also download elsewhere"), the best first: a download goes on from
+// one of them at the same byte (action/download_sources).
+std::vector<download::Place> places(const download::Job& job);
+// Another package of the job's version, of the same kind, on such a server or on the job's own: for when no server gives
+// its file. None that the job was already done with (Job::packages), nor of a server `avoided` says no to.
+struct OtherPackage
 {
-    std::string server_id, server, url;   // its name
+    download::Place place;
+    std::string     sha256;
+    uint64_t        size = 0;
 };
-std::optional<Elsewhere> elsewhere(const download::Job& job);
+std::optional<OtherPackage> other_package(const download::Job& job, const std::function<bool(const std::string&)>& avoided);
 // What a download from `server_id` runs at (bytes a second), kept for
 // install() to choose its server: an average of what it was told.
 void note_speed(const std::string& server_id, double bytes_per_second);

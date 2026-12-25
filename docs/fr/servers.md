@@ -28,6 +28,8 @@ Pulka n'envoie jamais le numéro de série de la console à un serveur, et ne di
 
 Le nom, l'image, la description et la note d'un jeu viennent du premier serveur qui les a, et les suivants complètent ce qui manque. **Ordre des serveurs**, dans *Connexions*, change cet ordre ; il ne choisit pas d'où un jeu se télécharge. Un serveur qui ne répond pas ne bloque rien : les jeux des autres sont là, et la pastille, ou sa rangée, dit pourquoi les siens manquent et permet de réessayer. **Demandes** s'adresse au serveur que vous choisissez, et Pulka vous dit d'abord si un autre de vos serveurs a déjà le jeu. Aucun serveur n'apprend que vous en avez un autre, et chacun ne reçoit que son propre accès.
 
+**Quand un serveur lâche pendant un téléchargement**, Pulka continue depuis un autre qui a exactement le même fichier, à l'octet où il s'est arrêté : rien n'est téléchargé deux fois. Ce que chacun donne est vérifié avec les empreintes du jeu lui-même, et une partie qui ne correspond pas est reprise auprès d'un seul serveur. Si aucun autre serveur n'a ce fichier, un autre paquet de la même version prend le relais, et ce qui est déjà installé reste. Le téléchargement en cours, puis son menu, disent qui est parti et ce que chacun a donné. *Télécharger aussi ailleurs*, dans **Ordre des serveurs**, désactivé pour un serveur, le tient à l'écart.
+
 ## L'appairage
 
 Un serveur laisse entrer une console quand une personne a donné son accord côté serveur :

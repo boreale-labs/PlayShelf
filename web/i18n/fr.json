@@ -282,7 +282,15 @@
         "": "Un",
         "2": "Deux, chacun avec sa part de certains jeux",
         "slow": "Deux, le second est lent",
-        "down": "Deux, le second ne répond pas"
+        "down": "Deux, le second ne répond pas",
+        "late": "Deux, le premier est lent"
+      }
+    },
+    "cut": {
+      "label": "Le premier serveur disparaît",
+      "options": {
+        "": "Jamais",
+        "40000": "Après 40 Ko"
       }
     },
     "messages": {
@@ -315,7 +323,8 @@
         "new": "Vue pour la première fois",
         "changed": "Son certificat a changé",
         "plain": "Sans chiffrement",
-        "anonymous": "Ne dit pas qui elle est", "switch2": "Une Switch 2 (le serveur a le homebrew pour les deux)"
+        "anonymous": "Ne dit pas qui elle est",
+        "switch2": "Une Switch 2 (le serveur a le homebrew pour les deux)"
       }
     },
     "comm": {

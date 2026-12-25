@@ -81,4 +81,16 @@ Done PrefixSource::stream(uint64_t offset, uint64_t length, const std::function<
     return this->rest.stream(offset, length, sink);
 }
 
+// The file is not looked at past what was right: from the content in doubt on, all comes from the source.
+bool PrefixSource::again(uint64_t offset, uint64_t length, bool blame)
+{
+    if (!blame && offset + length <= this->have) return false;
+    if (!this->rest.again(offset, length, blame)) return false;
+    if (offset < this->have) {
+        klog::info("install", "prefix source: the file fetched ahead is left from {} on", offset);
+        this->have = offset;
+    }
+    return true;
+}
+
 }   // namespace install

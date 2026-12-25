@@ -60,7 +60,7 @@
   "servers_folders": "Apenas pastas de jogos",
   "servers_folders_text": "O Lantern Bridge serve-as diretamente, sem outro servidor.",
   "servers_several": "Vários ao mesmo tempo",
-  "servers_several_text": "Até 16, cada um com a sua conta: um só catálogo com cada jogo uma vez, ou uma fila por servidor.",
+  "servers_several_text": "Até 16, cada um com a sua conta: um só catálogo com cada jogo uma vez, ou uma fila por servidor. Se um parar durante uma transferência, outro continua daí.",
   "servers_guide": "Tudo sobre servidores",
   "more_title": "Também no trenó",
   "more_homebrew": "O seu homebrew",

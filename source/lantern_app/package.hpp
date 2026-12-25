@@ -63,6 +63,7 @@ struct Waits
     std::function<void(std::chrono::seconds)> later = nullptr;
     std::function<bool()>                     stay = nullptr;
     std::function<void(bool)>                 held = nullptr;
+    std::function<bool()>                     other = nullptr;
 };
 
 // `request` read over `first` and, when it takes more, other links of the same
