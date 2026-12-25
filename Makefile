@@ -203,6 +203,11 @@ lantern_range_SRC   := source/lantern_app/range_source.cpp source/install/split_
 lantern_range_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_range_LIBS  := $(LANTERN_LIB) -pthread
 $(TESTOUT)/lantern_range: $(LANTERN_LIB)
+# How fast a download went, as its server is told.
+lantern_measured_SRC   := source/lantern_app/measured.cpp source/download/time_spent.cpp tests/lantern_measured/test.cpp
+lantern_measured_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
+lantern_measured_LIBS  := $(LANTERN_LIB)
+$(TESTOUT)/lantern_measured: $(LANTERN_LIB)
 # A package put together from an older copy and the ranges that differ.
 lantern_delta_SRC   := source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_delta/test.cpp
 lantern_delta_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)

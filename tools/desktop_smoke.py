@@ -77,7 +77,8 @@ sent (what the server got names nothing), a setting and the wishlist changed the
 two more starts: the backup of the day, and a server that takes no new ones.
 
 The "server_sharing" scenario starts signed in to a server that asks what the console may share (PULKA_SIM_SHARING=on):
-the question, nothing sent before it, "Turn it all on" and what then left; the setting from Connections, one thing stopped;
+the question, nothing sent before it, "Turn it all on" and what then left; a slow download (PULKA_SIM_SPENT) kept for that
+server, its figures in the setting from Connections and in the next day's document; that, then the homebrew stopped and erased;
 the server deleted, its access and what was shared withdrawn there too; then a start again, the server gone silent.
 
 The "server_charts" scenario has a server that ranks its games (PULKA_SIM_RANKINGS=1): Home's row on its most played, its
@@ -328,6 +329,7 @@ if SERVER_BACKUP:
 
 if SERVER_SHARING:
     env.setdefault("PULKA_SIM_SHARING", "on")
+    env.setdefault("PULKA_SIM_SPENT", "900,9,150,14,12")   # what a slow one measured: the demo's are too short
 
 if SERVER_CHARTS:
     env.setdefault("PULKA_SIM_RANKINGS", "1")
@@ -1676,8 +1678,9 @@ if SERVER_BACKUP:
     finish(next_starts)
 
 # The "server_sharing" scenario: what a server asks of the console, in one question. Nothing sent before the answer; all of
-# it accepted, what then leaves; one thing stopped from Connections; the server deleted, its access and what was shared
-# withdrawn there too. The next start: agreed to again, then deleted while the server does not answer.
+# it accepted, what then leaves; how fast a download went, kept and shown; two things stopped from Connections; the server
+# deleted, its access and what was shared withdrawn there too. The next starts: agreed to again, a download's figures in the
+# document of the next day, then the server deleted while it does not answer.
 if SERVER_SHARING:
     data_dir = os.path.join(run_dir, "pulka_data")
     shelf_dir = os.path.join(data_dir, "sim_lantern")
@@ -1697,6 +1700,31 @@ if SERVER_SHARING:
 
     def servers():
         return read_json(os.path.join(data_dir, "servers.json"))["servers"]
+
+    def kept_speeds():
+        """The downloads kept to be told to the one server there is."""
+        return [d for s in read_json(os.path.join(data_dir, "sharing.json"))["servers"].values() for d in s.get("transfers", [])]
+
+    def slow_download(game):
+        """From the rail on Home: the catalogue's `game`-th one installed with its updates, their figures kept, and nothing
+        else of them. Ends on the rail, on the Catalogue."""
+        key("Down", 2)           # the Catalogue
+        key("Right", 2)          # into it: the pills
+        key("Down")              # the first game
+        if game:
+            key("Right", game)
+        key("Return")
+        time.sleep(1)
+        key("Return")            # everything it has
+        end = time.time() + 20
+        while not kept_speeds():
+            if time.time() > end:
+                fail("how fast the download went was not kept")
+            time.sleep(0.25)
+        time.sleep(1)            # the last package of it
+        if any(set(d) - {"week", "bytes", "ms", "spent", "link", "bars", "storage"} for d in kept_speeds()):
+            fail("a download kept says more than how fast it went: " + repr(kept_speeds()))
+        key("Escape")
 
     def accept(question):
         """The question that comes by itself, and "Turn it all on"."""
@@ -1732,7 +1760,7 @@ if SERVER_SHARING:
     document = accept("01_question")
     shot("02_accepted")
     # The time played is another homebrew's to say, whatever the server asks for.
-    if sorted(document) != sorted(["schema", "consent", "uses", "history_days", "rankings_accounts", "app", "system", "apps", "homebrew"]):
+    if sorted(document) != sorted(["schema", "consent", "uses", "history_days", "rankings_accounts", "app", "system", "apps", "homebrew", "transfers"]):
         fail("not the sections Pulka says it sends: " + repr(sorted(document)))
     if document["app"].get("name") != "Pulka" or set(document["system"]) - {"model", "version", "custom", "modules"}:
         fail("the system says more than its version, its model, Atmosphère and the agent: " + repr(document["system"]))
@@ -1743,23 +1771,38 @@ if SERVER_SHARING:
         fail("not the homebrew of the card: " + repr(document["homebrew"]))
     if "my copy" in json.dumps(document):
         fail("the name of a file left the console")
-    key("Down", 4)               # Connections
+    if document["transfers"].get("groups"):
+        fail("a download from before the yes was told: " + repr(document["transfers"]))
+    slow_download(0)
+    key("Down", 2)               # Connections
     key("Right")
     go_to("Sharing with the server")
     shot("03_preferences")
     key("Return")
     time.sleep(1.5)
     shot("04_setting")
-    go_to("The homebrew", "Down", 30)
-    key("Return")
     key("Right")                 # Save
+    key("Down", 2)               # past "Check all": the speeds sent
+    key("Return")
+    time.sleep(1)
+    shot("04b_speeds")
+    key("Escape")
+    key("Left")
+    go_to("The download speed", "Down", 30)
+    key("Return")
+    go_to("The homebrew", "Up", 30)
+    key("Return")
+    key("Right")
+    key("Up", 2)                 # Save
     shot("05_before_save")
     key("Return")
     time.sleep(1)
     shot("06_stop_asked")
     key("Right")
     key("Return")
-    wait_there("the homebrew stopped", lambda t: "homebrew" not in t["telemetry"]["document"])
+    wait_there("two things stopped", lambda t: not {"homebrew", "transfers"} & set(t["telemetry"]["document"]))
+    if kept_speeds():
+        fail("the speeds are still on the card once stopped: " + repr(kept_speeds()))
     time.sleep(1)
     shot("07_stopped")
     key("Escape")
@@ -1775,16 +1818,46 @@ if SERVER_SHARING:
     if there() != {"withdrawn": 1}:
         fail("the server still has something of this console: " + repr(there()))
 
-    def next_starts():
-        """Agreed to again, then the server deleted while it does not answer: gone from here, and said."""
+    def start_again(which):
         global log, proc
-        open(os.path.join(data_dir, "servers.json"), "w", encoding="utf-8").write(known)
-        os.remove(os.path.join(shelf_dir, "telemetry.json"))
         log = open(os.path.join(OUT, "app.log"), "w")
         proc = subprocess.Popen(cmd, cwd=run_dir, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         if not logged("start-up: first screen ready", 30):
-            fail("no second start")
+            fail(f"no {which} start")
+
+    def next_starts():
+        """Agreed to again, a download told the next day, then the server deleted while it does not answer: gone from here,
+        and said."""
+        open(os.path.join(data_dir, "servers.json"), "w", encoding="utf-8").write(known)
+        os.remove(os.path.join(shelf_dir, "telemetry.json"))
+        start_again("second")
         accept("11_question_again")
+        time.sleep(1)
+        slow_download(1)
+        quit_app()
+        kept = len(kept_speeds())
+        path = os.path.join(data_dir, "sharing.json")
+        book = read_json(path)
+        for one in book["servers"].values():
+            one["sent"] = 0      # a day later: one document a day at most
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(book, f)
+        start_again("third")
+        time.sleep(2)            # the console's games read
+        key("Down", 4)           # Connections
+        key("Right")
+        go_to("Sharing with the server")
+        key("Return")
+        time.sleep(1)
+        key("Escape")            # the main screen back on top: what is due leaves
+        time.sleep(1)
+        key("Escape")            # the rail
+        key("Up", 4)             # Home
+        told = wait_there("the next day", lambda t: t["telemetry"]["document"]["transfers"].get("groups"))["telemetry"]["document"]["transfers"]
+        # 900 MB in 185 s and more, most of it waiting for bytes.
+        group = told["groups"][0]
+        if len(told["groups"]) != 1 or group["downloads"] != kept or not 4_000_000 < group["rate"] < 5_000_000 or group["slowed_by"] != {"network": kept}:
+            fail("not the downloads that were measured: " + repr(told))
         time.sleep(1)
         key("Down", 2)           # the Catalogue
         key("Right")

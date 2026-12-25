@@ -38,6 +38,7 @@ struct Outcome
     uint64_t         total = 0;
     download::TimeSpent spent;   // where this run's time went (run() only)
     download::LinkSeen  link;    // the console's link meanwhile
+    bool             ahead = false;   // some of it was fetched ahead: its time says nothing of the network's pace
     download::Said      said;    // what the server said last of its speed
     std::map<uint64_t, bool> programs;   // the program NCAs written, by base game: true for a rebuilt one
 };

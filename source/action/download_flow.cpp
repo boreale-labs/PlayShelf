@@ -23,6 +23,7 @@
 #include "action/safety_logic.hpp"
 #include "action/safety_probe.hpp"
 #include "action/screen_flow.hpp"
+#include "action/server_sharing_flow.hpp"
 #include "util/keep_awake.hpp"
 #include "core/led.h"
 #include "ui/haptics.hpp"
@@ -485,6 +486,13 @@ void run(download::Job& job)
                 }
             };
             o = download_job::run(copy, *server, snapshot, ctl, ahead_path(copy.id), hooks);
+            // Its server may be told how fast it came, all its runs together. Not when some of it was fetched ahead:
+            // that part's time was not measured.
+            if (o.ok && !o.ahead) {
+                download::TimeSpent spent = copy.spent;
+                download::LinkSeen  link = copy.link;
+                server_sharing_flow::measured(*server, spent += o.spent, link += o.link, copy.internal);
+            }
         }
         else {
             klog::warn("download", "job {}: server gone, not run", copy.id);
