@@ -160,6 +160,7 @@
       button.textContent = prose.dataset.copy;
       button.addEventListener('click', () => {
         navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? pre.textContent).then(() => {
+          window.borealeCount?.('copy', pre.closest('[id]')?.id);
           button.textContent = prose.dataset.copied;
           setTimeout(() => { button.textContent = prose.dataset.copy; }, 1500);
         }, () => {});
@@ -198,6 +199,11 @@
       if (older) older.hidden = Boolean(known) && !releases.some((r) => r.tagName === 'DETAILS' && !r.hidden);
       result.textContent = !field.value.trim() ? '' : !known ? since.dataset.unknown
         : after ? since.dataset.many.replace('{n}', after) : since.dataset.latest;
+    });
+    // Counted once chosen (umami.js): the version, when it is one of ours.
+    field.addEventListener('change', () => {
+      const v = parse(field.value);
+      if (v.length && order(v) <= latest) window.borealeCount?.('since', v.join('.'));
     });
     since.hidden = false;
   }
@@ -260,6 +266,7 @@
         if (!words.every((w) => heading.includes(w) || text.includes(w))) continue;
         hits.push([words.reduce((n, w) => n + (heading.includes(w) ? 3 : 1), 0), e, text.indexOf(words[0])]);
       }
+      input.dataset.audienceFound = hits.length;
       hits.sort((a, b) => b[0] - a[0]);
       for (const [, e, at] of hits.slice(0, 8)) {
         const a = document.createElement('a');

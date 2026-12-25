@@ -739,7 +739,7 @@ def simulator_size():
 
 def docs_search(t, lang, to_root):
     """The documentation's search box: site.js shows it, and searches docs/search.json."""
-    return (f'      <div class="doc-search" hidden><input type="search" placeholder="{html.escape(app_text(lang, "library/search"))}"'
+    return (f'      <div class="doc-search" hidden><input type="search" data-audience="search" placeholder="{html.escape(app_text(lang, "library/search"))}"'
             f' aria-label="{t("search_placeholder")}" aria-controls="doc-results" autocomplete="off"'
             f' autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"'
             f' data-index="{to_root}{lang_dir(lang)}docs/search.json" data-none="{t("search_none")}">'
