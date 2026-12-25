@@ -11,6 +11,7 @@
 #include "action/sent_games_flow.hpp"
 #include "action/server_messages_flow.hpp"
 #include "action/server_sharing_flow.hpp"
+#include "action/wish_sync_flow.hpp"
 
 namespace pairing_flow
 {
@@ -25,6 +26,7 @@ void start(const lantern_kit::Server& server, std::function<void(bool)> done)
                 server_messages_flow::forget(server);   // read again with the new access
                 server_sharing_flow::forget(server);
                 sent_games_flow::renew(server);
+                wish_sync_flow::renew(server);
             }
             if (done) done(signed_in);
             if (!signed_in) return;
@@ -47,6 +49,7 @@ void forget(const lantern_kit::Server& server)
     server_messages_flow::forget(server);
     server_sharing_flow::forget(server);
     sent_games_flow::forget(server);
+    wish_sync_flow::forget(server);
 }
 
 }   // namespace pairing_flow

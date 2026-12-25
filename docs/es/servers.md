@@ -76,7 +76,18 @@ Desde tu cuenta en el servidor, o desde otra aplicación que tenga permiso, pued
 
 **Cuando se envía un juego** (debajo de los juegos, o el botón **Servidor** del *Catálogo*) se elige servidor por servidor, solo para esta consola: **Preguntarme antes**, como al principio; **Descargarlo enseguida**, salvo un juego que necesite tu respuesta, por ejemplo uno hecho para un sistema más reciente; o **No aceptar ninguno**, que también rechaza los que esperan. Con un límite de edad en la cuenta, Pulka siempre pregunta antes.
 
-Pulka mira al arrancar y luego cada cinco minutos mientras está abierto. El servidor sabe qué pasa con cada juego enviado, y nada más: visto, descargándose, instalado, rechazado, o fallido y por qué. Una respuesta dada cuando el servidor no responde se guarda en la tarjeta SD y se comunica más tarde; una descarga interrumpida sigue donde se quedó. Una consola que inició sesión antes de que Pulka pudiera recibir juegos la inicia de nuevo una sola vez: la campana lo propone.
+Pulka mira al arrancar y luego cada minuto mientras está abierto. El servidor sabe qué pasa con cada juego enviado, y nada más: visto, descargándose, instalado, rechazado, o fallido y por qué. Una respuesta dada cuando el servidor no responde se guarda en la tarjeta SD y se comunica más tarde; una descarga interrumpida sigue donde se quedó. Una consola que inició sesión antes de que Pulka pudiera recibir juegos la inicia de nuevo una sola vez: la campana lo propone.
+
+## Una sola lista de deseos con tu cuenta
+
+En un servidor que lo ofrece, tu lista de deseos de Pulka y la de tu cuenta pasan a ser una: un juego deseado en la página del servidor, en Atlas o en otra consola aparece aquí, y al revés. Pulka pregunta antes, para cada servidor, en la campana y en *Conexiones*:
+
+- **Tener una sola lista**: las dos listas se juntan y, después, un juego añadido o quitado en un lado también lo está en el otro.
+- **Dejarla en esta consola**: no se envía ni se lee nada.
+
+**La lista de deseos de tu cuenta**, que se abre desde la última casilla de la lista de deseos de *Inicio* o desde *Conexiones*, la muestra entera, primero los juegos que tienen tus servidores; Ⓐ abre un juego, Ⓧ lo quita. Un juego que aún no tiene ningún servidor se queda en ella, y la campana avisa cuando uno lo tiene.
+
+Solo se envían los juegos que deseas, nunca lo que está instalado. Lo que cambias mientras no se puede contactar con el servidor se guarda en la tarjeta SD y se envía después. **Dejar de compartirla** deja a cada lado sus juegos; **Parar y borrarla del servidor** la termina también para tus otros dispositivos. Si la lista se ha borrado en el servidor, esta consola conserva la suya y pregunta antes de volver a enviarla. Una consola que inició sesión antes de que Pulka supiera hacerlo inicia sesión otra vez, una sola: la campana lo propone.
 
 ## Qué ofrece un servidor
 

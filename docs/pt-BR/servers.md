@@ -76,7 +76,18 @@ Pela sua conta no servidor, ou por outro app que tenha permissão, você pode en
 
 **Quando um jogo é enviado** (abaixo dos jogos, ou o botão **Servidor** do *Catálogo*) é escolhido servidor por servidor, só para este console: **Perguntar antes**, como no início; **Baixar na hora**, exceto um jogo que precise da sua resposta, por exemplo por ser feito para um sistema mais novo; ou **Não aceitar nenhum**, que também recusa os que esperam. Com um limite de idade na conta, o Pulka sempre pergunta antes.
 
-O Pulka verifica ao iniciar, e depois a cada cinco minutos enquanto está aberto. O servidor fica sabendo o que acontece com cada jogo enviado, e nada mais: visto, baixando, instalado, recusado, ou com falha e por quê. Uma resposta dada quando o servidor está fora de alcance fica no cartão SD e é informada depois; um download interrompido continua de onde parou. Um console que entrou na conta antes de o Pulka poder receber jogos entra de novo uma única vez: o sino oferece isso.
+O Pulka verifica ao iniciar, e depois a cada minuto enquanto está aberto. O servidor fica sabendo o que acontece com cada jogo enviado, e nada mais: visto, baixando, instalado, recusado, ou com falha e por quê. Uma resposta dada quando o servidor está fora de alcance fica no cartão SD e é informada depois; um download interrompido continua de onde parou. Um console que entrou na conta antes de o Pulka poder receber jogos entra de novo uma única vez: o sino oferece isso.
+
+## Uma só lista de desejos com a sua conta
+
+Em um servidor que ofereça isso, sua lista de desejos do Pulka e a da sua conta viram uma só: um jogo desejado na página do servidor, no Atlas ou em outro console aparece aqui, e vice-versa. O Pulka pergunta antes, para cada servidor, no sino e em *Conexões*:
+
+- **Ter uma só lista**: as duas listas são reunidas e, depois, um jogo adicionado ou removido de um lado também é do outro.
+- **Manter neste console**: nada é enviado e nada é lido.
+
+**A lista de desejos da sua conta**, que abre pelo último bloco da lista de desejos do *Início* ou em *Conexões*, mostra a lista inteira, primeiro os jogos que seus servidores têm; Ⓐ abre um jogo, Ⓧ o remove. Um jogo que nenhum servidor tem ainda continua nela, e o sino avisa quando um servidor o tiver.
+
+Só os jogos que você deseja são enviados, nunca o que está instalado. O que você muda enquanto o servidor está inacessível fica no cartão SD e é informado depois. **Parar de compartilhar** deixa a cada lado os seus jogos; **Parar e apagar do servidor** encerra também nos seus outros dispositivos. Se a lista foi apagada no servidor, este console mantém a dele e pergunta antes de enviá-la de novo. Um console conectado antes de o Pulka saber fazer isso entra de novo uma única vez: o sino oferece.
 
 ## O que um servidor oferece
 

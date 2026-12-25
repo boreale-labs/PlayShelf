@@ -42,6 +42,7 @@ bool available();
 // thing) or "old" (the console signed in before Pulka asked for them; signing
 // in again gives the right).
 // PULKA_SIM_SENT: games were sent to this console (sim_lantern_pickups).
+// PULKA_SIM_WISHES: the account has a wish list (sim_lantern_wishes).
 // PULKA_SIM_SHARING=on: it asks what the console may share
 // (sim_lantern_telemetry). PULKA_SIM_RANKINGS=1: it has its own rankings.
 // PULKA_SIM_SERVERS=2: a second server beside it (sim_lantern_second).

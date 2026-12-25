@@ -76,7 +76,18 @@ Dal tuo account sul server, o da un'altra app che ne ha il permesso, puoi inviar
 
 **Quando viene inviato un gioco** (sotto i giochi, o il pulsante **Server** del *Catalogo*) si sceglie server per server, solo per questa console: **Chiedimi prima**, come all'inizio; **Scaricalo subito**, tranne un gioco che richiede la tua risposta, per esempio perché è fatto per un sistema più recente; oppure **Non accettarne**, che rifiuta anche quelli in attesa. Con un limite di età sull'account, Pulka chiede sempre prima.
 
-Pulka guarda all'avvio, poi ogni cinque minuti finché è aperto. Il server viene a sapere che fine fa ogni gioco inviato, e nient'altro: visto, in download, installato, rifiutato, oppure non riuscito e perché. Una risposta data mentre il server non è raggiungibile resta sulla scheda SD e viene comunicata più tardi; un download interrotto riprende da dove si era fermato. Una console che ha effettuato l'accesso prima che Pulka potesse ricevere giochi lo effettua di nuovo una sola volta: lo propone la campanella.
+Pulka guarda all'avvio, poi ogni minuto finché è aperto. Il server viene a sapere che fine fa ogni gioco inviato, e nient'altro: visto, in download, installato, rifiutato, oppure non riuscito e perché. Una risposta data mentre il server non è raggiungibile resta sulla scheda SD e viene comunicata più tardi; un download interrotto riprende da dove si era fermato. Una console che ha effettuato l'accesso prima che Pulka potesse ricevere giochi lo effettua di nuovo una sola volta: lo propone la campanella.
+
+## Una sola lista dei desideri con il tuo account
+
+Su un server che lo offre, la tua lista dei desideri in Pulka e quella del tuo account diventano una sola: un gioco desiderato sulla pagina del server, su Atlas o su un'altra console appare qui, e viceversa. Pulka chiede prima, per ogni server, nella campanella e in *Connessioni*:
+
+- **Avere una sola lista**: le due liste vengono unite, poi un gioco aggiunto o tolto da una parte lo è anche dall'altra.
+- **Tenerla su questa console**: non viene inviato né letto nulla.
+
+**La lista dei desideri del tuo account**, che si apre dall'ultimo riquadro della lista dei desideri della *Home* o da *Connessioni*, la mostra per intero, prima i giochi che i tuoi server hanno; Ⓐ apre un gioco, Ⓧ lo toglie. Un gioco che nessun server ha ancora resta lì, e la campanella avvisa quando un server ce l'ha.
+
+Vengono inviati solo i giochi che desideri, mai ciò che è installato. Ciò che cambi mentre il server non è raggiungibile resta sulla scheda SD e viene comunicato più tardi. **Smettere di condividerla** lascia a ciascuna parte i suoi giochi; **Smettere ed eliminarla dal server** la chiude anche per gli altri tuoi dispositivi. Se la lista è stata eliminata sul server, questa console tiene la propria e chiede prima di inviarla di nuovo. Una console che ha fatto l'accesso prima che Pulka lo sapesse fare accede di nuovo una sola volta: la campanella lo propone.
 
 ## Cosa offre un server
 
