@@ -16,8 +16,6 @@ namespace
 {
 constexpr float MARGIN = 8;
 constexpr float FADE_US = 180000.0f;   // a cover's arrival
-constexpr float PADDING = GameTile::COVER_LEFT - MARGIN;
-constexpr float COVER = GameTile::WIDTH - 2 * MARGIN - 2 * PADDING;   // 144
 constexpr float LARGE_TEXT = 1.2f;     // over it, the text is at its largest size
 }   // namespace
 
@@ -34,29 +32,30 @@ int GameTile::columns()
     return std::max(1, (int)(room() / WIDTH));
 }
 
-GameTile::GameTile()
+GameTile::GameTile(float cover_side) : side(cover_side)
 {
+    const float padding = (this->side < COVER ? SMALL_LEFT : COVER_LEFT) - MARGIN;
     this->setAxis(aurore::Axis::COLUMN);
     this->setAlignItems(aurore::AlignItems::STRETCH);
-    this->setWidth(WIDTH - 2 * MARGIN);
+    this->setWidth(this->side + 2 * padding);
     this->setMargins(MARGIN, MARGIN, MARGIN, MARGIN);
-    this->setPadding(PADDING, PADDING, PADDING, PADDING);
+    this->setPadding(padding, padding, padding, padding);
     this->setCornerRadius(10);
     this->setHighlightCornerRadius(12);
     this->setFocusable(true);
 
     this->cover = new aurore::Box(aurore::Axis::ROW);
-    this->cover->setWidth(COVER);
-    this->cover->setHeight(COVER);
+    this->cover->setWidth(this->side);
+    this->cover->setHeight(this->side);
     this->cover->setCornerRadius(8);
     this->cover->setThemeColor("backgroundColor", "cadran/well");
     this->cover->setAlignItems(aurore::AlignItems::CENTER);
     this->cover->setJustifyContent(aurore::JustifyContent::CENTER);
-    this->placeholder = new CoverPlaceholder(COVER, 56, 8);
+    this->placeholder = new CoverPlaceholder(this->side, 56, 8);
     this->cover->addView(this->placeholder);
     this->icon = new aurore::Image();
-    this->icon->setWidth(COVER);
-    this->icon->setHeight(COVER);
+    this->icon->setWidth(this->side);
+    this->icon->setHeight(this->side);
     this->icon->setCornerRadius(8);
     this->icon->setScalingType(aurore::ImageScalingType::FIT);
     this->icon->setVisibility(aurore::Visibility::GONE);
@@ -68,7 +67,7 @@ GameTile::GameTile()
     this->name->setSingleLine(false);
     this->name->setShrinkToFit(false);
     this->name->setLineHeight(1.2f);
-    this->name->setMaxWidth(COVER);
+    this->name->setMaxWidth(this->side);
     this->name->setMarginTop(8);
     this->addView(this->name);
 
@@ -79,18 +78,31 @@ GameTile::GameTile()
     this->detail->setThemeColor("textColor", "cadran/text3");
     this->detail->setMarginTop(2);
     this->addView(this->detail);
+    if (this->side == COVER) return;
+    // The ring around the cover alone, as in the look's own grids: it has the focus for its tile
+    this->setFocusable(false);
+    this->cover->setFocusable(true);
+    this->cover->setHighlightCornerRadius(12);
+    this->cover->getFocusEvent()->subscribe([this](aurore::View*) { this->getFocusEvent()->fire(this); });
 }
 
 void GameTile::set_name(const std::string& text)
 {
     const float size = aurore::Label::getFontScale() > LARGE_TEXT ? 14 : 17;
     this->name->setFontSize(size);
-    game_parts::set_lines(this->name, text, COVER, 2, size - 3);
+    game_parts::set_lines(this->name, text, this->side, 2, size - 3);
 }
 
 void GameTile::set_detail(const std::string& text)
 {
     this->detail->setText(text);
+}
+
+void GameTile::wrap_detail()
+{
+    this->detail->setSingleLine(false);
+    this->detail->setShrinkToFit(false);
+    this->detail->setMaxWidth(this->side);
 }
 
 void GameTile::set_detail_color(const char* key)

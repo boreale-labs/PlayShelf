@@ -352,6 +352,8 @@ DYNAMIC_KEYS = {
     # A server gives no figure with its own.
     "charts/values/": [w for w in returned_by("source/library/charts.cpp", "chart_word") if w not in SERVER_CHARTS],
     "languages/": array_of("source/titledb/nlib.hpp", "NLIB_LANGUAGES"),
+    # The categories of a homebrew source Pulka has a word for.
+    "sources/category/": array_of("source/view/source_words.cpp", "KNOWN"),
     "library/connection_values/": array_of("source/activity/server_activity.cpp", "CONNECTIONS"),
     # A failed download's cause: every cause's name but those the Downloads
     # tab words otherwise (its own error, the unsigned content's line).

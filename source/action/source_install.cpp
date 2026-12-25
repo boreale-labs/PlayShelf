@@ -1,0 +1,302 @@
+// Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "action/source_install.hpp"
+
+#include <algorithm>
+#include <atomic>
+#include <memory>
+#include <utility>
+
+#include <aurore/cadran/ui/cadran_modal.hpp>
+
+#include "action/homebrew_flow.hpp"
+#include "action/library_flow.hpp"
+#include "action/progress_dialog.hpp"
+#include "util/klog.hpp"
+#include "view/source_words.hpp"
+#include "view/waiting.hpp"
+
+using namespace aurore::literals;
+using open_source::Risk;
+using open_source::Row;
+using open_source::Sheet;
+using source_flow::Data;
+
+namespace source_install
+{
+
+namespace
+{
+constexpr size_t NOTES = 3;   // risks said whole in the dialog, the others are on the page
+
+// One to install, and where its page's words are.
+struct Job
+{
+    Row   row;
+    Sheet sheet;
+    std::string replaces;
+    Data        from;   // of the updates of several sources
+};
+
+struct Run
+{
+    std::vector<Job>                   jobs;
+    size_t                             at = 0, installed = 0, before = 0;   // `before`: a server's, to count with them
+    bool                               restart = false;
+    std::string                        last;     // the name of the one asked for
+    std::shared_ptr<std::atomic<bool>> cancel = std::make_shared<std::atomic<bool>>(false);
+    Done                               done;
+};
+
+const open_source::File* file_of(const Sheet& sheet) { return sheet.file_of(source_flow::console()); }
+
+void finish(const std::shared_ptr<Run>& run, const std::string& failed)
+{
+    klog::info("sources", "{} of {} installed{}", run->installed, run->jobs.size(), run->restart ? ", a restart is needed" : "");
+    if (!failed.empty()) ui::error(aurore::getStr("pulka/homebrew/install_failed", run->jobs[run->at].row.name), failed);
+    else if (run->installed) {
+        const size_t all = run->installed + run->before;
+        std::string  text = all == 1 ? aurore::getStr("pulka/homebrew/installed_ok", run->last) : aurore::getStr("pulka/sources/installed_all", all);
+        if (run->restart) text += "\n\n" + "pulka/sources/restart"_i18n;
+        ui::info(text);
+    }
+    run->done(run->installed > 0);
+}
+
+void step(const std::shared_ptr<Run>& run);
+
+// One is over: on to the next, or what stopped them.
+void went(const std::shared_ptr<Run>& run, const source_flow::Outcome& out)
+{
+    if (out.ok) {
+        run->installed++;
+        run->restart |= out.restart;
+        run->at++;
+        return step(run);
+    }
+    if (out.declined) {
+        klog::info("sources", "stopped at {} of {}", run->at + 1, run->jobs.size());
+        run->done(run->installed > 0);
+        return;
+    }
+    std::string why = library_flow::reason_text(out.why);
+    if (out.changed) why = "pulka/sources/changed_meanwhile"_i18n;
+    else if (out.why == homebrew::NOT_ANNOUNCED) why = "pulka/sources/not_the_file"_i18n;
+    finish(run, why);
+}
+
+void step(const std::shared_ptr<Run>& run)
+{
+    if (run->at >= run->jobs.size()) return finish(run, "");
+    const Job& job = run->jobs[run->at];
+    // Closed by the player, it is gone: `progress` then says nothing more
+    auto dialog = std::make_shared<progress_dialog::Progress>(
+        run->jobs.size() == 1 ? "pulka/sources/downloading"_i18n : aurore::getStr("pulka/sources/downloading_of", run->at + 1, run->jobs.size()), job.row.name, run->cancel.get());
+    source_flow::install(
+        job.from, job.sheet, job.replaces, run->cancel,
+        [dialog](uint64_t have, uint64_t all) { dialog->show(have < all ? "pulka/sources/downloading"_i18n : "pulka/sources/placing"_i18n, have, all); },
+        [run, dialog](const source_flow::Outcome& out) { dialog->close([run, out]() { went(run, out); }); });
+}
+
+std::shared_ptr<Run> run_of(std::vector<Job> jobs, size_t before, const Done& done)
+{
+    auto run = std::make_shared<Run>();
+    run->last = jobs.back().row.name;
+    run->jobs = std::move(jobs);
+    run->before = before;
+    run->done = done;
+    return run;
+}
+
+// What is said before `job` is written, gravest first. The name before each when several come.
+void say(std::vector<ui::CheckLine>& lines, const Job& job, bool named, bool update, bool* brick)
+{
+    const std::string who = named ? job.row.name + " · " : "";
+    const auto        note = [&](ui::Check state, const std::string& text) { lines.push_back({ state, text }); };
+    *brick |= job.sheet.gravest() == Risk::Brick;
+    if (!job.sheet.risks) {
+        if (!update) note(ui::Check::Info, who + "pulka/sources/unread_long"_i18n);   // it was said when it was installed
+    } else {
+        size_t said = 0;
+        for (const open_source::RiskNote& risk : *job.sheet.risks) {
+            if (said++ == NOTES) {
+                note(ui::Check::Info, who + aurore::getStr("pulka/sources/more_risks", job.sheet.risks->size() - NOTES));
+                break;
+            }
+            const bool grave = risk.kind == Risk::Brick || risk.kind == Risk::Security;
+            note(grave ? ui::Check::Bad : ui::Check::Warn,
+                 who + source_words::risk(risk.kind).text + "\n" + risk.what + (risk.protect.empty() ? "" : "\n" + aurore::getStr("pulka/sources/protect", risk.protect)));
+        }
+    }
+    const open_source::File* file = file_of(job.sheet);
+    if (!file) return;
+    if (file->status == open_source::Status::MayCrash) note(ui::Check::Warn, who + "pulka/sources/status/crash_long"_i18n);
+    if (const std::string system = source_words::firmware(file->firmware_min, file->firmware_max); !system.empty()) note(ui::Check::Warn, who + system);
+}
+
+// The dialog, its last button `go`; `less`: the one that goes without what comes with it, "" none.
+void ask(aurore::Box* body, const std::string& yes, const std::string& less, const std::function<void()>& go, const std::function<void()>& go_less)
+{
+    aurore::Dialog* dialog = ui::box_dialog(body);
+    dialog->addButton("hints/cancel"_i18n, []() { klog::info("sources", "not installed: its risks"); });
+    if (!less.empty()) dialog->addButton(less, go_less);
+    dialog->addButton(yes, go);
+    cadran::style_dialog(dialog, cadran::Emphasis::PRIMARY);
+    dialog->open();
+}
+
+// A brick is confirmed a second time, by holding: the first dialog said it, this one asks for it alone.
+void once_more(const Job& job, const std::function<void()>& go)
+{
+    std::string what;
+    for (const open_source::RiskNote& risk : *job.sheet.risks)
+        if (risk.kind == Risk::Brick && what.empty()) what = risk.what + (risk.protect.empty() ? "" : "\n" + aurore::getStr("pulka/sources/protect", risk.protect));
+    ui::hold_confirm(ui::checklist_body(aurore::getStr("pulka/sources/brick_sure", job.row.name), { { ui::Check::Bad, what } }), "pulka/homebrew/consent_yes"_i18n, go,
+                     []() { klog::info("sources", "not installed: a brick risk"); });
+}
+
+void explain(std::vector<Job> jobs, const std::string& title, const std::vector<open_source::Link>& by_hand, bool update, size_t before, const Done& done)
+{
+    std::vector<ui::CheckLine> lines;
+    bool                       brick = false;
+    const bool                 several = jobs.size() > 1;
+    for (auto job = jobs.rbegin(); job != jobs.rend(); ++job) say(lines, *job, several, update, &brick);
+    // The gravest first, whoever it is from
+    std::ranges::stable_sort(lines, {}, [](const ui::CheckLine& line) { return line.state == ui::Check::Bad ? 0 : line.state == ui::Check::Warn ? 1 : 2; });
+    const bool plain = lines.empty();
+    if (!plain) lines.insert(lines.begin(), { ui::Check::Header, "pulka/sources/risks_first"_i18n });
+    if ((several && !update) || !by_hand.empty()) {
+        lines.push_back({ ui::Check::Header, "pulka/sources/comes_with"_i18n });
+        for (const Job& job : jobs)
+            if (&job != &jobs.back()) lines.push_back({ ui::Check::Ok, job.row.name + " · " + library_flow::size_text(file_of(job.sheet)->size) });
+        for (const open_source::Link& link : by_hand) lines.push_back({ ui::Check::Warn, aurore::getStr("pulka/sources/need_by_hand", link.name.empty() ? link.id : link.name) });
+    }
+    std::vector<std::string> strangers;
+    for (const Job& job : jobs)
+        if (job.from->address != open_source::BIVOUAC && !std::ranges::contains(strangers, job.from->source.name)) strangers.push_back(job.from->source.name);
+    for (const std::string& name : strangers) {
+        if (name == strangers.front()) lines.push_back({ ui::Check::Header, "pulka/sources/where_from"_i18n });
+        lines.push_back({ ui::Check::Warn, aurore::getStr("pulka/sources/not_checked_name", name) });
+    }
+    const auto go = [done, before, brick](const std::vector<Job>& all) {
+        const auto start = [all, before, done]() { step(run_of(all, before, done)); };
+        const auto risky = std::ranges::find_if(all, [](const Job& job) { return job.sheet.gravest() == Risk::Brick; });
+        if (brick && risky != all.end()) once_more(*risky, start);
+        else start();
+    };
+    if (lines.empty()) return go(jobs);
+    klog::info("sources", "{} to install: {} line(s) said first, brick {}", jobs.size(), lines.size(), brick);
+    const std::string yes = plain ? (update ? "pulka/homebrew/update"_i18n : "pulka/homebrew/install"_i18n) : "pulka/homebrew/consent_yes"_i18n;
+    const bool        less = several && !update;
+    ask(ui::checklist_body(title, lines), less ? "pulka/sources/with_them"_i18n : yes, less ? "pulka/sources/without_them"_i18n : "", [go, jobs]() { go(jobs); },
+        [go, last = std::vector<Job>{ jobs.back() }]() { go(last); });
+}
+
+bool may()
+{
+    if (ui::refuse_read_only()) return false;
+    if (!homebrew_flow::busy()) return true;
+    ui::info("pulka/homebrew/busy"_i18n);
+    return false;
+}
+}   // namespace
+
+void get(const Data& from, const Row& row, const Sheet& sheet, const source_flow::Needs& needs, const Done& done)
+{
+    if (!may() || !file_of(sheet)) return;
+    std::vector<Job> jobs;
+    for (const source_flow::Needed& one : needs.get) jobs.push_back({ one.row, one.sheet, "", from });
+    jobs.push_back({ row, sheet, "", from });
+    const source_flow::Standing standing = source_flow::standing(from, row);
+    const bool                  update = standing == source_flow::Standing::Update || standing == source_flow::Standing::Installed;
+    const auto                  go = [jobs, needs, done, title = aurore::getStr(update ? "pulka/sources/ask_update" : "pulka/sources/ask_install", row.name)](const std::string& replaces) {
+        auto all = jobs;
+        all.back().replaces = replaces;
+        explain(std::move(all), title, needs.by_hand, false, 0, done);
+    };
+    const homebrew::ByHand* there = standing == source_flow::Standing::ByHand ? source_flow::by_hand(from, row.id) : nullptr;
+    if (!there) return go("");
+    // One put there by hand that looks the same: never touched without asking
+    klog::debug("sources", "{} may be on the SD card already", row.id);
+    aurore::Dialog* dialog = ui::dialog(aurore::getStr("pulka/sources/by_hand_ask", row.name, there->path, there->version));
+    dialog->addButton("pulka/sources/keep_both"_i18n, [go]() { go(""); });
+    dialog->addButton("pulka/sources/replace"_i18n, [go, path = there->path]() { go(path); });
+    cadran::style_dialog(dialog, cadran::Emphasis::PRIMARY);
+    dialog->open();
+}
+
+void get(const Data& from, const Row& row, const Done& done)
+{
+    if (!may()) return;
+    const auto wait = Waiting::soon("pulka/sources/reading_sheet"_i18n);
+    source_flow::sheet(from, row.id, [from, row, done, wait](const std::optional<Sheet>& sheet, const std::string& why) {
+        if (!sheet) return wait->close([why]() { ui::error(aurore::getStr("pulka/sources/sheet_failed", library_flow::reason_text(why))); });
+        source_flow::needs(from, *sheet, [from, row, done, wait, sheet = *sheet](const source_flow::Needs& needs) {
+            wait->close([from, row, done, sheet, needs]() { get(from, row, sheet, needs, done); });
+        });
+    });
+}
+
+void update_all(const std::vector<source_flow::Pending>& pending, size_t before, const Done& done)
+{
+    if (!may() || pending.empty()) return;
+    klog::info("sources", "every update: {}", pending.size());
+    // Their sheets first, one after the other
+    const auto wait = Waiting::soon("pulka/sources/reading_sheets"_i18n);
+    auto       jobs = std::make_shared<std::vector<Job>>();
+    const auto next = std::make_shared<std::function<void(size_t)>>();
+    *next = [pending, jobs, before, done, wait, weak = std::weak_ptr(next)](size_t i) {
+        if (i == pending.size()) {
+            wait->close([jobs, before, done]() {
+                if (jobs->empty()) return ui::error("pulka/sources/sheets_unread"_i18n);
+                explain(*jobs, jobs->size() == 1 ? aurore::getStr("pulka/sources/ask_update", jobs->front().row.name) : aurore::getStr("pulka/sources/ask_updates", jobs->size()), {}, true, before, done);
+            });
+            return;
+        }
+        source_flow::sheet(pending[i].from, pending[i].row.id, [pending, jobs, i, self = weak.lock()](const std::optional<Sheet>& sheet, const std::string&) {
+            const open_source::File* file = sheet ? file_of(*sheet) : nullptr;
+            if (file && file->installs()) jobs->push_back({ pending[i].row, *sheet, "", pending[i].from });
+            (*self)(i + 1);
+        });
+    };
+    (*next)(0);
+}
+
+void remove(const std::string& key, const std::string& name, const std::function<void()>& done)
+{
+    if (!may()) return;
+    ui::confirm_danger(aurore::getStr("pulka/sources/remove_ask", name), "pulka/homebrew/remove"_i18n, [key, done]() {
+        const homebrew::Record* record = homebrew_flow::book().find(key);
+        const bool              restart = record && std::ranges::any_of(record->files, open_source::wants_restart);
+        const std::string       why = source_flow::uninstall(key);
+        if (!why.empty()) ui::error("pulka/homebrew/remove_failed"_i18n, why);
+        else if (restart) ui::info("pulka/sources/restart_removed"_i18n);
+        done();
+    });
+}
+
+std::string verb(source_flow::Standing standing, const homebrew::ByHand* by_hand)
+{
+    switch (standing) {
+    case source_flow::Standing::Update: return "pulka/homebrew/update"_i18n;
+    case source_flow::Standing::Installed: return "pulka/homebrew/reinstall"_i18n;
+    case source_flow::Standing::ByHand:
+        if (by_hand && by_hand->same) return "pulka/sources/follow"_i18n;
+        [[fallthrough]];
+    default: return "pulka/homebrew/install"_i18n;
+    }
+}
+
+std::vector<ui::Choice> pages(const Sheet& sheet)
+{
+    std::vector<ui::Choice> out;
+    const auto              page = [&](const std::string& label, const char* icon, const std::string& url) {
+        if (!url.empty()) out.emplace_back(label, [label, name = sheet.name, url]() { ui::qr_dialog(name + "\n" + label, url); }, icon);
+    };
+    const open_source::File* file = file_of(sheet);
+    page("pulka/sources/page_release"_i18n, "globe", file ? file->page : "");
+    page("pulka/sources/page_docs"_i18n, "info", sheet.docs);
+    page("pulka/sources/page_code"_i18n, "list", sheet.repository_url);
+    return out;
+}
+
+}   // namespace source_install

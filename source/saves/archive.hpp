@@ -46,9 +46,10 @@ bool safe_name(const std::string& name);
 // Every entry written under `dir` (its folders made), each file checked
 // against its CRC-32 and size; `after_file` after each one (a save's
 // commit: its journal has room for so much at a time), false stopping it.
-// The ".empty" mark is not written.
+// The ".empty" mark is not written. `wanted`, when given, says which files
+// are: the others and the empty folders are passed over.
 bool unzip_to(const std::string& zip_path, const std::string& dir, const std::function<bool(const std::string&)>& after_file,
-              const Progress& progress, std::string* why);
+              const Progress& progress, std::string* why, const std::function<bool(const std::string&)>& wanted = nullptr);
 
 // Everything under `dir` deleted, `dir` itself kept.
 [[nodiscard]] bool clear_dir(const std::string& dir, std::string* why);

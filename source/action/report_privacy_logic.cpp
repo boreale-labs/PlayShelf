@@ -8,6 +8,7 @@
 
 #include <aurore/extern/nlohmann/json.hpp>
 
+#include "homebrew/open_source.hpp"
 #include "util/config.hpp"
 
 namespace report_privacy
@@ -250,6 +251,25 @@ void read_config(const std::string& text, Known& known)
     strings_of(root, "custom_servers", known.time_servers);
 }
 
+void read_homebrew_sources(const std::string& text, Known& known)
+{
+    const nlohmann::json root = nlohmann::json::parse(text, nullptr, false);
+    if (!root.is_object()) return;
+    const auto list = root.find("sources");
+    if (list == root.end() || !list->is_array()) return;
+    for (const nlohmann::json& one : *list) {
+        if (!one.is_object()) continue;
+        const auto said = [&one](const char* key) {
+            const auto it = one.find(key);
+            return it != one.end() && it->is_string() ? it->get<std::string>() : std::string();
+        };
+        const std::string address = said("address");
+        if (address.empty() || address == open_source::BIVOUAC) continue;
+        known.sources.push_back(address);
+        known.source_names.push_back(said("name"));
+    }
+}
+
 std::vector<privacy::Word> words(const Known& known)
 {
     std::vector<privacy::Word> out;
@@ -264,6 +284,8 @@ std::vector<privacy::Word> words(const Known& known)
     }
     const std::vector<std::string> sources = own_sources(known);
     for (size_t i = 0; i < sources.size(); i++) add_address(out, sources[i], mark("source", i));
+    for (const std::string& name : known.source_names)
+        if (name.size() > 2 && std::ranges::find(COMMON, lowered(name)) == std::end(COMMON)) add(out, name, "<source>");
     for (size_t i = 0; i < known.time_servers.size(); i++)
         if (!one_label(known.time_servers[i])) add(out, known.time_servers[i], mark("time", i));
     add(out, known.peer_uid, "<id>");

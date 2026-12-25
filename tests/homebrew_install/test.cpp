@@ -252,10 +252,130 @@ void test_sweep()
     CHECK(fs::read(sd + "/switch/demo/demo.nro") == "kept");
     sweep_leftovers(b, sd, stage, pkg);   // nothing left: no harm
 }
+
+// ---- From a source of homebrew (homebrew/open_source)
+
+const std::string SOURCE = "https://homebrew.example.org/source.json";
+
+std::string hex_of(const std::string& bytes)
+{
+    Sha256 h;
+    h.update(bytes);
+    return h.hex();
+}
+
+open_source::File source_file(const std::string& bytes, open_source::Install install, const std::string& version = "1.0")
+{
+    open_source::File f;
+    f.console = "switch";
+    f.version = version;
+    f.name = "x";
+    f.url = "https://homebrew.example.org/x";
+    f.size = bytes.size();
+    f.sha256 = hex_of(bytes);
+    f.install = std::move(install);
+    return f;
+}
+
+void test_from_source()
+{
+    TempDir           t("hb_source");
+    const std::string sd = t.path() + "/sd", stage = t.path() + "/stage", pkg = t.path() + "/dl";
+    std::string       why;
+    const auto        yes = [](const std::vector<std::string>&) { return true; };
+
+    // One file: its size and fingerprint before anything
+    const std::string nro = "NRO0lamp";
+    const auto        lamp = source_file(nro, { open_source::Install::How::File, "switch/lamp.nro", "", {} });
+    fs::write(pkg, "NRO0evil");
+    CHECK(!plan_of(lamp, "lamp", SOURCE, pkg, sd, nullptr, &why) && why == "the package is not the one announced");
+    fs::write(pkg, nro);
+    auto plan = plan_of(lamp, "lamp", SOURCE, pkg, sd, nullptr, &why);
+    if (!CHECK(plan)) return;
+    auto done = install(*plan, pkg, sd, stage, nullptr, nullptr);
+    CHECK(done.ok && fs::read(sd + "/switch/lamp.nro") == nro && done.record.source == SOURCE && done.record.sha256 == lamp.sha256);
+    // The one put there by hand, elsewhere, gives way to it
+    fs::write(sd + "/switch/old/lamp.nro", "hand");
+    Record hand;
+    hand.files = { "/switch/old/lamp.nro" };
+    CHECK(install(*plan, pkg, sd, stage, &hand, nullptr).ok && !fs::exists(sd + "/switch/old/lamp.nro"));
+    CHECK(!plan_of(source_file(nro, { open_source::Install::How::File, "boot.dat", "", {} }), "lamp", SOURCE, pkg, sd, nullptr, &why));
+
+    // An archive: what `take` names, the settings already there kept
+    const auto                  how = open_source::Install{ open_source::Install::How::Archive, "", "", { "switch/", "config/", "atmosphere/contents/" } };
+    const std::string           module = "/atmosphere/contents/0100000000001234/exefs.nsp", settings = "/config/tide/set.ini";
+    const std::string           z1 = zip_of({ { "/switch/tide.nro", "one" }, { settings, "theirs" }, { module, "m" }, { "/README.md", "r" }, { "/switch/gone.txt", "g" } });
+    const auto                  v1 = source_file(z1, how);
+    std::vector<std::string>    asked;
+    fs::write(pkg, z1);
+    fs::write(sd + settings, "mine");
+    plan = plan_of(v1, "tide", SOURCE, pkg, sd, nullptr, &why);
+    if (!CHECK(plan)) return;
+    CHECK(!install(*plan, pkg, sd, stage, nullptr, [&](const std::vector<std::string>& p) { asked = p; return false; }).ok);
+    CHECK(asked == std::vector<std::string>({ module }) && !fs::exists(sd + "/switch/tide.nro"));
+    done = install(*plan, pkg, sd, stage, nullptr, yes);
+    CHECK(done.ok && done.record.files.size() == 3 && fs::read(sd + settings) == "mine" && fs::read(sd + module) == "m" && !fs::exists(sd + "/README.md"));
+
+    // An update: asks nothing for what it had, drops what is gone
+    const std::string z2 = zip_of({ { "/switch/tide.nro", "two" }, { module, "m2" }, { "/README.md", "r" } });
+    const auto        v2 = source_file(z2, how, "2.0");
+    fs::write(pkg, z2);
+    plan = plan_of(v2, "tide", SOURCE, pkg, sd, &done.record, &why);
+    CHECK(plan && install(*plan, pkg, sd, stage, &done.record, nullptr).ok);
+    CHECK(fs::read(sd + "/switch/tide.nro") == "two" && fs::read(sd + module) == "m2" && !fs::exists(sd + "/switch/gone.txt") && fs::read(sd + settings) == "mine");
+
+    // Settings it had put there itself stay through an update, and stay its own
+    const std::string z3 = zip_of({ { "/switch/tide.nro", "one" }, { "/config/tide/new.ini", "first" } });
+    fs::write(pkg, z3);
+    plan = plan_of(source_file(z3, how), "tide", SOURCE, pkg, sd, nullptr, &why);
+    done = install(*plan, pkg, sd, stage, nullptr, yes);
+    CHECK(done.ok && fs::read(sd + "/config/tide/new.ini") == "first");
+    fs::write(pkg, z2);
+    plan = plan_of(v2, "tide", SOURCE, pkg, sd, &done.record, &why);
+    const auto after = install(*plan, pkg, sd, stage, &done.record, yes);
+    CHECK(after.ok && fs::exists(sd + "/config/tide/new.ini") && after.record.files.size() == 3);
+
+    fs::write(pkg, "not a zip");
+    CHECK(!plan_of(source_file("not a zip", how), "tide", SOURCE, pkg, sd, nullptr, &why) && why.starts_with("the archive is damaged"));
+}
+
+void test_book_of_sources()
+{
+    TempDir           t("hb_book_source");
+    const std::string file = t.path() + "/homebrew.json";
+    Record            server, source;
+    server.id = source.id = "editor";
+    server.server_uid = "u";
+    server.files = { "/switch/editor/editor.nro" };
+    source.source = SOURCE;
+    source.sha256 = "ab";
+    source.date = "2026-12-01";
+    source.files = { "/switch/Editor.nro" };
+    Book b;
+    b.put(server);
+    b.put(source);
+    CHECK(b.all().size() == 2 && b.save(file));
+    Book c;
+    CHECK(c.load(file) && c.all().size() == 2 && c.find("editor") && c.find("editor")->source.empty());
+    const Record* kept = c.find(key_of(SOURCE, "editor"));
+    CHECK(kept && kept->sha256 == "ab" && kept->date == "2026-12-01" && kept->files == source.files);
+    c.source_moved(SOURCE, "https://example.org/new.json");
+    CHECK(c.all().size() == 2 && !c.find(key_of(SOURCE, "editor")) && c.find(key_of("https://example.org/new.json", "editor")));
+    c.source_moved("https://example.org/new.json", SOURCE);
+    // A third writes over the one of the source, whatever the capitals: its record goes, the other stays
+    Record third;
+    third.id = "third";
+    third.files = { "/switch/editor.nro" };
+    c.put(third);
+    c.claim(third);
+    CHECK(c.all().size() == 2 && !c.find(key_of(SOURCE, "editor")) && c.find("editor"));
+}
 }   // namespace
 
 int main()
 {
+    test_from_source();
+    test_book_of_sources();
     test_single_file();
     test_pending();
     test_sweep();

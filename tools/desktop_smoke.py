@@ -97,10 +97,14 @@ The "two_servers" scenario has a second server beside the demo's (PULKA_SIM_SERV
 has for a game of the console, a package both have asked once, a game's page with what each has of it, each package from its own
 server, the homebrew of both.
 
+The "sources" scenario is on the homebrew of the Catalogue, in the Horizon look: a second source added by its address, asked first and
+said not to be checked; one homebrew installed from each, their files those the source announced, asked first when it writes where
+the console starts from, when nobody looked at its risks or twice when it can brick; one removed.
+
 The "server_down" scenario has a server that never answers, in the Horizon look: a game of the console still has its page and
 what can be done with it, none of its lists opening on what deletes, and the Catalogue says in the app's language what is wrong.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|two_servers|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|two_servers|sources|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -154,9 +158,10 @@ HORIZON = SCENARIO == "horizon"
 TIPS = SCENARIO == "tips"
 SERVER_DOWN = SCENARIO == "server_down"
 TWO_SERVERS = SCENARIO == "two_servers"
+SOURCES = SCENARIO == "sources"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "two_servers", "horizon", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "two_servers", "sources", "horizon", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -207,7 +212,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or TIPS or SERVER_DOWN or TWO_SERVERS or SENT_GAMES or WISHES:
+if HORIZON or TIPS or SERVER_DOWN or TWO_SERVERS or SENT_GAMES or WISHES or SOURCES:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -543,6 +548,15 @@ def go_to(label, direction="Down", most=25):
         fail(f"no line {label!r} reached with {direction} (the focus on {focused()!r})")
 
 
+def homebrew_of(server):
+    """In the Catalogue's homebrew, its focus on the pill that switches games and homebrew: only this server's, the focus on the origin."""
+    key("Left")
+    key("Return")
+    go_to(server)
+    key("Return")
+    time.sleep(1.5)
+
+
 def open_screen(line, direction="Down"):
     """From a menu (Preferences, Connections, Help and about), opens the short
     screen of `line` (its words, in English): the focus on its first line."""
@@ -725,6 +739,7 @@ JOURNAL_BUDGET = {
     "server_charts": (300, 20000, None, None),
     "server_down": (200, 14000, None, None),
     "two_servers": (420, 30000, None, None),
+    "sources": (420, 30000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
     "tips": (250, 17000, None, None),
     "firstlook": (300, 20000, None, None),
@@ -1047,6 +1062,11 @@ if TWO_SERVERS:
     key("Return")
     time.sleep(1.5)
     shot("05_homebrew")
+    key("Left", 3)               # the pill of their origin
+    key("Return")
+    go_to("Friends' shelf")
+    key("Return")
+    time.sleep(1.5)
     key("Down", 2)
     key("Right")
     key("Return")
@@ -1093,6 +1113,135 @@ if SERVER_DOWN:
     time.sleep(1)
     shot("07_downloads")
     finish()
+
+if SOURCES:
+    BIVOUAC = "https://boreale-labs.github.io/Bivouac/api/1/source.json"
+    MAKERS = "https://homebrew.example.org/source.json"
+    data = os.path.join(run_dir, "pulka_data")
+
+    def installed():
+        return {(h.get("source", ""), h["id"]): h for h in read_json(os.path.join(data, "homebrew.json"))["installed"]}
+
+    def as_announced(source, name):
+        """The homebrew is in the book as this source's, its version's own file on the card."""
+        end = time.time() + 10
+        while (source, name) not in installed():
+            if time.time() > end:
+                fail(f"{name} is not kept as a homebrew of {source}: {sorted(installed())}")
+            time.sleep(0.25)
+        return installed()[(source, name)]
+
+    def on_card(path):
+        return os.path.join(data, "sd", path.lstrip("/"))
+
+    def asked(label, name):
+        """A question, which never opens on what goes on."""
+        time.sleep(1.5)
+        shot(name)
+        if focused() != "Cancel":
+            fail(f"{name}: no question that opens on Cancel (the focus on {focused()!r})")
+        go_to(label, "Right", 3)
+        key("Return")
+
+    time.sleep(3)                # the demo's pictures come
+    key("r", 2)                  # the Catalogue
+    time.sleep(1)
+    key("Up")
+    key("Right", 3)
+    key("Return")                # its homebrew
+    time.sleep(1.5)
+    shot("01_homebrew")
+    key("Left", 3)               # the pill of their origin
+    key("Return")
+    time.sleep(1)
+    shot("02_origins")
+    go_to("Add a source")
+    key("Return")
+    time.sleep(1)
+    subprocess.run(["xdotool", "type", "--delay", "40", MAKERS.removeprefix("https://")], env=env, check=True)
+    time.sleep(0.4)
+    key("Return")
+    time.sleep(0.5)
+    if MAKERS in json.dumps(read_json(os.path.join(data, "sources.json"))):
+        fail("the source was added before anybody agreed")
+    asked("Add it", "03_not_checked")
+    time.sleep(2)
+    if [s["address"] for s in read_json(os.path.join(data, "sources.json"))["sources"]] != [BIVOUAC, MAKERS]:
+        fail("the source added is not in sources.json after Bivouac")
+    before = as_announced(BIVOUAC, "card-keeper")
+    key("Down", 2)               # Card Keeper: an update
+    key("Return")
+    time.sleep(1)
+    shot("04_page")
+    key("Return")
+    end = time.time() + 15
+    while focused() != "OK":     # it says so once installed
+        if time.time() > end:
+            fail("nothing says that Card Keeper is updated")
+        time.sleep(0.25)
+    card = as_announced(BIVOUAC, "card-keeper")
+    file = open(on_card(card["files"][0]), "rb").read()
+    if card["version"] == before["version"] or hashlib.sha256(file).hexdigest() != card["sha256"]:
+        fail(f"Card Keeper was not updated to the file its source announces: {card}")
+    key("Return")                # it is installed
+    key("Escape")
+    time.sleep(1)
+    key("Right", 3)              # from Card Keeper to Ribbon Menu: the console starts with it
+    key("Return")
+    time.sleep(1)
+    key("Return")
+    asked("Install anyway", "05_starts_with_it")
+    time.sleep(1.5)
+    shot("06_restart")
+    menu = as_announced(BIVOUAC, "ribbon-menu")
+    if not all(os.path.exists(on_card(f)) for f in menu["files"]):
+        fail(f"a file of Ribbon Menu is not on the card: {menu}")
+    key("Return")
+    key("Escape")
+    time.sleep(1)
+    key("Down")                  # Night Shift: it can brick
+    key("Return")
+    time.sleep(1)
+    shot("07_brick")
+    key("Return")
+    asked("Install anyway", "08_brick_asked")
+    time.sleep(1.5)
+    shot("09_brick_asked_again")
+    if focused() != "Cancel":
+        fail(f"what can brick is not asked about twice (the focus on {focused()!r})")
+    key("Return")
+    time.sleep(1)
+    if (BIVOUAC, "night-shift") in installed():
+        fail("Night Shift was installed after a Cancel")
+    key("Escape")
+    time.sleep(1)
+    key("Up", 4)                 # the pill of the origin
+    key("Left", 3)
+    key("Return")
+    go_to("The makers' club")
+    key("Return")
+    time.sleep(1.5)
+    key("Down", 2)               # Paper Lamp, which Bivouac has too
+    key("Return")
+    time.sleep(1)
+    key("Return")
+    asked("Install anyway", "10_nobody_looked")
+    lamp = as_announced(MAKERS, "paper-lamp")
+    time.sleep(1.5)
+    key("Return")
+    time.sleep(0.5)
+    key("r")                     # its whole page
+    time.sleep(1)
+    shot("11_whole_page")
+    go_to("Remove", "Down", 30)
+    key("Return")
+    asked("Remove", "12_removal")
+    time.sleep(1.5)
+    if (MAKERS, "paper-lamp") in installed() or any(os.path.exists(on_card(f)) for f in lamp["files"]):
+        fail("Paper Lamp is still there once removed")
+    shot("13_removed")
+    finish()
+
 
 def look_saved():
     """The look, the palette and the answer to the choice of a look, as config.json has them."""
@@ -1233,6 +1382,7 @@ if CONSOLE:
     key("Down")                  # Homebrew
     key("Return")
     time.sleep(2)
+    homebrew_of("Demo shelf")    # Bivouac's own come beside a server's
     key("Down", 2)               # Lamplight for Switch 1, the one for Switch 2 beside it
     if not switch2:
         key("Right")
@@ -2007,7 +2157,10 @@ if SERVER_SHARING:
     if not document["apps"] or any(set(a) - {"title_id", "app_id", "type", "version_code", "version_name"} for a in document["apps"]):
         fail("the games are not there, or say more than which and their version: " + repr(document["apps"]))
     by = {h["source"]: h for h in document["homebrew"]}
-    if by.get("server", {}).get("id") != "org.example.lamplight" or by.get("manual") != {"name": "Field Notes", "source": "manual", "version": "0.4"}:
+    # What came from a source is told as one put there by hand: neither the source nor its key.
+    manual = [h for h in document["homebrew"] if h["source"] == "manual"]
+    if (by.get("server", {}).get("id") != "org.example.lamplight" or {"name": "Field Notes", "source": "manual", "version": "0.4"} not in manual
+            or not any(h["name"] == "Card Keeper" for h in manual) or any(set(h) != {"name", "source", "version"} for h in manual)):
         fail("not the homebrew of the card: " + repr(document["homebrew"]))
     if "my copy" in json.dumps(document):
         fail("the name of a file left the console")
@@ -2127,6 +2280,7 @@ if PEERS:
     key("Down")                  # Homebrew
     key("Return")
     time.sleep(2)
+    homebrew_of("Demo shelf")    # Bivouac's own come beside a server's
     key("Down")                  # "Update all": Lamplight, which the other console has too
     key("Return")
     time.sleep(2)
@@ -2225,6 +2379,7 @@ if PARENTAL:
     key("Down")                  # Homebrew
     key("Return")
     time.sleep(2)
+    homebrew_of("Demo shelf")    # Bivouac's own come beside a server's
     key("Down", 2)               # Lamplight, which the other console has too
     key("Return")
     time.sleep(1)

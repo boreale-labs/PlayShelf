@@ -61,6 +61,24 @@ void sys_patch()
                                                 "[ldr]\nnoacidsigchk=Patched (sys-patch)\n[es]\nes2=Patched (sys-patch)\n");
 }
 
+// Every file under `from` to `to`, in the same folders.
+void copy_tree(const std::string& from, const std::string& to)
+{
+    ::mkdir(to.c_str(), 0755);
+    DIR* d = ::opendir(from.c_str());
+    if (!d) return;
+    while (const dirent* e = ::readdir(d)) {
+        const std::string name = e->d_name;
+        if (name == "." || name == "..") continue;
+        struct stat st;
+        std::string bytes;
+        if (::stat((from + "/" + name).c_str(), &st) != 0) continue;
+        if (S_ISDIR(st.st_mode)) copy_tree(from + "/" + name, to + "/" + name);
+        else if (paths::read_file(from + "/" + name, bytes)) (void)paths::atomic_write(to + "/" + name, bytes);
+    }
+    ::closedir(d);
+}
+
 // The demo's first games: their content meta records (meta/), their names
 // and icons (control/); the data folder's own files (data/: the wishlist).
 void seed_console()
@@ -93,6 +111,8 @@ void seed_console()
             (void)paths::atomic_write(sd + at + "/" + id + ".nro", bytes);
         }
     }
+    // The homebrew of its sources (tools/web_demo_sources.py), and what was put there by hand
+    copy_tree(dir() + "/console/sd", paths::sd_root());
     // The title database's source the demo answers (TITLEDB_URL, one of the
     // default sources), fetched as Connections › Game information would: the
     // coming games' names and dates, from the first screen.
