@@ -63,6 +63,9 @@ START_S = 120
 # offers, its line about the messages too (a shorter one before), then the copies of Moss & Mortar's (source/sim/sim_server_saves.cpp).
 SERVER_MENU = (72, 646)
 SAVES_SHEET = (154, 646)
+# The focus on the catalogue's servers' button, then on its first game: a point out of its ring, one on it.
+SERVERS_RING = ((150, 84), (150, 98))
+FIRST_RING = ((40, 250), (58, 250))
 # The first download's way along the shore, the skier's: its line, from one end to the other.
 WAY = (66, 1212, 463)
 TRIES = 3
@@ -108,12 +111,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 def settle(page, seconds=1.5):
     """A moment for the screen to settle (Aurore's animations, a toast), and
-    as long again as Aurore still holds the input, up to 5 s."""
+    as long again as Aurore still holds the input. Then a few frames, not a
+    time: a slow machine of the CI takes most of a second to draw one."""
     time.sleep(seconds)
-    end = time.time() + 5
-    while time.time() < end and page.evaluate("Module.ccall('pulka_web_busy', 'number', [], [])"):
-        time.sleep(0.1)
-    page.evaluate("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    waited(page, lambda p: not p.evaluate("Module.ccall('pulka_web_busy', 'number', [], [])"))
+    page.evaluate("""async () => {
+        for (let n = 0; n < 4; n++) await new Promise((done) => requestAnimationFrame(done));
+    }""")
 
 
 def logged(page, text, seconds):
@@ -190,6 +194,12 @@ def sheet(page, edges, seconds=ANSWER_S):
         if time.time() > end:
             return False
         time.sleep(0.25)
+
+
+def ringed(page, spot):
+    """Whether the focus is on the button or the cover whose ring passes at `spot`."""
+    outside, ring = pixels(page, spot)
+    return apart(outside, ring) > 150
 
 
 def saves_listed(page):
@@ -334,17 +344,21 @@ def take(browser, base, lang, theme, out):
         reach(page, "r", "place 'catalogue'", "catalogue")
         settle(page)
         press(page, "up")   # the servers' button
+        if not waited(page, lambda p: ringed(p, SERVERS_RING)):
+            raise Wrong("saves: the servers' button without the focus")
         # The server's menu, its line about the saves, then the third game that has some;
         # back to the menu's button. The menu does not change while it is open: on a slow
         # machine, opened again until the server has answered.
         end = time.time() + ANSWER_S
         press(page, "a")
+        settle(page, 1)   # open, before it is judged: closed too early, it never would be
         while not sheet(page, SERVER_MENU, 2):
             if time.time() > end:
                 raise Wrong("saves: the server's menu without them")
             press(page, "b")
             settle(page, 1)
             press(page, "a")
+            settle(page, 1)
         settle(page, 0.8)
         # Counted from the end, where the list stops.
         press(page, "down*12.up*4.a")
@@ -357,7 +371,14 @@ def take(browser, base, lang, theme, out):
         shot(page, "saves")
         press(page, "b")
         settle(page)
+        print(f"site screenshots: DIAG {lang} {theme}: servers {ringed(page, SERVERS_RING)}, first {ringed(page, FIRST_RING)}", flush=True)
+        # The focus is back on the servers' button, or on the first game: up stops at the first.
+        press(page, "up")
+        if not waited(page, lambda p: ringed(p, SERVERS_RING)):
+            raise Wrong("catalogue: the servers' button without the focus")
         press(page, "down")
+        if not waited(page, lambda p: ringed(p, FIRST_RING)):
+            raise Wrong("catalogue: the first game without the focus")
         shot(page, "catalogue")
         reach(page, "right.a", f"shore page shown: {FENNEC}", "game_sheet")
         shot(page, "game_sheet", 2.5)
