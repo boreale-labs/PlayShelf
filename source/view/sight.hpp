@@ -7,6 +7,7 @@
 #pragma once
 
 #include <algorithm>
+#include <memory>
 
 #include <aurore.hpp>
 
@@ -22,11 +23,14 @@ class Sight
         if (this->frame) this->offset = this->frame->getContentOffsetY();
     }
 
-    // Once the old views are gone; `alive`: the page's. `shown` may be null.
+    // Once the old views are gone; `alive`: the page's. `shown` may be null, and
+    // gone by the time this runs: the page may be made again before that.
     void restore(const ui::Alive& alive, aurore::View* shown) const
     {
         if (!this->frame) return;
-        aurore::sync(ui::guarded(alive, [frame = this->frame, offset = this->offset, shown]() {
+        const std::weak_ptr<void> still = shown ? shown->aliveToken() : std::weak_ptr<void>();
+        aurore::sync(ui::guarded(alive, [frame = this->frame, offset = this->offset, shown, still]() {
+            if (shown && still.expired()) return;   // the later one restores its own
             float to = offset;
             if (shown) {
                 const float top = shown->getY() - frame->getY() + frame->getContentOffsetY(), bottom = top + shown->getHeight();

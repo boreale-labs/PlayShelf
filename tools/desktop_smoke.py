@@ -390,6 +390,8 @@ if TWO_SERVERS:
 
 if CAMP:
     env.setdefault("PULKA_SIM_CAMP", "49311/a-code-for-the-smoke")
+    # Freed memory overwritten (glibc): a screen that still reads a line of the list it made again ends here, each time.
+    env.setdefault("MALLOC_PERTURB_", "165")
 
 if SERVER_LOST:
     env.setdefault("PULKA_SIM_SERVERS", "late")
