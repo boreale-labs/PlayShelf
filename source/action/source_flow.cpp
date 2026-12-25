@@ -77,7 +77,7 @@ std::string file_sha(const std::string& path)
 }
 
 // Where a source's files are kept.
-std::string folder(const std::string& address) { return paths::cache_dir() + "/sources/" + sha_of(address).substr(0, 16); }
+std::string folder(const std::string& address) { return homebrew::copies_dir(paths::cache_dir(), address); }
 
 std::string kept_file(const std::string& path)
 {

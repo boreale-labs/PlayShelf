@@ -1284,7 +1284,7 @@ if SERVER_DOWN:
     finish()
 
 if SOURCES:
-    BIVOUAC = "https://boreale-labs.github.io/Bivouac/api/1/source.json"
+    BIVOUAC = "https://bivouac.boreale.dev/api/1/source.json"
     MAKERS = "https://homebrew.example.org/source.json"
     data = os.path.join(run_dir, "pulka_data")
 

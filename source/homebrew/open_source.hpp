@@ -20,7 +20,7 @@ namespace open_source
 {
 
 constexpr int         SCHEMA = 1;
-constexpr const char* BIVOUAC = "https://boreale-labs.github.io/Bivouac/api/1/source.json";
+constexpr const char* BIVOUAC = "https://bivouac.boreale.dev/api/1/source.json";
 // What a reader refuses beyond, as the format says.
 constexpr size_t SOURCE_MOST = 64 << 10, LIST_MOST = 4 << 20, SHEET_MOST = 256 << 10;
 constexpr size_t MAX_ROWS = 4000;

@@ -1,7 +1,7 @@
-<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
+<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
 # Homebrewbronnen
 
-Een bron is een lijst met homebrew die iemand op een website publiceert. Pulka leest [Bivouac](https://boreale-labs.github.io/Bivouac/) vanaf de eerste start: de index van het Boréale-project, die elk bestand in de lijst opent en zegt wat erin zit. Je kunt andere bronnen in hetzelfde formaat toevoegen. Er is geen bibliotheekserver voor nodig.
+Een bron is een lijst met homebrew die iemand op een website publiceert. Pulka leest [Bivouac](https://bivouac.boreale.dev/) vanaf de eerste start: de index van het Boréale-project, die elk bestand in de lijst opent en zegt wat erin zit. Je kunt andere bronnen in hetzelfde formaat toevoegen. Er is geen bibliotheekserver voor nodig.
 
 ## Waar ze staan
 

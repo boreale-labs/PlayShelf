@@ -152,7 +152,7 @@ int main()
     CHECK(none.sources.empty() && report_privacy::words(none).empty());
     // The sources of homebrew added: their address and their name; Bivouac's is everybody's.
     report_privacy::Known read;
-    report_privacy::read_homebrew_sources("{\"schema\":1,\"sources\":[{\"address\":\"https://boreale-labs.github.io/Bivouac/api/1/source.json\",\"name\":\"Bivouac\"},"
+    report_privacy::read_homebrew_sources("{\"schema\":1,\"sources\":[{\"address\":\"https://bivouac.boreale.dev/api/1/source.json\",\"name\":\"Bivouac\"},"
                                           "{\"address\":\"https://camille.example.org/hb/source.json\",\"name\":\"Camille's makers\"},3,{}]}", read);
     CHECK(read.sources == std::vector<std::string>{ "https://camille.example.org/hb/source.json" });
     const auto hidden = report_privacy::words(read);

@@ -54,6 +54,9 @@ class Sources
     shared_json::File    file;    // as read: what this version does not know is kept
 };
 
+// Where the last copy read of a source is kept, under the cache folder.
+std::string copies_dir(const std::string& cache_dir, const std::string& address);
+
 // A program on the SD card, from its root ("/switch/x.nro").
 struct Program
 {

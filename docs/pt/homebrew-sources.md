@@ -1,7 +1,7 @@
-<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
+<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
 # Fontes de homebrew
 
-Uma fonte é uma lista de homebrew que alguém publica num site. O Pulka lê o [Bivouac](https://boreale-labs.github.io/Bivouac/) desde o primeiro arranque: o índice do projeto Boréale, que abre cada ficheiro da lista e diz o que encontrou. Pode adicionar outras fontes no mesmo formato. Não precisam de nenhum servidor de biblioteca.
+Uma fonte é uma lista de homebrew que alguém publica num site. O Pulka lê o [Bivouac](https://bivouac.boreale.dev/) desde o primeiro arranque: o índice do projeto Boréale, que abre cada ficheiro da lista e diz o que encontrou. Pode adicionar outras fontes no mesmo formato. Não precisam de nenhum servidor de biblioteca.
 
 ## Onde aparecem
 

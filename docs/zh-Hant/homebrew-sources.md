@@ -1,7 +1,7 @@
-<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
+<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
 # 自製軟體來源
 
-來源是某人在網站上發布的自製軟體清單。Pulka 從首次啟動起就會讀取 [Bivouac](https://boreale-labs.github.io/Bivouac/)：Boréale 專案的索引，它會開啟所列的每個檔案，並說明發現了什麼。你可以新增其他相同格式的來源，不需要資料庫伺服器。
+來源是某人在網站上發布的自製軟體清單。Pulka 從首次啟動起就會讀取 [Bivouac](https://bivouac.boreale.dev/)：Boréale 專案的索引，它會開啟所列的每個檔案，並說明發現了什麼。你可以新增其他相同格式的來源，不需要資料庫伺服器。
 
 ## 在哪裡顯示
 
