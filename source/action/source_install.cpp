@@ -190,7 +190,7 @@ void confirm(const std::vector<Job>& jobs, const Asked& asked, bool others, cons
     aurore::Box* body = ui::checklist_body(asked.title, lines, "", tall ? aurore::getStr("cadran/common/hold_hint", yes) : "");
     if (holds) return ui::hold_confirm(body, yes, [go, jobs]() { go(jobs); }, []() { klog::info("sources", "not installed: not held"); });
     std::vector<Job> alone = jobs;
-    std::erase_if(alone, &Job::needed);
+    std::erase_if(alone, [](const Job& job) { return job.needed; });
     const bool more = others && alone.size() < jobs.size();
     ask(body, more ? "pulka/sources/with_them"_i18n : yes, more ? "pulka/sources/without_them"_i18n : "", [go, jobs]() { go(jobs); }, [go, alone]() { go(alone); });
 }
@@ -198,7 +198,7 @@ void confirm(const std::vector<Job>& jobs, const Asked& asked, bool others, cons
 void explain(const std::vector<Job>& jobs, const Asked& asked, const Done& done)
 {
     std::vector<Job> alone = jobs;
-    std::erase_if(alone, &Job::needed);
+    std::erase_if(alone, [](const Job& job) { return job.needed; });
     if (alone.size() == jobs.size() || std::ranges::none_of(jobs, [](const Job& job) { return job.sheet.holds(); })) return confirm(jobs, asked, true, done);
     // A button held leaves no room for the choice of what comes with them: that one first, and nothing of the rest
     std::vector<ui::CheckLine> lines;

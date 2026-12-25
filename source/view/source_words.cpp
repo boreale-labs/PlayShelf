@@ -42,7 +42,7 @@ std::vector<Care> care(const Sheet& sheet)
     const auto        say = [](std::string& all, const std::string& text) { all += (all.empty() || text.empty() ? "" : "\n") + text; };
     const auto        safe = [](const open_source::RiskNote& risk) { return risk.protect.empty() ? std::string() : aurore::getStr("pulka/sources/protect", risk.protect); };
     std::vector<open_source::RiskNote> notes = sheet.risks.value_or(std::vector<open_source::RiskNote>{});
-    std::erase_if(notes, &open_source::RiskNote::read);
+    std::erase_if(notes, [](const open_source::RiskNote& risk) { return risk.read; });
     if (sheet.deep && !sheet.deep->empty()) {
         // The gravest names the line. What its author says of the same thing goes with it
         Care what;
