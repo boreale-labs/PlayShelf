@@ -43,6 +43,7 @@ class ConnectionsTab : public TabBase
     std::string                          accounts;   // the servers signed in to
     Service                              sharing;
     Service                              backups;
+    Service                              sent;
     std::string                          components;
     bool                                 components_todo = false;
     std::vector<boreale_apps_logic::App> others;     // without Pulka

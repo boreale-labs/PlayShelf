@@ -235,4 +235,37 @@ void Cover::put(const library_icons::Picture& picture)
     this->setBackground(there ? aurore::ViewBackground::NONE : aurore::ViewBackground::SHAPE_COLOR);
 }
 
+// ---- RoomBar
+
+RoomBar::RoomBar()
+{
+    this->setFocusable(false);
+    this->setHeight(aurore::dp(8));
+}
+
+void RoomBar::set(float is_used, float would_come)
+{
+    this->used = std::clamp(is_used, 0.0f, 1.0f);
+    this->over = this->used + would_come > 1;
+    this->comes = std::min(would_come, 1 - this->used);
+    aurore::Application::requestRedraw();
+}
+
+void RoomBar::draw(NVGcontext* vg, float x, float y, float width, float height, aurore::Style, aurore::FrameContext* ctx)
+{
+    const auto part = [&](float from, float to, const char* ink) {
+        if (to <= from) return;
+        nvgSave(vg);
+        nvgIntersectScissor(vg, x + width * from, y, width * (to - from), height);
+        nvgBeginPath(vg);
+        nvgRoundedRect(vg, x, y, width, height, height / 2);
+        nvgFillColor(vg, this->a(ctx->theme[ink]));
+        nvgFill(vg);
+        nvgRestore(vg);
+    };
+    part(0, 1, "cadran/line");
+    part(0, this->used, "cadran/text3");
+    part(this->used, this->used + this->comes, this->over ? "cadran/coral" : "cadran/teal");
+}
+
 }   // namespace shore_parts

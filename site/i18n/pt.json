@@ -65,6 +65,8 @@
   "more_title": "Também no trenó",
   "more_homebrew": "O seu homebrew",
   "more_homebrew_text": "O do seu servidor e o do Bivouac, instalados e atualizados como os seus jogos, com os riscos indicados primeiro.",
+  "more_sent": "Jogos enviados do telemóvel",
+  "more_sent_text": "Escolha um na página do seu servidor: espera na consola, que pergunta antes de o transferir.",
   "more_messages": "Mensagens do seu servidor",
   "more_messages_text": "Quem o gere pode escrever-lhe, com uma imagem e botões.",
   "more_ha": "Home Assistant",

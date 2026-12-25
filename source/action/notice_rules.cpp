@@ -12,6 +12,7 @@ notice_logic::Rules table()
         { .id = "dlcs", .tab = "library" },
         { .id = "wish.", .tab = "catalogue" },
         { .id = "downloads_failed", .tab = "downloads" },
+        { .id = "sent.", .tab = "home" },
         { .id = "storage", .tab = "home", .ignorable = true },   // a card kept nearly full on purpose
         { .id = "server_backup", .tab = "connections", .ignorable = true },   // the kit's (action/app_backup_flow)
         // For information.
@@ -20,6 +21,7 @@ notice_logic::Rules table()
         { .id = "out.", .tab = "catalogue" },
         { .id = "atlas_new.", .tab = "catalogue" },
         { .id = "trend.", .tab = "catalogue" },
+        { .id = "sent_out.", .tab = "home" },
         { .id = "missing_updates", .tab = "library" },
         { .id = "account.", .tab = "catalogue" },
         { .id = "downloads_done", .tab = "downloads" },

@@ -366,6 +366,8 @@
         "message_no_homebrew": "Deze homebrew staat niet in de lijst van de server.",
         "messages_again": "Meld je opnieuw aan bij {} om de berichten te lezen",
         "messages_again_detail": "Deze console mag nog geen berichten lezen of schrijven op de server. Al het andere werkt zoals voorheen, ook als je het niet doet.",
+        "sent_again": "Meld je opnieuw aan bij {} om gestuurde games te ontvangen",
+        "sent_again_detail": "Deze console mag de games die je vanaf de server stuurt nog niet ontvangen. Al het andere werkt als voorheen, ook als je het niet doet.",
         "backups_again": "Meld je opnieuw aan bij {} om Pulka daar te back-uppen",
         "backups_again_detail": "Deze server kan versleutelde back-ups van je instellingen en je verlanglijst bewaren. Deze console is aangemeld voordat Pulka om dat recht vroeg: één keer opnieuw aanmelden is genoeg. Al het andere werkt zoals voorheen, ook als je het niet doet.",
         "storage": "De SD-kaart is bijna vol",
@@ -1100,6 +1102,33 @@
             "on_server": "Op een server"
         }
     },
+    "sent": {
+        "title": "Hierheen gestuurde games",
+        "home": "Voor jou gestuurd",
+        "from": "Gestuurd vanaf {}",
+        "see": "Bekijken",
+        "notice_one": "Er is via {} een game naar deze console gestuurd",
+        "notice": "{} games zijn naar deze console gestuurd via {}",
+        "arrived_one": "{} is hierheen gestuurd vanaf {}",
+        "arrived": "{} games zijn naar deze console gestuurd",
+        "out_space": "{} is niet aangenomen: geen ruimte op de SD-kaart",
+        "out_gone": "{} is niet aangenomen: de server heeft hem niet meer",
+        "out_system": "{} is niet aangenomen: er is een nieuwer systeem voor nodig",
+        "accept": "Als er een game wordt gestuurd",
+        "accept_ask": "Vraag het me eerst",
+        "accept_auto": "Meteen downloaden",
+        "accept_none": "Geen aannemen",
+        "accept_about": "Wat deze console doet met een game die vanaf {} is gestuurd. De server hoort wat er van elke game wordt: gezien, bezig met downloaden, geïnstalleerd, geweigerd of mislukt.",
+        "accept_capped": "Dit account heeft een leeftijdsgrens: deze console vraagt het altijd eerst.",
+        "chosen": "Gekozen",
+        "take": "Downloaden",
+        "refuse": "Nee, bedankt",
+        "downloads": "Downloads bekijken",
+        "reading": "De server wordt gelezen…",
+        "none": "Er wacht geen game op je antwoord.",
+        "no_room_tell": "Weigeren",
+        "no_room_detail": "De server hoort dat er geen ruimte is"
+    },
     "shore": {
         "all": "Menu",
         "discover": "Ontdekken",
@@ -1219,6 +1248,11 @@
         },
         "backups": {
             "what": "Versleuteld op deze console voordat hij vertrekt: de server kan hem niet lezen. Als je akkoord gaat, verstuurt Pulka er hooguit één per dag, als er iets veranderd is. Nooit erin: je servers en hun toegang."
+        },
+        "sent": {
+            "what": "Vanaf de pagina van je server of een ander apparaat stuur je een game naar deze console. Je ziet de game, wie hem stuurde en hoe groot hij is, en jij beslist. De console kijkt als Pulka opent, als ze ontwaakt en om de paar minuten.",
+            "advice": "Meteen downloaden past bij een console die alleen jij gebruikt: de games staan klaar als je gaat spelen.",
+            "limits": "Nooit terwijl er een game open is, nooit zonder ruimte, en er wordt niets voor verwijderd. De server hoort wat er van elke gestuurde game wordt."
         },
         "homebrew_sources": {
             "what": "Een bron is een lijst met homebrew die iemand op het web publiceert, in het open formaat van Bivouac. Pulka toont die homebrew naast die van je servers en volgt de updates.",

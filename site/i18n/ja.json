@@ -65,6 +65,8 @@
   "more_title": "そりには、こんなものも",
   "more_homebrew": "ホームブリュー",
   "more_homebrew_text": "サーバーと Bivouac のホームブリューを、ゲームと同じようにインストール、更新。リスクは先に表示します。",
+  "more_sent": "スマホから送ったゲーム",
+  "more_sent_text": "サーバーのページで選ぶと本体に届き、ダウンロードする前に確認します。",
   "more_messages": "サーバーからのメッセージ",
   "more_messages_text": "サーバーの管理者から、画像やボタン付きのメッセージが届きます。",
   "more_ha": "Home Assistant",

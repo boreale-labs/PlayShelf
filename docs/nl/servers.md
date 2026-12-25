@@ -56,6 +56,18 @@ Als de beheerders van de server vragen wat er op je console staat, zegt één sc
 
 Daarna stuurt Pulka het hoogstens één keer per dag, en na een wijziging; nooit uit zichzelf terwijl er een game open is. **Delen met de server** (*Verbindingen*, of de knop **Server** van de *Catalogus*) toont wat aanstaat en stopt één ding of alles: wat je uitzet, wordt van de server gewist. Afmelden, de server verwijderen of het adres wijzigen wist daar ook alles, en bewaart je versleutelde back-ups. Is de server dan niet bereikbaar, dan zegt Pulka het: verwijder deze console daar uit je account, en wat ze deelde verdwijnt mee.
 
+## Games die naar deze console zijn gestuurd
+
+Vanuit je account op de server, of vanuit een andere app die dat mag, kun je een game naar deze console sturen in plaats van hem hier te zoeken. **Hierheen gestuurde games**, te openen via de bel, de eerste lijst van *Start* of *Verbindingen*, toont wat er is aangekomen: elke game met zijn cover, wie hem stuurde, de grootte met updates en extra's, en de ruimte die over is op de SD-kaart.
+
+- **Downloaden** zet hem bij de *Downloads*, zoals elke game uit de *Catalogus*.
+- **Nee, bedankt** weigert hem: hij verdwijnt uit de lijst.
+- Is er te weinig ruimte, dan zegt de game hoeveel er ontbreekt: maak ruimte, of weiger hem.
+
+**Als er een game wordt gestuurd** (onder de games, of de knop **Server** van de *Catalogus*) kies je per server, alleen voor deze console: **Vraag het me eerst**, zoals in het begin; **Meteen downloaden**, behalve een game die jouw antwoord nodig heeft, bijvoorbeeld omdat hij voor nieuwere systeemsoftware is gemaakt; of **Geen aannemen**, wat ook de wachtende weigert. Met een leeftijdsgrens op het account vraagt Pulka het altijd eerst.
+
+Pulka kijkt bij het starten, en daarna elke vijf minuten zolang het open is. De server hoort wat er met elke gestuurde game gebeurt, en verder niets: gezien, wordt gedownload, geïnstalleerd, geweigerd, of mislukt en waarom. Een antwoord dat je geeft terwijl de server onbereikbaar is, blijft op de SD-kaart en wordt later doorgegeven; een onderbroken download gaat verder waar hij was. Een console die zich aanmeldde voordat Pulka games kon ontvangen, meldt zich één keer opnieuw aan: de bel stelt het voor.
+
 ## Wat een server aanbiedt
 
 De catalogus bestaat uit de secties en de games van de server, met hun groottes en versies, en zijn bericht van de dag. Als de server titelkaarten bewaart, vraagt Pulka die van de eerste 300 games op: hun uitgever, datum, genres en pictogram vullen aan wat Nlib API niet weet (een game waarvoor het geen pagina heeft, of geen netwerk), en het pictogram verschijnt in *Downloads*. De pagina van de game gebruikt ook de brede afbeelding van de kaart als banner, de korte tekst als inleiding (die van Nlib API vervangt hem als die er is), de leeftijdsclassificaties en, als de server het meldt, de naam van de versie naast het nummer en de ruimte die de game na installatie inneemt. Een server biedt meer of minder dan dat, en Pulka toont wat hij aanbiedt. Zodra zijn catalogus is gelezen, heeft zijn pil **Server** in de *Catalogus* tot drie extra regels, en de kaart van een game tot twee (in de *Catalogus*, en in de *Bibliotheek* voor een game van die server):
