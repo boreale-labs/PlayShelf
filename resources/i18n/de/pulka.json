@@ -1106,7 +1106,7 @@
     },
     "sent": {
         "title": "Hierher gesendete Spiele",
-        "home": "Für Sie gesendet",
+        "home": "An Sie gesendet",
         "from": "Gesendet von {}",
         "see": "Ansehen",
         "notice_one": "Ein Spiel wurde über {} an diese Konsole gesendet",
