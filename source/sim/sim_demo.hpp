@@ -9,6 +9,9 @@
 // details and pictures
 // (dir()/nlib/, at NLIB_BASE, titledb/nlib's) and a title database
 // (dir()/titledb/index.json, at TITLEDB_URL, NXMeta's in util/config.hpp);
+// two homebrew sources (dir()/sources/, tools/web_demo_sources.py): one in
+// Bivouac's place, at SOURCE_BASE, and one to add by its address, at
+// MAKERS_ORIGIN, with the files of both;
 // and the console's first games (dir()/console/, put on the simulated
 // console by start() on a first start).
 // The web simulator packages the folder with the page; the desktop one reads
@@ -28,6 +31,9 @@ constexpr const char* DEMO_ORIGIN = "https://demo.pulka.example";
 constexpr const char* SECOND_ORIGIN = "https://friends.pulka.example";   // PULKA_SIM_SERVERS=2 (sim_lantern_second)
 constexpr const char* INSIGHTS_BASE = "https://cdn.jsdelivr.net/gh/boreale-labs/Atlas@data/";
 constexpr const char* NLIB_BASE = "https://api.nlib.cc/nx/";
+constexpr const char* SOURCE_BASE = "https://boreale-labs.github.io/Bivouac/api/1/";
+constexpr const char* SOURCE_PICTURES = "https://boreale-labs.github.io/Bivouac/pictures/";
+constexpr const char* MAKERS_ORIGIN = "https://homebrew.example.org";   // …/source.json
 constexpr const char* TITLEDB_URL = "https://nx-meta.nlib.cc/index.json";
 
 // The demo's folder: "" when this build has none (`make desktop

@@ -59,12 +59,13 @@ ShoreShelf::ShoreShelf(horizon_scene::Canvas& laid, uint64_t& kept) : canvas(lai
     this->grid->setPadding(aurore::dp(RING), 0, aurore::dp(RING), aurore::dp(scene_::SIDES - RING));
     this->content->addView(this->grid);
     this->homebrew_status = scene_::words(" ", 17, "cadran/text2");
-    this->homebrew_status->setMargins(aurore::dp(14), aurore::dp(scene_::SIDES), 0, aurore::dp(scene_::SIDES));
+    this->homebrew_status->setMargins(aurore::dp(14), aurore::dp(RING), 0, aurore::dp(scene_::SIDES));
     this->homebrew_status->setShrinkToFit(false);
     this->content->addView(this->homebrew_status);
     this->homebrew_box = new aurore::Box(aurore::Axis::COLUMN);
     this->homebrew_box->setAlignItems(aurore::AlignItems::FLEX_START);
     this->homebrew_box->setMarginTop(aurore::dp(14));
+    this->homebrew_box->setMarginLeft(aurore::dp(scene_::SIDES));
     this->content->addView(this->homebrew_box);
     this->scroll = new aurore::ScrollingFrame();
     this->scroll->setContentView(this->content);
@@ -72,6 +73,8 @@ ShoreShelf::ShoreShelf(horizon_scene::Canvas& laid, uint64_t& kept) : canvas(lai
     this->scroll->setScrollingBehavior(aurore::ScrollingBehavior::CENTERED);   // a row at a time, then the chips
     this->canvas.put(this->scroll, GRID_TOP);
     this->scroll->setPositionLeft(0);
+    this->scroll->setPositionRight(aurore::View::AUTO);
+    this->scroll->setWidth(aurore::dp(scene_::SIDES + GRID_W + RING));
     this->scroll->setHeight(cadran::mosaic::Landscape::down(GRID_BOTTOM) - cadran::mosaic::Landscape::down(GRID_TOP));
 
     // Nothing to show: why in large, more under it, what can be done
@@ -103,8 +106,15 @@ ShoreShelf::ShoreShelf(horizon_scene::Canvas& laid, uint64_t& kept) : canvas(lai
     this->pane->setWidth(aurore::dp(GamePane::WIDTH));
 
     this->homebrew = std::make_unique<HomebrewPanel>(this->homebrew_box, this->homebrew_status);
-    this->homebrew->align_covers(true);
-    this->wide(false);
+    this->homebrew_pane = new HomebrewPane([this]() { this->homebrew->take_current(); }, [this]() { this->homebrew->open_current(); });
+    this->canvas.put(this->homebrew_pane, CHIPS_TOP + 6);
+    this->homebrew_pane->setPositionLeft(aurore::View::AUTO);
+    this->homebrew_pane->setWidth(aurore::dp(GamePane::WIDTH));
+    this->homebrew->beside(COLUMNS, [this](const HomebrewPanel::Item* item) {
+        ui::set_visible(this->homebrew_pane, item && this->homebrew_box->getVisibility() == aurore::Visibility::VISIBLE);
+        if (item) this->homebrew_pane->show_item(*item);
+    });
+    this->lay_for(false);
     this->listener = download_flow::listen(ui::guarded(this->alive, [this]() {
         if (this->current() && this->pane->stale()) this->show_pane();
         this->say_queued();
@@ -120,7 +130,7 @@ ShoreShelf::~ShoreShelf()
 void ShoreShelf::set_keys(const std::string& y_text)
 {
     this->scroll->registerAction("pulka/shore/install_short"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
-        if (this->homebrew_box->getVisibility() == aurore::Visibility::VISIBLE) this->reload();
+        if (this->homebrew_box->getVisibility() == aurore::Visibility::VISIBLE) this->homebrew->take_current();
         else this->get();
         return true;
     }, true);
@@ -141,13 +151,9 @@ void ShoreShelf::set_keys(const std::string& y_text)
     }
 }
 
-void ShoreShelf::wide(bool on)
+void ShoreShelf::lay_for(bool homebrew_shown)
 {
-    // The panel centres its tiles in a tab's width: from the left here, as the pills
-    if (on) this->homebrew_box->setMarginLeft(aurore::dp(scene_::SIDES) - (GameTile::room() - (float)GameTile::columns() * GameTile::WIDTH) / 2);
-    this->scroll->setPositionRight(on ? 0 : aurore::View::AUTO);
-    this->scroll->setWidth(on ? aurore::View::AUTO : aurore::dp(scene_::SIDES + GRID_W + RING));
-    const float right = aurore::dp((on ? scene_::SIDES : scene_::SIDES + GamePane::WIDTH + 20) - RING);
+    const float right = aurore::dp(scene_::SIDES + GamePane::WIDTH + 20 - RING);
     this->chips_frame->setPositionRight(right);
     // A few pills shrink to stand together; with what is chosen beside them, they are read whole and the row scrolls
     const bool few = this->chips->getChildren().size() <= FEW_CHIPS;
@@ -162,7 +168,8 @@ void ShoreShelf::wide(bool on)
         box->setPaddingLeft(aurore::dp(12));
         box->setPaddingRight(aurore::dp(12));
     }
-    ui::set_visible_all({ { this->grid, !on }, { this->homebrew_status, on }, { this->homebrew_box, on } });
+    ui::set_visible_all({ { this->grid, !homebrew_shown }, { this->homebrew_status, homebrew_shown }, { this->homebrew_box, homebrew_shown } });
+    if (!homebrew_shown) ui::set_visible(this->homebrew_pane, false);
 }
 
 // ---- The console
@@ -259,7 +266,7 @@ void ShoreShelf::show(std::vector<size_t> kept, bool lines, const Why& why, std:
 {
     perf::Timed timed("Games grid");   // the diagnostic report's timings
     const bool focused = this->begin();
-    this->wide(false);
+    this->lay_for(false);
     this->shown = std::move(kept);
     this->columns = lines ? 1 : COLUMNS;
     const auto same = std::ranges::find(this->shown, this->last, [this](size_t i) { return this->all[i].id; });
@@ -287,7 +294,7 @@ void ShoreShelf::show(std::vector<Shelf> shelves)
 {
     perf::Timed timed("Games grid");   // the diagnostic report's timings
     const bool focused = this->begin();
-    this->wide(false);
+    this->lay_for(false);
     this->columns = 0;
     std::vector<uint64_t> ids;
     for (Shelf& shelf : shelves) {
@@ -325,17 +332,16 @@ void ShoreShelf::show(std::vector<Shelf> shelves)
     this->end(focused);
 }
 
-void ShoreShelf::show_homebrew(const std::vector<lantern_kit::Server>& servers, const std::string& query, bool installed_only, HomebrewPanel::Order order)
+void ShoreShelf::show_homebrew(HomebrewPanel::What what)
 {
     const bool focused = this->scroll->isChildFocused();
     const bool there = this->homebrew_box->getVisibility() == aurore::Visibility::VISIBLE && focused;
     if (there) this->again_chips();   // its tiles keep the focus by themselves
     else this->begin();
-    this->wide(true);
+    this->lay_for(true);
     this->bare = false;
     ui::set_visible(this->pane, false);
-    if (!servers.empty()) this->homebrew->show(servers, query, installed_only, order);
-    else ui::set_text(this->homebrew_status, "pulka/homebrew/no_server"_i18n);
+    this->homebrew->show(std::move(what));
     if (!there) this->canvas.setLastFocusedView(this->chips_frame);
 }
 

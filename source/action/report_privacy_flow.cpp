@@ -22,6 +22,8 @@ report_privacy::Known known()
     out.servers = lantern_kit::load_servers();
     std::string config;
     if (paths::read_file(paths::config_file(), config)) report_privacy::read_config(config, out);
+    std::string sources;
+    if (paths::read_file(paths::data_dir() + "/sources.json", sources)) report_privacy::read_homebrew_sources(sources, out);
     out.peer_uid = peer_flow::uid();
     for (const auto& [uid, peer] : peer_flow::pinned()) out.pinned_uids.push_back(uid);
     return out;

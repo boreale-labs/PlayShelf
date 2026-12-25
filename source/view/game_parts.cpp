@@ -356,6 +356,11 @@ aurore::DetailCell* fact(aurore::Box* card, const std::string& name, const std::
     return cell;
 }
 
+ShotActivity::ShotActivity(uint64_t base_id, int shots, int first) : count(shots), at(first)
+{
+    for (int n = 1; n <= shots; n++) this->urls.push_back(titledb::nlib_screen_url(base_id, n));
+}
+
 ShotActivity::~ShotActivity()
 {
     klog::debug("game", "screenshot screen closed at {}/{}", this->at, this->count);
@@ -408,7 +413,7 @@ void ShotActivity::load()
     this->counter->setText(std::format("{} / {}", this->at, this->count));
     const int wanted = this->at;
     ui::Weak  weak(this->alive);
-    library_icons::picture(titledb::nlib_screen_url(this->base, wanted), FULL_W, FULL_H,
+    library_icons::picture(this->urls[(size_t)wanted - 1], FULL_W, FULL_H,
                            [this, weak, wanted](const library_icons::Picture& p) {
                                const ui::Alive held = weak.lock();
                                if (held && *held && wanted != this->at) klog::verbose("game", "screenshot {} came late", wanted);

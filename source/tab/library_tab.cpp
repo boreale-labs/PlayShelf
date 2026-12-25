@@ -221,13 +221,10 @@ void LibraryTab::refresh()
     if (s_homebrew) {
         // The homebrew in place of the games: nothing of the games' view.
         ui::set_visible_all({ { empty_box, false }, { filter_cell, false }, { grid, false }, { list_box, false }, { more, false } });
-        const std::vector<lantern_kit::Server> servers = homebrew_flow::paired();
-        if (servers.empty()) {
-            klog::debug("library", "homebrew view: no paired server");
-            ui::set_text(status, "pulka/homebrew/no_server"_i18n);
-            return;
-        }
-        this->homebrew_panel->show(servers, "", true);
+        HomebrewPanel::What what;
+        what.servers        = homebrew_flow::paired();
+        what.installed_only = true;
+        this->homebrew_panel->show(std::move(what));
         return;
     }
     // What the last read had, at once; this read's when it ends.

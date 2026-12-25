@@ -110,7 +110,7 @@ WEB_DEMO_SOURCES := tools/web_demo.cpp $(KIT)/util/aes.cpp source/install/rsa.cp
 	$(CXX) -std=c++23 -O1 -isystem library/lantern-sdk/cpp/include -Isource -Isource/kit -I$(KIT) -Itests -Itests/install -Ilibrary/boreale-kit/tests -isystem library/aurore/library/include \
 	    -Wall -Wextra -Wshadow -Werror $(WEB_DEMO_SOURCES) $(BUILD)/lantern-host/liblantern.a -lzstd -lz -o $@
 ART_PYTHON ?= python3
-%/demo/lantern/apps.json: %/web_demo tools/web_demo_games.json tools/web_demo_art.py tools/web_demo_scenes.py
+%/demo/lantern/apps.json: %/web_demo tools/web_demo_games.json tools/web_demo_art.py tools/web_demo_scenes.py tools/web_demo_sources.py
 	@rm -rf $*/demo
 	@$(if $(filter $*,$(DESKTOP)),PULKA_DEMO_DAY=2026-10-08 )$*/web_demo $*/demo tools/web_demo_games.json
 	@$(ART_PYTHON) tools/web_demo_art.py tools/web_demo_games.json $*/demo || { rm -rf $*/demo; exit 1; }
@@ -256,16 +256,24 @@ sd_fs_SRC := source/lantern_app/sd_fs.cpp $(KIT)/util/paths.cpp tests/sd_fs/test
 launchers_SRC   := source/lantern_app/launchers.cpp $(KIT)/util/paths.cpp tests/launchers/test.cpp
 
 # An app's whole life: read, installed, updated by a delta from the SD card's copy, removed.
-homebrew_cycle_SRC   := source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/homebrew/install.cpp source/homebrew/console_check.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_cycle/test.cpp
+homebrew_cycle_SRC   := source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/homebrew/install.cpp source/homebrew/open_source.cpp source/homebrew/console_check.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_cycle/test.cpp
 homebrew_cycle_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 homebrew_cycle_LIBS  := $(LANTERN_LIB) -lz
 $(TESTOUT)/homebrew_cycle: $(LANTERN_LIB)
+
+# A source of homebrew in Bivouac's open format: its files read, one beside another, where a file may go.
+open_source_SRC  := source/homebrew/open_source.cpp source/library/catalog.cpp source/library/facts.cpp source/saves/archive.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/open_source/test.cpp
+open_source_LIBS := -lz
+
+# The sources of homebrew the user reads (sources.json), and what of theirs is already on the SD card.
+homebrew_sources_SRC  := source/homebrew/sources.cpp source/homebrew/open_source.cpp source/library/catalog.cpp source/library/facts.cpp source/saves/archive.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_sources/test.cpp
+homebrew_sources_LIBS := -lz
 
 # Which console a homebrew was built for (Switch 1 or Switch 2), and what may go where.
 homebrew_console_SRC := source/homebrew/console_check.cpp tests/homebrew_console/test.cpp
 
 # A homebrew package written onto the SD card, and the book of what is installed.
-homebrew_install_SRC   := source/homebrew/install.cpp source/homebrew/console_check.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_install/test.cpp
+homebrew_install_SRC   := source/homebrew/install.cpp source/homebrew/open_source.cpp source/homebrew/console_check.cpp source/library/catalog.cpp source/library/facts.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_install/test.cpp
 homebrew_install_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 homebrew_install_LIBS  := $(LANTERN_LIB) -lz
 $(TESTOUT)/homebrew_install: $(LANTERN_LIB)
@@ -614,6 +622,8 @@ install_ivfc_FUZZ       := $(filter-out tests/%,$(ivfc_SRC)) tests/fuzz/install_
 install_recompress_FUZZ := $(filter-out tests/%,$(recompress_SRC)) tests/fuzz/install_recompress/fuzz.cpp
 save_archive_FUZZ      := source/saves/archive.cpp tests/fuzz/save_archive/fuzz.cpp
 save_archive_FUZZ_LIBS := -lz
+open_source_FUZZ       := $(filter-out tests/%,$(open_source_SRC)) tests/fuzz/open_source/fuzz.cpp
+open_source_FUZZ_LIBS  := -lz
 titledb_FUZZ           := $(filter-out tests/%,$(titledb_SRC)) tests/fuzz/titledb/fuzz.cpp
 ivfc_FUZZ  := source/install/ivfc.cpp $(KIT)/util/sha256.cpp tests/fuzz/ivfc/fuzz.cpp
 bktr_FUZZ  := $(INSTALL_FORMATS) source/install/bktr.cpp source/install/ivfc.cpp tests/fuzz/bktr/fuzz.cpp
