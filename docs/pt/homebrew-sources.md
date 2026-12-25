@@ -1,4 +1,4 @@
-<!-- translated from docs/homebrew-sources.md, sha256 a8e7bf0a71e6 -->
+<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
 # Fontes de homebrew
 
 Uma fonte é uma lista de homebrew que alguém publica num site. O Pulka lê o [Bivouac](https://boreale-labs.github.io/Bivouac/) desde o primeiro arranque: o índice do projeto Boréale, que abre cada ficheiro da lista e diz o que encontrou. Pode adicionar outras fontes no mesmo formato. Não precisam de nenhum servidor de biblioteca.
@@ -30,6 +30,15 @@ O ficheiro vem da página do seu autor. O Pulka compara o tamanho e o SHA-256 co
 - **Já não está na sua fonte**: fica no cartão SD e continua a funcionar, sem atualizações.
 - **Instalado à mão**: o Pulka reconhece o ficheiro exato de uma fonte e pode **seguir as atualizações**. Quando só o nome coincide, pergunta antes de substituir o que for.
 - **Já sem manutenção**: a página põe os substitutos no topo, o mais bem avaliado primeiro.
+
+## O seu acampamento, entre o telemóvel e a consola
+
+«O meu acampamento» é a lista de homebrew que guarda no site do Bivouac. No menu dos homebrew, **O meu acampamento Bivouac** passa-o nos dois sentidos por código QR.
+
+- **Enviar para o telemóvel**: o código contém os homebrew instalados aqui que o Bivouac conhece. Leia-o e o Bivouac abre-os no telemóvel. A partir de cerca de noventa homebrew, o código contém os primeiros e o ecrã di-lo.
+- **Receber do telemóvel**: leia o código e confirme no telemóvel, que tem de estar na mesma rede local. A consola mostra então o que chegou, com os riscos de cada um. Nada está assinalado: é você que escolhe, e depois vêm as mesmas perguntas de qualquer instalação; um risco de brick é confirmado duas vezes.
+
+Para receber, o Pulka só escuta na rede local enquanto esse ecrã está aberto, cinco minutos no máximo, para um único acampamento e com um código aleatório de cada vez. Só retira dele uma lista de nomes. Essa ligação não é cifrada: alguém na mesma rede poderia ler esses nomes.
 
 ## Adicionar uma fonte
 

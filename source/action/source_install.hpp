@@ -23,6 +23,9 @@ using Done = std::function<void(bool installed)>;
 void get(const source_flow::Data& from, const open_source::Row& row, const open_source::Sheet& sheet, const source_flow::Needs& needs, const Done& done);
 // The same from a list: its sheet and what it needs are read first.
 void get(const source_flow::Data& from, const open_source::Row& row, const Done& done);
+// Several of one source chosen together, and what they need: the same, each one's risks under its
+// name, and each that can brick confirmed a second time by itself.
+void get_all(const source_flow::Data& from, const std::vector<open_source::Row>& rows, const Done& done);
 // Each of them, one after the other; what they say of their risks is said once, before the first.
 // `before`: the updates of the servers installed just before, for the count said at the end.
 void update_all(const std::vector<source_flow::Pending>& pending, size_t before, const Done& done);

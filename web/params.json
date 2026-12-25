@@ -61,6 +61,7 @@
   {"name": "modules", "group": "console", "type": "text", "panel": false},
   {"name": "hold_loading", "group": "capture", "type": "bool"},
   {"name": "cadran_noglow", "group": "capture", "type": "bool"},
+  {"name": "camp", "group": "capture", "type": "text", "panel": false},
   {"name": "stats", "group": "capture", "type": "text", "panel": false},
   {"name": "spent", "group": "capture", "type": "text", "panel": false},
   {"name": "pace", "group": "capture", "type": "text", "panel": false},

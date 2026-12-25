@@ -44,12 +44,12 @@ test('the page sends no referrer, but the origin to our own sites', () => {
   }
 });
 
-test('a link to another of our sites says it comes from shelf.boreale.dev, no other has UTM tags', () => {
+test('a link to another of our sites says it comes from pulka.boreale.dev, no other has UTM tags', () => {
   const page = fs.readFileSync(path.join(__dirname, '../../web/index.html'), 'utf8');
   for (const [, raw] of page.matchAll(/<a\b[^>]*\bhref="(https?:\/\/[^"]*)"/g)) {
     const u = new URL(raw.replace(/&amp;/g, '&'));
     const ours = u.hostname === 'boreale.dev' || u.hostname.endsWith('.boreale.dev');
-    if (ours && u.hostname !== 'shelf.boreale.dev') {
+    if (ours && u.hostname !== 'pulka.boreale.dev') {
       assert.equal(u.searchParams.get('utm_source'), 'pulka', raw);
       assert.ok(['nav', 'footer'].includes(u.searchParams.get('utm_medium')), raw);
     } else {

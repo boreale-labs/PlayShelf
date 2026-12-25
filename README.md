@@ -17,10 +17,10 @@ A server of another kind (AeroFoil, Ownfoil, RomM, a Tinfoil shop) needs a bridg
 [![build](https://github.com/boreale-labs/Pulka/actions/workflows/build.yml/badge.svg)](https://github.com/boreale-labs/Pulka/actions/workflows/build.yml)
 [![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
-[Documentation](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme) · [Simulator in the browser](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme) · [Roadmap](ROADMAP.md)
+[Documentation](https://pulka.boreale.dev/?utm_source=github&utm_medium=readme) · [Simulator in the browser](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=readme) · [Roadmap](ROADMAP.md)
 
 > [!WARNING]
-> **Coming soon.** Nothing is released yet. The app runs in the [simulator](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme), and parts of it are still to be checked on a console. Use at your own risk.
+> **Coming soon.** Nothing is released yet. The app runs in the [simulator](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=readme), and parts of it are still to be checked on a console. Use at your own risk.
 
 > [!IMPORTANT]
 > Pulka installs content you own. It does not support, and will not support, encrypted Tinfoil indexes, Tinfoil's authentication headers or any service that distributes games without the rights to do so.
@@ -47,7 +47,7 @@ There is nothing to install yet. The first release will come as `pulka.zip`, to 
 - **Offline names and icons**, from a title database kept on the SD card.
 - 15 languages, light and dark, three looks (Boréale, Horizon, the console's own), [theme files](docs/themes.md).
 
-[Getting started](https://shelf.boreale.dev/docs/getting-started/?utm_source=github&utm_medium=readme) · [library servers](https://shelf.boreale.dev/docs/servers/?utm_source=github&utm_medium=readme) · [troubleshooting](https://shelf.boreale.dev/docs/troubleshooting/?utm_source=github&utm_medium=readme) · [Home Assistant](docs/home-assistant.md)
+[Getting started](https://pulka.boreale.dev/docs/getting-started/?utm_source=github&utm_medium=readme) · [library servers](https://pulka.boreale.dev/docs/servers/?utm_source=github&utm_medium=readme) · [troubleshooting](https://pulka.boreale.dev/docs/troubleshooting/?utm_source=github&utm_medium=readme) · [Home Assistant](docs/home-assistant.md)
 
 ## Screenshots
 

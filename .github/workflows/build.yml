@@ -358,6 +358,7 @@ jobs:
           smoke smoke-two-servers two_servers
           smoke smoke-server-lost server_lost
           smoke smoke-sources sources
+          smoke smoke-camp camp
           smoke smoke-horizon horizon
           smoke smoke-tips tips
           smoke smoke-firstlook firstlook

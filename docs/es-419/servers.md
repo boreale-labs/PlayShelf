@@ -70,7 +70,7 @@ Después, Pulka lo envía una vez al día como máximo, y tras un cambio; nunca 
 
 ## Juegos enviados a esta consola
 
-Desde tu cuenta en el servidor, o desde otra aplicación que tenga permiso, puedes enviar un juego a esta consola en lugar de buscarlo aquí. **Juegos enviados aquí**, que se abre desde la campana, la primera lista de *Inicio* o *Conexiones*, muestra lo que llegó: cada juego con su portada, quién lo envió, su tamaño con sus actualizaciones y contenidos adicionales, y el espacio que queda en la tarjeta SD.
+Desde tu cuenta en el servidor, o desde otra aplicación que tenga permiso, puedes enviar un juego a esta consola en lugar de buscarlo aquí. **Juegos enviados aquí**, que se abre desde la campana, la primera lista de *Inicio* o *Conexiones*, muestra lo que llegó: cada juego con su portada, quién lo envió, su tamaño con sus actualizaciones y contenidos adicionales, y el espacio que queda en la tarjeta SD. También puede empezar en Atlas, desde la página de un juego: [la guía del Bridge](https://bridge.lantern.boreale.dev/es-419/send/?utm_source=github&utm_medium=docs) muestra los pasos, de Atlas a la consola.
 
 - **Descargar** lo añade a las *Descargas*, como cualquier juego del *Catálogo*.
 - **No, gracias** lo rechaza: sale de la lista.

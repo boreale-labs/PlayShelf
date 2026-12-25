@@ -14,6 +14,7 @@
 #include "action/maintenance_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/safe_sheet.hpp"
+#include "activity/camp_activity.hpp"
 #include "activity/charts_activity.hpp"
 #include "activity/homebrew_sources.hpp"
 #include "activity/maintenance_sheet.hpp"
@@ -399,6 +400,7 @@ void ShoreCatalogue::open_menu()
     if (choice().homebrew) {
         choices.emplace_back("pulka/library/sort"_i18n, ui::guarded(this->alive, [this]() { this->sort_and_filter(); }), "list",
                              shelf_choice::homebrew_order_text(choice().homebrew_order));
+        if (auto camp = CampActivity::choice()) choices.push_back(std::move(*camp));
         choices.emplace_back("pulka/sources/title"_i18n, []() { homebrew_sources::open(); }, "globe");
     }
     if (!choice().homebrew && !charts_flow::lists()->empty())

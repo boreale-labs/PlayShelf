@@ -5,6 +5,7 @@
 #include <set>
 
 #include "action/safe_sheet.hpp"
+#include "activity/camp_activity.hpp"
 #include "activity/homebrew_sources.hpp"
 #include "tab/shelf_choice.hpp"
 #include "ui/ui.hpp"
@@ -101,6 +102,7 @@ void pick(const std::function<void()>& changed)
             place(name_of(source), source.address, "globe", read ? std::to_string(read->rows.size()) : "");
         }
     for (const lantern_kit::Server& server : homebrew_flow::paired()) place(server.name, server.id, "server", "");
+    if (auto camp = CampActivity::choice()) choices.push_back(std::move(*camp));
     choices.emplace_back("pulka/sources/add"_i18n, []() { homebrew_sources::add(); }, "plus");
     choices.emplace_back("pulka/sources/manage"_i18n, []() { homebrew_sources::open(); }, "list");
     safe_sheet::open("pulka/sources/from"_i18n, std::move(choices));

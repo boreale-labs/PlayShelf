@@ -1,4 +1,4 @@
-<!-- translated from docs/homebrew-sources.md, sha256 a8e7bf0a71e6 -->
+<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
 # Homebrewbronnen
 
 Een bron is een lijst met homebrew die iemand op een website publiceert. Pulka leest [Bivouac](https://boreale-labs.github.io/Bivouac/) vanaf de eerste start: de index van het Boréale-project, die elk bestand in de lijst opent en zegt wat erin zit. Je kunt andere bronnen in hetzelfde formaat toevoegen. Er is geen bibliotheekserver voor nodig.
@@ -30,6 +30,15 @@ Het bestand komt van de pagina van de maker. Pulka vergelijkt de grootte en de S
 - **Niet meer in de bron**: het blijft op de SD-kaart en werkt nog, zonder updates.
 - **Met de hand geïnstalleerd**: Pulka herkent precies het bestand van een bron en kan de **updates volgen**. Als alleen de naam klopt, vraagt het voordat het iets vervangt.
 - **Niet meer onderhouden**: de pagina zet de vervangers bovenaan, de best beoordeelde eerst.
+
+## Je bivak, tussen de telefoon en de console
+
+"Mijn bivak" is de lijst met homebrew die je op de site van Bivouac bewaart. In het menu van de homebrew geeft **Mijn Bivouac-bivak** die in beide richtingen door met een QR-code.
+
+- **Naar de telefoon sturen**: de code bevat de homebrew die hier geïnstalleerd is en die Bivouac kent. Scan hem, en Bivouac opent ze op de telefoon. Vanaf zo'n negentig homebrew bevat de code alleen de eerste, en het scherm zegt dat.
+- **Van de telefoon ontvangen**: scan de code en bevestig op de telefoon. Die moet op hetzelfde lokale netwerk zitten. De console toont dan wat er is aangekomen, met de risico's van elk. Niets is aangevinkt: jij kiest, daarna volgen dezelfde vragen als bij elke installatie; een brickrisico wordt twee keer bevestigd.
+
+Om te ontvangen luistert Pulka alleen op het lokale netwerk zolang dat scherm open is, hooguit vijf minuten, voor één bivak en met een code die elke keer willekeurig is. Het neemt er alleen een lijst met namen uit. Die verbinding is niet versleuteld: iemand op hetzelfde netwerk zou die namen kunnen lezen.
 
 ## Een bron toevoegen
 
