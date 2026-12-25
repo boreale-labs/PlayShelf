@@ -81,6 +81,10 @@ the question, nothing sent before it, "Turn it all on" and what then left; a slo
 server, its figures in the setting from Connections and in the next day's document; that, then the homebrew stopped and erased;
 the server deleted, its access and what was shared withdrawn there too; then a start again, the server gone silent.
 
+The "sent_games" scenario starts with three games sent to the console from its server (PULKA_SIM_SENT=on): the bell, their
+screen, one refused, one downloaded, the last taken at once by the setting, what the server was told of each; then a start
+without room, one for an account with an age limit, and one signed in from before Pulka could receive any.
+
 The "server_charts" scenario has a server that ranks its games (PULKA_SIM_RANKINGS=1): Home's row on its most played, its
 four charts above Atlas' ones, each with its own, a game's page with its places, a section of the Catalogue in the server's
 order; the light theme; then a server that asks to count games and has no list yet, which says why.
@@ -88,7 +92,7 @@ order; the light theme; then a server that asks to count games and has no list y
 The "server_down" scenario has a server that never answers, in the Horizon look: a game of the console still has its page and
 what can be done with it, none of its lists opening on what deletes, and the Catalogue says in the app's language what is wrong.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|server_charts|server_down|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|server_charts|server_down|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -134,6 +138,7 @@ ACCOUNT = SCENARIO == "account"
 MESSAGES = SCENARIO == "messages"
 SERVER_BACKUP = SCENARIO == "server_backup"
 SERVER_SHARING = SCENARIO == "server_sharing"
+SENT_GAMES = SCENARIO == "sent_games"
 SERVER_CHARTS = SCENARIO == "server_charts"
 SHEET = SCENARIO == "sheet"
 HORIZON = SCENARIO == "horizon"
@@ -141,7 +146,7 @@ TIPS = SCENARIO == "tips"
 SERVER_DOWN = SCENARIO == "server_down"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_charts", "server_down", "horizon", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "server_charts", "server_down", "horizon", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -325,6 +330,9 @@ if SERVER_BACKUP:
 if SERVER_SHARING:
     env.setdefault("PULKA_SIM_SHARING", "on")
     env.setdefault("PULKA_SIM_SPENT", "900,9,150,14,12")   # what a slow one measured: the demo's are too short
+
+if SENT_GAMES:
+    env.setdefault("PULKA_SIM_SENT", "on")
 
 if SERVER_CHARTS:
     env.setdefault("PULKA_SIM_RANKINGS", "1")
@@ -696,6 +704,7 @@ JOURNAL_BUDGET = {
     "messages": (300, 20000, None, None),
     "server_backup": (400, 28000, None, None),
     "server_sharing": (400, 28000, None, None),
+    "sent_games": (400, 28000, None, None),
     "server_charts": (300, 20000, None, None),
     "server_down": (200, 14000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
@@ -1604,6 +1613,102 @@ if SERVER_BACKUP:
             fail("a server that takes no new backup got one")
         if "of the day: closed" not in journal_text():
             fail("the backup the server refused is not in the journal")
+
+    finish(next_starts)
+
+# The "sent_games" scenario: three games sent to this console from its server. What the bell and Home say, one refused, one
+# downloaded to the end, the last taken by itself once it is so chosen, and what the server knows of each. The next starts:
+# no room, an account with an age limit, an access from before Pulka could receive any.
+if SENT_GAMES:
+    data_dir = os.path.join(run_dir, "pulka_data")
+
+    def told():
+        """What the server was told: {"accept": …, "states": {name: "state reason"}}."""
+        path = os.path.join(data_dir, "sim_lantern", "pickups.json")
+        return read_json(path) if os.path.exists(path) else {"accept": "", "states": {}}
+
+    def wait_told(what, test, most=30):
+        end = time.time() + most
+        while not test(told()):
+            if time.time() > end:
+                fail(f"{what}: the server has {told()!r}")
+            time.sleep(0.25)
+
+    wait_told("the console's choice", lambda t: t["accept"] == "ask")
+    time.sleep(3)                # the catalogue read
+    shot("01_home")
+    key("y")                     # the bell
+    go_to("3 games were sent to this console on Demo shelf")
+    shot("02_bell")
+    key("Return")
+    time.sleep(1.5)
+    shot("03_sent")
+    wait_told("the games seen", lambda t: set(t["states"].values()) == {"seen"})
+    key("Right")                 # the first one's "No thanks"
+    key("Return")
+    wait_told("one refused", lambda t: t["states"]["Frostline Tales"] == "declined")
+    go_to("Download", "Left", 2)
+    key("Return")                # the next one
+    time.sleep(0.4)
+    shot("04_downloading")
+    wait_told("one downloaded", lambda t: t["states"]["Starhop Voyage"] == "installed")
+    if told()["states"]["The Quiet Lighthouse"] != "seen":
+        fail("a game nobody answered was not left alone")
+    go_to("Demo shelf")          # what is chosen for the server
+    key("Return")
+    time.sleep(0.5)
+    shot("05_choice")
+    key("Down")
+    key("Return")
+    wait_told("the last one, at once", lambda t: t["accept"] == "auto" and t["states"]["The Quiet Lighthouse"] == "installed")
+    time.sleep(1)
+    shot("06_none")
+
+    def next_starts():
+        def start(name, looks, **more):
+            for f in ("sent_games.json", "sim_lantern/pickups.json"):
+                if os.path.exists(os.path.join(data_dir, f)):
+                    os.remove(os.path.join(data_dir, f))
+            with open(os.path.join(OUT, name + ".log"), "w") as run_log:
+                p = subprocess.Popen(cmd, cwd=run_dir, env=dict(env, **more), stdout=run_log, stderr=subprocess.STDOUT,
+                                     start_new_session=True)
+                time.sleep(8)
+                looks()
+                os.killpg(p.pid, signal.SIGTERM)
+                p.wait()
+
+        def picture(name):
+            time.sleep(1)
+            subprocess.run(IM + ["import", "-window", "root", os.path.join(OUT, name + ".png")], env=env)
+
+        def from_bell():
+            key("y")
+            time.sleep(1)
+            key("Return")
+            time.sleep(1.5)
+
+        def no_room():
+            from_bell()
+            picture("07_no_room")
+            key("Return")        # what to do about it
+            picture("08_make_room")
+            key("Down")
+            key("Return")        # refused, the server told why
+            wait_told("no room", lambda t: "failed space" in t["states"].values())
+
+        def capped():
+            from_bell()
+            key("Down", 6)
+            key("Return")
+            picture("09_age_limit")
+            if told()["accept"] != "ask":
+                fail("an account with an age limit does more than ask: " + repr(told()))
+
+        start("no_room", no_room, PULKA_SIM_FREE_MB="1024")
+        start("age_limit", capped, PULKA_SIM_SENT="child")
+        start("before", lambda: (key("y"), picture("10_sign_in_again")), PULKA_SIM_SENT="old")
+        if told()["accept"]:
+            fail("an access without the right told the server something")
 
     finish(next_starts)
 

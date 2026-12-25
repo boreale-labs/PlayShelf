@@ -259,6 +259,15 @@
     "rankings": {
       "label": "Clasificaciones propias del servidor de demostración"
     },
+    "sent": {
+      "label": "Juegos enviados a la consola desde el servidor de demostración",
+      "options": {
+        "": "Ninguno",
+        "on": "Tres por responder",
+        "child": "Tres, cuenta con límite de edad",
+        "old": "Sesión iniciada antes de que existieran"
+      }
+    },
     "messages": {
       "label": "Mensajes del servidor de demostración",
       "options": {

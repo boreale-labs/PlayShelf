@@ -349,6 +349,7 @@ jobs:
           smoke smoke-messages messages
           smoke smoke-server-backup server_backup
           smoke smoke-server-sharing server_sharing
+          smoke smoke-sent-games sent_games
           smoke smoke-server-charts server_charts
           smoke smoke-server-down server_down
           smoke smoke-horizon horizon

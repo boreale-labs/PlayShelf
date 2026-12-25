@@ -259,6 +259,15 @@
     "rankings": {
       "label": "Classements propres au serveur de démo"
     },
+    "sent": {
+      "label": "Jeux envoyés à la console depuis le serveur de démo",
+      "options": {
+        "": "Aucun",
+        "on": "Trois à accepter ou non",
+        "child": "Trois, compte avec limite d'âge",
+        "old": "Connectée avant qu'ils existent"
+      }
+    },
     "messages": {
       "label": "Messages du serveur de démo",
       "options": {

@@ -69,7 +69,7 @@ class ShorePlay : public shore_parts::Place
     size_t                   at = 0;    // the list shown
     bool                     welcoming = false;
     bool                     waiting = false;   // the one chosen is in the downloads
-    int                      listener = 0;
+    int                      listener = 0, sent_listener = 0;
 
     horizon_scene::Headline* head  = nullptr;
     aurore::Box*             keys  = nullptr;

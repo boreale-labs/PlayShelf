@@ -65,6 +65,8 @@
   "more_title": "Auch auf dem Schlitten",
   "more_homebrew": "Ihre Homebrew-Apps",
   "more_homebrew_text": "Was auf Ihrem Server liegt, wird installiert und aktualisiert wie Ihre Spiele.",
+  "more_sent": "Spiele vom Handy gesendet",
+  "more_sent_text": "Wählen Sie eins auf der Seite Ihres Servers: Es wartet auf der Konsole, die vor dem Herunterladen fragt.",
   "more_messages": "Nachrichten Ihres Servers",
   "more_messages_text": "Wer den Server betreibt, kann Ihnen schreiben, mit einem Bild und Schaltflächen.",
   "more_ha": "Home Assistant",

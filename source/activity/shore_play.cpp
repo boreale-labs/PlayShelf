@@ -12,7 +12,9 @@
 #include "action/download_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/nlib_flow.hpp"
+#include "action/sent_games_flow.hpp"
 #include "activity/search_activity.hpp"
+#include "activity/sent_games_activity.hpp"
 #include "activity/storage_activity.hpp"
 #include "activity/tabs.hpp"
 #include "lantern_kit/servers.hpp"
@@ -33,6 +35,8 @@ constexpr float  KEYS_TOP = 312, NAMES_TOP = 450, COVERS_TOP = 454;
 constexpr float  NAMES_H = 34;
 constexpr float  HEAD_ROOM = 760;
 constexpr size_t MOST = 6;                          // covers of a list, before the tile that says how many more
+
+constexpr const char* SENT = "sent";                // the list of the games sent to this console
 
 // The list shown last, for this run.
 std::string s_list;
@@ -83,11 +87,13 @@ ShorePlay::ShorePlay(shore_parts::Home screen, horizon_scene::Canvas& laid, hori
         const Item* item = this->chosen();
         if (item && download_flow::holds(item->id) != this->waiting) this->show_game();
     }));
+    this->sent_listener = sent_games_flow::listen(ui::guarded(this->alive, [this]() { this->refresh(); }));
 }
 
 ShorePlay::~ShorePlay()
 {
     download_flow::unlisten(this->listener);
+    sent_games_flow::unlisten(this->sent_listener);
     *this->alive = false;
 }
 
@@ -112,6 +118,13 @@ std::vector<ShorePlay::List> ShorePlay::read() const
         return items;
     };
 
+    // Waiting for a yes or a no: before everything else
+    std::vector<Item> sent;
+    for (const sent_games_flow::Game& g : sent_games_flow::games()) {
+        if (g.step == sent_games_flow::Step::Coming || sent.size() >= MOST) continue;
+        sent.push_back({ g.title_id, g.name, aurore::getStr("pulka/sent/from", g.by.empty() ? g.server.name : g.by), g.found, nullptr, false, 0 });
+    }
+    add(SENT, "pulka/sent/home"_i18n, std::move(sent));
     add("recent", "pulka/home/recent"_i18n, first(snap->recent, [&](const insights::Played& p) {
         std::string line = game_parts::since_text(p.game.last_played);
         if (p.game.play_s) line += (line.empty() ? "" : " · ") + installed_flow::play_text(p.game.play_s);
@@ -130,7 +143,7 @@ std::vector<ShorePlay::List> ShorePlay::read() const
         add("charts", "pulka/charts/title"_i18n, std::move(items));
     }
     // What a console with nothing played yet still has to show
-    if (out.size() < 4)
+    if (std::ranges::count_if(out, [](const List& l) { return l.id != SENT; }) < 4)
         add("newest", "pulka/home/newest"_i18n, first(snap->added.empty() ? snap->newest : snap->added, [&](const insights::Pick& p) {
             const uint32_t since = snap->added.empty() ? 0 : insights::first_seen(p);
             return served(p, since ? game_parts::added_text(since) : "");
@@ -269,7 +282,7 @@ void ShorePlay::show_covers(uint64_t game)
     const auto   snap = insights::now();
     const size_t shown = pictures.size();
     const size_t games = this->of_console() ? snap->console_games : std::max(snap->server_games, snap->console_games);
-    const bool   more = games > shown;
+    const bool   more = games > shown && (this->at >= this->lists.size() || this->lists[this->at].id != SENT);
     this->covers->set(std::move(pictures), chosen_at, more ? std::format("+{}", games - shown) : "",
                       snap->server_games && !this->of_console() ? "pulka/shore/more_server"_i18n : "pulka/shore/more_console"_i18n);
 }
@@ -315,8 +328,8 @@ void ShorePlay::show_game()
     this->head->set(item->name, about, this->under(*item));
     const Offer offer = offer_of(item->found, item->installed);
     const char* words = !item->installed ? "pulka/shore/install" : offer.update_only ? "pulka/shore/update" : "pulka/shore/complete";
-    this->to_get->set(offer.items.empty() || this->waiting ? "" : aurore::getStr(words, library_flow::size_text(library_flow::size_of(*item->found.data, offer.items))));
-    this->page->set("pulka/shore/page"_i18n);
+    this->to_get->set(offer.items.empty() || this->waiting || this->lists[this->at].id == SENT ? "" : aurore::getStr(words, library_flow::size_text(library_flow::size_of(*item->found.data, offer.items))));
+    this->page->set(this->lists[this->at].id == SENT ? "pulka/sent/see"_i18n : "pulka/shore/page"_i18n);
     this->sky.show(item->id);
     this->wear();
     // Its introduction, once the choice rests on it
@@ -386,7 +399,8 @@ void ShorePlay::open_page()
     const Item* item = this->chosen();
     if (!item) return aurore::sync(ui::guarded(this->alive, [this]() { this->open_games(); }));   // its views go with it
     klog::info("home", "A: page of {:016X}", item->id);
-    if (item->installed) game_page::open_console(item->id);
+    if (this->lists[this->at].id == SENT) SentGamesActivity::open();
+    else if (item->installed) game_page::open_console(item->id);
     else if (item->found.data) game_page::open(item->found.data, item->found.index);
 }
 
@@ -395,6 +409,8 @@ void ShorePlay::get()
     const Item* item = this->chosen();
     const Offer offer = item ? offer_of(item->found, item->installed) : Offer{};
     klog::info("home", "X: {} thing(s) to get of {:016X}", offer.items.size(), item ? item->id : 0);
+    // One sent has its own answer to give: its screen, where there is room or not
+    if (item && this->lists[this->at].id == SENT) return SentGamesActivity::open();
     if (offer.items.empty() || download_flow::holds(item->id)) return;
     library_flow::take(*item->found.data, offer.items, true);   // under its name
 }

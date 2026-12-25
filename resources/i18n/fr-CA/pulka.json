@@ -365,6 +365,8 @@
         "message_no_homebrew": "Ce homebrew n'est pas dans la liste du serveur.",
         "messages_again": "Reconnectez-vous à {} pour lire ses messages",
         "messages_again_detail": "Cette console n'a pas encore le droit de lire ni d'écrire des messages sur le serveur. Tout le reste marche comme avant, même si vous ne le faites pas.",
+        "sent_again": "Reconnectez-vous à {} pour recevoir les jeux envoyés ici",
+        "sent_again_detail": "Cette console n'a pas encore le droit de recevoir les jeux que vous envoyez depuis le serveur. Tout le reste marche comme avant, même si vous ne le faites pas.",
         "backups_again": "Reconnectez-vous à {} pour y sauvegarder Pulka",
         "backups_again_detail": "Ce serveur peut garder des sauvegardes chiffrées de vos réglages et de votre liste de souhaits. Cette console s'y est connectée avant que Pulka ne demande ce droit : se reconnecter une seule fois suffit. Tout le reste marche comme avant, même si vous ne le faites pas.",
         "storage": "La carte SD est presque pleine",
@@ -1100,6 +1102,33 @@
             "on_server": "Sur un serveur"
         }
     },
+    "sent": {
+        "title": "Jeux envoyés ici",
+        "home": "Envoyés pour vous",
+        "from": "Envoyé depuis {}",
+        "see": "Les voir",
+        "notice_one": "Un jeu a été envoyé à cette console sur {}",
+        "notice": "{} jeux ont été envoyés à cette console sur {}",
+        "arrived_one": "{} a été envoyé ici depuis {}",
+        "arrived": "{} jeux ont été envoyés à cette console",
+        "out_space": "{} n'a pas été pris : pas assez de place sur la carte SD",
+        "out_gone": "{} n'a pas été pris : son serveur ne l'a plus",
+        "out_system": "{} n'a pas été pris : il demande un système plus récent",
+        "accept": "Quand un jeu est envoyé ici",
+        "accept_ask": "Me demander d'abord",
+        "accept_auto": "Le télécharger aussitôt",
+        "accept_none": "N'en prendre aucun",
+        "accept_about": "Ce que fait cette console d'un jeu envoyé depuis {}. Le serveur apprend ce que devient chacun : vu, en téléchargement, installé, refusé ou échoué.",
+        "accept_capped": "Ce compte a une limite d'âge : cette console demande toujours d'abord.",
+        "chosen": "Choisi",
+        "take": "Télécharger",
+        "refuse": "Non merci",
+        "downloads": "Voir les téléchargements",
+        "reading": "Lecture de son serveur…",
+        "none": "Aucun jeu n'attend votre réponse.",
+        "no_room_tell": "Le refuser",
+        "no_room_detail": "Le serveur apprend qu'il n'y a pas la place"
+    },
     "shore": {
         "all": "Menu",
         "discover": "À découvrir",
@@ -1219,6 +1248,11 @@
         },
         "backups": {
             "what": "Chiffrée sur cette console avant de partir : le serveur ne peut pas la lire. Une fois votre accord donné, Pulka en envoie une par jour au plus, quand quelque chose a changé. Jamais dedans : vos serveurs et leurs accès."
+        },
+        "sent": {
+            "what": "Depuis la page de votre serveur ou un autre de vos appareils, vous envoyez un jeu à cette console. Elle vous montre le jeu, qui l'a envoyé et sa taille, et vous décidez. Elle regarde quand Pulka s'ouvre, quand la console se réveille et toutes les quelques minutes.",
+            "advice": "Le télécharger aussitôt convient à une console qui ne sert qu'à vous : les jeux sont là quand vous vous installez pour jouer.",
+            "limits": "Jamais pendant qu'un jeu est ouvert, jamais sans la place, et rien n'est supprimé pour en faire. Le serveur apprend ce que devient chaque jeu envoyé."
         }
     }
 }

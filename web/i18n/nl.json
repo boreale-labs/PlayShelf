@@ -259,6 +259,15 @@
     "rankings": {
       "label": "Eigen ranglijsten van de demoserver"
     },
+    "sent": {
+      "label": "Games die vanaf de demoserver naar de console zijn gestuurd",
+      "options": {
+        "": "Geen",
+        "on": "Drie om te beantwoorden",
+        "child": "Drie, account met leeftijdsgrens",
+        "old": "Aangemeld voordat ze bestonden"
+      }
+    },
     "messages": {
       "label": "Berichten van de demoserver",
       "options": {

@@ -16,6 +16,7 @@
 #include "action/notices.hpp"
 #include "action/pairing_flow.hpp"
 #include "action/popular_flow.hpp"
+#include "action/sent_games_flow.hpp"
 #include "action/server_backup_flow.hpp"
 #include "activity/storage_activity.hpp"
 #include "activity/tabs.hpp"
@@ -251,12 +252,12 @@ void publish(const insights::Snapshot& s)
     } else
         notices::clear("missing_updates");
 
-    // A server with an account, backups or messages this console signed in too
+    // A server with an account, backups, messages or games to send this console signed in too
     // early for: for information, once a server. Its access works as before.
     for (const lantern_kit::Server& server : lantern_kit::load_servers()) {
         const auto l = library_flow::loaded(server.id);
         if (!l || server.uid.empty()) continue;
-        // One sign-in gives them all: the first of the three that is missing says so.
+        // One sign-in gives them all: the first of them that is missing says so.
         std::string title, detail, print = server.uid;
         if (l->fetch.account_again) {
             title  = aurore::getStr("pulka/notices/account_again", server.name);
@@ -269,6 +270,10 @@ void publish(const insights::Snapshot& s)
             title  = aurore::getStr("pulka/notices/messages_again", server.name);
             detail = "pulka/notices/messages_again_detail"_i18n;
             print += ":messages";
+        } else if (sent_games_flow::again(server)) {
+            title  = aurore::getStr("pulka/notices/sent_again", server.name);
+            detail = "pulka/notices/sent_again_detail"_i18n;
+            print += ":sent";
         }
         notices::toggle_or_resolve(true, !title.empty(), std::string(pairing_flow::ACCOUNT_NOTICE) + server.id, notices::Level::Info, title,
                                    detail, kit_text::str("account/again"), [server]() { account_flow::sign_in_again(server); }, print);
