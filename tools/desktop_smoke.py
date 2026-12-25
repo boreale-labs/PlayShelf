@@ -110,7 +110,7 @@ the console starts from, and once, by holding, when it may block the console; on
 The "camp" scenario passes a camp of Bivouac between the console and a phone, in the Horizon look (PULKA_SIM_CAMP: a port and
 a code always the same, which this script sends a camp to as a phone's browser would): the code of what is installed; a wrong
 code refused, then the camp that is sent, its names nobody knows left out, nothing ticked; two installed, the one that may block the console
-asked about twice.
+asked once, by holding.
 
 The "server_down" scenario has a server that never answers, in the Horizon look: a game of the console still has its page and
 what can be done with it, none of its lists opening on what deletes, and the Catalogue says in the app's language what is wrong.
