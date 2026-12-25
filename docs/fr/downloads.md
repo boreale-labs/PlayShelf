@@ -1,4 +1,4 @@
-<!-- translated from docs/downloads.md, sha256 c5e551dc98f7 -->
+<!-- translated from docs/downloads.md, sha256 fd654b459ce0 -->
 # Téléchargements
 
 La fiche d'un jeu dans le *Catalogue* ajoute ses paquets aux **Téléchargements** : son jeu de base, ses mises à jour et ses contenus additionnels, chacun étant un paquet. Ils sont installés l'un après l'autre. Chaque paquet est installé à mesure qu'il arrive, lu sur le serveur par plages signées (les requêtes `Range` du client Lantern) : rien n'est écrit d'abord sur la carte SD, il ne prend donc pas de place en plus de son installation. Un paquet récupéré à l'avance (voir plus bas) est lu depuis son fichier sur la carte SD, que le client a vérifié d'après la taille et le SHA-256 du serveur à mesure qu'il s'écrivait, et qui est supprimé une fois le paquet installé.
@@ -21,7 +21,7 @@ Chaque jeu montre ses paquets, avec leur progression, leur vitesse et le temps r
 
 S'y ajoutent la connexion de la console, en Wi-Fi (avec la force du signal) ou par câble, et la vitesse moyenne. Le temps en pause, ou entre deux essais, n'est pas compté.
 
-Au bout d'une minute et de 200 Mo, Pulka nomme ce qui ralentit le téléchargement quand cela prend au moins 70 % du temps ; sinon, rien ne ressort. Ce qu'il déduit est dit avec *sans doute* : le Wi-Fi quand son signal est faible, le serveur quand l'attente est surtout celle de ses réponses. Quand le serveur dit lui-même pourquoi ses octets arrivent lentement (il limite le débit, il envoie aussi à d'autres, il va d'abord chercher le fichier à un endroit plus lent), Pulka le répète et ne déduit rien. Pulka ne voit ni la bande du Wi-Fi, ni ce dont un adaptateur réseau est capable, ni le type de carte SD : il n'en dit donc rien. Tout cela reste sur la console ; le [journal](troubleshooting.md) a le détail de chaque téléchargement.
+Au bout d'une minute et de 200 Mo, Pulka nomme ce qui ralentit le téléchargement quand cela prend au moins 70 % du temps ; sinon, rien ne ressort. Ce qu'il déduit est dit avec *sans doute* : le Wi-Fi quand son signal est faible, le serveur quand l'attente est surtout celle de ses réponses. Quand le serveur dit lui-même pourquoi ses octets arrivent lentement (il limite le débit, il envoie aussi à d'autres, il va d'abord chercher le fichier à un endroit plus lent), Pulka le répète et ne déduit rien. Pulka ne voit ni la bande du Wi-Fi, ni ce dont un adaptateur réseau est capable, ni le type de carte SD : il n'en dit donc rien. Tout cela reste sur la console, sauf si vous acceptez de partager la vitesse de vos téléchargements avec le serveur dont ils viennent ([Partage avec le serveur](servers.md#partage-avec-le-serveur)) ; le [journal](troubleshooting.md) a le détail de chaque téléchargement.
 
 ## Aller plus vite
 

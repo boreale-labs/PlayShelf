@@ -199,6 +199,7 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     const uint64_t        have = std::min(file_size(path), job.size);
     lantern_kit::Platform platform;
     std::unique_ptr<lantern_app::RangeSource> remote;
+    o.ahead = have > 0;
     klog::debug("download", "on the SD card: {} of {} byte(s), {} to read from the server", have, job.size,
                 job.size - have);
     if (have < job.size) {
