@@ -705,7 +705,7 @@ std::vector<download::Place> places(const download::Job& job)
         const auto  it = std::ranges::find_if(items, [&job](const library::Item& i) {
             return i.size == job.size && i.sha256 == job.sha256 && i.placed() == job.place && !i.url.empty();
         });
-        if (it != items.end()) out.push_back({ l->server.id, l->server.name, it->url });
+        if (it != items.end()) out.push_back({ l->server.id, l->server.name, it->url, it->chunks });
     }
     klog::verbose("library", "places: job {}: the same file on {} other server(s)", job.id, out.size());
     return out;
@@ -722,7 +722,7 @@ std::optional<OtherPackage> other_package(const download::Job& job, const std::f
             if (i.title_id != job.title_id || !i.has_version || i.version != *job.version || i.placed() != job.place) continue;
             if (i.sha256.empty() || !i.size || i.url.empty() || i.sha256 == job.sha256 || std::ranges::contains(job.packages, i.sha256)) continue;
             klog::info("library", "other package: job {}: the same version in another file, {} bytes", job.id, i.size);
-            return OtherPackage{ { l->server.id, l->server.name, i.url }, i.sha256, i.size };
+            return OtherPackage{ { l->server.id, l->server.name, i.url, i.chunks }, i.sha256, i.size };
         }
     }
     klog::debug("library", "other package: job {}: none", job.id);
@@ -796,6 +796,7 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
         if (it.has_version) j.version = it.version;
         j.size = it.size;
         j.sha256 = it.sha256;
+        j.chunks = it.chunks;
         j.icon_url = it.icon_url;
         j.force = repair;
         // A `nup` is placed under /Games/ for the user's launcher, never installed (SPEC.md Annex A.1).

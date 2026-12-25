@@ -293,6 +293,14 @@
         "40000": "Après 40 Ko"
       }
     },
+    "mirrors": {
+      "label": "Miroirs du serveur",
+      "options": {
+        "": "Aucun",
+        "on": "Deux",
+        "wrong": "Deux, le premier envoie des octets faux"
+      }
+    },
     "messages": {
       "label": "Messages du serveur de démo",
       "options": {

@@ -293,6 +293,14 @@
         "40000": "After 40 KB"
       }
     },
+    "mirrors": {
+      "label": "Mirrors of the server",
+      "options": {
+        "": "None",
+        "on": "Two",
+        "wrong": "Two, the first sends wrong bytes"
+      }
+    },
     "messages": {
       "label": "Messages of the demo server",
       "options": {

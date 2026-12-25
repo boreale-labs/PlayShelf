@@ -81,6 +81,11 @@ void test_served()
     CHECK(!served_by_one(all, "a"));
     CHECK(served_by_one({ { "a", "Club", 100, false } }, "a") && !served_by_one({ { "a", "Club", 100, false } }, "b"));
     CHECK(!served_by_one({}, "a"));
+    // Its mirrors' bytes are not its own
+    CHECK(!served_by_one({ { "a", "Club", 100, false, 1 } }, "a"));
+    add_served(all, { { "a", "Club", 10, false, 7 }, { "b", "Home", 10, false, 2 } });
+    add_served(all, { { "a", "Club", 10, false, 1 } });
+    CHECK(all[0].mirrors == 8 && all[1].mirrors == 2);
 }
 
 // Kept with the job, like the rest of it.
@@ -94,6 +99,17 @@ void test_kept()
     CHECK(back.size() == 1 && back[0].served.size() == 2);
     CHECK(back[0].served[0].server_id == "a" && back[0].served[0].server == "Club" && back[0].served[0].bytes == 100 && back[0].served[0].wrong);
     CHECK(!back[0].served[1].wrong);
+    CHECK(!back[0].chunks && back[0].served[0].mirrors == 0);
+    job.chunks = library::ChunkList{ "https://a.example.org/chunks/1", 900, std::string(64, 'c') };
+    job.served[0].mirrors = 60;
+    const auto more = queue_from_json(queue_to_json({ job }));
+    CHECK(more[0].chunks == job.chunks && more[0].served[0].mirrors == 60 && more[0].served[1].mirrors == 0);
+    job.chunks->url = "http://a.example.org/chunks/1";   // edited by hand
+    CHECK(!queue_from_json(queue_to_json({ job }))[0].chunks);
+    // Gone from the job: gone from what is written too
+    Job plain = more[0];
+    plain.chunks.reset();
+    CHECK(!queue_to_json({ plain }).contains("chunks"));
     Job none = back[0];
     none.served.clear();
     CHECK(!queue_to_json({ none }).contains("served"));
@@ -113,7 +129,9 @@ void test_other_package()
     job.journal->registered.push_back(install::ContentId{});
     job.journal->writing = install::ContentId{};
     job.journal->at.emplace();
+    job.chunks = library::ChunkList{ "https://a.example.org/chunks/1", 900, std::string(64, 'c') };
     take_package(job, PLACES[1], std::string(64, 'b'), 90);
+    CHECK(!job.chunks);   // the other file's, which has none here
     CHECK(job.server_id == "b" && job.url == PLACES[1].url && job.sha256 == std::string(64, 'b') && job.size == 90);
     CHECK(job.packages == std::vector<std::string>{ std::string(64, 'a') });   // not taken again
     CHECK(job.journal && job.journal->registered.size() == 1 && !job.journal->writing && !job.journal->at);

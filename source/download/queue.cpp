@@ -147,6 +147,8 @@ std::string queue_to_json(const std::vector<Job>& jobs, const std::string& previ
         put(j, "version", job.version.has_value(), job.version.value_or(0));
         j["size"] = job.size;
         put(j, "sha256", !job.sha256.empty(), job.sha256);
+        const library::ChunkList chunks = job.chunks.value_or(library::ChunkList{});
+        put(j, "chunks", job.chunks.has_value(), json{ { "url", chunks.url }, { "size", chunks.size }, { "sha256", chunks.sha256 } });
         j["state"] = STATES[std::to_underlying(job.state)];
         put(j, "error", !job.error.empty(), job.error);
         put(j, "unsigned", job.unsigned_content, true);
@@ -162,6 +164,7 @@ std::string queue_to_json(const std::vector<Job>& jobs, const std::string& previ
         for (const Served& by : job.served) {
             json one = { { "server", by.server_id }, { "name", by.server }, { "bytes", by.bytes } };
             if (by.wrong) one["wrong"] = true;
+            if (by.mirrors) one["mirrors"] = by.mirrors;
             served.push_back(std::move(one));
         }
         put(j, "served", !served.empty(), served);
@@ -213,6 +216,10 @@ std::vector<Job> queue_from_json(const std::string& text)
         job.size = u64(j, "size");
         job.sha256 = str(j, "sha256", 64);
         if (job.sha256.size() != 64) job.sha256.clear();
+        if (const auto c = j.find("chunks"); c != j.end() && c->is_object()) {
+            library::ChunkList chunks{ str(*c, "url"), u64(*c, "size"), str(*c, "sha256", 64) };
+            if (chunks.usable()) job.chunks = std::move(chunks);
+        }
         const std::string state = str(j, "state", 16);
         for (int i = 0; i < 5; i++)
             if (state == STATES[i]) job.state = (State)i;
@@ -234,7 +241,7 @@ std::vector<Job> queue_from_json(const std::string& text)
         if (const auto served = j.find("served"); served != j.end() && served->is_array())
             for (const json& by : *served) {
                 if (!by.is_object() || job.served.size() >= MAX_SERVED) continue;
-                Served one{ str(by, "server", 64), str(by, "name", 64), u64(by, "bytes"), flag(by, "wrong") };
+                Served one{ str(by, "server", 64), str(by, "name", 64), u64(by, "bytes"), flag(by, "wrong"), u64(by, "mirrors") };
                 if (!one.server_id.empty()) job.served.push_back(std::move(one));
             }
         const auto jn = j.find("journal");

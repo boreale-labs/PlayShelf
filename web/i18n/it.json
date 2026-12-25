@@ -293,6 +293,14 @@
         "40000": "Dopo 40 KB"
       }
     },
+    "mirrors": {
+      "label": "Mirror del server",
+      "options": {
+        "": "Nessuno",
+        "on": "Due",
+        "wrong": "Due, il primo invia byte sbagliati"
+      }
+    },
     "messages": {
       "label": "Messaggi del server demo",
       "options": {

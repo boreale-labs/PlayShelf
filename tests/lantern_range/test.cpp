@@ -4,7 +4,9 @@
 // then over several connections: in order and whole, a cut taken up where it
 // stood, a server that takes fewer of them, one that stays down, a stop in the
 // middle of a piece; a job taken up with pieces of another size; the size the
-// memory allows, and the one the install's pace asks for.
+// memory allows, and the one the install's pace asks for; a file whose chunks
+// are known: none given before it is checked, whoever sent it, the mirrors of
+// its server first.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <atomic>
 #include <chrono>
@@ -24,6 +26,26 @@ namespace
 {
 constexpr uint64_t SIZE = 1'300'000;
 constexpr uint64_t PIECE = 128 << 10;   // about ten of them
+constexpr size_t   CHUNK = 64 << 10;    // of its index, when it has one
+const std::string  UID = "11111111-2222-4333-8444-555555555555";
+
+std::string hex_of(const lantern::Digest& d) { return std::string(lantern::to_hex(d).data(), 64); }
+
+lantern::Ed25519Seed grant_seed()
+{
+    lantern::Ed25519Seed seed{};
+    seed.fill(7);
+    return seed;
+}
+
+// A mirror the server names, at https://<its key>.example.org.
+struct Mirror
+{
+    std::atomic<int>      asked{0}, told{0};           // `told`: requests with something of the server's
+    std::atomic<uint64_t> flips{UINT64_MAX};           // sends another byte there
+    std::atomic<uint64_t> lost_at{UINT64_MAX};         // its connection breaks there, for good
+    std::atomic<int>      later{0};                    // answers 503 with this Retry-After
+};
 
 struct Server final : lantern::Transport
 {
@@ -41,6 +63,9 @@ struct Server final : lantern::Transport
     std::atomic<int>         handshakes{0}, handshakes_closed{0};
     std::atomic<int>         queued_at{0};   // from this request on, this console waits for its turn (0: never)
     std::atomic<int>         late{0};   // ms before the first byte of an answer
+    std::atomic<uint64_t>    flips{UINT64_MAX};   // sends another byte there
+    std::string              index;               // the file's chunk index, its own ("": none)
+    std::map<std::string, Mirror> mirrors;
     std::mutex               lock;
     int                      now = 0, most = 0, busy_answers = 0;
     uint64_t                 served = 0;
@@ -53,7 +78,12 @@ struct Server final : lantern::Transport
 
     lantern::Result<void> send(const lantern::Request& r, lantern::ResponseHandler& h) override
     {
-        if (std::string_view(r.url).ends_with("/.well-known/lantern")) return handshake(h);
+        const std::string url(r.url);
+        if (url.ends_with("/.well-known/lantern")) return handshake(h);
+        if (url.contains("/chunks/")) return document(h, index);
+        if (url.contains("/grants/")) return document(h, grant());
+        for (auto& [id, m] : mirrors)
+            if (url.starts_with("https://" + id + ".")) return mirrored(m, r, h);
         std::string range;
         for (const auto& hd : r.headers)
             if (hd.name == "Range") range = std::string(hd.value);
@@ -77,10 +107,74 @@ struct Server final : lantern::Transport
     lantern::Result<void> handshake(lantern::ResponseHandler& h)
     {
         const bool        still = ++handshakes <= handshakes_closed;
-        const std::string text = std::string(R"({"schema":1,"uid":"u-1","name":"Shelf","base":"/api/lantern","versions":[1],"platforms":["switch"],"account":{"state":"active","scopes":["library"]},"features":{"library":1})") +
+        const std::string more = index.empty() ? "" : R"(,"deltas":1,"peers":1},"peers":{"grant_lifetime":600,"key":")" + public_key() + "\"";
+        const std::string text = std::string(R"({"schema":1,"uid":")" + (index.empty() ? "u-1" : UID) + R"(","name":"Shelf","base":"/api/lantern","versions":[1],"platforms":["switch"],"account":{"state":"active","scopes":["library"]},"features":{"library":1)" + more + "}") +
                                  (still ? R"(,"maintenance":{"active":true,"retry":1})" : "") + "}";
         if (!still) closed = false;
         if (h.on_status(200) && h.on_header("Content-Type", "application/json")) (void)h.on_body(std::as_bytes(std::span(text)));
+        return {};
+    }
+
+    static std::string public_key()
+    {
+        lantern::String text;
+        const auto      key = lantern::ed25519_public_key(grant_seed());
+        lantern::base64_encode(std::span<const std::uint8_t>(key.data(), key.size()), text);
+        return std::string(text);
+    }
+
+    // What the server lists of its file's chunks.
+    std::string made_index() const
+    {
+        std::string chunks;
+        for (size_t at = 0; at < body.size(); at += CHUNK) {
+            const auto part = std::string_view(body).substr(at, CHUNK);
+            chunks += (at ? ",[" : "[") + std::to_string(part.size()) + ",\"" + hex_of(lantern::Sha256::of(part)) + "\"]";
+        }
+        return R"({"chunker":{"alg":"lantern-fixed-1","size":)" + std::to_string(CHUNK) + R"(},"chunks":[)" + chunks +
+               R"(],"schema":1,"sha256":")" + hex_of(lantern::Sha256::of(body)) + R"(","size":)" + std::to_string(body.size()) + "}";
+    }
+
+    std::string grant() const
+    {
+        const auto  sha = lantern::Sha256::of(body);
+        const auto  made = lantern::make_grant(grant_seed(), UID, sha, SIZE, 1'800'000'600);
+        std::string sources;
+        for (const auto& [id, m] : mirrors)
+            sources += (sources.empty() ? "" : ",") + (R"({"url":"https://)" + id) + ".example.org/blobs/sha256/" + hex_of(sha) + "\"}";
+        return R"({"schema":1,"sha256":")" + hex_of(sha) + R"(","size":)" + std::to_string(SIZE) + R"(,"grant":")" + std::string(*made) +
+               R"(","expires":"2027-01-15T08:10:00Z","sources":[)" + sources + "]}";
+    }
+
+    static lantern::Result<void> document(lantern::ResponseHandler& h, const std::string& text)
+    {
+        if (h.on_status(200) && h.on_header("Content-Type", "application/json")) (void)h.on_body(std::as_bytes(std::span(text)));
+        return {};
+    }
+
+    lantern::Result<void> mirrored(Mirror& m, const lantern::Request& r, lantern::ResponseHandler& h)
+    {
+        m.asked++;
+        std::string range;
+        for (const auto& hd : r.headers) {
+            if (hd.name == "Range") range = std::string(hd.value);
+            if (hd.name == "Authorization" || hd.name == "Lantern-Queue" || std::string_view(hd.value).contains("shelf")) m.told++;
+        }
+        if (m.later) {
+            if (h.on_status(503) && h.on_header("Retry-After", std::to_string(m.later))) (void)h.on_body({});
+            return {};
+        }
+        char*          dash = nullptr;
+        const uint64_t first = std::strtoull(range.c_str() + 6, &dash, 10), last = std::strtoull(dash + 1, nullptr, 10);
+        if (!h.on_status(206) || !h.on_header("Content-Range", "bytes " + std::to_string(first) + "-" + std::to_string(last) + "/" + std::to_string(SIZE))) return {};
+        for (uint64_t at = first; at <= last;) {
+            const uint64_t n = std::min<uint64_t>(last - at + 1, 16 << 10);
+            if (at + n > m.lost_at) return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
+            std::string part = body.substr(at, n);
+            if (at <= m.flips && m.flips < at + n) part[m.flips - at] ^= 1;
+            if (!h.on_body(std::as_bytes(std::span(part)))) return {};
+            at += n;
+        }
         return {};
     }
 
@@ -142,7 +236,9 @@ struct Server final : lantern::Transport
                 closed = true;
                 return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
             }
-            if (n && !h.on_body({ reinterpret_cast<const std::byte*>(body.data()) + at, (size_t)n })) return {};
+            std::string part = body.substr(at, n);
+            if (at <= flips && flips < at + n) part[flips - at] ^= 1;
+            if (n && !h.on_body(std::as_bytes(std::span(part)))) return {};
             if (cut) return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
             at += n;
             std::this_thread::sleep_for(slow ? std::chrono::milliseconds(20) : std::chrono::microseconds(100));
@@ -173,7 +269,8 @@ struct World
     lantern::ServerTrust trust;
     lantern::ServerMaintenance maintenance;   // one for all the links, as in the app
     lantern::ServerLine        line;          // the same
-    bool                       in_turn;
+    bool                       in_turn, checked = false;
+    std::unique_ptr<lantern::FileSources> file;   // until the source has it
     std::atomic<bool> stop{false};
     std::atomic<int>  opened{0}, cuts{0}, later{0};   // later: seconds the server asked to wait, in all
     int               most_links = 100;
@@ -181,10 +278,13 @@ struct World
     std::mutex        told;
     std::vector<bool> held;
     std::atomic<bool>          other{false};   // somebody else has the file
+    lantern::SourceMemory      memory;
+    std::unique_ptr<RangeLink> first;   // made before the source, which takes the file it found
     RangeSource source;
 
-    explicit World(int connections = 1, uint64_t piece = PIECE, bool turn = false)
-        : in_turn(turn), source(link(), {"https://shelf.example.org/files/a.nsp", SIZE, std::string(64, 'a'), {}},
+    // `mirrors`: its chunks are known, and the server names these.
+    explicit World(int connections = 1, uint64_t piece = PIECE, bool turn = false, const std::vector<std::string>* mirrors = nullptr)
+        : in_turn(turn), checked(mirrors != nullptr), first(link(mirrors)), source(std::move(first), {"https://shelf.example.org/files/a.nsp", SIZE, std::string(64, 'a'), {}},
                  { connections,
                    [this](std::string* why) {
                        if (opened + 1 >= most_links) {
@@ -201,16 +301,37 @@ struct World
                        const std::lock_guard<std::mutex> g(told);
                        held.push_back(on);
                    },
-                   std::chrono::milliseconds(20), [this]() { return other.load(); } })
+                   std::chrono::milliseconds(20), [this]() { return other.load(); }, std::move(file) })
     {
+    }
+
+    std::unique_ptr<RangeLink> link(const std::vector<std::string>* mirrors)
+    {
+        if (mirrors) {
+            for (const std::string& m : *mirrors) server.mirrors[m];
+            server.index = server.made_index();
+        }
+        auto l = link();
+        if (!mirrors) return l;
+        CHECK(l->client->handshake() && l->client->set_bearer_token("lt_a-token-0123456789"));
+        lantern::AppChunks ref;
+        ref.url = "https://shelf.example.org/chunks/a";
+        ref.size = server.index.size();
+        ref.sha256 = lantern::Sha256::of(server.index);
+        file = std::make_unique<lantern::FileSources>(
+            memory, lantern::DownloadTarget{ "https://shelf.example.org/files/a.nsp", SIZE, lantern::Sha256::of(server.body) });
+        l->client->find_sources(*file, &ref);
+        REQUIRE(file->index() != nullptr);
+        CHECK(file->left() == mirrors->size());
+        return l;
     }
 
     std::unique_ptr<RangeLink> link()
     {
         auto l = std::make_unique<RangeLink>();
         l->tap = std::make_unique<RangeTap>(server);
-        if (in_turn) l->watch = std::make_unique<LineWatch>(&stop);
-        l->client = make(*l->tap, random, clock, trust, maintenance, l->watch.get(), in_turn ? &line : nullptr);
+        if (in_turn || checked) l->watch = std::make_unique<LineWatch>(&stop);
+        l->client = make(*l->tap, random, clock, trust, maintenance, in_turn ? l->watch.get() : nullptr, in_turn ? &line : nullptr);
         return l;
     }
 
@@ -241,6 +362,7 @@ struct World
         config.maintenance = &m;
         config.pace = watch;
         config.line = line;
+        config.longest_wait = std::chrono::seconds(0);   // as open_link has it
         auto client = lantern::Client::create(s, config);
         return std::make_unique<lantern::Client>(std::move(*client));
     }
@@ -594,6 +716,140 @@ void test_somebody_else()
     free.join();
 }
 
+// ---- a file whose chunks are known
+
+const std::vector<std::string> NO_MIRROR, ONE{ "ash" }, TWO{ "ash", "birch" };
+
+// Any part of it, over any number of connections: the same bytes, its requests on the borders of the chunks.
+void test_chunks()
+{
+    for (const int connections : { 1, 4 }) {
+        World w(connections, PIECE, false, &NO_MIRROR);
+        CHECK(w.all(0) == w.server.body);
+        for (const std::string& r : w.server.ranges) {
+            char*          dash = nullptr;
+            const uint64_t first = std::strtoull(r.c_str() + 6, &dash, 10), last = std::strtoull(dash + 1, nullptr, 10);
+            CHECK(first % CHUNK == 0 && ((last + 1) % CHUNK == 0 || last + 1 == SIZE));
+        }
+        CHECK(w.server.served == SIZE && w.source.stats().from_mirrors == 0);
+        // From the middle of a chunk: a job taken up.
+        CHECK(w.all(300'001) == w.server.body.substr(300'001));
+    }
+    World                w(2, PIECE, false, &NO_MIRROR);
+    std::vector<uint8_t> out(200'000);
+    CHECK(w.source.read(65'000, out.data(), out.size()) && std::memcmp(out.data(), w.server.body.data() + 65'000, out.size()) == 0);
+    // Small reads one after the other in a chunk ask for it once.
+    World few(1, PIECE, false, &NO_MIRROR);
+    for (const uint64_t at : { 10, 500, 60'000 }) CHECK(few.source.read(at, out.data(), 100) && std::memcmp(out.data(), few.server.body.data() + at, 100) == 0);
+    CHECK(few.server.ranges.size() == 1);
+}
+
+// A wrong byte of the server's: nothing of its chunk is given, and it is said at once, not asked again.
+void test_wrong_chunk()
+{
+    for (const int connections : { 1, 4 }) {
+        World w(connections, PIECE, false, &NO_MIRROR);
+        w.server.flips = 5 * CHUNK + 77;
+        std::string       why;
+        const std::string got = w.all(0, &why);
+        CHECK(why == install::Source::WRONG_BYTES);
+        CHECK(got.size() <= 5 * CHUNK && w.server.body.starts_with(got));
+        CHECK(w.source.stats().retries == 0);
+        // In a small read as well
+        std::vector<uint8_t> out(10, 0xEE);
+        const auto           read = w.source.read(5 * CHUNK, out.data(), out.size());
+        CHECK(!read && read.error() == install::Source::WRONG_BYTES);
+        CHECK(out == std::vector<uint8_t>(10, 0xEE));
+    }
+}
+
+// Cut in the middle of a chunk: gone on with from the byte reached, checked all the same.
+void test_chunk_cut()
+{
+    for (const int connections : { 1, 4 }) {
+        World w(connections, PIECE, false, &NO_MIRROR);
+        w.server.cut_once = { { 0, false }, { 300'001, false }, { 900'000, false } };
+        CHECK(w.all(0) == w.server.body && w.server.served == SIZE);
+        CHECK(w.source.stats().retries == 3);
+    }
+}
+
+// The mirrors first: the server is asked for no byte, and tells them nothing of its own.
+void test_mirror()
+{
+    for (const int connections : { 1, 4 }) {
+        World w(connections, PIECE, false, &TWO);
+        CHECK(w.all(1000) == w.server.body.substr(1000));
+        CHECK(w.server.ranges.empty() && w.server.mirrors["ash"].asked > 0 && w.server.mirrors["birch"].asked == 0);
+        CHECK(w.server.mirrors["ash"].told == 0);
+        CHECK(w.source.stats().from_mirrors >= SIZE - 1000);
+    }
+}
+
+// One that lies, one that is lost: the next one, then the server; nothing wrong is ever given.
+void test_mirrors_that_fail()
+{
+    for (const int connections : { 1, 4 }) {
+        World w(connections, PIECE, false, &TWO);
+        w.server.mirrors["ash"].flips = 200'000;
+        w.server.mirrors["birch"].lost_at = 700'000;
+        CHECK(w.all(0) == w.server.body);
+        CHECK(!w.server.ranges.empty() && w.server.mirrors["birch"].asked > 0);
+        const auto s = w.source.stats();
+        CHECK(s.from_mirrors > 0 && s.from_mirrors < SIZE);
+    }
+    // The server too: its own fault is said.
+    World w(1, PIECE, false, &ONE);
+    w.server.mirrors["ash"].flips = w.server.flips = 200'000;
+    std::string why;
+    CHECK(w.server.body.starts_with(w.all(0, &why)) && why == install::Source::WRONG_BYTES);
+}
+
+// A mirror that asks to come back later is passed by; the server's own wait is this source's to see to, as ever.
+void test_mirror_later()
+{
+    World w(1, PIECE, false, &ONE);
+    w.server.mirrors["ash"].later = 300;
+    CHECK(w.all(0) == w.server.body && !w.server.ranges.empty() && w.later == 0);
+    World busy(1, PIECE, true, &ONE);
+    busy.server.mirrors["ash"].later = 300;
+    busy.other = true;
+    busy.server.most_at_once = 0;
+    busy.server.retry_after = 31;
+    std::string why;
+    busy.all(0, &why);
+    CHECK(why.contains("HTTP 503") && busy.later == 0);
+}
+
+// A full server: a mirror serves without its line; without one, the place is taken and kept.
+void test_line_and_mirror()
+{
+    for (const int connections : { 1, 4 }) {
+        World w(connections, PIECE, true, &ONE);
+        w.server.queued_at = 1;
+        CHECK(w.all(0) == w.server.body && w.server.ranges.empty() && !w.line.place());
+        World lost(connections, PIECE, true, &ONE);
+        lost.server.queued_at = 1;
+        lost.server.mirrors["ash"].lost_at = 700'000;
+        std::string       why;
+        const std::string got = lost.all(0, &why);
+        CHECK(why == IN_LINE && lost.server.body.starts_with(got) && got.size() < SIZE);
+        CHECK(lost.line.place().has_value());
+    }
+}
+
+// Stopped by the installer, then read again: the mirror did nothing wrong, and serves still.
+void test_stop_keeps_the_mirror()
+{
+    for (const int connections : { 1, 4 }) {
+        World  w(connections, PIECE, false, &ONE);
+        size_t calls = 0;
+        const auto stopped = w.source.stream(0, SIZE, [&](const uint8_t*, size_t) { return ++calls < 2; });
+        CHECK(!stopped && stopped.error() == "stopped");
+        CHECK(w.all(0) == w.server.body && w.server.ranges.empty());
+    }
+}
+
 // Two servers' readings as one download's.
 void test_added_up()
 {
@@ -668,6 +924,14 @@ int main()
     test_maintenance();
     test_in_line();
     test_somebody_else();
+    test_chunks();
+    test_wrong_chunk();
+    test_chunk_cut();
+    test_mirror();
+    test_mirrors_that_fail();
+    test_mirror_later();
+    test_line_and_mirror();
+    test_stop_keeps_the_mirror();
     test_added_up();
     test_piece_for();
     test_paced();

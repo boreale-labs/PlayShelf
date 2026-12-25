@@ -30,6 +30,8 @@ O nome, a imagem, a descrição e a nota de um jogo vêm do primeiro servidor qu
 
 **Quando um servidor falha durante um download**, o Pulka continua a partir de outro que tenha exatamente o mesmo arquivo, no byte em que parou: nada é baixado duas vezes. O que cada um envia é verificado com as impressões digitais do próprio jogo, e uma parte que não corresponda é pedida de novo a um só servidor. Se nenhum outro servidor tiver esse arquivo, outro pacote da mesma versão é usado, e o que já está instalado fica. O download em andamento, e depois o menu dele, dizem quem falhou e o que veio de cada um. Um servidor com o download a partir de outros desativado em **Ordem dos servidores** fica de fora.
 
+**Quando um servidor tem espelhos**, cópias dos seus arquivos em outras máquinas que ele indica com cada arquivo (SPEC § 19.7), o Pulka lê primeiro deles, o que o servidor recomenda antes dos outros, passa para outro quando um fica lento e volta ao servidor para o que nenhum fornece. Um espelho nunca vê o seu acesso ao servidor. Quando o servidor dá a impressão digital de cada pedaço de um arquivo (SPEC § 22.1), o Pulka verifica cada pedaço antes de instalar ou gravar, não importa quem o enviou: o que não confere é pedido em outro lugar, só ele. O menu do pacote, nos *Downloads*, diz quanto veio pelos espelhos.
+
 ## Pareamento
 
 Um servidor deixa um console entrar depois que uma pessoa concorda do lado do servidor:

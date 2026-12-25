@@ -65,6 +65,8 @@ struct Hooks
     std::function<void(const download_sources::Move&)> moved;
 };
 
+// Whether a fetch into a file that held `before` bytes failed for what this server gave.
+bool gave_wrong(const std::string& why, uint64_t before);
 // The size of `path`, 0 when it is not there.
 uint64_t file_size(const std::string& path);
 

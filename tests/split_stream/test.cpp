@@ -230,7 +230,7 @@ void test_sizes()
         CHECK(split_fill(0, body.size(), connections, fill, [&](const uint8_t* d, size_t n) {
             got.insert(got.end(), d, d + n);
             return true;
-        }, nullptr, CHUNK, [&]() { return size += 5000; }));   // up to past CHUNK: held to it
+        }, nullptr, CHUNK, [&](uint64_t) { return size += 5000; }));   // up to past CHUNK: held to it
         CHECK(got == body && sizes.size() > 10 && *sizes.rbegin() == CHUNK);
     }
 }

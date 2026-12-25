@@ -31,6 +31,7 @@ Fetched shelf()
     game.kind           = library::kind_of(game.title_id);
     game.sha256         = std::string(64, 'a');
     game.format         = "nsz";
+    game.chunks         = library::ChunkList{ "https://shelf.example.org/chunks/a", 90'000, std::string(64, 'c') };
     library::Item update = game;
     update.url          = "https://shelf.example.org/files/b.nsz";
     update.title_id     = 0x0100000000010800ull;
@@ -38,6 +39,7 @@ Fetched shelf()
     update.version      = 65536;
     update.has_version  = true;
     update.version_name = "1.1.0";
+    update.chunks.reset();   // not every file has them
     f.catalog.items     = { game, update };
     f.catalog.sections  = { { "all", "All", { 0, 1 }, "", "" }, { "played", "Most played", { 1 }, "most-played", "2026-12-21" } };
     f.catalog.motd      = "Welcome";
@@ -59,6 +61,7 @@ void test_round()
     const library::Item& u = back->catalog.items[1];
     CHECK(u.url == f.catalog.items[1].url && u.title_id == 0x0100000000010800ull && u.version == 65536 && u.has_version && u.version_name == "1.1.0" &&
           u.sha256 == std::string(64, 'a') && u.size == 5'000'000'000 && u.kind == f.catalog.items[1].kind && u.format == "nsz");
+    CHECK(back->catalog.items[0].chunks == f.catalog.items[0].chunks && !u.chunks);
     REQUIRE(back->catalog.sections.size() == 2);
     CHECK(back->catalog.sections[1].items == std::vector<size_t>{ 1 } && back->catalog.sections[1].kind == "most-played");
     CHECK(back->catalog.motd == "Welcome" && same(f, *back));
@@ -67,6 +70,14 @@ void test_round()
 void test_damaged()
 {
     CHECK(!kept_from_json("") && !kept_from_json("[]") && !kept_from_json("{") && !kept_from_json("{}"));
+    // Chunks that are not at an https:// address, or whose own size or hash is missing: a file without them.
+    for (const char* key : { "url", "size", "sha256" }) {
+        json k = json::parse(kept_to_json(shelf()));
+        for (auto& i : k["items"])
+            if (i.contains("chunks")) i["chunks"][key] = "http://x";
+        const auto f = kept_from_json(k.dump());
+        CHECK(f && f->catalog.items.size() == 2 && !f->catalog.items[0].chunks);
+    }
     // A section that points past the items, values of another type.
     json j = json::parse(kept_to_json(shelf()));
     for (auto& [key, value] : j.items())

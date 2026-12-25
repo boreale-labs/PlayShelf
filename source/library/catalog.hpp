@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -18,6 +19,16 @@ namespace library
 {
 
 enum class Kind : uint8_t { Unknown, Base, Update, Dlc };
+
+// The list of a file's chunks and their hashes (SPEC.md § 22.1): where the server has it, its own size and SHA-256.
+struct ChunkList
+{
+    std::string url;      // absolute, https://
+    uint64_t    size = 0;
+    std::string sha256;   // lower-case hex
+    bool operator==(const ChunkList&) const = default;
+    bool usable() const { return url.starts_with("https://") && size && sha256.size() == 64; }
+};
 
 struct Item
 {
@@ -35,6 +46,7 @@ struct Item
     uint64_t    installed_size = 0;   // what it takes on the console once installed (0: the server did not say)
     std::string min_system;        // the system it asks for ("18.1.0"; "" when the server did not say)
     bool        min_system_exact = false;   // the package states it itself: an older system cannot run it
+    std::optional<ChunkList> chunks;   // the file's (nothing: the server does not list them)
 
     // A `nup` is placed on the SD card for a launcher, never installed (SPEC.md Annex A.1).
     bool placed() const { return format == "nup"; }

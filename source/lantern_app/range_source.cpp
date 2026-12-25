@@ -2,6 +2,8 @@
 #include "lantern_app/range_source.hpp"
 
 #include <algorithm>
+#include <cstring>
+#include <new>
 
 #include "install/split_stream.hpp"
 #include "lantern_kit/maintenance.hpp"
@@ -51,15 +53,15 @@ class TapHandler final : public lantern::ResponseHandler
 {
   public:
     TapHandler(lantern::ResponseHandler& h, const std::function<bool(size_t)>& told_, const std::atomic<bool>* stop_,
-               std::optional<lantern::Pace>& said_)
-        : inner(h), told(told_), stop(stop_), said(said_)
+               LineWatch* over_, std::optional<lantern::Pace>& said_)
+        : inner(h), told(told_), stop(stop_), over(over_), said(said_)
     {
     }
     bool on_status(std::uint16_t s) override
     {
         partial = s == 206;
         said.reset();   // of an earlier answer
-        return !is_set(stop) && inner.on_status(s);
+        return !given_up([&]() { (void)inner.on_status(s); }) && inner.on_status(s);
     }
     bool on_header(std::string_view name, std::string_view value) override
     {
@@ -69,16 +71,58 @@ class TapHandler final : public lantern::ResponseHandler
     }
     bool on_body(std::span<const std::byte> chunk) override
     {
-        if (is_set(stop) || !inner.on_body(chunk)) return false;
+        if (given_up([&]() { (void)inner.on_body(chunk); }) || !inner.on_body(chunk)) return false;
         return !partial || !told || told(chunk.size());
     }
 
   private:
+    // Whether to stop here. The client is told of it first (`seen`): the one that sends is not to blame.
+    bool given_up(const std::function<void()>& seen)
+    {
+        if (!is_set(stop)) return false;
+        if (over) {
+            over->give_up();
+            seen();
+        }
+        return true;
+    }
     lantern::ResponseHandler&          inner;
     const std::function<bool(size_t)>& told;
     const std::atomic<bool>*           stop;
+    LineWatch*                         over;
     std::optional<lantern::Pace>&      said;
     bool                               partial = false;
+};
+
+// What an index says of each chunk's length, 0 when it does not fit what is done here.
+uint64_t chunk_size_of(const lantern::FileSources* file, uint64_t size)
+{
+    const lantern::ChunkIndex* index = file ? file->index() : nullptr;
+    if (!index || index->chunker != lantern::Chunker::fixed || index->size != size) return 0;
+    return index->chunker_size;
+}
+
+// The checked chunks into a piece, told as each comes.
+class ChunkSink final : public lantern::DownloadSink
+{
+  public:
+    ChunkSink(std::span<uint8_t> o, size_t& a, const std::function<bool(size_t)>& t, bool& r) : out(o), at(a), told(t), refused(r) {}
+    lantern::Result<void> write(std::span<const std::byte> bytes) override
+    {
+        if (bytes.size() > out.size() - at) return lantern::fail(lantern::Category::usage, "more bytes than the piece");
+        std::memcpy(out.data() + at, bytes.data(), bytes.size());
+        at += bytes.size();
+        refused = !told(at);
+        if (refused) return lantern::fail(lantern::Category::usage, "stopped");
+        return {};
+    }
+    lantern::Result<void> restart() override { return lantern::fail(lantern::Category::usage, "a piece does not start again"); }
+
+  private:
+    std::span<uint8_t>                 out;
+    size_t&                            at;
+    const std::function<bool(size_t)>& told;
+    bool&                              refused;
 };
 }   // namespace
 
@@ -112,6 +156,9 @@ RangeStats& RangeStats::operator+=(const RangeStats& next)
     retries += next.retries;
     requests += next.requests;
     largest = std::max(largest, next.largest);
+    from_mirrors += next.from_mirrors;
+    checked += next.checked;
+    check_seconds += next.check_seconds;
     return *this;
 }
 
@@ -129,19 +176,27 @@ bool Pace::went(uint64_t bytes, double seconds)
 
 lantern::Result<void> RangeTap::send(const lantern::Request& request, lantern::ResponseHandler& handler)
 {
-    TapHandler tapped(handler, told, stopped, said);
+    TapHandler tapped(handler, told, stopped, over, said);
+    if (over && is_set(stopped)) {   // nothing is asked, and the client knows why
+        (void)tapped.on_status(206);
+        return lantern::fail(lantern::Category::transport, "given up");
+    }
     return inner.send(request, tapped);
 }
 
-void RangeTap::watch(std::function<bool(size_t)> arrived, const std::atomic<bool>* stop)
+void RangeTap::watch(std::function<bool(size_t)> arrived, const std::atomic<bool>* stop, LineWatch* line)
 {
+    over = line;
     told = std::move(arrived);
     stopped = stop;
 }
 
 RangeSource::RangeSource(std::unique_ptr<RangeLink> first, PackageRequest r, Options o)
-    : request(std::move(r)), options(std::move(o))
+    : request(std::move(r)), options(std::move(o)), chunk_size(chunk_size_of(options.file.get(), request.size))
 {
+    if (chunk_size)
+        klog::info("install", "range source: chunks of {} KiB, each checked before it is given, {} mirror(s)", chunk_size >> 10, options.file->left());
+    else if (options.file) klog::debug("install", "range source: no index that is of use, read as it comes");
     idle.push_back(first.get());
     links.push_back(std::move(first));
     allowed = options.open ? std::clamp(options.connections, 1, install::MAX_CONNECTIONS) : 1;
@@ -308,14 +363,75 @@ void RangeSource::hold(bool on)
     if (options.held) options.held(on);
 }
 
-// `out` from `offset`, tried again from the byte reached while failures pass.
+// Whether a whole chunk is what the index says.
+bool RangeSource::right(uint64_t offset, std::span<const uint8_t> chunk)
+{
+    const Moment from = Clock::now();
+    const auto&  listed = options.file->index()->chunks[(size_t)(offset / chunk_size)];
+    const bool   same = listed.length == chunk.size() && lantern::same_digest(lantern::Sha256::of(std::as_bytes(chunk)), listed.sha256);
+    const std::lock_guard<std::mutex> g(lock);
+    counts.checked += chunk.size();
+    counts.check_seconds += seconds_since(from);
+    return same;
+}
+
+// The chunk number `chunk` into `edge`, unless it is there. Under `edging`.
+install::Done RangeSource::bring(uint64_t piece, uint64_t chunk, const std::atomic<bool>* stop)
+{
+    if (edge_of == chunk) return {};
+    edge_of.reset();
+    const uint64_t from = chunk * chunk_size;
+    edge.resize((size_t)std::min(chunk_size, request.size - from));
+    if (const auto got = this->ask(piece, from, edge, [](size_t) { return true; }, stop); !got) return got;
+    edge_of = chunk;
+    klog::verbose("install", "range source: chunk {} brought whole for a part of it", chunk);
+    return {};
+}
+
+// `out` from `offset`: as it comes, or by whole chunks once each is checked.
 install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& told,
                                 const std::atomic<bool>* stop)
 {
+    if (!chunk_size) return this->ask(offset, offset, out, told, stop);
+    const uint64_t end = offset + out.size();
+    try {
+        for (size_t at = 0; at < out.size();) {
+            const uint64_t from = offset + at, chunk = from / chunk_size;
+            const uint64_t whole = end == request.size ? end : end / chunk_size * chunk_size;   // where the last whole one ends
+            if (from % chunk_size == 0 && whole > from) {
+                const auto got = this->ask(offset, from, out.subspan(at, (size_t)(whole - from)), [&](size_t n) { return told(at + n); }, stop);
+                if (!got) return got;
+                at = (size_t)(whole - offset);
+                continue;
+            }
+            {
+                const std::lock_guard<std::mutex> g(edging);
+                if (is_set(stop)) return install::fail("cancelled");
+                if (const auto got = this->bring(offset, chunk, stop); !got) return got;
+                const size_t skip = (size_t)(from % chunk_size), n = std::min(edge.size() - skip, out.size() - at);
+                std::memcpy(out.data() + at, edge.data() + skip, n);
+                at += n;
+            }
+            if (!told(at)) return install::fail("stopped");
+        }
+    } catch (const std::bad_alloc&) {
+        klog::warn("install", "range source: no memory for a chunk of {} KiB", chunk_size >> 10);
+        return install::fail("not enough memory for the download");
+    }
+    return {};
+}
+
+// `out` from `offset`, for the piece at `piece`: tried again from the byte reached while failures pass. With an index
+// both ends are borders of chunks, and `told` is of the bytes that are checked.
+install::Done RangeSource::ask(uint64_t piece, uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& told,
+                               const std::atomic<bool>* stop)
+{
     const lantern::DownloadTarget target{request.url, request.size, {}};
-    size_t                        at = 0;
+    size_t                        at = 0;            // the bytes that came
+    size_t                        good = 0;          // those checked, with an index
     int                           tries = 0;
     bool                          refused = false;   // by `told`: not a cut, not asked again
+    bool                          wrong = false;     // a chunk of the server's
     auto                          pause = options.pause;
     std::chrono::seconds          later{0};          // waited for the server since its last byte
     struct Holding
@@ -328,9 +444,32 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
         }
         ~Holding() { set(false); }
     } holding{ *this };
+    // The server's own bytes, `n` more of them: false to go no further.
+    const auto came = [&](size_t n) {
+        at += n;
+        if (!chunk_size) {
+            refused = !told(at);
+            return !refused;
+        }
+        for (size_t length; good < out.size() && at - good >= (length = std::min<size_t>(chunk_size, out.size() - good));) {
+            if (!this->right(offset + good, out.subspan(good, length))) {
+                wrong = true;
+                return false;
+            }
+            good += length;
+            if (!told(good)) {
+                refused = true;
+                return false;
+            }
+        }
+        return true;
+    };
     for (;;) {
         const Lease lease = take(offset + at, stop);
         if (!lease.link) return install::fail("cancelled");
+        // A mirror has its chunks from their start: what came of one is left.
+        const bool mirrors = chunk_size && options.file->left() > 0;
+        if (mirrors) at = good;
         const size_t from = at;
         {
             const std::lock_guard<std::mutex> g(lock);
@@ -339,73 +478,84 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
         }
         const Moment asked = Clock::now();
         bool         answered = false;
+        LineWatch*   watch = lease.link->watch.get();
+        if (watch) watch->begin();
         lease.link->tap->watch(
             [&](size_t n) {
                 if (!answered) {
-                    note(offset, asked, false);
+                    note(piece, asked, false);
                     heard(lease.link->tap->pace());
                     holding.set(false);
                 }
                 answered = true;
-                at += n;
-                refused = !told(at);
-                return !refused;
+                return mirrors || came(n);
             },
-            stop);
-        const auto got = lease.link->client->read_range(
-            target, lantern::ByteRange{offset + from, offset + out.size() - 1}, std::as_writable_bytes(out.subspan(from)),
-            lease.link->watch ? lease.link->watch->ended() : nullptr);
+            stop, watch);
+        std::optional<lantern::Error> error;
+        if (mirrors) {
+            ChunkSink  sink(out, good, told, refused);
+            const auto got = lease.link->client->read_chunks(*options.file, (size_t)((offset + from) / chunk_size),
+                                                             (size_t)((out.size() - from + chunk_size - 1) / chunk_size), sink,
+                                                             watch ? watch->ended() : nullptr);
+            if (!got) error = got.error();
+            at = good;
+            wrong = error && error->category() == lantern::Category::integrity;
+        }
+        else {
+            const auto got = lease.link->client->read_range(
+                target, lantern::ByteRange{offset + from, offset + out.size() - 1}, std::as_writable_bytes(out.subspan(from)),
+                watch ? watch->ended() : nullptr);
+            if (!got) error = got.error();
+        }
         const auto said = lease.link->tap->pace();
-        const bool queued = lease.link->watch && lease.link->watch->in_line();
+        const bool queued = watch && watch->in_line();
         give_back(lease.link);
-        if (!answered) note(offset, asked, false);
-        if (got) {
-            {
-                const std::lock_guard<std::mutex> g(lock);
-                counts.bytes += out.size() - from;
-            }
-            klog::verbose("install", "range read {}..{}", offset + from, offset + out.size() - 1);
+        if (!answered) note(piece, asked, false);
+        {
+            const std::lock_guard<std::mutex> g(lock);
+            counts.bytes += (error || wrong ? at : out.size()) - from;
+        }
+        if (!error && !wrong) {
+            klog::verbose("install", "range read {}..{}{}", offset + from, offset + out.size() - 1, mirrors ? ", mirrors first" : "");
             passed(out.size());
             return {};
         }
         if (is_set(stop)) return install::fail("cancelled");
         if (refused) return install::fail("stopped");
+        if (wrong) {
+            klog::warn("install", "range read: the chunk at {} is not what its server listed, none of it is given", offset + good);
+            return install::fail(install::Source::WRONG_BYTES);
+        }
         if (queued) {
-            const std::lock_guard<std::mutex> g(lock);
-            counts.bytes += at - from;
             klog::info("install", "range read stops at {}: this console waits for its turn", offset + at);
             return install::fail(IN_LINE);
         }
-        const std::string why = reason(got.error());
-        {
-            const std::lock_guard<std::mutex> g(lock);
-            counts.bytes += at - from;
-        }
+        const std::string why = reason(*error);
         if (at > from) {   // it goes on: counted from here
             tries = 0;
             pause = options.pause;
             later = {};
         }
-        if (lantern_kit::maintenance::in_maintenance(got.error()) && options.stay && options.stay()) {
+        if (lantern_kit::maintenance::in_maintenance(*error) && options.stay && options.stay()) {
             holding.set(true);
             const Moment paused = Clock::now();
             const bool   go_on = wait(options.look, stop);
-            note(offset, paused, true);
+            note(piece, paused, true);
             if (!go_on) return install::fail("cancelled");
             continue;
         }
         // Asked to come back later: not one of the tries, as long as it is not too long in all.
-        const std::chrono::seconds asked_for(got.error().retry_after());
-        const bool                 waits = asked_for.count() > 0 && passing(got.error());
+        const std::chrono::seconds asked_for(error->retry_after());
+        const bool                 waits = asked_for.count() > 0 && passing(*error);
         const bool                 other = options.other && options.other();
-        if (!passing(got.error()) || (waits ? (later += asked_for) > (other ? LONG_WAIT : options.longest_wait) : ++tries >= (other ? TRIES_ELSEWHERE : TRIES))) {
-            if (lantern_kit::maintenance::in_maintenance(got.error())) klog::info("install", "range read stops at {}: the server is in maintenance", offset + at);
+        if (!passing(*error) || (waits ? (later += asked_for) > (other ? LONG_WAIT : options.longest_wait) : ++tries >= (other ? TRIES_ELSEWHERE : TRIES))) {
+            if (lantern_kit::maintenance::in_maintenance(*error)) klog::info("install", "range read stops at {}: the server is in maintenance", offset + at);
             else klog::warn("install", "range read failed at {}: {}", offset + at, why);
             return install::fail(why);
         }
         klog::debug("install", "range read cut at {} (try {}): {}", offset + at, tries, why);
-        failed(lease.epoch, got.error().status() != 0, why);
-        if (options.cut && got.error().category() == lantern::Category::transport) options.cut();
+        failed(lease.epoch, error->status() != 0, why);
+        if (options.cut && error->category() == lantern::Category::transport) options.cut();
         if (at == out.size()) return {};   // the cut came after its last byte
         const Moment paused = Clock::now();
         if (waits) {
@@ -414,7 +564,7 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
             if (options.later) options.later(asked_for);
         }
         const bool go_on = wait(std::max<std::chrono::milliseconds>(pause, asked_for), stop);
-        note(offset, paused, true);
+        note(piece, paused, true);
         if (!go_on) return install::fail("cancelled");
         if (!waits) pause *= 3;
     }
@@ -449,12 +599,27 @@ install::Done RangeSource::stream(uint64_t offset, uint64_t length, const std::f
     }
     // A content too small for a whole piece on each connection: smaller ones,
     // so that they all have some of it.
-    const int      connections = options.open ? std::clamp(options.connections, 1, install::MAX_CONNECTIONS) : 1;
+    int            connections = options.open ? std::clamp(options.connections, 1, install::MAX_CONNECTIONS) : 1;
     const uint64_t share = (length + (uint64_t)connections - 1) / (uint64_t)connections;
-    const uint64_t most = std::min(options.piece, std::max(share, LEAST_PIECE));
-    const auto     next_size = [&]() {
-        const std::lock_guard<std::mutex> g(lock);
-        return paced_piece(pace.get(), allowed, most);
+    uint64_t       most = std::min(options.piece, std::max(share, LEAST_PIECE));
+    if (chunk_size) {
+        // Whole chunks, in the same memory: a mirror's is held once more by the client while it comes, and where a
+        // piece cannot be as small as a chunk there are fewer of them.
+        const uint64_t held = options.file->left() > 0 ? chunk_size : 0;
+        const uint64_t room = options.piece * (uint64_t)connections;
+        const uint64_t fits = options.piece > held ? (options.piece - held) / chunk_size * chunk_size : 0;
+        most = std::max(chunk_size, std::min(fits, (std::max(share, LEAST_PIECE) + chunk_size - 1) / chunk_size * chunk_size));
+        connections = (int)std::clamp<uint64_t>(room / (most + held), 1, (uint64_t)connections);
+    }
+    const auto next_size = [&](uint64_t at) {
+        const uint64_t wanted = [&]() {
+            const std::lock_guard<std::mutex> g(lock);
+            return paced_piece(pace.get(), allowed, most);
+        }();
+        if (!chunk_size) return wanted;
+        // Up to a border, the next one at least.
+        const uint64_t border = (at + wanted) / chunk_size * chunk_size;
+        return (border > at ? border : (at / chunk_size + 1) * chunk_size) - at;
     };
     const auto   began = Clock::now();
     const double before = [&]() {
@@ -493,7 +658,9 @@ install::Done RangeSource::stream(uint64_t offset, uint64_t length, const std::f
 RangeStats RangeSource::stats() const
 {
     const std::lock_guard<std::mutex> g(lock);
-    return counts;
+    RangeStats                        out = counts;
+    if (chunk_size) out.from_mirrors = options.file->read().from_sources;
+    return out;
 }
 
 }   // namespace lantern_app

@@ -92,6 +92,7 @@ json item_json(const library::Item& it)
     put(j, "installed_size", it.installed_size);
     put(j, "min_system", it.min_system);
     flagged(j, "min_system_exact", it.min_system_exact);
+    if (it.chunks) j["chunks"] = { { "url", it.chunks->url }, { "size", it.chunks->size }, { "sha256", it.chunks->sha256 } };
     return j;
 }
 
@@ -112,6 +113,10 @@ library::Item item_from(const json& j)
     it.installed_size = number<uint64_t>(j, "installed_size");
     it.min_system = text(j, "min_system", 64);
     it.min_system_exact = flag(j, "min_system_exact");
+    if (const auto c = j.find("chunks"); c != j.end() && c->is_object()) {
+        library::ChunkList chunks{ text(*c, "url"), number<uint64_t>(*c, "size"), text(*c, "sha256", 64) };
+        if (chunks.usable()) it.chunks = std::move(chunks);
+    }
     // As when it was read off the server: an https:// file or nothing.
     if (!it.url.starts_with("https://")) it.url.clear();
     if (!it.icon_url.starts_with("https://")) it.icon_url.clear();
