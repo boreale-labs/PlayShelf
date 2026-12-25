@@ -44,7 +44,7 @@ json entry(const json& kept)
     const std::string at = json_util::string_at(kept, "at");
     const json&       document = kept.at("document");
     json              sections = json::array();
-    for (const char* s : { "system", "apps", "homebrew", "play" })
+    for (const char* s : { "system", "apps", "homebrew", "play", "transfers" })
         if (document.contains(s)) sections.push_back(s);
     return { { "schema", 1 }, { "platform", "switch" }, { "console", at.substr(0, at.find('/')) }, { "homebrew", at.substr(at.find('/') + 1) },
              { "received", "2026-12-22T19:30:00Z" }, { "size", document.dump().size() }, { "device", "Living room Switch" }, { "device_id", "d_1" },
@@ -71,7 +71,7 @@ std::string handshake(const std::string& text)
     json doc;
     if (!json_util::parse(text, &doc) || !doc.is_object()) return text;
     doc["features"]["telemetry"] = 1;
-    doc["telemetry"] = { { "sections", { "system", "apps", "homebrew", "play" } },
+    doc["telemetry"] = { { "sections", { "system", "apps", "homebrew", "play", "transfers" } },
                          { "uses", { "view", "statistics", "messages", "rankings", "downloads", "history" } } };
     doc["limits"].update({ { "telemetry_size", 1048576 }, { "telemetry_days", 180 }, { "telemetry_history_days", 365 }, { "rankings_accounts", 5 } });
     return doc.dump();

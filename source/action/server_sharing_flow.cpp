@@ -27,6 +27,7 @@
 #include "core/sysinfo.h"
 #include "core/sysmodule_nx.h"
 #include "homebrew/on_card.hpp"
+#include "lantern_app/measured.hpp"
 #include "kit_text.hpp"
 #include "lantern_kit/sharing.hpp"
 #include "ui/ui.hpp"
@@ -145,7 +146,7 @@ sharing_flow::App app_of()
 {
     sharing_flow::App app;
     app.homebrew = "dev.boreale.pulka";   // on every server: never changed
-    app.reads    = { sharing::Item::SYSTEM, sharing::Item::GAMES, sharing::Item::HOMEBREW, sharing::Item::SEEN };
+    app.reads    = { sharing::Item::SYSTEM, sharing::Item::GAMES, sharing::Item::HOMEBREW, sharing::Item::TRANSFERS, sharing::Item::SEEN };
     app.ready    = []() {
         if (!s_ready) s_wanted = true;
         return s_ready.load();
@@ -228,6 +229,11 @@ void tick()
 void ask(const Server& server)
 {
     sharing_flow::ask(server, app_of(), []() { tick(); });
+}
+
+void measured(const Server& server, const download::TimeSpent& spent, const download::LinkSeen& link, bool internal)
+{
+    sharing_flow::measured(server, app_of(), lantern_app::measured_of(spent, link, internal));
 }
 
 void forget(const Server& server)
