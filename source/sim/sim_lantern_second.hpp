@@ -16,6 +16,10 @@ constexpr const char* TOKEN = "friends-token";
 
 // Whether the demo has it.
 bool there();
+// PULKA_SIM_SERVERS=down: it does not answer; =slow: its catalogue takes SLOW_S to come.
+bool          down();
+bool          slow();
+constexpr int SLOW_S = 10;
 // `apps` (the first server's /apps) without what only the second has.
 std::string first_apps(const std::string& apps);
 // The same, only what the second one has.

@@ -148,6 +148,26 @@ void test_words()
     CHECK(together({}, installs).titles.empty());
 }
 
+void test_apart()
+{
+    // Every server's own games, one server after the other: Aster twice, each with what its server has of it
+    Server a({ item("Aster", ASTER, 0, 1000), item("Comet", COMET, 0, 70) });
+    a.catalog.sections.push_back({ "s", "S", { 0 }, "", "" });
+    a.titles = group_titles(a.catalog);
+    const Server   none({});
+    const Server   b({ item("Aster", ASTER, 0, 1000), item("Aster Update", ASTER | 0x800, 65536, 10), item("Aster DLC", ASTER + 0x1001, 0, 5) });
+    const OneShelf all = apart({ { &a.catalog, &a.titles }, { &none.catalog, &none.titles }, { &b.catalog, &b.titles } });
+    const std::vector<size_t> whose{ 0, 0, 2 };
+    if (!CHECK(all.titles.size() == 3 && all.first == whose && all.from.size() == 5)) return;
+    const Title& t = all.titles[2];
+    CHECK(t.id == ASTER && all.titles[0].updates.empty() && all.titles[0].sections.empty());
+    if (!CHECK(t.base >= 0 && t.updates.size() == 1 && t.dlcs.size() == 1)) return;
+    for (const size_t i : { (size_t)t.base, t.updates[0], t.dlcs[0] })
+        CHECK(all.from[i].catalogue == 2 && all.catalog.items[i].name == b.catalog.items[all.from[i].item].name);
+    CHECK(place_apart(all.first, 0) == 0 && place_apart(all.first, 1) == 1 && place_apart(all.first, 2) == 0);
+    CHECK(apart({}).titles.empty());
+}
+
 void test_same_package()
 {
     const Item nsz = item("Aster", ASTER, 0, 500, "nsz");
@@ -173,6 +193,7 @@ int main()
     test_use();
     test_unnamed();
     test_words();
+    test_apart();
     test_same_package();
     return CHECK_DONE("library together: the packages of several servers as one catalogue, each once, from its own server passed");
 }

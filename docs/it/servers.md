@@ -18,6 +18,16 @@ Pulka non invia mai a un server il numero di serie della console, e non dice nul
 
 **Cerca su questa rete** invia una richiesta di individuazione sulla rete della console (porta UDP 47115) ed elenca i server Lantern che rispondono, per aggiungerne uno con l'indirizzo già compilato.
 
+## Più server
+
+Con due o più server, la pillola **Server** del *Catalogo* dice anche che cosa viene mostrato, e Pulka conserva questa scelta da un avvio all'altro:
+
+- **Tutti i server**: un solo catalogo per tutti. Un gioco che hanno più server appare una volta sola, con gli aggiornamenti e i DLC di ciascuno, e ogni pacchetto arriva da un server che lo ha. Il riquadro accanto alle copertine nomina i server che hanno il gioco e che cosa ha ciascuno, e dice quando è esattamente lo stesso file.
+- **Per server**: una fila di copertine per ogni server, con il numero dei suoi giochi e se è stato raggiunto su questa rete o via Internet. **Vedi tutti**, in fondo a una fila, mostra solo quel server.
+- **Un solo server**, con il suo nome: solo i suoi giochi, con le sue sezioni, i suoi messaggi e i suoi servizi.
+
+Il nome, l'immagine, la descrizione e il voto di un gioco vengono dal primo server che li ha, e i successivi completano ciò che manca. **Ordine dei server**, in *Connessioni*, cambia quest'ordine; non sceglie da dove si scarica un gioco. Un server che non risponde non blocca nulla: i giochi degli altri ci sono, e la pillola, o la sua fila, dice perché mancano i suoi e permette di riprovare. **Richieste** si rivolge al server che scegli, e Pulka ti dice prima se un altro dei tuoi server ha già il gioco. Nessun server viene a sapere che ne hai un altro, e ciascuno riceve solo il proprio accesso.
+
 ## Abbinamento
 
 Un server fa entrare una console una volta che una persona ha dato il suo consenso dal lato del server:

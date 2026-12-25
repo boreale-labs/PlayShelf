@@ -32,6 +32,8 @@ class SeenBook
     // The day `id` was first seen on `server_id`; 0 when it was there from
     // the first reading, its date is older than MAX_DAYS, or it is unknown.
     uint32_t first_seen(const std::string& server_id, uint64_t id) const;
+    // The same on several servers that have it: the earliest, 0 when one of them had it all along.
+    uint32_t new_since(const std::vector<std::string>& server_ids, uint64_t id) const;
     // A server gone.
     bool forget(const std::string& server_id);
 

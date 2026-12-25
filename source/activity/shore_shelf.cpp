@@ -31,6 +31,26 @@ constexpr float  GRID_W = STEP_X * COLUMNS;
 constexpr float  EMPTY_W = 920, EMPTY_TOP = 112;
 constexpr float  LARGE_TEXT = 1.2f;   // over it, the text is at its largest size
 
+// The room a pill's words and its icon take, without its margins.
+float words_width(aurore::Box* pill)
+{
+    NVGcontext* vg = aurore::Application::getNVGContext();
+    float       width = 0;
+    for (aurore::View* part : pill->getChildren()) {
+        auto* label = dynamic_cast<aurore::Label*>(part);
+        if (!label) {
+            width += aurore::dp(28);   // the icon and its margin
+            continue;
+        }
+        nvgSave(vg);
+        nvgFontSize(vg, label->getFullFontSize());
+        nvgFontFaceId(vg, label->getFont());
+        width += nvgTextBounds(vg, 0, 0, label->getFullText().c_str(), nullptr, nullptr);
+        nvgRestore(vg);
+    }
+    return width;
+}
+
 // A row of covers, with a name of two lines under them.
 float row_height()
 {
@@ -38,7 +58,7 @@ float row_height()
 }
 }   // namespace
 
-ShoreShelf::ShoreShelf(horizon_scene::Canvas& laid, uint64_t& kept) : canvas(laid), last(kept), queued(queued_now())
+ShoreShelf::ShoreShelf(horizon_scene::Canvas& laid, LastGame& kept) : canvas(laid), last(kept), queued(queued_now())
 {
     this->chips = new aurore::Box(aurore::Axis::ROW);
     this->chips->setAlignItems(aurore::AlignItems::CENTER);
@@ -157,9 +177,13 @@ void ShoreShelf::lay_for(bool homebrew_shown)
     this->chips_frame->setPositionRight(right);
     // A few pills shrink to stand together; with what is chosen beside them, they are read whole and the row scrolls
     const bool few = this->chips->getChildren().size() <= FEW_CHIPS;
-    this->chips->setMaxWidth(few ? aurore::Application::contentWidth - aurore::dp(scene_::SIDES - RING) - right : aurore::View::AUTO);
-    // Of the largest text, closer together first, so their words are not cut
-    const bool tight = few && aurore::Label::getFontScale() > LARGE_TEXT && this->chips->getChildren().size() == FEW_CHIPS;
+    const float room = aurore::Application::contentWidth - aurore::dp(scene_::SIDES - RING) - right;
+    this->chips->setMaxWidth(few ? room : aurore::View::AUTO);
+    // Closer together first when they are wide (a long language, the largest text), so their words are not cut
+    float wanted = aurore::dp(2 * RING);
+    for (aurore::View* pill : this->chips->getChildren())
+        if (auto* box = dynamic_cast<aurore::Box*>(pill)) wanted += words_width(box) + aurore::dp(40 + 12);
+    const bool tight = few && wanted > room;
     this->chips->setGap(aurore::dp(tight ? 7 : 12));
     for (aurore::View* pill : this->chips->getChildren()) {
         pill->setShrink(few ? 1 : 0);
@@ -269,8 +293,8 @@ void ShoreShelf::show(std::vector<size_t> kept, bool lines, const Why& why, std:
     this->lay_for(false);
     this->shown = std::move(kept);
     this->columns = lines ? 1 : COLUMNS;
-    const auto same = std::ranges::find(this->shown, this->last, [this](size_t i) { return this->all[i].id; });
-    this->at = !this->last || same == this->shown.end() ? 0 : (size_t)(same - this->shown.begin());
+    const auto same = std::ranges::find(this->shown, this->last.id, [this](size_t i) { return this->all[i].id; });
+    this->at = !this->last.id || same == this->shown.end() ? 0 : (size_t)(same - this->shown.begin());
     this->add_page();
     while (this->tiles.size() <= this->at && this->tiles.size() < this->shown.size()) this->add_page();
     klog::debug("home", "shore: {} of {} game(s) shown", this->shown.size(), this->all.size());
@@ -298,38 +322,77 @@ void ShoreShelf::show(std::vector<Shelf> shelves)
     this->columns = 0;
     std::vector<uint64_t> ids;
     for (Shelf& shelf : shelves) {
-        auto* title = new aurore::Box(aurore::Axis::ROW);
-        title->setAlignItems(aurore::AlignItems::CENTER);
-        title->setGap(aurore::dp(12));
-        title->setMargins(aurore::dp(this->tiles.empty() ? 0 : 14), 0, 0, aurore::dp(RING));
-        title->addView(scene_::words(shelf.name, 22, "cadran/text", true));
-        title->addView(scene_::words(std::to_string(shelf.count), 17, "cadran/text2"));
-        this->grid->addView(title);
-        auto* frame = new aurore::HScrollingFrame();
-        frame->setWidth(aurore::dp(GRID_W));
-        frame->setHeight(aurore::dp(row_height()));
-        auto* row = new aurore::Box(aurore::Axis::ROW);
-        for (const size_t game : shelf.games) {
-            row->addView(this->tile(game));
-            ids.push_back(this->all[game].id);
-        }
-        if (shelf.see_all) {
-            auto* place = new aurore::Box();
-            place->setPadding(aurore::dp(RING), 0, 0, aurore::dp(RING));
-            aurore::Box* rest = scene_::button("shelf_all", "", "pulka/library/shelf_all"_i18n, [run = std::move(shelf.see_all)]() { aurore::sync(run); });
-            rest->setMarginTop(aurore::dp((COVER - CHIP) / 2));
-            rest->setHeight(aurore::dp(CHIP));
-            place->addView(rest);
-            row->addView(place);
-        }
-        frame->addView(row);
-        this->grid->addView(frame);
+        for (const size_t game : shelf.games) ids.push_back(this->all[game].id);
+        this->add_shelf(shelf);
     }
-    const auto same = std::ranges::find(this->tile_games, this->last, [this](size_t i) { return this->all[i].id; });
-    this->at = !this->last || same == this->tile_games.end() ? 0 : (size_t)(same - this->tile_games.begin());
+    // Where it was, or on another shelf: a server's may be gone
+    const auto place = [this](bool same_shelf) {
+        return std::ranges::find_if(this->tile_games, [&](size_t i) {
+            return this->all[i].id == this->last.id && (!same_shelf || shelf_of(this->all[i]) == this->last.server);
+        });
+    };
+    auto same = place(true);
+    if (same == this->tile_games.end()) same = place(false);
+    this->at = !this->last.id || same == this->tile_games.end() ? 0 : (size_t)(same - this->tile_games.begin());
     klog::debug("home", "shore: {} shelf(ves), {} cover(s)", shelves.size(), this->tiles.size());
     this->built(ids);
     this->end(focused);
+}
+
+void ShoreShelf::add_shelf(Shelf& shelf)
+{
+    auto* title = new aurore::Box(aurore::Axis::ROW);
+    title->setAlignItems(aurore::AlignItems::CENTER);
+    title->setGap(aurore::dp(12));
+    title->setMargins(aurore::dp(this->grid->getChildren().empty() ? 0 : 14), 0, 0, aurore::dp(RING));
+    title->setMaxWidth(aurore::dp(GRID_W - 2 * RING));
+    aurore::Label* name = scene_::words(shelf.name, 22, "cadran/text", true);
+    name->setShrink(1);   // a server's may be long: what it has stays whole
+    title->addView(name);
+    aurore::Label* about = scene_::words(shelf.about, 17, "cadran/text2");
+    about->setShrink(0);
+    title->addView(about);
+    this->grid->addView(title);
+    if (shelf.games.empty()) {
+        auto* row = new aurore::Box(aurore::Axis::ROW);
+        row->setAlignItems(aurore::AlignItems::CENTER);
+        row->setGap(aurore::dp(18));
+        row->setMargins(aurore::dp(10), 0, aurore::dp(16), aurore::dp(RING));
+        aurore::Label* note = scene_::words(shelf.note, 18, shelf.failed ? "cadran/amber" : "cadran/text2");
+        note->setSingleLine(false);
+        note->setShrinkToFit(false);
+        note->setMaxWidth(aurore::dp(GRID_W - (shelf.again ? 250 : 2 * RING)));
+        row->addView(note);
+        if (shelf.again) {
+            aurore::Box* again = scene_::button("shelf_again", "refresh", "pulka/downloads/retry"_i18n, [run = std::move(shelf.again)]() { aurore::sync(run); });
+            again->setHeight(aurore::dp(CHIP));
+            row->addView(again);
+        }
+        this->grid->addView(row);
+        return;
+    }
+    auto* frame = new aurore::HScrollingFrame();
+    frame->setScrollingBehavior(aurore::ScrollingBehavior::CENTERED);   // a cover a press
+    frame->setWidth(aurore::dp(GRID_W));
+    frame->setHeight(aurore::dp(row_height()));
+    auto* row = new aurore::Box(aurore::Axis::ROW);
+    for (const size_t game : shelf.games) row->addView(this->tile(game));
+    if (shelf.see_all) {
+        auto* place = new aurore::Box();
+        place->setPadding(aurore::dp(RING), 0, 0, aurore::dp(RING));
+        aurore::Box* rest = scene_::button("shelf_all", "", "pulka/library/shelf_all"_i18n, [run = std::move(shelf.see_all)]() { aurore::sync(run); });
+        rest->setMarginTop(aurore::dp((COVER - CHIP) / 2));
+        rest->setHeight(aurore::dp(CHIP));
+        place->addView(rest);
+        row->addView(place);
+    }
+    frame->addView(row);
+    this->grid->addView(frame);
+}
+
+std::string ShoreShelf::shelf_of(const Entry& e)
+{
+    return e.found.data && e.found.data->apart ? library_flow::server_of(*e.found.data, e.found.index).server.id : "";
 }
 
 void ShoreShelf::show_homebrew(HomebrewPanel::What what)
@@ -506,7 +569,7 @@ void ShoreShelf::point(size_t i)
     if (i >= this->tiles.size()) return;
     const bool moved = this->at != i;
     this->at = i;
-    this->last = this->current()->id;
+    this->last = { this->current()->id, shelf_of(*this->current()) };
     if (moved) this->show_pane();
     if (!this->columns) return;   // shelves: all built, each keeps its own place
     // Up and Down keep the column

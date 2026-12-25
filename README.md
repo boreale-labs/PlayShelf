@@ -37,7 +37,7 @@ There is nothing to install yet. The first release will come as `pulka.zip`, to 
 
 ## Features
 
-- **Catalogue**: the server's games, with search, covers and a page per game. A server is found on the network or added by hand, then signed in to with a phone or an invitation code.
+- **Catalogue**: the games of your servers, all together with each game once or server by server, with search, covers and a page per game. A server is found on the network or added by hand, then signed in to with a phone or an invitation code.
 - **Downloads**: a queue that pauses and resumes. NSP, NSZ, XCI and XCZ, installed as they arrive and checked on the way; an install that fails is undone.
 - **Library**: the installed games, the updates and add-ons they lack. Lists exported as CSV, JSON, XLSX or PDF.
 - **Homebrew**: installed to the SD card from the server, from [Bivouac](https://github.com/boreale-labs/Bivouac) or from any source in its [open format](docs/homebrew-sources.md), each file checked against the SHA-256 announced and its known risks shown first; with the build made for the console, Switch 1 or Switch 2.

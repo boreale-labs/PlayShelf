@@ -29,6 +29,12 @@ Who who_has(const std::string& id)
     return Who::First;
 }
 
+std::string_view mode()
+{
+    const char* value = sim_env("PULKA_SIM_SERVERS");
+    return value ? value : "";
+}
+
 std::string kept(const std::string& apps, Who other)
 {
     auto doc = nlohmann::json::parse(apps, nullptr, false);
@@ -43,8 +49,12 @@ std::string kept(const std::string& apps, Who other)
 
 bool there()
 {
-    return sim_env_int("PULKA_SIM_SERVERS", 1, 1, 2) == 2;
+    return mode() == "2" || down() || slow();
 }
+
+bool down() { return mode() == "down"; }
+
+bool slow() { return mode() == "slow"; }
 
 std::string first_apps(const std::string& apps) { return kept(apps, Who::Second); }
 

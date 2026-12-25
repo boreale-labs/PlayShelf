@@ -17,6 +17,16 @@ Pulka never sends the console's serial number to a server, and says nothing of w
 
 **Find on this network** sends a discovery request on the console's network (UDP port 47115) and lists the Lantern servers that answer, to add one with its address filled in.
 
+## Several servers
+
+With two servers or more, the *Catalogue*'s **Server** pill also says what is shown, and Pulka keeps the choice from one run to the next:
+
+- **Every server**: one catalogue for them all. A game that several servers have shows once, with the updates and add-ons of each of them, and each package comes from a server that has it. The panel beside the covers names the servers that have the game and what each one holds, and says when it is the very same file.
+- **By server**: a row of covers for each server, with how many games it has and whether it was reached on this network or over the Internet. **See all**, at the end of a row, shows that server alone.
+- **One server**, by its name: its games only, with its sections, its messages and its services.
+
+A game's name, picture, description and rating come from the first server that has them, and the next ones fill in what it lacks. **Order of the servers**, in *Connections*, changes that order; it does not choose where a game is downloaded from. A server that does not answer holds nothing up: the games of the others are there, and the pill, or its row, says why its own are missing and lets you try again. **Requests** goes to the server you choose, and Pulka first tells you when another of your servers already has the game. No server is told that you have another one, and each only ever receives its own access.
+
 ## Pairing
 
 A server lets a console in once a person has agreed on the server's side:

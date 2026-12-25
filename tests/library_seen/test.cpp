@@ -67,8 +67,22 @@ void test_ids()
 }
 }   // namespace
 
+void test_several()
+{
+    // A game two servers have is new since the first day one of them had it, and not new when one always did
+    SeenBook book;
+    book.note("a", { 1 }, 20261201);
+    book.note("b", { 2 }, 20261201);
+    book.note("a", { 1, 2, 3 }, 20261210);
+    book.note("b", { 2, 3 }, 20261205);
+    CHECK(book.new_since({ "a", "b" }, 3) == 20261205);
+    CHECK(book.new_since({ "a", "b" }, 2) == 0 && book.new_since({ "a" }, 2) == 20261210);
+    CHECK(book.new_since({}, 3) == 0);
+}
+
 int main()
 {
+    test_several();
     test_book();
     test_schema();
     test_days();

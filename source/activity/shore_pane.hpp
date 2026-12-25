@@ -1,7 +1,7 @@
 // GamePane — the game under the focus, at the right of a grid of covers in the
 // "horizon" look (activity/shore_shelf): its banner, who made it and what it is
-// about, what the console has of it, and what one can get of it (Ⓧ) before
-// opening its page (Ⓐ).
+// about, which servers have it when there are several, what the console has of
+// it, and what one can get of it (Ⓧ) before opening its page (Ⓐ).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -36,6 +36,7 @@ class GamePane : public horizon_parts::Glass
     bool stale() const;
 
   private:
+    void show_sources(const Game& game);
     void show_banner(const library_icons::Picture& picture, aurore::ImageScalingType scaling);
 
     shore_parts::Later    rest{ 180 };
@@ -46,6 +47,8 @@ class GamePane : public horizon_parts::Glass
     aurore::Label*        name = nullptr;
     aurore::Label*        about = nullptr;   // who published it, when
     aurore::Label*        intro = nullptr;   // what it is about, once the choice rests on it
+    aurore::Box*          sources = nullptr;   // the servers that have it, a line each
+    int                   lines = 0;           // how many these are
     aurore::Label*        where = nullptr;
     aurore::Label*        offer = nullptr;
     shore_parts::KeyPill* take = nullptr;
