@@ -459,7 +459,7 @@ GameTile* HomebrewPanel::make_tile(size_t at)
     // Under a small cover there is no room for both what is new and where it is from: its pane says it
     const std::string place = this->columns && item.state ? "" : item.place;
     const auto say = [&](const std::string& text, const char* ink) {
-        // Its place is worth more than its level, or the end of both would be cut
+        // Its place is worth more than its grade, or the end of both would be cut
         const bool alone = this->columns && !place.empty();
         tile->set_detail(alone ? place : text + (text.empty() || place.empty() ? "" : " · ") + place);
         tile->set_detail_color(ink);
@@ -477,20 +477,12 @@ GameTile* HomebrewPanel::make_tile(size_t at)
     } else if (item.state == 3) {
         say("pulka/sources/by_hand"_i18n, "cadran/text2");
     } else if (item.row) {
-        const source_words::Word level = source_words::level(item.row->level);
-        say(item.row->ended() ? source_words::upkeep(item.row->upkeep).text : level.text, item.row->ended() ? "cadran/amber" : "cadran/text2");
+        say(item.row->ended() ? source_words::upkeep(item.row->upkeep).text : source_words::grade_short(item.row->grade), item.row->ended() ? "cadran/amber" : "cadran/text2");
     } else {
         say(item.version, "cadran/text3");
     }
-    // A grave risk is seen before the page is opened; an update keeps its own mark
-    if (item.row && item.state != 2 && item.row->risk <= open_source::Risk::Crash) {
-        const source_words::Word risk = source_words::risk(item.row->risk);
-        tile->set_badge(risk.icon, risk.ink);
-        if (item.state == 0) {
-            tile->set_detail(risk.text);
-            tile->set_detail_color(risk.ink);
-        }
-    }
+    // One quiet sign, the same for all; what stands on the console keeps its own mark
+    if (item.row && item.row->deep && item.state != 1 && item.state != 2) tile->set_badge(source_words::deep().icon, "cadran/text3");
     tile->registerClickAction([this, at](aurore::View*) {
         klog::info("homebrew", "A: item {} opened", at);
         this->open_tile(at);

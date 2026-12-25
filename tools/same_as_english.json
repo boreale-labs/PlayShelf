@@ -81,6 +81,7 @@
   "sources/file_name": ["de"],
   "sources/firmware": ["de"],
   "sources/homebrew_count": ["es", "es-419", "it", "nl", "pt", "pt-BR"],
+  "sources/grade/excellent": ["fr", "fr-CA"],
   "sources/source": ["fr", "fr-CA"],
   "tabs/catalogue": ["fr", "fr-CA"],
   "tabs/downloads": ["de", "nl", "pt-BR"],

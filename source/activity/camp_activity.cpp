@@ -20,6 +20,7 @@
 #include "util/klog.hpp"
 #include "util/perf.hpp"
 #include "view/game_parts.hpp"
+#include "view/grade_mark.hpp"
 #include "view/server_card.hpp"
 #include "view/sight.hpp"
 #include "view/source_words.hpp"
@@ -27,7 +28,6 @@
 #include "view/web_picture.hpp"
 
 using namespace aurore::literals;
-using open_source::Risk;
 using open_source::Row;
 using source_flow::Data;
 using source_flow::Standing;
@@ -298,7 +298,6 @@ void CampActivity::came(const std::optional<camp::Asked>& asked)
     this->ids.clear();
     this->chosen.clear();
     for (const Row* row : known) this->ids.push_back(row->id);
-    this->to_read = this->ids;
     this->getContentView()->registerAction("pulka/camp/install_chosen"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
         this->install();
         return true;
@@ -308,7 +307,6 @@ void CampActivity::came(const std::optional<camp::Asked>& asked)
         return true;
     });
     this->show_list();
-    this->read_next();
 }
 
 // ---- What came
@@ -418,22 +416,21 @@ aurore::Box* CampActivity::card(const Row& row, bool to_choose)
     if (row.size) facts += (facts.empty() ? "" : " · ") + library_flow::size_text(row.size);
     if (!row.summary.empty()) facts += (facts.empty() ? "" : " · ") + row.summary;
     words(column, facts, 17, "cadran/text2", 4);
+    aurore::Box* grade = GradeMark::with_words(row.grade, 17);
+    grade->setMarginTop(aurore::dp(8));
+    column->addView(grade);
     auto*      chips = new aurore::Box(aurore::Axis::ROW);
     const auto chip = [chips](const source_words::Word& word) {
         if (!word.text.empty()) chips->addView(game_parts::chip(word.text, word.icon, word.ink, word.tint));
     };
     chips->setMarginTop(aurore::dp(10));
     chip(source_words::standing(source_flow::standing(from, row)));
-    chip(source_words::level(row.level));
+    if (row.deep) chip(source_words::deep());
     if (row.ended()) chip(source_words::upkeep(row.upkeep));
     kit::wrap(chips);
     column->addView(chips);
-    made.risks = new aurore::Box(aurore::Axis::COLUMN);
-    made.risks->setAlignItems(aurore::AlignItems::STRETCH);
-    column->addView(made.risks);
     box->addView(column);
     this->cards[row.id] = made;
-    this->fill_risks(row);
 
     // What is pressed may lay the screen out again: a moment later
     box->registerClickAction([this, to_choose, id = row.id](aurore::View*) {
@@ -450,56 +447,6 @@ aurore::Box* CampActivity::card(const Row& row, bool to_choose)
             return true;
         });
     return box;
-}
-
-// Each risk its sheet has, the gravest first; what its line in the list says while the sheet comes.
-void CampActivity::fill_risks(const Row& row)
-{
-    const auto at = this->cards.find(row.id);
-    if (at == this->cards.end()) return;
-    aurore::Box* box = at->second.risks;
-    box->clearViews(true);
-    const auto line = [box](Risk kind, const std::string& what) {
-        const source_words::Word word = source_words::risk(kind);
-        auto*                    one = new aurore::Box(aurore::Axis::ROW);
-        one->setAlignItems(aurore::AlignItems::FLEX_START);
-        one->setMarginTop(aurore::dp(6));
-        CadranIcon* mark = kit::icon(word.icon, 19, word.ink);
-        mark->setMarginRight(aurore::dp(10));
-        mark->setMarginTop(aurore::dp(3));
-        mark->setShrink(0);
-        one->addView(mark);
-        aurore::Label* said = kit::label(what.empty() ? word.text : word.text + " · " + what, 17, word.ink);
-        said->setGrow(1);
-        said->setWidth(0);
-        one->addView(said);
-        box->addView(one);
-    };
-    const auto sheet = this->sheets.find(row.id);
-    if (sheet == this->sheets.end()) {
-        if (row.risk != Risk::Unread) line(row.risk, "");
-        return;
-    }
-    if (!sheet->second) return line(row.risk, "");   // not read: the line of the list is all there is
-    if (!sheet->second->risks || sheet->second->risks->empty()) return line(sheet->second->gravest(), "");
-    for (const open_source::RiskNote& risk : *sheet->second->risks) line(risk.kind, risk.what);
-}
-
-// Their sheets, one after the other: their risks in full, and what an install reads then.
-void CampActivity::read_next()
-{
-    const Data from = bivouac();
-    if (this->reading || this->to_read.empty() || !from) return;
-    this->reading = true;
-    const std::string id = this->to_read.front();
-    this->to_read.erase(this->to_read.begin());
-    source_flow::sheet(from, id, ui::guarded(this->alive, [this, id](std::optional<open_source::Sheet> sheet, const std::string& why) {
-        this->reading = false;
-        if (!sheet) klog::warn("camp", "{}: its sheet is not read: {}", id, why);
-        this->sheets[id] = std::move(sheet);
-        if (const Row* row = this->row_of(id)) this->fill_risks(*row);
-        this->read_next();
-    }));
 }
 
 void CampActivity::choose(const std::string& id)

@@ -15,7 +15,9 @@
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
+#include "view/care_line.hpp"
 #include "view/game_parts.hpp"
+#include "view/grade_mark.hpp"
 #include "view/web_picture.hpp"
 
 using namespace aurore::literals;
@@ -202,6 +204,7 @@ void ShoreHomebrew::add_pane()
 {
     scene_::Canvas& canvas = this->screen->canvas();
     if (this->pane) canvas.removeView(this->pane);
+    this->care_row = nullptr;
     this->pane = new horizon_parts::Glass(aurore::Axis::COLUMN);
     this->pane->setAlignItems(aurore::AlignItems::STRETCH);
     this->pane->setPadding(aurore::dp(22), aurore::dp(26), aurore::dp(22), aurore::dp(26));
@@ -217,32 +220,18 @@ void ShoreHomebrew::add_pane()
     }
     const open_source::File* file = this->sheet->file_of(source_flow::console());
     const std::string        system = file ? source_words::firmware(file->firmware_min, file->firmware_max) : "";
-    const auto&              risks = this->sheet->risks;
-    int                      points = 0;
-    if (risks && !risks->empty()) {
-        // The gravest whole, the others by their name: they are on its page, and said again before it is installed
-        const open_source::RiskNote& worst = risks->front();
-        const bool                   alone = risks->size() == 1 && this->sheet->needed.empty() && system.empty();
-        this->point(source_words::risk(worst.kind), worst.what, alone ? 5 : 3);
-        if (!worst.protect.empty()) this->point({ "pulka/sources/safe"_i18n, "shield", "cadran/teal", "cadran/teal_soft" }, worst.protect, alone ? 4 : 3);
-        points = worst.protect.empty() ? 1 : 2;
-        if (risks->size() > 1) {
-            std::string names;
-            for (size_t i = 1; i < risks->size(); i++) {
-                const std::string one = source_words::risk((*risks)[i].kind).text;
-                if (names.find(one) == std::string::npos) names += (names.empty() ? "" : ", ") + one;
-            }
-            const Word next = source_words::risk((*risks)[1].kind);
-            this->point({ names, next.icon, next.ink, next.tint }, "", 0);
-            points++;
-        }
+    const std::vector<source_words::Care> care = source_words::care(*this->sheet);
+    if (care.empty()) {
+        const source_words::Care none = source_words::no_care(*this->sheet);
+        this->point({ none.text }, none.more, 3);
     } else {
-        this->point(source_words::risk(this->sheet->gravest()), risks ? "pulka/sources/risk/none_text"_i18n : "pulka/sources/unread_long"_i18n, 3);
-        points = 1;
+        // One line, whatever there is to know: it opens on the whole
+        this->care_row = care_line::row(this->row.name, care, system.empty() && this->sheet->needed.empty() ? 4 : 3);
+        this->care_row->setMarginTop(aurore::dp(16));
+        this->pane->addView(this->care_row);
     }
-    if (!system.empty() && points < 3) this->point({ "pulka/sources/firmware"_i18n, "alert", "cadran/amber", "cadran/amber_surf" }, system, 2), points++;
-    if (file && file->status == open_source::Status::MayCrash && points < 3) this->point(source_words::status(file->status), "", 0), points++;
-    if (points >= 4 || (!this->needs.get.size() && !this->needs.by_hand.size())) return;
+    if (!system.empty()) this->point({ "pulka/sources/firmware"_i18n, "alert", "cadran/amber", "cadran/amber_surf" }, system, 2);
+    if (this->needs.get.empty() && this->needs.by_hand.empty()) return;
     std::string names;
     for (const source_flow::Needed& one : this->needs.get) names += (names.empty() ? "" : ", ") + one.row.name;
     if (!names.empty() && this->needs.by_hand.empty()) return this->point({ "pulka/sources/comes_with"_i18n, "download", "cadran/text", "cadran/surf2" }, names, 2);
@@ -299,6 +288,12 @@ void ShoreHomebrew::add_buttons()
     this->buttons->add(more);
     this->buttons->may_go(icons);
     this->buttons->setLastFocusedView(first);
+    if (!this->care_row) return;
+    // The pane is over the buttons, at their right
+    for (aurore::View* button : this->buttons->getChildren()) button->setCustomNavigationRoute(aurore::FocusDirection::UP, this->care_row);
+    more->setCustomNavigationRoute(aurore::FocusDirection::RIGHT, this->care_row);
+    this->care_row->setCustomNavigationRoute(aurore::FocusDirection::DOWN, first);
+    this->care_row->setCustomNavigationRoute(aurore::FocusDirection::LEFT, first);
 }
 
 void ShoreHomebrew::open_more()
@@ -320,7 +315,28 @@ void ShoreHomebrew::open_more()
     safe_sheet::open(this->row.name, choices, this->from->source.name + " · " + open_source::host_of(this->from->address));
 }
 
-// Under the shore: its level, how its file stands, whose it is, when.
+// Its grade: the word, then the crests and how many of five.
+aurore::Box* ShoreHomebrew::grade_fact()
+{
+    auto* fact = new aurore::Box(aurore::Axis::COLUMN);
+    fact->setAlignItems(aurore::AlignItems::FLEX_START);
+    fact->setShrink(0);
+    const int grade = this->row.grade;
+    fact->addView(scene_::words(source_words::grade(grade), 25, "cadran/text", true));
+    auto* under = new aurore::Box(aurore::Axis::ROW);
+    under->setAlignItems(aurore::AlignItems::CENTER);
+    under->setMarginTop(aurore::dp(5));
+    under->addView(new GradeMark(grade, 17));
+    if (grade) {
+        aurore::Label* of = scene_::words(aurore::getStr("pulka/sources/grade_of", grade), 17, "cadran/text2");
+        of->setMarginLeft(aurore::dp(10));
+        under->addView(of);
+    }
+    fact->addView(under);
+    return fact;
+}
+
+// Under the shore: its grade, how its file stands, whose it is, when.
 void ShoreHomebrew::show_facts()
 {
     this->facts->clearViews();
@@ -338,9 +354,7 @@ void ShoreHomebrew::show_facts()
     };
     const Standing           standing = source_flow::standing(this->from, this->row);
     const open_source::File* file = this->sheet ? this->sheet->file_of(source_flow::console()) : nullptr;
-    Word                     level = source_words::level(this->row.level);
-    level.ink = "cadran/text";
-    add(level, "pulka/sources/level_of"_i18n);
+    this->facts->addView(this->grade_fact());
     if (standing != Standing::New) add(source_words::standing(standing), "pulka/sources/on_console"_i18n);
     else add(source_words::status(file ? file->status : this->row.status), "pulka/sources/read_not_tried"_i18n);
     if (this->row.ended()) add(source_words::upkeep(this->row.upkeep), "pulka/sources/upkeep_of"_i18n);

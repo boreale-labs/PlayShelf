@@ -1,4 +1,4 @@
-<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
+<!-- translated from docs/homebrew-sources.md, sha256 4d01820edb50 -->
 # Homebrewbronnen
 
 Een bron is een lijst met homebrew die iemand op een website publiceert. Pulka leest [Bivouac](https://bivouac.boreale.dev/) vanaf de eerste start: de index van het Boréale-project, die elk bestand in de lijst opent en zegt wat erin zit. Je kunt andere bronnen in hetzelfde formaat toevoegen. Er is geen bibliotheekserver voor nodig.
@@ -7,19 +7,21 @@ Een bron is een lijst met homebrew die iemand op een website publiceert. Pulka l
 
 Kies **Homebrew** in de **Catalogus** en de **Bibliotheek**. De homebrew van je servers en van je bronnen staat naast elkaar; de eerste knop houdt er maar één over, de volgende een categorie. De naam van de bron staat bij elke homebrew die niet van Bivouac komt. Dezelfde homebrew in twee bronnen heeft twee regels: het zijn twee bestanden.
 
-De volgorde is het kwaliteitsniveau, het beste eerst: Top, Kam, Pad, Dal. **Sorteren en filteren** heeft de andere.
+De volgorde is het cijfer, het beste eerst. **Sorteren en filteren** heeft de andere.
 
 ## Voor je installeert
 
-Homebrew kan alles doen op de console. De pagina noemt eerst de bekende risico's, het ernstigste bovenaan, elk met hoe je je beschermt. Voor de installatie worden ze nog eens genoemd.
+Homebrew kan alles doen op de console. De pagina geeft een **cijfer van één tot vijf**, op basis van feiten die de bron heeft nagegaan, en zegt in één regel wat je vóór het installeren moet weten: open de regel voor de rest.
 
 | Wat er staat | Wat het betekent |
 |---|---|
-| Brickrisico | Het kan voorkomen dat de console start. Pulka vraagt het een tweede keer, door een knop ingedrukt te houden. |
-| Veiligheidsrisico | Het opent de console of haar gegevens voor anderen. |
-| Crashrisico | Het kan vastlopen of stoppen, of is gemaakt voor een andere systeemversie. |
+| Werkt in op het systeem | Het werkt in op het starten van de console, haar systeemsoftware, haar hardware of haar systeembestanden. Het teken is voor alle homebrew hetzelfde: het komt van wat de homebrew doet, nooit van wat de maker toegeeft. |
+| Wat de maker documenteert | Informatie, met hoe je je beschermt. Het kost de homebrew niets: geen cijfer en geen plaats. |
+| Nog niet beoordeeld | Er ontbreekt een antwoord voor een cijfer. Dat zegt niets ten nadele van de homebrew. |
 | Risico's niet bekeken | Niemand heeft gekeken. Dat is geen slecht teken en geen belofte. |
 | Geen bekend risico | Iemand heeft gezocht en niets gevonden. Dat is geen belofte. |
+
+Als een fout de console kan blokkeren of beschadigen, vraagt Pulka het één keer, door de knop ingedrukt te houden.
 
 ## Installeren en bijwerken
 
@@ -36,7 +38,7 @@ Het bestand komt van de pagina van de maker. Pulka vergelijkt de grootte en de S
 "Mijn bivak" is de lijst met homebrew die je op de site van Bivouac bewaart. In het menu van de homebrew geeft **Mijn Bivouac-bivak** die in beide richtingen door met een QR-code.
 
 - **Naar de telefoon sturen**: de code bevat de homebrew die hier geïnstalleerd is en die Bivouac kent. Scan hem, en Bivouac opent ze op de telefoon. Vanaf zo'n negentig homebrew bevat de code alleen de eerste, en het scherm zegt dat.
-- **Van de telefoon ontvangen**: scan de code en bevestig op de telefoon. Die moet op hetzelfde lokale netwerk zitten. De console toont dan wat er is aangekomen, met de risico's van elk. Niets is aangevinkt: jij kiest, daarna volgen dezelfde vragen als bij elke installatie; een brickrisico wordt twee keer bevestigd.
+- **Van de telefoon ontvangen**: scan de code en bevestig op de telefoon. Die moet op hetzelfde lokale netwerk zitten. De console toont dan wat er is aangekomen, met het cijfer van elk. Niets is aangevinkt: jij kiest, daarna volgen dezelfde vragen als bij elke installatie.
 
 Om te ontvangen luistert Pulka alleen op het lokale netwerk zolang dat scherm open is, hooguit vijf minuten, voor één bivak en met een code die elke keer willekeurig is. Het neemt er alleen een lijst met namen uit. Die verbinding is niet versleuteld: iemand op hetzelfde netwerk zou die namen kunnen lezen.
 

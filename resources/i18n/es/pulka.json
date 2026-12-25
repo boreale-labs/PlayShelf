@@ -53,7 +53,7 @@
             "best_rated": "Mejor valorados por los jugadores",
             "shelves": "Por género, en estantes",
             "section": "En el orden de la sección",
-            "best_level": "Nivel más alto"
+            "best_level": "Los mejor valorados"
         },
         "section": "Sección",
         "section_all": "Todas las secciones",
@@ -1331,7 +1331,7 @@
             "limits": "Bivouac no comprueba nada de las demás fuentes. Aun así, cada archivo se compara con la huella que da su fuente."
         },
         "bivouac": {
-            "what": "El índice de homebrew del proyecto Boréale. Abre cada archivo y dice qué ha encontrado, los riesgos conocidos y un nivel de calidad.",
+            "what": "El índice de homebrew del proyecto Boréale. Abre cada archivo, dice qué ha encontrado y qué conviene saber antes de instalarlo, y le pone una nota sobre cinco.",
             "limits": "Los archivos se leen, no se prueban en una consola, y vienen de sus autores. Bivouac se puede desactivar, no eliminar."
         }
     },
@@ -1363,12 +1363,12 @@
         "expired_text": "No ha llegado ningún campamento. Pide un código nuevo para volver a intentarlo.",
         "new_code": "Código nuevo",
         "page_title": "Campamento recibido",
-        "page_text": "Sigue en la consola: muestra cada homebrew con sus riesgos, y allí eliges qué instalar.",
+        "page_text": "Sigue en la consola: muestra cada homebrew, y allí eliges qué instalar.",
         "page_none": "Este campamento no tiene nada para esta consola.",
         "nothing": "Nada para esta consola",
         "received_one": "Un homebrew recibido",
         "received": "{} homebrew recibidos",
-        "received_text": "Marca los que quieras instalar: sus riesgos están escritos debajo de cada uno.",
+        "received_text": "Marca los que quieras instalar. Lo que conviene saber se dice antes de escribir nada.",
         "nothing_left": "Ya no queda nada por instalar.",
         "unknown_one": "Se ha dejado fuera un nombre que Bivouac no tiene para esta consola.",
         "unknown": "Se han dejado fuera {} nombres que Bivouac no tiene para esta consola.",
@@ -1425,10 +1425,8 @@
         "reading_sheets": "Leyendo sus fichas…",
         "sheets_unread": "No se han podido leer sus fichas",
         "before": "Antes de instalar",
-        "safe": "Para protegerte",
         "protect": "Para protegerte: {}",
         "more_risks": "{} más en su ficha",
-        "brick_sure": "{} puede impedir que la consola arranque. ¿Instalarlo de todos modos?",
         "ask_install": "¿Instalar {}?",
         "ask_update": "¿Actualizar {}?",
         "ask_updates": "¿Instalar {} actualizaciones?",
@@ -1458,24 +1456,34 @@
         "gone": "Ya no está en su fuente",
         "gone_text": "Su fuente ya no lo tiene o está desactivada. Se queda en la tarjeta SD, sin actualizaciones.",
         "remove_ask": "¿Eliminar {} de la tarjeta SD?",
-        "level_of": "nivel de calidad",
-        "level": {
-            "unrated": "Sin valorar",
-            "summit": "Cumbre",
-            "ridge": "Cresta",
-            "trail": "Sendero",
-            "valley": "Valle"
+        "grade": {
+            "none": "Aún sin nota",
+            "basic": "Básico",
+            "fair": "Correcto",
+            "good": "Bueno",
+            "very_good": "Muy bueno",
+            "excellent": "Excelente"
+        },
+        "grade_of": "{} de 5",
+        "care": {
+            "mark": "Actúa sobre el sistema",
+            "start": "Actúa sobre el arranque del dispositivo: un error puede bloquearlo",
+            "start_text": "Actúa sobre cómo arranca o se protege el dispositivo. Un error puede impedir que arranque, y su fabricante puede vetarlo de sus servicios en línea. Haz primero una copia del almacenamiento del dispositivo y sigue paso a paso la guía del proyecto.",
+            "firmware": "Maneja software del sistema: el equivocado puede bloquear la consola",
+            "firmware_text": "Puede descargarlo o abrirlo. Ese software es del fabricante de la consola, e instalar uno equivocado puede impedir que arranque.",
+            "hardware": "Ajusta la velocidad del hardware: en exceso puede dañarlo",
+            "hardware_text": "Cambia la velocidad del procesador, de la memoria o del ventilador. Ve paso a paso, y vuelve atrás si el dispositivo se calienta o se congela.",
+            "system": "Puede abrir los archivos del sistema: úsalo con cuidado",
+            "system_text": "Un error ahí puede impedir que el dispositivo arranque. Cambia solo lo que conoces, y antes haz copia de lo que puedas.",
+            "open": "Responde en tu red sin contraseña",
+            "open_text": "Mientras funciona, cualquiera en tu red puede usarlo. Quédate en una red de confianza, y nunca abras su puerto a internet."
         },
         "on_console": "en esta consola",
         "read_not_tried": "leído en el archivo, no probado",
         "risk": {
-            "other": "Riesgo",
             "none": "Ningún riesgo conocido",
             "none_text": "Alguien ha buscado y no ha encontrado ninguno. No es una promesa.",
-            "unread": "Riesgos sin revisar",
-            "brick": "Riesgo de brick",
-            "security": "Riesgo de seguridad",
-            "crash": "Riesgo de bloqueo"
+            "unread": "Riesgos sin revisar"
         },
         "unread_long": "Nadie ha mirado aún sus riesgos. No es ni una mala señal ni una promesa.",
         "upkeep": {
@@ -1532,7 +1540,6 @@
         "page_code": "Código fuente",
         "page_release": "Abrir la página de la versión",
         "page_docs": "Leer su manual",
-        "code": "Código fuente",
-        "risks_first": "Los riesgos, primero"
+        "code": "Código fuente"
     }
 }

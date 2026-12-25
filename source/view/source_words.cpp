@@ -12,35 +12,65 @@
 #include "view/game_parts.hpp"
 
 using namespace aurore::literals;
-using open_source::Level;
 using open_source::Risk;
+using open_source::Sheet;
 using open_source::Status;
 using open_source::Upkeep;
 
 namespace source_words
 {
 
-Word level(Level level)
+std::string grade(int grade)
 {
-    switch (level) {
-    case Level::Summit: return { "pulka/sources/level/summit"_i18n, "flag", "cadran/teal", "cadran/teal_soft" };
-    case Level::Ridge: return { "pulka/sources/level/ridge"_i18n, "flag", "cadran/teal", "cadran/teal_soft" };
-    case Level::Trail: return { "pulka/sources/level/trail"_i18n, "flag" };
-    case Level::Valley: return { "pulka/sources/level/valley"_i18n, "flag" };
-    default: return { "pulka/sources/level/unrated"_i18n, "flag", "cadran/text3" };
-    }
+    static constexpr std::array<const char*, open_source::BEST + 1> WORDS = { "none", "basic", "fair", "good", "very_good", "excellent" };
+    return aurore::getStr(std::string("pulka/sources/grade/") + WORDS[(size_t)std::clamp(grade, 0, open_source::BEST)]);
 }
 
-Word risk(Risk risk)
+std::string grade_short(int grade)
 {
-    switch (risk) {
-    case Risk::Brick: return { "pulka/sources/risk/brick"_i18n, "alert", "cadran/coral", "cadran/coral_soft" };
-    case Risk::Security: return { "pulka/sources/risk/security"_i18n, "shield", "cadran/coral", "cadran/coral_soft" };
-    case Risk::Crash: return { "pulka/sources/risk/crash"_i18n, "alert", "cadran/amber", "cadran/amber_surf" };
-    case Risk::Other: return { "pulka/sources/risk/other"_i18n, "alert", "cadran/amber", "cadran/amber_surf" };
-    case Risk::None: return { "pulka/sources/risk/none"_i18n, "check", "cadran/teal", "cadran/teal_soft" };
-    default: return { "pulka/sources/risk/unread"_i18n, "eye" };
+    return grade > 0 ? std::to_string(grade) + "/" + std::to_string(open_source::BEST) + " · " + source_words::grade(grade) : source_words::grade(0);
+}
+
+Word deep()
+{
+    return { "pulka/sources/care/mark"_i18n, "chip" };
+}
+
+std::vector<Care> care(const Sheet& sheet)
+{
+    std::vector<Care> out;
+    const auto        say = [](std::string& all, const std::string& text) { all += (all.empty() || text.empty() ? "" : "\n") + text; };
+    const auto        safe = [](const open_source::RiskNote& risk) { return risk.protect.empty() ? std::string() : aurore::getStr("pulka/sources/protect", risk.protect); };
+    std::vector<open_source::RiskNote> notes = sheet.risks.value_or(std::vector<open_source::RiskNote>{});
+    std::erase_if(notes, &open_source::RiskNote::read);
+    if (sheet.deep && !sheet.deep->empty()) {
+        // The gravest names the line. What its author says of the same thing goes with it
+        Care what;
+        what.holds = sheet.holds();
+        for (const open_source::Deep one : *sheet.deep) {
+            const bool        known = one != open_source::Deep::Other;   // a sign of a later source is said by the mark alone
+            const std::string key = std::string("pulka/sources/care/") + (known ? open_source::word(one) : "mark");
+            if (what.text.empty()) what.text = aurore::getStr(key);
+            if (known) say(what.more, aurore::getStr(key + "_text"));
+        }
+        for (const open_source::RiskNote& risk : notes)
+            if (risk.kind == Risk::Brick) say(what.more, risk.what + (risk.protect.empty() ? "" : "\n" + safe(risk)));
+        std::erase_if(notes, [](const open_source::RiskNote& risk) { return risk.kind == Risk::Brick; });
+        out.push_back(std::move(what));
     }
+    for (const open_source::RiskNote& risk : notes) out.push_back({ risk.what, safe(risk), risk.kind == Risk::Brick && sheet.holds() });
+    // The same for all: read in its code, whether or not its author speaks of it
+    if (sheet.open_door && !std::ranges::contains(notes, Risk::Security, &open_source::RiskNote::kind))
+        out.push_back({ "pulka/sources/care/open"_i18n, "pulka/sources/care/open_text"_i18n });
+    const open_source::File* file = sheet.file_of(source_flow::console());
+    if (file && file->status == Status::MayCrash) out.push_back({ "pulka/sources/status/crash"_i18n, "pulka/sources/status/crash_long"_i18n });
+    return out;
+}
+
+Care no_care(const Sheet& sheet)
+{
+    if (sheet.risks) return { "pulka/sources/risk/none"_i18n, "pulka/sources/risk/none_text"_i18n };
+    return { "pulka/sources/risk/unread"_i18n, "pulka/sources/unread_long"_i18n };
 }
 
 Word upkeep(Upkeep upkeep)

@@ -6,19 +6,21 @@ A source is a list of homebrew that somebody publishes on a website. Pulka reads
 
 In the **Catalogue** and the **Library**, choose **Homebrew**. The homebrew of your servers and of your sources is side by side; the first pill keeps one of them only, the next one a category. The name of its source is written on each homebrew that does not come from Bivouac. The same homebrew in two sources has two lines: they are two files.
 
-The order is the quality level, best first: Summit, Ridge, Trail, Valley. **Sort and filter** has the others.
+The order is the grade, best first. **Sort and filter** has the others.
 
 ## Before you install
 
-A homebrew can do anything on the console. Its page says the known risks first, the gravest on top, each with how to protect yourself. They are said again before the install.
+A homebrew can do anything on the console. Its page gives it a **grade out of five**, from facts its source has checked, and says in one line what to know before you install it: open the line for the rest.
 
 | What is said | What it means |
 |---|---|
-| Brick risk | It can keep the console from starting. Pulka asks a second time, by holding a button. |
-| Security risk | It opens the console or its data to others. |
-| Crash risk | It can freeze or stop, or was made for another system version. |
+| Acts on the system | It works on how the console starts, its system software, its hardware or its system files. The sign is the same for every homebrew: it comes from what it does, never from what its author admits. |
+| What its author documents | Information, with how to protect yourself. It takes nothing from the homebrew: neither its grade nor its place. |
+| Not rated yet | An answer is missing for a grade. That is nothing against the homebrew. |
 | Risks not checked | Nobody has looked. It is neither a bad sign nor a promise. |
 | No known risk | Somebody looked and found none. That is not a promise. |
+
+When a mistake could block the console or damage it, Pulka asks once, by holding the button.
 
 ## Install and update
 
@@ -35,7 +37,7 @@ The file comes from its author's own page. Pulka checks its size and its SHA-256
 "My camp" is the list of homebrew you keep on Bivouac's site. In the menu of the homebrew, **My Bivouac camp** passes it both ways by QR code.
 
 - **Send to the phone**: the code holds the homebrew installed here that Bivouac lists. Scan it, and Bivouac opens them on the phone. Past some ninety homebrew, the code holds the first ones and the screen says so.
-- **Receive from the phone**: scan the code, then confirm on the phone. The phone must be on the same local network. The console then shows what came with the risks of each. Nothing is ticked: you choose, then the same questions as for any install follow, a brick risk being confirmed twice.
+- **Receive from the phone**: scan the code, then confirm on the phone. The phone must be on the same local network. The console then shows what came, with the grade of each. Nothing is ticked: you choose, then the same questions as for any install follow.
 
 To receive, Pulka listens on the local network only while that screen is open, five minutes at most, for one camp, with a random code drawn each time. It takes a list of names from it and nothing else. That connection is not encrypted: somebody on the same network could read those names.
 

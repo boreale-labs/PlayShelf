@@ -4,7 +4,7 @@
 // To the phone: a QR code of what is installed here and that Bivouac lists.
 // From the phone: a QR code that says where this console waits, for a few
 // minutes and one camp (homebrew/camp_server, stopped with this screen); then
-// what came, each with its risks as its sheet has them. That list is only a
+// what came, each with its grade and the sign of what acts on the system. That list is only a
 // list: nothing is ticked, and what is ticked here goes through the same
 // questions as an install from its page (action/source_install).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -45,7 +45,6 @@ class CampActivity : public aurore::Activity
     {
         aurore::View* off = nullptr;
         aurore::View* on = nullptr;
-        aurore::Box*  risks = nullptr;
     };
 
     static void open(Way way);
@@ -58,8 +57,6 @@ class CampActivity : public aurore::Activity
     void show_list();
     void add_group(const std::string& title, const std::string& note, const std::vector<const open_source::Row*>& rows, bool to_choose);
     aurore::Box* card(const open_source::Row& row, bool to_choose);
-    void         fill_risks(const open_source::Row& row);
-    void         read_next();
     void         choose(const std::string& id);
     void         choose_all();
     void         install();
@@ -80,9 +77,6 @@ class CampActivity : public aurore::Activity
     std::vector<std::string>                            ids;                  // what came that Bivouac has, by name
     size_t                                              unknown = 0;
     std::set<std::string>                               chosen;
-    std::map<std::string, std::optional<open_source::Sheet>> sheets;          // nullopt: not read, tried once
-    std::vector<std::string>                            to_read;
-    bool                                                reading = false;
     std::map<std::string, Card>                         cards;
     aurore::Box*                                        go = nullptr;
     int                                                 listener = 0;

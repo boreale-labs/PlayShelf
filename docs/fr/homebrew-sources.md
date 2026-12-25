@@ -1,4 +1,4 @@
-<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
+<!-- translated from docs/homebrew-sources.md, sha256 4d01820edb50 -->
 # Sources de homebrews
 
 Une source est une liste de homebrews que quelqu'un publie sur un site. Pulka lit [Bivouac](https://bivouac.boreale.dev/) dès le premier démarrage : l'index du projet Boréale, qui ouvre chaque fichier listé et dit ce qu'il y a trouvé. Vous pouvez ajouter d'autres sources au même format. Elles n'ont besoin d'aucun serveur de bibliothèque.
@@ -7,19 +7,21 @@ Une source est une liste de homebrews que quelqu'un publie sur un site. Pulka li
 
 Dans le **Catalogue** et la **Bibliothèque**, choisissez **Homebrews**. Ceux de vos serveurs et de vos sources sont côte à côte ; la première pastille n'en garde qu'un, la suivante une catégorie. Le nom de la source est écrit sur chaque homebrew qui ne vient pas de Bivouac. Le même homebrew dans deux sources a deux lignes : ce sont deux fichiers.
 
-L'ordre est le niveau de qualité, le meilleur d'abord : Sommet, Crête, Sentier, Vallée. **Trier et filtrer** a les autres.
+L'ordre est la note, la meilleure d'abord. **Trier et filtrer** a les autres.
 
 ## Avant d'installer
 
-Un homebrew peut tout faire sur la console. Sa fiche dit d'abord les risques connus, le plus grave en haut, chacun avec la façon de s'en protéger. Ils sont redits avant l'installation.
+Un homebrew peut tout faire sur la console. Sa fiche lui donne une **note sur cinq**, d'après des faits vérifiés par sa source, et dit en une ligne ce qu'il faut savoir avant de l'installer : ouvrez la ligne pour le reste.
 
 | Ce qui est dit | Ce que cela veut dire |
 |---|---|
-| Risque de brick | Il peut empêcher la console de démarrer. Pulka demande une seconde fois, en maintenant un bouton. |
-| Risque de sécurité | Il ouvre la console ou ses données à d'autres. |
-| Risque de plantage | Il peut se figer ou s'arrêter, ou a été fait pour une autre version du système. |
+| Agit sur le système | Il agit sur le démarrage de la console, son logiciel système, son matériel ou ses fichiers système. Le signe est le même pour tous : il vient de ce que fait le homebrew, jamais de ce que son auteur avoue. |
+| Ce que son auteur documente | Une information, avec la façon de se protéger. Elle n'enlève rien au homebrew : ni sa note, ni sa place. |
+| Pas encore noté | Il manque une réponse pour donner une note. Ce n'est rien contre ce homebrew. |
 | Risques pas regardés | Personne n'a regardé. Ce n'est ni mauvais signe, ni une promesse. |
 | Aucun risque connu | Quelqu'un a cherché et n'en a pas trouvé. Ce n'est pas une promesse. |
+
+Quand une erreur peut bloquer la console ou l'abîmer, Pulka demande une seule fois, en maintenant le bouton.
 
 ## Installer et mettre à jour
 
@@ -36,7 +38,7 @@ Le fichier vient de la page de son auteur. Pulka compare sa taille et son SHA-25
 « Mon camp » est la liste des homebrews que vous gardez sur le site de Bivouac. Dans le menu des homebrews, **Mon camp Bivouac** le fait passer dans les deux sens par QR code.
 
 - **Envoyer vers le téléphone** : le code contient les homebrews installés ici que Bivouac connaît. Scannez-le, et Bivouac les ouvre sur le téléphone. Au-delà d'environ quatre-vingt-dix homebrews, le code contient les premiers et l'écran le dit.
-- **Recevoir du téléphone** : scannez le code, puis confirmez sur le téléphone. Il doit être sur le même réseau local. La console montre alors ce qui est arrivé, avec les risques de chacun. Rien n'est coché : vous choisissez, puis viennent les mêmes questions que pour toute installation, un risque de brick étant confirmé deux fois.
+- **Recevoir du téléphone** : scannez le code, puis confirmez sur le téléphone. Il doit être sur le même réseau local. La console montre alors ce qui est arrivé, avec la note de chacun. Rien n'est coché : vous choisissez, puis viennent les mêmes questions que pour toute installation.
 
 Pour recevoir, Pulka n'écoute sur le réseau local que tant que cet écran est ouvert, cinq minutes au plus, pour un seul camp, avec un code tiré au hasard à chaque fois. Il n'en prend qu'une liste de noms. Cette connexion n'est pas chiffrée : quelqu'un du même réseau pourrait lire ces noms.
 

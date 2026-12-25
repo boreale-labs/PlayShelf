@@ -102,11 +102,11 @@ PULKA_SIM_CUT), in the Horizon look: the second one's games shown meanwhile, the
 
 The "sources" scenario is on the homebrew of the Catalogue, in the Horizon look: a second source added by its address, asked first and
 said not to be checked; one homebrew installed from each, their files those the source announced, asked first when it writes where
-the console starts from, when nobody looked at its risks or twice when it can brick; one removed.
+the console starts from, and once, by holding, when it may block the console; one removed.
 
 The "camp" scenario passes a camp of Bivouac between the console and a phone, in the Horizon look (PULKA_SIM_CAMP: a port and
 a code always the same, which this script sends a camp to as a phone's browser would): the code of what is installed; a wrong
-code refused, then the camp that is sent, its names nobody knows left out, nothing ticked; two installed, the one that can brick
+code refused, then the camp that is sent, its names nobody knows left out, nothing ticked; two installed, the one that may block the console
 asked about twice.
 
 The "server_down" scenario has a server that never answers, in the Horizon look: a game of the console still has its page and
@@ -1412,17 +1412,28 @@ if SOURCES:
     key("Return")
     key("Escape")
     time.sleep(1)
-    key("Down")                  # Night Shift: it can brick
+    key("Left", 3)
+    key("Down")                  # under Card Keeper, Night Shift: it may block the console
+    time.sleep(1)
+    shot("07_acts_on_the_system")
     key("Return")
     time.sleep(1)
-    shot("07_brick")
+    shot("08_what_to_know")
+    key("Up")                    # the line that opens on the rest
     key("Return")
-    asked("Install anyway", "08_brick_asked")
+    time.sleep(1)
+    shot("09_the_rest")
+    key("Return")                # read
+    key("Down")
+    key("Return")
     time.sleep(1.5)
-    shot("09_brick_asked_again")
-    if focused() != "Cancel":
-        fail(f"what can brick is not asked about twice (the focus on {focused()!r})")
-    key("Return")
+    shot("10_asked_by_holding")
+    go_to("Install", "Right", 3)
+    key("Return")                # pressed, not held
+    time.sleep(1)
+    if focused() != "Install" or (BIVOUAC, "night-shift") in installed():
+        fail(f"what may block the console is not asked by holding (the focus on {focused()!r})")
+    key("Escape")
     time.sleep(1)
     if (BIVOUAC, "night-shift") in installed():
         fail("Night Shift was installed after a Cancel")
@@ -1438,21 +1449,21 @@ if SOURCES:
     key("Return")
     time.sleep(1)
     key("Return")
-    asked("Install anyway", "10_nobody_looked")
+    asked("Install", "11_nobody_looked")
     lamp = as_announced(MAKERS, "paper-lamp")
     time.sleep(1.5)
     key("Return")
     time.sleep(0.5)
     key("r")                     # its whole page
     time.sleep(1)
-    shot("11_whole_page")
+    shot("12_whole_page")
     go_to("Remove", "Down", 30)
     key("Return")
-    asked("Remove", "12_removal")
+    asked("Remove", "13_removal")
     time.sleep(1.5)
     if (MAKERS, "paper-lamp") in installed() or any(os.path.exists(on_card(f)) for f in lamp["files"]):
         fail("Paper Lamp is still there once removed")
-    shot("13_removed")
+    shot("14_removed")
     finish()
 
 
@@ -1528,7 +1539,7 @@ if CAMP:
     shot("07_none_ticked")
     key("Return")                # it says so
     time.sleep(0.5)
-    key("Down")                  # from Card Keeper to Night Shift: it can brick
+    key("Down")                  # from Card Keeper to Night Shift: it may block the console
     key("Return")
     key("Down")                  # Tide Clock, which needs Ribbon Menu
     key("Return")
@@ -1541,21 +1552,20 @@ if CAMP:
     go_to("Install everything", "Up", 3)
     key("Return")
     time.sleep(1.5)
-    shot("10_brick_asked_again")
+    shot("10_asked_by_holding")
     if focused() != "Cancel" or installed() != before:
-        fail(f"what can brick is not asked about twice (the focus on {focused()!r})")
-    go_to("Install anyway", "Right", 3)
+        fail(f"what may block the console is not asked by holding (the focus on {focused()!r})")
+    go_to("Install", "Right", 3)
     key("Return", hold=2.6)      # held
-    asked("Install anyway", "11_starts_with_it")
-    come("night-shift")
-    asked("Install anyway", "12_the_next_one")   # Ribbon Menu, which Tide Clock needs
+    come("night-shift")          # held: where it writes is not asked a second time
+    asked("Install anyway", "11_the_next_one")   # Ribbon Menu, which Tide Clock needs
     for name in ("ribbon-menu", "tide-clock"):
         come(name)
     time.sleep(1.5)
-    shot("13_installed")
+    shot("12_installed")
     key("Return")
     time.sleep(1)
-    shot("14_already_there")
+    shot("13_already_there")
     finish()
 
 

@@ -53,7 +53,7 @@
             "best_rated": "Best beoordeeld door spelers",
             "shelves": "Op genre, als schappen",
             "section": "In de volgorde van de sectie",
-            "best_level": "Hoogste niveau"
+            "best_level": "Best beoordeeld"
         },
         "section": "Sectie",
         "section_all": "Alle secties",
@@ -1331,7 +1331,7 @@
             "limits": "Bivouac controleert niets van de andere bronnen. Elk bestand wordt toch vergeleken met de vingerafdruk die de bron geeft."
         },
         "bivouac": {
-            "what": "De homebrewindex van het project Boréale. Hij opent elk bestand en zegt wat erin staat, welke risico's bekend zijn en welk kwaliteitsniveau het heeft.",
+            "what": "De homebrewindex van het project Boréale. Hij opent elk bestand, zegt wat erin staat en wat je vóór het installeren moet weten, en geeft een cijfer van één tot vijf.",
             "limits": "Bestanden worden gelezen, niet op een console geprobeerd, en komen van hun makers. Bivouac kan uit, maar niet weg."
         }
     },
@@ -1363,12 +1363,12 @@
         "expired_text": "Er is geen bivak aangekomen. Vraag een nieuwe code om het opnieuw te proberen.",
         "new_code": "Nieuwe code",
         "page_title": "Bivak ontvangen",
-        "page_text": "Ga verder op de console: die toont elke homebrew met de risico's, en daar kies je wat je installeert.",
+        "page_text": "Ga verder op de console: die toont elke homebrew, en daar kies je wat je installeert.",
         "page_none": "Dit bivak heeft niets voor deze console.",
         "nothing": "Niets voor deze console",
         "received_one": "Eén homebrew ontvangen",
         "received": "{} homebrew ontvangen",
-        "received_text": "Vink aan wat je wilt installeren: de risico's staan onder elk ervan.",
+        "received_text": "Vink aan wat je wilt installeren. Wat je moet weten, staat er voordat er iets wordt geschreven.",
         "nothing_left": "Er is niets meer te installeren.",
         "unknown_one": "Eén naam die Bivouac niet voor deze console heeft, is weggelaten.",
         "unknown": "{} namen die Bivouac niet voor deze console heeft, zijn weggelaten.",
@@ -1425,10 +1425,8 @@
         "reading_sheets": "Pagina's worden gelezen…",
         "sheets_unread": "De pagina's konden niet worden gelezen",
         "before": "Voor je installeert",
-        "safe": "Zo bescherm je jezelf",
         "protect": "Zo bescherm je jezelf: {}",
         "more_risks": "Nog {} op de pagina",
-        "brick_sure": "{} kan ervoor zorgen dat de console niet meer start. Toch installeren?",
         "ask_install": "{} installeren?",
         "ask_update": "{} bijwerken?",
         "ask_updates": "{} updates installeren?",
@@ -1458,24 +1456,34 @@
         "gone": "Niet meer in de bron",
         "gone_text": "De bron heeft het niet meer of staat uit. Het blijft op de SD-kaart, zonder updates.",
         "remove_ask": "{} van de SD-kaart verwijderen?",
-        "level_of": "kwaliteitsniveau",
-        "level": {
-            "unrated": "Niet beoordeeld",
-            "summit": "Top",
-            "ridge": "Kam",
-            "trail": "Pad",
-            "valley": "Dal"
+        "grade": {
+            "none": "Nog niet beoordeeld",
+            "basic": "Eenvoudig",
+            "fair": "Redelijk",
+            "good": "Goed",
+            "very_good": "Heel goed",
+            "excellent": "Uitstekend"
+        },
+        "grade_of": "{} op 5",
+        "care": {
+            "mark": "Werkt in op het systeem",
+            "start": "Het werkt in op het opstarten: een fout kan het apparaat blokkeren",
+            "start_text": "Dit werkt in op hoe het apparaat opstart of zich beveiligt. Door een fout kan het niet meer opstarten, en de fabrikant kan het uitsluiten van zijn onlinediensten. Maak eerst een back-up van de opslag van het apparaat en volg daarna stap voor stap de handleiding van het project.",
+            "firmware": "Het werkt met systeemsoftware: de verkeerde kan de console blokkeren",
+            "firmware_text": "Het kan die downloaden of openen. Ze is van de fabrikant van de console, en een verkeerde versie installeren kan het opstarten verhinderen.",
+            "hardware": "Het regelt de snelheid van de hardware: te ver kan schade geven",
+            "hardware_text": "Het verandert de snelheid van de processor, het geheugen of de ventilator. Ga stap voor stap, en ga terug als het apparaat heet wordt of vastloopt.",
+            "system": "Het kan systeembestanden openen: ga er zorgvuldig mee om",
+            "system_text": "Een fout daar kan ervoor zorgen dat het apparaat niet meer opstart. Wijzig alleen wat je kent, en maak eerst een back-up van wat je kunt.",
+            "open": "Het antwoordt op je netwerk zonder wachtwoord",
+            "open_text": "Zolang het draait, kan iedereen op je netwerk het gebruiken. Blijf op een netwerk dat je vertrouwt, en open de poort nooit naar het internet."
         },
         "on_console": "op deze console",
         "read_not_tried": "in het bestand gelezen, niet geprobeerd",
         "risk": {
-            "other": "Risico",
             "none": "Geen bekend risico",
             "none_text": "Iemand heeft gezocht en niets gevonden. Dat is geen belofte.",
-            "unread": "Risico's niet bekeken",
-            "brick": "Brickrisico",
-            "security": "Veiligheidsrisico",
-            "crash": "Crashrisico"
+            "unread": "Risico's niet bekeken"
         },
         "unread_long": "Nog niemand heeft naar de risico's gekeken. Dat is geen slecht teken en ook geen belofte.",
         "upkeep": {
@@ -1532,7 +1540,6 @@
         "page_code": "Broncode",
         "page_release": "Open de pagina van de versie",
         "page_docs": "De handleiding lezen",
-        "code": "Broncode",
-        "risks_first": "Risico's eerst"
+        "code": "Broncode"
     }
 }

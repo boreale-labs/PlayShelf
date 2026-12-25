@@ -16,7 +16,6 @@
 #include "view/waiting.hpp"
 
 using namespace aurore::literals;
-using open_source::Risk;
 using open_source::Row;
 using open_source::Sheet;
 using source_flow::Data;
@@ -26,7 +25,7 @@ namespace source_install
 
 namespace
 {
-constexpr size_t NOTES = 3;   // risks said whole in the dialog, the others are on the page
+constexpr size_t NOTES = 3;   // things to know said whole in the dialog, the others are on the page
 
 // One to install, and where its page's words are.
 struct Job
@@ -108,30 +107,25 @@ std::shared_ptr<Run> run_of(std::vector<Job> jobs, size_t before, const Done& do
     return run;
 }
 
-// What is said before `job` is written, gravest first. The name before each when several come.
-void say(std::vector<ui::CheckLine>& lines, const Job& job, bool named, bool update, bool* brick)
+// What is said before `job` is written, what may block the console first. The name before each when several come.
+void say(std::vector<ui::CheckLine>& lines, const Job& job, bool named, bool update)
 {
     const std::string who = named ? job.row.name + " · " : "";
-    const auto        note = [&](ui::Check state, const std::string& text) { lines.push_back({ state, text }); };
-    *brick |= job.sheet.gravest() == Risk::Brick;
-    if (!job.sheet.risks) {
-        if (!update) note(ui::Check::Info, who + "pulka/sources/unread_long"_i18n);   // it was said when it was installed
-    } else {
-        size_t said = 0;
-        for (const open_source::RiskNote& risk : *job.sheet.risks) {
-            if (said++ == NOTES) {
-                note(ui::Check::Info, who + aurore::getStr("pulka/sources/more_risks", job.sheet.risks->size() - NOTES));
-                break;
-            }
-            const bool grave = risk.kind == Risk::Brick || risk.kind == Risk::Security;
-            note(grave ? ui::Check::Bad : ui::Check::Warn,
-                 who + source_words::risk(risk.kind).text + "\n" + risk.what + (risk.protect.empty() ? "" : "\n" + aurore::getStr("pulka/sources/protect", risk.protect)));
+    size_t            said = 0, left = 0;
+    for (const source_words::Care& one : source_words::care(job.sheet)) {
+        // The rest was said when it was installed
+        if (update && !one.holds) continue;
+        if (said == NOTES) {
+            left++;
+            continue;
         }
+        said++;
+        lines.push_back({ one.holds ? ui::Check::Warn : ui::Check::Info, who + one.text + (one.more.empty() ? "" : "\n" + one.more) });
     }
+    if (left) lines.push_back({ ui::Check::Info, who + aurore::getStr("pulka/sources/more_risks", left) });
     const open_source::File* file = file_of(job.sheet);
     if (!file) return;
-    if (file->status == open_source::Status::MayCrash) note(ui::Check::Warn, who + "pulka/sources/status/crash_long"_i18n);
-    if (const std::string system = source_words::firmware(file->firmware_min, file->firmware_max); !system.empty()) note(ui::Check::Warn, who + system);
+    if (const std::string system = source_words::firmware(file->firmware_min, file->firmware_max); !system.empty()) lines.push_back({ ui::Check::Warn, who + system });
 }
 
 // What a dialog asks before `jobs` are installed.
@@ -148,41 +142,37 @@ struct Asked
 void ask(aurore::Box* body, const std::string& yes, const std::string& less, const std::function<void()>& go, const std::function<void()>& go_less)
 {
     aurore::Dialog* dialog = ui::box_dialog(body);
-    dialog->addButton("hints/cancel"_i18n, []() { klog::info("sources", "not installed: its risks"); });
+    dialog->addButton("hints/cancel"_i18n, []() { klog::info("sources", "not installed: Cancel"); });
     if (!less.empty()) dialog->addButton(less, go_less);
     dialog->addButton(yes, go);
     cadran::style_dialog(dialog, cadran::Emphasis::PRIMARY);
     dialog->open();
 }
 
-// A brick is confirmed a second time, by holding: the first dialog said it, this one asks for it alone. Each of them, from the one at `at`.
-void once_more(const std::vector<Job>& jobs, size_t at, const std::function<void()>& go)
+bool with_others(const std::vector<Job>& jobs, const Asked& asked)
 {
-    while (at < jobs.size() && jobs[at].sheet.gravest() != Risk::Brick) at++;
-    if (at == jobs.size()) return go();
-    std::string what;
-    for (const open_source::RiskNote& risk : *jobs[at].sheet.risks)
-        if (risk.kind == Risk::Brick && what.empty()) what = risk.what + (risk.protect.empty() ? "" : "\n" + aurore::getStr("pulka/sources/protect", risk.protect));
-    ui::hold_confirm(ui::checklist_body(aurore::getStr("pulka/sources/brick_sure", jobs[at].row.name), { { ui::Check::Bad, what } }), "pulka/homebrew/consent_yes"_i18n,
-                     [jobs, at, go]() { once_more(jobs, at + 1, go); }, []() { klog::info("sources", "not installed: a brick risk"); });
+    return !asked.by_hand.empty() || std::ranges::any_of(jobs, &Job::needed);
 }
 
-void explain(std::vector<Job> jobs, const Asked& asked, const Done& done)
+void say_others(std::vector<ui::CheckLine>& lines, const std::vector<Job>& jobs, const Asked& asked)
+{
+    if (!with_others(jobs, asked)) return;
+    lines.push_back({ ui::Check::Header, "pulka/sources/comes_with"_i18n });
+    for (const Job& job : jobs)
+        if (job.needed) lines.push_back({ ui::Check::Ok, job.row.name + " · " + library_flow::size_text(file_of(job.sheet)->size) });
+    for (const open_source::Link& link : asked.by_hand) lines.push_back({ ui::Check::Warn, aurore::getStr("pulka/sources/need_by_hand", link.name.empty() ? link.id : link.name) });
+}
+
+// All there is to know of `jobs`, once: by a press, or by holding the button when one of them may block
+// the console. `others`: what comes with them is asked here too, and may be left.
+void confirm(const std::vector<Job>& jobs, const Asked& asked, bool others, const Done& done)
 {
     std::vector<ui::CheckLine> lines;
-    bool                       brick = false;
-    const bool                 several = jobs.size() > 1, more = std::ranges::any_of(jobs, &Job::needed);
-    for (auto job = jobs.rbegin(); job != jobs.rend(); ++job) say(lines, *job, several, asked.update, &brick);
-    // The gravest first, whoever it is from
-    std::ranges::stable_sort(lines, {}, [](const ui::CheckLine& line) { return line.state == ui::Check::Bad ? 0 : line.state == ui::Check::Warn ? 1 : 2; });
-    const bool plain = lines.empty();
-    if (!plain) lines.insert(lines.begin(), { ui::Check::Header, "pulka/sources/risks_first"_i18n });
-    if (more || !asked.by_hand.empty()) {
-        lines.push_back({ ui::Check::Header, "pulka/sources/comes_with"_i18n });
-        for (const Job& job : jobs)
-            if (job.needed) lines.push_back({ ui::Check::Ok, job.row.name + " · " + library_flow::size_text(file_of(job.sheet)->size) });
-        for (const open_source::Link& link : asked.by_hand) lines.push_back({ ui::Check::Warn, aurore::getStr("pulka/sources/need_by_hand", link.name.empty() ? link.id : link.name) });
-    }
+    for (auto job = jobs.rbegin(); job != jobs.rend(); ++job) say(lines, *job, jobs.size() > 1, asked.update);
+    std::ranges::stable_sort(lines, {}, [](const ui::CheckLine& line) { return line.state == ui::Check::Warn ? 0 : 1; });
+    const bool holds = std::ranges::any_of(jobs, [](const Job& job) { return job.sheet.holds(); });
+    if (!lines.empty()) lines.insert(lines.begin(), { ui::Check::Header, "pulka/sources/before"_i18n });
+    if (others) say_others(lines, jobs, asked);
     for (const std::string& line : asked.left_out) lines.push_back({ ui::Check::Warn, line });
     std::vector<std::string> strangers;
     for (const Job& job : jobs)
@@ -191,16 +181,30 @@ void explain(std::vector<Job> jobs, const Asked& asked, const Done& done)
         if (name == strangers.front()) lines.push_back({ ui::Check::Header, "pulka/sources/where_from"_i18n });
         lines.push_back({ ui::Check::Warn, aurore::getStr("pulka/sources/not_checked_name", name) });
     }
-    const auto go = [done, before = asked.before](const std::vector<Job>& all) {
-        once_more(all, 0, [all, before, done]() { step(run_of(all, before, done)); });
-    };
+    const auto go = [done, before = asked.before](const std::vector<Job>& all) { step(run_of(all, before, done)); };
     if (lines.empty()) return go(jobs);
-    klog::info("sources", "{} to install: {} line(s) said first, brick {}", jobs.size(), lines.size(), brick);
-    const std::string yes = plain ? (asked.update ? "pulka/homebrew/update"_i18n : "pulka/homebrew/install"_i18n) : "pulka/homebrew/consent_yes"_i18n;
-    std::vector<Job>  alone = jobs;
-    std::erase_if(alone, [](const Job& job) { return job.needed; });
-    ask(ui::checklist_body(asked.title, lines), more ? "pulka/sources/with_them"_i18n : yes, more ? "pulka/sources/without_them"_i18n : "", [go, jobs]() { go(jobs); },
-        [go, alone]() { go(alone); });
+    klog::info("sources", "{} to install: {} line(s) said first{}", jobs.size(), lines.size(), holds ? ", asked by holding" : "");
+    const std::string yes = asked.update ? "pulka/homebrew/update"_i18n : "pulka/homebrew/install"_i18n;
+    // With larger text the end of it may be out of sight, and how to say yes with it: said first too
+    const bool   tall = holds && aurore::Label::getFontScale() > 1;
+    aurore::Box* body = ui::checklist_body(asked.title, lines, "", tall ? aurore::getStr("cadran/common/hold_hint", yes) : "");
+    if (holds) return ui::hold_confirm(body, yes, [go, jobs]() { go(jobs); }, []() { klog::info("sources", "not installed: not held"); });
+    std::vector<Job> alone = jobs;
+    std::erase_if(alone, &Job::needed);
+    const bool more = others && alone.size() < jobs.size();
+    ask(body, more ? "pulka/sources/with_them"_i18n : yes, more ? "pulka/sources/without_them"_i18n : "", [go, jobs]() { go(jobs); }, [go, alone]() { go(alone); });
+}
+
+void explain(const std::vector<Job>& jobs, const Asked& asked, const Done& done)
+{
+    std::vector<Job> alone = jobs;
+    std::erase_if(alone, &Job::needed);
+    if (alone.size() == jobs.size() || std::ranges::none_of(jobs, [](const Job& job) { return job.sheet.holds(); })) return confirm(jobs, asked, true, done);
+    // A button held leaves no room for the choice of what comes with them: that one first, and nothing of the rest
+    std::vector<ui::CheckLine> lines;
+    say_others(lines, jobs, asked);
+    ask(ui::checklist_body(asked.title, lines), "pulka/sources/with_them"_i18n, "pulka/sources/without_them"_i18n, [=]() { confirm(jobs, asked, false, done); },
+        [=]() { confirm(alone, asked, false, done); });
 }
 
 bool may()
@@ -220,10 +224,10 @@ void get(const Data& from, const Row& row, const Sheet& sheet, const source_flow
     jobs.push_back({ row, sheet, "", from });
     const source_flow::Standing standing = source_flow::standing(from, row);
     const bool                  update = standing == source_flow::Standing::Update || standing == source_flow::Standing::Installed;
-    const auto                  go = [jobs, needs, done, title = aurore::getStr(update ? "pulka/sources/ask_update" : "pulka/sources/ask_install", row.name)](const std::string& replaces) {
+    const auto                  go = [jobs, needs, done, update, title = aurore::getStr(update ? "pulka/sources/ask_update" : "pulka/sources/ask_install", row.name)](const std::string& replaces) {
         auto all = jobs;
         all.back().replaces = replaces;
-        explain(std::move(all), { .title = title, .by_hand = needs.by_hand, .left_out = {} }, done);
+        explain(all, { .title = title, .by_hand = needs.by_hand, .left_out = {}, .update = update }, done);
     };
     const homebrew::ByHand* there = standing == source_flow::Standing::ByHand ? source_flow::by_hand(from, row.id) : nullptr;
     if (!there) return go("");

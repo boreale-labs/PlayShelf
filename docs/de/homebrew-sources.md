@@ -1,4 +1,4 @@
-<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
+<!-- translated from docs/homebrew-sources.md, sha256 4d01820edb50 -->
 # Homebrew-Quellen
 
 Eine Quelle ist eine Liste von Homebrew, die jemand auf einer Website veröffentlicht. Pulka liest [Bivouac](https://bivouac.boreale.dev/) vom ersten Start an: den Index des Boréale-Projekts, der jede gelistete Datei öffnet und sagt, was er darin gefunden hat. Sie können weitere Quellen im selben Format hinzufügen. Ein Bibliotheksserver ist dafür nicht nötig.
@@ -7,19 +7,21 @@ Eine Quelle ist eine Liste von Homebrew, die jemand auf einer Website veröffent
 
 Wählen Sie im **Katalog** und in der **Bibliothek** **Homebrew**. Homebrew Ihrer Server und Ihrer Quellen steht nebeneinander; die erste Schaltfläche behält nur eine davon, die nächste eine Kategorie. Der Name der Quelle steht bei jedem Homebrew, das nicht von Bivouac kommt. Dasselbe Homebrew in zwei Quellen hat zwei Einträge: Es sind zwei Dateien.
 
-Sortiert wird nach der Qualitätsstufe, die beste zuerst: Gipfel, Grat, Pfad, Tal. Die anderen Reihenfolgen stehen unter **Sortieren und filtern**.
+Sortiert wird nach der Note, die beste zuerst. Die anderen Reihenfolgen stehen unter **Sortieren und filtern**.
 
 ## Vor dem Installieren
 
-Ein Homebrew kann auf der Konsole alles tun. Seine Seite nennt zuerst die bekannten Risiken, das schwerste oben, jeweils mit dem Schutz davor. Vor der Installation werden sie noch einmal genannt.
+Ein Homebrew kann auf der Konsole alles tun. Seine Seite gibt ihm eine **Note von eins bis fünf**, nach Fakten, die seine Quelle geprüft hat, und sagt in einer Zeile, was man vor der Installation wissen sollte: Öffnen Sie die Zeile für den Rest.
 
 | Was dort steht | Was es bedeutet |
 |---|---|
-| Brick-Risiko | Es kann verhindern, dass die Konsole startet. Pulka fragt ein zweites Mal, durch Halten einer Taste. |
-| Sicherheitsrisiko | Es öffnet die Konsole oder ihre Daten für andere. |
-| Absturzrisiko | Es kann einfrieren oder abstürzen, oder wurde für eine andere Systemversion gemacht. |
+| Greift ins System ein | Es wirkt auf den Start der Konsole, ihre Systemsoftware, ihre Hardware oder ihre Systemdateien. Das Zeichen ist für alle gleich: Es kommt von dem, was das Homebrew tut, nie von dem, was sein Autor zugibt. |
+| Was sein Autor dokumentiert | Eine Information, mit dem Schutz davor. Sie nimmt dem Homebrew nichts: weder seine Note noch seinen Platz. |
+| Noch nicht bewertet | Für eine Note fehlt eine Antwort. Das spricht nicht gegen das Homebrew. |
 | Risiken nicht geprüft | Niemand hat nachgesehen. Das ist weder ein schlechtes Zeichen noch ein Versprechen. |
 | Kein Risiko bekannt | Jemand hat gesucht und keines gefunden. Das ist kein Versprechen. |
+
+Wenn ein Fehler die Konsole blockieren oder beschädigen kann, fragt Pulka einmal, durch Halten der Taste.
 
 ## Installieren und aktualisieren
 
@@ -36,7 +38,7 @@ Die Datei kommt von der Seite ihres Autors. Pulka vergleicht Größe und SHA-256
 „Mein Camp“ ist die Liste der Homebrew, die Sie auf der Website von Bivouac behalten. Im Menü der Homebrew überträgt **Mein Bivouac-Camp** sie per QR-Code in beide Richtungen.
 
 - **An das Smartphone senden**: Der Code enthält die hier installierte Homebrew, die Bivouac führt. Scannen Sie ihn, und Bivouac öffnet sie auf dem Smartphone. Ab etwa neunzig Homebrew enthält der Code nur die ersten, und der Bildschirm sagt es.
-- **Vom Smartphone empfangen**: Scannen Sie den Code und bestätigen Sie auf dem Smartphone. Es muss im selben lokalen Netzwerk sein. Die Konsole zeigt dann, was angekommen ist, mit den Risiken jeder Homebrew. Nichts ist angehakt: Sie wählen, dann folgen dieselben Fragen wie bei jeder Installation; ein Brick-Risiko wird zweimal bestätigt.
+- **Vom Smartphone empfangen**: Scannen Sie den Code und bestätigen Sie auf dem Smartphone. Es muss im selben lokalen Netzwerk sein. Die Konsole zeigt dann, was angekommen ist, mit der Note jeder Homebrew. Nichts ist angehakt: Sie wählen, dann folgen dieselben Fragen wie bei jeder Installation.
 
 Zum Empfangen lauscht Pulka im lokalen Netzwerk nur, solange dieser Bildschirm offen ist, höchstens fünf Minuten, für ein einziges Camp und mit einem jedes Mal zufälligen Code. Es übernimmt daraus nur eine Liste von Namen. Diese Verbindung ist nicht verschlüsselt: Jemand im selben Netzwerk könnte diese Namen lesen.
 
