@@ -100,6 +100,9 @@ server, the Catalogue a row a server, then one of them alone, the homebrew of bo
 The "server_lost" scenario has the first of two servers slow to answer, then gone in the middle of a package (PULKA_SIM_SERVERS=late,
 PULKA_SIM_CUT), in the Horizon look: the second one's games shown meanwhile, the download going on from it where it stood.
 
+The "mirrors" scenario has a server whose first mirror sends other bytes than the file's (PULKA_SIM_MIRRORS=wrong), in the Horizon
+look: a package installed all the same, from the second mirror, each chunk checked, and its menu that says who gave it.
+
 The "sources" scenario is on the homebrew of the Catalogue, in the Horizon look: a second source added by its address, asked first and
 said not to be checked; one homebrew installed from each, their files those the source announced, asked first when it writes where
 the console starts from, when nobody looked at its risks or twice when it can brick; one removed.
@@ -119,7 +122,7 @@ The "maintenance" scenario has a server that goes into maintenance once its cata
 in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
 itself once it is over, and the focus back on the pill it left from.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|two_servers|server_lost|sources|camp|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|two_servers|server_lost|mirrors|sources|camp|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -178,11 +181,12 @@ MAINTENANCE = SCENARIO == "maintenance"
 WAITING_LINE = SCENARIO == "waiting_line"
 TWO_SERVERS = SCENARIO == "two_servers"
 SERVER_LOST = SCENARIO == "server_lost"
+MIRRORS = SCENARIO == "mirrors"
 SOURCES = SCENARIO == "sources"
 CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "sources", "camp", "horizon", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "mirrors", "sources", "camp", "horizon", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -233,7 +237,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or SENT_GAMES or WISHES or SOURCES or CAMP:
+if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or MIRRORS or SENT_GAMES or WISHES or SOURCES or CAMP:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -396,6 +400,9 @@ if CAMP:
 if SERVER_LOST:
     env.setdefault("PULKA_SIM_SERVERS", "late")
     env.setdefault("PULKA_SIM_CUT", "40000")        # of Pixel Parade's 100104 bytes
+
+if MIRRORS:
+    env.setdefault("PULKA_SIM_MIRRORS", "wrong")
 
 if CONSOLE:
     env.setdefault("PULKA_SIM_PEER", "switch2")
@@ -791,6 +798,7 @@ JOURNAL_BUDGET = {
     "waiting_line": (300, 22000, None, None),
     "two_servers": (420, 30000, None, None),
     "server_lost": (420, 30000, None, None),
+    "mirrors": (300, 22000, None, None),
     "sources": (420, 30000, None, None),
     "camp": (420, 30000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
@@ -1162,6 +1170,37 @@ if TWO_SERVERS:
     kept = {h["id"]: h["server"] for h in read_json(os.path.join(run_dir, "pulka_data", "homebrew.json"))["installed"]}
     if not kept.get("org.example.tidebook", "").endswith("e2"):
         fail(f"the second server's homebrew is not kept as its own: {kept}")
+    finish()
+
+if MIRRORS:
+    time.sleep(2)
+    key("r", 2)                  # the Catalogue
+    if not logged("server read: ", 20):
+        fail("the server's games never came")
+    time.sleep(1.2)
+    shot("01_catalogue")
+    key("x")                     # the first game: what it lacks
+    key("r")                     # the downloads
+    queue_file = os.path.join(run_dir, "pulka_data", "queue.json")
+    job = {}
+    for _ in range(60):
+        jobs = (read_json(queue_file) if os.path.exists(queue_file) else {}).get("jobs", [])
+        job = max(jobs, key=lambda j: j["size"], default={})
+        if jobs and all(j["state"] in ("done", "failed") for j in jobs):
+            break
+        time.sleep(0.5)
+    served = job.get("served", [])
+    if job.get("state") != "done" or len(served) != 1 or not served[0].get("mirrors"):
+        fail(f"{job.get('name')} is {job.get('state')!r}, given by {served}")
+    time.sleep(1)
+    shot("02_installed")
+    key("Down")                  # the game, under what is done, then its first package
+    key("Return")
+    time.sleep(0.8)
+    key("Return")
+    time.sleep(0.8)
+    shot("03_by_the_mirrors")    # its menu says how much
+    key("Escape", 2)
     finish()
 
 if SERVER_LOST:

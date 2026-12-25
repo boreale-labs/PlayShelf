@@ -67,6 +67,7 @@ struct Line
     std::vector<std::pair<std::string, std::unique_ptr<Shelf>>> left;
     std::vector<RelaySource::Failure>                            failures;
     size_t                                                       at = 0;
+    std::string                                                  apart;   // the supply whose bytes go with nobody else's
 
     Shelf& add(const std::string& id)
     {
@@ -79,7 +80,7 @@ struct Line
             if (failed) failures.push_back(*failed);
             if (at == left.size()) return std::unexpected(failed ? failed->why : "nobody has it");
             auto& next = left[at++];
-            return Supply{ next.first, std::move(next.second) };
+            return Supply{ next.first, std::move(next.second), next.first != apart };
         });
     }
 };
@@ -296,6 +297,67 @@ void test_lost_while_alone()
     CHECK(stream(src, 1'000, 3'000).bytes == part(1'000, 3'000));
 }
 
+// A part that does not match what the server listed, none of which was given: that server is left, and the next one
+// goes on at that byte.
+void test_wrong_part()
+{
+    for (const bool small : { false, true }) {
+        Line  line;
+        auto& club = line.add("club");
+        club.lost_at = 2'000;
+        club.why = Source::WRONG_BYTES;
+        auto&       home = line.add("home");
+        const auto  seen = home.seen;
+        RelaySource src = line.source();
+        if (small) {
+            Bytes out(300);
+            CHECK(src.read(1'900, out.data(), out.size()) && out == part(1'900, 300));
+        }
+        else {
+            CHECK(stream(src, 1'000, 3'000).bytes == part(1'000, 3'000));
+            CHECK(seen->asked == (std::vector<std::pair<uint64_t, uint64_t>>{ { 2'000, 2'000 } }));
+        }
+        CHECK(line.failures.size() == 1 && line.failures[0].wrong);
+        const auto wrong = std::ranges::find(src.given(), "club", &RelaySource::Given::id);
+        CHECK(wrong != src.given().end() && wrong->wrong);
+    }
+}
+
+// The same server again after that, by other means: it is not said to be wrong.
+void test_wrong_part_then_the_same()
+{
+    Line  line;
+    auto& club = line.add("club");
+    club.lost_at = 2'000;
+    club.why = Source::WRONG_BYTES;
+    line.add("club");
+    RelaySource src = line.source();
+    CHECK(stream(src, 1'000, 3'000).bytes == part(1'000, 3'000));
+    CHECK(src.given().size() == 1 && !src.given()[0].wrong);
+}
+
+// One whose bytes do not go with another's: a content begun is taken from its start, one not begun just goes on.
+void test_not_mixed()
+{
+    for (const uint64_t cut : { 1'000, 2'000 }) {
+        Line line;
+        line.add("club").lost_at = cut;
+        auto& home = line.add("home");
+        line.apart = "home";
+        const auto  seen = home.seen;
+        RelaySource src = line.source();
+        const Got   g = stream(src, 1'000, 3'000);
+        if (cut == 1'000) {
+            CHECK(g.done && g.bytes == part(1'000, 3'000));
+            continue;
+        }
+        CHECK(!g.done && g.done.error() == Source::FROM_ITS_START && seen->asked.empty());
+        CHECK(src.again(1'000, 3'000) && line.failures.size() == 1 && !src.given()[0].wrong);
+        CHECK(stream(src, 1'000, 3'000).bytes == part(1'000, 3'000));
+        CHECK(stream(src, 5'000, 100).done);
+    }
+}
+
 void test_again_ends()
 {
     Line line;
@@ -310,6 +372,9 @@ void test_again_ends()
 int main()
 {
     test_goes_on_at_any_byte();
+    test_wrong_part();
+    test_wrong_part_then_the_same();
+    test_not_mixed();
     test_none_left();
     test_stops_are_not_failures();
     test_read_from_one_alone();

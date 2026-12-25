@@ -30,6 +30,8 @@ Name, Bild, Beschreibung und Bewertung eines Spiels kommen vom ersten Server, de
 
 **Wenn ein Server während eines Downloads ausfällt**, macht Pulka bei einem anderen weiter, der genau dieselbe Datei hat, und zwar an dem Byte, an dem es aufgehört hat: Nichts wird doppelt geladen. Was jeder liefert, wird mit den Prüfsummen des Spiels selbst geprüft, und ein Teil, der nicht passt, wird noch einmal von einem einzigen Server geholt. Hat kein anderer Server diese Datei, wird ein anderes Paket derselben Version verwendet, und was schon installiert ist, bleibt. Der laufende Download und danach sein Menü sagen, wer ausgefallen ist und was von wem kam. Ein Server, für den die Option zum Laden von anderswo in **Reihenfolge der Server** ausgeschaltet ist, bleibt davon ausgenommen.
 
+**Wenn ein Server Spiegelserver hat**, also Kopien seiner Dateien auf anderen Rechnern, die er bei jeder Datei nennt (SPEC § 19.7), liest Pulka zuerst von ihnen, den vom Server empfohlenen vor den anderen, wechselt zu einem anderen, wenn einer langsamer wird, und kehrt für das, was keiner liefert, zum Server zurück. Ein Spiegelserver sieht nie Ihren Zugang zum Server. Nennt der Server die Prüfsumme jedes Stücks einer Datei (SPEC § 22.1), prüft Pulka jedes Stück, bevor es installiert oder geschrieben wird, egal wer es geschickt hat: Eines, das nicht passt, wird allein anderswo neu angefragt. Das Menü des Pakets in den *Downloads* sagt, wie viel über die Spiegelserver kam.
+
 ## Kopplung
 
 Ein Server lässt eine Konsole erst ein, wenn eine Person auf der Seite des Servers zugestimmt hat:

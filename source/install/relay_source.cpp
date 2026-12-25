@@ -29,6 +29,18 @@ Done RelaySource::open(const Failure* failed)
     return {};
 }
 
+// The one read until now failed: the next one. It is wrong when what it gave is, unless it is asked again by other means.
+Done RelaySource::leave(const Failure& failed)
+{
+    now.reset();   // its connections closed first
+    const Done opened = open(&failed);
+    if (failed.wrong && (!opened || now->id != failed.id)) {
+        klog::warn("install", "relay: a part of what {} has is not what its server listed", failed.id);
+        note_of(failed.id).wrong = true;
+    }
+    return opened;
+}
+
 RelaySource::Given& RelaySource::note_of(const std::string& id)
 {
     const auto it = std::ranges::find(gave, id, &Given::id);
@@ -69,7 +81,7 @@ Done RelaySource::stream(uint64_t offset, uint64_t length, const std::function<b
     }
     forget(offset, offset + length);
     if (alone && (offset < alone->first || offset + length > alone->second)) alone.reset();
-    const uint64_t end = offset + length;
+    const uint64_t begun = offset, end = offset + length;
     while (offset < end) {
         if (!now)
             if (const Done opened = open(nullptr); !opened) return opened;
@@ -83,12 +95,12 @@ Done RelaySource::stream(uint64_t offset, uint64_t length, const std::function<b
         if (done) return {};
         if (refused || done.error() == "stopped" || done.error() == "cancelled") return done;
         if (offset == end) return {};   // failed after its last byte
-        const Failure failed{ now->id, done.error() };
+        const Failure failed{ now->id, done.error(), done.error() == WRONG_BYTES };
         klog::debug("install", "relay: {} failed at {}, {} bytes to go: {}", failed.id, offset, end - offset, failed.why);
-        now.reset();   // its connections closed first
-        if (const Done opened = open(&failed); !opened) return opened;
-        if (alone && offset > alone->first) {
-            klog::info("install", "relay: the content at {} was read from {} alone, it begins again", alone->first, failed.id);
+        if (const Done opened = this->leave(failed); !opened) return opened;
+        const uint64_t from = alone ? alone->first : begun;
+        if ((alone || !now->mixes) && offset > from) {
+            klog::info("install", "relay: the content at {} was read from {} alone, it begins again", from, failed.id);
             begin_again = true;
             return fail(FROM_ITS_START);
         }
@@ -112,14 +124,14 @@ Done RelaySource::read(uint64_t offset, uint8_t* out, size_t n)
             return done;
         }
         if (done.error() == "stopped" || done.error() == "cancelled") return done;
-        const Failure failed{ now->id, done.error() };
+        const Failure failed{ now->id, done.error(), done.error() == WRONG_BYTES };
         if (doubted) {
+            if (failed.wrong) note_of(failed.id).wrong = true;
             klog::info("install", "relay: {} cannot be compared with, back to {}: {}", failed.id, doubted->id, failed.why);
             now = std::exchange(doubted, std::nullopt);
             continue;
         }
-        now.reset();
-        if (const Done opened = open(&failed); !opened) return opened;
+        if (const Done opened = this->leave(failed); !opened) return opened;
     }
 }
 

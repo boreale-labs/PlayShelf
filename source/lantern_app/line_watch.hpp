@@ -24,12 +24,15 @@ class LineWatch final : public lantern::PaceWatch
     bool pause(std::chrono::milliseconds time) override;
     bool queued(const lantern::QueuePlace& place) override;
     // For the client's own reads: set once the server has it wait. The place is given back without it.
-    const std::atomic<bool>* ended() const { return &waits; }
+    const std::atomic<bool>* ended() const { return &over; }
+    // Ends them for another reason, as if the caller had asked for it, until begin() says that another one starts.
+    void give_up() { over = true; }
+    void begin() { over = waits.load(); }
     bool                     in_line() const { return waits; }
 
   private:
     const std::atomic<bool>* stop;
-    std::atomic<bool>        waits{false};
+    std::atomic<bool>        waits{false}, over{false};
 };
 
 }   // namespace lantern_app

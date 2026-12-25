@@ -30,6 +30,8 @@ Le nom, l'image, la description et la note d'un jeu viennent du premier serveur 
 
 **Quand un serveur lâche pendant un téléchargement**, Pulka continue depuis un autre qui a exactement le même fichier, à l'octet où il s'est arrêté : rien n'est téléchargé deux fois. Ce que chacun donne est vérifié avec les empreintes du jeu lui-même, et une partie qui ne correspond pas est reprise auprès d'un seul serveur. Si aucun autre serveur n'a ce fichier, un autre paquet de la même version prend le relais, et ce qui est déjà installé reste. Le téléchargement en cours, puis son menu, disent qui est parti et ce que chacun a donné. *Télécharger aussi ailleurs*, dans **Ordre des serveurs**, désactivé pour un serveur, le tient à l'écart.
 
+**Quand un serveur a des miroirs**, des copies de ses fichiers sur d'autres machines qu'il indique avec chaque fichier (SPEC § 19.7), Pulka lit d'abord chez eux, celui que le serveur conseille avant les autres, passe à un autre quand l'un ralentit, et revient au serveur pour ce qu'aucun ne donne. Un miroir ne voit jamais votre accès au serveur. Quand le serveur donne l'empreinte de chaque morceau d'un fichier (SPEC § 22.1), Pulka vérifie chaque morceau avant de l'installer ou de l'écrire, quel que soit celui qui l'a envoyé : un morceau qui ne correspond pas est redemandé ailleurs, lui seul. Le menu du paquet, dans les *Téléchargements*, dit combien est venu par les miroirs.
+
 ## L'appairage
 
 Un serveur laisse entrer une console quand une personne a donné son accord côté serveur :
@@ -117,7 +119,7 @@ Le *Catalogue* liste les homebrews qu'un serveur offre pour la console (SPEC § 
 
 ## Téléchargements
 
-Un paquet est installé à mesure qu'il arrive : l'installeur demande au serveur les plages dont il a besoin, chacune une requête signée du client du SDK, de sorte que l'installation avance pendant le téléchargement et ne prend pas de place en plus d'elle-même. L'installeur vérifie le contenu à mesure qu'il le lit ; le SHA-256 du fichier entier n'est vérifié que pour un paquet récupéré à l'avance, que le client écrit sur la carte SD (un téléchargement interrompu reprend où il s'était arrêté, le fichier d'abord haché de nouveau) et qu'on installe depuis ce fichier une fois entier.
+Un paquet est installé à mesure qu'il arrive : l'installeur demande au serveur les plages dont il a besoin, chacune une requête signée du client du SDK, de sorte que l'installation avance pendant le téléchargement et ne prend pas de place en plus d'elle-même. L'installeur vérifie le contenu à mesure qu'il le lit, et chaque morceau du fichier l'est avant cela quand le serveur donne leurs empreintes ; le SHA-256 du fichier entier n'est vérifié que pour un paquet récupéré à l'avance, que le client écrit sur la carte SD (un téléchargement interrompu reprend où il s'était arrêté, le fichier d'abord haché de nouveau) et qu'on installe depuis ce fichier une fois entier.
 
 ## Quand un serveur est complet
 

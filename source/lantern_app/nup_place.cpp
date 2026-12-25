@@ -178,9 +178,10 @@ bool hash_prefix(const std::vector<PlaceFile>& plan, const std::string& root, ui
     return left == 0;
 }
 
-// The package from `state` on, as `ranges` brings it. An error of the sink's
-// only: what the network did not bring is left to ask for otherwise.
-lantern::Result<void> write_ranges(install::Source& ranges, lantern::DownloadState& state, PartSink& sink)
+// The package from `state` on, as `ranges` brings it. An error of the sink's,
+// or bytes that are not what the server listed: what the network did not bring
+// is left to ask for otherwise.
+lantern::Result<void> write_ranges(install::Source& ranges, lantern::DownloadState& state, PartSink& sink, bool& wrong)
 {
     lantern::Sha256       sha(state.hash);
     lantern::Result<void> written;
@@ -193,6 +194,8 @@ lantern::Result<void> write_ranges(install::Source& ranges, lantern::DownloadSta
         return true;
     });
     state.hash = sha.state();
+    wrong = !got && got.error() == install::Source::WRONG_BYTES;
+    if (wrong) return lantern::fail(lantern::Category::integrity, "a chunk that does not match");
     if (!got && written)
         klog::warn("place", "several connections ended at {} of {} bytes: {}", state.received, ranges.size(), got.error());
     return written;
@@ -341,7 +344,8 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
     const lantern::DownloadTarget target{ request.url, request.size, *digest };
     PartSink                      sink(plan, sd_root, stop, progress, have);
     lantern::Result<void>         done;
-    if (ranges) done = write_ranges(*ranges, state, sink);
+    bool                          wrong = false;
+    if (ranges) done = write_ranges(*ranges, state, sink, wrong);
     if (done && stop && stop->load() && state.received < request.size)
         done = lantern::fail(lantern::Category::usage, "stopped");
     // What is still missing in one request, then the SHA-256 of the whole.
@@ -356,6 +360,11 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
         if (watch && watch->in_line()) {
             out.why = IN_LINE;
             klog::info("place", "waits for its turn after {} ms: the parts are kept", took());
+            return out;
+        }
+        if (wrong) {
+            out.why = install::Source::WRONG_BYTES;
+            klog::warn("place", "a chunk is not what the server listed, after {} ms: the {} bytes before it are kept", took(), state.received);
             return out;
         }
         out.why = describe(done.error());

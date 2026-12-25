@@ -54,12 +54,13 @@ void add_served(std::vector<Served>& all, const std::vector<Served>& more)
         it->server = s.server;
         it->bytes += s.bytes;
         it->wrong |= s.wrong;
+        it->mirrors += s.mirrors;
     }
 }
 
 bool served_by_one(const std::vector<Served>& all, const std::string& server_id)
 {
-    return all.size() == 1 && all.front().server_id == server_id;
+    return all.size() == 1 && all.front().server_id == server_id && !all.front().mirrors;
 }
 
 void take_package(Job& job, const Place& from, const std::string& sha256, uint64_t size)
@@ -69,6 +70,7 @@ void take_package(Job& job, const Place& from, const std::string& sha256, uint64
     job.server_id = from.server_id;
     job.url = from.url;
     job.sha256 = sha256;
+    job.chunks = from.chunks;
     job.size = size;
     if (!job.journal) return;
     job.journal->writing.reset();

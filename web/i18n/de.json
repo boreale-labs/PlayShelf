@@ -293,6 +293,14 @@
         "40000": "Nach 40 KB"
       }
     },
+    "mirrors": {
+      "label": "Spiegelserver des Servers",
+      "options": {
+        "": "Keine",
+        "on": "Zwei",
+        "wrong": "Zwei, der erste sendet falsche Bytes"
+      }
+    },
     "messages": {
       "label": "Nachrichten des Demo-Servers",
       "options": {

@@ -29,6 +29,8 @@ A game's name, picture, description and rating come from the first server that h
 
 **When a server fails during a download**, Pulka goes on from another one that has the very same file, at the byte where it stopped: nothing is downloaded twice. What comes from each is checked against the game's own fingerprints, and a part that does not match is taken again from one server alone. When no other server has that file, another package of the same version is used, and what is already installed stays. The running download, then its menu, say who went away and what came from whom. *Also download elsewhere*, in **Order of the servers**, turned off for a server, keeps it out of this.
 
+**When a server has mirrors**, copies of its files on other machines that it names with each file (SPEC § 19.7), Pulka reads from them first, the one the server recommends before the others, moves to another when one slows down, and comes back to the server for what none of them gives. A mirror never sees your access to the server. When the server lists the fingerprint of each piece of a file (SPEC § 22.1), Pulka checks every piece before it installs or writes it, whoever sent it: one that does not match is asked for elsewhere, alone. The package's menu, in the *Downloads*, says how much came through the mirrors.
+
 ## Pairing
 
 A server lets a console in once a person has agreed on the server's side:
@@ -116,7 +118,7 @@ The *Catalogue* lists the homebrew a server offers for the console (SPEC § 8) w
 
 ## Downloads
 
-A package is installed as it arrives: the installer asks the server for the ranges it needs, each a signed request of the SDK's client, so the install goes on while the package downloads and takes no room beyond itself. The contents are checked by the installer as it reads them; the whole file's SHA-256 is checked only for a package fetched ahead, which the client writes to the SD card (a download cut short resumes where it stopped, the file hashed again first) and which is installed from that file once whole.
+A package is installed as it arrives: the installer asks the server for the ranges it needs, each a signed request of the SDK's client, so the install goes on while the package downloads and takes no room beyond itself. The contents are checked by the installer as it reads them, and each piece of the file before that when the server lists their fingerprints; the whole file's SHA-256 is checked only for a package fetched ahead, which the client writes to the SD card (a download cut short resumes where it stopped, the file hashed again first) and which is installed from that file once whole.
 
 ## When a server is full
 

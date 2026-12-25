@@ -20,6 +20,13 @@
 // One that has this console wait in its line ends the read there (IN_LINE), the
 // place kept: what waits, and for how long, is the queue's to see to.
 //
+// A file whose chunks are known (Options::file, the index its server lists: SPEC.md § 22.5) is asked for on their
+// borders, and none of a chunk is given before its SHA-256 matches. Its server's mirrors (§ 19.7) are then asked first,
+// in the order and at the pace the Lantern client decides, the server last; a mirror that lies costs time and nothing
+// else, a server that does ends the read (WRONG_BYTES). A server alone is asked for ranges as ever, checked as they
+// fill, so that a cut in the middle of a chunk loses nothing. A read or a content that begins inside a chunk has the
+// whole of it brought, the last one kept: what is read next is most often in it. Without an index: as it comes.
+//
 // What the server says slows its bytes (Lantern-Pace, SPEC.md § 6.7) counts the
 // time waited for them apart. It is read off the answers by the tap and not by
 // ClientConfig::pace: Client::read_range() tells that watch nothing of a refusal.
@@ -43,6 +50,7 @@
 #include "install/package.hpp"
 #include "lantern_app/line_watch.hpp"
 #include "lantern_app/package.hpp"
+#include <lantern/sources.hpp>
 
 namespace lantern_app
 {
@@ -57,8 +65,9 @@ class RangeTap final : public lantern::Transport
     lantern::Result<void> send(const lantern::Request& request, lantern::ResponseHandler& handler) override;
 
     // For the requests that follow: `arrived(bytes)` for each part of a 206's
-    // body once it is in the buffer (false gives up), and what gives up.
-    void watch(std::function<bool(size_t)> arrived, const std::atomic<bool>* stop);
+    // body once it is in the buffer (false gives up), and what gives up. `line` is then told first, for a client that
+    // must know that it is given up, and by nobody's fault.
+    void watch(std::function<bool(size_t)> arrived, const std::atomic<bool>* stop, LineWatch* line = nullptr);
     void unwatch() { watch(nullptr, nullptr); }
     // What the last answer said of its bytes' pace; nothing when it did not.
     const std::optional<lantern::Pace>& pace() const { return said; }
@@ -67,6 +76,7 @@ class RangeTap final : public lantern::Transport
     lantern::Transport&         inner;
     std::function<bool(size_t)> told;
     const std::atomic<bool>*    stopped = nullptr;
+    LineWatch*                  over = nullptr;
     std::optional<lantern::Pace> said;
 };
 
@@ -76,7 +86,7 @@ struct RangeLink
     std::unique_ptr<lantern::ServerTrust> trust;       // a transport of its own's, null when it is the platform's
     std::unique_ptr<lantern::Transport>   transport;   // null when it is the platform's, shared
     std::unique_ptr<RangeTap>             tap;
-    std::unique_ptr<LineWatch>            watch;       // null when the server is not told that this console can wait
+    std::unique_ptr<LineWatch>            watch;       // null for one that reads neither chunks nor in its turn
     std::unique_ptr<lantern::Client>      client;
 };
 
@@ -121,6 +131,9 @@ struct RangeStats
     int      retries = 0;           // requests made again
     uint64_t requests = 0;          // in all
     uint64_t largest = 0;           // the most bytes asked at once
+    uint64_t from_mirrors = 0;      // of the checked bytes, those the server's mirrors gave
+    uint64_t checked = 0;           // the server's, hashed here chunk by chunk ...
+    double   check_seconds = 0;     // ... and the time it took, all connections together
     // `next` read after this, from another server maybe.
     RangeStats& operator+=(const RangeStats& next);
 };
@@ -155,6 +168,9 @@ class RangeSource : public install::Source
         // Whether the file can be had from elsewhere now: a failure is then tried once more only, and a wait of more than
         // LONG_WAIT not waited for. Unset: no. On any thread.
         std::function<bool()>     other = nullptr;
+        // The file's chunks and its server's mirrors, found (Client::find_sources); without an index of chunks all of
+        // the same size, or null: read as it comes, from the server alone.
+        std::unique_ptr<lantern::FileSources> file = nullptr;
     };
 
     RangeSource(std::unique_ptr<RangeLink> first, PackageRequest request, Options options);
@@ -193,9 +209,14 @@ class RangeSource : public install::Source
     void          hold(bool on);
     install::Done fill(uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& told,
                        const std::atomic<bool>* stop);
+    install::Done ask(uint64_t piece, uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& told,
+                      const std::atomic<bool>* stop);
+    install::Done bring(uint64_t piece, uint64_t chunk, const std::atomic<bool>* stop);
+    bool          right(uint64_t offset, std::span<const uint8_t> chunk);
 
     const PackageRequest request;
     const Options        options;
+    const uint64_t       chunk_size;   // of the index, 0 without one
 
     mutable std::mutex                      lock;
     std::condition_variable                 moved;
@@ -215,6 +236,9 @@ class RangeSource : public install::Source
     double                                  streamed = 0;   // seconds, in all
     std::map<uint64_t, std::vector<Span>>   spans;     // by the byte each piece begins at: those not handed on yet
     std::mutex                              opening;   // one link opened at a time
+    std::mutex                              edging;    // for the two below; taken before `lock`, and before a link is
+    std::vector<uint8_t>                    edge;      // the last chunk read in part, whole and checked
+    std::optional<uint64_t>                 edge_of;   // which
 };
 
 }   // namespace lantern_app

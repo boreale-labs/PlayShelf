@@ -293,6 +293,14 @@
         "40000": "Después de 40 KB"
       }
     },
+    "mirrors": {
+      "label": "Espejos del servidor",
+      "options": {
+        "": "Ninguno",
+        "on": "Dos",
+        "wrong": "Dos, el primero envía bytes erróneos"
+      }
+    },
     "messages": {
       "label": "Mensajes del servidor de demostración",
       "options": {

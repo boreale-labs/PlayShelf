@@ -381,10 +381,15 @@ std::string elsewhere_line(const download::Job& job)
 
 std::string served_text(const download::Job& job)
 {
-    if (job.served.size() < 2) return "";
+    // One server alone is worth a word only when its mirrors gave some.
+    if (job.served.size() < 2 && std::ranges::none_of(job.served, [](const download::Served& s) { return s.mirrors > 0; })) return "";
     std::string list;
-    for (const download::Served& s : job.served)
-        if (s.bytes) list += (list.empty() ? "" : ", ") + std::format("{} ({})", s.server, library_flow::size_text(s.bytes));
+    for (const download::Served& s : job.served) {
+        if (!s.bytes) continue;
+        const std::string size = library_flow::size_text(s.bytes);
+        list += (list.empty() ? "" : ", ") + (s.mirrors ? aurore::getStr("pulka/downloads/elsewhere/mirrors", s.server, size, library_flow::size_text(s.mirrors))
+                                                         : std::format("{} ({})", s.server, size));
+    }
     klog::debug("downloads", "job {}: given by {} server(s)", job.id, job.served.size());
     return list.empty() ? "" : aurore::getStr("pulka/downloads/elsewhere/served", list);
 }

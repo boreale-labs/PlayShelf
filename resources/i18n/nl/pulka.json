@@ -614,7 +614,8 @@
             "maintenance": "{0} is in onderhoud: de rest komt van {1}.",
             "refused": "{0} geeft dit bestand niet meer: de rest komt van {1}.",
             "wrong": "Wat {0} stuurde, klopt niet met de game: het komt nu van {1}.",
-            "served": "Ontvangen van: {}"
+            "served": "Ontvangen van: {}",
+            "mirrors": "{0} ({1}, waarvan {2} via zijn mirrors)"
         }
     },
     "titledb": {

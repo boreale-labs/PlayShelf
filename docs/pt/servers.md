@@ -30,6 +30,8 @@ O nome, a imagem, a descrição e a nota de um jogo vêm do primeiro servidor qu
 
 **Quando um servidor falha durante uma transferência**, o Pulka continua a partir de outro que tenha exatamente o mesmo ficheiro, no byte onde parou: nada é transferido duas vezes. O que cada um dá é verificado com as impressões digitais do próprio jogo, e uma parte que não corresponda é pedida de novo a um só servidor. Se nenhum outro servidor tiver esse ficheiro, é usado outro pacote da mesma versão, e o que já está instalado fica. A transferência em curso, e depois o seu menu, dizem quem falhou e o que veio de cada um. Um servidor com a transferência a partir de outros desligada em **Ordem dos servidores** fica de fora.
 
+**Quando um servidor tem espelhos**, cópias dos seus ficheiros noutras máquinas que indica com cada ficheiro (SPEC § 19.7), o Pulka lê primeiro deles, o que o servidor recomenda antes dos outros, passa a outro quando um abranda e volta ao servidor para o que nenhum dá. Um espelho nunca vê o seu acesso ao servidor. Quando o servidor dá a impressão digital de cada pedaço de um ficheiro (SPEC § 22.1), o Pulka verifica cada pedaço antes de o instalar ou escrever, seja quem for que o enviou: o que não corresponde é pedido noutro lado, só esse. O menu do pacote, nas *Transferências*, diz quanto veio pelos espelhos.
+
 ## Emparelhamento
 
 Um servidor deixa entrar uma consola quando uma pessoa deu o seu acordo do lado do servidor:

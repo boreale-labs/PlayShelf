@@ -32,6 +32,11 @@
 
 namespace download_job
 {
+bool gave_wrong(const std::string& why, uint64_t before)
+{
+    return why == install::Source::WRONG_BYTES || (!before && download::cause_of(why) == download::Cause::Corrupt);
+}
+
 uint64_t file_size(const std::string& path)
 {
     struct stat st;
@@ -211,7 +216,7 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     // The servers that have the file, opened when the first byte is asked of them.
     download_sources::Options from;
     from.request = lantern_app::PackageRequest{ .url = job.url, .size = job.size, .sha256 = job.sha256, .peers = {}, .in_turn = true };
-    from.own = { server.id, server.name, job.url };
+    from.own = { server.id, server.name, job.url, job.chunks };
     from.others = &ctl->others;
     from.stop = &ctl->stop;
     from.connections = connections_here();
@@ -357,6 +362,9 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
                              net.bytes, o.spent.total(), download::shares_text(o.spent), download::slow_name(download::slowed_by(o.spent, o.link)),
                              download::link_name(o.link.link()), bars ? std::format(" ({} of {} bars)", *bars, download::LinkSeen::MOST_BARS) : "",
                              times.writes ? (times.written / times.writes) >> 10 : 0, job.internal ? "internal memory" : "SD card");
+        if (net.from_mirrors || net.checked)
+            klog::info("download", "chunks: {} bytes from the server's mirrors; {} of its own checked here in {:.2f} s, {:.0f} MB/s", net.from_mirrors,
+                       net.checked, net.check_seconds, net.check_seconds > 0 ? (double)net.checked / net.check_seconds / 1e6 : 0.0);
         klog::debug("download", "{} connection(s), {} at the fewest, {} request(s) of {} KiB at most, {} made again; {} write(s); {:.1f} s held back",
                     net.connections, net.fewest, net.requests, net.largest >> 10, net.retries, times.writes, net.held_seconds);
     }
@@ -431,7 +439,8 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
     auto last = std::chrono::steady_clock::now();
     const int                 connections = connections_here();
     const uint64_t            piece = piece_here(connections);
-    download_sources::Chooser chooser({ server.id, server.name, job.url }, &ctl->others);
+    download_sources::Chooser chooser({ server.id, server.name, job.url, job.chunks }, &ctl->others);
+    lantern_app::SharedIndex  index;
     std::string               used = server.id;   // the last one asked
     lantern_app::PlaceResult  got;
     const auto                on_card = [&]() {
@@ -446,7 +455,7 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
         if (!from) return { .why = download::SERVER_GONE };
         const uint64_t        before = on_card();
         lantern_kit::Platform platform;
-        const lantern_app::PackageRequest request{ .url = place.url, .size = job.size, .sha256 = job.sha256, .peers = {}, .in_turn = true };
+        const lantern_app::PackageRequest request{ .url = place.url, .size = job.size, .sha256 = job.sha256, .peers = {}, .in_turn = true, .chunks = place.chunks, .index = &index };
         got = lantern_app::place_package(platform, *from, request, plan, root, connections, piece, &ctl->stop, [&](uint64_t n) {
             const auto t = std::chrono::steady_clock::now();
             if (t - last < std::chrono::milliseconds(500) && n < job.size) return;
@@ -456,7 +465,7 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
         });
         const uint64_t after = got.ok ? job.size : on_card();
         download::add_served(o.served, { { from->id, from->name, after > before ? after - before : 0,
-                                           !got.ok && !before && download::cause_of(got.why) == download::Cause::Corrupt } });
+                                           !got.ok && gave_wrong(got.why, before), std::min(got.from_mirrors, after > before ? after - before : 0) } });
         return { .ok = got.ok, .stopped = got.stopped, .why = got.why };
     }, [&]() { lantern_app::drop_parts(plan, root); }, have > 0,
        [hooks](const download_sources::Move& m) { aurore::sync([hooks, m]() { hooks.moved(m); }); });

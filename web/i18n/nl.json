@@ -293,6 +293,14 @@
         "40000": "Na 40 KB"
       }
     },
+    "mirrors": {
+      "label": "Mirrors van de server",
+      "options": {
+        "": "Geen",
+        "on": "Twee",
+        "wrong": "Twee, de eerste stuurt verkeerde bytes"
+      }
+    },
     "messages": {
       "label": "Berichten van de demoserver",
       "options": {

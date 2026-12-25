@@ -52,9 +52,9 @@ std::string why_of(const Done& got)
 }
 
 // The next piece's bytes: what `next_size` says, within a buffer and what is left.
-size_t size_of_next(uint64_t chunk, uint64_t left, const std::function<uint64_t()>& next_size)
+size_t size_of_next(uint64_t chunk, uint64_t at, uint64_t left, const std::function<uint64_t(uint64_t)>& next_size)
 {
-    const uint64_t wanted = next_size ? std::clamp<uint64_t>(next_size(), 1, chunk) : chunk;
+    const uint64_t wanted = next_size ? std::clamp<uint64_t>(next_size(at), 1, chunk) : chunk;
     return (size_t)std::min(wanted, left);
 }
 
@@ -63,10 +63,10 @@ size_t size_of_next(uint64_t chunk, uint64_t left, const std::function<uint64_t(
 // and a pause or a cut loses less than a slice.
 Done one_by_one(uint64_t offset, uint64_t length, const RangeFill& fill,
                 const std::function<bool(const uint8_t*, size_t)>& sink, const std::atomic<bool>* cancel,
-                std::vector<uint8_t>& buffer, const std::function<uint64_t()>& next_size)
+                std::vector<uint8_t>& buffer, const std::function<uint64_t(uint64_t)>& next_size)
 {
     for (uint64_t at = 0; at < length;) {
-        const size_t n = size_of_next(buffer.size(), length - at, next_size);
+        const size_t n = size_of_next(buffer.size(), offset + at, length - at, next_size);
         if (cancel && *cancel) return fail("cancelled");
         size_t       sent = 0;
         bool         refused = false;
@@ -122,7 +122,7 @@ Done split_stream(uint64_t offset, uint64_t length, int connections, const Range
 
 Done split_fill(uint64_t offset, uint64_t length, int connections, const RangeFill& fill,
                 const std::function<bool(const uint8_t*, size_t)>& sink, const std::atomic<bool>* cancel, uint64_t chunk,
-                const std::function<uint64_t()>& next_size)
+                const std::function<uint64_t(uint64_t)>& next_size)
 {
     if (!length) return {};
     if (!chunk) chunk = SPLIT_CHUNK;
@@ -133,7 +133,7 @@ Done split_fill(uint64_t offset, uint64_t length, int connections, const RangeFi
     Shared s;
     for (;;) {
         // No more of them than there are pieces to take.
-        const uint64_t least = size_of_next(chunk, length, next_size);
+        const uint64_t least = size_of_next(chunk, offset, length, next_size);
         connections = (int)std::min<uint64_t>((uint64_t)asked, (length + least - 1) / least);
         try {
             s.spare.reserve((size_t)connections);
@@ -174,7 +174,7 @@ Done split_fill(uint64_t offset, uint64_t length, int connections, const RangeFi
                 p->data = std::move(s.spare.back());
                 s.spare.pop_back();
                 p->at = s.taken;
-                p->size = size_of_next(chunk, length - s.taken, next_size);
+                p->size = size_of_next(chunk, offset + s.taken, length - s.taken, next_size);
                 s.taken += p->size;
             }
             const Done got = fill(

@@ -34,6 +34,9 @@ class Source
     virtual Done stream(uint64_t offset, uint64_t length, const std::function<bool(const uint8_t*, size_t)>& sink) = 0;
     // The error of a stream to begin again, asked with again().
     static constexpr const char* FROM_ITS_START = "to be read again from its start";
+    // The error of a read or a stream when what came does not match what its server listed of the file: none of the
+    // part that is wrong was given (download/recovery reads there that asking the same again is no use).
+    static constexpr const char* WRONG_BYTES = "sha-256 differs: a part of the file is not what its server listed";
     // The content at [offset, offset + length) did not match its hash, or its stream failed so: whether reading it again
     // from its start may give other bytes. `blame`: what is wrong is the bytes, not maybe their name.
     virtual bool again(uint64_t /*offset*/, uint64_t /*length*/, bool /*blame*/ = true) { return false; }

@@ -30,8 +30,13 @@ int main()
     lantern::App named = app("a2", "0100ABCD00010800", "update", 65536, "https://cdn.example.org/a2.nsp");
     named.version_name = "1.0.3";
     named.installed_size = 5000;
+    lantern::App first = app("a1", "0100ABCD00010000", "base", 0, "/files/a1.nsp");
+    first.chunks.emplace();
+    first.chunks->url = "/chunks/a1";
+    first.chunks->size = 90'000;
+    first.chunks->sha256.fill(0xAB);
     const std::vector<lantern::App> apps = {
-        app("a1", "0100ABCD00010000", "base", 0, "/files/a1.nsp"),
+        first,
         named,
         app("a3", "0100ABCD00011001", "dlc", 0, "/files/a3.nsp"),
         app("a4", "not-a-title-id", "base", 0, "/files/a4.nsp"),
@@ -48,6 +53,10 @@ int main()
     CHECK(catalog.items[1].version_name == "1.0.3" && catalog.items[1].installed_size == 5000);
     CHECK(catalog.items[0].version_name.empty() && catalog.items[0].installed_size == 0);
     CHECK(catalog.items[2].kind == library::Kind::Dlc);
+    std::string ab;
+    while (ab.size() < 64) ab += "ab";
+    CHECK((catalog.items[0].chunks == library::ChunkList{ "https://shelf.example.org/chunks/a1", 90'000, ab }));
+    CHECK(!catalog.items[1].chunks);
     CHECK(catalog.items[3].kind == library::Kind::Base);   // an unknown type: told by its title id
     CHECK(index.at("a2") == 1 && !index.contains("a4"));
     CHECK(catalog.items[0].format.empty() && !catalog.items[0].placed());   // a server that says no format

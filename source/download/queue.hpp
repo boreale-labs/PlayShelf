@@ -23,6 +23,7 @@
 
 #include "download/time_spent.hpp"
 #include "install/installer.hpp"
+#include "library/catalog.hpp"
 
 namespace download
 {
@@ -35,6 +36,7 @@ struct Served
     std::string server_id, server;   // its name then
     uint64_t    bytes = 0;
     bool        wrong = false;       // a content of its own did not match its hash
+    uint64_t    mirrors = 0;         // of these bytes, those its mirrors gave
 };
 
 struct Job
@@ -51,6 +53,7 @@ struct Job
     std::optional<uint32_t> version;   // the package's, as the catalogue gives it
     uint64_t    size = 0;    // the package's, as the catalogue gives it (0: unknown)
     std::string sha256;      // the file's as the server serves it, lower-case hex (64 digits)
+    std::optional<library::ChunkList> chunks;   // the server's list of the file's chunks, when it has one
     State       state = State::Waiting;
     std::string error;       // Failed: why
     bool        unsigned_content = false;   // Failed: on a content not signed by Nintendo

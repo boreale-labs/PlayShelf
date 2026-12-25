@@ -1,9 +1,12 @@
 // action/download_sources.cpp over scripted servers: a package read from the job's server, then from another one at the
 // byte where it failed, each asked with its own token and never told of the other; one set apart, in maintenance or
 // removed not asked; what each gave and the time it took; a file fetched whole from several, then from one alone when
-// what they gave does not match.
+// what they gave does not match; one list of the file's chunks for all of them, two that say otherwise, one that nobody
+// matches; the mirrors a server names, counted apart.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include <algorithm>
 #include <atomic>
+#include <ctime>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -30,17 +33,86 @@ struct Server
     std::atomic<uint64_t> lost_at{ UINT64_MAX };   // its connection breaks at that byte, for good
     std::atomic<int>      status{ 0 };             // what it answers instead of the bytes
     std::atomic<bool>     silent{ false };         // no answer to anything
+    std::atomic<uint64_t> flips{ UINT64_MAX };     // sends another byte there
+    std::string           index;                   // its list of the file's chunks ("": none)
+    std::string           mirror;                  // the host of a mirror it names
     int                   asked = 0, wrong_token = 0, tells = 0;
     std::mutex            lock;
 };
 std::map<std::string, std::unique_ptr<Server>> s_servers;
 std::string                                    s_body;
+int                                            s_mirrored = 0, s_told_mirror = 0;   // asked of a mirror; with a token
+
+constexpr size_t CHUNK = 512 << 10;
+
+std::string hex_of(const lantern::Digest& d) { return std::string(lantern::to_hex(d).data(), 64); }
+
+// A list of the file's chunks; the one at `wrong` with another hash.
+std::string list_of(size_t wrong = SIZE_MAX, size_t chunk = CHUNK)
+{
+    std::string chunks;
+    for (size_t at = 0; at < s_body.size(); at += chunk) {
+        const auto  part = std::string_view(s_body).substr(at, chunk);
+        std::string hash = hex_of(lantern::Sha256::of(part));
+        if (at / chunk == wrong) hash = std::string(64, '0');
+        chunks += (at ? ",[" : "[") + std::to_string(part.size()) + ",\"" + hash + "\"]";
+    }
+    return R"({"chunker":{"alg":"lantern-fixed-1","size":)" + std::to_string(chunk) + R"(},"chunks":[)" + chunks + R"(],"schema":1,"sha256":")" +
+           hex_of(lantern::Sha256::of(s_body)) + R"(","size":)" + std::to_string(SIZE) + "}";
+}
+
+lantern::Ed25519Seed grant_seed()
+{
+    lantern::Ed25519Seed seed{};
+    seed.fill(7);
+    return seed;
+}
+
+std::string grant_of(const Server& s)
+{
+    const auto        sha = lantern::Sha256::of(s_body);
+    const std::time_t until = std::time(nullptr) + 600;
+    char              expires[32];
+    std::strftime(expires, sizeof expires, "%Y-%m-%dT%H:%M:%SZ", std::gmtime(&until));
+    return R"({"schema":1,"sha256":")" + hex_of(sha) + R"(","size":)" + std::to_string(SIZE) + R"(,"grant":")" +
+           std::string(*lantern::make_grant(grant_seed(), s.uid, sha, SIZE, (std::int64_t)until)) + R"(","expires":")" + expires +
+           R"(","sources":[{"url":"https://)" + s.mirror + R"(/blobs/a"}]})";
+}
 
 struct Wire final : lantern::Transport
 {
+    static lantern::Result<void> document(lantern::ResponseHandler& h, const std::string& text)
+    {
+        if (h.on_status(200) && h.on_header("Content-Type", "application/json")) (void)h.on_body(std::as_bytes(std::span(text)));
+        return {};
+    }
+    static lantern::Result<void> part(lantern::ResponseHandler& h, const std::string& range, uint64_t lost, uint64_t flips)
+    {
+        char*          dash = nullptr;
+        const uint64_t first = std::strtoull(range.c_str() + 6, &dash, 10), last = std::strtoull(dash + 1, nullptr, 10);
+        if (first >= lost) return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
+        std::string bytes = s_body.substr((size_t)first, (size_t)(std::min(last + 1, lost) - first));
+        if (first <= flips && flips < first + bytes.size()) bytes[flips - first] ^= 1;
+        if (h.on_status(206) && h.on_header("Content-Range", "bytes " + std::to_string(first) + "-" + std::to_string(last) + "/" + std::to_string(SIZE)))
+            (void)h.on_body(std::as_bytes(std::span(bytes)));
+        if (last >= lost) return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
+        return {};
+    }
+
     lantern::Result<void> send(const lantern::Request& r, lantern::ResponseHandler& h) override
     {
         const std::string url(r.url);
+        if (url.starts_with("https://mirror-of-")) {
+            static std::mutex     one;
+            const std::lock_guard g(one);
+            std::string           range;
+            s_mirrored++;
+            for (const auto& hd : r.headers) {
+                if (hd.name == "Range") range = std::string(hd.value);
+                if (hd.name == "Authorization" || std::string_view(hd.value).contains("token-of-")) s_told_mirror++;
+            }
+            return part(h, range, UINT64_MAX, UINT64_MAX);
+        }
         const std::string id = url.substr(8, url.find('.') - 8);
         const auto        it = s_servers.find(id);
         if (it == s_servers.end()) return lantern::fail(lantern::Category::transport, "could not resolve the host");
@@ -60,10 +132,13 @@ struct Wire final : lantern::Transport
                 if (other != id && url.contains(other)) s.tells++;
         }
         if (s.silent) return lantern::fail(lantern::Category::transport, "the connection timed out");
+        if (url.contains("/chunks/")) return document(h, s.index);
+        if (url.contains("/grants/")) return s.mirror.empty() ? document(h, "{}") : document(h, grant_of(s));
         if (range.empty()) {
             const std::string text = "{\"schema\":1,\"uid\":\"" + s.uid +
                                      "\",\"name\":\"" + id + "\",\"motd\":\"\",\"base\":\"/api/lantern\",\"versions\":[1],\"platforms\":[\"switch\"],"
-                                     "\"account\":{\"state\":\"active\",\"scopes\":[\"library\"]},\"features\":{\"library\":1}}";
+                                     "\"account\":{\"state\":\"active\",\"scopes\":[\"library\"]},\"features\":{\"library\":1" +
+                                     (s.mirror.empty() ? "}}" : ",\"peers\":1},\"peers\":{\"grant_lifetime\":600,\"key\":\"" + key() + "\"}}");
             if (h.on_status(200) && h.on_header("Content-Type", "application/json")) (void)h.on_body(std::as_bytes(std::span(text)));
             return {};
         }
@@ -72,15 +147,14 @@ struct Wire final : lantern::Transport
             if (h.on_status((uint16_t)s.status) && h.on_header("Content-Type", "application/problem+json")) (void)h.on_body(std::as_bytes(std::span(text)));
             return {};
         }
-        char*          dash = nullptr;
-        const uint64_t first = std::strtoull(range.c_str() + 6, &dash, 10), last = std::strtoull(dash + 1, nullptr, 10);
-        const uint64_t lost = s.lost_at;
-        if (first >= lost) return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
-        const uint64_t n = std::min(last + 1, lost) - first;
-        if (h.on_status(206) && h.on_header("Content-Range", "bytes " + std::to_string(first) + "-" + std::to_string(last) + "/" + std::to_string(SIZE)))
-            (void)h.on_body(std::as_bytes(std::span(s_body)).subspan((size_t)first, (size_t)n));
-        if (first + n <= last) return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
-        return {};
+        return part(h, range, s.lost_at, s.flips);
+    }
+    static std::string key()
+    {
+        lantern::String text;
+        const auto      pub = lantern::ed25519_public_key(grant_seed());
+        lantern::base64_encode(std::span<const std::uint8_t>(pub.data(), pub.size()), text);
+        return std::string(text);
     }
 };
 
@@ -132,6 +206,7 @@ struct World
     World()
     {
         s_servers.clear();
+        s_mirrored = s_told_mirror = 0;
         if (s_body.empty()) {
             s_body.resize(SIZE);
             for (size_t i = 0; i < s_body.size(); i++) s_body[i] = (char)((i * 131 + 17) >> 3);
@@ -158,11 +233,25 @@ struct World
         std::string why;
         CHECK(lantern_kit::save_servers(servers, &why));
     }
+    // `id` lists the file's chunks so; the places are set again by it.
+    void lists(const std::string& id, const std::string& index)
+    {
+        s_servers.at(id)->index = index;
+        others.set({ listed("home"), listed("den") });
+    }
+    static download::Place listed(const std::string& id)
+    {
+        download::Place    p = place(id);
+        const std::string& index = s_servers.at(id)->index;
+        if (!index.empty())
+            p.chunks = library::ChunkList{ "https://" + id + ".example.org/chunks/a", index.size(), hex_of(lantern::Sha256::of(index)) };
+        return p;
+    }
     Supplies supplies()
     {
         Options o;
-        o.request = { place("club").url, SIZE, std::string(64, 'a'), {} };
-        o.own = place("club");
+        o.request = { place("club").url, SIZE, hex_of(lantern::Sha256::of(s_body)), {} };
+        o.own = listed("club");
         o.others = &others;
         o.stop = &stop;
         o.connections = 3;
@@ -265,6 +354,80 @@ void test_not_asked()
     }
 }
 
+// One list for all: the server that has none is checked by the first one's, and what it gave wrong is not given.
+void test_one_list()
+{
+    World w;
+    w.lists("club", list_of());
+    at("club").lost_at = 2'000'001;
+    at("home").flips = 3'000'000;
+    auto        supplies = w.supplies();
+    RelaySource relay(SIZE, [&](const RelaySource::Failure* f) { return supplies.next(f); });
+    CHECK(all_of(relay) == s_body);   // in one go: no byte that was wrong came out
+    CHECK(w.moves.size() == 2 && !w.moves[0].wrong && w.moves[1].from_id == "home" && w.moves[1].wrong);
+    const auto served = supplies.served(relay);
+    CHECK(served.size() == 3 && !served[0].wrong && served[1].wrong && !served[2].wrong);
+    CHECK(at("den").asked > 0);
+    no_leak();
+}
+
+// Two servers that list the same cut with other hashes: their bytes are never in one content together.
+void test_two_lists()
+{
+    World w;
+    w.lists("club", list_of());
+    w.lists("home", list_of(7));   // a chunk that club never gave
+    at("club").lost_at = 2'000'001;
+    auto        supplies = w.supplies();
+    RelaySource relay(SIZE, [&](const RelaySource::Failure* f) { return supplies.next(f); });
+    std::string why;
+    const auto  begun = all_of(relay, &why);
+    CHECK(why == install::Source::FROM_ITS_START && s_body.starts_with(begun));
+    CHECK(relay.again(0, SIZE));
+    // Home does not match its own list: den, by the first one's.
+    CHECK(s_body.starts_with(all_of(relay, &why)) && why == install::Source::FROM_ITS_START);
+    CHECK(relay.again(0, SIZE) && all_of(relay) == s_body);
+    // Cut another way: both may be right, the first one goes on
+    World other;
+    other.lists("club", list_of());
+    other.lists("home", list_of(SIZE_MAX, 256 << 10));
+    at("club").lost_at = 2'000'001;
+    auto        more = other.supplies();
+    RelaySource both(SIZE, [&](const RelaySource::Failure* f) { return more.next(f); });
+    CHECK(all_of(both) == s_body);
+}
+
+// A list that two servers do not match: it is the list that is wrong, and the file is read whole without it.
+void test_list_in_doubt()
+{
+    World w;
+    w.lists("club", list_of(3));
+    auto        supplies = w.supplies();
+    RelaySource relay(SIZE, [&](const RelaySource::Failure* f) { return supplies.next(f); });
+    std::string why;
+    std::string got = all_of(relay, &why);
+    CHECK(got == s_body.substr(0, 3 * CHUNK) && why == install::Source::FROM_ITS_START);
+    CHECK(relay.again(0, SIZE) && all_of(relay) == s_body);
+    const auto served = supplies.served(relay);
+    CHECK(std::ranges::find(served, "home", &download::Served::server_id)->wrong == false);
+    CHECK(at("den").asked == 0);
+}
+
+// What a server's mirror gave is that server's, and told apart; the mirror hears of nobody.
+void test_mirror()
+{
+    World w;
+    w.lists("club", list_of());
+    at("club").mirror = "mirror-of-club.example.net";
+    auto        supplies = w.supplies();
+    RelaySource relay(SIZE, [&](const RelaySource::Failure* f) { return supplies.next(f); });
+    CHECK(all_of(relay) == s_body);
+    const auto served = supplies.served(relay);
+    CHECK(served.size() == 1 && served[0].server_id == "club" && served[0].bytes == SIZE && served[0].mirrors == SIZE);
+    CHECK(s_mirrored > 0 && s_told_mirror == 0 && w.moves.empty());
+    no_leak();
+}
+
 void test_stopped()
 {
     World w;
@@ -307,6 +470,17 @@ void test_whole_file()
         CHECK(got.ok && asked == (std::vector<std::string>{ "club", "home", "home", "den" }));
         CHECK(dropped >= 2 && w.moves.size() == 2 && !w.moves[0].wrong && w.moves[1].wrong);
     }
+    // Checked chunk by chunk: what the file holds is kept, and the next one goes on with it
+    {
+        World         w;
+        Chooser       c(place("club"), &w.others);
+        int           dropped = 0, asked = 0;
+        const Fetched got = fetch_from_any(c, [&](const download::Place& p) {
+            asked++;
+            return p.server_id == "club" ? Fetched{ .why = install::Source::WRONG_BYTES } : Fetched{ .ok = true };
+        }, [&]() { dropped++; }, true, [&](const Move& m) { w.moves.push_back(m); });
+        CHECK(got.ok && dropped == 0 && asked == 2 && w.moves.size() == 1 && w.moves[0].wrong);
+    }
     // Stopped
     {
         World   w;
@@ -326,6 +500,10 @@ void test_whole_file()
 int main()
 {
     test_goes_on();
+    test_one_list();
+    test_two_lists();
+    test_list_in_doubt();
+    test_mirror();
     test_first_does_not_open();
     test_refused_then_the_third();
     test_nobody();
