@@ -133,11 +133,11 @@ Lines ConnectionsTab::menu()
     });
     Line backup = this->service("pf_backups", "lock", "pulka/backup/title"_i18n, this->backups, []() { server_backup_flow::choose(); });
     backup.help = "pulka/help/backups";
-    Line sent = this->service("pf_sent", "download", "pulka/sent/title"_i18n, this->sent, []() {
+    Line games = this->service("pf_sent", "download", "pulka/sent/title"_i18n, this->sent, []() {
         klog::info("prefs", "A: games sent to this console");
         sent_games_flow::choose();
     });
-    sent.help = "pulka/help/sent";
+    games.help = "pulka/help/sent";
     const Line home = prefs_screens::section({ .id = "cn_home", .icon = "home", .title = "pulka/connections/home_assistant"_i18n, .lines = home_assistant,
                                                .says = broker_text });
     // The Boréale agent: boreale-kit's Components screen (its versions, which ones go with this Pulka).
@@ -149,7 +149,7 @@ Lines ConnectionsTab::menu()
         return settings_lines::summary(names);
     }, [this]() { open_homebrews(this->others); });
     homebrews.applies = [this]() { return !this->others.empty(); };
-    return { account, sent, shared, backup, console_exchange::line(), game_info_screens::line(), home, parts, homebrews };
+    return { account, games, shared, backup, console_exchange::line(), game_info_screens::line(), home, parts, homebrews };
 }
 
 // What the lines say, from the SD card.
