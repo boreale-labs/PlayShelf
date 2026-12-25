@@ -242,7 +242,11 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   preview) gets Umami's tracker, the website's (boreale-site's,
   `../assets/umami.js`, `library/boreale-kit/tools/simulator_audience.py` in CI's `web`
   workflow), which counts each visit on the site's address alone, without
-  cookie; its policy then lets the page send to `gateway.umami.is`. The
+  cookie; its policy then lets the page send to `gateway.umami.is`. It
+  also counts what is done here, `sim` and a word: `started`, `played` (the
+  first press), `tour`, `tour finished`, a preset or a scene to try, a
+  tool, the theme (`data-audience` in `index.html`, `borealeCount()` in
+  `simulator.js`); never a setting's value, the log or a steps link. The
   sites menu links to the privacy and legal notice (boreale.dev's).
   Its links to our other sites carry `utm_source=pulka&utm_medium=nav`
   (`SITE_TAGS`), for Umami's *UTM* report; a visit's own tags stay out of

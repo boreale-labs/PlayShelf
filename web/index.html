@@ -71,7 +71,7 @@
            system's list. -->
       <span class="picker picker-theme" data-i18n-title="theme"><span class="picker-face" aria-hidden="true"></span>
         <select id="theme-select" data-i18n-label="theme"></select></span>
-      <button class="panel-toggle" id="panel-toggle" type="button" aria-controls="panel" aria-expanded="false"><span data-i18n="settings">Settings</span></button>
+      <button class="panel-toggle" id="panel-toggle" data-audience="sim:settings" type="button" aria-controls="panel" aria-expanded="false"><span data-i18n="settings">Settings</span></button>
     </div>
   </header>
 
@@ -92,7 +92,7 @@
       <!-- Steps being replayed (rec=, the tour): what, and a way out. -->
       <div class="notice" id="steps-notice" role="status" hidden>
         <span id="steps-text"></span>
-        <button type="button" class="btn" id="steps-stop" data-i18n="stop">Stop</button>
+        <button type="button" class="btn" id="steps-stop" data-audience="sim:stop" data-i18n="stop">Stop</button>
       </div>
 
       <div class="notice" id="theme-notice" role="status" hidden>
@@ -106,17 +106,17 @@
       <div class="controls">
         <p class="keys" data-i18n-html="keys"></p>
         <div class="control-actions">
-          <button type="button" class="btn" id="pad-toggle" aria-pressed="false" data-i18n="pad">Pad</button>
+          <button type="button" class="btn" id="pad-toggle" data-audience="sim:pad" aria-pressed="false" data-i18n="pad">Pad</button>
           <!-- Where the browser allows it (not an iPhone's Safari). -->
-          <button type="button" class="btn" id="fullscreen" data-i18n="fullscreen" hidden>Full screen</button>
+          <button type="button" class="btn" id="fullscreen" data-audience="sim:full screen" data-i18n="fullscreen" hidden>Full screen</button>
           <details class="tools" id="tools">
             <summary class="btn" data-i18n="tools">Tools</summary>
             <div class="tool-list">
-              <button type="button" class="btn" id="tour" data-i18n="tour">Tour</button>
-              <button type="button" class="btn" id="shot" data-i18n="screenshot">Screenshot</button>
-              <button type="button" class="btn" id="record" aria-pressed="false" data-i18n="record" hidden>Record</button>
-              <button type="button" class="btn" id="steps-copy" data-i18n="steps_copy" data-i18n-title="steps_help">Steps link</button>
-              <button type="button" class="btn" id="report" data-i18n="report_soon" disabled>Report a problem · soon</button>
+              <button type="button" class="btn" id="tour" data-audience="sim:tour" data-i18n="tour">Tour</button>
+              <button type="button" class="btn" id="shot" data-audience="sim:screenshot" data-i18n="screenshot">Screenshot</button>
+              <button type="button" class="btn" id="record" data-audience="sim:record" aria-pressed="false" data-i18n="record" hidden>Record</button>
+              <button type="button" class="btn" id="steps-copy" data-audience="sim:steps link" data-i18n="steps_copy" data-i18n-title="steps_help">Steps link</button>
+              <button type="button" class="btn" id="report" data-audience="sim:report" data-i18n="report_soon" disabled>Report a problem · soon</button>
             </div>
           </details>
         </div>
@@ -149,7 +149,7 @@
     <aside class="panel" id="panel">
       <div class="tabs" role="tablist">
         <button type="button" role="tab" class="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="true" data-tab="settings" data-i18n="settings">Settings</button>
-        <button type="button" role="tab" class="tab" id="tab-log" aria-controls="panel-log" aria-selected="false" tabindex="-1" data-tab="log" data-i18n="log">Log</button>
+        <button type="button" role="tab" class="tab" id="tab-log" data-audience="sim:log" aria-controls="panel-log" aria-selected="false" tabindex="-1" data-tab="log" data-i18n="log">Log</button>
       </div>
 
       <div class="tab-body" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" data-body="settings">
@@ -181,10 +181,10 @@
       </div>
 
       <div class="panel-actions">
-        <button type="button" class="btn primary" id="apply" data-i18n="apply">Apply</button>
-        <button type="button" class="btn" id="copy" data-i18n="copy">Copy link</button>
-        <button type="button" class="btn" id="reset" data-i18n="reset">Reset</button>
-        <button type="button" class="btn" id="forget" data-i18n="forget" hidden>Forget the kept state</button>
+        <button type="button" class="btn primary" id="apply" data-audience="sim:apply" data-i18n="apply">Apply</button>
+        <button type="button" class="btn" id="copy" data-audience="sim:copy link" data-i18n="copy">Copy link</button>
+        <button type="button" class="btn" id="reset" data-audience="sim:reset" data-i18n="reset">Reset</button>
+        <button type="button" class="btn" id="forget" data-audience="sim:forget" data-i18n="forget" hidden>Forget the kept state</button>
       </div>
       <p class="note" data-i18n="note"></p>
     </aside>
