@@ -70,7 +70,7 @@ Daarna stuurt Pulka het hoogstens één keer per dag, en na een wijziging; nooit
 
 ## Games die naar deze console zijn gestuurd
 
-Vanuit je account op de server, of vanuit een andere app die dat mag, kun je een game naar deze console sturen in plaats van hem hier te zoeken. **Hierheen gestuurde games**, te openen via de bel, de eerste lijst van *Start* of *Verbindingen*, toont wat er is aangekomen: elke game met zijn cover, wie hem stuurde, de grootte met updates en extra's, en de ruimte die over is op de SD-kaart.
+Vanuit je account op de server, of vanuit een andere app die dat mag, kun je een game naar deze console sturen in plaats van hem hier te zoeken. **Hierheen gestuurde games**, te openen via de bel, de eerste lijst van *Start* of *Verbindingen*, toont wat er is aangekomen: elke game met zijn cover, wie hem stuurde, de grootte met updates en extra's, en de ruimte die over is op de SD-kaart. Het kan ook op Atlas beginnen, op de pagina van een game: [de handleiding van de Bridge](https://bridge.lantern.boreale.dev/nl/send/?utm_source=github&utm_medium=docs) toont de stappen, van Atlas tot de console.
 
 - **Downloaden** zet hem bij de *Downloads*, zoals elke game uit de *Catalogus*.
 - **Nee, bedankt** weigert hem: hij verdwijnt uit de lijst.

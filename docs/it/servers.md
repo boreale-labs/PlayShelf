@@ -70,7 +70,7 @@ Poi Pulka lo invia al massimo una volta al giorno, e dopo una modifica; mai da s
 
 ## Giochi inviati a questa console
 
-Dal tuo account sul server, o da un'altra app che ne ha il permesso, puoi inviare un gioco a questa console invece di cercarlo qui. **Giochi inviati qui**, che si apre dalla campanella, dal primo elenco della *Home* o da *Connessioni*, mostra che cosa è arrivato: ogni gioco con la sua copertina, chi l'ha inviato, le sue dimensioni con aggiornamenti e contenuti aggiuntivi, e lo spazio che resta sulla scheda SD.
+Dal tuo account sul server, o da un'altra app che ne ha il permesso, puoi inviare un gioco a questa console invece di cercarlo qui. **Giochi inviati qui**, che si apre dalla campanella, dal primo elenco della *Home* o da *Connessioni*, mostra che cosa è arrivato: ogni gioco con la sua copertina, chi l'ha inviato, le sue dimensioni con aggiornamenti e contenuti aggiuntivi, e lo spazio che resta sulla scheda SD. Si può anche partire da Atlas, dalla pagina di un gioco: [la guida del Bridge](https://bridge.lantern.boreale.dev/it/send/?utm_source=github&utm_medium=docs) mostra i passi, da Atlas alla console.
 
 - **Scarica** lo aggiunge ai *Download*, come qualsiasi gioco del *Catalogo*.
 - **No, grazie** lo rifiuta: esce dall'elenco.
