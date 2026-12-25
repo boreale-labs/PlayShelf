@@ -49,10 +49,10 @@ using RangeFill = std::function<Done(uint64_t offset, std::span<uint8_t> out, co
 // memory is short, smaller pieces down to SPLIT_LEAST, then fewer
 // connections). Over one connection the pieces are asked one by one, on the
 // caller's thread, their bytes handed on as they arrive too. `next_size`, when
-// given, says the size of each piece as it is taken (1 to `chunk`; called
-// under a lock, on any of the threads).
+// given, says the size of the piece that begins at an offset as it is taken (1 to
+// `chunk`; called under a lock, on any of the threads).
 Done split_fill(uint64_t offset, uint64_t length, int connections, const RangeFill& fill,
                 const std::function<bool(const uint8_t*, size_t)>& sink, const std::atomic<bool>* cancel = nullptr,
-                uint64_t chunk = SPLIT_CHUNK, const std::function<uint64_t()>& next_size = nullptr);
+                uint64_t chunk = SPLIT_CHUNK, const std::function<uint64_t(uint64_t at)>& next_size = nullptr);
 
 }   // namespace install

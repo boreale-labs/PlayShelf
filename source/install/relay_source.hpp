@@ -5,7 +5,8 @@
 //
 // Nothing says which of two supplies gave a wrong byte until a content is whole: the installer checks each content by
 // its own hash, and one that does not match is read again from its start (again()), all of it from one supply. One
-// that gave a whole content that is wrong is left, and said so (Failure::wrong). What has no hash of its own (the
+// that gave a whole content that is wrong is left, and said so (Failure::wrong). One that finds by itself that a part
+// is not what its server listed (Source::WRONG_BYTES) gave none of it: it is left the same way, at that byte. What has no hash of its own (the
 // package's headers, a content meta, a ticket) comes whole from one supply: read() begins again when it moves.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
@@ -26,6 +27,7 @@ struct Supply
 {
     std::string             id;   // whose
     std::unique_ptr<Source> source;
+    bool                    mixes = true;   // its bytes may follow another's in one content; else the content begins again
 };
 
 class RelaySource final : public Source
@@ -35,7 +37,7 @@ class RelaySource final : public Source
     struct Failure
     {
         std::string id, why;
-        bool        wrong = false;   // a content all its own did not match its hash
+        bool        wrong = false;   // a content all its own did not match its hash, or a part what its server listed
         bool        doubt = false;   // it did not fail and is not left: another one is wanted, to compare
     };
     // The supply to read from: the first (null), or after one that failed; else what to say of the read. On the thread that reads.
@@ -65,6 +67,7 @@ class RelaySource final : public Source
         std::string id;
     };
     Done   open(const Failure* failed);
+    Done   leave(const Failure& failed);
     Given& note_of(const std::string& id);
     void   note(uint64_t offset, uint64_t n);
     void   forget(uint64_t from, uint64_t to);

@@ -30,6 +30,8 @@ De naam, afbeelding, beschrijving en waardering van een game komen van de eerste
 
 **Als een server uitvalt tijdens een download**, gaat Pulka verder bij een andere die precies hetzelfde bestand heeft, vanaf de byte waar hij stopte: niets wordt twee keer gedownload. Wat elke server geeft, wordt gecontroleerd met de vingerafdrukken van de game zelf, en een deel dat niet klopt, wordt opnieuw bij één server gehaald. Heeft geen andere server dat bestand, dan wordt een ander pakket van dezelfde versie gebruikt en blijft wat al geïnstalleerd is staan. De lopende download, en daarna het menu ervan, zegt wie er uitviel en wat van wie kwam. Een server waarvoor downloaden van elders uitstaat in **Volgorde van de servers**, doet hier niet aan mee.
 
+**Als een server mirrors heeft**, kopieën van zijn bestanden op andere machines die hij bij elk bestand noemt (SPEC § 19.7), leest Pulka eerst daarvan, de mirror die de server aanraadt vóór de andere, stapt over op een andere als er een trager wordt, en keert terug naar de server voor wat geen ervan geeft. Een mirror ziet nooit uw toegang tot de server. Als de server de controlesom van elk stuk van een bestand geeft (SPEC § 22.1), controleert Pulka elk stuk voordat het wordt geïnstalleerd of geschreven, wie het ook stuurde: een stuk dat niet klopt, wordt elders opnieuw gevraagd, alleen dat stuk. Het menu van het pakket, in de *Downloads*, zegt hoeveel via de mirrors kwam.
+
 ## Koppeling
 
 Een server laat een console binnen zodra iemand dat aan de kant van de server heeft goedgekeurd:

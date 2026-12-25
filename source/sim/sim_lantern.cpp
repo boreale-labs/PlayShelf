@@ -29,6 +29,7 @@
 #include "sim/sim_lantern_telemetry.hpp"
 #include "sim/sim_line.hpp"
 #include "sim/sim_maintenance.hpp"
+#include "sim/sim_mirrors.hpp"
 #include "sim/sim_rich_messages.hpp"
 #include "sim/sim_server_saves.hpp"
 #include "util/paths.hpp"
@@ -107,9 +108,10 @@ std::string handshake_with_peers(const std::string& text)
     return doc.dump();
 }
 
-// The demo's homebrew package with this SHA-256: its file under dir().
+// The demo's homebrew package with this SHA-256, or its game's when it has mirrors: its file under dir().
 std::string blob_file(const std::string& sha256, uint64_t* size)
 {
+    if (const std::string game = mirrors::file(sha256); !game.empty() && size_of(game, size)) return game;
     std::string text;
     if (!read_file(homebrew_list(), &text)) return "";
     const auto doc = nlohmann::json::parse(text, nullptr, false);
@@ -132,8 +134,10 @@ std::string grant_answer(const std::string& sha256)
     if (!grant) return "";
     char expires[32];
     std::strftime(expires, sizeof expires, "%Y-%m-%dT%H:%M:%SZ", std::gmtime(&until));
-    return nlohmann::json{ { "schema", 1 }, { "sha256", sha256 }, { "size", size },
-                           { "grant", std::string(grant->data(), grant->size()) }, { "expires", expires } }.dump();
+    nlohmann::json out{ { "schema", 1 }, { "sha256", sha256 }, { "size", size },
+                        { "grant", std::string(grant->data(), grant->size()) }, { "expires", expires } };
+    for (const std::string& url : mirrors::sources(sha256)) out["sources"].push_back({ { "url", url } });
+    return out.dump();
 }
 
 // ---- signing in to the demo (PULKA_SIM_SIGN_IN)
@@ -563,6 +567,7 @@ class DemoTransport final : public lantern::Transport
         const std::string url(r.url);
         const std::string origin = sim_demo::DEMO_ORIGIN;
         if (!peer_mode().empty() && url.contains(std::string("://") + PEER_HOST + ":")) return peer(r, h, url);
+        if (mirrors::asked(url)) return mirror(r, h, url);
         if (second::there() && url.starts_with(sim_demo::SECOND_ORIGIN) && !sim_demo::dir().empty()) return second_server(r, h, url);
         if (!url.starts_with(origin) || sim_demo::dir().empty() || telemetry::down() || second::first_gone())
             return lantern::fail(lantern::Category::transport, "simulated: no connection");
@@ -654,7 +659,7 @@ class DemoTransport final : public lantern::Transport
         }
         if (path == "/.well-known/lantern") {
             if (!read_file(dir + "/lantern/handshake.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
-            if (!peer_mode().empty()) body = handshake_with_peers(body);
+            if (!peer_mode().empty() || mirrors::there()) body = handshake_with_peers(body);
             body = handshake_welcoming(body);
             body = early ? handshake_without_account(body) : handshake_with_backups(body, may_back_up);
             body = pickups::handshake(body, !early && !unsent);
@@ -667,7 +672,7 @@ class DemoTransport final : public lantern::Transport
         }
         if (constexpr std::string_view pairing = "/api/lantern/v1/pairing"; path.starts_with(pairing))
             return path.size() == pairing.size() ? pair(r, h) : poll(h);
-        if (constexpr std::string_view grants = "/api/lantern/v1/grants/sha256/"; !peer_mode().empty() && path.starts_with(grants)) {
+        if (constexpr std::string_view grants = "/api/lantern/v1/grants/sha256/"; (!peer_mode().empty() || mirrors::there()) && path.starts_with(grants)) {
             body = grant_answer(path.substr(grants.size()));
             if (body.empty()) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             return answer(h, 200, body, "application/json");
@@ -678,6 +683,7 @@ class DemoTransport final : public lantern::Transport
         if (path == "/api/lantern/v1/apps") {
             if (!read_file(dir + "/lantern/apps.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             if (second::there()) body = second::first_apps(body);
+            body = mirrors::apps(body, dir);
             if (second::first_slow()) std::this_thread::sleep_for(std::chrono::seconds(second::SLOW_S));
             maintenance::read(maintenance::Which::First);
             return answer(h, 200, body, "application/json");
@@ -687,6 +693,7 @@ class DemoTransport final : public lantern::Transport
             return answer(h, 200, body, "application/json");
         }
         if (path == "/api/lantern/v1/titles") return titles(h, dir, query);
+        if (body = mirrors::list(path); !body.empty()) return answer(h, 200, body, "application/json");
         if (path.starts_with("/files/")) return waits(r, line::Which::First) ? queued(h, line::Which::First) : file(r, h, dir + path, true);
         return answer(h, 404, "{\"status\": 404}", "application/problem+json");
     }
@@ -801,6 +808,15 @@ class DemoTransport final : public lantern::Transport
         return file(r, h, path);
     }
 
+    // § 19.7: a mirror of the first server, which knows of nothing but the grant.
+    static lantern::Result<void> mirror(const lantern::Request& r, lantern::ResponseHandler& h, const std::string& url)
+    {
+        const std::string path = mirrors::file(url.substr(url.rfind('/') + 1));
+        if (path.empty() || header_of(r, "Lantern-Grant").empty() || !header_of(r, "Authorization").empty())
+            return answer(h, 403, "{\"status\": 403}", "application/problem+json");
+        return file(r, h, path, false, mirrors::wrong(url));
+    }
+
     static lantern::Result<void> answer(lantern::ResponseHandler& h, uint16_t status, const std::string& body, const char* type)
     {
         if (!h.on_status(status) || !h.on_header("Content-Type", type)) return {};
@@ -833,8 +849,9 @@ class DemoTransport final : public lantern::Transport
         return answer(h, 200, "{\"schema\": 1, \"titles\": [" + found + "], \"unknown\": [" + unknown + "]}", "application/json");
     }
 
-    // A package, whole or from the byte a Range asks for.
-    static lantern::Result<void> file(const lantern::Request& r, lantern::ResponseHandler& h, const std::string& path, bool from_first = false)
+    // A package, whole or from the byte a Range asks for; `wrong`: with other bytes than its own.
+    static lantern::Result<void> file(const lantern::Request& r, lantern::ResponseHandler& h, const std::string& path, bool from_first = false,
+                                      bool wrong = false)
     {
         uint64_t size = 0;
         if (!size_of(path, &size)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
@@ -864,6 +881,7 @@ class DemoTransport final : public lantern::Transport
         while (left > 0) {
             const size_t n = std::fread(buf.data(), 1, (size_t)std::min<uint64_t>(SLICE, left), f);
             if (n == 0) break;
+            if (wrong) buf[0] ^= std::byte{ 1 };
             pace(n);
             if (from_first && !second::first_gives(n)) {
                 std::fclose(f);

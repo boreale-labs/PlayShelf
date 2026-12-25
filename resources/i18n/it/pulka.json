@@ -614,7 +614,8 @@
             "maintenance": "{0} è in manutenzione: il resto arriva da {1}.",
             "refused": "{0} non fornisce più questo file: il resto arriva da {1}.",
             "wrong": "Ciò che {0} ha inviato non corrisponde al gioco: ora arriva da {1}.",
-            "served": "Ricevuto da: {}"
+            "served": "Ricevuto da: {}",
+            "mirrors": "{0} ({1}, di cui {2} dai suoi mirror)"
         }
     },
     "titledb": {

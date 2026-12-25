@@ -614,7 +614,8 @@
             "maintenance": "{0} wird gewartet: Der Rest kommt von {1}.",
             "refused": "{0} gibt diese Datei nicht mehr heraus: Der Rest kommt von {1}.",
             "wrong": "Was {0} gesendet hat, passt nicht zum Spiel: Es kommt nun von {1}.",
-            "served": "Empfangen von: {}"
+            "served": "Empfangen von: {}",
+            "mirrors": "{0} ({1}, davon {2} über seine Spiegelserver)"
         }
     },
     "titledb": {

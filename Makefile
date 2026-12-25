@@ -249,7 +249,7 @@ nup_place_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/nup_place: $(LANTERN_LIB)
 
 # The links a package is read over (one, then more beside it), over a scripted server; the Platform is the test's.
-lantern_link_SRC   := source/lantern_app/package.cpp source/lantern_app/line_watch.cpp source/lantern_app/nup_place.cpp source/lantern_app/range_source.cpp source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp \
+lantern_link_SRC   := source/lantern_app/package.cpp source/lantern_app/file_chunks.cpp source/lantern_app/line_watch.cpp source/lantern_app/nup_place.cpp source/lantern_app/range_source.cpp source/lantern_app/delta.cpp source/lantern_app/peer_session.cpp \
                       $(KIT)/lantern_kit/credential_store.cpp $(SECRET_BOX) source/install/split_stream.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp $(KIT)/lantern_kit/system.cpp \
                       source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_link/test.cpp
 lantern_link_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)

@@ -291,6 +291,7 @@ void go_to(download::Job& job, const download::Place& to, const std::string& fro
     aurore::Logger::info("downloads: {}: the rest from {}, not {}", job.name, to.server, from);
     job.server_id = to.server_id;
     job.url = to.url;
+    job.chunks = to.chunks;
     job.left = from;
     job.taken = to.server;
     job.left_why = download::cause_name(why);
@@ -615,7 +616,7 @@ void fetch_ahead()
             continue;
         }
         const std::string id = job.id, path = ahead_path(job.id);
-        const lantern_app::PackageRequest request{ .url = job.url, .size = job.size, .sha256 = job.sha256, .peers = {}, .in_turn = true };
+        const lantern_app::PackageRequest request{ .url = job.url, .size = job.size, .sha256 = job.sha256, .peers = {}, .in_turn = true, .chunks = job.chunks };
         const auto        stop = a.stop;
         const auto        others = a.others;
         others->set(others_of(job));
@@ -639,7 +640,8 @@ void fetch_ahead()
             std::vector<download::Served> served;
             if (have < total) {
                 auto                      last = std::chrono::steady_clock::now();
-                download_sources::Chooser chooser({ server.id, server.name, request.url }, others.get());
+                download_sources::Chooser chooser({ server.id, server.name, request.url, request.chunks }, others.get());
+                lantern_app::SharedIndex  index;
                 const auto got = download_sources::fetch_from_any(chooser, [&](const download::Place& place) -> download_sources::Fetched {
                     const auto                 servers = lantern_kit::load_servers();
                     const lantern_kit::Server* from = lantern_kit::find_server(servers, place.server_id);
@@ -648,6 +650,8 @@ void fetch_ahead()
                     lantern_kit::Platform       platform;
                     lantern_app::PackageRequest its = request;
                     its.url = place.url;
+                    its.chunks = place.chunks;
+                    its.index = &index;
                     const auto part = lantern_app::fetch_package(platform, *from, its, path, stop.get(), [&](uint64_t n) {
                         const auto t = std::chrono::steady_clock::now();
                         if (t - last < std::chrono::milliseconds(500)) return;
@@ -662,7 +666,7 @@ void fetch_ahead()
                     });
                     const uint64_t after = download_job::file_size(path);
                     download::add_served(served, { { from->id, from->name, after > before ? after - before : 0,
-                                                     !part.ok && !before && download::cause_of(part.why) == download::Cause::Corrupt } });
+                                                     !part.ok && download_job::gave_wrong(part.why, before), std::min(part.from_mirrors, after > before ? after - before : 0) } });
                     return { .ok = part.ok, .stopped = part.stopped, .why = part.why };
                 }, [&path]() { std::remove(path.c_str()); }, have > 0,
                    [id](const download_sources::Move& m) { aurore::sync([id, m]() { moved(id, m); }); });
@@ -896,7 +900,7 @@ void run(download::Job& job)
             };
             o = download_job::run(copy, *server, snapshot, ctl, ahead_path(copy.id), hooks);
             // Its server may be told how fast it came, all its runs together. Not when some of it was fetched ahead:
-            // that part's time was not measured. Nor when another server gave some: what it took says nothing of this one.
+            // that part's time was not measured. Nor when another server gave some, or a mirror of its own: what it took says nothing of this one.
             std::vector<download::Served> served = copy.served;
             download::add_served(served, o.served);
             if (o.ok && !o.ahead && download::served_by_one(served, server->id)) {

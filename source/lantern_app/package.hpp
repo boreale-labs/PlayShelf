@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "lantern_app/file_chunks.hpp"
 #include "lantern_app/peer_session.hpp"
 #include "lantern_app/peers.hpp"
 #include "lantern_kit/platform.hpp"
@@ -37,6 +38,11 @@ struct PackageRequest
     // is told so, and what reads the package then ends with IN_LINE, the console's place kept (lantern_kit/line).
     // Without it a full server sends the bytes slowly.
     bool in_turn = false;
+    // The server's list of the file's chunks: each is then checked before it is kept, and the server's mirrors are asked
+    // first. Nothing: read as it comes, checked whole.
+    std::optional<library::ChunkList> chunks = std::nullopt;
+    // What is known of them, kept from one server to the next that has the file. Null: this server's alone.
+    SharedIndex* index = nullptr;
 };
 
 struct PackageResult
@@ -45,6 +51,7 @@ struct PackageResult
     bool        stopped = false;   // `stop` was set: the file keeps what was written
     std::string why;
     std::string from_peer;   // the peer that gave the whole file, if one did (its name, else its address)
+    uint64_t    from_mirrors = 0;   // the bytes the server's mirrors gave
 };
 
 // A client of `server` for a package at `url`: made, handshaken, signed in;
@@ -60,7 +67,8 @@ bool sends_now(lantern_kit::Platform& platform, const lantern_kit::Server& serve
 
 // The same for a package read by ranges (range_source.hpp). The first link
 // goes over the platform's transport and sets its trust; `another`: one more
-// beside it, from any thread, one at a time. `in_turn`: PackageRequest's; `stop` ends its waits.
+// beside it, from any thread, one at a time. `in_turn`: PackageRequest's; `stop` ends its waits. A server that asks to come
+// back later is not waited for by the client: who reads sees to it.
 struct RangeLink;
 std::unique_ptr<RangeLink> open_link(lantern_kit::Platform& platform, const lantern_kit::Server& server, const std::string& url,
                                      bool another, std::string* why, bool in_turn = false, const std::atomic<bool>* stop = nullptr);
@@ -75,17 +83,21 @@ struct Waits
 };
 
 // `request` read over `first` and, when it takes more, other links of the same
-// kind, `connections` at most, `piece` bytes a request (piece_for); given up at once when `stop` is set. Must not
-// outlive `platform`.
+// kind, `connections` at most, `piece` bytes a request (piece_for); given up at once when `stop` is set. By the chunks of
+// `file`, when there is one. Must not outlive `platform`.
 class RangeSource;
 std::unique_ptr<RangeSource> open_ranges(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                                          std::unique_ptr<RangeLink> first, int connections, uint64_t piece, const std::atomic<bool>* stop,
-                                         Waits waits = {});
+                                         Waits waits = {}, std::unique_ptr<lantern::FileSources> file = nullptr);
+// The chunks of `request` on `server`, asked over `client` (PackageRequest::index, else for this server alone).
+SharedIndex::Found find_chunks(lantern::Client& client, const lantern_kit::Server& server, const PackageRequest& request);
 
 // Fetches `request` from `server` into `path` (created, or taken up where it
 // stands: its bytes are hashed again first). `progress(bytes)` is told as the
 // file grows; `stop` ends the transfer. On success the file is exactly the
-// package; on a size or SHA-256 that does not match it is emptied.
+// package; on a size or SHA-256 that does not match it is emptied. With the
+// file's chunks, each is checked before it is written: when one does not match
+// (install::Source::WRONG_BYTES) what the file holds is right, and kept.
 PackageResult fetch_package(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                             const std::string& path, const std::atomic<bool>* stop,
                             const std::function<void(uint64_t)>& progress);

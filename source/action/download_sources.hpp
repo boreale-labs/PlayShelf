@@ -4,8 +4,12 @@
 // the catalogues read (library_flow::places) and may change while the download runs; that a server may take over from
 // another (Connections, "Also download elsewhere") and is not in maintenance is looked at again at each change.
 //
-// What comes later plugs in here: a supply that is a mirror or a console nearby is one more Place, tried in its turn;
-// several at once is a source of its own over the same supplies.
+// A file whose chunks a server lists is checked by them, whoever sends it, and one list serves for all of them
+// (lantern_app/file_chunks). A server's mirrors are not places: they give its files, by its grant, and the Lantern client
+// sees to them inside the reading of that server (lantern_app/range_source).
+//
+// What comes later plugs in here: a console nearby is one more Place, tried in its turn; several at once is a source of
+// its own over the same supplies.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -20,6 +24,7 @@
 
 #include "download/roster.hpp"
 #include "install/relay_source.hpp"
+#include "lantern_app/file_chunks.hpp"
 #include "lantern_app/package.hpp"
 #include "lantern_app/range_source.hpp"
 
@@ -48,7 +53,7 @@ struct Move
 
 struct Options
 {
-    lantern_app::PackageRequest request;   // its address is the first server's
+    lantern_app::PackageRequest request;   // its address and its chunks are each server's own (Place)
     download::Place             own;
     const Others*               others = nullptr;
     const std::atomic<bool>*    stop = nullptr;
@@ -68,6 +73,8 @@ class Chooser
     // Whether another one than that read now could be asked. Any thread.
     bool        other() const;
     std::string name_of(const std::string& server_id) const;
+    // Where `server_id` has the file, asked or not.
+    std::optional<download::Place> place_of(const std::string& server_id) const;
 
   private:
     std::vector<download::Place> open_to(const std::string& from) const;   // those that may be asked after it
@@ -94,13 +101,14 @@ class Supplies
     class ServerSource;
     // Whether to leave a server's line for `place`: only when it sends the file now.
     bool                             sends_now(const download::Place& place) const;
-    std::unique_ptr<install::Source> open(const download::Place& place, std::string* why);
+    std::expected<install::Supply, std::string> open(const download::Place& place);
 
     const Options                   options;
     Chooser                         chooser;
+    lantern_app::SharedIndex        index;     // the file's, whoever it is read from
     mutable std::mutex              lock;
-    std::vector<lantern_app::RangeStats> before;   // of the servers left
-    std::vector<const lantern_app::RangeSource*> reading;   // two while their bytes are compared
+    std::vector<std::pair<std::string, lantern_app::RangeStats>> before;   // of the servers left, by their id
+    std::vector<std::pair<std::string, const lantern_app::RangeSource*>> reading;   // two while their bytes are compared
 };
 
 // `fetch` from the job's server, then from the others that have the file, until one brings it whole: for what is written

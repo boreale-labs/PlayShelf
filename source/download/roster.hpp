@@ -21,6 +21,7 @@ namespace download
 struct Place
 {
     std::string server_id, server, url;   // its name
+    std::optional<library::ChunkList> chunks = std::nullopt;   // that server's list of the file's chunks
     bool operator==(const Place&) const = default;
 };
 
@@ -50,7 +51,7 @@ class Roster
 
 // `more` added to `all`, server by server; one that gave nothing is not kept, unless it is wrong.
 void add_served(std::vector<Served>& all, const std::vector<Served>& more);
-// Whether all that is known to be served came from this server.
+// Whether all that is known to be served came from this server itself, none from its mirrors.
 bool served_by_one(const std::vector<Served>& all, const std::string& server_id);
 
 // `job` done with another package of the same version: what is installed is kept (the contents of a version are the

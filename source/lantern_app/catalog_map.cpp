@@ -78,6 +78,11 @@ void add_apps(library::Catalog& catalog, AppIndex& index, std::span<const lanter
         item.format      = std::string(app.format);
         item.version_name    = library::display_text(std::string(app.version_name), 32);
         item.installed_size  = app.installed_size.value_or(0);
+        if (app.chunks) {
+            library::ChunkList chunks{ library::resolve(origin, std::string(app.chunks->url)), app.chunks->size,
+                                       std::string(lantern::to_hex(app.chunks->sha256).data(), 64) };
+            if (chunks.usable()) item.chunks = std::move(chunks);
+        }
         if (app.min_system) {
             item.min_system       = library::display_text(std::string(app.min_system->version), 32);
             item.min_system_exact = app.min_system->exact;

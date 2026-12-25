@@ -30,6 +30,8 @@ Il nome, l'immagine, la descrizione e il voto di un gioco vengono dal primo serv
 
 **Quando un server si ferma durante un download**, Pulka continua da un altro che ha esattamente lo stesso file, dal byte in cui si era fermato: nulla viene scaricato due volte. Ciò che dà ciascuno viene controllato con le impronte del gioco stesso, e una parte che non corrisponde viene richiesta di nuovo a un solo server. Se nessun altro server ha quel file, si usa un altro pacchetto della stessa versione, e ciò che è già installato resta. Il download in corso, poi il suo menu, dicono chi si è fermato e che cosa ha dato ciascuno. Un server per cui il download da altri è disattivato in **Ordine dei server** ne resta fuori.
 
+**Quando un server ha dei mirror**, copie dei suoi file su altre macchine che indica con ogni file (SPEC § 19.7), Pulka legge prima da quelli, quello consigliato dal server prima degli altri, passa a un altro quando uno rallenta e torna al server per ciò che nessuno dà. Un mirror non vede mai il tuo accesso al server. Quando il server dà l'impronta di ogni pezzo di un file (SPEC § 22.1), Pulka controlla ogni pezzo prima di installarlo o scriverlo, chiunque l'abbia inviato: quello che non corrisponde viene richiesto altrove, da solo. Il menu del pacchetto, nei *Download*, dice quanto è arrivato dai mirror.
+
 ## Abbinamento
 
 Un server fa entrare una console una volta che una persona ha dato il suo consenso dal lato del server:

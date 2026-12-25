@@ -91,21 +91,30 @@ std::string Chooser::name_of(const std::string& server_id) const
     return s ? s->name : "";
 }
 
+std::optional<download::Place> Chooser::place_of(const std::string& server_id) const
+{
+    if (server_id == own.server_id) return own;
+    if (others)
+        for (const download::Place& p : others->get())
+            if (p.server_id == server_id) return p;
+    return std::nullopt;
+}
+
 // One server's reading: its access, its connections, its trust. What it measured is kept when it goes.
 class Supplies::ServerSource final : public install::Source
 {
   public:
-    ServerSource(Supplies& s, std::unique_ptr<lantern_kit::Platform> p, std::unique_ptr<lantern_app::RangeSource> r)
-        : owner(s), platform(std::move(p)), ranges(std::move(r))
+    ServerSource(Supplies& s, std::string i, std::unique_ptr<lantern_kit::Platform> p, std::unique_ptr<lantern_app::RangeSource> r)
+        : owner(s), id(std::move(i)), platform(std::move(p)), ranges(std::move(r))
     {
         const std::lock_guard g(owner.lock);
-        owner.reading.push_back(ranges.get());
+        owner.reading.emplace_back(id, ranges.get());
     }
     ~ServerSource() override
     {
         const std::lock_guard g(owner.lock);
-        owner.before.push_back(ranges->stats());
-        std::erase(owner.reading, ranges.get());
+        owner.before.emplace_back(id, ranges->stats());
+        std::erase_if(owner.reading, [this](const auto& r) { return r.second == ranges.get(); });
     }
     uint64_t      size() const override { return ranges->size(); }
     install::Done read(uint64_t offset, uint8_t* out, size_t n) override { return ranges->read(offset, out, n); }
@@ -116,30 +125,33 @@ class Supplies::ServerSource final : public install::Source
 
   private:
     Supplies&                                 owner;
+    const std::string                         id;
     std::unique_ptr<lantern_kit::Platform>    platform;   // outlives the source
     std::unique_ptr<lantern_app::RangeSource> ranges;
 };
 
 Supplies::Supplies(Options o) : options(std::move(o)), chooser(options.own, options.others) {}
 
-std::unique_ptr<install::Source> Supplies::open(const download::Place& place, std::string* why)
+std::expected<install::Supply, std::string> Supplies::open(const download::Place& place)
 {
     const auto                 servers = lantern_kit::load_servers();
     const lantern_kit::Server* server = lantern_kit::find_server(servers, place.server_id);
-    if (!server) {
-        *why = download::SERVER_GONE;
-        return nullptr;
-    }
+    if (!server) return std::unexpected(download::SERVER_GONE);
     lantern_app::PackageRequest request = options.request;
     request.url = place.url;
+    request.chunks = place.chunks;
+    request.index = &index;
+    std::string why;
     auto platform = std::make_unique<lantern_kit::Platform>();
-    auto link = lantern_app::open_link(*platform, *server, place.url, false, why, request.in_turn, options.stop);
-    if (!link) return nullptr;
+    auto link = lantern_app::open_link(*platform, *server, place.url, false, &why, request.in_turn, options.stop);
+    if (!link) return std::unexpected(why);
+    auto chunks = lantern_app::find_chunks(*link->client, *server, request);
     lantern_app::Waits waits = options.waits;
     waits.other = [this]() { return chooser.other(); };
     waits.stay = [this]() { return options.waits.stay && options.waits.stay() && !chooser.other(); };
-    auto ranges = lantern_app::open_ranges(*platform, *server, request, std::move(link), options.connections, options.piece, options.stop, std::move(waits));
-    return std::make_unique<ServerSource>(*this, std::move(platform), std::move(ranges));
+    auto ranges = lantern_app::open_ranges(*platform, *server, request, std::move(link), options.connections, options.piece, options.stop, std::move(waits),
+                                           std::move(chunks.file));
+    return install::Supply{ place.server_id, std::make_unique<ServerSource>(*this, place.server_id, std::move(platform), std::move(ranges)), chunks.mixes };
 }
 
 bool Supplies::sends_now(const download::Place& place) const
@@ -156,6 +168,12 @@ std::expected<install::Supply, std::string> Supplies::next(const install::RelayS
 {
     std::optional<install::RelaySource::Failure> left, last;
     if (failed) left = last = *failed;
+    // Two servers do not match the list they are checked by: the same one again, by its own or by none.
+    if (failed && failed->why == install::Source::WRONG_BYTES && index.wrong(failed->id))
+        if (const auto place = chooser.place_of(failed->id)) {
+            klog::info("download", "sources: {} is read again without the list of chunks had until now", failed->id);
+            if (auto again = this->open(*place)) return again;
+        }
     for (;;) {
         const auto place = chooser.next(last ? &*last : nullptr);
         if (!place) {
@@ -163,17 +181,18 @@ std::expected<install::Supply, std::string> Supplies::next(const install::RelayS
             return std::unexpected(place.error());
         }
         if (is_set(options.stop)) return std::unexpected("cancelled");
-        std::string why;
         // Out of a line, not into another one: the place held is worth more than a new one at the end.
         if (left && download::cause_of(left->why) == download::Cause::Queued && !this->sends_now(*place)) {
             last = install::RelaySource::Failure{ place->server_id, lantern_app::IN_LINE };
             continue;
         }
-        if (auto source = this->open(*place, &why)) {
+        auto source = this->open(*place);
+        if (source) {
             if (left && !left->doubt && left->id != place->server_id && options.moved)
                 options.moved({ *place, left->id, chooser.name_of(left->id), left->why, left->wrong });
-            return install::Supply{ place->server_id, std::move(source) };
+            return source;
         }
+        const std::string why = source.error();
         if (is_set(options.stop)) return std::unexpected("cancelled");
         if (download::cause_of(why) == download::Cause::Maintenance) klog::info("download", "sources: {} is in maintenance", place->server_id);
         else klog::warn("download", "sources: {} could not be opened: {}", place->server_id, why);
@@ -190,15 +209,23 @@ lantern_app::RangeStats Supplies::stats() const
         if (all) *all += s;
         else all = s;
     };
-    for (const auto& s : before) add(s);
-    for (const lantern_app::RangeSource* r : reading) add(r->stats());
+    for (const auto& [id, s] : before) add(s);
+    for (const auto& [id, r] : reading) add(r->stats());
     return all.value_or(lantern_app::RangeStats{});
 }
 
 std::vector<download::Served> Supplies::served(const install::RelaySource& relay) const
 {
+    const auto                    given = relay.given();   // before the lock: the relay may hold its own as it lets a source go
     std::vector<download::Served> out;
-    for (const auto& g : relay.given()) out.push_back({ g.id, chooser.name_of(g.id), g.bytes, g.wrong });
+    const std::lock_guard         g(lock);
+    for (const auto& one : given) {
+        uint64_t mirrors = 0;
+        for (const auto& [id, s] : before) mirrors += id == one.id ? s.from_mirrors : 0;
+        for (const auto& [id, r] : reading) mirrors += id == one.id ? r->stats().from_mirrors : 0;
+        // A chunk read whole for a part of it counts for that part.
+        out.push_back({ one.id, chooser.name_of(one.id), one.bytes, one.wrong, std::min(mirrors, one.bytes) });
+    }
     return out;
 }
 
@@ -216,7 +243,9 @@ Fetched fetch_from_any(Chooser& chooser, const std::function<Fetched(const downl
         Fetched got = fetch(*place);
         if (got.ok || got.stopped) return got;
         bool wrong = download::cause_of(got.why) == download::Cause::Corrupt;
-        if (wrong && mixed) {
+        // Checked chunk by chunk: what the file holds is right, whoever gave it, and the next one goes on with it.
+        const bool checked = got.why == install::Source::WRONG_BYTES;
+        if (wrong && !checked && mixed) {
             klog::warn("download", "sources: what several servers gave does not match, all of it asked of one");
             drop();
             mixed = false;
@@ -225,8 +254,8 @@ Fetched fetch_from_any(Chooser& chooser, const std::function<Fetched(const downl
             if (got.ok || got.stopped) return got;
             wrong = download::cause_of(got.why) == download::Cause::Corrupt;
         }
-        if (wrong || alone) drop();
-        mixed = !wrong && !alone;
+        if (!checked && (wrong || alone)) drop();
+        mixed = checked || (!wrong && !alone);
         klog::debug("download", "sources: {} did not bring the file: {}", place->server_id, got.why);
         failed = install::RelaySource::Failure{ place->server_id, got.why, wrong };
     }

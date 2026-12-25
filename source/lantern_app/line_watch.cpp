@@ -26,6 +26,7 @@ bool LineWatch::queued(const lantern::QueuePlace& place)
 {
     klog::debug("download", "package: the server has this console wait, position {}, {} s", place.position.value_or(0), place.wait.value_or(0));
     waits = true;
+    over = true;
     return true;
 }
 
