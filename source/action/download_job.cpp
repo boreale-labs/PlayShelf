@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cstdio>
 #include <format>
+#include <mutex>
 #include <optional>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
@@ -74,10 +75,10 @@ class CutSource : public install::Source
     {
         if (done || control.stop) return done;
         const download::Cause c = download::cause_of(done.error());
-        klog::debug("download", "package read failed ({}): {}",
-                    c == download::Cause::Network ? "network" : c == download::Cause::Server ? "server" : "other", done.error());
-        if (c == download::Cause::Network || c == download::Cause::Server) {
-            klog::warn("download", "transfer cut, job paused to be tried again");
+        klog::debug("download", "package read failed ({}): {}", download::cause_name(c), done.error());
+        if (c == download::Cause::Network || c == download::Cause::Server || c == download::Cause::Maintenance) {
+            if (c == download::Cause::Maintenance) klog::info("download", "the server is in maintenance: the job stops where it stands");
+            else klog::warn("download", "transfer cut, job paused to be tried again");
             *reason = done.error();
             control.cut = true;
             control.pause = true;
@@ -87,6 +88,24 @@ class CutSource : public install::Source
     install::Source& inner;
     Control&         control;
     std::string*     reason;
+};
+
+// The CPU's boost of an install, let go while it waits for the end of a maintenance, which may last hours. Any thread.
+class Boost
+{
+  public:
+    explicit Boost(bool wanted) : on(wanted) { this->set(true); }
+    void set(bool run)
+    {
+        const std::lock_guard hold(lock);
+        if (run && !guard) guard.emplace(on);
+        else if (!run) guard.reset();
+    }
+
+  private:
+    const bool                           on;
+    std::mutex                           lock;
+    std::optional<aurore::CpuBoostGuard> guard;
 };
 
 // A package that is not on the SD card: the install reads its file only.
@@ -197,6 +216,7 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
         return o;
     }
     const uint64_t        have = std::min(file_size(path), job.size);
+    std::atomic<Boost*>   boosted{nullptr};   // that of the install, once it runs
     lantern_kit::Platform platform;
     std::unique_ptr<lantern_app::RangeSource> remote;
     o.ahead = have > 0;
@@ -213,9 +233,12 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
         const int connections = connections_here();
         remote = lantern_app::open_ranges(platform, server, lantern_app::PackageRequest{job.url, job.size, job.sha256, {}},
                                           std::move(link), connections, piece_here(connections), &ctl->stop,
-                                          [hooks](std::chrono::seconds wait) {
-                                              aurore::sync([hooks, wait]() { hooks.later((double)wait.count()); });
-                                          });
+                                          { .later = [hooks](std::chrono::seconds wait) { aurore::sync([hooks, wait]() { hooks.later((double)wait.count()); }); },
+                                            .stay  = [ctl]() { return !ctl->leave && !ui::quitting(); },
+                                            .held  = [hooks, &boosted](bool on) {
+                                                if (Boost* b = boosted.load()) b->set(!on);
+                                                aurore::sync([hooks, on]() { hooks.held(on); });
+                                            } });
     }
     const auto   t_read = std::chrono::steady_clock::now();
     LocalOnly    local(job.size);
@@ -223,7 +246,8 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     CutSource    src(prefixed, *ctl, &cut_why);
     const auto pkg = package_open(src);
     if (!pkg) {
-        klog::warn("download", "package not opened: {}", pkg.error());
+        if (download::cause_of(pkg.error()) == download::Cause::Maintenance) klog::info("download", "package not opened: its server is in maintenance");
+        else klog::warn("download", "package not opened: {}", pkg.error());
         o.why = pkg.error();
         return ctl->stop ? stopped() : o;
     }
@@ -321,10 +345,12 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     o.total = inst.bytes_to_write();
     klog::info("download", "install starts: {} byte(s) to write", o.total);
     const auto  began = std::chrono::steady_clock::now();
-    const aurore::CpuBoostGuard boost(config::get().cpu_boost);   // let go on every way out of the scope
+    Boost       boost(config::get().cpu_boost);   // let go on every way out of the scope
+    boosted = &boost;
     klog::debug("download", "cpu boost {}, {} holder(s)", config::get().cpu_boost ? "on" : "off (setting)",
                 aurore::Application::getCpuBoostHolders());
     const Done ran = inst.run();
+    boosted = nullptr;   // the source's threads are done
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
     // The pace of the install, with what it ran on (Developer › Encryption), to compare settings.
     if (ran.has_value() && seconds > 0.5)
@@ -356,7 +382,8 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     // The transfer cut, the user not pausing: a failure to try again, the
     // journal kept.
     if (!o.ok && inst.paused() && ctl->cut && !ctl->stop) {
-        klog::warn("download", "transfer cut, to try again: {}", cut_why);
+        if (download::cause_of(cut_why) == download::Cause::Maintenance) klog::info("download", "stopped where it stands: its server is in maintenance");
+        else klog::warn("download", "transfer cut, to try again: {}", cut_why);
         o.why = cut_why;
         return o;
     }

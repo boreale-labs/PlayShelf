@@ -11,6 +11,7 @@
 
 #include "lantern_app/answers.hpp"
 #include "library/catalog.hpp"
+#include "library/server_reason.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
@@ -79,7 +80,8 @@ bool read_list(lantern::Client& client, std::optional<uint64_t> since, WishLook*
         if (!answer || !*answer) {
             look->gone = !answer && data_gone(client);
             look->why  = answer ? "the server gives it in a newer version than this one reads" : plain(answer.error());
-            klog::warn("wishes", "the account's list not read, page {}: {}", page, look->why);
+            if (library::in_maintenance(look->why)) klog::info("wishes", "the account's list read later: the server is in maintenance");
+            else klog::warn("wishes", "the account's list not read, page {}: {}", page, look->why);
             return false;
         }
         if (page == 0) look->rev = (*answer)->rev;   // of the first page: what changes meanwhile is read next time
@@ -127,7 +129,8 @@ bool tell(lantern::Client& client, const std::vector<Change>& changes, const std
         look->gone = !answer && data_gone(client);
         look->full = !answer && answer.error().status() == 413;
         look->why  = answer ? "the server answers in a newer version than this one reads" : plain(answer.error());
-        klog::warn("wishes", "{} change(s) not told: {}", changes.size(), look->why);
+        if (library::in_maintenance(look->why)) klog::info("wishes", "{} change(s) told later: the server is in maintenance", changes.size());
+        else klog::warn("wishes", "{} change(s) not told: {}", changes.size(), look->why);
         return false;
     }
     for (const lantern::SyncItem& item : (*answer)->items)

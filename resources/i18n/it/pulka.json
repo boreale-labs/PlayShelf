@@ -67,6 +67,7 @@
         "why_unreadable": "la sua risposta non è leggibile",
         "why_newer": "è troppo recente per questa versione di Pulka",
         "why_not_offered": "questo server non lo offre",
+        "why_maintenance": "è in manutenzione",
         "count_lan": "Giochi mostrati: {} di {} · su questa rete",
         "count_wan": "Giochi mostrati: {} di {} · via Internet",
         "count_every": "Giochi mostrati: {} di {}",
@@ -566,6 +567,7 @@
         "remove_game": "Rimuovi questo gioco",
         "remove_game_body": "Rimuovere {} e tutti i suoi pacchetti dai download? Ciò che hanno già installato viene eliminato.",
         "failed_short": "Non riuscito",
+        "held_help": "I suoi download aspettano e riprendono da soli da dove si erano fermati.",
         "group_packages": "Pacchetti",
         "cause": {
             "network": "connessione persa",
@@ -575,7 +577,8 @@
             "certificate": "chiave del server non attendibile",
             "no_space": "spazio libero insufficiente",
             "corrupt": "pacchetto danneggiato",
-            "server_gone": "server rimosso"
+            "server_gone": "server rimosso",
+            "maintenance": "server in manutenzione"
         },
         "help": {
             "network": "La connessione al server si è interrotta. Pulka riprova da solo tre volte, da dove si era fermato.",
@@ -585,7 +588,8 @@
             "certificate": "La chiave del server non è quella accettata. Se il server è stato reinstallato, dimentica la sua chiave nel suo profilo, poi accettala di nuovo.",
             "no_space": "La scheda SD non ha abbastanza spazio libero per questo pacchetto: liberane un po', poi riprova.",
             "corrupt": "Un contenuto del pacchetto non è come dovrebbe: il file sul server potrebbe essere danneggiato.",
-            "server_gone": "Il server della libreria di questo download è stato rimosso da Pulka: rimuovi il download, o aggiungi di nuovo il server."
+            "server_gone": "Il server della libreria di questo download è stato rimosso da Pulka: rimuovi il download, o aggiungi di nuovo il server.",
+            "maintenance": "Il server è in manutenzione. Il download riprenderà poi da solo, da dove si era fermato."
         },
         "saves_before_update": "Copia i salvataggi prima di un aggiornamento",
         "sd_launcher": "Ho un launcher per i pacchetti NUP",

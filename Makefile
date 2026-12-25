@@ -194,6 +194,11 @@ lantern_session_SRC   := source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/
 lantern_session_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_session_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/lantern_session: $(LANTERN_LIB)
+# Its catalogue kept for a maintenance: the file, and what is not read of it.
+lantern_kept_SRC   := source/lantern_app/kept_catalogue.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_kept/test.cpp
+lantern_kept_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
+lantern_kept_LIBS  := $(LANTERN_LIB)
+$(TESTOUT)/lantern_kept: $(LANTERN_LIB)
 # A server's account, over a scripted one.
 lantern_account_SRC   := source/lantern_app/account.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_account/test.cpp
 lantern_account_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)

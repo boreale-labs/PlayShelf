@@ -419,7 +419,8 @@ void ShoreShelf::end(bool focused)
         if (focused) aurore::Application::giveFocus(to);
         return;
     }
-    if (!this->rests_on_chip) this->canvas.setLastFocusedView(this->scroll);
+    // A pill with the focus keeps it: made again once more under a screen opened from it, it is there that the focus comes back
+    if (focused || (!this->rests_on_chip && !this->chips->isChildFocused())) this->canvas.setLastFocusedView(this->scroll);
     this->content->setLastFocusedView(this->grid);
     for (aurore::View* v = this->tiles[this->at]; v != this->grid && v->hasParent(); v = v->getParent())
         v->getParent()->setLastFocusedView(v);

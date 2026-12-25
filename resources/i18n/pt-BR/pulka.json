@@ -67,6 +67,7 @@
         "why_unreadable": "não foi possível ler a resposta dele",
         "why_newer": "ele é recente demais para esta versão do Pulka",
         "why_not_offered": "este servidor não oferece isso",
+        "why_maintenance": "está em manutenção",
         "count_lan": "Jogos exibidos: {} de {} · nesta rede",
         "count_wan": "Jogos exibidos: {} de {} · pela internet",
         "count_every": "Jogos exibidos: {} de {}",
@@ -566,6 +567,7 @@
         "remove_game": "Remover este jogo",
         "remove_game_body": "Remover {} e todos os seus pacotes dos downloads? O que já foi instalado é excluído.",
         "failed_short": "Falhou",
+        "held_help": "Os downloads dele esperam e continuam sozinhos de onde pararam.",
         "group_packages": "Pacotes",
         "cause": {
             "network": "conexão perdida",
@@ -575,7 +577,8 @@
             "certificate": "chave do servidor não aceita",
             "no_space": "espaço livre insuficiente",
             "corrupt": "pacote danificado",
-            "server_gone": "servidor removido"
+            "server_gone": "servidor removido",
+            "maintenance": "servidor em manutenção"
         },
         "help": {
             "network": "A conexão com o servidor caiu. O Pulka tenta de novo sozinho três vezes, de onde parou.",
@@ -585,7 +588,8 @@
             "certificate": "A chave do servidor não é a que foi aceita. Se o servidor foi reinstalado, esqueça a chave dele no perfil e aceite-a de novo.",
             "no_space": "O cartão SD não tem espaço livre suficiente para este pacote: libere espaço e tente de novo.",
             "corrupt": "Um conteúdo do pacote não é o que deveria ser: o arquivo no servidor pode estar danificado.",
-            "server_gone": "O servidor de biblioteca deste download foi removido do Pulka: remova o download ou adicione o servidor de novo."
+            "server_gone": "O servidor de biblioteca deste download foi removido do Pulka: remova o download ou adicione o servidor de novo.",
+            "maintenance": "O servidor está em manutenção. Depois, o download continua sozinho de onde parou."
         },
         "saves_before_update": "Copiar os saves antes de uma atualização",
         "sd_launcher": "Tenho um launcher para pacotes NUP",

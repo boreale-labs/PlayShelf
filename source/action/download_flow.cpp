@@ -19,6 +19,7 @@
 #include "action/download_job.hpp"
 #include "action/library_flow.hpp"
 #include "action/local_saves_flow.hpp"
+#include "action/maintenance_flow.hpp"
 #include "action/rebuilt.hpp"
 #include "action/safety_logic.hpp"
 #include "action/safety_probe.hpp"
@@ -29,6 +30,7 @@
 #include "ui/haptics.hpp"
 #include "core/sim_env.h"
 #include "download/recovery.hpp"
+#include "kit_text.hpp"
 #include "install/console_core.hpp"
 #include "install/installer.hpp"
 #include "install/prefix_source.hpp"
@@ -70,6 +72,10 @@ download::Rate                 s_rate;
 double                         s_last_byte = 0;   // when the running job's count last went on
 double                         s_later = 0;       // until when its server asked to wait, 0 when it did not
 bool                           s_ticking = false;
+bool                           s_held = false;   // the running job waits, where it stands, for the end of its server's maintenance
+// The jobs told of a maintenance that their server's handshake does not show: held until then (now_seconds()).
+std::map<std::string, double>  s_held_until;
+constexpr double               HELD_AGAIN = 60;
 
 // A package fetched ahead (config prefetch) into ahead_path(): how much of
 // it is there, while a worker fetches more.
@@ -165,7 +171,68 @@ std::optional<lantern_kit::Server> server_for(const download::Job& job)
 }
 
 void start_next();
+void fetch_ahead();
 void tick();
+
+bool in_maintenance(const download::Job& job)
+{
+    const auto server = server_of(job);
+    return server && maintenance_flow::closed(*server);
+}
+
+// Which jobs wait for the end of a maintenance, as it is now; those another server has the file of go on from it.
+bool hold()
+{
+    const double now = now_seconds();
+    std::erase_if(s_held_until, [now](const auto& until) { return until.second <= now; });
+    bool any = false;
+    for (download::Job& j : s_jobs) {
+        if (j.state != download::State::Waiting) {
+            j.held = false;
+            continue;
+        }
+        bool held = s_held_until.contains(j.id) || in_maintenance(j);
+        if (held)
+            if (const auto other = library_flow::elsewhere(j)) {
+                klog::info("download", "job {}: its server is in maintenance, it goes on from another one that has the same file", j.id);
+                aurore::Logger::info("downloads: {} from {} meanwhile", j.name, other->server);
+                j.url = other->url;
+                j.server_id = other->server_id;
+                s_held_until.erase(j.id);
+                held = false;
+                any = true;
+            }
+        if (held != j.held) klog::info("download", "job {}: {}", j.id, held ? "held, its server is in maintenance" : "no longer held");
+        any |= held != j.held;
+        j.held = held;
+    }
+    return any;
+}
+
+// The running job waits where it stands for its server's maintenance to end, and something else could go meanwhile:
+// it stops there, its journal kept.
+void leave_held()
+{
+    if (!s_held || !s_control || s_control->leave) return;
+    const download::Job* running = find(s_running);
+    if (running && !in_maintenance(*running)) return;   // over: it goes on by itself within the second
+    if (!running || (download::next_job(s_jobs) < 0 && !library_flow::elsewhere(*running))) {
+        klog::debug("download", "nothing else can go: the running job waits where it stands");
+        return;
+    }
+    klog::info("download", "job {}: stops where it stands, another download can go", s_running);
+    s_control->leave = true;
+}
+
+// A server's maintenance began, changed or is over.
+void maintenance_changed()
+{
+    klog::debug("download", "a maintenance changed");
+    if (hold()) save();
+    changed();
+    start_next();
+    fetch_ahead();
+}
 
 // The jobs whose time to be tried again came: waiting again.
 void retry_due()
@@ -198,7 +265,7 @@ void tick()
     s_ticking = true;
     klog::verbose("download", "tick: running {}, waiting for a retry {}", !s_running.empty(), waiting_retry);
     retry_due();
-    const bool quiet = !s_running.empty() && (now_seconds() - s_last_byte >= download::QUIET_SHOWN || s_later > now_seconds());
+    const bool quiet = !s_running.empty() && !s_held && (now_seconds() - s_last_byte >= download::QUIET_SHOWN || s_later > now_seconds());
     if (quiet || waiting_retry) changed();
     aurore::delay(1000, []() { tick(); });
 }
@@ -224,8 +291,6 @@ void drop_ahead(const std::string& id)
     std::remove(ahead_path(id).c_str());
 }
 
-void fetch_ahead();
-
 // A worker's end, on the UI thread.
 void ahead_ended(const std::string& id, uint64_t have, uint64_t total, const std::string& why)
 {
@@ -237,6 +302,10 @@ void ahead_ended(const std::string& id, uint64_t have, uint64_t total, const std
                 why.empty() ? "ok" : why);
     if (a.drop || !find(id)) {
         drop_ahead(id);
+    } else if (download::cause_of(why) == download::Cause::Maintenance || (!why.empty() && in_maintenance(*find(id)))) {
+        klog::info("download", "fetch ahead of {}: stopped at {} byte(s), its server is in maintenance", id, have);
+        maintenance_flow::tick();
+        hold();
     } else if (!why.empty() && why != "cancelled") {
         aurore::Logger::warning("downloads: fetching ahead of {} stopped: {}", find(id)->name, why);
         a.failed = true;
@@ -332,12 +401,17 @@ void finished(const std::string& id, const Outcome& o)
                 o.paused, o.undone);
     s_running.clear();
     s_control.reset();
+    s_held = false;
     const bool take_up = std::exchange(s_take_up, false);
     s_live = Live{};
     s_rate.reset();
-    // The controller's HOME light: the job's pulse stops; a failure (not a pause or a cancel) blinks until seen.
-    led_work_end(o.ok || o.cancelled || o.paused);
     download::Job* j = find(id);
+    // Its server in maintenance, or no longer answering during one it had announced: it waits, nothing failed.
+    const download::Cause cause = o.ok || o.cancelled || o.paused ? download::Cause::Other : download::cause_of(o.why, o.unsigned_content);
+    const bool maintained = j && !o.undone && (cause == download::Cause::Maintenance ||
+                                               ((cause == download::Cause::Network || cause == download::Cause::Server) && in_maintenance(*j)));
+    // The controller's HOME light: the job's pulse stops; a failure (not a pause or a cancel) blinks until seen.
+    led_work_end(o.ok || o.cancelled || o.paused || maintained);
     // What was fetched ahead of it: of no use once it is installed or given
     // up (a content that failed may be the file's fault); kept while it may
     // take up again.
@@ -366,6 +440,15 @@ void finished(const std::string& id, const Outcome& o)
     } else if (j && o.paused) {
         klog::info("download", "job {} paused{}", id, take_up ? ", and taken up again" : "");
         j->state = take_up ? download::State::Waiting : download::State::Paused;
+    } else if (maintained) {
+        klog::info("download", "job {} waits at {} byte(s): its server is in maintenance", id, j->done);
+        aurore::Logger::info("downloads: {} waits, its server is in maintenance", j->name);
+        j->state = download::State::Waiting;
+        maintenance_flow::tick();   // told to the player now
+        if (!in_maintenance(*j)) {
+            s_held_until[id] = now_seconds() + HELD_AGAIN;
+            aurore::delay((long)(HELD_AGAIN * 1000) + 500, []() { maintenance_changed(); });
+        }
     } else if (j) {
         aurore::Logger::warning("downloads: {} failed: {}", j->name, o.why);
         klog::error("download", "job {} failed: {} (unsigned {}, attempt {})", id, o.why, o.unsigned_content,
@@ -377,7 +460,7 @@ void finished(const std::string& id, const Outcome& o)
         j->compressed_content = o.compressed_content;
         // The install undid what its runs did: nothing left to take up.
         if (o.undone) j->journal.reset();
-        const auto delay = download::retry_delay(download::cause_of(o.why, o.unsigned_content), j->attempts);
+        const auto delay = download::retry_delay(cause, j->attempts);
         if (delay) {
             j->attempts++;
             j->retry_at = now_seconds() + *delay;
@@ -412,6 +495,7 @@ void run(download::Job& job)
     s_rate.reset();
     s_last_byte = now_seconds();
     s_later = 0;
+    s_held = false;
     awake(true);
     start_ticking();
     klog::info("download", "job {} starts: {} byte(s), done {}, attempt {}, internal {}", job.id, job.size, job.done,
@@ -478,6 +562,20 @@ void run(download::Job& job)
                 s_later = std::max(s_later, now_seconds() + seconds);
                 changed();
             };
+            hooks.held = [id = copy.id](bool on) {
+                if (s_running != id || s_held == on) return;
+                klog::info("download", "job {}: {}", id, on ? "waits where it stands, its server is in maintenance" : "goes on, the maintenance is over");
+                s_held = on;
+                s_last_byte = now_seconds();
+                s_later = 0;
+                s_rate.reset();
+                awake(!on);   // hours, maybe: the console may sleep, and its light rests
+                if (on) led_work_end(true);
+                else led_work_begin();
+                maintenance_flow::tick();
+                if (on) leave_held();
+                changed();
+            };
             hooks.journal = [id = copy.id](const install::Journal& jn) {
                 if (download::Job* j = find(id)) {
                     klog::verbose("download", "job {}: journal kept", id);
@@ -514,6 +612,11 @@ void run(download::Job& job)
 
 void start_next()
 {
+    if (hold()) {
+        save();
+        changed();
+    }
+    if (s_held) leave_held();
     if (!s_running.empty() || s_asking || install_flow::busy()) {
         klog::verbose("download", "start_next: busy (running {}, asking {}, install from an address {})", !s_running.empty(),
                       s_asking, install_flow::busy());
@@ -711,6 +814,7 @@ void init()
     if (s_loaded) return;
     s_loaded = true;
     s_jobs = download::load_queue();
+    maintenance_flow::listen([]() { maintenance_changed(); });
     klog::debug("download", "init: queue read, {} job(s)", s_jobs.size());
     // The files fetched ahead: those of jobs still there taken up, the
     // others deleted.
@@ -743,9 +847,10 @@ Live live()
 {
     Live l = s_live;
     if (l.id.empty()) return l;
+    l.held = s_held;
     l.pausing = s_control && s_control->pause && !s_take_up;
     l.speed = s_rate.bytes_per_second();
-    l.quiet = now_seconds() - s_last_byte;
+    l.quiet = s_held ? 0 : now_seconds() - s_last_byte;
     l.later = std::max(0.0, s_later - now_seconds());
     l.eta = l.total > l.done ? s_rate.eta(l.total - l.done) : std::nullopt;
     return l;
@@ -896,6 +1001,32 @@ double retry_in(const download::Job& job)
     return job.retry_at > 0 ? std::max(0.0, job.retry_at - now_seconds()) : -1;
 }
 
+std::optional<lantern_kit::Server> held_by(const download::Job& job)
+{
+    return job.held || (s_held && job.id == s_running) ? server_of(job) : std::nullopt;
+}
+
+std::string held_text(const download::Job& job)
+{
+    const auto server = held_by(job);
+    if (!server) return "";
+    const std::string said = maintenance_flow::sentence(*server);
+    return said.empty() || !maintenance_flow::closed(*server) ? kit_text::str("maintenance/now") : said;
+}
+
+void try_held(const std::string& id)
+{
+    const download::Job* j = find(id);
+    const auto           server = j ? held_by(*j) : std::nullopt;
+    if (!server) return;
+    klog::info("download", "job {}: its server is asked again", id);
+    s_held_until.erase(id);
+    maintenance_flow::check(*server, [](bool over) {
+        klog::debug("download", "the maintenance is {}", over ? "over" : "still on");
+        maintenance_changed();
+    });
+}
+
 std::optional<lantern_kit::Server> server_of(const download::Job& job)
 {
     if (job.server_id.empty()) return std::nullopt;
@@ -1030,6 +1161,14 @@ void unlisten(int id)
 std::string summary()
 {
     const size_t left = download::pending(s_jobs);
+    // Nothing goes, for a maintenance alone: until when.
+    const download::Job* held = nullptr;
+    const bool           others = std::ranges::any_of(s_jobs, [&held](const download::Job& j) {
+        const bool waits = (j.state == download::State::Waiting && j.held) || (s_held && j.id == s_running);
+        if (waits && !held) held = &j;
+        return !waits && (j.state == download::State::Waiting || j.state == download::State::Running);
+    });
+    if (held && !others) return held_text(*held);
     if (!left) {
         const auto failed = std::count_if(s_jobs.begin(), s_jobs.end(), [](const download::Job& j) { return j.state == download::State::Failed; });
         return failed ? aurore::getStr("pulka/downloads/summary_failed", failed) : "";
@@ -1056,7 +1195,7 @@ void show_pill()
         return j.state == download::State::Failed || j.state == download::State::Paused;
     });
     // A job standing still is amber too.
-    const bool quiet = !s_running.empty() && s_later <= now_seconds() && now_seconds() - s_last_byte >= download::QUIET_SHOWN;
+    const bool quiet = !s_running.empty() && !s_held && s_later <= now_seconds() && now_seconds() - s_last_byte >= download::QUIET_SHOWN;
     klog::verbose("download", "pill: {} job(s), stuck {}, quiet {}", s_jobs.size(), stuck, quiet);
     std::string text = summary();
     if (const std::string install = install_flow::summary(); !install.empty()) text = text.empty() ? install : install + " · " + text;

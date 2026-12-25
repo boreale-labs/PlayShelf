@@ -20,6 +20,8 @@ int main()
         const std::string motd = sim_demo_text::motd(lang), reason = sim_demo_text::declined_reason(lang);
         CHECK(!motd.empty() && motd != english_motd);
         CHECK(!reason.empty() && reason != english_reason);
+        const std::string down = sim_demo_text::maintenance(lang);
+        CHECK(!down.empty() && down != sim_demo_text::maintenance("en-US") && down.size() <= 512);
         CHECK(motd.size() <= 512 && reason.size() <= 512);   // what the SDK and Pulka read whole
     }
     CHECK(languages >= 14);

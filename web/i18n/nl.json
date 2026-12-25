@@ -297,6 +297,17 @@
         "refused": "Niet voor deze toegang"
       }
     },
+    "maintenance": {
+      "label": "Onderhoud van de server",
+      "options": {
+        "": "Geen",
+        "planned": "Gepland, over tien minuten",
+        "now": "Bezig, zodra de catalogus gelezen is",
+        "short": "45 seconden lang",
+        "start": "Vanaf het begin",
+        "second": "Alleen de tweede server"
+      }
+    },
     "peer": {
       "label": "Een andere console met de homebrew (peer)",
       "options": {

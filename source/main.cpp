@@ -47,6 +47,7 @@
 #include "lantern_kit/platform.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/old_servers.hpp"
+#include "action/maintenance_flow.hpp"
 #include "action/notice_rules.hpp"
 #include "action/notices.hpp"
 #include "action/rollback_flow.hpp"
@@ -632,6 +633,7 @@ int main(int argc, char* argv[])
                      .refresh = []() {
                          newer_files::notify();
                          insight_notices::publish(*insights::now());
+                         maintenance_flow::say_again();
                      } });
 
     // The loading screen first, with nothing slow before it, and drawn at once

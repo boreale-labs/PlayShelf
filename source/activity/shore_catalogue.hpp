@@ -50,5 +50,5 @@ class ShoreCatalogue : public ShoreShelf
     ShelfServers                servers;
     std::vector<library::Title> titles;   // of `all`, in the same order
     std::string                 key;
-    int                         nlib_listener = 0;
+    int                         nlib_listener = 0, maintenance_listener = 0;
 };

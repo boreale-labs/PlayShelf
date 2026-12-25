@@ -21,6 +21,7 @@
   {"name": "wishes", "group": "library", "type": "select", "options": ["", "on", "old"]},
   {"name": "servers", "group": "library", "type": "select", "options": ["", "2", "slow", "down"]},
   {"name": "messages", "group": "library", "type": "select", "options": ["", "new", "rich", "empty", "busy", "off", "refused"]},
+  {"name": "maintenance", "group": "library", "type": "select", "options": ["", "planned", "now", "short", "start", "second"]},
   {"name": "peer", "live": true, "group": "library", "type": "select", "options": ["", "new", "changed", "plain", "anonymous", "switch2"]},
   {"name": "comm", "live": true, "group": "library", "type": "select", "options": ["", "restricted", "lifted", "unreadable"]},
   {"name": "link", "live": true, "group": "library", "type": "select", "options": ["", "wifi0", "wifi1", "wifi2", "wired", "none"]},

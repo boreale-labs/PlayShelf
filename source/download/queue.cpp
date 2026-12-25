@@ -299,17 +299,21 @@ std::string new_job_id()
 long next_job(const std::vector<Job>& jobs)
 {
     for (size_t i = 0; i < jobs.size(); i++) {
-        if (jobs[i].state != State::Waiting) continue;
+        if (jobs[i].state != State::Waiting || jobs[i].held) continue;
         // An update or an add-on goes over its game: when the game waits too, it goes first, whatever
         // order they were added in.
         const uint64_t id = jobs[i].title_id;
         if (id != 0 && library::kind_of(id) != library::Kind::Base) {
             const uint64_t game = library::base_of(id);
-            for (size_t k = i + 1; k < jobs.size(); k++)
-                if (jobs[k].state == State::Waiting && jobs[k].title_id == game) {
-                    klog::debug("download", "next job: #{} goes before #{}, its game waits too", k + 1, i + 1);
-                    return (long)k;
-                }
+            const auto     its = std::ranges::find_if(jobs, [game](const Job& j) { return j.state == State::Waiting && j.title_id == game; });
+            if (its != jobs.end() && its->held) {
+                klog::debug("download", "next job: #{} waits with its game, held", i + 1);
+                continue;
+            }
+            if (its != jobs.end()) {
+                klog::debug("download", "next job: #{} goes before #{}, its game waits too", its - jobs.begin() + 1, i + 1);
+                return its - jobs.begin();
+            }
         }
         klog::debug("download", "next job: #{} of {}", i + 1, jobs.size());
         return (long)i;
@@ -329,7 +333,7 @@ std::vector<size_t> ahead_jobs(const std::vector<Job>& jobs, const std::string& 
 {
     std::vector<size_t> out;
     for (size_t i = 0; i < jobs.size() && (int)out.size() < count; i++)
-        if (jobs[i].state == State::Waiting && jobs[i].id != running_id && !jobs[i].place) out.push_back(i);   // a placed package is written where it stays
+        if (jobs[i].state == State::Waiting && !jobs[i].held && jobs[i].id != running_id && !jobs[i].place) out.push_back(i);   // a placed package is written where it stays
     return out;
 }
 
@@ -425,6 +429,18 @@ State group_state(const Group& g, const std::vector<Job>& jobs)
     if (any(State::Waiting)) return State::Waiting;
     if (any(State::Paused)) return State::Paused;
     return State::Done;
+}
+
+const Job* held_job(const Group& g, const std::vector<Job>& jobs)
+{
+    if (group_state(g, jobs) != State::Waiting) return nullptr;
+    const Job* held = nullptr;
+    for (size_t i : g.jobs) {
+        if (jobs[i].state != State::Waiting) continue;
+        if (!jobs[i].held) return nullptr;
+        if (!held) held = &jobs[i];
+    }
+    return held;
 }
 
 void Rate::add(uint64_t bytes, double seconds)

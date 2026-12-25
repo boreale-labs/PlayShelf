@@ -106,6 +106,8 @@
   "faq_switch2_a": "Derzeit nicht: Für die Switch 2 gibt es kein Atmosphère.",
   "faq_https_q": "Mein Server hat ein eigenes Zertifikat. Geht das?",
   "faq_https_a": "Ja, in Ihrem Netzwerk. Beim ersten Mal zeigt Pulka den Schlüssel des Servers, Sie vergleichen ihn, und danach gilt er als vertrauenswürdig. Ändert sich dieser Schlüssel eines Tages, lehnt Pulka den Server ab, bis Sie den neuen verglichen haben.",
+  "faq_maintenance_q": "Mein Server wird gewartet. Sind meine Downloads verloren?",
+  "faq_maintenance_a": "Nein. Pulka sagt, bis wann, mit den Worten des Betreibers, und der Katalog bleibt lesbar. Die Downloads warten und gehen dann von selbst dort weiter, wo sie aufgehört haben.",
   "faq_name_q": "Warum heißt es Pulka?",
   "faq_name_a": "Eine Pulka ist der flache Schlitten, den man auf Skiern durch den Schnee hinter sich herzieht, mit allem Nötigen darauf. Bis Dezember 2026 hieß die App PlayShelf.",
   "close_title": "Jetzt testen, ganz ohne Konsole",

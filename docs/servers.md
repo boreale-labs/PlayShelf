@@ -116,6 +116,10 @@ The *Catalogue* lists the homebrew a server offers for the console (SPEC § 8) w
 
 A package is installed as it arrives: the installer asks the server for the ranges it needs, each a signed request of the SDK's client, so the install goes on while the package downloads and takes no room beyond itself. The contents are checked by the installer as it reads them; the whole file's SHA-256 is checked only for a package fetched ahead, which the client writes to the SD card (a download cut short resumes where it stopped, the file hashed again first) and which is installed from that file once whole.
 
+## A server in maintenance
+
+The person who runs a server can put it in maintenance for a while (SPEC § 4.4). Nothing is broken then: Pulka says *In maintenance*, until when if the server gives an hour, and the words its operator left. The *Catalogue* stays as it was last read. What you ask for meanwhile waits in the *Downloads* with those under way, and all of it goes on by itself, from where it stopped, once the server is back. When another of your servers has the same file, Pulka takes it from there, and what comes from the other servers does not wait. A maintenance planned ahead is told in the server's menu and in the notifications, with a reminder a quarter of an hour before. **Try again** asks the server at once.
+
 ## Certificates
 
 Every connection is HTTPS with its certificate verified; no setting turns the check off.

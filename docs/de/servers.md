@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 a15c95b7ad74 -->
+<!-- translated from docs/servers.md, sha256 b4e7e70903d9 -->
 # Bibliotheksserver
 
 Pulka installiert von einem Bibliotheksserver, den Sie selbst betreiben, auf einem Computer oder einem NAS, und der [Lantern](https://lantern.boreale.dev) spricht: Es liest den Katalog des Servers und lädt dann die Pakete von dort herunter, jedes geprüft gegen die Größe und die SHA-256, die der Server angekündigt hat. Bis zu 16 Server können gespeichert werden, jeder mit seiner eigenen Adresse.
@@ -116,6 +116,10 @@ Der *Katalog* listet die Homebrews auf, die ein Server für die Konsole anbietet
 ## Downloads
 
 Ein Paket wird installiert, während es ankommt: Der Installer fragt den Server nach den Bereichen, die er braucht, jeweils eine signierte Anfrage des Clients des SDK, sodass die Installation weiterläuft, während das Paket heruntergeladen wird, und über sich hinaus keinen Platz braucht. Die Inhalte werden vom Installer beim Lesen geprüft; die SHA-256 der ganzen Datei wird nur für ein im Voraus geladenes Paket geprüft, das der Client auf die SD-Karte schreibt (ein abgebrochener Download setzt dort fort, wo er stehen blieb, wobei die Datei zuvor erneut gehasht wird) und das, sobald es vollständig ist, aus dieser Datei installiert wird.
+
+## Ein Server in Wartung
+
+Wer einen Server betreibt, kann ihn für eine Weile in Wartung nehmen (SPEC § 4.4). Dann ist nichts kaputt: Pulka zeigt *Wird gewartet*, bis wann, falls der Server eine Uhrzeit nennt, und die Worte des Betreibers. Der *Katalog* bleibt so, wie er zuletzt gelesen wurde. Was Sie inzwischen anfordern, wartet in den *Downloads* zusammen mit den laufenden, und alles geht von selbst dort weiter, wo es aufgehört hat, sobald der Server zurück ist. Hat ein anderer Ihrer Server dieselbe Datei, holt Pulka sie dort, und was von den anderen Servern kommt, wartet nicht. Eine geplante Wartung steht im Menü des Servers und in den Benachrichtigungen, mit einer Erinnerung eine Viertelstunde vorher. **Erneut versuchen** fragt den Server sofort.
 
 ## Zertifikate
 

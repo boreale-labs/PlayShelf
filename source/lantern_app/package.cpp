@@ -5,6 +5,7 @@
 #include "lantern_app/file_sink.hpp"
 #include "lantern_app/nup_place.hpp"
 #include "lantern_app/range_source.hpp"
+#include "lantern_kit/maintenance.hpp"
 #include "util/klog.hpp"
 
 #include <array>
@@ -121,6 +122,7 @@ std::unique_ptr<lantern::Client> greet(Env& env, lantern::Transport& transport, 
     config.clock      = &env.clock;
     config.trust      = trust;
     config.pace       = pace;
+    config.maintenance = lantern_kit::maintenance::shared(server.uid);   // one for all that talks to this server
     auto client       = lantern::Client::create(transport, config);
     if (!client) {
         *why = describe(client.error());
@@ -201,7 +203,7 @@ std::unique_ptr<RangeLink> open_link(Platform& platform, const lantern_kit::Serv
 
 std::unique_ptr<RangeSource> open_ranges(Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                                          std::unique_ptr<RangeLink> first, int connections, uint64_t piece, const std::atomic<bool>* stop,
-                                         std::function<void(std::chrono::seconds)> later)
+                                         Waits waits)
 {
     RangeSource::Options options;
     options.connections = connections;
@@ -209,7 +211,9 @@ std::unique_ptr<RangeSource> open_ranges(Platform& platform, const lantern_kit::
     options.cut = [&platform]() { platform.close_idle(); };
     options.stop = stop;
     options.piece = piece;
-    options.later = std::move(later);
+    options.later = std::move(waits.later);
+    options.stay = std::move(waits.stay);
+    options.held = std::move(waits.held);
     klog::debug("download", "range source ready for {}, up to {} connection(s), {} bytes a request", klog::url_label(request.url), connections, piece);
     return std::make_unique<RangeSource>(std::move(first), request, std::move(options));
 }

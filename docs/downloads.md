@@ -56,6 +56,8 @@ A connection lost or a server that cannot answer for now: Pulka tries again by i
 | not enough free space | Free some space on the SD card, then **Try again**. |
 | damaged package | A content of the package is not what it should be: the file on the server may be damaged. |
 
+A server in maintenance is no failure: its downloads wait, say until when, and go on by themselves. See [A server in maintenance](servers.md#a-server-in-maintenance).
+
 A content that is not signed by Nintendo stops its package: it may have been changed or damaged. **Install anyway** goes on, at your own risk.
 
 ## Install from a URL

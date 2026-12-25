@@ -17,6 +17,7 @@
 #include "lantern_app/delta.hpp"
 #include "lantern_app/package.hpp"
 #include "lantern_kit/platform.hpp"
+#include "library/server_reason.hpp"
 #include "ui/ui.hpp"
 #include "util/free_comm.hpp"
 #include "util/klog.hpp"
@@ -222,6 +223,7 @@ void load(const lantern_kit::Server& server, const std::function<void(std::share
         aurore::sync([data, why, done]() {
             s_loading = false;
             if (why.empty()) klog::info("homebrew", "catalogue read: {} item(s)", data->list.items.size());
+            else if (library::in_maintenance(why)) klog::info("homebrew", "catalogue not read: its server is in maintenance");
             else klog::warn("homebrew", "catalogue read failed: {}", why);
             if (why.empty()) {
                 s_read[data->server.id] = data;

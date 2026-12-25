@@ -353,6 +353,7 @@ jobs:
           smoke smoke-wishes wishes
           smoke smoke-server-charts server_charts
           smoke smoke-server-down server_down
+          smoke smoke-maintenance maintenance
           smoke smoke-two-servers two_servers
           smoke smoke-sources sources
           smoke smoke-horizon horizon

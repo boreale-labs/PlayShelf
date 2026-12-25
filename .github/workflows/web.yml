@@ -334,7 +334,7 @@ jobs:
     permissions:
       contents: read
       pages: read   # asked by the reusable workflow
-    uses: boreale-labs/boreale-site/.github/workflows/site.yml@71b64c50a7628bb293447ac75b8784b97ab8f1cd # main, library/boreale-site's commit
+    uses: boreale-labs/boreale-site/.github/workflows/site.yml@bd01aa9281a98241db8ecccbc558bb0e28026704 # main after #69
     with:
       library_only: true
       download_artifact: site

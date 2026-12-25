@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 a15c95b7ad74 -->
+<!-- translated from docs/servers.md, sha256 b4e7e70903d9 -->
 # Bibliotheekservers
 
 Pulka installeert vanaf een bibliotheekserver die je zelf draait, op een computer of een NAS, en die [Lantern](https://lantern.boreale.dev) spreekt: het leest de catalogus van de server en downloadt er dan de pakketten van, elk gecontroleerd aan de hand van de grootte en de SHA-256 die de server heeft opgegeven. Je kunt tot 16 servers bewaren, elk met een eigen adres.
@@ -116,6 +116,10 @@ De *Catalogus* toont de homebrew die een server voor de console aanbiedt (SPEC �
 ## Downloads
 
 Een pakket wordt geïnstalleerd zoals het binnenkomt: de installer vraagt de server om de bereiken die hij nodig heeft, elk een ondertekend verzoek van de client van de SDK, zodat de installatie doorgaat terwijl het pakket downloadt en geen ruimte kost buiten zichzelf. De inhoud wordt door de installer gecontroleerd terwijl hij hem leest; de SHA-256 van het hele bestand wordt alleen gecontroleerd voor een vooraf opgehaald pakket, dat de client naar de SD-kaart schrijft (een afgebroken download hervat waar hij stopte, met het bestand eerst opnieuw gehasht) en dat vanuit dat bestand wordt geïnstalleerd zodra het compleet is.
+
+## Een server in onderhoud
+
+Wie een server beheert, kan hem een tijdje in onderhoud zetten (SPEC § 4.4). Er is dan niets kapot: Pulka zegt *In onderhoud*, tot wanneer als de server een tijd geeft, en de woorden van de beheerder. De *Catalogus* blijft zoals hij het laatst is gelezen. Wat je intussen vraagt, wacht in *Downloads* samen met wat al bezig was, en alles gaat vanzelf verder waar het stopte zodra de server terug is. Heeft een andere server van je hetzelfde bestand, dan haalt Pulka het daar, en wat van de andere servers komt, wacht niet. Gepland onderhoud staat in het menu van de server en in de meldingen, met een herinnering een kwartier van tevoren. **Opnieuw proberen** vraagt het de server meteen.
 
 ## Certificaten
 

@@ -8,6 +8,7 @@
 #include "action/account_flow.hpp"
 #include "action/pairing_flow.hpp"
 #include "kit_text.hpp"
+#include "lantern_app/kept_catalogue.hpp"
 #include "lantern_kit/servers.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -50,6 +51,7 @@ bool erase_server(const std::string& id)
         ui::error("pulka/library/save_failed"_i18n, why);
         return false;
     }
+    lantern_app::drop_catalogue(id);
     klog::info("library", "server removed: {} server(s) left", kept.size());
     return true;
 }

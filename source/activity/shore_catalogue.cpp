@@ -11,10 +11,13 @@
 #include "action/charts_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/library_flow.hpp"
+#include "action/maintenance_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/safe_sheet.hpp"
 #include "activity/charts_activity.hpp"
 #include "activity/homebrew_sources.hpp"
+#include "activity/maintenance_sheet.hpp"
+#include "kit_text.hpp"
 #include "library/titles.hpp"
 #include "tab/filter_sheet.hpp"
 #include "tab/homebrew_origin.hpp"
@@ -22,6 +25,7 @@
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
+#include "view/maintenance_text.hpp"
 
 using namespace aurore::literals;
 
@@ -50,12 +54,14 @@ ShoreCatalogue::ShoreCatalogue(shore_parts::Home, horizon_scene::Canvas& laid, h
 {
     this->set_keys("pulka/library/search"_i18n);
     this->nlib_listener = nlib_flow::listen(ui::guarded(this->alive, [this]() { this->facts_came(); }));
+    this->maintenance_listener = maintenance_flow::listen(ui::guarded(this->alive, [this]() { this->refresh(); }));
     this->refresh();
 }
 
 ShoreCatalogue::~ShoreCatalogue()
 {
     nlib_flow::unlisten(this->nlib_listener);
+    maintenance_flow::unlisten(this->maintenance_listener);
 }
 
 // ---- Read
@@ -159,7 +165,10 @@ void ShoreCatalogue::present()
     } else if (this->all.empty()) {
         if (this->servers.reading() || library_flow::loading()) reason.title = "pulka/library/loading"_i18n;
         else if (const ShelfServers::Unread* unread = this->servers.first_unread()) {
-            reason = { aurore::getStr("pulka/library/failed", unread->text), unread->silent ? "pulka/library/why_no_answer_help"_i18n : "" };
+            reason = { unread->line(), unread->silent ? "pulka/library/why_no_answer_help"_i18n : "" };
+            // Never read yet, and nothing failed: its operator's words
+            if (const auto closed = this->servers.closed(); unread->maintenance && !closed.empty())
+                reason.text = maintenance_text::quote(maintenance_flow::said(closed.front()).value_or(maintenance::Said{}));
             offered.push_back({ "again", "refresh", "pulka/downloads/retry"_i18n, ui::guarded(this->alive, [this]() { this->reload(); }) });
         }
     } else {
@@ -224,13 +233,14 @@ void ShoreCatalogue::show_servers(const std::vector<size_t>& kept)
         if (const auto of = by_server.find(s.id); of != by_server.end()) {
             shelf.games = std::move(of->second);
             shelf.about = library_flow::games_text(*library_flow::loaded(s.id), shelf.games.size());
+            if (maintenance_flow::closed(s)) shelf.about = library_flow::games_count(shelf.games.size()) + " · " + maintenance_flow::sentence(s);
             if (shelf.games.size() > SHELF_MAX) {
                 shelf.games.resize(SHELF_MAX);
                 shelf.see_all = ui::guarded(this->alive, [this, id = s.id]() { this->servers.look_at(id); });
             }
         } else if (const ShelfServers::Unread* unread = this->servers.unread(s.id)) {
-            shelf.note = aurore::getStr("pulka/library/failed", unread->text);
-            shelf.failed = true;
+            shelf.note = unread->line();
+            shelf.failed = !unread->maintenance;
             shelf.again = ui::guarded(this->alive, [this, id = s.id]() { this->servers.again(id); });
         } else if (!library_flow::loaded(s.id)) shelf.note = "pulka/library/loading"_i18n;
         else continue;
@@ -270,10 +280,17 @@ void ShoreCatalogue::make_chips()
     }
     // One that did not answer is not missed in silence: the menu says which, and why
     const lantern_kit::Server* one = this->servers.alone();
-    const bool                 silent = this->servers.read() && this->servers.first_unread();
+    const ShelfServers::Unread* unread = this->servers.first_unread();
+    const bool                 silent = this->servers.read() && unread && !unread->maintenance;
     this->chip("server", silent ? "alert" : "server",
                one ? one->name : this->servers.by_server() ? "pulka/shore/by_server"_i18n : "pulka/shore/every_server"_i18n, false,
                [this]() { this->servers.open_menu(this->select().size()); });
+    // In maintenance: what is shown is as it was last read. Until when, what it says of it and "Try again" from there
+    if (const auto closed = this->servers.closed(); !closed.empty()) {
+        const std::string said = maintenance_flow::sentence(closed.front()), now = kit_text::str("maintenance/now");
+        this->chip("maintenance", "tools", one && !said.empty() ? said : closed.size() > 1 ? now + " · " + std::to_string(closed.size()) : closed.front().name + " · " + now, false,
+                   [closed]() { maintenance_sheet::open(closed); });
+    }
     // What is chosen is said first, and changed from there
     if (!c.query.empty()) this->chip("query", "search", c.query, true, [this]() { this->search(); });
     if (this->servers.sections() && !c.section.empty())

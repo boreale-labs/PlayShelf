@@ -35,7 +35,10 @@ struct Server final : lantern::Transport
     int                      most_at_once = 1000, retry_after = 0;
     std::string              pace;   // Lantern-Pace, on every answer
     std::map<uint64_t, bool> cut_once;
+    std::atomic<uint64_t>    close_at{0};   // begins its maintenance as it serves that byte
     std::atomic<bool>        down{false}, slow{false};
+    std::atomic<bool>        closed{false};   // in maintenance, until the handshake after `handshakes_closed`
+    std::atomic<int>         handshakes{0}, handshakes_closed{0};
     std::atomic<int>         late{0};   // ms before the first byte of an answer
     std::mutex               lock;
     int                      now = 0, most = 0, busy_answers = 0;
@@ -49,6 +52,7 @@ struct Server final : lantern::Transport
 
     lantern::Result<void> send(const lantern::Request& r, lantern::ResponseHandler& h) override
     {
+        if (std::string_view(r.url).ends_with("/.well-known/lantern")) return handshake(h);
         std::string range;
         for (const auto& hd : r.headers)
             if (hd.name == "Range") range = std::string(hd.value);
@@ -66,6 +70,24 @@ struct Server final : lantern::Transport
         return answered;
     }
 
+    // Every one of `handshakes_closed` first says it is still in maintenance.
+    lantern::Result<void> handshake(lantern::ResponseHandler& h)
+    {
+        const bool        still = ++handshakes <= handshakes_closed;
+        const std::string text = std::string(R"({"schema":1,"uid":"u-1","name":"Shelf","base":"/api/lantern","versions":[1],"platforms":["switch"],"account":{"state":"active","scopes":["library"]},"features":{"library":1})") +
+                                 (still ? R"(,"maintenance":{"active":true,"retry":1})" : "") + "}";
+        if (!still) closed = false;
+        if (h.on_status(200) && h.on_header("Content-Type", "application/json")) (void)h.on_body(std::as_bytes(std::span(text)));
+        return {};
+    }
+
+    lantern::Result<void> refuse(lantern::ResponseHandler& h)
+    {
+        const std::string_view text = R"({"schema":1,"status":503,"code":"maintenance","title":"In maintenance","detail":"A larger disk"})";
+        if (h.on_status(503) && h.on_header("Content-Type", "application/problem+json") && h.on_header("Retry-After", "1")) (void)h.on_body(std::as_bytes(std::span(text)));
+        return {};
+    }
+
     lantern::Result<void> busy(lantern::ResponseHandler& h)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -78,6 +100,7 @@ struct Server final : lantern::Transport
 
     lantern::Result<void> answer(lantern::ResponseHandler& h, const std::string& range)
     {
+        if (closed) return refuse(h);
         if (down) return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
         std::this_thread::sleep_for(std::chrono::milliseconds(late));
         uint64_t first = 0, last = SIZE - 1;
@@ -102,6 +125,11 @@ struct Server final : lantern::Transport
                         break;
                     }
                 served += n;
+            }
+            if (close_at && at >= close_at) {
+                close_at = 0;
+                closed = true;
+                return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
             }
             if (n && !h.on_body({ reinterpret_cast<const std::byte*>(body.data()) + at, (size_t)n })) return {};
             if (cut) return lantern::fail(lantern::Category::transport, "the TLS connection broke, or timed out");
@@ -132,9 +160,13 @@ struct World
     Random     random;
     Clock      clock;
     lantern::ServerTrust trust;
+    lantern::ServerMaintenance maintenance;   // one for all the links, as in the app
     std::atomic<bool> stop{false};
     std::atomic<int>  opened{0}, cuts{0}, later{0};   // later: seconds the server asked to wait, in all
     int               most_links = 100;
+    std::atomic<bool> stay{false};
+    std::mutex        told;
+    std::vector<bool> held;
     RangeSource source;
 
     explicit World(int connections = 1, uint64_t piece = PIECE)
@@ -149,7 +181,13 @@ struct World
                        return link();
                    },
                    [this]() { cuts++; }, &stop, piece, std::chrono::milliseconds(2),
-                   [this](std::chrono::seconds s) { later += (int)s.count(); } })
+                   [this](std::chrono::seconds s) { later += (int)s.count(); },
+                   std::chrono::seconds(600), [this]() { return stay.load(); },
+                   [this](bool on) {
+                       const std::lock_guard<std::mutex> g(told);
+                       held.push_back(on);
+                   },
+                   std::chrono::milliseconds(20) })
     {
     }
 
@@ -157,7 +195,7 @@ struct World
     {
         auto l = std::make_unique<RangeLink>();
         l->tap = std::make_unique<RangeTap>(server);
-        l->client = make(*l->tap, random, clock, trust);
+        l->client = make(*l->tap, random, clock, trust, maintenance);
         return l;
     }
 
@@ -174,7 +212,8 @@ struct World
         return got;
     }
 
-    static std::unique_ptr<lantern::Client> make(lantern::Transport& s, Random& r, Clock& c, lantern::ServerTrust& t)
+    static std::unique_ptr<lantern::Client> make(lantern::Transport& s, Random& r, Clock& c, lantern::ServerTrust& t,
+                                                 lantern::ServerMaintenance& m)
     {
         lantern::ClientConfig config;
         config.origin = "https://shelf.example.org";
@@ -183,6 +222,7 @@ struct World
         config.random = &r;
         config.clock = &c;
         config.trust = &t;
+        config.maintenance = &m;
         auto client = lantern::Client::create(s, config);
         return std::make_unique<lantern::Client>(std::move(*client));
     }
@@ -438,6 +478,42 @@ void test_one_as_it_comes()
     CHECK(w.server.ranges.size() == 1 && w.server.served < SIZE && w.source.stats().retries == 0 && w.cuts == 0);
 }
 
+// The server goes into maintenance in the middle of it.
+void test_maintenance()
+{
+    // Waited for where it stands, over several connections as over one: the package is whole, and what waits is told once.
+    for (const int connections : { 1, 4 }) {
+        World w(connections);
+        w.stay = true;
+        w.server.close_at = 500'000;
+        w.server.handshakes_closed = 1;
+        CHECK(w.all(0) == w.server.body);
+        CHECK(w.server.handshakes == 2);   // read at the time it gave, by one for all
+        REQUIRE(w.held.size() == 2);
+        CHECK(w.held[0] && !w.held[1] && w.later == 0);
+    }
+    // Something else can go meanwhile: it stops at once, saying so, and is taken up from its byte.
+    World       w(4);
+    std::string why;
+    w.server.close_at = 500'000;
+    w.server.handshakes_closed = 100;
+    const std::string before = w.all(0, &why);
+    CHECK(why.starts_with("maintenance") && w.held.empty());
+    CHECK(before.size() < SIZE && w.server.body.starts_with(before));
+    // Called off while it waits.
+    World paused(1);
+    paused.stay = true;
+    paused.server.close_at = 200'000;
+    paused.server.handshakes_closed = 100;
+    std::thread       off([&]() {
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        paused.stop = true;
+    });
+    (void)paused.all(0, &why);
+    off.join();
+    CHECK(!why.empty() && !why.starts_with("maintenance"));
+}
+
 void test_piece_for()
 {
     constexpr uint64_t MIB = 1 << 20;
@@ -488,6 +564,7 @@ int main()
     test_stop();
     test_taken_up();
     test_one_as_it_comes();
+    test_maintenance();
     test_piece_for();
     test_paced();
     CHECK_DONE("lantern range: a package read by signed ranges, over one connection and several, passed");

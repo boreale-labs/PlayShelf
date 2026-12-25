@@ -106,6 +106,8 @@
   "faq_switch2_a": "De momento, não: não existe Atmosphère para a Switch 2.",
   "faq_https_q": "O meu servidor tem um certificado próprio. Vai funcionar?",
   "faq_https_a": "Sim, na sua rede. Da primeira vez, o Pulka mostra a chave do servidor, o utilizador compara-a e, a partir daí, é de confiança. Se essa chave mudar um dia, o Pulka recusa o servidor até a nova ser comparada.",
+  "faq_maintenance_q": "O meu servidor está em manutenção. Perco as transferências?",
+  "faq_maintenance_a": "Não. O Pulka diz até quando, com as palavras de quem gere o servidor, e o catálogo continua legível. As transferências esperam e depois continuam sozinhas de onde pararam.",
   "faq_name_q": "Porque se chama Pulka?",
   "faq_name_a": "Uma pulka é o trenó baixo que se puxa de esquis pela neve, com tudo o que é preciso em cima. Até dezembro de 2026, a app chamava-se PlayShelf.",
   "close_title": "Experimente já, sem consola",

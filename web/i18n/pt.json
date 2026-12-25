@@ -297,6 +297,17 @@
         "refused": "Não para este acesso"
       }
     },
+    "maintenance": {
+      "label": "Manutenção do servidor",
+      "options": {
+        "": "Nenhuma",
+        "planned": "Prevista, daqui a dez minutos",
+        "now": "A decorrer, depois de lido o catálogo",
+        "short": "De 45 segundos",
+        "start": "Desde o início",
+        "second": "Só o segundo servidor"
+      }
+    },
     "peer": {
       "label": "Outra consola com o homebrew (par)",
       "options": {

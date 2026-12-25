@@ -8,7 +8,9 @@
 #include <lantern/pickups.hpp>
 
 #include "lantern_app/answers.hpp"
+#include "lantern_kit/maintenance.hpp"
 #include "library/catalog.hpp"
+#include "library/server_reason.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
@@ -64,7 +66,8 @@ bool tell_accept(lantern::Client& client, const sent_games::Of& mine, SentLook* 
     }
     if (!answer || !*answer) {
         look->why = answer ? "the server answers in a newer version than this one reads" : plain(answer.error());
-        klog::warn("sent", "what this console does with a game not said: {}", look->why);
+        if (library::in_maintenance(look->why)) klog::info("sent", "what this console does with a game said later: the server is in maintenance");
+        else klog::warn("sent", "what this console does with a game not said: {}", look->why);
         return false;
     }
     look->accept  = accept;
@@ -80,7 +83,7 @@ bool tell_words(lantern::Client& client, const sent_games::Of& mine, SentLook* l
         const auto answer = client.say_pickup(w.id, w.state, w.reason);
         if (answer) {
             klog::info("sent", "{}: {} {}", w.id, w.state, w.reason);
-        } else if (no_answer(answer.error()) || session_closed(answer.error()) || answer.error().status() == 429) {
+        } else if (lantern_kit::maintenance::in_maintenance(answer.error()) || no_answer(answer.error()) || session_closed(answer.error()) || answer.error().status() == 429) {
             look->why = plain(answer.error());
             klog::debug("sent", "{} answer(s) to say later: {}", mine.words.size() - look->said.size(), look->why);
             return false;
@@ -105,7 +108,8 @@ bool read_open(lantern::Client& client, SentLook* look)
         const auto answer = client.pickups(query);
         if (!answer || !*answer) {
             look->why = answer ? "the server lists them in a newer version than this one reads" : plain(answer.error());
-            klog::warn("sent", "what is sent not read, page {}: {}", page, look->why);
+            if (library::in_maintenance(look->why)) klog::info("sent", "what is sent read later: the server is in maintenance");
+            else klog::warn("sent", "what is sent not read, page {}: {}", page, look->why);
             look->games.clear();
             return false;
         }

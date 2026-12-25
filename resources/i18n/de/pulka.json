@@ -67,6 +67,7 @@
         "why_unreadable": "seine Antwort konnte nicht gelesen werden",
         "why_newer": "er ist zu neu für diese Version von Pulka",
         "why_not_offered": "dieser Server bietet das nicht an",
+        "why_maintenance": "er wird gerade gewartet",
         "count_lan": "Angezeigte Spiele: {} von {} · in diesem Netzwerk",
         "count_wan": "Angezeigte Spiele: {} von {} · über das Internet",
         "count_every": "Angezeigte Spiele: {} von {}",
@@ -566,6 +567,7 @@
         "remove_game": "Dieses Spiel entfernen",
         "remove_game_body": "{} und alle seine Pakete aus den Downloads entfernen? Was davon bereits installiert ist, wird gelöscht.",
         "failed_short": "Fehlgeschlagen",
+        "held_help": "Seine Downloads warten und laufen von selbst dort weiter, wo sie aufgehört haben.",
         "group_packages": "Pakete",
         "cause": {
             "network": "Verbindung verloren",
@@ -575,7 +577,8 @@
             "certificate": "Serverschlüssel nicht vertraut",
             "no_space": "nicht genug freier Speicher",
             "corrupt": "beschädigtes Paket",
-            "server_gone": "Server entfernt"
+            "server_gone": "Server entfernt",
+            "maintenance": "Server wird gewartet"
         },
         "help": {
             "network": "Die Verbindung zum Server ist abgebrochen. Pulka versucht es von selbst dreimal erneut, dort, wo es aufgehört hat.",
@@ -585,7 +588,8 @@
             "certificate": "Der Schlüssel des Servers ist nicht der vertraute. Wurde der Server neu installiert, vergessen Sie seinen Schlüssel in seinem Profil und vertrauen Sie ihm dann erneut.",
             "no_space": "Auf der SD-Karte ist nicht genug freier Speicher für dieses Paket: Geben Sie Speicher frei und versuchen Sie es erneut.",
             "corrupt": "Ein Inhalt des Pakets ist nicht so, wie er sein sollte: Die Datei auf dem Server ist vielleicht beschädigt.",
-            "server_gone": "Der Bibliotheksserver dieses Downloads wurde aus Pulka entfernt: Entfernen Sie den Download oder fügen Sie den Server erneut hinzu."
+            "server_gone": "Der Bibliotheksserver dieses Downloads wurde aus Pulka entfernt: Entfernen Sie den Download oder fügen Sie den Server erneut hinzu.",
+            "maintenance": "Der Server wird gerade gewartet. Der Download läuft danach von selbst dort weiter, wo er aufgehört hat."
         },
         "saves_before_update": "Spielstände vor einem Update kopieren",
         "sd_launcher": "Ich habe einen Launcher für NUP-Pakete",

@@ -65,7 +65,7 @@ struct Net final : lantern::Transport
         const std::string body(reinterpret_cast<const char*>(r.body.data()), r.body.size());
         asked.push_back(how + path + (body.empty() ? "" : " " + body));
         for (const auto& [start, status] : fails)
-            if (asked.back().starts_with(start)) return say(h, status, "{\"status\":" + std::to_string(status) + (status == 409 ? ",\"code\":\"conflict\"" : "") + "}");
+            if (asked.back().starts_with(start)) return say(h, status, "{\"status\":" + std::to_string(status) + (status == 409 ? ",\"code\":\"conflict\"" : status == 503 ? ",\"code\":\"maintenance\",\"schema\":1,\"title\":\"In maintenance\"" : "") + "}");
         if (path == "/account")
             return say(h, 200, R"({"schema":1,"name":"lea","state":"active","created":"2026-10-30T18:00:00Z","scopes":[)" + account_scopes
                                    + R"(],"device":{"id":"d_1","device":"Living room","current":true,"scopes":[)" + scopes + R"(],"app":{"name":"Pulka","version":"1.2.0"},"bound":true,"created":"2026-11-02T09:12:03Z","last_used":"2026-12-21T20:03:00Z"},"totals":{}})");
@@ -166,6 +166,7 @@ void test_cut()
     w.net.fails["PATCH"] = 503;
     WishLook l = w.look();
     CHECK(l.read && l.done.empty() && !l.gone && !l.full);
+    CHECK(l.why.starts_with("maintenance:") && !w.mine.changes.empty());   // told once the maintenance is over
     w.net.fails["PATCH"] = 413;
     l = w.look();
     CHECK(l.read && l.done.empty() && l.full);

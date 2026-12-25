@@ -8,6 +8,7 @@
 
 #include "lantern_app/catalog_map.hpp"
 #include "lantern_kit/backup_offer.hpp"
+#include "lantern_kit/maintenance.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
@@ -71,6 +72,7 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
     Connected c = connect(server, env, store);
     f.status   = c.status;
     f.why      = c.why;
+    f.closed   = c.closed;
     f.endpoint = c.endpoint;
     f.on_lan   = c.on_lan;
     f.name     = c.name;
@@ -102,6 +104,11 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
         if (!apps) {
             f.why = describe(apps.error());
             if (session_closed(apps.error())) f.status = Status::Closed;
+            f.closed = lantern_kit::maintenance::in_maintenance(apps.error());
+            if (f.closed) {
+                klog::info("lantern", "fetch: the server is in maintenance, its apps are read once it is over");
+                return f;
+            }
             klog::warn("lantern", "fetch: apps page {} failed: {}", page, f.why);
             return f;
         }
