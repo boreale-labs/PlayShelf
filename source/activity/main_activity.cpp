@@ -24,6 +24,7 @@
 #include <aurore/cadran/view/tab_badge.hpp>
 
 #include "action/maintenance_flow.hpp"
+#include "action/sent_games_flow.hpp"
 #include "action/server_messages_flow.hpp"
 #include "action/server_sharing_flow.hpp"
 #include "action/start_path.hpp"
@@ -38,6 +39,7 @@
 #include "activity/look_activity.hpp"
 #include "activity/maintenance_sheet.hpp"
 #include "activity/message_links.hpp"
+#include "activity/sent_games_activity.hpp"
 #include "activity/shore_home.hpp"
 #include "activity/tab_screen_activity.hpp"
 #include "activity/tabs.hpp"
@@ -290,12 +292,14 @@ void MainActivity::onContentAvailable()
     maintenance_flow::start({ .servers = lantern_kit::load_servers,
                               .see_label = "pulka/shore/see"_i18n,
                               .see = [](const lantern_kit::Server& server) { maintenance_sheet::open(server); } });
+    sent_games_flow::start([]() { SentGamesActivity::open(); });
     this->minute_timer.setPeriod(60000);
     this->minute_timer.setCallback([this]() {
         if (!app::in_focus() || !ui::on_top(this)) return;
         maintenance_flow::tick();
         server_messages_flow::tick();
         server_sharing_flow::tick();
+        sent_games_flow::tick();
     });
     this->minute_timer.start();
 }
@@ -419,5 +423,6 @@ void MainActivity::onResume()
         maintenance_flow::tick();
         server_messages_flow::tick();
         server_sharing_flow::tick();
+        sent_games_flow::tick();
     });
 }

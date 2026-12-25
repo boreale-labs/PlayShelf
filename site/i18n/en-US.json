@@ -65,6 +65,8 @@
   "more_title": "Also on the sled",
   "more_homebrew": "Your homebrew",
   "more_homebrew_text": "The homebrew on your server installs and updates like your games do.",
+  "more_sent": "Games sent from your phone",
+  "more_sent_text": "Pick one on your server's page: it waits on the console, which asks before it downloads.",
   "more_messages": "Messages from your server",
   "more_messages_text": "The people who run it can write to you, with a picture and buttons.",
   "more_ha": "Home Assistant",

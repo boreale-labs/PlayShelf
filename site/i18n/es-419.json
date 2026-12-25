@@ -65,6 +65,8 @@
   "more_title": "También en el trineo",
   "more_homebrew": "Tu homebrew",
   "more_homebrew_text": "El de tu servidor se instala y se actualiza como tus juegos.",
+  "more_sent": "Juegos enviados desde el celular",
+  "more_sent_text": "Elige uno en la página de tu servidor: espera en la consola, que pregunta antes de descargarlo.",
   "more_messages": "Mensajes de tu servidor",
   "more_messages_text": "Quienes lo gestionan pueden escribirte, con una imagen y botones.",
   "more_ha": "Home Assistant",

@@ -366,6 +366,8 @@
         "message_no_homebrew": "Dieses Homebrew ist nicht in der Liste des Servers.",
         "messages_again": "Melden Sie sich erneut bei {} an, um die Nachrichten zu lesen",
         "messages_again_detail": "Diese Konsole darf auf dem Server noch keine Nachrichten lesen oder schreiben. Alles andere funktioniert wie bisher, auch wenn Sie es nicht tun.",
+        "sent_again": "Melden Sie sich erneut bei {} an, um gesendete Spiele zu empfangen",
+        "sent_again_detail": "Diese Konsole darf die Spiele, die Sie vom Server aus senden, noch nicht empfangen. Alles andere funktioniert wie bisher, auch wenn Sie es nicht tun.",
         "backups_again": "Melden Sie sich erneut bei {} an, um Pulka dort zu sichern",
         "backups_again_detail": "Dieser Server kann verschlüsselte Sicherungen Ihrer Einstellungen und Ihrer Wunschliste aufbewahren. Diese Konsole wurde angemeldet, bevor Pulka dieses Recht anforderte: Einmal erneut anmelden genügt. Alles andere funktioniert wie bisher, auch wenn Sie es nicht tun.",
         "storage": "Die SD-Karte ist fast voll",
@@ -1106,6 +1108,33 @@
             "on_server": "Auf einem Server"
         }
     },
+    "sent": {
+        "title": "Hierher gesendete Spiele",
+        "home": "An Sie gesendet",
+        "from": "Gesendet von {}",
+        "see": "Ansehen",
+        "notice_one": "Ein Spiel wurde über {} an diese Konsole gesendet",
+        "notice": "{} Spiele wurden über {} an diese Konsole gesendet",
+        "arrived_one": "{} wurde von {} hierher gesendet",
+        "arrived": "{} Spiele wurden an diese Konsole gesendet",
+        "out_space": "{} wurde nicht übernommen: zu wenig Platz auf der SD-Karte",
+        "out_gone": "{} wurde nicht übernommen: Der Server hat es nicht mehr",
+        "out_system": "{} wurde nicht übernommen: Es braucht ein neueres System",
+        "accept": "Wenn ein Spiel gesendet wird",
+        "accept_ask": "Mich zuerst fragen",
+        "accept_auto": "Sofort herunterladen",
+        "accept_none": "Keine annehmen",
+        "accept_about": "Was diese Konsole mit einem Spiel macht, das von {} gesendet wird. Der Server erfährt, was aus jedem wird: gesehen, im Download, installiert, abgelehnt oder fehlgeschlagen.",
+        "accept_capped": "Dieses Konto hat eine Altersgrenze: Diese Konsole fragt immer zuerst.",
+        "chosen": "Gewählt",
+        "take": "Herunterladen",
+        "refuse": "Nein danke",
+        "downloads": "Downloads ansehen",
+        "reading": "Der Server wird gelesen…",
+        "none": "Kein Spiel wartet auf Ihre Antwort.",
+        "no_room_tell": "Ablehnen",
+        "no_room_detail": "Der Server erfährt, dass der Platz fehlt"
+    },
     "shore": {
         "all": "Menü",
         "discover": "Entdecken",
@@ -1225,6 +1254,11 @@
         },
         "backups": {
             "what": "Wird auf dieser Konsole verschlüsselt, bevor sie gesendet wird: Der Server kann sie nicht lesen. Nach Ihrer Zustimmung sendet Pulka höchstens eine pro Tag, wenn sich etwas geändert hat. Nie enthalten: Ihre Server und deren Zugänge."
+        },
+        "sent": {
+            "what": "Von der Seite Ihres Servers oder einem anderen Ihrer Geräte senden Sie ein Spiel an diese Konsole. Sie zeigt Ihnen das Spiel, den Absender und die Größe, und Sie entscheiden. Sie sieht nach, wenn Pulka startet, wenn die Konsole aufwacht und alle paar Minuten.",
+            "advice": "Sofort herunterladen passt zu einer Konsole, die nur Sie benutzen: Die Spiele sind da, wenn Sie spielen möchten.",
+            "limits": "Nie, während ein Spiel geöffnet ist, nie ohne genug Platz, und dafür wird nichts gelöscht. Der Server erfährt, was aus jedem gesendeten Spiel wird."
         }
     }
 }

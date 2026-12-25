@@ -56,6 +56,18 @@ Wenn die Betreiber des Servers wissen möchten, was auf Ihrer Konsole ist, sagt 
 
 Danach sendet Pulka es höchstens einmal am Tag und nach einer Änderung; nie von selbst, während ein Spiel offen ist. **Teilen mit dem Server** (*Verbindungen* oder die Schaltfläche **Server** im *Katalog*) zeigt, was eingeschaltet ist, und beendet eine Sache oder alles: Was Sie ausschalten, wird vom Server gelöscht. Abmelden, den Server löschen oder seine Adresse ändern löscht dort ebenfalls alles und behält Ihre verschlüsselten Sicherungen. Ist der Server dann nicht erreichbar, sagt Pulka es: Entfernen Sie diese Konsole dort aus Ihrem Konto, und was sie geteilt hat, verschwindet mit ihr.
 
+## An diese Konsole gesendete Spiele
+
+Von Ihrem Konto auf dem Server oder aus einer anderen App, die es darf, können Sie ein Spiel an diese Konsole senden, statt es hier zu suchen. **Hierher gesendete Spiele**, zu öffnen über die Glocke, die erste Liste auf *Start* oder *Verbindungen*, zeigt, was angekommen ist: jedes Spiel mit seinem Cover, wer es gesendet hat, seine Größe mit Updates und Zusatzinhalten und den freien Platz auf der SD-Karte.
+
+- **Herunterladen** fügt es den *Downloads* hinzu, wie jedes Spiel aus dem *Katalog*.
+- **Nein danke** lehnt es ab: Es verschwindet aus der Liste.
+- Reicht der Platz nicht, sagt das Spiel, wie viel fehlt: Schaffen Sie Platz, oder lehnen Sie es ab.
+
+**Wenn ein Spiel gesendet wird** (unter den Spielen oder über die Schaltfläche **Server** im *Katalog*) wird für jeden Server einzeln und nur für diese Konsole gewählt: **Mich zuerst fragen**, wie am Anfang; **Sofort herunterladen**, außer bei einem Spiel, das Ihre Antwort braucht, etwa weil es für ein neueres System gemacht ist; oder **Keine annehmen**, was auch die wartenden ablehnt. Mit einer Altersgrenze im Konto fragt Pulka immer zuerst.
+
+Pulka sieht beim Start nach und dann alle fünf Minuten, solange es offen ist. Der Server erfährt, was aus jedem gesendeten Spiel wird, und sonst nichts: gesehen, wird heruntergeladen, installiert, abgelehnt oder fehlgeschlagen und warum. Eine Antwort, die Sie geben, während der Server nicht erreichbar ist, bleibt auf der SD-Karte und wird später gesendet; ein unterbrochener Download geht dort weiter, wo er aufgehört hat. Eine Konsole, die angemeldet wurde, bevor Pulka Spiele empfangen konnte, meldet sich einmal neu an: Die Glocke bietet es an.
+
 ## Was ein Server anbietet
 
 Der Katalog besteht aus den Bereichen und Spielen des Servers, mit ihren Größen und Versionen, und seiner Nachricht des Tages. Wenn der Server Titelblätter führt, fragt Pulka die der ersten 300 Spiele an: Ihr Publisher, Datum, Genres und Symbol füllen, was die Nlib API nicht kennt (ein Spiel, für das sie keine Seite hat, oder kein Netzwerk), und das Symbol erscheint in den *Downloads*. Die Seite des Spiels nutzt außerdem das breite Bild des Titelblatts als Banner, seinen Kurztext als Einleitung (der der Nlib API ersetzt ihn, wenn sie einen hat), seine Altersfreigaben und, wenn der Server es angibt, den Namen der Version neben ihrer Nummer sowie den Platz, den das Spiel nach der Installation belegt. Ein Server bietet mehr oder weniger als das an, und Pulka zeigt, was er anbietet. Sobald sein Katalog gelesen ist, hat seine Pille **Server** im *Katalog* bis zu drei weitere Zeilen und die Seite eines Spiels bis zu zwei (im *Katalog* und in der *Bibliothek* für ein Spiel dieses Servers):

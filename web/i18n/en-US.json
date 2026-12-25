@@ -259,6 +259,15 @@
     "rankings": {
       "label": "The demo server's own charts"
     },
+    "sent": {
+      "label": "Games sent to the console from the demo server",
+      "options": {
+        "": "None",
+        "on": "Three to answer",
+        "child": "Three, account with an age limit",
+        "old": "Signed in before they existed"
+      }
+    },
     "servers": {
       "label": "Library servers",
       "options": {

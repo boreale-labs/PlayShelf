@@ -437,6 +437,14 @@ link_state_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
 # What a failed download's error means and what can be done about it.
 download_recovery_SRC  := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp tests/download_recovery/test.cpp
 download_recovery_LIBS := -lzstd
+# The games a server's people sent to this console: the file, and what became of each.
+sent_games_SRC  := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp source/download/sent_games.cpp tests/sent_games/test.cpp
+sent_games_LIBS := -lzstd
+# ... and the server that has them (source/lantern_app/sent_games).
+lantern_sent_SRC   := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp source/download/sent_games.cpp source/lantern_app/sent_games.cpp $(LANTERN_SESSION) tests/lantern_sent/test.cpp
+lantern_sent_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
+lantern_sent_LIBS  := $(LANTERN_LIB) -lzstd
+$(TESTOUT)/lantern_sent: $(LANTERN_LIB)
 # Why a server could not be read, in words everyone reads.
 library_server_reason_SRC  := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp source/library/server_reason.cpp tests/library_server_reason/test.cpp
 library_server_reason_LIBS := -lzstd

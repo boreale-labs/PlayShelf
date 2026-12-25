@@ -259,6 +259,15 @@
     "rankings": {
       "label": "Classifiche proprie del server demo"
     },
+    "sent": {
+      "label": "Giochi inviati alla console dal server demo",
+      "options": {
+        "": "Nessuno",
+        "on": "Tre a cui rispondere",
+        "child": "Tre, account con limite di età",
+        "old": "Accesso fatto prima che esistessero"
+      }
+    },
     "servers": {
       "label": "Server di giochi",
       "options": {

@@ -56,6 +56,18 @@ Quando chi gestisce il server chiede che cosa c'è sulla tua console, una sola s
 
 Poi Pulka lo invia al massimo una volta al giorno, e dopo una modifica; mai da solo mentre un gioco è aperto. **Condivisione con il server** (*Connessioni*, o il pulsante **Server** del *Catalogo*) mostra che cosa è attivo e interrompe una cosa o tutto: ciò che spegni viene cancellato dal server. Anche uscire dall'account, eliminare il server o cambiarne l'indirizzo cancella tutto lì, e conserva i tuoi backup cifrati. Se in quel momento il server non è raggiungibile, Pulka lo dice: rimuovi questa console dal tuo account lì, e ciò che condivideva se ne va con essa.
 
+## Giochi inviati a questa console
+
+Dal tuo account sul server, o da un'altra app che ne ha il permesso, puoi inviare un gioco a questa console invece di cercarlo qui. **Giochi inviati qui**, che si apre dalla campanella, dal primo elenco della *Home* o da *Connessioni*, mostra che cosa è arrivato: ogni gioco con la sua copertina, chi l'ha inviato, le sue dimensioni con aggiornamenti e contenuti aggiuntivi, e lo spazio che resta sulla scheda SD.
+
+- **Scarica** lo aggiunge ai *Download*, come qualsiasi gioco del *Catalogo*.
+- **No, grazie** lo rifiuta: esce dall'elenco.
+- Se lo spazio non basta, il gioco dice quanto ne manca: liberane, oppure rifiutalo.
+
+**Quando viene inviato un gioco** (sotto i giochi, o il pulsante **Server** del *Catalogo*) si sceglie server per server, solo per questa console: **Chiedimi prima**, come all'inizio; **Scaricalo subito**, tranne un gioco che richiede la tua risposta, per esempio perché è fatto per un sistema più recente; oppure **Non accettarne**, che rifiuta anche quelli in attesa. Con un limite di età sull'account, Pulka chiede sempre prima.
+
+Pulka guarda all'avvio, poi ogni cinque minuti finché è aperto. Il server viene a sapere che fine fa ogni gioco inviato, e nient'altro: visto, in download, installato, rifiutato, oppure non riuscito e perché. Una risposta data mentre il server non è raggiungibile resta sulla scheda SD e viene comunicata più tardi; un download interrotto riprende da dove si era fermato. Una console che ha effettuato l'accesso prima che Pulka potesse ricevere giochi lo effettua di nuovo una sola volta: lo propone la campanella.
+
 ## Cosa offre un server
 
 Il catalogo è fatto dalle sezioni del server e dai suoi giochi, con le loro dimensioni e versioni, e dal suo messaggio del giorno. Quando il server conserva schede dei titoli, Pulka chiede quelle dei primi 300 giochi: il loro editore, la data, i generi e l'icona completano ciò che Nlib API non conosce (un gioco di cui non ha una pagina, o l'assenza di rete), e l'icona compare in *Download*. La pagina del gioco usa anche l'immagine larga della scheda come banner, il suo testo breve come introduzione (quello di Nlib API lo sostituisce quando ne ha uno), le sue classificazioni per età e, quando il server lo indica, il nome della versione accanto al suo numero e lo spazio che il gioco occupa una volta installato. Un server offre più o meno di questo, e Pulka mostra ciò che offre. Una volta letto il suo catalogo, la sua pillola **Server** nel *Catalogo* ha fino a tre righe in più, e la pagina di un gioco fino a due (nel *Catalogo*, e nella *Libreria* per un gioco di quel server):

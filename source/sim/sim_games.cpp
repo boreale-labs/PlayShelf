@@ -16,6 +16,7 @@
 #include <string>
 
 #include "core/games.h"
+#include "core/sim_env.h"
 #include "library/catalog.hpp"
 #include "util/paths.hpp"
 
@@ -76,6 +77,7 @@ bool core_game_size(u64 app_id, u64* bytes)
 bool core_sd_space(u64* total, u64* free_bytes)
 {
     *total = 119200000000ULL;   // a 128 GB card, as the console counts it
-    *free_bytes = 9600000000ULL;
+    const char* mb = sim_env("PULKA_SIM_FREE_MB");
+    *free_bytes = mb ? std::strtoull(mb, nullptr, 10) << 20 : 9600000000ULL;
     return true;
 }
