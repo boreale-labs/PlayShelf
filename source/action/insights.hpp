@@ -26,7 +26,7 @@
 namespace insights
 {
 
-// A game of a catalogue.
+// A game of a catalogue: a server's, or the servers' together (library_flow::together).
 struct Pick
 {
     std::shared_ptr<const library_flow::Loaded> data;
@@ -110,7 +110,7 @@ struct Snapshot
     std::vector<Pick>    newest;     // the servers' newest games the console has not
     std::vector<Pick>    month;      // released in the last month, the console has not
     std::vector<std::shared_ptr<const library_flow::Loaded>> servers;   // the catalogues read, the servers' order
-    std::vector<Pick>    games;      // every game of the servers, each once (its first server's), demos aside: action/charts_flow ranks them
+    std::vector<Pick>    games;      // every game of the servers, each once, demos aside: action/charts_flow ranks them
     std::vector<Suggested> like;     // for the console's player, from every signal (library/recommend)
     std::vector<InSeries>  series;   // in the series of the console's games, the most played's first
     std::vector<SeriesGap> gaps;     // in those series, on no server (Atlas), the most played's first
@@ -146,10 +146,10 @@ void unlisten(int id);
 // API's, the console's own games', a catalogue's, Atlas' (games.json),
 // else its title id.
 std::string name_of(uint64_t id, const std::string& console = "");
-// A game's catalogue, the first server's read in this run that has it.
+// A game in the catalogues read in this run, with every server's packages of it.
 Pick found_of(uint64_t id);
 
-// The day (YYYYMMDD) a game was first seen on its server, 0 when it was
+// The day (YYYYMMDD) a game was first seen on its (first) server, 0 when it was
 // there from the first reading.
 uint32_t first_seen(const Pick& pick);
 

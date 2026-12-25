@@ -25,6 +25,7 @@ namespace sim_demo
 {
 
 constexpr const char* DEMO_ORIGIN = "https://demo.pulka.example";
+constexpr const char* SECOND_ORIGIN = "https://friends.pulka.example";   // PULKA_SIM_SERVERS=2 (sim_lantern_second)
 constexpr const char* INSIGHTS_BASE = "https://cdn.jsdelivr.net/gh/boreale-labs/Atlas@data/";
 constexpr const char* NLIB_BASE = "https://api.nlib.cc/nx/";
 constexpr const char* TITLEDB_URL = "https://nx-meta.nlib.cc/index.json";

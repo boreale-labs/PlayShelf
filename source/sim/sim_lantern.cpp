@@ -24,6 +24,7 @@
 #include "sim/sim_demo.hpp"
 #include "sim/sim_demo_text.hpp"
 #include "sim/sim_lantern_pickups.hpp"
+#include "sim/sim_lantern_second.hpp"
 #include "sim/sim_lantern_telemetry.hpp"
 #include "sim/sim_rich_messages.hpp"
 #include "sim/sim_server_saves.hpp"
@@ -141,7 +142,7 @@ std::string sign_in_mode()
 }
 
 // What stands for the demo's public key, and the one it had before.
-constexpr std::string_view DEMO_KEY = "the demo server's key";
+constexpr std::string_view DEMO_KEY = "the demo server's key", SECOND_KEY = "the second server's key";
 constexpr const char*      TOKEN = "demo-token";
 constexpr const char*      CLOSED_TOKEN = "demo-closed-token";
 constexpr const char*      EARLY_TOKEN = "demo-early-token";   // from before the account was asked for
@@ -557,6 +558,7 @@ class DemoTransport final : public lantern::Transport
         const std::string url(r.url);
         const std::string origin = sim_demo::DEMO_ORIGIN;
         if (!peer_mode().empty() && url.contains(std::string("://") + PEER_HOST + ":")) return peer(r, h, url);
+        if (second::there() && url.starts_with(sim_demo::SECOND_ORIGIN) && !sim_demo::dir().empty()) return second_server(r, h, url);
         if (!url.starts_with(origin) || sim_demo::dir().empty() || telemetry::down())
             return lantern::fail(lantern::Category::transport, "simulated: no connection");
         if (!trust_.accept({ reinterpret_cast<const std::uint8_t*>(DEMO_KEY.data()), DEMO_KEY.size() }, true))
@@ -570,7 +572,7 @@ class DemoTransport final : public lantern::Transport
         const std::string dir = sim_demo::dir();
         if (path.contains("..")) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
         std::string body;
-        if (header_of(r, "Authorization").ends_with(CLOSED_TOKEN))
+        if (header_of(r, "Authorization").ends_with(CLOSED_TOKEN) || header_of(r, "Authorization").ends_with(second::TOKEN))
             return answer(h, 401, "{\"status\": 401, \"code\": \"unauthorized\"}", "application/problem+json");
         const bool early = header_of(r, "Authorization").ends_with(EARLY_TOKEN);
         const bool old = header_of(r, "Authorization").ends_with(OLD_TOKEN);
@@ -656,6 +658,7 @@ class DemoTransport final : public lantern::Transport
             return answer(h, 200, telemetry::sections(), "application/json");
         if (path == "/api/lantern/v1/apps") {
             if (!read_file(dir + "/lantern/apps.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
+            if (second::there()) body = second::first_apps(body);
             return answer(h, 200, body, "application/json");
         }
         if (path == "/api/lantern/v1/homebrew") {
@@ -669,6 +672,32 @@ class DemoTransport final : public lantern::Transport
 
   private:
     lantern::ServerTrust& trust_;
+
+    // The demo's second server: packages, to its own access only.
+    lantern::Result<void> second_server(const lantern::Request& r, lantern::ResponseHandler& h, const std::string& url)
+    {
+        if (!trust_.accept({ reinterpret_cast<const std::uint8_t*>(SECOND_KEY.data()), SECOND_KEY.size() }, true))
+            return lantern::fail(lantern::Category::refused, "simulated: the server's key is not the one pinned");
+        std::string path = url.substr(std::string_view(sim_demo::SECOND_ORIGIN).size()), query, body;
+        if (const size_t q = path.find_first_of("?#"); q != std::string::npos) {
+            query = path.substr(q + 1);
+            path.resize(q);
+        }
+        const std::string dir = sim_demo::dir();
+        const auto        none = [&h]() { return answer(h, 404, "{\"status\": 404}", "application/problem+json"); };
+        if (path == "/.well-known/lantern")
+            return read_file(dir + "/lantern/handshake.json", &body) ? answer(h, 200, second::handshake(body), "application/json") : none();
+        if (!header_of(r, "Authorization").ends_with(second::TOKEN))
+            return answer(h, 401, "{\"status\": 401, \"code\": \"unauthorized\"}", "application/problem+json");
+        if (path.contains("..")) return none();
+        if (path == "/api/lantern/v1/apps")
+            return read_file(dir + "/lantern/apps.json", &body) ? answer(h, 200, second::apps(body), "application/json") : none();
+        if (path == "/api/lantern/v1/homebrew")
+            return read_file(dir + "/lantern/homebrew-second.json", &body) ? answer(h, 200, body, "application/json") : none();
+        if (path == "/api/lantern/v1/titles") return titles(h, dir, query);
+        if (path.starts_with("/files/")) return file(r, h, dir + path);
+        return none();
+    }
 
     // § 5.2: a code, or an invitation taken (§ 5.5).
     static lantern::Result<void> pair(const lantern::Request& r, lantern::ResponseHandler& h)
@@ -796,6 +825,11 @@ class DemoStore final : public lantern::CredentialStore
   public:
     lantern::Result<std::optional<lantern::Credentials>> load(std::string_view uid, lantern::Allocator) override
     {
+        if (uid == second::UID && second::there()) {
+            lantern::Credentials c;
+            c.token = second::TOKEN;
+            return std::optional<lantern::Credentials>(std::move(c));
+        }
         if (uid != DEMO_UID) return std::optional<lantern::Credentials>{};
         SignIn&               s = signing();
         const std::lock_guard hold(s.lock);

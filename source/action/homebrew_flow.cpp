@@ -4,6 +4,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <map>
 #include <vector>
 
 #include <aurore.hpp>
@@ -26,7 +27,9 @@ namespace homebrew_flow
 
 namespace
 {
-std::shared_ptr<const Loaded> s_loaded;
+std::map<std::string, std::shared_ptr<const Loaded>> s_read;   // by server
+// Several servers' together, by their ids: as last made, until one is read.
+std::map<std::string, std::shared_ptr<const Loaded>> s_joined;
 homebrew::Book                s_book;
 bool                          s_book_read = false;
 bool                          s_loading = false, s_busy = false;
@@ -34,8 +37,9 @@ std::string                   s_origin;   // where the last install's package ca
 free_comm::State              s_comm = free_comm::State::open;   // whether other consoles could be asked for it
 
 std::function<void()>         s_changed;
-// Asked while a read ran: told with that read's answer, one server or another.
-std::vector<std::function<void(std::shared_ptr<const Loaded>, std::string)>> s_waiting;
+// Asked while a read ran: told with its answer when it is the same server's, else read after it.
+using Done = std::function<void(std::shared_ptr<const Loaded>, std::string)>;
+std::vector<std::pair<lantern_kit::Server, Done>> s_waiting;
 
 void changed()
 {
@@ -55,7 +59,48 @@ void read_book()
 }
 }   // namespace
 
-std::shared_ptr<const Loaded> loaded() { return s_loaded; }
+std::vector<lantern_kit::Server> paired()
+{
+    std::vector<lantern_kit::Server> out = lantern_kit::load_servers();
+    std::erase_if(out, [](const lantern_kit::Server& s) { return s.uid.empty(); });
+    return out;
+}
+
+std::shared_ptr<const Loaded> loaded(const std::vector<lantern_kit::Server>& servers)
+{
+    std::vector<std::shared_ptr<const Loaded>> read;
+    std::string                                key;
+    for (const lantern_kit::Server& s : servers)
+        if (const auto it = s_read.find(s.id); it != s_read.end()) {
+            read.push_back(it->second);
+            key += s.id + "\n";
+        }
+    if (read.empty()) return nullptr;
+    if (read.size() == 1) return read.front();
+    std::shared_ptr<const Loaded>& joined = s_joined[key];
+    if (!joined) {
+        std::vector<const lantern_app::HomebrewList*> lists;
+        for (const auto& one : read) lists.push_back(&one->list);
+        lantern_app::HomebrewTogether all = lantern_app::together(lists);
+        auto                          made = std::make_shared<Loaded>();
+        made->list = std::move(all.list);
+        made->from = std::move(all.from);
+        made->servers = std::move(read);
+        joined = std::move(made);
+    }
+    return joined;
+}
+
+const lantern_kit::Server& server_of(const Loaded& data, size_t index)
+{
+    return data.servers.empty() ? data.server : data.servers[data.from[index].list]->server;
+}
+
+void forget(const std::vector<lantern_kit::Server>& servers)
+{
+    for (const lantern_kit::Server& s : servers) s_read.erase(s.id);
+    s_joined.clear();
+}
 
 const homebrew::Book& book()
 {
@@ -69,9 +114,10 @@ void on_change(std::function<void()> fn) { s_changed = std::move(fn); }
 
 size_t updates_count()
 {
-    if (!s_loaded) return 0;
+    const auto all = loaded(paired());
+    if (!all) return 0;
     size_t n = 0;
-    for (const auto& item : s_loaded->list.items) n += standing(item) == Standing::Update;
+    for (const auto& item : all->list.items) n += standing(item) == Standing::Update;
     return n;
 }
 
@@ -84,16 +130,14 @@ void preload()
         klog::debug("homebrew", "startup sweep of leftovers");
         homebrew::sweep_leftovers(book(), paths::sd_root(), staging_dir(), package_file());
     }
-    if (s_loaded) {
-        klog::verbose("homebrew", "preload: already loaded");
-        return;
-    }
-    for (const lantern_kit::Server& s : lantern_kit::load_servers())
-        if (!s.uid.empty()) {
-            klog::debug("homebrew", "preload: reading the catalogue of a paired server");
-            load(s, [](std::shared_ptr<const Loaded>, std::string) {});
-            return;
+    for (const lantern_kit::Server& s : paired()) {
+        if (s_read.contains(s.id)) {
+            klog::verbose("homebrew", "preload: already loaded");
+            continue;
         }
+        klog::debug("homebrew", "preload: reading the catalogue of a paired server");
+        load(s, [](std::shared_ptr<const Loaded>, std::string) {});
+    }
 }
 
 Standing standing(const lantern_app::HomebrewItem& item)
@@ -106,7 +150,7 @@ Standing standing(const lantern_app::HomebrewItem& item)
 void load(const lantern_kit::Server& server, const std::function<void(std::shared_ptr<const Loaded>, std::string)>& done)
 {
     if (s_loading) {
-        s_waiting.push_back(done);
+        s_waiting.emplace_back(server, done);
         klog::debug("homebrew", "load: a read is under way, {} waiting", s_waiting.size());
         return;
     }
@@ -135,13 +179,19 @@ void load(const lantern_kit::Server& server, const std::function<void(std::share
             s_loading = false;
             if (why.empty()) klog::info("homebrew", "catalogue read: {} item(s)", data->list.items.size());
             else klog::warn("homebrew", "catalogue read failed: {}", why);
-            if (why.empty()) s_loaded = data;
+            if (why.empty()) {
+                s_read[data->server.id] = data;
+                s_joined.clear();
+            }
             const std::shared_ptr<const Loaded> got = why.empty() ? data : nullptr;
             done(got, why);
             auto waiting = std::move(s_waiting);
             s_waiting.clear();
-            klog::debug("homebrew", "{} waiting caller(s) told", waiting.size());
-            for (const auto& w : waiting) w(got, why);
+            klog::debug("homebrew", "{} waiting caller(s)", waiting.size());
+            for (const auto& [asked, then] : waiting) {
+                if (asked.id == data->server.id) then(got, why);
+                else load(asked, then);
+            }
             changed();
         });
     });
@@ -319,6 +369,11 @@ void install(const std::shared_ptr<const Loaded>& data, size_t index, const std:
     if (s_busy || !data || index >= data->list.items.size()) {
         klog::warn("homebrew", "install refused: busy {}, data {}, index {}", s_busy, data != nullptr, index);
         return;
+    }
+    if (!data->servers.empty()) {
+        // Its own server's: that one's account, and the versions it has for the other console
+        const lantern_app::HomebrewOrigin& from = data->from[index];
+        return install(data->servers[from.list], from.item, done);
     }
     read_book();
     s_busy = true;

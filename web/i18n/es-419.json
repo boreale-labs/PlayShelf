@@ -268,6 +268,13 @@
         "old": "Sesión iniciada antes de que existieran"
       }
     },
+    "servers": {
+      "label": "Servidores de juegos",
+      "options": {
+        "": "Uno",
+        "2": "Dos, cada uno con su parte de algunos juegos"
+      }
+    },
     "messages": {
       "label": "Mensajes del servidor de demostración",
       "options": {

@@ -763,7 +763,7 @@ size_t add(std::vector<download::Job> more)
 {
     size_t added = 0;
     for (download::Job& j : more) {
-        if (s_jobs.size() >= download::MAX_JOBS || download::queued(s_jobs, j.url)) {
+        if (s_jobs.size() >= download::MAX_JOBS || download::queued(s_jobs, j)) {
             klog::debug("download", "add: {} refused ({})", j.id.empty() ? "a job" : j.id,
                         s_jobs.size() >= download::MAX_JOBS ? "queue full" : "already queued");
             continue;

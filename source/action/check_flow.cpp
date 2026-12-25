@@ -16,6 +16,7 @@
 #include "install/console_core.hpp"
 #include "install/verify_title.hpp"
 #include "library/catalog.hpp"
+#include "library/installed.hpp"
 #include "library/repair_plan.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -164,7 +165,18 @@ void report(const std::string& name, const Outcome& o, const std::shared_ptr<con
             damaged.push_back({t.key.id, t.key.version, kind_of(t.key.type)});
             contents.insert(contents.end(), t.contents.begin(), t.contents.end());
         }
-        const library::RepairPlan plan = library::plan_repair(data->titles[index], data->fetch.catalog.items, damaged);
+        // Every server's packages together, else one server's: an add-on installed at a version another one has a newer of.
+        std::shared_ptr<const library_flow::Loaded> from = data;
+        library::RepairPlan plan = library::plan_repair(data->titles[index], data->fetch.catalog.items, damaged);
+        for (const auto& one : library_flow::servers_of(data, index)) {
+            if (plan.missing.empty()) break;
+            const long t = one == data ? -1 : library::title_of(one->titles, data->titles[index].id);
+            if (t < 0) continue;
+            library::RepairPlan its = library::plan_repair(one->titles[(size_t)t], one->fetch.catalog.items, damaged);
+            if (!its.missing.empty()) continue;
+            plan = std::move(its);
+            from = one;
+        }
         klog::debug("check", "repair plan: {} package(s), {} missing, {} byte(s)", plan.items.size(),
                     plan.missing.size(), plan.bytes);
         if (plan.missing.empty() && !plan.items.empty()) {
@@ -172,7 +184,7 @@ void report(const std::string& name, const Outcome& o, const std::shared_ptr<con
             ui::confirm(
                 aurore::getStr("pulka/check/bad_repair", name, o.damaged.size(), o.files, lines, progress_dialog::mb_text(plan.bytes)),
                 "pulka/check/repair_go"_i18n,
-                [data, name, items = plan.items, contents]() { repair(data, name, items, contents); }, []() {});
+                [from, name, items = plan.items, contents]() { repair(from, name, items, contents); }, []() {});
             return;
         }
     }

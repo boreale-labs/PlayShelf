@@ -289,7 +289,7 @@ void CatalogueTab::refresh()
     if (s_homebrew) {
         // The homebrew in place of the games: nothing of the games' view.
         ui::set_visible_all({ { section_cell, false }, { status, true }, { grid, false }, { more, false } });
-        this->homebrew_panel->show(*s, s_query, false, (HomebrewPanel::Order)s_horder);
+        this->homebrew_panel->show({ *s }, s_query, false, (HomebrewPanel::Order)s_horder);
         if (!s_open_homebrew.empty()) this->homebrew_panel->open(std::exchange(s_open_homebrew, ""));
         this->list.sync();
         return;

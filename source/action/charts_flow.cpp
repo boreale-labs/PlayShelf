@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cstdio>
 #include <format>
+#include <unordered_map>
 #include <utility>
 
 #include <aurore/cadran/ui/live_prefs.hpp>
@@ -77,6 +78,10 @@ std::vector<library::ChartGame> known_games(const std::vector<insights::Pick>& p
 // Each server's own, in the specification's order.
 void add_servers(std::vector<List>& out, const insights::Snapshot& snap)
 {
+    // A game opens with every server's packages of it, whoever ranks it
+    std::unordered_map<uint64_t, insights::Pick> everywhere;
+    if (snap.servers.size() > 1)
+        for (const insights::Pick& p : snap.games) everywhere.emplace(p.title().id, p);
     for (const auto& data : snap.servers) {
         List of;
         of.source = data->server.id;
@@ -92,7 +97,10 @@ void add_servers(std::vector<List>& out, const insights::Snapshot& snap)
             list.chart = chart;
             list.day = s->calculated;
             for (const size_t i : library::select_titles(data->titles, "", library::Sort::Section, s->id))
-                if (data->titles[i].id) list.games.push_back({ { data, i } });
+                if (const uint64_t id = data->titles[i].id) {
+                    const auto all = everywhere.find(id);
+                    list.games.push_back({ all == everywhere.end() ? insights::Pick{ data, i } : all->second });
+                }
             klog::verbose("charts", "a server's {}: {} game(s)", library::chart_word(chart), list.games.size());
             if (list.games.size() < library::CHART_MIN_GAMES) {
                 klog::warn("charts", "a server's {} left out: {} of its {} game(s) in the catalogue read", library::chart_word(chart),

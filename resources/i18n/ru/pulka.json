@@ -962,6 +962,8 @@
         "failed": "Не удалось прочитать homebrew: {}",
         "none": "На этом сервере нет homebrew для этой консоли.",
         "none_installed": "На консоли пока не установлено ни одного homebrew с этого сервера.",
+        "none_many": "На ваших серверах нет homebrew для этой консоли.",
+        "none_installed_many": "На консоли пока не установлено ни одного homebrew с ваших серверов.",
         "count": "Homebrew: {} на {}",
         "count_one": "Homebrew: 1 на {}",
         "installed": "Установлено",

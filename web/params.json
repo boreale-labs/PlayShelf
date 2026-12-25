@@ -18,6 +18,7 @@
   {"name": "sharing", "group": "library", "type": "select", "options": ["", "on"]},
   {"name": "rankings", "group": "library", "type": "bool"},
   {"name": "sent", "group": "library", "type": "select", "options": ["", "on", "child", "old"]},
+  {"name": "servers", "group": "library", "type": "select", "options": ["", "2"]},
   {"name": "messages", "group": "library", "type": "select", "options": ["", "new", "rich", "empty", "busy", "off", "refused"]},
   {"name": "peer", "live": true, "group": "library", "type": "select", "options": ["", "new", "changed", "plain", "anonymous", "switch2"]},
   {"name": "comm", "live": true, "group": "library", "type": "select", "options": ["", "restricted", "lifted", "unreadable"]},

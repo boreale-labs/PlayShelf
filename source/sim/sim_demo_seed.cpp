@@ -15,6 +15,7 @@
 #include "lantern_kit/platform.hpp"
 #include "lantern_kit/servers.hpp"
 #include "sim/sim_lantern.hpp"
+#include "sim/sim_lantern_second.hpp"
 #include "sim/sim_server_saves.hpp"
 #include "sim/sim_demo.hpp"
 #include "titledb/store.hpp"
@@ -25,15 +26,23 @@ namespace sim_demo
 {
 namespace
 {
-// The demo's library server, as the user would set it up.
-lantern_kit::Server server()
+// The demo's library servers, as the user would set them up.
+std::vector<lantern_kit::Server> servers()
 {
     lantern_kit::Server s;
     s.id = "de0de0de0de0de00";
     s.name = "Demo shelf";
     s.lan_url = DEMO_ORIGIN;
     if (sim_lantern::signed_in_at_start()) s.uid = sim_lantern::DEMO_UID;   // see sim_lantern
-    return s;
+    std::vector<lantern_kit::Server> out{ s };
+    if (sim_lantern::second::there()) {
+        s.id = "de0de0de0de0de02";
+        s.name = "Friends' shelf";
+        s.lan_url = SECOND_ORIGIN;
+        s.uid = sim_lantern::second::UID;
+        out.push_back(std::move(s));
+    }
+    return out;
 }
 
 // sys-patch on the simulated SD card, as a console that installs games has
@@ -120,7 +129,7 @@ void start()
     if (::stat(lantern_kit::servers_file().c_str(), &st) == 0) return;
     std::string why;
     ::mkdir(paths::data_dir().c_str(), 0755);
-    if (!lantern_kit::save_servers({ server() }, &why)) std::fprintf(stderr, "demo: no server (%s)\n", why.c_str());
+    if (!lantern_kit::save_servers(servers(), &why)) std::fprintf(stderr, "demo: no server (%s)\n", why.c_str());
     sys_patch();
     seed_console();
     sim_server_saves::seed_console();

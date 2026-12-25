@@ -36,6 +36,14 @@ aurore::Label* line_of(const std::string& text, float size, const char* ink, flo
     return line;
 }
 
+// A filled button outside a landscape: its own ground stays under its words when it has the focus.
+aurore::Box* filled(const std::string& id, const std::string& text, std::function<void()> run)
+{
+    aurore::Box* made = shore_parts::filled(id, "download", text, std::move(run), BUTTON);
+    made->setHideHighlightBackground(true);
+    return made;
+}
+
 std::string sender_text(const Game& g)
 {
     const std::string from = aurore::getStr("pulka/sent/from", g.by.empty() ? g.server.name : g.by), when = server_card::ago(g.sent);
@@ -55,7 +63,7 @@ std::string parts_text(const Game& g)
         else if (std::ranges::contains(t.updates, i)) add(library_flow::update_text(g.found.data->fetch.catalog.items[i]));
         else dlcs++;
     }
-    if (dlcs) add(aurore::getStr("pulka/library/dlc_count", dlcs));
+    if (dlcs) add(dlcs == 1 ? "pulka/library/dlc_count_one"_i18n : aurore::getStr("pulka/library/dlc_count", dlcs));
     if (g.size) add(library_flow::size_text(g.size));
     return out;
 }
@@ -115,7 +123,7 @@ void SentGamesActivity::take(const std::string& id)
     const uint64_t          missing = space_logic::shortfall(sent_games_flow::room().free, g->size);
     std::vector<ui::Choice> lines;
     lines.emplace_back("pulka/notices/make_room"_i18n, []() { StorageActivity::open(); }, "storage");
-    lines.emplace_back("pulka/sent/no_room_tell"_i18n, [game = *g]() { sent_games_flow::no_room(game); }, "x", "pulka/sent/no_room_detail"_i18n);
+    lines.emplace_back("pulka/sent/no_room_tell"_i18n, [game = *g]() { sent_games_flow::no_room(game); }, "stop", "pulka/sent/no_room_detail"_i18n);
     safe_sheet::open(g->name, lines, aurore::getStr("pulka/shore/short_of", library_flow::size_text(missing)));
 }
 
@@ -143,8 +151,8 @@ void SentGamesActivity::add_room(aurore::Box* box)
     head->addView(gap);
     const auto ready = std::ranges::count(this->games, Step::Ready, &Game::step);
     if (ready > 1)
-        head->addView(shore_parts::filled("sent_all", "download", aurore::getStr("pulka/shore/install_all", library_flow::size_text(size)),
-                                          [this]() { aurore::sync(ui::guarded(this->alive, [this]() { this->take_all(); })); }, BUTTON));
+        head->addView(filled("sent_all", aurore::getStr("pulka/shore/install_all", library_flow::size_text(size)),
+                             [this]() { aurore::sync(ui::guarded(this->alive, [this]() { this->take_all(); })); }));
     box->addView(head);
     auto* bar = new shore_parts::RoomBar();
     bar->setMarginTop(aurore::dp(14));
@@ -196,10 +204,10 @@ aurore::Box* SentGamesActivity::card(const Game& g)
             aurore::Application::popActivity(aurore::TransitionAnimation::FADE, []() { ui::open_tab(tabs::downloads); });
         }));
     } else {
-        aurore::Box* yes = shore_parts::filled("sent_take_" + g.id, "download", "pulka/sent/take"_i18n, later([this, id = g.id]() { this->take(id); }), BUTTON);
+        aurore::Box* yes = filled("sent_take_" + g.id, "pulka/sent/take"_i18n, later([this, id = g.id]() { this->take(id); }));
         if (g.step == Step::Reading) yes->setAlpha(0.45f);
         buttons->addView(yes);
-        buttons->addView(horizon_scene::button("sent_no_" + g.id, "x", "pulka/sent/refuse"_i18n, later([this, id = g.id]() {
+        buttons->addView(horizon_scene::button("sent_no_" + g.id, "", "pulka/sent/refuse"_i18n, later([this, id = g.id]() {
             if (const Game* one = this->find(id)) sent_games_flow::refuse(*one);
         })));
     }
