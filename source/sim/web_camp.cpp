@@ -6,7 +6,7 @@
 
 namespace
 {
-constexpr auto DEMO_PHONE = std::chrono::seconds(6), TURN = std::chrono::milliseconds(50);
+constexpr std::chrono::milliseconds DEMO_PHONE{ 6000 }, TURN{ 50 };
 }
 
 struct CampServer::Client
