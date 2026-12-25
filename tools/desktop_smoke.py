@@ -977,8 +977,11 @@ if TIPS:
     shot("03_details")
     go_to("Hide these tips", "Left", 3)
     key("Return")
-    if read_json(os.path.join(run_dir, "pulka_data", "config.json")).get("download_tips") is not False:
-        fail("the tips are still on once hidden")
+    end = time.time() + 5        # the choice is written after the press was taken in
+    while read_json(os.path.join(run_dir, "pulka_data", "config.json")).get("download_tips") is not False:
+        if time.time() > end:
+            fail("the tips are still on once hidden")
+        time.sleep(0.1)
     time.sleep(1)
     shot("04_hidden")
     finish()
