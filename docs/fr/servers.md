@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 b819cba15d59 -->
+<!-- translated from docs/servers.md, sha256 b4e7e70903d9 -->
 # Serveurs de bibliothèque
 
 Pulka installe depuis un serveur de bibliothèque que vous faites tourner vous-même, sur un ordinateur ou un NAS, et qui parle [Lantern](https://lantern.boreale.dev) : il lit le catalogue du serveur, puis télécharge les paquets, chacun vérifié d'après la taille et le SHA-256 annoncés par le serveur. Jusqu'à 16 serveurs peuvent être gardés, chacun avec ses adresses.
@@ -17,6 +17,16 @@ Pulka n'envoie jamais le numéro de série de la console à un serveur, et ne di
 - **Connexion** : si cette console est connectée au serveur. **Enregistrer** lance tout de suite la connexion à un nouveau serveur.
 
 **Chercher sur ce réseau** envoie une demande de découverte sur le réseau de la console (port UDP 47115) et liste les serveurs Lantern qui répondent, pour en ajouter un avec son adresse remplie.
+
+## Plusieurs serveurs
+
+À partir de deux serveurs, la pastille **Serveur** du *Catalogue* dit aussi ce qui est affiché, et Pulka garde ce choix d'un lancement à l'autre :
+
+- **Tous les serveurs** : un seul catalogue pour tous. Un jeu que plusieurs serveurs ont s'affiche une fois, avec les mises à jour et les DLC de chacun, et chaque paquet vient d'un serveur qui l'a. Le volet à côté des jaquettes nomme les serveurs qui ont le jeu et ce que chacun en a, et dit quand c'est exactement le même fichier.
+- **Par serveur** : une rangée de jaquettes par serveur, avec son nombre de jeux et s'il a été joint sur ce réseau ou par Internet. **Tout voir**, au bout d'une rangée, affiche ce serveur seul.
+- **Un seul serveur**, par son nom : ses jeux seulement, avec ses sections, ses messages et ses services.
+
+Le nom, l'image, la description et la note d'un jeu viennent du premier serveur qui les a, et les suivants complètent ce qui manque. **Ordre des serveurs**, dans *Connexions*, change cet ordre ; il ne choisit pas d'où un jeu se télécharge. Un serveur qui ne répond pas ne bloque rien : les jeux des autres sont là, et la pastille, ou sa rangée, dit pourquoi les siens manquent et permet de réessayer. **Demandes** s'adresse au serveur que vous choisissez, et Pulka vous dit d'abord si un autre de vos serveurs a déjà le jeu. Aucun serveur n'apprend que vous en avez un autre, et chacun ne reçoit que son propre accès.
 
 ## L'appairage
 

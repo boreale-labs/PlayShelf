@@ -3,6 +3,7 @@
 #include "util/text_schema.hpp"
 #include "util/title_id.hpp"
 
+#include <algorithm>
 #include <ctime>
 
 #include "util/klog.hpp"
@@ -106,6 +107,17 @@ uint32_t SeenBook::first_seen(const std::string& server_id, uint64_t id) const
     if (it == this->servers.end()) return 0;
     const auto d = it->second.dated.find(id);
     return d == it->second.dated.end() ? 0 : d->second;
+}
+
+uint32_t SeenBook::new_since(const std::vector<std::string>& server_ids, uint64_t id) const
+{
+    uint32_t day = 0;
+    for (const std::string& server : server_ids) {
+        const uint32_t there = this->first_seen(server, id);
+        if (!there) return 0;
+        day = day ? std::min(day, there) : there;
+    }
+    return day;
 }
 
 bool SeenBook::forget(const std::string& server_id)

@@ -604,7 +604,11 @@ Pick found_of(uint64_t id)
 
 uint32_t first_seen(const Pick& pick)
 {
-    return pick.data ? s_seen.first_seen(library_flow::server_of(*pick.data, pick.index).server.id, pick.title().id) : 0;
+    // The first one alone says it of most: the others are looked for only when it has a day
+    if (!pick.data || !s_seen.first_seen(library_flow::server_of(*pick.data, pick.index).server.id, pick.title().id)) return 0;
+    std::vector<std::string> servers;
+    for (const auto& l : library_flow::servers_of(pick.data, pick.index)) servers.push_back(l->server.id);
+    return s_seen.new_since(servers, pick.title().id);
 }
 
 bool nearly_full(const installed_flow::Space& space)

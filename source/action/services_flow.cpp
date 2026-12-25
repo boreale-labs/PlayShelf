@@ -11,8 +11,11 @@
 #include <cstdio>
 #include <map>
 #include <set>
+#include <utility>
 
+#include "action/game_page.hpp"
 #include "action/installed_flow.hpp"
+#include "action/library_flow.hpp"
 #include "action/safe_sheet.hpp"
 #include "action/titledb_flow.hpp"
 #include "core/saves.h"
@@ -604,6 +607,43 @@ void ask_for(const Loaded& l, uint64_t id)
     });
 }
 
+// The other servers read in this run.
+std::vector<Loaded> others_of(const Loaded& l)
+{
+    std::vector<Loaded> out;
+    for (const lantern_kit::Server& s : lantern_kit::load_servers())
+        if (Loaded other = s.id == l->server.id ? nullptr : library_flow::loaded(s.id)) out.push_back(std::move(other));
+    return out;
+}
+
+// The first of them that has the game already, and where in its catalogue.
+std::pair<Loaded, size_t> elsewhere(const std::vector<Loaded>& others, uint64_t id)
+{
+    for (const Loaded& other : others)
+        if (const long at = library::title_of(other->titles, id); at >= 0) return { other, (size_t)at };
+    return {};
+}
+
+// Asked of `l`'s server, unless it has the game; when another one has it, that is said first.
+// `sure`: the game was picked in a list, no question then.
+void ask_unless_there(const Loaded& l, uint64_t id, const std::string& name, bool sure)
+{
+    if (library::title_of(l->titles, id) >= 0) {
+        ui::info("pulka/services/request_there_body"_i18n);
+        return;
+    }
+    if (const auto [other, at] = elsewhere(others_of(l), id); other) {
+        klog::info("services", "request of {:016X}: another server has it already", id);
+        safe_sheet::open(name, {
+            Choice("pulka/services/request_see"_i18n, [other, at]() { game_page::open(other, at); }, "gamepad", other->server.name),
+            Choice("pulka/services/request_anyway"_i18n, [l, id]() { ask_for(l, id); }, "plus", l->server.name),
+        }, aurore::getStr("pulka/services/request_on", other->server.name));
+        return;
+    }
+    if (sure) return ask_for(l, id);
+    ui::confirm(aurore::getStr("pulka/services/request_body", name), "pulka/services/request"_i18n, [l, id]() { ask_for(l, id); });
+}
+
 void search_and_ask(const Loaded& l)
 {
     ui::prompt_text("pulka/services/request_search"_i18n, "", 64, [l](const std::string& query) {
@@ -612,8 +652,7 @@ void search_and_ask(const Loaded& l)
         klog::debug("services", "request search: {} chars, {}", query.size(), typed ? "typed as a title id" : "searching titledb");
         if (typed) {
             const uint64_t base = library::base_of(typed);
-            ui::confirm(aurore::getStr("pulka/services/request_body", game_name(*l, base)), "pulka/services/request"_i18n,
-                        [l, base]() { ask_for(l, base); });
+            ask_unless_there(l, base, game_name(*l, base), false);
             return;
         }
         auto b = busy("pulka/services/request_searching"_i18n, true);
@@ -626,20 +665,18 @@ void search_and_ask(const Loaded& l)
                     ui::info("pulka/services/request_nothing"_i18n);
                     return;
                 }
-                std::set<uint64_t> on_server;
-                for (const library::Title& t : l->titles) on_server.insert(t.id);
-                std::vector<std::string> names, details;
+                const std::vector<Loaded> others = others_of(l);
+                std::vector<std::string>  names, details;
                 for (const auto& [id, name] : found) {
                     names.push_back(name);
-                    details.push_back(on_server.count(id) ? "pulka/services/request_there"_i18n : title_id::text(id));
+                    const Loaded other = elsewhere(others, id).first;
+                    details.push_back(library::title_of(l->titles, id) >= 0 ? "pulka/services/request_there"_i18n
+                                      : other                                ? aurore::getStr("pulka/services/request_on", other->server.name)
+                                                                             : title_id::text(id));
                 }
-                ui::pick("pulka/services/request_pick"_i18n, names, 0, [l, found, on_server](int i) {
-                    const uint64_t id = found[(size_t)i].first;
-                    if (on_server.contains(id)) {
-                        ui::info("pulka/services/request_there_body"_i18n);
-                        return;
-                    }
-                    ask_for(l, id);
+                ui::pick("pulka/services/request_pick"_i18n, names, 0, [l, found](int i) {
+                    const auto& [id, name] = found[(size_t)i];
+                    ask_unless_there(l, id, name, true);
                 }, false, details);
             });
         });

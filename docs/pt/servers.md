@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 b819cba15d59 -->
+<!-- translated from docs/servers.md, sha256 b4e7e70903d9 -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você próprio gere, num computador ou num NAS, e que fale [Lantern](https://lantern.boreale.dev): lê o catálogo do servidor e depois descarrega dele os pacotes, cada um verificado em função do tamanho e do SHA-256 que o servidor anunciou. Podem ser guardados até 16 servidores, cada um com o seu endereço.
@@ -17,6 +17,16 @@ O Pulka nunca envia a um servidor o número de série da consola, e não diz nad
 - **Início de sessão**: se esta consola tem a sessão iniciada no servidor. **Guardar** inicia de imediato a sessão num servidor novo.
 
 **Procurar nesta rede** envia um pedido de descoberta na rede da consola (porta UDP 47115) e lista os servidores Lantern que respondem, para adicionar um com o endereço já preenchido.
+
+## Vários servidores
+
+Com dois servidores ou mais, o seletor **Servidor** do *Catálogo* diz também o que é apresentado, e o Pulka guarda essa escolha de um arranque para o outro:
+
+- **Todos os servidores**: um só catálogo para todos. Um jogo que vários servidores têm aparece uma vez, com as atualizações e os DLC de cada um, e cada pacote vem de um servidor que o tem. O painel ao lado das capas indica os servidores que têm o jogo e o que cada um tem, e diz quando é exatamente o mesmo ficheiro.
+- **Por servidor**: uma fila de capas por servidor, com o número de jogos e se foi contactado nesta rede ou pela Internet. **Ver tudo**, no fim de uma fila, mostra só esse servidor.
+- **Um só servidor**, pelo nome: apenas os seus jogos, com as suas secções, mensagens e serviços.
+
+O nome, a imagem, a descrição e a nota de um jogo vêm do primeiro servidor que os tem, e os seguintes completam o que falta. **Ordem dos servidores**, em *Ligações*, muda essa ordem; não escolhe de onde um jogo é transferido. Um servidor que não responde não bloqueia nada: os jogos dos outros estão lá, e o seletor, ou a sua fila, diz porque faltam os dele e permite tentar de novo. **Pedidos** dirige-se ao servidor que escolher, e o Pulka diz-lhe primeiro se outro dos seus servidores já tem o jogo. Nenhum servidor fica a saber que tem outro, e cada um recebe apenas o seu próprio acesso.
 
 ## Emparelhamento
 

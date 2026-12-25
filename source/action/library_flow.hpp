@@ -36,9 +36,11 @@ struct Loaded
     bool                         kept = false;   // as last read, from the SD card: the server is in maintenance
     // together()'s, of several servers: these, and for each item which one has it, for each title the first that does.
     // `server` and the rest of `fetch` are nobody's then: what is asked of a server goes through these.
+    // apart()'s: the same, each title being of `first` alone.
     std::vector<std::shared_ptr<const Loaded>> servers;
     std::vector<library::Origin>               from;
     std::vector<size_t>                        first;
+    bool                                       apart = false;
 };
 
 // `server`'s catalogue is the kept one and its maintenance is over: to be read again.
@@ -49,12 +51,20 @@ std::shared_ptr<const Loaded> loaded(const std::string& server_id);
 // with every server's packages of it. The only one read as it is; nullptr when
 // none is. The same pointer until a catalogue is read or forgotten.
 std::shared_ptr<const Loaded> together();
+// The same, each server's games on their own, one server after the other
+// (library/apart); nullptr when none is read. Kept as long as someone holds it.
+std::shared_ptr<const Loaded> apart();
+// A game of a catalogue in its server's own: apart()'s to where it comes from, any other as it is.
+std::pair<std::shared_ptr<const Loaded>, size_t> own_place(const std::shared_ptr<const Loaded>& data, size_t index);
 // The first server that has the game `index` of `data`: its name, its services.
 const Loaded& server_of(const Loaded& data, size_t index);
-// Every one that has it, the servers' order.
+// Every one that has it, the servers' order; its own alone when they are apart.
 std::vector<std::shared_ptr<const Loaded>> servers_of(const std::shared_ptr<const Loaded>& data, size_t index);
 // Forgets it (the server changed or went).
 void forget(const std::string& server_id);
+// Why it could not be read a moment ago (FAILED_S), as load()'s `done` was told; "" else. For who can wait to ask it again.
+constexpr int FAILED_S = 60;
+std::string failed(const std::string& server_id);
 
 // Fetches `server`'s catalogue; `done` on the UI thread with it, or nullptr
 // and why not. A LAN certificate not trusted yet asks first: trusted, the
@@ -162,6 +172,10 @@ void                take(const Loaded& data, const std::vector<size_t>& items, b
 
 // "734 MB", "4,2 GB" (the language's decimal mark): a package's size.
 std::string size_text(uint64_t bytes);
+// "26 games", "1 game".
+std::string games_count(size_t games);
+// What a server's catalogue read has (`games` of them), and how it was reached: "26 games · on this network".
+std::string games_text(const Loaded& l, size_t games);
 // "Update 1.2.0", the version as the game shows it; "Update v131072" when the server did not say it.
 std::string update_text(const library::Item& item);
 
@@ -177,10 +191,16 @@ struct Source
     std::string server_id;
     std::string server;   // its name
     std::string what;
+    std::string brief;    // the same in a few words: "Game · 1.2.0 · 1 add-on"
+    std::string file;     // its base game's file, by its SHA-256 and size, "" when not known
     bool        base = false;
     size_t      updates = 0, dlcs = 0;
     uint32_t    newest = 0;   // its newest update's version, 0: none
 };
 std::vector<Source> sources(uint64_t title_id);
+// The same for the game `index` of a catalogue, from what it was made of (every server, apart too): nothing is read again.
+std::vector<Source> sources_of(const std::shared_ptr<const Loaded>& data, size_t index);
+// Whether these are several and all have the very same file of the base game, none with more beside it.
+bool same_file(const std::vector<Source>& sources);
 
 }   // namespace library_flow

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <utility>
 
+#include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/guarded.hpp>
 
 #include "action/download_flow.hpp"
@@ -19,6 +20,12 @@ namespace scene_ = horizon_scene;
 namespace
 {
 constexpr float BANNER_H = 199, TEXT_W = GamePane::WIDTH - 48;
+constexpr int   LINES = 3;   // what it is about, and the servers that have it
+
+bool large_text()
+{
+    return aurore::Label::getFontScale() > 1.2f;
+}
 }   // namespace
 
 GamePane::GamePane(std::function<void()> on_take, std::function<void()> on_open) : horizon_parts::Glass(aurore::Axis::COLUMN)
@@ -35,11 +42,11 @@ GamePane::GamePane(std::function<void()> on_take, std::function<void()> on_open)
     text->setPadding(aurore::dp(18), aurore::dp(24), aurore::dp(20), aurore::dp(24));
     text->setAlignItems(aurore::AlignItems::FLEX_START);
     text->setGrow(1);
-    const auto add = [text](float size, const char* ink, bool strong, float gap, bool lines) {
+    const auto add = [text](float size, const char* ink, bool strong, float gap, bool several) {
         aurore::Label* label = scene_::words("", size, ink, strong);
         label->setMaxWidth(aurore::dp(TEXT_W));
         label->setMarginTop(aurore::dp(gap));
-        if (lines) {
+        if (several) {
             label->setShrinkToFit(false);
             label->setSingleLine(false);
         }
@@ -49,6 +56,11 @@ GamePane::GamePane(std::function<void()> on_take, std::function<void()> on_open)
     this->name = add(27, "cadran/text", true, 0, false);
     this->about = add(17, "cadran/text2", false, 6, false);
     this->intro = add(18, "cadran/text", false, 12, true);
+    this->sources = new aurore::Box(aurore::Axis::COLUMN);
+    this->sources->setWidth(aurore::dp(TEXT_W));
+    this->sources->setMarginTop(aurore::dp(12));
+    this->sources->setGap(aurore::dp(5));
+    text->addView(this->sources);
     this->where = add(17, "cadran/text2", false, 10, true);
     this->offer = add(18, "cadran/amber", true, 10, false);
     text->addView(scene_::spacer());
@@ -75,6 +87,36 @@ bool GamePane::stale() const
     return this->shown && download_flow::holds(this->shown) != this->waiting;
 }
 
+void GamePane::show_sources(const Game& game)
+{
+    this->sources->clearViews();
+    this->lines = 0;
+    const bool several = game.found.data && !game.found.data->servers.empty();
+    ui::set_visible(this->sources, several);
+    if (!several) return;
+    const std::vector<library_flow::Source> of = library_flow::sources_of(game.found.data, game.found.index);
+    const size_t most = large_text() ? 2 : LINES, named = of.size() > most ? most - 1 : of.size();
+    const auto   line = [this](const std::string& who, const std::string& what, const char* ink) {
+        auto* row = new aurore::Box(aurore::Axis::ROW);
+        row->setAlignItems(aurore::AlignItems::CENTER);
+        row->setGap(aurore::dp(8));
+        row->addView(cadran::kit::icon("server", 17, "cadran/text2"));
+        aurore::Label* server = scene_::words(who, large_text() ? 15 : 16, ink);
+        server->setShrink(1);
+        server->setGrow(1);
+        row->addView(server);
+        aurore::Label* has = scene_::words(what, large_text() ? 13 : 15, "cadran/text2");
+        has->setShrink(0);
+        row->addView(has);
+        this->sources->addView(row);
+        this->lines++;
+    };
+    for (size_t i = 0; i < named; i++) line(of[i].server, of[i].brief, "cadran/text");
+    if (named < of.size()) line(aurore::getStr("pulka/shore/more_servers", of.size() - named), "", "cadran/text2");
+    // What the console has of it takes that room else
+    if (!game.own && !large_text() && library_flow::same_file(of)) this->sources->addView(scene_::words("pulka/shore/same_file"_i18n, 15, "cadran/teal"));
+}
+
 void GamePane::show_game(const Game& game)
 {
     this->shown = game.id;
@@ -86,7 +128,8 @@ void GamePane::show_game(const Game& game)
     ui::set_visible(this->about, !said.empty());
     ui::set_visible(this->intro, false);
     // Of the largest text, its size alone: with the words before it, it wouldn't hold on one line
-    const bool  large = aurore::Label::getFontScale() > 1.2f;
+    const bool  large = large_text();
+    this->show_sources(game);
     std::string here = game.own && !(large && game.own->size) ? "pulka/installed/summary"_i18n : "";
     if (game.own && game.own->size) here += (here.empty() ? "" : " · ") + library_flow::size_text(game.own->size);
     if (game.own && game.own->play_s) here += " · " + installed_flow::play_text(game.own->play_s);
@@ -121,9 +164,10 @@ void GamePane::show_game(const Game& game)
         }));
         nlib_flow::details(id, ui::guarded(this->alive, [this, now](const std::shared_ptr<const titledb::Details>& d) {
             if (now != this->asked || !d || d->intro.empty()) return;
-            // Three lines; of the largest text two, or one over two lines of what the console has of it
-            const int lines = aurore::Label::getFontScale() <= 1.2f ? 3 : this->where->getFullText().contains('\n') ? 1 : 2;
-            game_parts::set_lines(this->intro, d->intro, aurore::dp(TEXT_W), lines);
+            // Three lines, the servers' among them; of the largest text two, or one over two lines of what the console has of it
+            const int room = (!large_text() ? LINES : this->where->getFullText().contains('\n') ? 1 : 2) - this->lines;
+            if (room <= 0) return;
+            game_parts::set_lines(this->intro, d->intro, aurore::dp(TEXT_W), room);
             ui::set_visible(this->intro, true);
         }));
     });

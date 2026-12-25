@@ -22,6 +22,13 @@
 #include "tab/homebrew_panel.hpp"
 #include "view/type_to_find.hpp"
 
+// The game under the focus when a place was left; `server`: whose shelf it was on ("" else).
+struct LastGame
+{
+    uint64_t    id = 0;
+    std::string server;
+};
+
 class ShoreShelf : public shore_parts::Place
 {
   public:
@@ -39,13 +46,16 @@ class ShoreShelf : public shore_parts::Place
 
         bool to_get() const { return this->state.base && (this->state.update_available || this->state.dlcs_missing); }
     };
-    // A shelf of its own: a genre, its first games.
+    // A shelf of its own: a genre or a server, its first games.
     struct Shelf
     {
         std::string         name;
+        std::string         about;           // beside it: how many it has in all
         std::vector<size_t> games;           // indexes in `all`
-        size_t              count = 0;       // how many it has in all
         std::function<void()> see_all;       // none: they are all there
+        std::string         note;            // in place of the games: why there is none,
+        bool                failed = false;  // said as a failure,
+        std::function<void()> again;         // and to try again
     };
     // What to do when no game is shown.
     struct Way
@@ -54,8 +64,8 @@ class ShoreShelf : public shore_parts::Place
         std::function<void()> run;
     };
 
-    // `last`: the game under the focus when the place was left, kept by the place for this run.
-    ShoreShelf(horizon_scene::Canvas& canvas, uint64_t& last);
+    // `last`: kept by the place for this run.
+    ShoreShelf(horizon_scene::Canvas& canvas, LastGame& last);
 
     // The keys, once the place is made.
     void set_keys(const std::string& y_text);
@@ -114,6 +124,8 @@ class ShoreShelf : public shore_parts::Place
     void end(bool focused);          // the focus back
     void lay_for(bool homebrew);     // the homebrew's views in place of the games', the pills in their room
     void add_page();                 // more of the grid, as the focus nears its end
+    void add_shelf(Shelf& shelf);
+    static std::string shelf_of(const Entry& e);   // the server whose shelf it is on, "" elsewhere
     aurore::Box* tile(size_t game);
     aurore::Box* line(size_t game);
     void bind(aurore::Box* view, size_t game);
@@ -125,7 +137,7 @@ class ShoreShelf : public shore_parts::Place
     void get();
     const Entry* current() const;
 
-    uint64_t&                  last;
+    LastGame&                  last;
     std::set<uint64_t>         queued;       // the games in the downloads, not installed yet
     std::vector<aurore::View*> tiles;        // those built
     std::vector<size_t>        tile_games;   // theirs, indexes in `all`

@@ -60,7 +60,7 @@
   "servers_folders": "只有遊戲資料夾",
   "servers_folders_text": "Lantern Bridge 直接提供這些檔案，不需要其他伺服器。",
   "servers_several": "不只一台",
-  "servers_several_text": "最多 16 台，各有自己的帳號，一次搜尋就能涵蓋全部。",
+  "servers_several_text": "最多 16 台，各有自己的帳號：合為一個目錄，每款遊戲只顯示一次，或每台伺服器一排。",
   "servers_guide": "詳細了解伺服器",
   "more_title": "雪橇上還有這些",
   "more_homebrew": "你的自製軟體",

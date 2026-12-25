@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 b819cba15d59 -->
+<!-- translated from docs/servers.md, sha256 b4e7e70903d9 -->
 # Servidores de biblioteca
 
 Pulka instala desde un servidor de biblioteca que administras tú, en una computadora o un NAS, y que hable [Lantern](https://lantern.boreale.dev): lee el catálogo del servidor y luego descarga de él los paquetes, cada uno verificado con el tamaño y el SHA-256 que el servidor anunció. Se pueden conservar hasta 16 servidores, cada uno con su propia dirección.
@@ -17,6 +17,16 @@ Pulka nunca envía a un servidor el número de serie de la consola, y no dice na
 - **Inicio de sesión**: si esta consola tiene la sesión iniciada en el servidor. **Guardar** inicia sesión de inmediato en un servidor nuevo.
 
 **Buscar en esta red** envía una solicitud de descubrimiento en la red de la consola (puerto UDP 47115) y lista los servidores Lantern que responden, para agregar uno con su dirección ya completada.
+
+## Varios servidores
+
+Con dos servidores o más, la píldora **Servidor** del *Catálogo* dice también qué se muestra, y Pulka conserva esa elección de un inicio a otro:
+
+- **Todos los servidores**: un solo catálogo para todos. Un juego que tienen varios servidores aparece una vez, con las actualizaciones y los DLC de cada uno, y cada paquete viene de un servidor que lo tiene. El panel junto a las carátulas nombra los servidores que tienen el juego y lo que tiene cada uno, y dice cuándo es exactamente el mismo archivo.
+- **Por servidor**: una fila de carátulas por servidor, con cuántos juegos tiene y si se llegó a él en esta red o por Internet. **Ver todo**, al final de una fila, muestra solo ese servidor.
+- **Un solo servidor**, por su nombre: solo sus juegos, con sus secciones, sus mensajes y sus servicios.
+
+El nombre, la imagen, la descripción y la nota de un juego vienen del primer servidor que los tiene, y los siguientes completan lo que falta. **Orden de los servidores**, en *Conexiones*, cambia ese orden; no decide de dónde se descarga un juego. Un servidor que no responde no bloquea nada: los juegos de los demás están ahí, y la píldora, o su fila, dice por qué faltan los suyos y permite reintentarlo. **Peticiones** se dirige al servidor que elijas, y Pulka te dice antes si otro de tus servidores ya tiene el juego. Ningún servidor se entera de que tienes otro, y cada uno recibe solo su propio acceso.
 
 ## Emparejamiento
 

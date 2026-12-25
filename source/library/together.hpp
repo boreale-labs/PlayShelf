@@ -8,6 +8,10 @@
 // server's; a package it cannot use at all is left out when another can be. A
 // game only one server has stays as that server gives it.
 //
+// apart() is the other way to read them at once: every server's games one after
+// the other, each as its server gives it, so a game two servers have is there
+// twice.
+//
 // Only what each server lists is read here: what one hides from this console
 // is not in its catalogue, so it is not in this one either.
 //
@@ -53,5 +57,10 @@ struct OneShelf
 
 // `use`: how well this console can use a package, 0 for not at all.
 OneShelf together(const std::vector<Shelf>& shelves, const std::function<int(const Item&)>& use);
+
+// The titles of the first catalogue, then those of the next: `first` says whose each is.
+OneShelf apart(const std::vector<Shelf>& shelves);
+// The place of `title` in its own catalogue, of apart()'s `first`.
+size_t place_apart(const std::vector<size_t>& first, size_t title);
 
 }   // namespace library

@@ -130,6 +130,30 @@ bool FactsBook::put(uint64_t base_id, Facts facts)
     return true;
 }
 
+bool FactsBook::fill(uint64_t base_id, Facts facts)
+{
+    const auto it = this->games.find(base_id);
+    if (it == this->games.end()) return this->put(base_id, std::move(facts));
+    Facts& known = it->second;
+    bool   added = false;
+    const auto take = [&added]<typename T>(T& to, T& from) {
+        if (to != T{} || from == T{}) return;
+        to = std::move(from);
+        added = true;
+    };
+    facts.categories = genre_words(facts.categories);
+    take(known.name, facts.name);
+    take(known.publisher, facts.publisher);
+    take(known.developer, facts.developer);
+    take(known.release_date, facts.release_date);
+    take(known.categories, facts.categories);
+    take(known.languages, facts.languages);
+    take(known.rating, facts.rating);
+    take(known.players, facts.players);
+    take(known.nsu_id, facts.nsu_id);
+    return added;
+}
+
 void FactsBook::add_missing(const FactsBook& older)
 {
     const size_t before = this->games.size();

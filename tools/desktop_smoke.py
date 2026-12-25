@@ -91,7 +91,7 @@ order; the light theme; then a server that asks to count games and has no list y
 
 The "two_servers" scenario has a second server beside the demo's (PULKA_SIM_SERVERS=2), in the Horizon look: add-ons the second alone
 has for a game of the console, a package both have asked once, a game's page with what each has of it, each package from its own
-server, the homebrew of both.
+server, the Catalogue a row a server, then one of them alone, the homebrew of both.
 
 The "sources" scenario is on the homebrew of the Catalogue, in the Horizon look: a second source added by its address, asked first and
 said not to be checked; one homebrew installed from each, their files those the source announced, asked first when it writes where
@@ -1056,13 +1056,40 @@ if TWO_SERVERS:
     key("r")                     # the downloads
     time.sleep(1)
     shot("04_downloads")
-    key("l")                     # the Catalogue again, on its homebrew: the second server's own, and one both have
+    key("l")                     # the Catalogue again: what its servers' pill offers
     time.sleep(1)
     key("Up", 6)
-    key("Right", 3)
+    key("Return")
+    time.sleep(0.6)
+    shot("05_servers")
+    key("Down")                  # a row a server
+    key("Return")
+    time.sleep(1.2)
+    shot("06_by_server")
+    if read_json(os.path.join(run_dir, "pulka_data", "config.json")).get("catalogue_servers") != "each":
+        fail("a row a server is not kept for the next run")
+    key("Down")
+    key("Left", 5)
+    key("Right", 12)             # past the first server's covers: all of its games, for now
+    time.sleep(0.5)
+    shot("07_see_all")
+    key("Return")
+    time.sleep(1.2)
+    shot("08_one_server")
+    if not logged("one server's games looked at", 5):
+        fail("See all did not show the server alone")
+    if read_json(os.path.join(run_dir, "pulka_data", "config.json")).get("catalogue_servers") != "each":
+        fail("a server looked at once took the place of the choice kept")
+    key("Up", 6)
+    key("Left", 5)
+    key("Return")                # every one together again
+    time.sleep(0.6)
+    key("Return")
+    time.sleep(1)
+    key("Right", 3)              # the homebrew: the second server's own, and one both have
     key("Return")
     time.sleep(1.5)
-    shot("05_homebrew")
+    shot("09_homebrew")
     key("Left", 3)               # the pill of their origin
     key("Return")
     go_to("Friends' shelf")
@@ -1072,7 +1099,7 @@ if TWO_SERVERS:
     key("Right")
     key("Return")
     time.sleep(1)
-    shot("06_homebrew_of_the_second")
+    shot("10_homebrew_of_the_second")
     key("Return")
     if not logged("org.example.tidebook", 5):
         fail("the second server's homebrew was not installed")

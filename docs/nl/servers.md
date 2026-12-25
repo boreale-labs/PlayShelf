@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 b819cba15d59 -->
+<!-- translated from docs/servers.md, sha256 b4e7e70903d9 -->
 # Bibliotheekservers
 
 Pulka installeert vanaf een bibliotheekserver die je zelf draait, op een computer of een NAS, en die [Lantern](https://lantern.boreale.dev) spreekt: het leest de catalogus van de server en downloadt er dan de pakketten van, elk gecontroleerd aan de hand van de grootte en de SHA-256 die de server heeft opgegeven. Je kunt tot 16 servers bewaren, elk met een eigen adres.
@@ -17,6 +17,16 @@ Pulka stuurt nooit het serienummer van de console naar een server, en zegt zonde
 - **Inloggen**: of deze console bij de server is ingelogd. **Opslaan** start bij een nieuwe server meteen het inloggen.
 
 **Zoeken op dit netwerk** stuurt een ontdekkingsverzoek over het netwerk van de console (UDP-poort 47115) en toont de Lantern-servers die antwoorden, om er een toe te voegen met zijn adres al ingevuld.
+
+## Meerdere servers
+
+Met twee servers of meer zegt de pil **Server** van de *Catalogus* ook wat er wordt getoond, en Pulka bewaart die keuze voor de volgende keer:
+
+- **Alle servers**: één catalogus voor allemaal. Een game die meerdere servers hebben, staat er één keer in, met de updates en DLC van elk, en elk pakket komt van een server die het heeft. Het paneel naast de covers noemt de servers die de game hebben en wat elk ervan heeft, en zegt wanneer het precies hetzelfde bestand is.
+- **Per server**: een rij covers per server, met hoeveel games hij heeft en of hij op dit netwerk of via internet is bereikt. **Alles bekijken**, aan het einde van een rij, toont alleen die server.
+- **Eén server**, met zijn naam: alleen zijn games, met zijn secties, berichten en diensten.
+
+De naam, afbeelding, beschrijving en waardering van een game komen van de eerste server die ze heeft, en de volgende vullen aan wat ontbreekt. **Volgorde van de servers**, in *Verbindingen*, verandert die volgorde; ze bepaalt niet waar een game vandaan wordt gedownload. Een server die niet antwoordt, houdt niets op: de games van de andere zijn er, en de pil, of zijn rij, zegt waarom de zijne ontbreken en laat je het opnieuw proberen. **Aanvragen** gaat naar de server die je kiest, en Pulka zegt je eerst of een andere server van je de game al heeft. Geen enkele server krijgt te horen dat je een andere hebt, en elk ontvangt alleen zijn eigen toegang.
 
 ## Koppeling
 

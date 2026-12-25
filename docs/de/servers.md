@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 b819cba15d59 -->
+<!-- translated from docs/servers.md, sha256 b4e7e70903d9 -->
 # Bibliotheksserver
 
 Pulka installiert von einem Bibliotheksserver, den Sie selbst betreiben, auf einem Computer oder einem NAS, und der [Lantern](https://lantern.boreale.dev) spricht: Es liest den Katalog des Servers und lädt dann die Pakete von dort herunter, jedes geprüft gegen die Größe und die SHA-256, die der Server angekündigt hat. Bis zu 16 Server können gespeichert werden, jeder mit seiner eigenen Adresse.
@@ -17,6 +17,16 @@ Pulka sendet nie die Seriennummer der Konsole an einen Server und sagt ohne Ihre
 - **Anmeldung**: ob diese Konsole beim Server angemeldet ist. **Speichern** startet bei einem neuen Server sofort die Anmeldung.
 
 **In diesem Netzwerk suchen** sendet eine Discovery-Anfrage ins Netzwerk der Konsole (UDP-Port 47115) und listet die Lantern-Server auf, die antworten, damit Sie einen mit ausgefüllter Adresse hinzufügen kannst.
+
+## Mehrere Server
+
+Ab zwei Servern sagt die Pille **Server** des *Katalogs* auch, was gezeigt wird, und Pulka behält diese Wahl von einem Start zum nächsten:
+
+- **Alle Server**: ein einziger Katalog für alle. Ein Spiel, das mehrere Server haben, erscheint einmal, mit den Updates und DLCs von jedem, und jedes Paket kommt von einem Server, der es hat. Der Bereich neben den Covern nennt die Server, die das Spiel haben, und was jeder davon hat, und sagt, wenn es genau dieselbe Datei ist.
+- **Nach Server**: eine Reihe Cover pro Server, mit der Zahl seiner Spiele und ob er in diesem Netzwerk oder über das Internet erreicht wurde. **Alle ansehen** am Ende einer Reihe zeigt nur diesen Server.
+- **Ein einzelner Server**, mit seinem Namen: nur seine Spiele, mit seinen Bereichen, Nachrichten und Diensten.
+
+Name, Bild, Beschreibung und Bewertung eines Spiels kommen vom ersten Server, der sie hat, und die nächsten ergänzen, was fehlt. **Reihenfolge der Server** unter *Verbindungen* ändert diese Reihenfolge; sie bestimmt nicht, woher ein Spiel geladen wird. Ein Server, der nicht antwortet, hält nichts auf: Die Spiele der anderen sind da, und die Pille oder seine Reihe sagt, warum seine fehlen, und lässt es Sie erneut versuchen. **Anfragen** gehen an den Server, den Sie wählen, und Pulka sagt Ihnen zuerst, wenn ein anderer Ihrer Server das Spiel schon hat. Kein Server erfährt, dass Sie einen anderen haben, und jeder erhält nur seinen eigenen Zugang.
 
 ## Kopplung
 
