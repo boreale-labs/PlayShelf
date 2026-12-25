@@ -1,7 +1,7 @@
-<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
+<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
 # 홈브루 소스
 
-소스는 누군가 웹사이트에 공개한 홈브루 목록입니다. Pulka는 처음 시작할 때부터 [Bivouac](https://boreale-labs.github.io/Bivouac/)을 읽습니다. Boréale 프로젝트의 색인으로, 목록의 모든 파일을 열어 보고 무엇을 찾았는지 알려 줍니다. 같은 형식의 다른 소스도 추가할 수 있습니다. 라이브러리 서버는 필요하지 않습니다.
+소스는 누군가 웹사이트에 공개한 홈브루 목록입니다. Pulka는 처음 시작할 때부터 [Bivouac](https://bivouac.boreale.dev/)을 읽습니다. Boréale 프로젝트의 색인으로, 목록의 모든 파일을 열어 보고 무엇을 찾았는지 알려 줍니다. 같은 형식의 다른 소스도 추가할 수 있습니다. 라이브러리 서버는 필요하지 않습니다.
 
 ## 표시되는 곳
 

@@ -1,6 +1,6 @@
 # Homebrew sources
 
-A source is a list of homebrew that somebody publishes on a website. Pulka reads [Bivouac](https://boreale-labs.github.io/Bivouac/) from the first start: the index of the Boréale project, which opens every file it lists and says what it found. You can add other sources in the same format. No library server is needed for them.
+A source is a list of homebrew that somebody publishes on a website. Pulka reads [Bivouac](https://bivouac.boreale.dev/) from the first start: the index of the Boréale project, which opens every file it lists and says what it found. You can add other sources in the same format. No library server is needed for them.
 
 ## Where they show
 

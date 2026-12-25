@@ -1,7 +1,7 @@
-<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
+<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
 # 自制软件来源
 
-来源是某人在网站上发布的自制软件列表。Pulka 从首次启动起就会读取 [Bivouac](https://boreale-labs.github.io/Bivouac/)：Boréale 项目的索引，它会打开所列的每个文件，并说明发现了什么。你可以添加其他相同格式的来源，无需资料库服务器。
+来源是某人在网站上发布的自制软件列表。Pulka 从首次启动起就会读取 [Bivouac](https://bivouac.boreale.dev/)：Boréale 项目的索引，它会打开所列的每个文件，并说明发现了什么。你可以添加其他相同格式的来源，无需资料库服务器。
 
 ## 在哪里显示
 

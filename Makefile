@@ -272,7 +272,7 @@ open_source_SRC  := source/homebrew/open_source.cpp source/library/catalog.cpp s
 open_source_LIBS := -lz
 
 # The sources of homebrew the user reads (sources.json), and what of theirs is already on the SD card.
-homebrew_sources_SRC  := source/homebrew/sources.cpp source/homebrew/open_source.cpp source/library/catalog.cpp source/library/facts.cpp source/saves/archive.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/homebrew_sources/test.cpp
+homebrew_sources_SRC  := source/homebrew/sources.cpp source/homebrew/open_source.cpp source/library/catalog.cpp source/library/facts.cpp source/saves/archive.cpp $(KIT)/util/paths.cpp $(KIT)/util/sha256.cpp $(KIT)/util/zip_write.cpp tests/homebrew_sources/test.cpp
 homebrew_sources_LIBS := -lz
 
 # Bivouac's camp between a phone and the console: its links, the request read, then the listener over loopback.
@@ -289,6 +289,12 @@ homebrew_install_SRC   := source/homebrew/install.cpp source/homebrew/open_sourc
 homebrew_install_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 homebrew_install_LIBS  := $(LANTERN_LIB) -lz
 $(TESTOUT)/homebrew_install: $(LANTERN_LIB)
+
+# What was kept under Bivouac's earlier address (migrations step 5).
+bivouac_moved_SRC   := source/homebrew/bivouac_moved.cpp source/homebrew/sources.cpp $(KIT)/util/http_cache.cpp $(filter-out tests/%,$(homebrew_install_SRC)) tests/bivouac_moved/test.cpp
+bivouac_moved_FLAGS := $(homebrew_install_FLAGS)
+bivouac_moved_LIBS  := $(homebrew_install_LIBS)
+$(TESTOUT)/bivouac_moved: $(LANTERN_LIB)
 
 # A Lantern server's homebrew catalogue as the tab's items.
 homebrew_map_SRC   := source/lantern_app/homebrew_map.cpp source/lantern_app/fetch.cpp $(LANTERN_SESSION) source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/homebrew_map/test.cpp

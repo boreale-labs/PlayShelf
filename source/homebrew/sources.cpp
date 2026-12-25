@@ -6,6 +6,7 @@
 
 #include "library/catalog.hpp"
 #include "util/klog.hpp"
+#include "util/sha256.hpp"
 
 namespace homebrew
 {
@@ -106,6 +107,13 @@ bool Sources::move(const std::string& from, const std::string& to)
     if (it == this->list.end() || it->ours() || open_source::host_of(to).empty() || this->find(to)) return false;
     it->address = to;
     return true;
+}
+
+std::string copies_dir(const std::string& cache_dir, const std::string& address)
+{
+    Sha256 h;
+    h.update(address);
+    return cache_dir + "/sources/" + h.hex().substr(0, 16);
 }
 
 std::map<std::string, ByHand> by_hand(const std::vector<open_source::Row>& rows, const std::vector<Program>& programs,
