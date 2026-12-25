@@ -328,7 +328,7 @@ jobs:
             local out="$1" sc="${2:-}"
             run_once() { python3 tools/desktop_smoke.py "$out" $sc 2>&1 | tee "$RUNNER_TEMP/$out.log"; return "${PIPESTATUS[0]}"; }
             if run_once; then return 0; fi
-            if [ "$(grep -c '^SMOKE FAILED:' "$RUNNER_TEMP/$out.log")" = 1 ] && grep -q '^SMOKE FAILED: [0-9]* UI freeze' "$RUNNER_TEMP/$out.log"; then
+            if [ "$(grep -c '^SMOKE FAILED:' "$RUNNER_TEMP/$out.log")" = 1 ] && grep -q '^SMOKE FAILED: [0-9]* freeze(s) of the UI thread' "$RUNNER_TEMP/$out.log"; then
               echo "::warning title=Smoke retry::$out failed on UI freezes only: running it once more"
               rm -rf "$out"
               run_once && return 0
