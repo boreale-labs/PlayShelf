@@ -67,6 +67,8 @@
   "more_homebrew_text": "The homebrew on your server installs and updates like your games do.",
   "more_sent": "Games sent from your phone",
   "more_sent_text": "Pick one on your server's page: it waits on the console, which asks before it downloads.",
+  "more_wishes": "One wishlist everywhere",
+  "more_wishes_text": "Wish for a game on your phone, on Atlas or on the console: it is one list, and the bell says when a server has it.",
   "more_messages": "Messages from your server",
   "more_messages_text": "The people who run it can write to you, with a picture and buttons.",
   "more_ha": "Home Assistant",

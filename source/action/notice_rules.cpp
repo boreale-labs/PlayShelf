@@ -22,6 +22,7 @@ notice_logic::Rules table()
         { .id = "atlas_new.", .tab = "catalogue" },
         { .id = "trend.", .tab = "catalogue" },
         { .id = "sent_out.", .tab = "home" },
+        { .id = "wishes.", .tab = "connections" },
         { .id = "missing_updates", .tab = "library" },
         { .id = "account.", .tab = "catalogue" },
         { .id = "downloads_done", .tab = "downloads" },

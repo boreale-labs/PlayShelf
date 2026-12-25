@@ -1,6 +1,6 @@
 // sent_games_flow — the games sent to this console from a server's page or
 // another device of the same account (SPEC.md § 23): looked for when Pulka
-// opens, when the console wakes and every few minutes, shown with who sent
+// opens, when the console wakes and every minute, shown with who sent
 // them, then downloaded and installed as any game asked for here, by the same
 // questions and checks (action/library_flow's install). What becomes of each
 // goes back to its server, now or once it answers (download/sent_games).

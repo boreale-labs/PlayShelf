@@ -14,6 +14,7 @@
 #include "action/server_sharing_flow.hpp"
 #include "action/settings_facts.hpp"
 #include "action/titledb_flow.hpp"
+#include "action/wish_sync_flow.hpp"
 #include "activity/console_exchange.hpp"
 #include "activity/game_info_screens.hpp"
 #include "activity/link_conf_activity.hpp"
@@ -138,6 +139,11 @@ Lines ConnectionsTab::menu()
         sent_games_flow::choose();
     });
     games.help = "pulka/help/sent";
+    Line list_shared = this->service("pf_wishes", "heart", "pulka/wishes/title"_i18n, this->wishes, []() {
+        klog::info("prefs", "A: the wish list of an account");
+        wish_sync_flow::choose();
+    });
+    list_shared.help = "pulka/help/wishes";
     const Line home = prefs_screens::section({ .id = "cn_home", .icon = "home", .title = "pulka/connections/home_assistant"_i18n, .lines = home_assistant,
                                                .says = broker_text });
     // The Boréale agent: boreale-kit's Components screen (its versions, which ones go with this Pulka).
@@ -149,7 +155,7 @@ Lines ConnectionsTab::menu()
         return settings_lines::summary(names);
     }, [this]() { open_homebrews(this->others); });
     homebrews.applies = [this]() { return !this->others.empty(); };
-    return { account, games, shared, backup, console_exchange::line(), game_info_screens::line(), home, parts, homebrews };
+    return { account, games, list_shared, shared, backup, console_exchange::line(), game_info_screens::line(), home, parts, homebrews };
 }
 
 // What the lines say, from the SD card.
@@ -170,6 +176,9 @@ void ConnectionsTab::read()
 
     const auto sends = sent_games_flow::offering();
     this->sent = told(sends, std::ranges::any_of(sends, sent_games_flow::again), sends.size() == 1 ? sent_games_flow::accept_text(sends.front()) : "");
+
+    const auto lists = wish_sync_flow::offering();
+    this->wishes = told(lists, std::ranges::any_of(lists, wish_sync_flow::again), lists.size() == 1 ? wish_sync_flow::state_text(lists.front()) : "");
 
     // The components with something to do, else those installed.
     std::vector<std::string> news, installed;

@@ -556,7 +556,7 @@ int main(int argc, char* argv[])
     (void)library::carry_old_servers(lantern_kit::servers_file());   // before anything reads it; goes with library/old_servers
     // What Pulka asks to be allowed when it signs in to a Lantern server: all
     // it can use. A server ignores the rights it does not know (SPEC.md § 5.2).
-    lantern_kit::set_up({ .scopes = { "library", "saves", "cheats", "requests", "account", "messages", "pickups" },
+    lantern_kit::set_up({ .scopes = { "library", "saves", "cheats", "requests", "account", "messages", "pickups", "sync.read", "sync.write" },
                           .kept_connections = install::MAX_CONNECTIONS });   // one for each link of a download (lantern_app/range_source)
     lantern_app::set_deposit(lantern_app::resolve_deposit(config::get().deposit_dir, sys_capable(SysCap_Installer)));   // where a `nup` is placed (Preferences › Downloads)
     {

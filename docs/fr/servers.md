@@ -66,7 +66,18 @@ Depuis votre compte sur le serveur, ou depuis une autre application qui en a le 
 
 **Quand un jeu est envoyé ici** (sous les jeux, ou la pastille **Serveur** du *Catalogue*) se choisit serveur par serveur, pour cette console seule : **Me demander d'abord**, comme au départ ; **Le télécharger aussitôt**, sauf un jeu qui demande votre réponse, par exemple parce qu'il est fait pour un système plus récent ; ou **N'en prendre aucun**, qui refuse aussi ceux qui attendent. Avec une limite d'âge sur le compte, Pulka demande toujours d'abord.
 
-Pulka regarde au démarrage, puis toutes les cinq minutes tant qu'il est ouvert. Le serveur apprend ce que devient chaque jeu envoyé, et rien d'autre : vu, en téléchargement, installé, refusé, ou échoué et pourquoi. Une réponse donnée quand le serveur est injoignable est gardée sur la carte SD et dite plus tard ; un téléchargement interrompu reprend où il s'est arrêté. Une console connectée avant que Pulka sache recevoir des jeux se reconnecte une seule fois : la cloche le propose.
+Pulka regarde au démarrage, puis toutes les minutes tant qu'il est ouvert. Le serveur apprend ce que devient chaque jeu envoyé, et rien d'autre : vu, en téléchargement, installé, refusé, ou échoué et pourquoi. Une réponse donnée quand le serveur est injoignable est gardée sur la carte SD et dite plus tard ; un téléchargement interrompu reprend où il s'est arrêté. Une console connectée avant que Pulka sache recevoir des jeux se reconnecte une seule fois : la cloche le propose.
+
+## Une seule liste de souhaits avec votre compte
+
+Sur un serveur qui le permet, votre liste de souhaits de Pulka et celle de votre compte n'en font plus qu'une : un jeu souhaité sur la page du serveur, sur Atlas ou sur une autre console apparaît ici, et inversement. Pulka demande d'abord, pour chaque serveur, dans la cloche et dans *Connexions* :
+
+- **N'avoir qu'une liste** : les deux listes sont réunies, puis un jeu ajouté ou retiré d'un côté l'est aussi de l'autre.
+- **La garder sur cette console** : rien n'est envoyé, rien n'est lu.
+
+**Liste de souhaits de votre compte**, qui s'ouvre depuis la dernière vignette de la liste de souhaits de l'*Accueil* ou depuis *Connexions*, la montre en entier, les jeux que vos serveurs ont en premier ; Ⓐ ouvre un jeu, Ⓧ le retire. Un jeu qu'aucun serveur n'a encore y reste, et la cloche le dit dès qu'un serveur l'a.
+
+Seuls les jeux souhaités sont envoyés, jamais ce qui est installé. Ce que vous changez quand le serveur est injoignable est gardé sur la carte SD et dit plus tard. **Ne plus la partager** laisse à chaque côté ses jeux ; **Arrêter et l'effacer du serveur** y met fin aussi pour vos autres appareils. Quand la liste a été effacée sur le serveur, cette console garde la sienne et demande avant de la renvoyer. Une console connectée avant que Pulka sache le faire se reconnecte une seule fois : la cloche le propose.
 
 ## Ce qu'un serveur offre
 

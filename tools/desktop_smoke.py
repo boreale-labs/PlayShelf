@@ -85,6 +85,10 @@ The "sent_games" scenario starts with three games sent to the console from its s
 screen, one refused, one downloaded, the last taken at once by the setting, what the server was told of each; then, from the bell,
 a start without room, one for an account with an age limit, and one signed in from before Pulka could receive any.
 
+The "wishes" scenario starts with a wishlist of the account on the server (PULKA_SIM_WISHES=on): nothing sent before the
+answer, one list agreed to from the bell, the whole list, a game removed here and gone there, one added there and shown here,
+the list deleted from the server; then a start signed in from before Pulka could share it.
+
 The "server_charts" scenario has a server that ranks its games (PULKA_SIM_RANKINGS=1): Home's row on its most played, its
 four charts above Atlas' ones, each with its own, a game's page with its places, a section of the Catalogue in the server's
 order; the light theme; then a server that asks to count games and has no list yet, which says why.
@@ -96,7 +100,7 @@ server, the homebrew of both.
 The "server_down" scenario has a server that never answers, in the Horizon look: a game of the console still has its page and
 what can be done with it, none of its lists opening on what deletes, and the Catalogue says in the app's language what is wrong.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|server_charts|server_down|two_servers|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|two_servers|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -143,6 +147,7 @@ MESSAGES = SCENARIO == "messages"
 SERVER_BACKUP = SCENARIO == "server_backup"
 SERVER_SHARING = SCENARIO == "server_sharing"
 SENT_GAMES = SCENARIO == "sent_games"
+WISHES = SCENARIO == "wishes"
 SERVER_CHARTS = SCENARIO == "server_charts"
 SHEET = SCENARIO == "sheet"
 HORIZON = SCENARIO == "horizon"
@@ -151,7 +156,7 @@ SERVER_DOWN = SCENARIO == "server_down"
 TWO_SERVERS = SCENARIO == "two_servers"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "server_charts", "server_down", "two_servers", "horizon", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "two_servers", "horizon", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -202,7 +207,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or TIPS or SERVER_DOWN or TWO_SERVERS or SENT_GAMES:
+if HORIZON or TIPS or SERVER_DOWN or TWO_SERVERS or SENT_GAMES or WISHES:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -338,6 +343,9 @@ if SERVER_SHARING:
 
 if SENT_GAMES:
     env.setdefault("PULKA_SIM_SENT", "on")
+
+if WISHES:
+    env.setdefault("PULKA_SIM_WISHES", "on")
 
 if SERVER_CHARTS:
     env.setdefault("PULKA_SIM_RANKINGS", "1")
@@ -713,6 +721,7 @@ JOURNAL_BUDGET = {
     "server_backup": (400, 28000, None, None),
     "server_sharing": (400, 28000, None, None),
     "sent_games": (400, 28000, None, None),
+    "wishes": (300, 20000, None, None),
     "server_charts": (300, 20000, None, None),
     "server_down": (200, 14000, None, None),
     "two_servers": (420, 30000, None, None),
@@ -1796,6 +1805,113 @@ if SENT_GAMES:
         start("before", before, PULKA_SIM_SENT="old")
         if told()["accept"]:
             fail("an access without the right told the server something")
+
+    finish(next_starts)
+
+# The "wishes" scenario: one wishlist for this console and the account on its server. Nothing before the answer, one list from
+# Home, a game removed here, one added there, then the list deleted from the server. The next start: an access from before.
+if WISHES:
+    data_dir = os.path.join(run_dir, "pulka_data")
+    there = os.path.join(data_dir, "sim_lantern", "wishes.json")
+    MEADOWS, SALT, FROST = "0100DE00001B0000", "0100DE0100010000", "0100DE0100020000"
+
+    def account():
+        """The title ids of the account's list."""
+        return {i["key"].split("/")[1] for i in read_json(there)["items"] if not i.get("deleted")}
+
+    def here():
+        """Those of this console's."""
+        with open(os.path.join(data_dir, "wishlist.txt"), encoding="utf-8") as f:
+            return {l.strip() for l in f if len(l.strip()) == 16}
+
+    def wait_lists(what, test, most=30):
+        end = time.time() + most
+        while not (os.path.exists(there) and test()):
+            if time.time() > end:
+                fail(f"{what}: there {os.path.exists(there) and account()}, here {here()}")
+            time.sleep(0.25)
+
+    time.sleep(3)                # the catalogue read
+    before = here()
+    for _ in range(6):           # down to the wishlist
+        key("Down")
+        if logged("shore: list 'wished'", 1.5):
+            break
+    shot("01_home_list")
+    if os.path.exists(there):
+        fail("the account's list was read before the player agreed")
+    key("Right", 8)              # the last tile: the whole list
+    key("Return")
+    time.sleep(1.5)
+    shot("02_list")
+    key("Up")
+    go_to("Your account on Demo shelf", "Up")
+    key("Return")
+    time.sleep(0.5)
+    shot("03_question")
+    if os.path.exists(there):
+        fail("the account's list was read before the player agreed")
+    key("Return")                # one list
+    wait_lists("one list", lambda: account() == here() and here() >= before | {MEADOWS, SALT})
+    time.sleep(1.5)
+    shot("04_one_list")
+    key("Down")                  # the first game, removed
+    first = here()
+    key("x")
+    wait_lists("removed there too", lambda: len(here()) == len(first) - 1 and account() == here())
+    shot("05_removed")
+    # Another device of the account wishes for a game: the screen looks as it opens.
+    key("Escape")
+    listed = read_json(there)
+    listed["rev"] += 1
+    listed["items"].append({"key": "switch/" + FROST, "value": {"platform": "switch", "title_id": FROST, "name": "Lanterns of Autumn"},
+                            "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "rev": listed["rev"]})
+    json.dump(listed, open(there, "w", encoding="utf-8"))
+    key("Right", 8)
+    key("Return")
+    wait_lists("added here too", lambda: FROST in here())
+    time.sleep(1)
+    shot("06_from_the_account")
+    key("Up")                    # to the account's line
+    key("Return")
+    time.sleep(0.5)
+    shot("07_shared")
+    kept = here()
+    key("Down")                  # stop, and delete it from the server
+    key("Return")
+    time.sleep(1)
+    shot("08_deleted")
+    wait_lists("deleted there", lambda: not account())
+    if here() != kept:
+        fail("this console's list changed when the server's was deleted")
+
+    def next_starts():
+        """Signed in from before Pulka could share it: the bell of the Boréale look offers to sign in again."""
+        config = read_json(os.path.join(data_dir, "config.json"))
+        config["look_extra"]["values"]["kit/appearance"] = "boreale"
+        json.dump(config, open(os.path.join(data_dir, "config.json"), "w", encoding="utf-8"))
+        for f in ("wish_sync.json", "sim_lantern/wishes.json"):
+            if os.path.exists(os.path.join(data_dir, f)):
+                os.remove(os.path.join(data_dir, f))
+        with open(os.path.join(OUT, "before.log"), "w") as run_log:
+            p = subprocess.Popen(cmd, cwd=run_dir, env=dict(env, PULKA_SIM_WISHES="old"), stdout=run_log, stderr=subprocess.STDOUT,
+                                 start_new_session=True)
+            time.sleep(8)
+            key("y")
+            for _ in range(12):
+                now = [l for l in open(os.path.join(OUT, "before.log"), errors="replace") if "focus: " in l]
+                if now and now[-1].split("focus: ")[1].startswith("Sign in to Demo shelf again"):
+                    break
+                key("Down")
+                time.sleep(0.3)
+            else:
+                fail("the bell does not offer to sign in again")
+            time.sleep(1)
+            subprocess.run(IM + ["import", "-window", "root", os.path.join(OUT, "09_before.png")], env=env)
+            os.killpg(p.pid, signal.SIGTERM)
+            p.wait()
+        if os.path.exists(there):
+            fail("an access without the right read the account's list")
 
     finish(next_starts)
 

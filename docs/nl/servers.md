@@ -66,7 +66,18 @@ Vanuit je account op de server, of vanuit een andere app die dat mag, kun je een
 
 **Als er een game wordt gestuurd** (onder de games, of de knop **Server** van de *Catalogus*) kies je per server, alleen voor deze console: **Vraag het me eerst**, zoals in het begin; **Meteen downloaden**, behalve een game die jouw antwoord nodig heeft, bijvoorbeeld omdat hij voor nieuwere systeemsoftware is gemaakt; of **Geen aannemen**, wat ook de wachtende weigert. Met een leeftijdsgrens op het account vraagt Pulka het altijd eerst.
 
-Pulka kijkt bij het starten, en daarna elke vijf minuten zolang het open is. De server hoort wat er met elke gestuurde game gebeurt, en verder niets: gezien, wordt gedownload, geïnstalleerd, geweigerd, of mislukt en waarom. Een antwoord dat je geeft terwijl de server onbereikbaar is, blijft op de SD-kaart en wordt later doorgegeven; een onderbroken download gaat verder waar hij was. Een console die zich aanmeldde voordat Pulka games kon ontvangen, meldt zich één keer opnieuw aan: de bel stelt het voor.
+Pulka kijkt bij het starten, en daarna elke minuut zolang het open is. De server hoort wat er met elke gestuurde game gebeurt, en verder niets: gezien, wordt gedownload, geïnstalleerd, geweigerd, of mislukt en waarom. Een antwoord dat je geeft terwijl de server onbereikbaar is, blijft op de SD-kaart en wordt later doorgegeven; een onderbroken download gaat verder waar hij was. Een console die zich aanmeldde voordat Pulka games kon ontvangen, meldt zich één keer opnieuw aan: de bel stelt het voor.
+
+## Eén verlanglijst met je account
+
+Op een server die dit aanbiedt worden je verlanglijst in Pulka en die van je account één: een game die je wenst op de pagina van de server, op Atlas of op een andere console verschijnt hier, en andersom. Pulka vraagt het eerst, voor elke server, via de bel en in *Verbindingen*:
+
+- **Eén lijst gebruiken**: beide lijsten worden samengevoegd; daarna geldt toevoegen of weghalen aan beide kanten.
+- **Op deze console houden**: er wordt niets gestuurd en niets gelezen.
+
+**De verlanglijst van je account**, te openen via de laatste tegel van de verlanglijst op *Start* of via *Verbindingen*, toont alles, eerst de games die je servers hebben; Ⓐ opent een game, Ⓧ haalt hem weg. Een game die nog geen server heeft blijft erin staan, en de bel zegt het zodra een server hem heeft.
+
+Alleen de games die je wenst worden gestuurd, nooit wat geïnstalleerd is. Wat je verandert terwijl de server niet bereikbaar is, blijft op de SD-kaart en wordt later doorgegeven. **Niet meer delen** laat elke kant zijn games; **Stoppen en van de server wissen** beëindigt het ook voor je andere apparaten. Is de lijst op de server gewist, dan houdt deze console de zijne en vraagt het voordat hij hem opnieuw stuurt. Een console die is aangemeld voordat Pulka dit kon, meldt zich één keer opnieuw aan: de bel stelt het voor.
 
 ## Wat een server aanbiedt
 

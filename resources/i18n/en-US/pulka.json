@@ -362,11 +362,14 @@
         "account_again": "Sign in to {} again to see your account there",
         "account_again_detail": "This console signed in before Pulka could show your devices and your activity on the server. Everything else works as before, even if you do not.",
         "message_no_game": "This game is not in the server's catalogue.",
+        "message_no_requests": "This server takes no game requests from your account.",
         "message_no_homebrew": "This homebrew is not on the server's list.",
         "messages_again": "Sign in to {} again to read its messages",
         "messages_again_detail": "This console may not read or write messages on the server yet. Everything else works as before, even if you do not.",
         "sent_again": "Sign in to {} again to receive games sent here",
         "sent_again_detail": "This console may not receive the games you send from the server yet. Everything else works as before, even if you do not.",
+        "wishes_again": "Sign in to {} again to share your wishlist",
+        "wishes_again_detail": "This console may not read your account's wishlist yet. Everything else works as before, even if you do not.",
         "backups_again": "Sign in to {} again to back up Pulka there",
         "backups_again_detail": "This server can keep encrypted backups of your settings and your wishlist. This console signed in before Pulka asked for that right: signing in again once is enough. Everything else works as before, even if you do not.",
         "storage": "The SD card is nearly full",
@@ -929,6 +932,42 @@
         "removed": "{} is off your wishlist",
         "full": "The wishlist is full (500 games)"
     },
+    "wishes": {
+        "title": "Your account's wishlist",
+        "account": "Your account on {}",
+        "on": "Shared",
+        "off": "This console only",
+        "waiting": "To be sent",
+        "to_answer": "Your choice to make",
+        "server_full": "The server's list is full",
+        "no_room": "{} games do not fit here",
+        "about": "Your wishlist here and the one of your account on {} become one: a game added or removed on one side is on the other too, and on your other consoles. Only the games you wish for are sent, never what is installed.",
+        "on_about": "This console and your account on {} have the same wishlist.",
+        "agree": "Have one list",
+        "refuse": "Keep it on this console",
+        "stop": "Stop sharing it",
+        "stop_detail": "Each side keeps its games",
+        "stop_erase": "Stop, and delete it from the server",
+        "stop_erase_detail": "Your other devices stop too",
+        "started": "One wishlist here and on {}",
+        "erased": "The wishlist is deleted from {}",
+        "arrived_one": "{} joined your wishlist, from your account",
+        "arrived": "{} games joined your wishlist, from your account",
+        "notice": "One wishlist, here and on {}?",
+        "notice_detail": "Your account there has one too: they can become the same.",
+        "notice_erased": "Your wishlist was deleted from {}",
+        "notice_erased_detail": "This console keeps its own, and sends nothing until you say so.",
+        "see": "Choose",
+        "none": "Your wishlist is empty",
+        "none_text": "Add games from their page, your server's page or Atlas",
+        "count_one": "1 game",
+        "count": "{} games",
+        "ready_one": "1 on your servers",
+        "ready": "{} on your servers",
+        "more": "on your wishlist",
+        "see_list": "See the list",
+        "remove_short": "Remove"
+    },
     "storage": {
         "title": "Storage",
         "free_of": "{} free of {}",
@@ -1252,9 +1291,14 @@
             "what": "Encrypted on this console before it leaves: the server cannot read it. Once you agree, Pulka sends one a day at most, when something changed. Never in it: your servers and their accesses."
         },
         "sent": {
-            "what": "From the page of your server or another of your devices, you send a game to this console. It shows you the game, who sent it and its size, and you decide. It looks when Pulka opens, when the console wakes and every few minutes.",
+            "what": "From the page of your server or another of your devices, you send a game to this console. It shows you the game, who sent it and its size, and you decide. It looks when Pulka opens, when the console wakes and every minute.",
             "advice": "Download it at once suits a console that you alone use: the games are there when you sit down to play.",
             "limits": "Never while a game is open, never without the room, and nothing is deleted to make some. The server learns what becomes of each game sent."
+        },
+        "wishes": {
+            "what": "Your wishlist and the one of your account on a server become one. What you add on the server's page, on Atlas or on another console shows here, and the other way round.",
+            "advice": "A server that gets a game of your list says so on the bell: wish for it on your phone, install it in the evening.",
+            "limits": "You are asked first, for each server. What is installed is never sent. Stop whenever you like, and delete the server's copy if you want."
         }
     }
 }

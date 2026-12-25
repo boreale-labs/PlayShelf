@@ -362,11 +362,14 @@
         "account_again": "Entre de novo em {} para ver sua conta",
         "account_again_detail": "Este console entrou antes que o Pulka pudesse mostrar seus dispositivos e sua atividade no servidor. Todo o resto funciona como antes, mesmo que você não faça isso.",
         "message_no_game": "Este jogo não está no catálogo do servidor.",
+        "message_no_requests": "Este servidor não aceita pedidos de jogos da sua conta.",
         "message_no_homebrew": "Este homebrew não está na lista do servidor.",
         "messages_again": "Entre de novo em {} para ler as mensagens",
         "messages_again_detail": "Este console ainda não pode ler nem escrever mensagens no servidor. Todo o resto funciona como antes, mesmo que você não faça isso.",
         "sent_again": "Entre de novo em {} para receber os jogos enviados",
         "sent_again_detail": "Este console ainda não pode receber os jogos que você envia pelo servidor. Todo o resto funciona como antes, mesmo que você não faça isso.",
+        "wishes_again": "Entre de novo em {} para compartilhar sua lista de desejos",
+        "wishes_again_detail": "Este console ainda não pode ler a lista de desejos da sua conta. Todo o resto funciona como antes, mesmo que você não faça isso.",
         "backups_again": "Entre de novo em {} para guardar lá backups do Pulka",
         "backups_again_detail": "Este servidor pode guardar backups criptografados das suas configurações e da sua lista de desejos. Este console entrou antes de o Pulka pedir essa permissão: basta entrar de novo uma vez. Todo o resto funciona como antes, mesmo que você não faça isso.",
         "storage": "O cartão SD está quase cheio",
@@ -929,6 +932,42 @@
         "removed": "{} não está mais na sua lista de desejos",
         "full": "A lista de desejos está cheia (500 jogos)"
     },
+    "wishes": {
+        "title": "A lista de desejos da sua conta",
+        "account": "Sua conta em {}",
+        "on": "Compartilhada",
+        "off": "Só neste console",
+        "waiting": "A enviar",
+        "to_answer": "Você escolhe",
+        "server_full": "A lista do servidor está cheia",
+        "no_room": "{} jogos não cabem aqui",
+        "about": "Sua lista de desejos aqui e a da sua conta em {} viram uma só: um jogo adicionado ou removido de um lado também é do outro e nos seus outros consoles. Só os jogos que você deseja são enviados, nunca o que está instalado.",
+        "on_about": "Este console e sua conta em {} têm a mesma lista de desejos.",
+        "agree": "Ter uma só lista",
+        "refuse": "Manter neste console",
+        "stop": "Parar de compartilhar",
+        "stop_detail": "Cada lado mantém seus jogos",
+        "stop_erase": "Parar e apagar do servidor",
+        "stop_erase_detail": "Também nos outros dispositivos",
+        "started": "Uma só lista de desejos aqui e em {}",
+        "erased": "A lista de desejos foi apagada de {}",
+        "arrived_one": "{} entrou na sua lista de desejos, vindo da sua conta",
+        "arrived": "{} jogos entraram na sua lista de desejos, vindos da sua conta",
+        "notice": "Uma só lista de desejos, aqui e em {}?",
+        "notice_detail": "Sua conta lá também tem uma: elas podem virar a mesma.",
+        "notice_erased": "Sua lista de desejos foi apagada de {}",
+        "notice_erased_detail": "Este console mantém a dele e não envia nada até você dizer.",
+        "see": "Escolher",
+        "none": "Sua lista de desejos está vazia",
+        "none_text": "Adicione jogos na página deles, na do seu servidor ou no Atlas",
+        "count_one": "1 jogo",
+        "count": "{} jogos",
+        "ready_one": "1 nos seus servidores",
+        "ready": "{} nos seus servidores",
+        "more": "na sua lista de desejos",
+        "see_list": "Ver a lista",
+        "remove_short": "Remover"
+    },
     "storage": {
         "title": "Armazenamento",
         "free_of": "{} livres de {}",
@@ -1252,9 +1291,14 @@
             "what": "Criptografado neste console antes de sair: o servidor não consegue ler. Depois que você aceita, o Pulka envia no máximo um por dia, quando algo mudou. Nunca inclui os seus servidores nem os acessos deles."
         },
         "sent": {
-            "what": "Na página do seu servidor ou em outro dos seus aparelhos, você envia um jogo para este console. Ele mostra o jogo, quem enviou e o tamanho, e você decide. Ele verifica quando o Pulka abre, quando o console acorda e a cada poucos minutos.",
+            "what": "Na página do seu servidor ou em outro dos seus aparelhos, você envia um jogo para este console. Ele mostra o jogo, quem enviou e o tamanho, e você decide. Ele verifica quando o Pulka abre, quando o console acorda e a cada minuto.",
             "advice": "Baixar na hora serve para um console que só você usa: os jogos já estão lá quando você senta para jogar.",
             "limits": "Nunca com um jogo aberto, nunca sem espaço, e nada é apagado para abrir espaço. O servidor fica sabendo o que acontece com cada jogo enviado."
+        },
+        "wishes": {
+            "what": "Sua lista de desejos e a da sua conta em um servidor viram uma só. O que você adiciona na página do servidor, no Atlas ou em outro console aparece aqui, e vice-versa.",
+            "advice": "Quando um servidor recebe um jogo da sua lista, o sino avisa: deseje pelo celular, instale à noite.",
+            "limits": "Você é perguntado antes, para cada servidor. O que está instalado nunca é enviado. Pare quando quiser e apague a cópia do servidor, se preferir."
         }
     }
 }

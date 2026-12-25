@@ -11,6 +11,7 @@
 #include "library/facts.hpp"
 #include "library/news.hpp"
 #include "library/seen.hpp"
+#include "library/wish_book.hpp"
 #include "lantern_kit/servers.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
@@ -35,6 +36,7 @@ const Reader READERS[] = {
     { "news.json", library::TellBook::newer },
     { "rebuilt.txt", library::ids_newer },
     { "wishlist.txt", library::ids_newer },
+    { "wish_sync.json", wish_book::Book::newer },
     { "not_interested.txt", library::ids_newer },
     { "nlib/facts.json", library::FactsBook::newer },
 };

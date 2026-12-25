@@ -112,6 +112,7 @@ void open(const lantern_kit::Server& server, Changed changed)
                 lantern_kit::Sharing::erased(now.uid);
                 reply.how = ServerAccountActivity::SignedOut::EVERYWHERE;
                 break;
+            case lantern_kit::SignedOut::Later:
             case lantern_kit::SignedOut::HereOnly: reply.how = ServerAccountActivity::SignedOut::HERE_ONLY; break;
             case lantern_kit::SignedOut::Failed: reply.how = ServerAccountActivity::SignedOut::FAILED; break;
         }

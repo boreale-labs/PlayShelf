@@ -350,6 +350,7 @@ jobs:
           smoke smoke-server-backup server_backup
           smoke smoke-server-sharing server_sharing
           smoke smoke-sent-games sent_games
+          smoke smoke-wishes wishes
           smoke smoke-server-charts server_charts
           smoke smoke-server-down server_down
           smoke smoke-two-servers two_servers

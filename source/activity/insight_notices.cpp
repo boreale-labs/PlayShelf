@@ -17,6 +17,7 @@
 #include "action/pairing_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/sent_games_flow.hpp"
+#include "action/wish_sync_flow.hpp"
 #include "action/server_backup_flow.hpp"
 #include "activity/storage_activity.hpp"
 #include "activity/tabs.hpp"
@@ -274,6 +275,10 @@ void publish(const insights::Snapshot& s)
             title  = aurore::getStr("pulka/notices/sent_again", server.name);
             detail = "pulka/notices/sent_again_detail"_i18n;
             print += ":sent";
+        } else if (wish_sync_flow::again(server)) {
+            title  = aurore::getStr("pulka/notices/wishes_again", server.name);
+            detail = "pulka/notices/wishes_again_detail"_i18n;
+            print += ":wishes";
         }
         notices::toggle_or_resolve(true, !title.empty(), std::string(pairing_flow::ACCOUNT_NOTICE) + server.id, notices::Level::Info, title,
                                    detail, kit_text::str("account/again"), [server]() { account_flow::sign_in_again(server); }, print);

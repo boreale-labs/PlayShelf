@@ -182,7 +182,8 @@ $(LANTERN_LIB): $(wildcard library/lantern-sdk/cpp/CMakeLists.txt library/lanter
 	cmake -S library/lantern-sdk/cpp -B $(LANTERN_HOST) -DCMAKE_BUILD_TYPE=Release -DLANTERN_BUILD_TESTS=OFF -DLANTERN_BUILD_EXAMPLES=OFF -DLANTERN_INSTALL=OFF -DLANTERN_CURL=OFF -DLANTERN_MBEDTLS=OFF > $(LANTERN_HOST).log 2>&1 || { cat $(LANTERN_HOST).log; exit 1; }
 	cmake --build $(LANTERN_HOST) --target lantern -j$(JOBS) > $(LANTERN_HOST).log 2>&1 || { tail -n 30 $(LANTERN_HOST).log; exit 1; }
 # The kit's connection to a server (lantern_kit/, its suites are the kit's), under Pulka's own reading of it.
-LANTERN_SESSION := $(KIT)/lantern_kit/session.cpp $(KIT)/lantern_kit/backup_offer.cpp $(KIT)/lantern_kit/server.cpp $(C)/util/safe_text.cpp
+LANTERN_SESSION := $(KIT)/lantern_kit/session.cpp $(KIT)/lantern_kit/backup_offer.cpp $(KIT)/lantern_kit/server.cpp $(C)/util/safe_text.cpp \
+                   $(KIT)/lantern_kit/maintenance.cpp $(KIT)/util/maintenance.cpp $(KIT)/util/date.cpp
 # Lantern's apps and sections as the neutral catalogue.
 lantern_catalog_SRC   := source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/services.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_catalog/test.cpp
 lantern_catalog_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
@@ -439,6 +440,13 @@ lantern_sent_SRC   := $(filter-out tests/%,$(download_queue_SRC)) source/downloa
 lantern_sent_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_sent_LIBS  := $(LANTERN_LIB) -lzstd
 $(TESTOUT)/lantern_sent: $(LANTERN_LIB)
+# The wish list tied to an account: the file, how two lists become one ...
+wish_book_SRC := source/library/wish_book.cpp $(KIT)/util/paths.cpp tests/wish_book/test.cpp
+# ... and the server that has the account's (source/lantern_app/wishes).
+lantern_wishes_SRC   := source/library/wish_book.cpp source/lantern_app/wishes.cpp $(filter-out tests/%,$(lantern_sent_SRC)) tests/lantern_wishes/test.cpp
+lantern_wishes_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
+lantern_wishes_LIBS  := $(LANTERN_LIB) -lzstd
+$(TESTOUT)/lantern_wishes: $(LANTERN_LIB)
 # Why a server could not be read, in words everyone reads.
 library_server_reason_SRC  := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp source/library/server_reason.cpp tests/library_server_reason/test.cpp
 library_server_reason_LIBS := -lzstd
