@@ -10,6 +10,7 @@
 
 #include "action/export_flow.hpp"
 #include "action/homebrew_flow.hpp"
+#include "action/source_flow.hpp"
 #include "action/insights.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -141,7 +142,10 @@ void choose(std::vector<export_logic::Game> shown)
 void homebrew()
 {
     const auto read = homebrew_flow::loaded(homebrew_flow::paired());
-    std::vector<export_logic::Homebrew> rows = export_logic::homebrew_rows(homebrew_flow::book().all(), read ? &read->list : nullptr);
+    std::map<std::string, std::string> of_sources;
+    for (const source_flow::Data& from : source_flow::read())
+        for (const open_source::Row& row : from->rows) of_sources[homebrew::key_of(from->address, row.id)] = row.version;
+    std::vector<export_logic::Homebrew> rows = export_logic::homebrew_rows(homebrew_flow::book().all(), read ? &read->list : nullptr, of_sources);
     klog::info("export", "homebrew: {} installed, a catalogue read {}", rows.size(), read != nullptr);
     if (rows.empty()) {
         ui::notify("pulka/export/nothing"_i18n);

@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "action/library_icons.hpp"
@@ -114,13 +115,15 @@ std::string eshop_url(uint64_t nsu_id);
 class ShotActivity : public aurore::Activity
 {
   public:
-    ShotActivity(uint64_t base_id, int shots, int first) : base(base_id), count(shots), at(first) {}
+    // A game's, from Nlib API; or the pictures at these addresses. `first`: from 1.
+    ShotActivity(uint64_t base_id, int shots, int first);
+    ShotActivity(std::vector<std::string> addresses, int first) : urls(std::move(addresses)), count((int)urls.size()), at(first) {}
     ~ShotActivity() override;
 
     aurore::View* createContentView() override;
 
   private:
-    uint64_t       base;
+    std::vector<std::string> urls;
     int            count, at;
     aurore::Image* image = nullptr;
     aurore::Label* counter = nullptr;

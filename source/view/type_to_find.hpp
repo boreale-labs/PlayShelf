@@ -35,12 +35,14 @@ class TypeToFind : public aurore::TypeAheadTarget
     aurore::TypeAhead search;
 };
 
-// Which of these views the focus is on, -1 for none.
+// Which of these views the focus is on, or on a part of (a small GameTile's cover), -1 for none.
 int focused_in(const std::ranges::range auto& views)
 {
-    int i = 0;
+    aurore::View*       now = aurore::Application::getCurrentFocus();
+    const aurore::View* over = now && now->hasParent() ? now->getParent() : nullptr;
+    int                 i = 0;
     for (const aurore::View* view : views) {
-        if (view == aurore::Application::getCurrentFocus()) return i;
+        if (view && (view == now || view == over)) return i;
         i++;
     }
     return -1;

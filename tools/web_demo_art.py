@@ -17,6 +17,8 @@ folder:
 - insights/index.json: each of the demo's Atlas files (tools/web_demo.cpp's
   and changes.json) with its day, size and short hash, as Atlas' index
   (action/insights_index);
+- sources/ and console/sd/: the homebrew sources and what the console
+  installed from them (tools/web_demo_sources.py);
 - titledb/index.json: every game of the table, as NXMeta's Tinfoil index
   (titledb/list.cpp): names, studios, releases, the coming ones among them.
 
@@ -43,6 +45,7 @@ from PIL import Image
 
 import chromium_path
 import web_demo_scenes as scenes
+import web_demo_sources as sources
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = os.path.join(ROOT, "resources", "font", "sora_bold_latin.ttf")
@@ -220,6 +223,8 @@ def main():
     # lamp over its name, on a night-paper scene.
     lamp = {"name": "Lamplight", "hues": [0.09, 0.62], "art": "paper"}
     save(render.shot(page(lamp, 0, "icon", 512, 512, font), 512, 512), f"{out}/icons/org.example.lamplight.jpg", (256, 256))
+    sources.write(out, lambda app, scene, v: page({"name": app["name"], "hues": [app["hue"] / 360, (app["hue"] / 360 + 0.4) % 1], "art": scene},
+                                                  v, "screen", 1280, 720, font), render)
     render.close()
     os.makedirs(f"{out}/insights", exist_ok=True)
     with open(f"{out}/insights/changes.json", "w", encoding="utf-8") as f:

@@ -1,0 +1,42 @@
+<!-- translated from docs/homebrew-sources.md, sha256 a8e7bf0a71e6 -->
+# Fonti di homebrew
+
+Una fonte è un elenco di homebrew che qualcuno pubblica su un sito. Pulka legge [Bivouac](https://boreale-labs.github.io/Bivouac/) dal primo avvio: l'indice del progetto Boréale, che apre ogni file elencato e dice che cosa ha trovato. Puoi aggiungere altre fonti nello stesso formato. Non serve alcun server di libreria.
+
+## Dove si trovano
+
+Nel **Catalogo** e nella **Libreria** scegli **Homebrew**. Quelli dei tuoi server e delle tue fonti sono fianco a fianco; il primo pulsante ne tiene solo uno, il successivo una categoria. Il nome della fonte è scritto su ogni homebrew che non viene da Bivouac. Lo stesso homebrew in due fonti ha due voci: sono due file.
+
+L'ordine è il livello di qualità, il migliore per primo: Vetta, Cresta, Sentiero, Valle. **Ordina e filtra** ha gli altri.
+
+## Prima di installare
+
+Un homebrew può fare qualsiasi cosa sulla console. La sua scheda dice prima i rischi noti, il più grave in alto, ognuno con il modo di proteggersi. Vengono ripetuti prima dell'installazione.
+
+| Che cosa si legge | Che cosa significa |
+|---|---|
+| Rischio di brick | Può impedire l'avvio della console. Pulka lo chiede una seconda volta, tenendo premuto un pulsante. |
+| Rischio di sicurezza | Apre la console o i suoi dati ad altri. |
+| Rischio di blocco | Può bloccarsi o chiudersi, o è stato fatto per un'altra versione del sistema. |
+| Rischi non esaminati | Nessuno ha guardato. Non è né un brutto segno né una promessa. |
+| Nessun rischio noto | Qualcuno ha cercato e non ne ha trovati. Non è una promessa. |
+
+## Installare e aggiornare
+
+Il file viene dalla pagina del suo autore. Pulka confronta dimensione e SHA-256 con quelli dati dalla fonte prima di scrivere qualsiasi cosa, e non installa nulla se sono diversi. Ciò di cui un homebrew ha bisogno viene proposto insieme. Un file di impostazioni già presente in `sd:/config/` non viene mai sovrascritto. Un percorso fuori da `sd:/switch/` e `sd:/config/` viene mostrato prima. Un file che Pulka non sa aprire (un `.7z`) resta a te: la sua pagina si apre come codice QR.
+
+- **Gli aggiornamenti** vengono dalla fonte da cui l'homebrew è stato installato, mai da un'altra. **Aggiorna tutto** prende quelli dei server e delle fonti.
+- **Riavvio**: un homebrew che parte con la console funziona dopo un riavvio. Pulka lo dice.
+- **Non più nella sua fonte**: resta sulla scheda SD e funziona ancora, senza aggiornamenti.
+- **Installato a mano**: Pulka riconosce il file esatto di una fonte e può **seguirne gli aggiornamenti**. Se coincide solo il nome, chiede prima di sostituire qualcosa.
+- **Non più mantenuto**: la scheda mette in alto i sostituti, il meglio valutato per primo.
+
+## Aggiungere una fonte
+
+*Connessioni › Fonti di homebrew › Aggiungi una fonte* accetta un indirizzo `https://`. Pulka lo legge e mostra nome e sito prima che tu accetti. Bivouac non controlla nulla delle altre fonti: aggiungi solo quelle di persone di cui ti fidi.
+
+Ogni fonte si può disattivare, rileggere o rimuovere; Bivouac si può solo disattivare. Pulka legge una fonte al massimo una volta al giorno e tiene l'ultima copia per quando non risponde. Quando una fonte dice di essersi spostata, Pulka chiede prima di seguirla. L'elenco è in `sd:/config/pulka/sources.json`.
+
+## Pubblicare una fonte
+
+Una fonte sono alcuni file JSON su un sito qualsiasi: [il formato](https://github.com/boreale-labs/Bivouac/blob/main/docs/source.md) è aperto. Pulka non elenca nulla che serva alla pirateria e non si installa mai da una fonte.

@@ -1,0 +1,46 @@
+// sight — where a scrolled page stands while its content is made again. The
+// new views go in before the old ones leave, so that the focus never falls out
+// of the page, and Aurore scrolls to where they are in between: past the end
+// once the old ones are gone. It goes back to where it was, `shown` in view.
+// UI thread only.
+// Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#pragma once
+
+#include <algorithm>
+
+#include <aurore.hpp>
+
+#include "ui/ui.hpp"
+
+class Sight
+{
+  public:
+    // Before anything changes in `content`, a view of the scrolled page.
+    explicit Sight(aurore::View* content)
+    {
+        for (aurore::View* v = content; v && !this->frame; v = v->hasParent() ? v->getParent() : nullptr) this->frame = dynamic_cast<aurore::ScrollingFrame*>(v);
+        if (this->frame) this->offset = this->frame->getContentOffsetY();
+    }
+
+    // Once the old views are gone; `alive`: the page's. `shown` may be null.
+    void restore(const ui::Alive& alive, aurore::View* shown) const
+    {
+        if (!this->frame) return;
+        aurore::sync(ui::guarded(alive, [frame = this->frame, offset = this->offset, shown]() {
+            float to = offset;
+            if (shown) {
+                const float top = shown->getY() - frame->getY() + frame->getContentOffsetY(), bottom = top + shown->getHeight();
+                to = std::max(to, bottom + MARGIN - frame->getHeight());
+                if (top - MARGIN < to) to = std::max(0.0f, top - MARGIN);
+                if (bottom + MARGIN <= frame->getHeight() && offset <= 0) to = 0;   // the page's top, when it is all there
+            }
+            frame->setContentOffsetY(to, false);
+        }));
+    }
+
+  private:
+    static constexpr float MARGIN = 24;
+
+    aurore::ScrollingFrame* frame = nullptr;
+    float                   offset = 0;
+};
