@@ -68,7 +68,7 @@ Danach sendet Pulka es höchstens einmal am Tag und nach einer Änderung; nie vo
 
 ## An diese Konsole gesendete Spiele
 
-Von Ihrem Konto auf dem Server oder aus einer anderen App, die es darf, können Sie ein Spiel an diese Konsole senden, statt es hier zu suchen. **Hierher gesendete Spiele**, zu öffnen über die Glocke, die erste Liste auf *Start* oder *Verbindungen*, zeigt, was angekommen ist: jedes Spiel mit seinem Cover, wer es gesendet hat, seine Größe mit Updates und Zusatzinhalten und den freien Platz auf der SD-Karte.
+Von Ihrem Konto auf dem Server oder aus einer anderen App, die es darf, können Sie ein Spiel an diese Konsole senden, statt es hier zu suchen. **Hierher gesendete Spiele**, zu öffnen über die Glocke, die erste Liste auf *Start* oder *Verbindungen*, zeigt, was angekommen ist: jedes Spiel mit seinem Cover, wer es gesendet hat, seine Größe mit Updates und Zusatzinhalten und den freien Platz auf der SD-Karte. Es kann auch auf Atlas beginnen, auf der Seite eines Spiels: [Die Anleitung der Bridge](https://bridge.lantern.boreale.dev/de/send/?utm_source=github&utm_medium=docs) zeigt die Schritte, von Atlas bis zur Konsole.
 
 - **Herunterladen** fügt es den *Downloads* hinzu, wie jedes Spiel aus dem *Katalog*.
 - **Nein danke** lehnt es ab: Es verschwindet aus der Liste.

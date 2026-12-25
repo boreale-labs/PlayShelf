@@ -68,7 +68,7 @@ Ensuite, Pulka l'envoie une fois par jour au plus, et après un changement ; jam
 
 ## Jeux envoyés à cette console
 
-Depuis votre compte sur le serveur, ou depuis une autre application qui en a le droit, vous pouvez envoyer un jeu à cette console au lieu de le chercher ici. **Jeux envoyés ici**, qui s'ouvre depuis la cloche, la première liste de l'*Accueil* ou *Connexions*, montre ce qui est arrivé : chaque jeu avec sa jaquette, qui l'a envoyé, sa taille avec ses mises à jour et ses contenus additionnels, et la place qui reste sur la carte SD.
+Depuis votre compte sur le serveur, ou depuis une autre application qui en a le droit, vous pouvez envoyer un jeu à cette console au lieu de le chercher ici. **Jeux envoyés ici**, qui s'ouvre depuis la cloche, la première liste de l'*Accueil* ou *Connexions*, montre ce qui est arrivé : chaque jeu avec sa jaquette, qui l'a envoyé, sa taille avec ses mises à jour et ses contenus additionnels, et la place qui reste sur la carte SD. Cela peut aussi partir d'Atlas, depuis la page d'un jeu : [le guide du Bridge](https://bridge.lantern.boreale.dev/fr/send/?utm_source=github&utm_medium=docs) montre les étapes, d'Atlas à la console.
 
 - **Télécharger** l'ajoute aux *Téléchargements*, comme n'importe quel jeu du *Catalogue*.
 - **Non merci** le refuse : il quitte la liste.

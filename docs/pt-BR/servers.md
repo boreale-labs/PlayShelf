@@ -68,7 +68,7 @@ Depois, o Pulka envia isso uma vez por dia, no máximo, e após uma mudança; nu
 
 ## Jogos enviados para este console
 
-Pela sua conta no servidor, ou por outro app que tenha permissão, você pode enviar um jogo para este console em vez de procurá-lo aqui. **Jogos enviados para cá**, que abre pelo sino, pela primeira lista do *Início* ou em *Conexões*, mostra o que chegou: cada jogo com sua capa, quem enviou, o tamanho com atualizações e conteúdos adicionais, e o espaço que resta no cartão SD.
+Pela sua conta no servidor, ou por outro app que tenha permissão, você pode enviar um jogo para este console em vez de procurá-lo aqui. **Jogos enviados para cá**, que abre pelo sino, pela primeira lista do *Início* ou em *Conexões*, mostra o que chegou: cada jogo com sua capa, quem enviou, o tamanho com atualizações e conteúdos adicionais, e o espaço que resta no cartão SD. Também pode começar no Atlas, na página de um jogo: [o guia do Bridge](https://bridge.lantern.boreale.dev/pt-br/send/?utm_source=github&utm_medium=docs) mostra os passos, do Atlas ao console.
 
 - **Baixar** o adiciona aos *Downloads*, como qualquer jogo do *Catálogo*.
 - **Não, obrigado** o recusa: ele sai da lista.

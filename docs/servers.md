@@ -67,7 +67,7 @@ Then Pulka sends it once a day at most, and after a change; never by itself whil
 
 ## Games sent to this console
 
-From your account on the server, or from another app that is allowed to, you can send a game to this console instead of looking for it here. **Games sent here**, which opens from the bell, from the first list of *Home* or from *Connections*, shows what arrived: each game with its cover, who sent it, its size with its updates and add-ons, and the room left on the SD card.
+From your account on the server, or from another app that is allowed to, you can send a game to this console instead of looking for it here. **Games sent here**, which opens from the bell, from the first list of *Home* or from *Connections*, shows what arrived: each game with its cover, who sent it, its size with its updates and add-ons, and the room left on the SD card. It can start on Atlas too, from a game's page: [the Bridge's guide](https://bridge.lantern.boreale.dev/send/?utm_source=github&utm_medium=docs) goes through the steps, from Atlas to the console.
 
 - **Download** adds it to the *Downloads*, like any game of the *Catalogue*.
 - **No thanks** refuses it: it leaves the list.
