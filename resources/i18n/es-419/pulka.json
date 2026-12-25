@@ -13,6 +13,16 @@
         "homebrew": "Homebrew",
         "connections": "Conexiones"
     },
+    "sections": {
+        "notices": "Lo que hay que hacer o saber",
+        "home": "Juegos nuevos, ideas, lista de deseos",
+        "library": "Los juegos de la consola",
+        "catalogue": "Los juegos de tus servidores",
+        "connections": "Servidores, otras consolas, Home Assistant",
+        "preferences": "Apariencia, descargas, notificaciones",
+        "about": "Actualizaciones, ayuda, registros",
+        "look": "También el tamaño del texto y la densidad"
+    },
     "hints": {
         "refresh": "Actualizar",
         "exit_again": "Presiona B de nuevo para salir",

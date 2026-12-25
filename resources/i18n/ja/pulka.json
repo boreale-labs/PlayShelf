@@ -13,6 +13,16 @@
         "homebrew": "ホームブリュー",
         "connections": "接続"
     },
+    "sections": {
+        "notices": "やることと知っておきたいこと",
+        "home": "新しいゲーム、おすすめ、ほしいものリスト",
+        "library": "本体にあるゲーム",
+        "catalogue": "サーバーにあるゲーム",
+        "connections": "サーバー、ほかの本体、Home Assistant",
+        "preferences": "外観、ダウンロード、お知らせ",
+        "about": "更新、ヘルプ、ログ",
+        "look": "文字の大きさと表示密度も"
+    },
     "hints": {
         "refresh": "更新",
         "exit_again": "もう一度Bで終了",

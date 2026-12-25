@@ -959,7 +959,7 @@ if HORIZON:
     go_to("Library")             # hidden: its place leaves the top as Preferences closes
     key("Return")
     shot("13_sections_shown")
-    key("Escape", 2)
+    key("Escape", 3)             # Sections shown, Preferences, then the sheet, which stayed under them
     if not logged("the places changed: the main screen made again", 5):
         fail("the Library's place is still at the top once hidden in Preferences")
     time.sleep(1.5)
