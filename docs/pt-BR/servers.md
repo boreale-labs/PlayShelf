@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 3e9a82fab505 -->
+<!-- translated from docs/servers.md, sha256 232dc0a74524 -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você mesmo mantém, em um computador ou um NAS, e que fale [Lantern](https://lantern.boreale.dev): ele lê o catálogo do servidor e depois baixa os pacotes dele, cada um conferido com o tamanho e o SHA-256 que o servidor anunciou. Até 16 servidores podem ser guardados, cada um com o seu endereço.
@@ -81,6 +81,10 @@ O *Catálogo* lista os homebrews que um servidor oferece para o console (SPEC §
 ## Downloads
 
 Um pacote é instalado à medida que chega: o instalador pede ao servidor os intervalos de que precisa, cada um uma requisição assinada do cliente do SDK, então a instalação continua enquanto o pacote é baixado e não ocupa espaço além dele mesmo. O conteúdo é conferido pelo instalador à medida que o lê; o SHA-256 do arquivo inteiro só é conferido para um pacote baixado antecipadamente, que o cliente grava no cartão SD (um download interrompido retoma de onde parou, com o arquivo conferido de novo antes) e que é instalado a partir desse arquivo quando está inteiro.
+
+## Um servidor em manutenção
+
+Quem cuida de um servidor pode colocá-lo em manutenção por um tempo (SPEC § 4.4). Nada está quebrado então: o Pulka diz *Em manutenção*, até quando se o servidor informar um horário, e as palavras deixadas pelo operador. O *Catálogo* fica como foi lido da última vez. O que você pedir enquanto isso espera nos *Downloads* com os que estavam em andamento, e tudo continua sozinho, de onde parou, quando o servidor volta. Se outro dos seus servidores tiver o mesmo arquivo, o Pulka o pega de lá, e o que vem dos outros servidores não espera. Uma manutenção prevista é anunciada no menu do servidor e nas notificações, com um lembrete quinze minutos antes. **Tentar de novo** pergunta ao servidor na hora.
 
 ## Certificados
 

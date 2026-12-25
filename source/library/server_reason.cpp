@@ -24,8 +24,6 @@ std::string_view category_of(std::string_view why)
 }
 }   // namespace
 
-bool in_maintenance(const std::string& why) { return why.starts_with("maintenance:"); }
-
 std::string reason_key(const std::string& why)
 {
     if (why == "not paired") return "pulka/pairing/not_paired";

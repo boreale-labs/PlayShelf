@@ -23,6 +23,7 @@
 #include "activity/charts_activity.hpp"
 #include "activity/tabs.hpp"
 #include "lantern_kit/servers.hpp"
+#include "library/server_reason.hpp"
 #include "tab/filter_sheet.hpp"
 #include "tab/server_menu.hpp"
 #include "tab/shelf_choice.hpp"
@@ -333,7 +334,8 @@ void CatalogueTab::load(bool again)
     const std::string asked = s->id;
     library_flow::load(*s, ui::guarded(this->alive, [this, asked](const std::shared_ptr<const library_flow::Loaded>& l, const std::string& why) {
         this->waiting = false;
-        if (!l) klog::warn("catalogue", "catalogue not loaded: {}", why.empty() ? "not trusted" : why);
+        if (!l && library::in_maintenance(why)) klog::info("catalogue", "catalogue not loaded: its server is in maintenance");
+        else if (!l) klog::warn("catalogue", "catalogue not loaded: {}", why.empty() ? "not trusted" : why);
         else klog::debug("catalogue", "catalogue loaded: {} title(s)", l->titles.size());
         // Another server shown meanwhile: its catalogue read now (this one's
         // stays for when it comes back).

@@ -1,4 +1,4 @@
-<!-- translated from docs/downloads.md, sha256 fd654b459ce0 -->
+<!-- translated from docs/downloads.md, sha256 5efd62b29916 -->
 # Téléchargements
 
 La fiche d'un jeu dans le *Catalogue* ajoute ses paquets aux **Téléchargements** : son jeu de base, ses mises à jour et ses contenus additionnels, chacun étant un paquet. Ils sont installés l'un après l'autre. Chaque paquet est installé à mesure qu'il arrive, lu sur le serveur par plages signées (les requêtes `Range` du client Lantern) : rien n'est écrit d'abord sur la carte SD, il ne prend donc pas de place en plus de son installation. Un paquet récupéré à l'avance (voir plus bas) est lu depuis son fichier sur la carte SD, que le client a vérifié d'après la taille et le SHA-256 du serveur à mesure qu'il s'écrivait, et qui est supprimé une fois le paquet installé.
@@ -56,6 +56,8 @@ Une connexion perdue ou un serveur qui ne peut pas répondre pour le moment : Pu
 | clé du serveur non reconnue | Le serveur montre une autre clé : oubliez l'ancienne dans son profil, puis approuvez-le à nouveau. Voir [Certificats](servers.md#certificats). |
 | espace libre insuffisant | Libérez de la place sur la carte SD, puis **Réessayer**. |
 | paquet endommagé | Un contenu du paquet n'est pas ce qu'il devrait être : le fichier sur le serveur est peut-être endommagé. |
+
+Un serveur en maintenance n'est pas un échec : ses téléchargements attendent, disent jusqu'à quand, et reprennent d'eux-mêmes. Voir [Un serveur en maintenance](servers.md#un-serveur-en-maintenance).
 
 Un contenu qui n'est pas signé par Nintendo arrête son paquet : il a peut-être été modifié ou endommagé. **Installer quand même** continue, à vos risques.
 

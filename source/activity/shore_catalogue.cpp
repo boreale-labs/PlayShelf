@@ -131,9 +131,10 @@ void ShoreCatalogue::read_servers()
     library_flow::load(*next, ui::guarded(this->alive, [this, id, joined = !running.empty() && running != id](const Loaded& l, const std::string& reason) {
         this->asked = false;
         if (!l && !joined) {
-            klog::warn("catalogue", "catalogue not loaded: {}", reason.empty() ? "not trusted" : reason);
+            if (library::in_maintenance(reason)) klog::info("catalogue", "catalogue not loaded: its server is in maintenance");
+            else klog::warn("catalogue", "catalogue not loaded: {}", reason.empty() ? "not trusted" : reason);
             this->why[id] = { reason.empty() ? "pulka/library/not_trusted"_i18n : library_flow::reason_text(reason), library::reason_key(reason) == library::NO_ANSWER,
-                                reason.starts_with("maintenance:") };
+                                library::in_maintenance(reason) };
         }
         insights::refresh();
         this->refresh();

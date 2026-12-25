@@ -7,6 +7,7 @@
 
 #include "lantern_kit/session.hpp"
 #include "library/catalog.hpp"
+#include "library/server_reason.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
@@ -114,8 +115,10 @@ std::string fetch_homebrew(lantern::Client& client, const std::string& platform,
         query.cursor = cursor;
         const auto r = client.homebrew(query);
         if (!r) {
-            klog::warn("homebrew", "fetch: page {} failed: {}", page, describe(r.error()));
-            return describe(r.error());
+            const std::string why = describe(r.error());
+            if (library::in_maintenance(why)) klog::info("homebrew", "fetch: the server is in maintenance");
+            else klog::warn("homebrew", "fetch: page {} failed: {}", page, why);
+            return why;
         }
         if (!*r) {
             klog::warn("homebrew", "fetch: the server lists its homebrew in a newer version");
