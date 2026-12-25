@@ -251,8 +251,8 @@ jobs:
   desktop:
     needs: meta
     runs-on: ubuntu-26.04
-    # Without a compiler cache (a submodule moved) the build takes 16 minutes, the smoke scenarios 13.
-    timeout-minutes: 45
+    # Without a compiler cache (a submodule moved) the build takes 17 to 24 minutes, the smoke scenarios 24.
+    timeout-minutes: 70
     permissions:
       contents: read
       # The pull request's description, for its Screens: line.
