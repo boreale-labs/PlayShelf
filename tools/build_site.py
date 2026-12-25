@@ -60,7 +60,7 @@ import site_shots  # noqa: E402
 REPO_URL = "https://github.com/boreale-labs/Pulka"
 BRIDGE_URL = "https://bridge.lantern.boreale.dev/"
 # The site, by its entry in boreale-site's sites.json; its address (SITE_URL,
-# https://shelf.boreale.dev/ by default) for the links that must be absolute
+# https://pulka.boreale.dev/ by default) for the links that must be absolute
 # (the canonical page, the other languages, the preview image, the sitemap,
 # llms.txt).
 SITE = boreale.Site("pulka", os.environ.get("SITE_URL"))
@@ -75,7 +75,7 @@ SCREENSHOT_DIR = os.environ.get("SITE_SCREENSHOTS", "")
 SIMULATOR_DIR = os.environ.get("SITE_SIMULATOR", "")
 # The documentation's "Try it in the simulator" links (main's simulator, as
 # GitHub shows them): the site's own simulator on the site, in its language.
-SIMULATOR_URL = "https://shelf.boreale.dev/simulator/"
+SIMULATOR_URL = "https://pulka.boreale.dev/simulator/"
 # The console's languages (boreale-site's): the site is built in those
 # site/i18n/ has a catalog for (main()).
 LANGUAGES = list(boreale.LANGUAGES)

@@ -13,11 +13,11 @@ against the SHA-256 the server announced. What a server offers is in
 ## Where it stands
 
 Pulka is **coming soon**: there is no release to install yet. The same
-three steps are on the [website](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme)
+three steps are on the [website](https://pulka.boreale.dev/?utm_source=github&utm_medium=readme)
 (keep them in step with `ROADMAP` in `tools/build_site.py`).
 
 - **Done**: the catalogue, the downloads and the copies of your saves, working in the
-  [web simulator](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme).
+  [web simulator](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=readme).
 - **In progress**: checking them on a real console.
 - **Next**: a first release you can install.
 
