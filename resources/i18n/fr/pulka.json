@@ -579,7 +579,8 @@
             "corrupt": "paquet endommagé",
             "server_gone": "serveur supprimé",
             "queued": "trop de téléchargements à la fois",
-            "maintenance": "serveur en maintenance"
+            "maintenance": "serveur en maintenance",
+            "away": "indisponible sans son serveur"
         },
         "help": {
             "network": "La connexion au serveur a été perdue. Pulka réessaie de lui-même trois fois, là où il s'était arrêté.",
@@ -591,7 +592,8 @@
             "corrupt": "Un contenu du paquet n'est pas ce qu'il devrait être : le fichier sur le serveur est peut-être endommagé.",
             "server_gone": "Le serveur de bibliothèque de ce téléchargement a été supprimé de Pulka : retirez le téléchargement, ou ajoutez le serveur de nouveau.",
             "queued": "Le serveur a trop de téléchargements à la fois. Celui-ci démarre tout seul quand son tour vient, là où il s'était arrêté.",
-            "maintenance": "Le serveur est en maintenance. Le téléchargement reprendra ensuite de lui-même, là où il s'était arrêté."
+            "maintenance": "Le serveur est en maintenance. Le téléchargement reprendra ensuite de lui-même, là où il s'était arrêté.",
+            "away": "Le serveur ne répond pas et aucun de ses miroirs ne donne ce fichier. Pulka réessaie de lui-même trois fois, là où il s'était arrêté."
         },
         "saves_before_update": "Copier les sauvegardes avant une mise à jour",
         "sd_launcher": "J'ai un launcher pour les paquets NUP",
@@ -615,7 +617,9 @@
             "refused": "{0} ne donne plus ce fichier : la suite vient de {1}.",
             "wrong": "Ce que {0} a envoyé ne correspond pas au jeu : {1} le remplace.",
             "served": "Reçu de : {}",
-            "mirrors": "{0} ({1}, dont {2} par ses miroirs)"
+            "mirrors": "{0} ({1}, dont {2} par ses miroirs)",
+            "without": "{} ne répond plus : la suite vient de ses miroirs.",
+            "without_line": "La suite vient des miroirs de {}"
         }
     },
     "titledb": {
@@ -1334,6 +1338,10 @@
         "bivouac": {
             "what": "L'index de homebrews du projet Boréale. Il ouvre chaque fichier, dit ce qu'il y a trouvé, les risques connus et un niveau de qualité.",
             "limits": "Les fichiers sont lus, pas essayés sur une console, et viennent de leurs auteurs. Bivouac peut être désactivé, pas supprimé."
+        },
+        "without_server": {
+            "what": "Un miroir est une copie des fichiers de votre serveur, gardée ailleurs. Quand le serveur ne répond plus, Pulka montre ses jeux tels qu'ils étaient et les prend chez ses miroirs, puis revient au serveur dès qu'il répond.",
+            "limits": "Seulement avec un serveur qui le permet, et jusqu'à la date qu'il a donnée. Un serveur en maintenance n'est pas contourné. Tout ce qui arrive est vérifié."
         }
     },
     "camp": {
@@ -1535,5 +1543,16 @@
         "page_docs": "Lire son mode d'emploi",
         "code": "Code source",
         "risks_first": "Les risques d'abord"
+    },
+    "without": {
+        "title": "Quand un serveur ne répond pas",
+        "toggle": "Continuer avec ses miroirs",
+        "until": "Jusqu'au {0} · miroirs : {1}",
+        "not_offered": "Pas proposé",
+        "over": "Date dépassée",
+        "offered": "{0} permet à cette console de continuer sans lui jusqu'au {1}.\n\nChaque fois qu'il répond, cette date recule d'elle-même.",
+        "not_offered_info": "{0} ne le propose pas, ou cette console n'a pas lu son catalogue récemment.\n\nSon administrateur l'active et lui donne des miroirs.",
+        "short": "Ne répond pas, depuis ses miroirs",
+        "shown": "Ce serveur ne répond pas. Voici ses jeux tels qu'ils étaient : ses miroirs les donnent jusqu'au {}."
     }
 }

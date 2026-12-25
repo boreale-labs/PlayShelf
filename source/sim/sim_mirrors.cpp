@@ -2,6 +2,9 @@
 #include "sim/sim_mirrors.hpp"
 
 #include <array>
+#include <atomic>
+#include <chrono>
+#include <ctime>
 #include <fstream>
 #include <iterator>
 #include <map>
@@ -27,6 +30,22 @@ struct Package
 };
 std::mutex                     s_lock;
 std::map<std::string, Package> s_packages;   // by their SHA-256
+
+constexpr int           AWAY_AFTER_S = 5, BACK_S = 45;   // the rest of what is asked with the catalogue comes first
+constexpr std::uint32_t PERMIT_S = 3 * 24 * 3600;
+std::atomic<long long>  s_read{ 0 };                       // when the catalogue was, by the steady clock
+
+long long now_s() { return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+
+// Every package's, in order.
+std::vector<lantern::Digest> files()
+{
+    const std::lock_guard        hold(s_lock);
+    std::vector<lantern::Digest> out;
+    for (const auto& [sha256, package] : s_packages)
+        if (const auto digest = lantern::digest_from_hex(sha256); digest && !package.file.empty()) out.push_back(*digest);
+    return out;
+}
 
 std::string mode()
 {
@@ -103,5 +122,66 @@ bool asked(const std::string& url)
 }
 
 bool wrong(const std::string& url) { return mode() == "wrong" && url.starts_with(HOSTS[0]); }
+
+bool away()
+{
+    const char*            value = sim_env("PULKA_SIM_AWAY");
+    const std::string_view how = value ? value : "";
+    if (how == "start") return true;
+    if ((how != "now" && how != "brief") || !s_read) return false;
+    const long long since = now_s() - s_read;
+    return since >= AWAY_AFTER_S && (how == "now" || since < AWAY_AFTER_S + BACK_S);
+}
+
+void read()
+{
+    long long none = 0;
+    s_read.compare_exchange_strong(none, now_s());
+}
+
+std::string handshake(const std::string& text)
+{
+    auto doc = nlohmann::json::parse(text, nullptr, false);
+    if (!there() || !doc.is_object()) return text;
+    doc["features"]["offline"] = 1;
+    doc["offline"] = { { "lifetime", PERMIT_S }, { "peers", false } };
+    return doc.dump();
+}
+
+std::string offline(const std::string& path, const lantern::Ed25519Seed& seed, const char* uid)
+{
+    const auto all = files();
+    if (!there() || all.empty()) return "";
+    const auto        root = lantern::files_root(all);
+    const std::string named = std::string(lantern::to_hex(root).data(), 64);
+    if (path == "/files/" + named) {
+        nlohmann::json list = nlohmann::json::array();
+        for (const auto& digest : all) list.push_back(std::string(lantern::to_hex(digest).data(), 64));
+        return nlohmann::json{ { "schema", 1 }, { "root", named }, { "files", std::move(list) } }.dump();
+    }
+    if (!path.empty()) return "";
+    constexpr std::string_view ACCOUNT = "demo-account";
+    lantern::PermitClaims      claims;
+    ACCOUNT.copy(claims.account_text.data(), ACCOUNT.size());
+    claims.account_size = (std::uint8_t)ACCOUNT.size();
+    claims.count        = (std::uint32_t)all.size();
+    claims.iat          = (std::int64_t)std::time(nullptr);
+    claims.exp          = claims.iat + PERMIT_S;
+    claims.key          = lantern::DeviceKey::from_seed(console_key()).public_key();
+    claims.root         = root;
+    const auto permit = lantern::sign_permit(seed, uid, claims);
+    if (!permit) return "";
+    nlohmann::json out{ { "schema", 1 }, { "permit", std::string(permit->data(), permit->size()) },
+                        { "files", { { "url", "/api/lantern/v1/offline/files/" + named } } } };
+    for (const std::string_view host : HOSTS) out["mirrors"].push_back({ { "url", std::string(host) + "lantern" } });
+    return out.dump();
+}
+
+lantern::KeySeed console_key()
+{
+    lantern::KeySeed seed{};
+    seed.fill(0x5a);
+    return seed;
+}
 
 }   // namespace sim_lantern::mirrors

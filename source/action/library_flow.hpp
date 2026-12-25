@@ -34,7 +34,9 @@ struct Loaded
     lantern_kit::Server              server;   // as it was fetched with
     lantern_app::Fetched         fetch;
     std::vector<library::Title>  titles;
-    bool                         kept = false;   // as last read, from the SD card: the server is in maintenance
+    bool                         kept = false;   // as last read, from the SD card: the server is in maintenance, or `away`
+    bool                         away = false;   // it does not answer: its mirrors may give these by the permit kept (without_server)
+    std::string                  away_why;       // why it could not be read then, as `done` of load() is told
     // together()'s, of several servers: these, and for each item which one has it, for each title the first that does.
     // `server` and the rest of `fetch` are nobody's then: what is asked of a server goes through these.
     // apart()'s: the same, each title being of `first` alone.
@@ -44,7 +46,12 @@ struct Loaded
     bool                                       apart = false;
 };
 
-// `server`'s catalogue is the kept one and its maintenance is over: to be read again.
+// The permit by which the server's games can be had while it does not answer: the setting on, good for now, with a mirror that
+// takes it. As known already, null before its catalogue or a download read it.
+std::shared_ptr<const lantern::KeptPermit> without_server(const lantern_kit::Server& server);
+// Whether it opens the job's file.
+bool without_server(const download::Job& job);
+// `server`'s catalogue is the kept one, and its maintenance is over or it did not answer: to be read again.
 bool stale(const lantern_kit::Server& server);
 // The catalogue last fetched for `server_id` in this run; nullptr when none.
 std::shared_ptr<const Loaded> loaded(const std::string& server_id);

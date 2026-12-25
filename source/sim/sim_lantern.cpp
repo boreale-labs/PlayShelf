@@ -149,7 +149,7 @@ std::string sign_in_mode()
 }
 
 // What stands for the demo's public key, and the one it had before.
-constexpr std::string_view DEMO_KEY = "the demo server's key", SECOND_KEY = "the second server's key";
+constexpr std::string_view DEMO_KEY = "the demo server's key", SECOND_KEY = "the second server's key", MIRROR_KEY = "the mirrors' key";
 constexpr const char*      TOKEN = "demo-token";
 constexpr const char*      CLOSED_TOKEN = "demo-closed-token";
 constexpr const char*      EARLY_TOKEN = "demo-early-token";   // from before the account was asked for
@@ -186,6 +186,7 @@ SignIn& signing()
         if (signed_in_at_start()) {
             lantern::Credentials c;
             c.token = sign_in_mode().empty() ? (backups_mode() == "old" ? OLD_TOKEN : pickups::old() ? UNSENT_TOKEN : wishes::old() ? UNWISHED_TOKEN : TOKEN) : sign_in_mode() == "early" ? EARLY_TOKEN : CLOSED_TOKEN;
+            if (mirrors::there()) c.key = mirrors::console_key();   // a permit is for a console with one
             s.kept = std::move(c);
         }
     }
@@ -569,7 +570,7 @@ class DemoTransport final : public lantern::Transport
         if (!peer_mode().empty() && url.contains(std::string("://") + PEER_HOST + ":")) return peer(r, h, url);
         if (mirrors::asked(url)) return mirror(r, h, url);
         if (second::there() && url.starts_with(sim_demo::SECOND_ORIGIN) && !sim_demo::dir().empty()) return second_server(r, h, url);
-        if (!url.starts_with(origin) || sim_demo::dir().empty() || telemetry::down() || second::first_gone())
+        if (!url.starts_with(origin) || sim_demo::dir().empty() || telemetry::down() || second::first_gone() || mirrors::away())
             return lantern::fail(lantern::Category::transport, "simulated: no connection");
         if (!trust_.accept({ reinterpret_cast<const std::uint8_t*>(DEMO_KEY.data()), DEMO_KEY.size() }, true))
             return lantern::fail(lantern::Category::refused, "simulated: the server's key is not the one pinned");
@@ -659,7 +660,7 @@ class DemoTransport final : public lantern::Transport
         }
         if (path == "/.well-known/lantern") {
             if (!read_file(dir + "/lantern/handshake.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
-            if (!peer_mode().empty() || mirrors::there()) body = handshake_with_peers(body);
+            if (!peer_mode().empty() || mirrors::there()) body = mirrors::handshake(handshake_with_peers(body));
             body = handshake_welcoming(body);
             body = early ? handshake_without_account(body) : handshake_with_backups(body, may_back_up);
             body = pickups::handshake(body, !early && !unsent);
@@ -677,6 +678,10 @@ class DemoTransport final : public lantern::Transport
             if (body.empty()) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             return answer(h, 200, body, "application/json");
         }
+        if (constexpr std::string_view offline = "/api/lantern/v1/offline"; path.starts_with(offline)) {
+            body = mirrors::offline(path.substr(offline.size()), GRANT_SEED, DEMO_UID);
+            return body.empty() ? answer(h, 404, "{\"status\": 404}", "application/problem+json") : answer(h, 200, body, "application/json");
+        }
         // To an access of an account only (L-5.10-55).
         if (path == "/api/lantern/v1/sections" && telemetry::ranks() && header_of(r, "Authorization").contains(' '))
             return answer(h, 200, telemetry::sections(), "application/json");
@@ -686,6 +691,7 @@ class DemoTransport final : public lantern::Transport
             body = mirrors::apps(body, dir);
             if (second::first_slow()) std::this_thread::sleep_for(std::chrono::seconds(second::SLOW_S));
             maintenance::read(maintenance::Which::First);
+            mirrors::read();
             return answer(h, 200, body, "application/json");
         }
         if (path == "/api/lantern/v1/homebrew") {
@@ -808,11 +814,15 @@ class DemoTransport final : public lantern::Transport
         return file(r, h, path);
     }
 
-    // § 19.7: a mirror of the first server, which knows of nothing but the grant.
+    // § 19.7: a mirror of the first server, which knows of nothing but the grant, or the permit while that one is away (§ 27.4).
     static lantern::Result<void> mirror(const lantern::Request& r, lantern::ResponseHandler& h, const std::string& url)
     {
-        const std::string path = mirrors::file(url.substr(url.rfind('/') + 1));
-        if (path.empty() || header_of(r, "Lantern-Grant").empty() || !header_of(r, "Authorization").empty())
+        if (r.witness && !r.witness->accept({ reinterpret_cast<const std::uint8_t*>(MIRROR_KEY.data()), MIRROR_KEY.size() }))
+            return lantern::fail(lantern::Category::refused, "simulated: the mirror shows another key");
+        const std::string sha256 = url.substr(url.rfind('/') + 1), path = mirrors::file(sha256);
+        const bool        permit = !header_of(r, "Lantern-Permit").empty() && !header_of(r, "Signature").empty();
+        if (permit && url.contains("/v1/chunks/")) return answer(h, 200, mirrors::list("/chunks/" + sha256), "application/json");
+        if (path.empty() || (!permit && header_of(r, "Lantern-Grant").empty()) || !header_of(r, "Authorization").empty())
             return answer(h, 403, "{\"status\": 403}", "application/problem+json");
         return file(r, h, path, false, mirrors::wrong(url));
     }

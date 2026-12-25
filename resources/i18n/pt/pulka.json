@@ -579,7 +579,8 @@
             "corrupt": "pacote danificado",
             "server_gone": "servidor removido",
             "queued": "demasiadas transferências ao mesmo tempo",
-            "maintenance": "servidor em manutenção"
+            "maintenance": "servidor em manutenção",
+            "away": "indisponível sem o seu servidor"
         },
         "help": {
             "network": "A ligação ao servidor perdeu-se. O Pulka tenta de novo sozinho três vezes, a partir de onde parou.",
@@ -591,7 +592,8 @@
             "corrupt": "Um conteúdo do pacote não é o que devia ser: o ficheiro no servidor pode estar danificado.",
             "server_gone": "O servidor de biblioteca desta transferência foi removido do Pulka: remova a transferência ou adicione o servidor de novo.",
             "queued": "O servidor tem demasiadas transferências ao mesmo tempo. Esta começa sozinha quando chegar a sua vez, de onde parou.",
-            "maintenance": "O servidor está em manutenção. A transferência continuará depois sozinha, a partir de onde parou."
+            "maintenance": "O servidor está em manutenção. A transferência continuará depois sozinha, a partir de onde parou.",
+            "away": "O servidor não responde e nenhum dos seus espelhos dá este ficheiro. O Pulka tenta de novo sozinho três vezes, a partir de onde parou."
         },
         "saves_before_update": "Copiar os saves antes de uma atualização",
         "sd_launcher": "Tenho um launcher para pacotes NUP",
@@ -615,7 +617,9 @@
             "refused": "{0} já não dá este ficheiro: o resto vem de {1}.",
             "wrong": "O que {0} enviou não corresponde ao jogo: agora vem de {1}.",
             "served": "Recebido de: {}",
-            "mirrors": "{0} ({1}, dos quais {2} pelos seus espelhos)"
+            "mirrors": "{0} ({1}, dos quais {2} pelos seus espelhos)",
+            "without": "{} deixou de responder: o resto vem dos seus espelhos.",
+            "without_line": "O resto vem dos espelhos de {}"
         }
     },
     "titledb": {
@@ -1334,6 +1338,10 @@
         "bivouac": {
             "what": "O índice de homebrew do projeto Boréale. Abre cada ficheiro e diz o que encontrou, os riscos conhecidos e um nível de qualidade.",
             "limits": "Os ficheiros são lidos, não testados numa consola, e vêm dos autores. O Bivouac pode ser desativado, não removido."
+        },
+        "without_server": {
+            "what": "Um espelho é uma cópia dos ficheiros do seu servidor guardada noutro local. Quando o servidor deixa de responder, o Pulka mostra os jogos tal como estavam, vai buscá-los aos espelhos e volta ao servidor assim que este responde.",
+            "limits": "Só com um servidor que o permita, e até à data que ele deu. Um servidor em manutenção não é contornado. Tudo o que chega é verificado."
         }
     },
     "camp": {
@@ -1535,5 +1543,16 @@
         "page_docs": "Ler o manual",
         "code": "Código-fonte",
         "risks_first": "Primeiro, os riscos"
+    },
+    "without": {
+        "title": "Quando um servidor não responde",
+        "toggle": "Continuar com os seus espelhos",
+        "until": "Até {0} · espelhos: {1}",
+        "not_offered": "Não disponibilizado",
+        "over": "Data ultrapassada",
+        "offered": "{0} permite que esta consola continue sem ele até {1}.\n\nSempre que responde, essa data avança sozinha.",
+        "not_offered_info": "{0} não o disponibiliza, ou esta consola não leu o seu catálogo recentemente.\n\nO administrador ativa-o e acrescenta-lhe espelhos.",
+        "short": "Não responde, pelos seus espelhos",
+        "shown": "Este servidor não responde. Aqui estão os seus jogos tal como estavam: os seus espelhos dão-nos até {}."
     }
 }

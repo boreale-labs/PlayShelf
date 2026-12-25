@@ -579,7 +579,8 @@
             "corrupt": "pacchetto danneggiato",
             "server_gone": "server rimosso",
             "queued": "troppi download insieme",
-            "maintenance": "server in manutenzione"
+            "maintenance": "server in manutenzione",
+            "away": "non disponibile senza il suo server"
         },
         "help": {
             "network": "La connessione al server si è interrotta. Pulka riprova da solo tre volte, da dove si era fermato.",
@@ -591,7 +592,8 @@
             "corrupt": "Un contenuto del pacchetto non è come dovrebbe: il file sul server potrebbe essere danneggiato.",
             "server_gone": "Il server della libreria di questo download è stato rimosso da Pulka: rimuovi il download, o aggiungi di nuovo il server.",
             "queued": "Il server ha troppi download insieme. Questo parte da solo quando arriva il suo turno, da dove si era fermato.",
-            "maintenance": "Il server è in manutenzione. Il download riprenderà poi da solo, da dove si era fermato."
+            "maintenance": "Il server è in manutenzione. Il download riprenderà poi da solo, da dove si era fermato.",
+            "away": "Il server non risponde e nessuno dei suoi mirror dà questo file. Pulka riprova da solo tre volte, da dove si era fermato."
         },
         "saves_before_update": "Copia i salvataggi prima di un aggiornamento",
         "sd_launcher": "Ho un launcher per i pacchetti NUP",
@@ -615,7 +617,9 @@
             "refused": "{0} non fornisce più questo file: il resto arriva da {1}.",
             "wrong": "Ciò che {0} ha inviato non corrisponde al gioco: ora arriva da {1}.",
             "served": "Ricevuto da: {}",
-            "mirrors": "{0} ({1}, di cui {2} dai suoi mirror)"
+            "mirrors": "{0} ({1}, di cui {2} dai suoi mirror)",
+            "without": "{} non risponde più: il resto arriva dai suoi mirror.",
+            "without_line": "Il resto arriva dai mirror di {}"
         }
     },
     "titledb": {
@@ -1334,6 +1338,10 @@
         "bivouac": {
             "what": "L'indice di homebrew del progetto Boréale. Apre ogni file e dice che cosa ha trovato, i rischi noti e un livello di qualità.",
             "limits": "I file vengono letti, non provati su una console, e arrivano dai loro autori. Bivouac si può disattivare, non rimuovere."
+        },
+        "without_server": {
+            "what": "Un mirror è una copia dei file del tuo server conservata altrove. Quando il server non risponde più, Pulka mostra i suoi giochi com'erano, li prende dai mirror e torna al server appena risponde.",
+            "limits": "Solo con un server che lo permette e fino alla data che ha indicato. Un server in manutenzione non viene aggirato. Tutto ciò che arriva viene controllato."
         }
     },
     "camp": {
@@ -1535,5 +1543,16 @@
         "page_docs": "Leggi il manuale",
         "code": "Codice sorgente",
         "risks_first": "Prima i rischi"
+    },
+    "without": {
+        "title": "Quando un server non risponde",
+        "toggle": "Continuare con i suoi mirror",
+        "until": "Fino al {0} · mirror: {1}",
+        "not_offered": "Non offerto",
+        "over": "Data superata",
+        "offered": "{0} permette a questa console di continuare senza di lui fino al {1}.\n\nOgni volta che risponde, questa data si sposta da sola in avanti.",
+        "not_offered_info": "{0} non lo offre, oppure questa console non ha letto di recente il suo catalogo.\n\nIl suo amministratore lo attiva e gli aggiunge dei mirror.",
+        "short": "Non risponde, dai suoi mirror",
+        "shown": "Questo server non risponde. Ecco i suoi giochi com'erano: i suoi mirror li danno fino al {}."
     }
 }

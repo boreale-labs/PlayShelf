@@ -10,7 +10,7 @@ namespace download
 namespace
 {
 // It may answer again by itself.
-bool passes(Cause c) { return c == Cause::Network || c == Cause::Server || c == Cause::Maintenance || c == Cause::Queued; }
+bool passes(Cause c) { return no_answer(c) || c == Cause::Maintenance || c == Cause::Queued; }
 }   // namespace
 
 void Roster::failed(const std::string& server_id, const std::string& why, double now, bool wrong)
@@ -85,6 +85,7 @@ bool other_package_now(Cause c, int attempts)
     case Cause::Certificate:
     case Cause::Maintenance:
     case Cause::Corrupt: return true;
+    case Cause::Away:
     case Cause::Network:
     case Cause::Server: return attempts > 0;
     default: return false;

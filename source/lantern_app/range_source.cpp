@@ -18,6 +18,7 @@ namespace
 constexpr int                       TRIES = 4;            // of a request that brings nothing
 constexpr int                       TRIES_ELSEWHERE = 2;  // ... when somebody else has the file
 constexpr int                       GROW_AFTER_MOST = 128;
+constexpr int                       AWAY_CONNECTIONS = 2;
 // Left to the install itself: the window of a compressed content (128 MiB at
 // most, zstd's own limit), and 64 MiB for the screens and a fetch ahead.
 constexpr uint64_t                  INSTALL_NEEDS = 192ull << 20;
@@ -95,9 +96,8 @@ class TapHandler final : public lantern::ResponseHandler
 };
 
 // What an index says of each chunk's length, 0 when it does not fit what is done here.
-uint64_t chunk_size_of(const lantern::FileSources* file, uint64_t size)
+uint64_t chunk_size_of(const lantern::ChunkIndex* index, uint64_t size)
 {
-    const lantern::ChunkIndex* index = file ? file->index() : nullptr;
     if (!index || index->chunker != lantern::Chunker::fixed || index->size != size) return 0;
     return index->chunker_size;
 }
@@ -192,10 +192,11 @@ void RangeTap::watch(std::function<bool(size_t)> arrived, const std::atomic<bool
 }
 
 RangeSource::RangeSource(std::unique_ptr<RangeLink> first, PackageRequest r, Options o)
-    : request(std::move(r)), options(std::move(o)), chunk_size(chunk_size_of(options.file.get(), request.size))
+    : request(std::move(r)), options(std::move(o)), chunk_size(chunk_size_of(this->index(), request.size))
 {
     if (chunk_size)
-        klog::info("install", "range source: chunks of {} KiB, each checked before it is given, {} mirror(s)", chunk_size >> 10, options.file->left());
+        klog::info("install", "range source: chunks of {} KiB, each checked before it is given, {} mirror(s){}", chunk_size >> 10,
+                   options.away ? options.away->file.left() : options.file->left(), options.away ? ", the server is away" : "");
     else if (options.file) klog::debug("install", "range source: no index that is of use, read as it comes");
     idle.push_back(first.get());
     links.push_back(std::move(first));
@@ -363,11 +364,22 @@ void RangeSource::hold(bool on)
     if (options.held) options.held(on);
 }
 
+const lantern::ChunkIndex* RangeSource::index() const
+{
+    return options.away ? options.away->file.index() : options.file ? options.file->index() : nullptr;
+}
+
+// Whether what is asked next goes to a mirror first.
+bool RangeSource::by_mirrors() const
+{
+    return chunk_size && (options.away || options.file->left() > 0);
+}
+
 // Whether a whole chunk is what the index says.
 bool RangeSource::right(uint64_t offset, std::span<const uint8_t> chunk)
 {
     const Moment from = Clock::now();
-    const auto&  listed = options.file->index()->chunks[(size_t)(offset / chunk_size)];
+    const auto&  listed = this->index()->chunks[(size_t)(offset / chunk_size)];
     const bool   same = listed.length == chunk.size() && lantern::same_digest(lantern::Sha256::of(std::as_bytes(chunk)), listed.sha256);
     const std::lock_guard<std::mutex> g(lock);
     counts.checked += chunk.size();
@@ -465,10 +477,14 @@ install::Done RangeSource::ask(uint64_t piece, uint64_t offset, std::span<uint8_
         return true;
     };
     for (;;) {
+        if (back) {
+            klog::info("install", "range read stops at {}: the server answers again", offset + at);
+            return install::fail(SERVER_BACK);
+        }
         const Lease lease = take(offset + at, stop);
         if (!lease.link) return install::fail("cancelled");
         // A mirror has its chunks from their start: what came of one is left.
-        const bool mirrors = chunk_size && options.file->left() > 0;
+        const bool mirrors = this->by_mirrors();
         if (mirrors) at = good;
         const size_t from = at;
         {
@@ -494,10 +510,12 @@ install::Done RangeSource::ask(uint64_t piece, uint64_t offset, std::span<uint8_
         std::optional<lantern::Error> error;
         if (mirrors) {
             ChunkSink  sink(out, good, told, refused);
-            const auto got = lease.link->client->read_chunks(*options.file, (size_t)((offset + from) / chunk_size),
-                                                             (size_t)((out.size() - from + chunk_size - 1) / chunk_size), sink,
-                                                             watch ? watch->ended() : nullptr);
+            const auto first = (size_t)((offset + from) / chunk_size), count = (size_t)((out.size() - from + chunk_size - 1) / chunk_size);
+            const auto* ended = watch ? watch->ended() : nullptr;
+            const auto got = options.away ? lease.link->client->read_chunks(options.away->file, first, count, sink, ended)
+                                          : lease.link->client->read_chunks(*options.file, first, count, sink, ended);
             if (!got) error = got.error();
+            if (options.away && !options.away->file.away()) back = true;
             at = good;
             wrong = error && error->category() == lantern::Category::integrity;
         }
@@ -531,6 +549,12 @@ install::Done RangeSource::ask(uint64_t piece, uint64_t offset, std::span<uint8_
             return install::fail(IN_LINE);
         }
         const std::string why = reason(*error);
+        // A mirror's refusal says nothing of this console's access: the server's alone does
+        if (error->status() && options.refused && (!options.away || back)) options.refused(*error);
+        if (back) {
+            klog::info("install", "range read stops at {}: the server answers again: {}", offset + at, why);
+            return install::fail(SERVER_BACK);
+        }
         if (at > from) {   // it goes on: counted from here
             tries = 0;
             pause = options.pause;
@@ -547,11 +571,11 @@ install::Done RangeSource::ask(uint64_t piece, uint64_t offset, std::span<uint8_
         // Asked to come back later: not one of the tries, as long as it is not too long in all.
         const std::chrono::seconds asked_for(error->retry_after());
         const bool                 waits = asked_for.count() > 0 && passing(*error);
-        const bool                 other = options.other && options.other();
+        const bool                 other = options.away || (options.other && options.other());
         if (!passing(*error) || (waits ? (later += asked_for) > (other ? LONG_WAIT : options.longest_wait) : ++tries >= (other ? TRIES_ELSEWHERE : TRIES))) {
             if (lantern_kit::maintenance::in_maintenance(*error)) klog::info("install", "range read stops at {}: the server is in maintenance", offset + at);
             else klog::warn("install", "range read failed at {}: {}", offset + at, why);
-            return install::fail(why);
+            return install::fail(options.away ? NOBODY : why);   // what its last mirror said is not the server's word
         }
         klog::debug("install", "range read cut at {} (try {}): {}", offset + at, tries, why);
         failed(lease.epoch, error->status() != 0, why);
@@ -605,9 +629,12 @@ install::Done RangeSource::stream(uint64_t offset, uint64_t length, const std::f
     if (chunk_size) {
         // Whole chunks, in the same memory: a mirror's is held once more by the client while it comes, and where a
         // piece cannot be as small as a chunk there are fewer of them.
-        const uint64_t held = options.file->left() > 0 ? chunk_size : 0;
         const uint64_t room = options.piece * (uint64_t)connections;
-        const uint64_t fits = options.piece > held ? (options.piece - held) / chunk_size * chunk_size : 0;
+        // Away, fewer connections ask for more at once: a mirror counts the requests of a console without its server.
+        if (options.away) connections = std::min(connections, AWAY_CONNECTIONS);
+        const uint64_t held = this->by_mirrors() ? chunk_size : 0;
+        const uint64_t one = options.away ? room / (uint64_t)connections : options.piece;
+        const uint64_t fits = one > held ? (one - held) / chunk_size * chunk_size : 0;
         most = std::max(chunk_size, std::min(fits, (std::max(share, LEAST_PIECE) + chunk_size - 1) / chunk_size * chunk_size));
         connections = (int)std::clamp<uint64_t>(room / (most + held), 1, (uint64_t)connections);
     }
@@ -659,7 +686,7 @@ RangeStats RangeSource::stats() const
 {
     const std::lock_guard<std::mutex> g(lock);
     RangeStats                        out = counts;
-    if (chunk_size) out.from_mirrors = options.file->read().from_sources;
+    if (chunk_size) out.from_mirrors = options.away ? options.away->file.read().from_mirrors : options.file->read().from_sources;
     return out;
 }
 

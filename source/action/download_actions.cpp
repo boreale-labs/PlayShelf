@@ -364,18 +364,20 @@ void open_job(const std::string& job_id)
 std::string elsewhere_text(const download::Job& job)
 {
     using download::Cause;
+    if (job.without) return aurore::getStr("pulka/downloads/elsewhere/without", server_name(job));
     if (job.left.empty()) return "";
     const auto is = [&job](Cause c) { return job.left_why == download::cause_name(c); };
     const char* key = is(Cause::Maintenance)                       ? "pulka/downloads/elsewhere/maintenance"
                       : is(Cause::Queued)                          ? "pulka/downloads/elsewhere/queued"
                       : is(Cause::Corrupt)                         ? "pulka/downloads/elsewhere/wrong"
-                      : is(Cause::Network) || is(Cause::Server) ? "pulka/downloads/elsewhere/silent"
+                      : is(Cause::Away) || is(Cause::Network) || is(Cause::Server) ? "pulka/downloads/elsewhere/silent"
                                                                    : "pulka/downloads/elsewhere/refused";
     return aurore::getStr(key, job.left, job.taken);
 }
 
 std::string elsewhere_line(const download::Job& job)
 {
+    if (job.without) return aurore::getStr("pulka/downloads/elsewhere/without_line", server_name(job));
     return job.left.empty() ? "" : aurore::getStr("pulka/downloads/elsewhere/line", job.taken);
 }
 

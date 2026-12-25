@@ -579,7 +579,8 @@
             "corrupt": "beschädigtes Paket",
             "server_gone": "Server entfernt",
             "queued": "zu viele Downloads gleichzeitig",
-            "maintenance": "Server wird gewartet"
+            "maintenance": "Server wird gewartet",
+            "away": "ohne seinen Server nicht verfügbar"
         },
         "help": {
             "network": "Die Verbindung zum Server ist abgebrochen. Pulka versucht es von selbst dreimal erneut, dort, wo es aufgehört hat.",
@@ -591,7 +592,8 @@
             "corrupt": "Ein Inhalt des Pakets ist nicht so, wie er sein sollte: Die Datei auf dem Server ist vielleicht beschädigt.",
             "server_gone": "Der Bibliotheksserver dieses Downloads wurde aus Pulka entfernt: Entfernen Sie den Download oder fügen Sie den Server erneut hinzu.",
             "queued": "Der Server hat zu viele Downloads gleichzeitig. Dieser startet von selbst, wenn er an der Reihe ist, dort, wo er aufgehört hat.",
-            "maintenance": "Der Server wird gerade gewartet. Der Download läuft danach von selbst dort weiter, wo er aufgehört hat."
+            "maintenance": "Der Server wird gerade gewartet. Der Download läuft danach von selbst dort weiter, wo er aufgehört hat.",
+            "away": "Der Server antwortet nicht, und keiner seiner Spiegelserver liefert diese Datei. Pulka versucht es von selbst dreimal erneut, dort, wo es aufgehört hat."
         },
         "saves_before_update": "Spielstände vor einem Update kopieren",
         "sd_launcher": "Ich habe einen Launcher für NUP-Pakete",
@@ -615,7 +617,9 @@
             "refused": "{0} gibt diese Datei nicht mehr heraus: Der Rest kommt von {1}.",
             "wrong": "Was {0} gesendet hat, passt nicht zum Spiel: Es kommt nun von {1}.",
             "served": "Empfangen von: {}",
-            "mirrors": "{0} ({1}, davon {2} über seine Spiegelserver)"
+            "mirrors": "{0} ({1}, davon {2} über seine Spiegelserver)",
+            "without": "{} antwortet nicht mehr: Der Rest kommt von seinen Spiegelservern.",
+            "without_line": "Der Rest kommt von den Spiegelservern von {}"
         }
     },
     "titledb": {
@@ -1334,6 +1338,10 @@
         "bivouac": {
             "what": "Der Homebrew-Index des Projekts Boréale. Er öffnet jede Datei und sagt, was darin steht, welche Risiken bekannt sind und welche Qualitätsstufe sie hat.",
             "limits": "Die Dateien werden gelesen, nicht auf einer Konsole getestet, und kommen von ihren Autoren. Bivouac lässt sich ausschalten, nicht entfernen."
+        },
+        "without_server": {
+            "what": "Ein Spiegelserver ist eine Kopie der Dateien Ihres Servers an einem anderen Ort. Antwortet der Server nicht mehr, zeigt Pulka seine Spiele nach dem letzten Stand, holt sie von den Spiegelservern und kehrt zum Server zurück, sobald er antwortet.",
+            "limits": "Nur mit einem Server, der es erlaubt, und nur bis zu dem Datum, das er genannt hat. Ein Server in Wartung wird nicht umgangen. Alles, was ankommt, wird geprüft."
         }
     },
     "camp": {
@@ -1535,5 +1543,16 @@
         "page_docs": "Anleitung lesen",
         "code": "Quellcode",
         "risks_first": "Risiken zuerst"
+    },
+    "without": {
+        "title": "Wenn ein Server nicht antwortet",
+        "toggle": "Mit seinen Spiegelservern weitermachen",
+        "until": "Bis {0} · Spiegelserver: {1}",
+        "not_offered": "Nicht angeboten",
+        "over": "Abgelaufen",
+        "offered": "{0} erlaubt dieser Konsole, bis {1} ohne ihn weiterzumachen.\n\nJedes Mal, wenn er antwortet, verschiebt sich dieses Datum von selbst nach hinten.",
+        "not_offered_info": "{0} bietet es nicht an, oder diese Konsole hat seinen Katalog in letzter Zeit nicht gelesen.\n\nSein Administrator schaltet es ein und gibt ihm Spiegelserver.",
+        "short": "Antwortet nicht, über Spiegelserver",
+        "shown": "Dieser Server antwortet nicht. Hier sind seine Spiele nach dem letzten Stand: Seine Spiegelserver liefern sie bis {}."
     }
 }

@@ -23,6 +23,7 @@
 #include "activity/link_conf_activity.hpp"
 #include "activity/prefs_screens.hpp"
 #include "activity/settings_activity.hpp"
+#include "activity/without_server_screen.hpp"
 #include "kit_text.hpp"
 #include "lantern_kit/servers.hpp"
 #include "ui/ui.hpp"
@@ -161,7 +162,7 @@ Lines ConnectionsTab::menu()
     }, [this]() { open_homebrews(this->others); });
     homebrews.applies = [this]() { return !this->others.empty(); };
     // Whose words and pictures come first when several have a game; there with two servers or more
-    return { server_order_flow::line({ .elsewhere = true }), account, games, list_shared, shared, backup, console_exchange::line(), homebrew_sources::line(), game_info_screens::line(), home, parts, homebrews };
+    return { server_order_flow::line({ .elsewhere = true }), account, games, list_shared, shared, backup, without_server_screen::line(), console_exchange::line(), homebrew_sources::line(), game_info_screens::line(), home, parts, homebrews };
 }
 
 // What the lines say, from the SD card.

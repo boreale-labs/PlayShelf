@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string>
@@ -39,6 +40,10 @@ struct Fetched
     // does not, or its sections could not be read (whether it has lists yet is not known then).
     std::optional<uint64_t> rankings;
     std::vector<ServerTitle> titles;   // its sheets for the games of the catalogue (the first MAX_SHEETS)
+    // What the server signs in advance for when it is away (SPEC.md § 27.6), the mirrors that take it with it; null: none
+    // given, or taken back. When it could not be asked for again, the one had until then.
+    std::shared_ptr<const lantern::KeptPermit> permit;
+    bool            took_back = false;   // its answer has the permit kept here erased (lantern::offline_erases)
 };
 
 // "Not signed in for that yet": the server offers accounts, this console's
@@ -53,7 +58,9 @@ bool may_gain_messages(const lantern_kit::Server& server, lantern::Client& clien
 bool has_scope(std::span<const lantern::String> scopes, std::string_view scope);
 
 // The apps and sections of a paired server. NotPaired when no token is kept
-// for its uid (it was never paired, or the credentials were erased).
-Fetched fetch(const lantern_kit::Server& server, lantern_kit::Env& env, lantern::CredentialStore& store);
+// for its uid (it was never paired, or the credentials were erased). `kept`:
+// the permit had of it, asked for again once a day.
+Fetched fetch(const lantern_kit::Server& server, lantern_kit::Env& env, lantern::CredentialStore& store,
+              const std::shared_ptr<const lantern::KeptPermit>& kept = nullptr);
 
 }   // namespace lantern_app

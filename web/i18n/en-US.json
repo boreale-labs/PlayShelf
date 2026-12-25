@@ -301,6 +301,15 @@
         "wrong": "Two, the first sends wrong bytes"
       }
     },
+    "away": {
+      "label": "The server stops answering",
+      "options": {
+        "": "Never",
+        "now": "Once the catalogue is read",
+        "brief": "For forty-five seconds",
+        "start": "From the start"
+      }
+    },
     "messages": {
       "label": "Messages of the demo server",
       "options": {

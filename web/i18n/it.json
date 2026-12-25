@@ -301,6 +301,15 @@
         "wrong": "Due, il primo invia byte sbagliati"
       }
     },
+    "away": {
+      "label": "Il server non risponde più",
+      "options": {
+        "": "Mai",
+        "now": "Una volta letto il catalogo",
+        "brief": "Per quarantacinque secondi",
+        "start": "Dall'avvio"
+      }
+    },
     "messages": {
       "label": "Messaggi del server demo",
       "options": {

@@ -14,6 +14,7 @@
 
 #include <lantern/lantern.hpp>
 
+#include "lantern_app/without_server.hpp"
 #include "library/catalog.hpp"
 
 namespace lantern_app
@@ -32,11 +33,24 @@ class SharedIndex
     // (nothing for none), or the one had already, and a grant for its mirrors. Asked over `client`, signed in, which blocks.
     Found find(lantern::Client& client, const std::string& uid, const lantern::DownloadTarget& target,
                const std::optional<library::ChunkList>& chunks);
+    // The same while that server is away (lantern_app/without_server): the list is had from whoever has it, and checked by
+    // what the catalogue says of it. `client` made no handshake. Null: the server answers, or nobody has the file.
+    struct FoundAway
+    {
+        std::unique_ptr<AwayFile> file;
+        bool                      mixes = true;
+        bool                      answers = false;   // the server does
+    };
+    FoundAway find_away(lantern::Client& client, const std::string& uid, const lantern::DownloadTarget& target,
+                        const std::optional<library::ChunkList>& chunks, const Permit& permit);
     // The server `uid` gave a chunk that does not match. True when it is the index that is in doubt now, another server
     // having failed by it too: the file is then to be found again, whole from one of them (Found::mixes).
     bool wrong(const std::string& uid);
 
   private:
+    // Whether `its`, listed by a server as `sha256`, goes with the one had already: kept when it is the first. Under `lock`.
+    bool agrees(const lantern::ChunkIndex& its, const std::string& sha256);
+
     std::mutex                         lock;
     std::optional<lantern::ChunkIndex> index;
     std::string                        listed;   // the index's own SHA-256

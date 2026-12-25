@@ -545,10 +545,14 @@ void CatalogueTab::add_servers()
     ui::set_visible(more, false);
     std::map<std::string, std::vector<size_t>> by_server;
     for (const size_t index : this->selection) by_server[library_flow::server_of(*this->shown_data, index).server.id].push_back(index);
+    const auto about = [this](const lantern_kit::Server& s, size_t games) {
+        const ShelfServers::Unread* unread = this->servers.unread(s.id);
+        return unread && !unread->kept.empty() ? library_flow::games_count(games) + " · " + unread->text : library_flow::games_text(*library_flow::loaded(s.id), games);
+    };
     // One with no game that passes the filters has no shelf; one that did not answer says so
     for (const lantern_kit::Server& s : this->servers.all())
         if (const auto of = by_server.find(s.id); of != by_server.end())
-            this->add_shelf(s.name, library_flow::games_text(*library_flow::loaded(s.id), of->second.size()), false, of->second,
+            this->add_shelf(s.name, about(s, of->second.size()), false, of->second,
                             [this, id = s.id]() { this->servers.look_at(id); });
         else if (const ShelfServers::Unread* unread = this->servers.unread(s.id))
             this->add_note(s.name, unread->line(), [this, id = s.id]() { this->servers.again(id); });

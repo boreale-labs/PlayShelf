@@ -55,15 +55,8 @@ SharedIndex::Found SharedIndex::find(lantern::Client& client, const std::string&
         ref.sha256 = *digest;
         client.find_sources(*file, &ref);
         const lantern::ChunkIndex* its = usable(file->index()) ? file->index() : nullptr;
-        if (its && index && its->chunker_size == index->chunker_size && !same_chunks(*its, *index)) {
-            klog::warn("download", "chunks: this server lists other hashes for the same file, its bytes go with nobody else's");
-            out.mixes = false;
-        }
+        if (its && !this->agrees(*its, chunks->sha256)) out.mixes = false;
         else if (index) (void)file->use_index(*index);   // cut another way, or not to be had: the first one goes on
-        else if (its && !doubted) {
-            index = *its;
-            listed = chunks->sha256;
-        }
     }
     if (!usable(file->index())) {
         klog::info("download", "chunks: no list of them that is of use, read as it comes");
@@ -71,6 +64,49 @@ SharedIndex::Found SharedIndex::find(lantern::Client& client, const std::string&
     }
     klog::info("download", "chunks: {} of {} KiB at most{}, {} mirror(s)", file->index()->chunks.size(), file->index()->chunker_size >> 10,
                known ? ", by the list had already" : "", file->left());
+    out.file = std::move(file);
+    return out;
+}
+
+bool SharedIndex::agrees(const lantern::ChunkIndex& its, const std::string& sha256)
+{
+    if (index && its.chunker_size == index->chunker_size && !same_chunks(its, *index)) {
+        klog::warn("download", "chunks: this server lists other hashes for the same file, its bytes go with nobody else's");
+        return false;
+    }
+    if (!index && !doubted) {
+        index = its;
+        listed = sha256;
+    }
+    return true;
+}
+
+SharedIndex::FoundAway SharedIndex::find_away(lantern::Client& client, const std::string& uid, const lantern::DownloadTarget& target,
+                                              const std::optional<library::ChunkList>& chunks, const Permit& permit)
+{
+    const std::lock_guard hold(lock);
+    FoundAway             out{ nullptr, !doubted };
+    auto                  file = std::make_unique<AwayFile>(mirror_memory(uid), target, permit, client.server_time());
+    if (file->file.left() == 0) {   // the server would be asked alone, which is not for here
+        klog::info("download", "without the server: nobody to ask");
+        return out;
+    }
+    if (const auto digest = chunks && chunks->usable() ? lantern::digest_from_hex(chunks->sha256) : std::nullopt) {
+        lantern::AppChunks ref;
+        ref.url = chunks->url;
+        ref.size = chunks->size;
+        ref.sha256 = *digest;
+        client.find_index(file->file, &ref);
+        out.answers = !file->file.away();
+        if (const auto* its = usable(file->file.index()) ? file->file.index() : nullptr; its && !this->agrees(*its, chunks->sha256)) out.mixes = false;
+    }
+    if (out.answers || file->file.left() == 0) {
+        klog::info("download", "without the server: {}", out.answers ? "it answers after all" : "nobody else is left to ask");
+        return out;
+    }
+    const auto* index_had = file->file.index();
+    klog::info("download", "without the server: {} mirror(s) may have the file, {}", file->file.left(),
+               usable(index_had) ? std::to_string(index_had->chunks.size()) + " chunks" : "no list of its chunks");
     out.file = std::move(file);
     return out;
 }

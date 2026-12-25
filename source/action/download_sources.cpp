@@ -2,14 +2,20 @@
 #include "action/download_sources.hpp"
 
 #include <algorithm>
+#include <cstring>
+#include <ctime>
 #include <optional>
 #include <utility>
 
 #include "download/recovery.hpp"
+#include "lantern_app/file_sink.hpp"
+#include "lantern_app/kept_catalogue.hpp"
 #include "lantern_app/line_watch.hpp"
+#include "lantern_app/package.hpp"
 #include "lantern_kit/maintenance.hpp"
 #include "lantern_kit/platform.hpp"
 #include "lantern_kit/servers.hpp"
+#include "lantern_kit/session.hpp"
 #include "util/klog.hpp"
 
 namespace download_sources
@@ -22,7 +28,117 @@ double seconds_now()
 }
 
 bool is_set(const std::atomic<bool>* stop) { return stop && stop->load(); }
+
+// Without a list of its chunks a file is only known to be right whole: a small one is had so, in memory.
+constexpr uint64_t WHOLE_MOST = 16u << 20;
+
+class WholeSink final : public lantern::DownloadSink
+{
+  public:
+    explicit WholeSink(std::vector<uint8_t>& o) : out(o) {}
+    lantern::Result<void> write(std::span<const std::byte> bytes) override
+    {
+        const auto* from = reinterpret_cast<const uint8_t*>(bytes.data());
+        out.insert(out.end(), from, from + bytes.size());
+        return {};
+    }
+    lantern::Result<void> restart() override
+    {
+        out.clear();
+        return {};
+    }
+
+  private:
+    std::vector<uint8_t>& out;
+};
+
+class MemorySource final : public install::Source
+{
+  public:
+    explicit MemorySource(std::vector<uint8_t> b) : bytes(std::move(b)) {}
+    uint64_t      size() const override { return bytes.size(); }
+    install::Done read(uint64_t offset, uint8_t* out, size_t n) override
+    {
+        if (offset > bytes.size() || n > bytes.size() - offset) return install::fail("a read past the end of the package");
+        std::memcpy(out, bytes.data() + offset, n);
+        return {};
+    }
+    install::Done stream(uint64_t offset, uint64_t length, const std::function<bool(const uint8_t*, size_t)>& sink) override
+    {
+        if (offset > bytes.size() || length > bytes.size() - offset) return install::fail("a read past the end of the package");
+        if (length && !sink(bytes.data() + offset, (size_t)length)) return install::fail("stopped");
+        return {};
+    }
+
+  private:
+    const std::vector<uint8_t> bytes;
+};
 }   // namespace
+
+lantern_app::Permit permit_for(const lantern_kit::Server& server, const std::string& sha256, bool wanted)
+{
+    if (!wanted || server.uid.empty() || lantern_kit::maintenance::closed(server.uid)) return nullptr;
+    auto permit = lantern_app::kept_permit(server.id, server.uid);
+    return lantern_app::opens(permit, sha256, std::time(nullptr)) ? permit : nullptr;
+}
+
+// A refusal, a maintenance and a line are its answers. What is not understood is asked again by the client, which judges.
+bool may_be_away(const std::string& why)
+{
+    const download::Cause c = download::cause_of(why);
+    return c == download::Cause::Network || c == download::Cause::Server || c == download::Cause::Other;
+}
+
+bool gone(const lantern_kit::Server& server, const std::string& url)
+{
+    lantern_kit::Platform platform;
+    std::string           why;
+    if (const auto client = lantern_app::open_client(platform, server, url, &why)) {
+        const auto said = client->queue_place();
+        if (said) return false;
+        why = lantern_kit::plain(said.error());
+    }
+    const download::Cause c   = download::cause_of(why);
+    const bool            out = (c == download::Cause::Network || c == download::Cause::Server) && !lantern_kit::maintenance::closed(server.uid);
+    klog::debug("download", "sources: {} asked whether it keeps this console's place: {} ({})", server.id, out ? "it does not answer" : "it answers", why);
+    if (out) lantern_app::note_away(server.uid, true);
+    return out;
+}
+
+Fetched fetch_or_without(const lantern_kit::Server& server, const lantern_app::Permit& permit, const std::function<Fetched(const lantern_app::Permit&)>& fetch,
+                         const std::function<void(const std::string&, bool)>& away)
+{
+    const auto told = [&](bool on) {
+        lantern_app::note_away(server.uid, on);
+        if (away) away(server.id, on);
+    };
+    bool there = !permit || !lantern_app::lately_away(server.uid);
+    for (;;) {
+        if (there) {
+            Fetched got = fetch(nullptr);
+            if (got.ok || got.stopped || !permit || !may_be_away(got.why) || lantern_kit::maintenance::closed(server.uid)) return got;
+            klog::info("download", "sources: {} does not answer ({}), its mirrors are asked", server.id, got.why);
+        }
+        told(true);
+        Fetched got = fetch(permit);
+        if (!there && !got.ok && !got.stopped && got.why == lantern_app::NOBODY) {   // only its silence of a moment ago was known
+            there = true;
+            klog::debug("download", "sources: nobody else has it, {} is asked again", server.id);
+            Fetched its = fetch(nullptr);
+            if (its.ok || its.stopped || !may_be_away(its.why)) {
+                told(false);
+                return its;
+            }
+        }
+        if (got.ok || got.stopped || got.why != lantern_app::SERVER_BACK) return got;
+        klog::info("download", "sources: {} answers again", server.id);
+        told(false);
+        // It said so to the client a moment ago; when it is not so for all of the file, that is why.
+        got = fetch(nullptr);
+        if (got.ok || got.stopped || !may_be_away(got.why) || lantern_kit::maintenance::closed(server.uid)) return got;
+        there = false;
+    }
+}
 
 void Others::set(std::vector<download::Place> places)
 {
@@ -132,26 +248,129 @@ class Supplies::ServerSource final : public install::Source
 
 Supplies::Supplies(Options o) : options(std::move(o)), chooser(options.own, options.others) {}
 
+lantern_app::PackageRequest Supplies::request_for(const download::Place& place)
+{
+    lantern_app::PackageRequest request = options.request;
+    request.url = place.url;
+    request.chunks = place.chunks;
+    request.index = &index;
+    return request;
+}
+
+void Supplies::now_away(const std::string& server_id, bool away)
+{
+    const std::string now = away ? server_id : "";
+    if (now == without) return;
+    const std::string told = away ? server_id : without;
+    without = now;
+    klog::info("download", "sources: {} {}", told, away ? "is away, its mirrors give the file" : "is read without no more");
+    if (options.away) options.away(told, away);
+}
+
+std::expected<install::Supply, std::string> Supplies::open_there(const lantern_kit::Server& server, const download::Place& place)
+{
+    const lantern_app::PackageRequest request = this->request_for(place);
+    std::string why;
+    auto platform = std::make_unique<lantern_kit::Platform>();
+    auto link = lantern_app::open_link(*platform, server, place.url, false, &why, request.in_turn, options.stop);
+    if (!link) return std::unexpected(why);
+    auto chunks = lantern_app::find_chunks(*link->client, server, request);
+    lantern_app::Waits waits = options.waits;
+    const bool mirrors = permit_for(server, request.sha256, options.without) != nullptr;
+    waits.other = [this, mirrors]() { return mirrors || chooser.other(); };
+    waits.stay = [this]() { return options.waits.stay && options.waits.stay() && !chooser.other(); };
+    auto ranges = lantern_app::open_ranges(*platform, server, request, std::move(link), options.connections, options.piece, options.stop, std::move(waits),
+                                           std::move(chunks.file));
+    lantern_app::note_away(server.uid, false);
+    this->now_away(server.id, false);
+    return install::Supply{ place.server_id, std::make_unique<ServerSource>(*this, place.server_id, std::move(platform), std::move(ranges)), chunks.mixes };
+}
+
+std::expected<install::Supply, std::string> Supplies::open_away(const lantern_kit::Server& server, const download::Place& place, const lantern_app::Permit& permit)
+{
+    lantern_app::PackageRequest request = this->request_for(place);
+    request.without = permit;
+    std::string why;
+    auto platform = std::make_unique<lantern_kit::Platform>();
+    auto link = lantern_app::open_away_link(*platform, server, place.url, false, &why, options.stop);
+    if (!link) return std::unexpected(why);
+    auto found = lantern_app::find_away(*link->client, server, request);
+    if (!found.file) return std::unexpected(found.answers ? lantern_app::SERVER_BACK : lantern_app::NOBODY);
+    std::unique_ptr<install::Source> source;
+    if (found.file->file.index()) {
+        auto ranges = lantern_app::open_away_ranges(*platform, server, request, std::move(link), options.connections, options.piece, options.stop, std::move(found.file));
+        source = std::make_unique<ServerSource>(*this, place.server_id, std::move(platform), std::move(ranges));
+    } else {
+        if (request.size > WHOLE_MOST) {
+            klog::warn("download", "sources: no list of the chunks of a file of {} bytes, which cannot be checked without its server", request.size);
+            return std::unexpected(lantern_app::NOBODY);
+        }
+        std::vector<uint8_t>   bytes;
+        lantern::DownloadState state;
+        WholeSink              sink(bytes);
+        bytes.reserve((size_t)request.size);
+        if (const auto got = link->client->download_without_server(found.file->file, state, sink, options.stop); !got) {
+            klog::warn("download", "sources: a small file not had without its server: {}", lantern_kit::describe(got.error()));
+            if (found.file->file.away()) return std::unexpected(lantern_app::NOBODY);
+            lantern_app::permit_ends(server, got.error());
+            return std::unexpected(lantern_app::SERVER_BACK);
+        }
+        lantern_app::RangeStats all;
+        all.bytes = bytes.size();
+        all.from_mirrors = found.file->file.read().from_mirrors;
+        const std::lock_guard g(lock);
+        before.emplace_back(place.server_id, all);
+        source = std::make_unique<MemorySource>(std::move(bytes));
+    }
+    lantern_app::note_away(server.uid, true);
+    this->now_away(server.id, true);
+    return install::Supply{ place.server_id, std::move(source), found.mixes };
+}
+
 std::expected<install::Supply, std::string> Supplies::open(const download::Place& place)
 {
     const auto                 servers = lantern_kit::load_servers();
     const lantern_kit::Server* server = lantern_kit::find_server(servers, place.server_id);
     if (!server) return std::unexpected(download::SERVER_GONE);
-    lantern_app::PackageRequest request = options.request;
-    request.url = place.url;
-    request.chunks = place.chunks;
-    request.index = &index;
-    std::string why;
-    auto platform = std::make_unique<lantern_kit::Platform>();
-    auto link = lantern_app::open_link(*platform, *server, place.url, false, &why, request.in_turn, options.stop);
-    if (!link) return std::unexpected(why);
-    auto chunks = lantern_app::find_chunks(*link->client, *server, request);
-    lantern_app::Waits waits = options.waits;
-    waits.other = [this]() { return chooser.other(); };
-    waits.stay = [this]() { return options.waits.stay && options.waits.stay() && !chooser.other(); };
-    auto ranges = lantern_app::open_ranges(*platform, *server, request, std::move(link), options.connections, options.piece, options.stop, std::move(waits),
-                                           std::move(chunks.file));
-    return install::Supply{ place.server_id, std::make_unique<ServerSource>(*this, place.server_id, std::move(platform), std::move(ranges)), chunks.mixes };
+    const auto permit = permit_for(*server, options.request.sha256, options.without);
+    // Its silence was waited for a moment ago.
+    bool asked = false;
+    if (permit && lantern_app::lately_away(server->uid)) {
+        if (auto source = this->open_away(*server, place, permit)) return source;
+        asked = true;
+    }
+    auto source = this->open_there(*server, place);
+    if (source || !permit || !may_be_away(source.error()) || is_set(options.stop) || lantern_kit::maintenance::closed(server->uid)) return source;
+    if (asked) return std::unexpected(lantern_app::NOBODY);
+    klog::info("download", "sources: {} does not answer ({}), its mirrors are asked", place.server_id, source.error());
+    auto instead = this->open_away(*server, place, permit);
+    // It answered the client after all: what it said first stands, to be tried again
+    return instead || instead.error() == lantern_app::SERVER_BACK ? (instead ? std::move(instead) : std::move(source)) : std::move(instead);
+}
+
+std::optional<install::Supply> Supplies::same_server(install::RelaySource::Failure& failed)
+{
+    if (failed.doubt || failed.wrong) return std::nullopt;
+    const bool back = failed.why == lantern_app::SERVER_BACK;
+    if (!back && (without == failed.id || !may_be_away(failed.why))) return std::nullopt;   // its mirrors gave what they could
+    const auto                 place = chooser.place_of(failed.id);
+    const auto                 servers = lantern_kit::load_servers();
+    const lantern_kit::Server* server = lantern_kit::find_server(servers, failed.id);
+    if (!place || !server) return std::nullopt;
+    if (back) {
+        auto again = this->open_there(*server, *place);
+        if (again) return std::move(*again);
+        failed.why = again.error();
+        klog::info("download", "sources: {} answered, and does not give the file: {}", failed.id, failed.why);
+        if (!may_be_away(failed.why)) return std::nullopt;
+    }
+    const auto permit = permit_for(*server, options.request.sha256, options.without);
+    if (!permit || is_set(options.stop)) return std::nullopt;
+    auto instead = this->open_away(*server, *place, permit);
+    if (instead) return std::move(*instead);
+    klog::info("download", "sources: {} cannot be read without: {}", failed.id, instead.error());
+    if (instead.error() == lantern_app::NOBODY) failed.why = lantern_app::NOBODY;
+    return std::nullopt;
 }
 
 bool Supplies::sends_now(const download::Place& place) const
@@ -174,6 +393,10 @@ std::expected<install::Supply, std::string> Supplies::next(const install::RelayS
             klog::info("download", "sources: {} is read again without the list of chunks had until now", failed->id);
             if (auto again = this->open(*place)) return again;
         }
+    if (last && !is_set(options.stop)) {
+        if (auto same = this->same_server(*last)) return std::move(*same);
+        left = last;   // why, as it is known now
+    }
     for (;;) {
         const auto place = chooser.next(last ? &*last : nullptr);
         if (!place) {

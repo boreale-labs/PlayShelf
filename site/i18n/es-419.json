@@ -110,6 +110,8 @@
   "faq_maintenance_a": "No. Pulka dice hasta cuándo, con las palabras de quien administra el servidor, y el catálogo se puede seguir leyendo. Las descargas esperan y luego continúan solas desde donde se detuvieron.",
   "faq_line_q": "Mi servidor está lleno. ¿Tengo que quedarme esperando?",
   "faq_line_a": "No. Cuando el servidor atiende a las consolas por turno, Pulka muestra tu lugar y la espera aproximada, y luego empieza solo. Un pase rápido, si el servidor los da, te pone adelante. Otro de tus servidores con lugar toma el relevo enseguida.",
+  "faq_away_q": "Mi servidor está apagado. ¿Puedo seguir obteniendo mis juegos?",
+  "faq_away_a": "Sí, si tiene espejos y lo permite. Mientras está encendido, da a tu consola un pase para unos días. Si deja de responder, Pulka muestra sus juegos tal como estaban, los toma de los espejos, los comprueba y vuelve al servidor en cuanto responde.",
   "faq_name_q": "¿Por qué se llama Pulka?",
   "faq_name_a": "Una pulka es el trineo bajo que se arrastra con esquís por la nieve, con todo lo necesario encima. Hasta diciembre de 2026 la app se llamaba PlayShelf.",
   "close_title": "Pruébalo ahora, sin consola",

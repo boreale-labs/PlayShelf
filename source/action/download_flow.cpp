@@ -268,7 +268,7 @@ bool aside(const std::string& server_id)
 
 void put_aside(const std::string& server_id, download::Cause cause, bool wrong)
 {
-    if (!wrong && cause != download::Cause::Network && cause != download::Cause::Server) return;
+    if (!wrong && !download::no_answer(cause)) return;
     Aside& a = s_aside[server_id];
     a.wrong = wrong || (a.wrong && a.until > now_seconds());
     a.until = std::max(a.until, now_seconds() + (wrong ? ASIDE_WRONG : ASIDE_DOWN));
@@ -337,7 +337,10 @@ void moved(const std::string& id, const download_sources::Move& m)
 {
     const download::Cause cause = m.wrong ? download::Cause::Corrupt : download::cause_of(m.why);
     put_aside(m.from_id, cause, m.wrong);
-    if (download::Job* j = find(id)) go_to(*j, m.to, m.from, cause);
+    if (download::Job* j = find(id)) {
+        j->without = false;
+        go_to(*j, m.to, m.from, cause);
+    }
     if (cause == download::Cause::Queued) wait_in_line(m.from_id);   // given back below when no other job needs it
     if (id == s_running) {
         s_last_byte = now_seconds();
@@ -346,6 +349,18 @@ void moved(const std::string& id, const download_sources::Move& m)
     }
     tell_others();
     save();
+    changed();
+}
+
+// The running download goes on without its server, whose mirrors give the rest, or from it again.
+void without(const std::string& id, const std::string& server_id, bool on)
+{
+    download::Job* j = find(id);
+    if (!j || j->server_id != server_id || j->without == on) return;
+    j->without = on;
+    aurore::Logger::info("downloads: {}: {} {}", j->name, name_of_server(*j), on ? "does not answer, the rest from its mirrors" : "answers again");
+    s_last_byte = now_seconds();
+    s_later = 0;
     changed();
 }
 
@@ -435,31 +450,46 @@ void take_turn()
 }
 
 // The other servers asked now and then whether they send now what waits in the line of `server_id`.
-void look_elsewhere(const std::string& server_id, InLine& line)
+void look_elsewhere(const std::string& server_id, InLine& line, bool priority)
 {
     if (line.looking || now_seconds() - line.looked < LOOK_ELSEWHERE) return;
+    const bool without = config::get().without_server;
+    const auto others  = [priority](const download::Job& j) { return priority ? std::vector<download::Place>{} : others_of(j); };   // a pass is not wasted
     const auto job = std::ranges::find_if(s_jobs, [&](const download::Job& j) {
-        return j.server_id == server_id && in_line(j) && !others_of(j).empty();
+        return j.server_id == server_id && in_line(j) && (!others(j).empty() || (without && library_flow::without_server(j)));
     });
     line.looked = now_seconds();
     if (job == s_jobs.end()) return;
     line.looking = true;
-    klog::debug("download", "job {}: the other servers are asked whether they send it now", job->id);
-    ui::in_background("elsewhere", [id = job->id, server_id, places = others_of(*job)]() {
+    klog::debug("download", "job {}: whether its server is still there, and whether another one sends it now", job->id);
+    ui::in_background("elsewhere", [id = job->id, server_id, url = job->url, places = others(*job), alone = without && library_flow::without_server(*job)]() {
         std::optional<download::Place> free;
         const auto                     servers = lantern_kit::load_servers();
+        const lantern_kit::Server*     own     = lantern_kit::find_server(servers, server_id);
+        const bool                     gone    = alone && own && !ui::quitting() && download_sources::gone(*own, url);
         for (const download::Place& p : places) {
             const lantern_kit::Server* s = lantern_kit::find_server(servers, p.server_id);
             lantern_kit::Platform      platform;
-            if (!s || ui::quitting() || !lantern_app::sends_now(platform, *s, p.url)) continue;
+            if (gone || !s || ui::quitting() || !lantern_app::sends_now(platform, *s, p.url)) continue;
             free = p;
             break;
         }
-        aurore::sync([id, server_id, free]() {
+        aurore::sync([id, server_id, free, gone]() {
             const auto it = s_lines.find(server_id);
-            if (it != s_lines.end()) it->second.looking = false;
+            if (it == s_lines.end()) return;
+            it->second.looking = false;
+            if (gone) {   // nobody keeps a place there: its mirrors give the file (action/download_sources), and the line is taken again when it is back
+                klog::info("download", "server {}: it does not answer any more, nothing to wait for", server_id);
+                if (const auto server = server_by_id(server_id)) line_flow::let_go(*server);
+                s_lines.erase(it);
+                hold();
+                save();
+                changed();
+                start_next();
+                return;
+            }
             download::Job* j = find(id);
-            if (!free || !j || it == s_lines.end() || j->server_id != server_id || !in_line(*j)) return;
+            if (!free || !j || j->server_id != server_id || !in_line(*j)) return;
             it->second.looked = 0;   // the next one of this server too
             go_to(*j, *free, name_of_server(*j), download::Cause::Queued);
             hold();
@@ -478,7 +508,7 @@ void lines_changed()
         const auto server = server_by_id(it->first);
         const auto at = server ? line_flow::place(*server) : std::nullopt;
         if (at && at->stand == waiting_line::Stand::WAITING) {
-            if (!at->priority) look_elsewhere(it->first, it->second);   // a pass is not wasted
+            look_elsewhere(it->first, it->second, at->priority);
             ++it;
             continue;
         }
@@ -652,7 +682,8 @@ void fetch_ahead()
                     its.url = place.url;
                     its.chunks = place.chunks;
                     its.index = &index;
-                    const auto part = lantern_app::fetch_package(platform, *from, its, path, stop.get(), [&](uint64_t n) {
+                    uint64_t   mirrors = 0;
+                    const auto told = [&](uint64_t n) {
                         const auto t = std::chrono::steady_clock::now();
                         if (t - last < std::chrono::milliseconds(500)) return;
                         last = t;
@@ -663,11 +694,18 @@ void fetch_ahead()
                             now.total = total;
                             changed();
                         });
+                    };
+                    const auto permit = download_sources::permit_for(*from, its.sha256, config::get().without_server);
+                    const auto part = download_sources::fetch_or_without(*from, permit, [&](const lantern_app::Permit& without) -> download_sources::Fetched {
+                        its.without = without;
+                        const auto got = lantern_app::fetch_package(platform, *from, its, path, stop.get(), told);
+                        mirrors += got.from_mirrors;
+                        return { .ok = got.ok, .stopped = got.stopped, .why = got.why };
                     });
                     const uint64_t after = download_job::file_size(path);
                     download::add_served(served, { { from->id, from->name, after > before ? after - before : 0,
-                                                     !part.ok && download_job::gave_wrong(part.why, before), std::min(part.from_mirrors, after > before ? after - before : 0) } });
-                    return { .ok = part.ok, .stopped = part.stopped, .why = part.why };
+                                                     !part.ok && download_job::gave_wrong(part.why, before), std::min(mirrors, after > before ? after - before : 0) } });
+                    return part;
                 }, [&path]() { std::remove(path.c_str()); }, have > 0,
                    [id](const download_sources::Move& m) { aurore::sync([id, m]() { moved(id, m); }); });
                 if (!got.ok) why = got.stopped ? "cancelled" : got.why;
@@ -691,10 +729,11 @@ void finished(const std::string& id, const Outcome& o)
     s_live = Live{};
     s_rate.reset();
     download::Job* j = find(id);
+    if (j) j->without = false;
     // Its server in maintenance, or no longer answering during one it had announced: it waits, nothing failed.
     const download::Cause cause = o.ok || o.cancelled || o.paused ? download::Cause::Other : download::cause_of(o.why, o.unsigned_content);
     const bool maintained = j && !o.undone && (cause == download::Cause::Maintenance ||
-                                               ((cause == download::Cause::Network || cause == download::Cause::Server) && in_maintenance(*j)));
+                                               (download::no_answer(cause) && in_maintenance(*j)));
     const bool queued = j && !o.undone && cause == download::Cause::Queued;
     // What no server gives: the same version in another file, what is installed kept.
     const std::string server_id = j ? j->server_id : "";
@@ -788,7 +827,8 @@ void finished(const std::string& id, const Outcome& o)
 
 void run(download::Job& job)
 {
-    if (aside(job.server_id)) (void)go_elsewhere(job, s_aside[job.server_id].wrong ? download::Cause::Corrupt : download::Cause::Network);
+    // One left aside for its silence alone is asked all the same when its mirrors may give the file.
+    if (aside(job.server_id) && (s_aside[job.server_id].wrong || !library_flow::without_server(job))) (void)go_elsewhere(job, s_aside[job.server_id].wrong ? download::Cause::Corrupt : download::Cause::Network);
     job.state = download::State::Running;
     job.error.clear();
     job.unsigned_content = false;
@@ -822,6 +862,9 @@ void run(download::Job& job)
         download_job::Hooks hooks;
         hooks.moved = [id = copy.id](const download_sources::Move& m) {
             if (s_running == id) moved(id, m);
+        };
+        hooks.away = [id = copy.id](const std::string& server_id, bool on) {
+            if (s_running == id) without(id, server_id, on);
         };
         if (server && copy.place) {
             // A `nup`: written under /Games/ for a launcher, nothing installed.

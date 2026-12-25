@@ -78,6 +78,7 @@ struct Job
     // went on without, for the screens: its name, that of the one after it, why (a download::Cause's name).
     std::vector<std::string> packages;
     std::string              left, taken, left_why;
+    bool                     without = false;   // nor this: its server does not answer, and its mirrors give the rest now
     // Nor this: where its time went since Pulka started, over all its runs, and
     // the console's link meanwhile. Nothing for a `nup`, not measured.
     // Nor this: its server is in maintenance, or has this console wait in its line. A waiting job stays so, and lets the others go.

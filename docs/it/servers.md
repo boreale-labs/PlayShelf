@@ -32,6 +32,8 @@ Il nome, l'immagine, la descrizione e il voto di un gioco vengono dal primo serv
 
 **Quando un server ha dei mirror**, copie dei suoi file su altre macchine che indica con ogni file (SPEC § 19.7), Pulka legge prima da quelli, quello consigliato dal server prima degli altri, passa a un altro quando uno rallenta e torna al server per ciò che nessuno dà. Un mirror non vede mai il tuo accesso al server. Quando il server dà l'impronta di ogni pezzo di un file (SPEC § 22.1), Pulka controlla ogni pezzo prima di installarlo o scriverlo, chiunque l'abbia inviato: quello che non corrisponde viene richiesto altrove, da solo. Il menu del pacchetto, nei *Download*, dice quanto è arrivato dai mirror.
 
+**Quando il server non risponde** (spento o connessione interrotta), Pulka può continuare con i suoi mirror se il server lo permette (SPEC § 27). Finché risponde, dà a questa console un lasciapassare, valido fino a una data che sceglie lui e rinnovato col tempo, che apre i file a cui il tuo account ha diritto. Pulka lo conserva con il catalogo. Quando il server tace, un download in corso continua dai mirror da dove era arrivato, il *Catalogo* mostra i giochi del server com'erano e lo dice, e Pulka torna al server appena risponde. Il tuo accesso non viene mai inviato a un mirror e tutto ciò che arriva viene controllato. Un server in manutenzione, o che rifiuta questa console, non viene aggirato. *Connessioni › Quando un server non risponde* disattiva tutto questo e dice per ogni server fino a quando è possibile. Un file di più di 16 MB di cui il server non elenca i pezzi aspetta il server.
+
 ## Abbinamento
 
 Un server fa entrare una console una volta che una persona ha dato il suo consenso dal lato del server:

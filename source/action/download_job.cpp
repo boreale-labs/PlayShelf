@@ -84,7 +84,7 @@ class CutSource : public install::Source
         if (done || control.stop) return done;
         const download::Cause c = download::cause_of(done.error());
         klog::debug("download", "package read failed ({}): {}", download::cause_name(c), done.error());
-        if (c == download::Cause::Network || c == download::Cause::Server || c == download::Cause::Maintenance || c == download::Cause::Queued) {
+        if (download::no_answer(c) || c == download::Cause::Maintenance || c == download::Cause::Queued) {
             if (c == download::Cause::Queued) klog::info("download", "the server has this console wait for its turn: the job stops where it stands");
             else if (c == download::Cause::Maintenance) klog::info("download", "the server is in maintenance: the job stops where it stands");
             else klog::warn("download", "transfer cut, job paused to be tried again");
@@ -228,6 +228,8 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
                        aurore::sync([hooks, on]() { hooks.held(on); });
                    } };
     from.moved = [hooks](const download_sources::Move& m) { aurore::sync([hooks, m]() { hooks.moved(m); }); };
+    from.without = config::get().without_server;
+    from.away = [hooks](const std::string& id, bool on) { aurore::sync([hooks, id, on]() { hooks.away(id, on); }); };
     download_sources::Supplies supplies(std::move(from));
     install::RelaySource       remote(job.size, [&supplies](const install::RelaySource::Failure* failed) { return supplies.next(failed); });
     const auto   t_read = std::chrono::steady_clock::now();
@@ -455,18 +457,25 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
         if (!from) return { .why = download::SERVER_GONE };
         const uint64_t        before = on_card();
         lantern_kit::Platform platform;
-        const lantern_app::PackageRequest request{ .url = place.url, .size = job.size, .sha256 = job.sha256, .peers = {}, .in_turn = true, .chunks = place.chunks, .index = &index };
-        got = lantern_app::place_package(platform, *from, request, plan, root, connections, piece, &ctl->stop, [&](uint64_t n) {
-            const auto t = std::chrono::steady_clock::now();
-            if (t - last < std::chrono::milliseconds(500) && n < job.size) return;
-            last = t;
-            klog::verbose("place", "progress {} / {} byte(s)", n, job.size);
-            aurore::sync([hooks, n, total = job.size]() { hooks.progress(n, total); });
-        });
+        lantern_app::PackageRequest request{ .url = place.url, .size = job.size, .sha256 = job.sha256, .peers = {}, .in_turn = true, .chunks = place.chunks, .index = &index };
+        const auto permit = download_sources::permit_for(*from, job.sha256, config::get().without_server);
+        uint64_t   mirrors = 0;
+        const auto part = download_sources::fetch_or_without(*from, permit, [&](const lantern_app::Permit& without) -> download_sources::Fetched {
+            request.without = without;
+            got = lantern_app::place_package(platform, *from, request, plan, root, connections, piece, &ctl->stop, [&](uint64_t n) {
+                const auto t = std::chrono::steady_clock::now();
+                if (t - last < std::chrono::milliseconds(500) && n < job.size) return;
+                last = t;
+                klog::verbose("place", "progress {} / {} byte(s)", n, job.size);
+                aurore::sync([hooks, n, total = job.size]() { hooks.progress(n, total); });
+            });
+            mirrors += got.from_mirrors;
+            return { .ok = got.ok, .stopped = got.stopped, .why = got.why };
+        }, [hooks](const std::string& id, bool on) { aurore::sync([hooks, id, on]() { hooks.away(id, on); }); });
         const uint64_t after = got.ok ? job.size : on_card();
         download::add_served(o.served, { { from->id, from->name, after > before ? after - before : 0,
-                                           !got.ok && gave_wrong(got.why, before), std::min(got.from_mirrors, after > before ? after - before : 0) } });
-        return { .ok = got.ok, .stopped = got.stopped, .why = got.why };
+                                           !got.ok && gave_wrong(got.why, before), std::min(mirrors, after > before ? after - before : 0) } });
+        return part;
     }, [&]() { lantern_app::drop_parts(plan, root); }, have > 0,
        [hooks](const download_sources::Move& m) { aurore::sync([hooks, m]() { hooks.moved(m); }); });
     got.ok = fetched.ok;

@@ -301,6 +301,15 @@
         "wrong": "Deux, le premier envoie des octets faux"
       }
     },
+    "away": {
+      "label": "Le serveur ne répond plus",
+      "options": {
+        "": "Jamais",
+        "now": "Une fois le catalogue lu",
+        "brief": "Pendant quarante-cinq secondes",
+        "start": "Dès le démarrage"
+      }
+    },
     "messages": {
       "label": "Messages du serveur de démo",
       "options": {
