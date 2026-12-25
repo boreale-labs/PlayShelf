@@ -150,6 +150,8 @@ void WishesActivity::build()
     do this->add_page();
     while (this->tiles.size() < std::min(wanted, this->games.size()));
 
+    // Out of the way first: the place scrolled to is measured without it
+    if (this->content) ui::set_visible(this->content, false);
     root->addView(box);
     aurore::View* back = was.empty() ? nullptr : box->getView(was);
     if (!back && on_tile && !this->tiles.empty()) back = this->tiles[std::min(at, this->tiles.size() - 1)];

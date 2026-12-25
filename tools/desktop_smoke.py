@@ -922,9 +922,9 @@ if HORIZON:
     shot("01_home")              # the first game's own picture is the sky
     key("Right")
     shot("02_next_game")
-    key("Down")                  # the list after: for you
+    key("Down", 2)               # past the wishlist: for you
     shot("03_for_you")
-    key("Up")
+    key("Up", 2)
     key("Return")                # A: its page
     time.sleep(1)
     shot("04_game")
@@ -1813,7 +1813,8 @@ if SENT_GAMES:
 if WISHES:
     data_dir = os.path.join(run_dir, "pulka_data")
     there = os.path.join(data_dir, "sim_lantern", "wishes.json")
-    MEADOWS, SALT, FROST = "0100DE00001B0000", "0100DE0100010000", "0100DE0100020000"
+    MEADOWS, SALT = "0100DE00001B0000", "0100DE0100010000"
+    ADDED = {"0100DE0100020000": "Lanterns of Autumn", "0100DE0100030000": "Harbour of Echoes", "0100DE0100040000": "The Paper Comet"}
 
     def account():
         """The title ids of the account's list."""
@@ -1860,16 +1861,17 @@ if WISHES:
     key("x")
     wait_lists("removed there too", lambda: len(here()) == len(first) - 1 and account() == here())
     shot("05_removed")
-    # Another device of the account wishes for a game: the screen looks as it opens.
+    # Another device of the account wishes for more, a second row of them: the screen looks as it opens.
     key("Escape")
     listed = read_json(there)
-    listed["rev"] += 1
-    listed["items"].append({"key": "switch/" + FROST, "value": {"platform": "switch", "title_id": FROST, "name": "Lanterns of Autumn"},
-                            "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "rev": listed["rev"]})
+    for added, name in ADDED.items():
+        listed["rev"] += 1
+        listed["items"].append({"key": "switch/" + added, "value": {"platform": "switch", "title_id": added, "name": name},
+                                "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "rev": listed["rev"]})
     json.dump(listed, open(there, "w", encoding="utf-8"))
     key("Right", 8)
     key("Return")
-    wait_lists("added here too", lambda: FROST in here())
+    wait_lists("added here too", lambda: here() >= set(ADDED))
     time.sleep(1)
     shot("06_from_the_account")
     key("Up")                    # to the account's line
