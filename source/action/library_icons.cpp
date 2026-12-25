@@ -3,6 +3,7 @@
 
 #include <aurore.hpp>
 #include <algorithm>
+#include <cstring>
 #include <deque>
 #include <format>
 #include <memory>
@@ -30,7 +31,7 @@ namespace library_icons
 namespace
 {
 constexpr size_t MAX_ICON = 1024 * 1024;
-constexpr int    MAX_WEBP = 1024;   // a WebP with a longer side is not decoded
+constexpr int    MAX_WEBP = 2048;   // a WebP with a longer side is not decoded
 
 struct Job
 {
@@ -49,9 +50,9 @@ Picture held(Pixels pixels)
     return std::make_shared<const Pixels>(std::move(pixels));
 }
 
-// A WebP of MAX_WEBP a side at most (a title database's icons: the kit
-// decodes JPEG and PNG only), empty when it does not decode. Its size is read
-// before its pixels.
+// A WebP of MAX_WEBP a side at most (a title database's icons, a homebrew
+// source's pictures: the kit decodes JPEG and PNG only), empty when it does
+// not decode. Its size is read before its pixels.
 Pixels webp(const uint8_t* data, size_t size)
 {
     int w = 0, h = 0;
@@ -68,14 +69,16 @@ Pixels webp(const uint8_t* data, size_t size)
     return { { rgba.get(), rgba.get() + (size_t)w * (size_t)h * 4 }, w, h };
 }
 
-// Off the UI thread: a JPEG or PNG (`ext` "webp": a WebP) decoded and made at
-// most max_w × max_h (0: as it is), nullptr when it does not decode. The
+// Off the UI thread: a JPEG, a PNG or a WebP (`ext` "webp", or its first
+// bytes) decoded and made at most max_w × max_h (0: as it is), nullptr when it
+// does not decode. The
 // pixels held for a cover are the ones its view shows, not the file's: a
 // 1024-pixel icon in a 144-pixel tile weighs 4 MB for nothing.
 Picture decoded(const uint8_t* data, size_t size, int max_w, int max_h, const std::string& ext = "")
 {
     if (!data || !size) return nullptr;
-    if (ext == "webp") return held(icon_decode::fitted(webp(data, size), max_w, max_h));
+    const auto says = [&](size_t at, const char* four) { return std::memcmp(data + at, four, 4) == 0; };
+    if (ext == "webp" || (size > 12 && says(0, "RIFF") && says(8, "WEBP"))) return held(icon_decode::fitted(webp(data, size), max_w, max_h));
     return held(icon_decode::decode(data, size, max_w, max_h));
 }
 

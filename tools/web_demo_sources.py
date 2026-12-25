@@ -208,7 +208,10 @@ def package(app, version=None):
 
 
 def write_source(folder, head, apps, draw):
-    """A source's files in `folder`; draw(app, what, version) gives a picture."""
+    """A source's files in `folder`; draw(app, what, version, format) gives a picture. Bivouac's are WebP, beside
+    its documents' folder; another source's as its author made them."""
+    webp = head["id"] == "dev.boreale.bivouac"
+    icons, shots = ("webp", "webp") if webp else ("png", "jpg")
     texts, rows, sheets = {}, [], []
 
     def say(pair):
@@ -220,14 +223,14 @@ def write_source(folder, head, apps, draw):
         texts = {}
         name, data, install = package(app)
         put(f"{folder}/files/{name}", data)
-        put(f"{folder}/pictures/{app['id']}/icon.png", draw(app, "icon", 0))
+        put(f"{folder}/pictures/{app['id']}/icon.{icons}", draw(app, "icon", 0, icons))
         page = f"https://homebrew.example.org/{app['id']}/"
         fingerprint = hashlib.sha256(data).hexdigest()
         file = {"console": "switch", "version": app["version"], "date": app["date"], "page": page, "name": name, "url": FILES + name,
                 "size": len(data), "sha256": fingerprint}
         sheet = {"schema": 1, "id": app["id"], "name": app["name"], "summary": say(app["summary"]), "category": app["category"],
                  "owner": {"login": app["author"]}, "repository": {"name": app["name"], "url": page}, "docs": page + "guide/", "files": [file],
-                 "pictures": {"icon": {"file": f"{app['id']}/icon.png"}, "shots": []}, "links": {}}
+                 "pictures": {"icon": {"file": f"{app['id']}/icon.{icons}"}, "shots": []}, "links": {}}
         for key in ("firmware", "status"):
             if key in app:
                 file[key] = app[key]
@@ -241,8 +244,8 @@ def write_source(folder, head, apps, draw):
             sheet["controls"] = [{"press": press, "does": say(does)} for press, does in app["controls"]]
         for k, scene in enumerate(app.get("shots", [])):
             for what in ("shot", "small"):
-                put(f"{folder}/pictures/{app['id']}/{what}{k + 1}.jpg", draw(app, what, k))
-            sheet["pictures"]["shots"].append({"file": f"{app['id']}/shot{k + 1}.jpg", "small": f"{app['id']}/small{k + 1}.jpg"})
+                put(f"{folder}/pictures/{app['id']}/{what}{k + 1}.{shots}", draw(app, what, k, shots))
+            sheet["pictures"]["shots"].append({"file": f"{app['id']}/shot{k + 1}.{shots}", "small": f"{app['id']}/small{k + 1}.{shots}"})
         if app.get("risks") is not None:
             sheet["risks"] = [{"kind": r["kind"], "what": say(r["what"]), "protect": say(r["protect"])} for r in app["risks"]]
         if "level" in app:
@@ -260,7 +263,7 @@ def write_source(folder, head, apps, draw):
         if head.get("languages"):
             put(f"{folder}/text/fr/app/{app['id']}.json", compact({"schema": 1, "texts": texts}))
         row = {"id": app["id"], "rev": hashlib.sha256(body).hexdigest()[:16], "name": app["name"], "summary": app["summary"][0],
-               "category": app["category"], "author": app["author"], "icon": f"{app['id']}/icon.png", "version": app["version"], "date": app["date"],
+               "category": app["category"], "author": app["author"], "icon": f"{app['id']}/icon.{icons}", "version": app["version"], "date": app["date"],
                "size": len(data), "sha256": fingerprint, "installs": install is not None}
         for key in ("level", "upkeep", "status", "firmware", "replaced_by"):
             if key in app:
@@ -278,7 +281,7 @@ def write_source(folder, head, apps, draw):
     if head.get("languages"):
         put(f"{folder}/text/fr/apps-switch.json", compact({"schema": 1, "summaries": {a["id"]: a["summary"][1] for a in apps}}))
         head["texts"] = "text/{language}/{file}"
-    put(f"{folder}/source.json", compact({**head, "schema": 1, "updated": "2026-10-08", "pictures": "pictures/", "lists": lists, "sheets": "app/{id}.json"}))
+    put(f"{folder}/source.json", compact({**head, "schema": 1, "updated": "2026-10-08", "pictures": "../../pictures/" if webp else "pictures/", "lists": lists, "sheets": "app/{id}.json"}))
 
 
 def record(app, version, sha, files, date):
@@ -317,18 +320,25 @@ def write(out, shot_html, render):
     shot_html(app, scene, version) the page of a screenshot."""
     drawn = {}
 
-    def draw(app, what, version):
-        key = (app["shape"], what, version)
+    def draw(app, what, version, form):
+        key = (app["shape"], what, version, form)
         if key in drawn:
             return drawn[key]
         buf = io.BytesIO()
         if what == "icon":
-            render.shot(icon_html(app), ICON, ICON).quantize(128).save(buf, "PNG")
+            picture = render.shot(icon_html(app), ICON, ICON)
+            if form == "webp":
+                picture.save(buf, "WEBP", quality=88)
+            else:
+                picture.quantize(128).save(buf, "PNG")
         else:
             picture = render.shot(shot_html(app, app["shots"][version], version + 1), *SHOT)
             if what == "small":
                 picture = picture.resize(SMALL)
-            picture.save(buf, "JPEG", quality=78, progressive=True)
+            if form == "webp":
+                picture.save(buf, "WEBP", quality=78)
+            else:
+                picture.save(buf, "JPEG", quality=78, progressive=True)
         drawn[key] = buf.getvalue()
         return drawn[key]
 

@@ -263,7 +263,9 @@ void ShoreCatalogue::make_chips()
     if (c.homebrew) {
         this->chip("from", homebrew_origin::one_chosen() ? "globe" : "home", homebrew_origin::text(), false, [again]() { homebrew_origin::pick(again); });
         if (!c.query.empty()) this->chip("query", "search", c.query, true, [this]() { this->search(); });
-        const std::string category = homebrew_origin::category_text();
+        std::string category = homebrew_origin::category_text();
+        // Bivouac's "Games" beside the pill of the servers' games: say which is the category
+        if (category == "pulka/library/kind_games"_i18n) category = "pulka/sources/category_of"_i18n + " · " + category;
         this->chip("category", "tag", category.empty() ? "pulka/sources/category_of"_i18n : category, !category.empty(), [again]() { homebrew_origin::pick_category(again); });
         this->chip("all", "", "pulka/library/kind_games"_i18n, false, pick(false, State::Any));
         this->chip("homebrew", "", "pulka/tabs/homebrew"_i18n, true, pick(true, c.filter.state));

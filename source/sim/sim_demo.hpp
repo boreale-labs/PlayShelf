@@ -32,6 +32,7 @@ constexpr const char* SECOND_ORIGIN = "https://friends.pulka.example";   // PULK
 constexpr const char* INSIGHTS_BASE = "https://cdn.jsdelivr.net/gh/boreale-labs/Atlas@data/";
 constexpr const char* NLIB_BASE = "https://api.nlib.cc/nx/";
 constexpr const char* SOURCE_BASE = "https://boreale-labs.github.io/Bivouac/api/1/";
+constexpr const char* SOURCE_PICTURES = "https://boreale-labs.github.io/Bivouac/pictures/";
 constexpr const char* MAKERS_ORIGIN = "https://homebrew.example.org";   // …/source.json
 constexpr const char* TITLEDB_URL = "https://nx-meta.nlib.cc/index.json";
 
