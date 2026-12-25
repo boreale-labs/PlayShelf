@@ -355,6 +355,7 @@ jobs:
           smoke smoke-maintenance maintenance
           smoke smoke-two-servers two_servers
           smoke smoke-sources sources
+          smoke smoke-camp camp
           smoke smoke-horizon horizon
           smoke smoke-tips tips
           smoke smoke-firstlook firstlook

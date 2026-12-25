@@ -97,6 +97,11 @@ The "sources" scenario is on the homebrew of the Catalogue, in the Horizon look:
 said not to be checked; one homebrew installed from each, their files those the source announced, asked first when it writes where
 the console starts from, when nobody looked at its risks or twice when it can brick; one removed.
 
+The "camp" scenario passes a camp of Bivouac between the console and a phone, in the Horizon look (PULKA_SIM_CAMP: a port and
+a code always the same, which this script sends a camp to as a phone's browser would): the code of what is installed; a wrong
+code refused, then the camp that is sent, its names nobody knows left out, nothing ticked; two installed, the one that can brick
+asked about twice.
+
 The "server_down" scenario has a server that never answers, in the Horizon look: a game of the console still has its page and
 what can be done with it, none of its lists opening on what deletes, and the Catalogue says in the app's language what is wrong.
 
@@ -104,7 +109,7 @@ The "maintenance" scenario has a server that goes into maintenance once its cata
 in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
 itself once it is over, and the focus back on the pill it left from.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|server_charts|server_down|maintenance|two_servers|sources|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|server_charts|server_down|maintenance|two_servers|sources|camp|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -130,6 +135,8 @@ import signal
 import subprocess
 import sys
 import time
+import urllib.error
+import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "build-desktop", "pulka")
@@ -159,9 +166,10 @@ SERVER_DOWN = SCENARIO == "server_down"
 MAINTENANCE = SCENARIO == "maintenance"
 TWO_SERVERS = SCENARIO == "two_servers"
 SOURCES = SCENARIO == "sources"
+CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "server_charts", "server_down", "maintenance", "two_servers", "sources", "horizon", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "server_charts", "server_down", "maintenance", "two_servers", "sources", "camp", "horizon", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -212,7 +220,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or TWO_SERVERS or SENT_GAMES or SOURCES:
+if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or TWO_SERVERS or SENT_GAMES or SOURCES or CAMP:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -358,6 +366,9 @@ if MAINTENANCE:
 
 if TWO_SERVERS:
     env.setdefault("PULKA_SIM_SERVERS", "2")
+
+if CAMP:
+    env.setdefault("PULKA_SIM_CAMP", "49311/a-code-for-the-smoke")
 
 if CONSOLE:
     env.setdefault("PULKA_SIM_PEER", "switch2")
@@ -580,6 +591,16 @@ def server_settings():
     time.sleep(0.5)
 
 
+def asked(label, name):
+    """A question, which never opens on what goes on: pictured, then answered with `label`."""
+    time.sleep(1.5)
+    shot(name)
+    if focused() != "Cancel":
+        fail(f"{name}: no question that opens on Cancel (the focus on {focused()!r})")
+    go_to(label, "Right", 3)
+    key("Return")
+
+
 def shot(name):
     # The old fixed pause before a screenshot, whatever pause() says: a view
     # drawing itself on the clock without asking for a frame (a fade in a
@@ -741,6 +762,7 @@ JOURNAL_BUDGET = {
     "maintenance": (420, 30000, None, None),
     "two_servers": (420, 30000, None, None),
     "sources": (420, 30000, None, None),
+    "camp": (420, 30000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
     "tips": (250, 17000, None, None),
     "firstlook": (300, 20000, None, None),
@@ -1216,15 +1238,6 @@ if SOURCES:
     def on_card(path):
         return os.path.join(data, "sd", path.lstrip("/"))
 
-    def asked(label, name):
-        """A question, which never opens on what goes on."""
-        time.sleep(1.5)
-        shot(name)
-        if focused() != "Cancel":
-            fail(f"{name}: no question that opens on Cancel (the focus on {focused()!r})")
-        go_to(label, "Right", 3)
-        key("Return")
-
     time.sleep(3)                # the demo's pictures come
     key("r", 2)                  # the Catalogue
     time.sleep(1)
@@ -1322,6 +1335,109 @@ if SOURCES:
     if (MAKERS, "paper-lamp") in installed() or any(os.path.exists(on_card(f)) for f in lamp["files"]):
         fail("Paper Lamp is still there once removed")
     shot("13_removed")
+    finish()
+
+
+if CAMP:
+    data = os.path.join(run_dir, "pulka_data")
+    phone_to = "http://127.0.0.1:" + env["PULKA_SIM_CAMP"]
+
+    def from_phone(address):
+        """What a phone's browser gets from the console: the answer's number and its page."""
+        try:
+            with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(address, timeout=5) as said:
+                return said.status, said.read().decode()
+        except urllib.error.HTTPError as refused:
+            return refused.code, refused.read().decode()
+        except OSError as nobody:
+            return 0, str(nobody)
+
+    def installed():
+        return {h["id"] for h in read_json(os.path.join(data, "homebrew.json"))["installed"]}
+
+    def come(name):
+        end = time.time() + 15
+        while name not in installed():
+            if time.time() > end:
+                fail(f"{name} is not installed: {sorted(installed())}")
+            time.sleep(0.25)
+
+    def to_camp(way):
+        go_to("My Bivouac camp")
+        key("Return")
+        time.sleep(1)
+        shot("02_ways" if way.startswith("Send") else "04_ways_again")
+        go_to(way)
+        key("Return")
+        time.sleep(1.5)
+
+    time.sleep(3)                # the demo's pictures come
+    key("r", 2)                  # the Catalogue
+    time.sleep(1)
+    key("Up")
+    key("Right", 3)
+    key("Return")                # its homebrew
+    time.sleep(1.5)
+    key("Left", 3)               # the pill of their origin
+    key("Return")
+    time.sleep(1)
+    shot("01_origins")
+    to_camp("Send to the phone")
+    shot("03_to_the_phone")
+    key("Escape")
+    time.sleep(1)
+    key("Return")                # the pill of their origin, which has the focus back
+    time.sleep(1)
+    if from_phone(phone_to + "?switch=tide-clock")[0]:
+        fail("the console listens before anybody asked for it")
+    to_camp("Receive from the phone")
+    shot("05_waiting")
+    status, page = from_phone(phone_to[:-1] + "x?switch=night-shift")
+    if status != 404 or "Pulka" in page:
+        fail(f"a wrong code is not refused without a word: {status} {page!r}")
+    status, page = from_phone(phone_to + "?switch=tide-clock,night-shift,left-behind,card-keeper,open-quay&ps5=websrv")
+    if status != 200 or "Camp received" not in page:
+        fail(f"the camp was not taken: {status} {page!r}")
+    time.sleep(2)
+    shot("06_received")
+    if from_phone(phone_to + "?switch=satchel")[0]:
+        fail("the console still listens once a camp came")
+    before = installed()
+    key("x")                     # nothing is ticked: it says so
+    time.sleep(1)
+    if installed() != before:
+        fail("something was installed that nobody ticked")
+    shot("07_none_ticked")
+    key("Return")                # it says so
+    time.sleep(0.5)
+    key("Down")                  # from Card Keeper to Night Shift: it can brick
+    key("Return")
+    key("Down")                  # Tide Clock, which needs Ribbon Menu
+    key("Return")
+    shot("08_ticked")
+    key("x")
+    time.sleep(2)
+    shot("09_asked")
+    if focused() != "Cancel":
+        fail(f"the question does not open on Cancel (the focus on {focused()!r})")
+    go_to("Install everything", "Up", 3)
+    key("Return")
+    time.sleep(1.5)
+    shot("10_brick_asked_again")
+    if focused() != "Cancel" or installed() != before:
+        fail(f"what can brick is not asked about twice (the focus on {focused()!r})")
+    go_to("Install anyway", "Right", 3)
+    key("Return", hold=2.6)      # held
+    asked("Install anyway", "11_starts_with_it")
+    come("night-shift")
+    asked("Install anyway", "12_the_next_one")   # Ribbon Menu, which Tide Clock needs
+    for name in ("ribbon-menu", "tide-clock"):
+        come(name)
+    time.sleep(1.5)
+    shot("13_installed")
+    key("Return")
+    time.sleep(1)
+    shot("14_already_there")
     finish()
 
 

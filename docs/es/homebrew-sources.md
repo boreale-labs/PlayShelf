@@ -1,4 +1,4 @@
-<!-- translated from docs/homebrew-sources.md, sha256 a8e7bf0a71e6 -->
+<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
 # Fuentes de homebrew
 
 Una fuente es una lista de homebrew que alguien publica en un sitio web. Pulka lee [Bivouac](https://boreale-labs.github.io/Bivouac/) desde el primer inicio: el índice del proyecto Boréale, que abre cada archivo de la lista y dice qué ha encontrado. Puedes añadir otras fuentes con el mismo formato. No necesitan ningún servidor de biblioteca.
@@ -30,6 +30,15 @@ El archivo viene de la página de su autor. Pulka compara su tamaño y su SHA-25
 - **Ya no está en su fuente**: se queda en la tarjeta SD y sigue funcionando, sin actualizaciones.
 - **Instalado a mano**: Pulka reconoce el archivo exacto de una fuente y puede **seguir sus actualizaciones**. Si solo coincide el nombre, pregunta antes de sustituir nada.
 - **Sin mantenimiento**: la ficha pone arriba los sustitutos, el mejor valorado primero.
+
+## Tu campamento, entre el teléfono y la consola
+
+«Mi campamento» es la lista de homebrew que guardas en el sitio de Bivouac. En el menú de los homebrew, **Mi campamento de Bivouac** lo pasa en ambos sentidos con un código QR.
+
+- **Enviar al teléfono**: el código contiene los homebrew instalados aquí que Bivouac conoce. Escanéalo y Bivouac los abre en el teléfono. A partir de unos noventa homebrew, el código contiene los primeros y la pantalla lo dice.
+- **Recibir del teléfono**: escanea el código y confirma en el teléfono, que debe estar en la misma red local. La consola muestra entonces lo que ha llegado, con los riesgos de cada uno. Nada está marcado: tú eliges, y luego vienen las mismas preguntas que en cualquier instalación; un riesgo de brick se confirma dos veces.
+
+Para recibir, Pulka solo escucha en la red local mientras esa pantalla está abierta, cinco minutos como máximo, para un solo campamento y con un código aleatorio cada vez. Solo toma una lista de nombres. Esa conexión no está cifrada: alguien de la misma red podría leer esos nombres.
 
 ## Añadir una fuente
 

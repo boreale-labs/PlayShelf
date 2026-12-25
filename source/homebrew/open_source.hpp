@@ -126,6 +126,9 @@ struct Sheet
     Risk        gravest() const;   // Unread when nobody looked
 };
 
+// "tide-clock": small letters, digits and dashes.
+bool is_id(const std::string& s);
+
 using Texts = std::map<std::string, std::string>;
 
 // nullopt, with why in English: not JSON, a newer schema, a field required missing.

@@ -1,4 +1,4 @@
-<!-- translated from docs/homebrew-sources.md, sha256 a8e7bf0a71e6 -->
+<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
 # Sources de homebrews
 
 Une source est une liste de homebrews que quelqu'un publie sur un site. Pulka lit [Bivouac](https://boreale-labs.github.io/Bivouac/) dès le premier démarrage : l'index du projet Boréale, qui ouvre chaque fichier listé et dit ce qu'il y a trouvé. Vous pouvez ajouter d'autres sources au même format. Elles n'ont besoin d'aucun serveur de bibliothèque.
@@ -30,6 +30,15 @@ Le fichier vient de la page de son auteur. Pulka compare sa taille et son SHA-25
 - **N'est plus dans sa source** : il reste sur la carte SD et marche toujours, sans mises à jour.
 - **Installé à la main** : Pulka reconnaît le fichier exact d'une source et peut **suivre ses mises à jour**. Quand seul le nom correspond, il demande avant de remplacer quoi que ce soit.
 - **Plus maintenu** : la fiche met les remplaçants en haut, le mieux noté d'abord.
+
+## Votre camp, entre le téléphone et la console
+
+« Mon camp » est la liste des homebrews que vous gardez sur le site de Bivouac. Dans le menu des homebrews, **Mon camp Bivouac** le fait passer dans les deux sens par QR code.
+
+- **Envoyer vers le téléphone** : le code contient les homebrews installés ici que Bivouac connaît. Scannez-le, et Bivouac les ouvre sur le téléphone. Au-delà d'environ quatre-vingt-dix homebrews, le code contient les premiers et l'écran le dit.
+- **Recevoir du téléphone** : scannez le code, puis confirmez sur le téléphone. Il doit être sur le même réseau local. La console montre alors ce qui est arrivé, avec les risques de chacun. Rien n'est coché : vous choisissez, puis viennent les mêmes questions que pour toute installation, un risque de brick étant confirmé deux fois.
+
+Pour recevoir, Pulka n'écoute sur le réseau local que tant que cet écran est ouvert, cinq minutes au plus, pour un seul camp, avec un code tiré au hasard à chaque fois. Il n'en prend qu'une liste de noms. Cette connexion n'est pas chiffrée : quelqu'un du même réseau pourrait lire ces noms.
 
 ## Ajouter une source
 

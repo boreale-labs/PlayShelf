@@ -1,4 +1,4 @@
-<!-- translated from docs/homebrew-sources.md, sha256 a8e7bf0a71e6 -->
+<!-- translated from docs/homebrew-sources.md, sha256 7db3db00d584 -->
 # Fontes de homebrew
 
 Uma fonte é uma lista de homebrew que alguém publica em um site. O Pulka lê o [Bivouac](https://boreale-labs.github.io/Bivouac/) desde a primeira inicialização: o índice do projeto Boréale, que abre cada arquivo da lista e diz o que encontrou. Você pode adicionar outras fontes no mesmo formato. Elas não precisam de nenhum servidor de biblioteca.
@@ -30,6 +30,15 @@ O arquivo vem da página do autor. O Pulka compara o tamanho e o SHA-256 com o q
 - **Não está mais na fonte**: fica no cartão SD e continua funcionando, sem atualizações.
 - **Instalado à mão**: o Pulka reconhece o arquivo exato de uma fonte e pode **acompanhar as atualizações**. Quando só o nome coincide, pergunta antes de substituir qualquer coisa.
 - **Sem manutenção**: a página coloca os substitutos no topo, o mais bem avaliado primeiro.
+
+## Seu acampamento, entre o celular e o console
+
+"Meu acampamento" é a lista de homebrew que você guarda no site do Bivouac. No menu dos homebrew, **Meu acampamento Bivouac** o passa nos dois sentidos por código QR.
+
+- **Enviar para o celular**: o código contém os homebrew instalados aqui que o Bivouac conhece. Leia-o e o Bivouac os abre no celular. A partir de cerca de noventa homebrew, o código contém os primeiros e a tela avisa.
+- **Receber do celular**: leia o código e confirme no celular, que precisa estar na mesma rede local. O console mostra então o que chegou, com os riscos de cada um. Nada vem marcado: você escolhe, e depois vêm as mesmas perguntas de qualquer instalação; um risco de brick é confirmado duas vezes.
+
+Para receber, o Pulka só escuta na rede local enquanto essa tela está aberta, cinco minutos no máximo, para um único acampamento e com um código aleatório a cada vez. Ele só tira daí uma lista de nomes. Essa conexão não é criptografada: alguém na mesma rede poderia ler esses nomes.
 
 ## Adicionar uma fonte
 

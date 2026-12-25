@@ -18,7 +18,7 @@ class Sight
     // Before anything changes in `content`, a view of the scrolled page.
     explicit Sight(aurore::View* content)
     {
-        for (aurore::View* v = content; v && !this->frame; v = v->hasParent() ? v->getParent() : nullptr) this->frame = dynamic_cast<aurore::ScrollingFrame*>(v);
+        this->frame = frame_of(content);
         if (this->frame) this->offset = this->frame->getContentOffsetY();
     }
 
@@ -38,7 +38,21 @@ class Sight
         }));
     }
 
+    // The page's top, for `shown`, its first line, when both fit.
+    static void top(aurore::View* shown)
+    {
+        aurore::ScrollingFrame* frame = frame_of(shown);
+        if (frame && shown->getY() - frame->getY() + frame->getContentOffsetY() + shown->getHeight() + MARGIN <= frame->getHeight()) frame->setContentOffsetY(0, true);
+    }
+
   private:
+    static aurore::ScrollingFrame* frame_of(aurore::View* view)
+    {
+        aurore::ScrollingFrame* found = nullptr;
+        for (; view && !found; view = view->hasParent() ? view->getParent() : nullptr) found = dynamic_cast<aurore::ScrollingFrame*>(view);
+        return found;
+    }
+
     static constexpr float MARGIN = 24;
 
     aurore::ScrollingFrame* frame = nullptr;
