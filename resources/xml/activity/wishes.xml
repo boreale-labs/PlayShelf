@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- The wish list, and the accounts it is shared with. Built by
+     source/activity/wishes_activity.cpp. -->
+
+<aurore:AppletFrame
+    iconInterpolation="linear">
+
+    <ScrollView
+        id="wi_scroll"
+        title="@i18n/pulka/home/wishlist"
+        icon="@res/img/app_icon.png"
+        width="auto"
+        height="auto"
+        axis="column"
+        alignItems="stretch"
+        grow="1.0">
+
+        <aurore:Box
+            id="wi_root"
+            width="auto"
+            height="auto"
+            axis="column"
+            alignItems="stretch"/>
+
+    </ScrollView>
+
+</aurore:AppletFrame>

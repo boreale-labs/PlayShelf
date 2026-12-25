@@ -268,6 +268,14 @@
         "old": "Sessão iniciada antes de existirem"
       }
     },
+    "wishes": {
+      "label": "Lista de desejos da conta no servidor de demonstração",
+      "options": {
+        "": "Nenhuma",
+        "on": "Partilhada",
+        "old": "Sessão iniciada antes de existir"
+      }
+    },
     "servers": {
       "label": "Servidores de jogos",
       "options": {

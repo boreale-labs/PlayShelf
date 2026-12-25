@@ -19,6 +19,7 @@
 #include "action/popular_flow.hpp"
 #include "action/titledb_flow.hpp"
 #include "action/not_interested.hpp"
+#include "action/wish_sync_flow.hpp"
 #include "action/wishlist.hpp"
 #include "library/installed.hpp"
 #include "library/rows.hpp"
@@ -414,7 +415,11 @@ void make()
         w.id = id;
         w.found = found_in(id);
         w.name = w.found.data ? w.found.title().name : name_of(id, "");
-        if (!w.found.data && w.name == title_id::text(id)) unnamed.push_back(id);
+        if (!w.found.data && w.name == title_id::text(id)) {
+            // As the server of the account the list is shared with names it
+            if (const std::string told = wish_sync_flow::name_of(id); !told.empty()) w.name = told;
+            else unnamed.push_back(id);
+        }
         w.installed = installed && installed->count(id);
         s.wished.push_back(std::move(w));
     }

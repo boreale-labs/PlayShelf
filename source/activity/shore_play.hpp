@@ -57,6 +57,7 @@ class ShorePlay : public shore_parts::Place
     void              open_page();
     const Item*       chosen() const;
     std::string       under(const Item& item) const;   // its line, and that it is on its way
+    bool              on_list(const char* id) const;   // the one shown
     bool              of_console() const;              // the list shown is of the console's games
 
     shore_parts::Home        home;

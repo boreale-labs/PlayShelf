@@ -43,8 +43,10 @@ namespace sent_games_flow
 
 namespace
 {
-constexpr auto        LOOK_EVERY = std::chrono::minutes(5);
-constexpr auto        RETRY      = std::chrono::minutes(1);
+// Each minute of the main screen while the server gives them: a look is one short request more than
+// asking whether something came. Every few minutes of one that does not, or does not answer.
+constexpr auto        LOOK_EVERY = std::chrono::seconds(50);
+constexpr auto        ASK_EVERY  = std::chrono::minutes(5);
 constexpr std::time_t WOKE       = 3 * 60;   // seconds between two minutes of the main screen: it slept, or was elsewhere
 constexpr const char* NOTICE     = "sent.";
 constexpr const char* NOTICE_LEFT_OUT = "sent_out.";
@@ -55,6 +57,7 @@ struct State   // of a server, in this run
     SentLook::Got                    got = SentLook::Got::NoAnswer;
     bool                             capped = false;
     bool                             asking = false, ask_again = false;
+    bool                             answered = false;   // the last time it was asked
     std::optional<Clock::time_point> looked;
     std::vector<SentGame>            open;
     std::set<std::string>            told;       // said by a toast already
@@ -359,7 +362,8 @@ void take_answer(const Server& server, const sent_games::Of& said_of, const Sent
     State&          state = state_of(server.uid);
     sent_games::Of& of    = s_book.of(server.uid);
     const bool      was   = state.got == SentLook::Got::Yes || state.got == SentLook::Got::Again;
-    if (look.got == SentLook::Got::NoAnswer) return;
+    state.answered = look.got != SentLook::Got::NoAnswer;
+    if (!state.answered) return;
     state.got = look.got;
     if (look.got != SentLook::Got::Yes) {
         state.open.clear();
@@ -470,8 +474,9 @@ void tick()
     s_ticked = now;
     for (const Server& server : signed_in()) {
         const State& s     = state_of(server.uid);
-        const auto   since = s.looked ? Clock::now() - *s.looked : LOOK_EVERY;
-        if (since >= LOOK_EVERY || woke || (owes(server.uid) && since >= RETRY)) ask(server);
+        const auto   every = s.answered && s.got == SentLook::Got::Yes ? Clock::duration(LOOK_EVERY) : Clock::duration(ASK_EVERY);
+        const auto   since = s.looked ? Clock::now() - *s.looked : every;
+        if (since >= every || woke || (owes(server.uid) && since >= LOOK_EVERY)) ask(server);
     }
 }
 

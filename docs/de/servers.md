@@ -78,7 +78,18 @@ Von Ihrem Konto auf dem Server oder aus einer anderen App, die es darf, können 
 
 **Wenn ein Spiel gesendet wird** (unter den Spielen oder über die Schaltfläche **Server** im *Katalog*) wird für jeden Server einzeln und nur für diese Konsole gewählt: **Mich zuerst fragen**, wie am Anfang; **Sofort herunterladen**, außer bei einem Spiel, das Ihre Antwort braucht, etwa weil es für ein neueres System gemacht ist; oder **Keine annehmen**, was auch die wartenden ablehnt. Mit einer Altersgrenze im Konto fragt Pulka immer zuerst.
 
-Pulka sieht beim Start nach und dann alle fünf Minuten, solange es offen ist. Der Server erfährt, was aus jedem gesendeten Spiel wird, und sonst nichts: gesehen, wird heruntergeladen, installiert, abgelehnt oder fehlgeschlagen und warum. Eine Antwort, die Sie geben, während der Server nicht erreichbar ist, bleibt auf der SD-Karte und wird später gesendet; ein unterbrochener Download geht dort weiter, wo er aufgehört hat. Eine Konsole, die angemeldet wurde, bevor Pulka Spiele empfangen konnte, meldet sich einmal neu an: Die Glocke bietet es an.
+Pulka sieht beim Start nach und dann jede Minute, solange es offen ist. Der Server erfährt, was aus jedem gesendeten Spiel wird, und sonst nichts: gesehen, wird heruntergeladen, installiert, abgelehnt oder fehlgeschlagen und warum. Eine Antwort, die Sie geben, während der Server nicht erreichbar ist, bleibt auf der SD-Karte und wird später gesendet; ein unterbrochener Download geht dort weiter, wo er aufgehört hat. Eine Konsole, die angemeldet wurde, bevor Pulka Spiele empfangen konnte, meldet sich einmal neu an: Die Glocke bietet es an.
+
+## Eine Wunschliste mit Ihrem Konto
+
+Auf einem Server, der es anbietet, werden Ihre Wunschliste in Pulka und die Ihres Kontos eins: Ein Spiel, das Sie sich auf der Seite des Servers, auf Atlas oder auf einer anderen Konsole wünschen, erscheint hier und umgekehrt. Pulka fragt zuerst, für jeden Server, über die Glocke und in *Verbindungen*:
+
+- **Eine gemeinsame Liste**: Beide Listen werden zusammengeführt; danach gilt jedes Hinzufügen oder Entfernen auf beiden Seiten.
+- **Auf dieser Konsole behalten**: Nichts wird gesendet, nichts gelesen.
+
+**Die Wunschliste Ihres Kontos**, zu öffnen über die letzte Kachel der Wunschliste auf *Start* oder über *Verbindungen*, zeigt sie ganz, die auf Ihren Servern vorhandenen Spiele zuerst; Ⓐ öffnet ein Spiel, Ⓧ entfernt es. Ein Spiel, das noch kein Server hat, bleibt darin, und die Glocke meldet es, sobald ein Server es hat.
+
+Gesendet werden nur die gewünschten Spiele, nie, was installiert ist. Was Sie ändern, während der Server nicht erreichbar ist, bleibt auf der SD-Karte und wird später gemeldet. **Nicht mehr teilen** lässt jeder Seite ihre Spiele; **Beenden und vom Server löschen** beendet es auch für Ihre anderen Geräte. Wurde die Liste auf dem Server gelöscht, behält diese Konsole ihre eigene und fragt, bevor sie sie wieder sendet. Eine Konsole, die sich angemeldet hat, bevor Pulka das konnte, meldet sich einmal neu an: Die Glocke bietet es an.
 
 ## Was ein Server anbietet
 

@@ -17,6 +17,7 @@
 #include "activity/sent_games_activity.hpp"
 #include "activity/storage_activity.hpp"
 #include "activity/tabs.hpp"
+#include "activity/wishes_activity.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/titles.hpp"
 #include "tab/tab_base.hpp"
@@ -37,6 +38,7 @@ constexpr float  HEAD_ROOM = 760;
 constexpr size_t MOST = 6;                          // covers of a list, before the tile that says how many more
 
 constexpr const char* SENT = "sent";                // the list of the games sent to this console
+constexpr const char* WISHED = "wished";            // the wish list: its last tile opens it whole
 
 // The list shown last, for this run.
 std::string s_list;
@@ -133,6 +135,13 @@ std::vector<ShorePlay::List> ShorePlay::read() const
     add("tonight", "pulka/home/tonight"_i18n, first(snap->tonight, [&](const insights::Played& p) {
         return played(p, "pulka/home/tonight_line"_i18n + " · " + aurore::getStr("pulka/game/critics_score", p.figure));
     }));
+    std::vector<Item> wished;
+    for (const insights::Wished& w : snap->wished) {
+        if (w.installed || wished.size() >= MOST) continue;
+        wished.push_back({ w.id, w.name, w.found.data ? library_flow::server_of(*w.found.data, w.found.index).server.name : "pulka/home/wish_waiting"_i18n, w.found,
+                           nullptr, false, 0 });
+    }
+    add(WISHED, "pulka/home/wishlist"_i18n, std::move(wished));
     add("like", "pulka/home/for_you"_i18n, first(snap->like, [&](const insights::Suggested& s) {
         return served(s.pick, insights::reason_text(s.reason).first);
     }));
@@ -143,7 +152,7 @@ std::vector<ShorePlay::List> ShorePlay::read() const
         add("charts", "pulka/charts/title"_i18n, std::move(items));
     }
     // What a console with nothing played yet still has to show
-    if (std::ranges::count_if(out, [](const List& l) { return l.id != SENT; }) < 4)
+    if (std::ranges::count_if(out, [](const List& l) { return l.id != SENT && l.id != WISHED; }) < 4)
         add("newest", "pulka/home/newest"_i18n, first(snap->added.empty() ? snap->newest : snap->added, [&](const insights::Pick& p) {
             const uint32_t since = snap->added.empty() ? 0 : insights::first_seen(p);
             return served(p, since ? game_parts::added_text(since) : "");
@@ -282,7 +291,8 @@ void ShorePlay::show_covers(uint64_t game)
     const auto   snap = insights::now();
     const size_t shown = pictures.size();
     const size_t games = this->of_console() ? snap->console_games : std::max(snap->server_games, snap->console_games);
-    const bool   more = games > shown && (this->at >= this->lists.size() || this->lists[this->at].id != SENT);
+    if (this->on_list(WISHED)) return this->covers->set(std::move(pictures), chosen_at, std::format("{}", snap->wished.size()), "pulka/wishes/more"_i18n);
+    const bool   more = games > shown && !this->on_list(SENT);
     this->covers->set(std::move(pictures), chosen_at, more ? std::format("+{}", games - shown) : "",
                       snap->server_games && !this->of_console() ? "pulka/shore/more_server"_i18n : "pulka/shore/more_console"_i18n);
 }
@@ -306,12 +316,15 @@ void ShorePlay::show_game()
     if (!item) {
         const auto snap = insights::now();
         this->waiting = false;
-        this->head->set("pulka/shore/all_games"_i18n,
-                        this->of_console() ? aurore::getStr("pulka/installed/count", snap->console_games) + " · " + "pulka/installed/summary"_i18n
-                        : snap->server_games ? aurore::getStr("pulka/home/server_games", snap->server_games) : "",
-                        snap->loading ? "pulka/library/loading"_i18n : "");
+        const bool list = this->on_list(WISHED);
+        if (list) this->head->set("pulka/home/wishlist"_i18n, "pulka/wishes/none_text"_i18n, "");
+        else
+            this->head->set("pulka/shore/all_games"_i18n,
+                            this->of_console() ? aurore::getStr("pulka/installed/count", snap->console_games) + " · " + "pulka/installed/summary"_i18n
+                            : snap->server_games ? aurore::getStr("pulka/home/server_games", snap->server_games) : "",
+                            snap->loading ? "pulka/library/loading"_i18n : "");
         this->to_get->set("");
-        this->page->set("pulka/shore/see"_i18n);
+        this->page->set(list ? "pulka/wishes/see_list"_i18n : "pulka/shore/see"_i18n);
         this->sky.show(0);
         this->wear();
         return;
@@ -328,8 +341,9 @@ void ShorePlay::show_game()
     this->head->set(item->name, about, this->under(*item));
     const Offer offer = offer_of(item->found, item->installed);
     const char* words = !item->installed ? "pulka/shore/install" : offer.update_only ? "pulka/shore/update" : "pulka/shore/complete";
-    this->to_get->set(offer.items.empty() || this->waiting || this->lists[this->at].id == SENT ? "" : aurore::getStr(words, library_flow::size_text(library_flow::size_of(*item->found.data, offer.items))));
-    this->page->set(this->lists[this->at].id == SENT ? "pulka/sent/see"_i18n : "pulka/shore/page"_i18n);
+    this->to_get->set(offer.items.empty() || this->waiting || this->on_list(SENT) ? "" : aurore::getStr(words, library_flow::size_text(library_flow::size_of(*item->found.data, offer.items))));
+    this->page->set(this->on_list(SENT) ? "pulka/sent/see"_i18n
+                    : this->on_list(WISHED) && !item->found.data ? "pulka/wishes/see_list"_i18n : "pulka/shore/page"_i18n);
     this->sky.show(item->id);
     this->wear();
     // Its introduction, once the choice rests on it
@@ -377,6 +391,11 @@ void ShorePlay::set_keys()
 #endif
 }
 
+bool ShorePlay::on_list(const char* id) const
+{
+    return this->at < this->lists.size() && this->lists[this->at].id == id;
+}
+
 bool ShorePlay::of_console() const
 {
     return this->at < this->lists.size() && (this->lists[this->at].id == "recent" || this->lists[this->at].id == "tonight");
@@ -390,6 +409,7 @@ std::string ShorePlay::under(const Item& item) const
 
 void ShorePlay::open_games()
 {
+    if (this->on_list(WISHED)) return WishesActivity::open();
     // Where the tile says the others are
     ui::open_tab(insights::now()->server_games && !this->of_console() ? tabs::catalogue : tabs::library);
 }
@@ -399,9 +419,10 @@ void ShorePlay::open_page()
     const Item* item = this->chosen();
     if (!item) return aurore::sync(ui::guarded(this->alive, [this]() { this->open_games(); }));   // its views go with it
     klog::info("home", "A: page of {:016X}", item->id);
-    if (this->lists[this->at].id == SENT) SentGamesActivity::open();
+    if (this->on_list(SENT)) SentGamesActivity::open();
     else if (item->installed) game_page::open_console(item->id);
     else if (item->found.data) game_page::open(item->found.data, item->found.index);
+    else if (this->on_list(WISHED)) WishesActivity::open();   // on no server yet: no page of its own
 }
 
 void ShorePlay::get()
@@ -410,7 +431,7 @@ void ShorePlay::get()
     const Offer offer = item ? offer_of(item->found, item->installed) : Offer{};
     klog::info("home", "X: {} thing(s) to get of {:016X}", offer.items.size(), item ? item->id : 0);
     // One sent has its own answer to give: its screen, where there is room or not
-    if (item && this->lists[this->at].id == SENT) return SentGamesActivity::open();
+    if (item && this->on_list(SENT)) return SentGamesActivity::open();
     if (offer.items.empty() || download_flow::holds(item->id)) return;
     library_flow::take(*item->found.data, offer.items, true);   // under its name
 }

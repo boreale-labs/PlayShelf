@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -61,8 +62,9 @@ bool can(const Server& server, const Button& b)
             switch (b.screen) {
                 case Button::Screen::UPDATES:
                 case Button::Screen::DOWNLOADS: return true;
-                case Button::Screen::REQUESTS: return data && data->fetch.requests;
-                case Button::Screen::ACCOUNT: return data && data->fetch.account;
+                // Not read yet: it is when the button is pressed.
+                case Button::Screen::REQUESTS: return !data || data->fetch.requests;
+                case Button::Screen::ACCOUNT: return !data || data->fetch.account;
                 case Button::Screen::TELEMETRY: return server_sharing_flow::offered_by(server);
             }
             return false;
@@ -70,27 +72,41 @@ bool can(const Server& server, const Button& b)
     }
 }
 
+// `show` with the server's catalogue, read first when it is not yet; `failed`: said when it cannot be.
+void with_catalogue(const Server& server, const std::string& failed, const std::function<void(const Data&)>& show)
+{
+    if (const Data data = library_flow::loaded(server.id)) return show(data);
+    klog::debug("messages", "a button's screen: the catalogue is read first");
+    library_flow::load(server, [show, failed](const Data& data, const std::string& why) {
+        if (data) return show(data);
+        if (!why.empty()) ui::error(failed, why);
+    });
+}
+
 // The page of a game, where what the console does not have of it is offered.
 void open_title(const Server& server, const std::string& id)
 {
-    const auto show = [id](const Data& data) {
+    with_catalogue(server, "pulka/notices/message_no_game"_i18n, [id](const Data& data) {
         const auto at = title_of(data, id);
         if (at) return game_page::open(data, *at);
         klog::info("messages", "the game of a button is not in the server's catalogue");
         ui::info("pulka/notices/message_no_game"_i18n);
-    };
-    if (const Data data = library_flow::loaded(server.id)) return show(data);
-    klog::debug("messages", "a button's game: the catalogue is read first");
-    library_flow::load(server, [show](const Data& data, const std::string& why) {
-        if (data) return show(data);
-        if (!why.empty()) ui::error("pulka/notices/message_no_game"_i18n, why);
+    });
+}
+
+// The player's requests, where the answers to them are.
+void open_requests(const Server& server)
+{
+    with_catalogue(server, "pulka/notices/message_no_requests"_i18n, [](const Data& data) {
+        if (data->fetch.requests) return services_flow::requests(data);
+        klog::info("messages", "the server of a button takes no requests from this account");
+        ui::info("pulka/notices/message_no_requests"_i18n);
     });
 }
 
 void press(const Server& server, const Button& b)
 {
     klog::info("messages", "a message's button pressed, kind {}", (int)b.kind);
-    const Data data = library_flow::loaded(server.id);
     switch (b.kind) {
         case Button::Kind::OPEN_TITLE:
         case Button::Kind::GET_TITLE: return open_title(server, b.target);
@@ -101,9 +117,7 @@ void press(const Server& server, const Button& b)
                     LibraryTab::preset(library::Filter::State::ToUpdate);
                     return ui::open_tab(tabs::library);
                 case Button::Screen::DOWNLOADS: return ui::open_tab(tabs::downloads);
-                case Button::Screen::REQUESTS:
-                    if (data) services_flow::requests(data);
-                    return;
+                case Button::Screen::REQUESTS: return open_requests(server);
                 case Button::Screen::ACCOUNT: return account_flow::open(server);
                 case Button::Screen::TELEMETRY: return server_sharing_flow::open(server);
             }

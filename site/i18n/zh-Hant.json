@@ -67,6 +67,8 @@
   "more_homebrew_text": "來自你的伺服器和 Bivouac，像遊戲一樣安裝和更新，風險會先說明。",
   "more_sent": "從手機傳送的遊戲",
   "more_sent_text": "在伺服器的頁面上選一款：它會在主機上等待，下載前先詢問你。",
+  "more_wishes": "處處同一份願望清單",
+  "more_wishes_text": "在手機、Atlas 或主機上加入遊戲，都是同一份願望清單；伺服器有了它，鈴鐺會通知你。",
   "more_messages": "來自伺服器的訊息",
   "more_messages_text": "伺服器管理者可以傳送附圖片和按鈕的訊息給你。",
   "more_ha": "Home Assistant",

@@ -463,6 +463,13 @@ lantern_sent_SRC   := $(filter-out tests/%,$(download_queue_SRC)) source/downloa
 lantern_sent_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 lantern_sent_LIBS  := $(LANTERN_LIB) -lzstd
 $(TESTOUT)/lantern_sent: $(LANTERN_LIB)
+# The wish list tied to an account: the file, how two lists become one ...
+wish_book_SRC := source/library/wish_book.cpp $(KIT)/util/paths.cpp tests/wish_book/test.cpp
+# ... and the server that has the account's (source/lantern_app/wishes).
+lantern_wishes_SRC   := source/library/wish_book.cpp source/lantern_app/wishes.cpp $(filter-out tests/%,$(lantern_sent_SRC)) tests/lantern_wishes/test.cpp
+lantern_wishes_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
+lantern_wishes_LIBS  := $(LANTERN_LIB) -lzstd
+$(TESTOUT)/lantern_wishes: $(LANTERN_LIB)
 # Why a server could not be read, in words everyone reads.
 library_server_reason_SRC  := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp source/library/server_reason.cpp tests/library_server_reason/test.cpp
 library_server_reason_LIBS := -lzstd

@@ -77,7 +77,18 @@ From your account on the server, or from another app that is allowed to, you can
 
 **When a game is sent here** (below the games, or the *Catalogue*'s **Server** pill) is chosen server by server, for this console alone: **Ask me first**, as it is from the start; **Download it at once**, but for a game that needs your answer, one made for a newer system say; or **Take none**, which also refuses the ones that wait. With an age limit on the account, Pulka always asks first.
 
-Pulka looks when it starts, then every five minutes while it is open. The server learns what becomes of each game sent, and nothing else: seen, downloading, installed, refused, or failed and why. An answer given while the server cannot be reached is kept on the SD card and told later; a download cut short goes on from where it stopped. A console that signed in before Pulka could receive games signs in again once: the bell offers it.
+Pulka looks when it starts, then every minute while it is open. The server learns what becomes of each game sent, and nothing else: seen, downloading, installed, refused, or failed and why. An answer given while the server cannot be reached is kept on the SD card and told later; a download cut short goes on from where it stopped. A console that signed in before Pulka could receive games signs in again once: the bell offers it.
+
+## One wishlist with your account
+
+On a server that has it, your wishlist in Pulka and the one of your account become one: a game you wish for on the server's page, on Atlas or on another console shows here, and the other way round. Pulka asks first, for each server, on the bell and in *Connections*:
+
+- **Have one list**: both lists are put together, then a game added or removed on one side is on the other too.
+- **Keep it on this console**: nothing is sent and nothing is read.
+
+**Your account's wishlist**, which opens from the last tile of *Home*'s **Your wishlist** or from *Connections*, shows all of it, the games your servers have first; Ⓐ opens a game, Ⓧ takes it off. A game on no server yet stays there, and the bell says so once a server has it.
+
+Only the games you wish for are sent, never what is installed. What you change while the server cannot be reached is kept on the SD card and told later. **Stop sharing it** leaves each side its games; **Stop, and delete it from the server** also ends it for your other devices. When the list was deleted on the server, this console keeps its own and asks before sending it again. A console that signed in before Pulka knew of this signs in again once: the bell offers it.
 
 ## What a server offers
 
