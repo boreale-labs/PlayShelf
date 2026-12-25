@@ -1,0 +1,42 @@
+<!-- translated from docs/homebrew-sources.md, sha256 a8e7bf0a71e6 -->
+# Homebrew-Quellen
+
+Eine Quelle ist eine Liste von Homebrew, die jemand auf einer Website veröffentlicht. Pulka liest [Bivouac](https://boreale-labs.github.io/Bivouac/) vom ersten Start an: den Index des Boréale-Projekts, der jede gelistete Datei öffnet und sagt, was er darin gefunden hat. Sie können weitere Quellen im selben Format hinzufügen. Ein Bibliotheksserver ist dafür nicht nötig.
+
+## Wo sie erscheinen
+
+Wählen Sie im **Katalog** und in der **Bibliothek** **Homebrew**. Homebrew Ihrer Server und Ihrer Quellen steht nebeneinander; die erste Schaltfläche behält nur eine davon, die nächste eine Kategorie. Der Name der Quelle steht bei jedem Homebrew, das nicht von Bivouac kommt. Dasselbe Homebrew in zwei Quellen hat zwei Einträge: Es sind zwei Dateien.
+
+Sortiert wird nach der Qualitätsstufe, die beste zuerst: Gipfel, Grat, Pfad, Tal. Die anderen Reihenfolgen stehen unter **Sortieren und filtern**.
+
+## Vor dem Installieren
+
+Ein Homebrew kann auf der Konsole alles tun. Seine Seite nennt zuerst die bekannten Risiken, das schwerste oben, jeweils mit dem Schutz davor. Vor der Installation werden sie noch einmal genannt.
+
+| Was dort steht | Was es bedeutet |
+|---|---|
+| Brick-Risiko | Es kann verhindern, dass die Konsole startet. Pulka fragt ein zweites Mal, durch Halten einer Taste. |
+| Sicherheitsrisiko | Es öffnet die Konsole oder ihre Daten für andere. |
+| Absturzrisiko | Es kann einfrieren oder abstürzen, oder wurde für eine andere Systemversion gemacht. |
+| Risiken nicht geprüft | Niemand hat nachgesehen. Das ist weder ein schlechtes Zeichen noch ein Versprechen. |
+| Kein Risiko bekannt | Jemand hat gesucht und keines gefunden. Das ist kein Versprechen. |
+
+## Installieren und aktualisieren
+
+Die Datei kommt von der Seite ihres Autors. Pulka vergleicht Größe und SHA-256 mit den Angaben der Quelle, bevor etwas geschrieben wird, und installiert nichts, wenn sie abweichen. Was ein Homebrew braucht, wird mit angeboten. Eine vorhandene Einstellungsdatei in `sd:/config/` wird nie überschrieben. Ein Pfad außerhalb von `sd:/switch/` und `sd:/config/` wird zuerst gezeigt. Eine Datei, die Pulka nicht öffnen kann (eine `.7z`), bleibt Ihnen überlassen: Ihre Seite öffnet sich als QR-Code.
+
+- **Updates** kommen aus der Quelle, aus der das Homebrew installiert wurde, nie aus einer anderen. **Alle aktualisieren** nimmt die der Server und der Quellen.
+- **Neustart**: Ein Homebrew, das mit der Konsole startet, läuft nach einem Neustart. Pulka sagt es.
+- **Nicht mehr in seiner Quelle**: Es bleibt auf der SD-Karte und läuft weiter, ohne Updates.
+- **Von Hand installiert**: Pulka erkennt genau die Datei einer Quelle und kann ihre **Updates verfolgen**. Stimmt nur der Name, fragt es, bevor es etwas ersetzt.
+- **Nicht mehr gepflegt**: Die Seite zeigt oben den Ersatz, den bestbewerteten zuerst.
+
+## Eine Quelle hinzufügen
+
+*Verbindungen › Homebrew-Quellen › Quelle hinzufügen* nimmt eine `https://`-Adresse. Pulka liest sie und zeigt Namen und Website, bevor Sie zustimmen. Bivouac prüft nichts an anderen Quellen: Fügen Sie nur die von Menschen hinzu, denen Sie vertrauen.
+
+Jede Quelle lässt sich ausschalten, neu lesen oder entfernen; Bivouac nur ausschalten. Pulka liest eine Quelle höchstens einmal am Tag und behält die letzte Kopie, falls sie nicht antwortet. Meldet eine Quelle, dass sie umgezogen ist, fragt Pulka, bevor es folgt. Die Liste steht in `sd:/config/pulka/sources.json`.
+
+## Eine Quelle veröffentlichen
+
+Eine Quelle besteht aus einigen JSON-Dateien auf einer beliebigen Website: [Das Format](https://github.com/boreale-labs/Bivouac/blob/main/docs/source.md) ist offen. Pulka listet nichts, was der Piraterie dient, und installiert sich nie selbst aus einer Quelle.

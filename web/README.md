@@ -41,6 +41,10 @@ none of a real game's names, characters or pictures. 24 are on the server,
   `/titles?ids=`): its banner (`banners/`), short text, age ratings, players and languages; the apps carry
   a version name and, for a base game, the room it takes once installed. One game (`"nlib": false` in the table)
   has no Nlib API answer, so its page is made of the sheet alone.
+- **The homebrew sources**, made by `tools/web_demo_sources.py` in Bivouac's open format: Bivouac itself (`sources/bivouac/`,
+  answered at its real address) with fourteen made-up homebrews, one for each thing a page can say (a risk of each kind, a module,
+  an update, one that ended and what replaces it, a `.7z`), and *The makers' club* (`sources/makers/`), to add by hand at
+  `homebrew.example.org`.
 - **The packages**, made by `tools/web_demo.cpp` with the install suites'
   builders (`tests/install/packages.hpp`): encrypted with the host tests'
   keys, which the simulated console takes (`source/sim/sim_install.cpp`).

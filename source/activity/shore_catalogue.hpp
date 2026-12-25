@@ -31,7 +31,7 @@ class ShoreCatalogue : public ShoreShelf
     void        open_page(const Entry& e) override;
     void        search() override;
     void        sort_and_filter() override;
-    void        reload() override;
+    void        reload();
     void        built(const std::vector<uint64_t>& ids) override;
 
   private:

@@ -57,8 +57,19 @@ void test_apps()
 
 void test_homebrew()
 {
-    homebrew::Record lamp{ "dev.example.lamplight", "2.1.0", "switch", "a-server", 42, { "/switch/Lamplight/lamplight.nro" } };
-    homebrew::Record cut{ "dev.example.cut", "1.0.0", "switch", "a-server", 7, { "switch/cut.nro" }, true };
+    const auto record = [](const char* id, const char* version, uint64_t build, const char* file) {
+        homebrew::Record r;
+        r.id         = id;
+        r.version    = version;
+        r.platform   = "switch";
+        r.server_uid = "a-server";
+        r.build      = build;
+        r.files      = { file };
+        return r;
+    };
+    const homebrew::Record lamp = record("dev.example.lamplight", "2.1.0", 42, "/switch/Lamplight/lamplight.nro");
+    homebrew::Record       cut = record("dev.example.cut", "1.0.0", 7, "switch/cut.nro");
+    cut.pending = true;
     const std::vector<homebrew::OnCard> card = {
         { "switch/lamplight/Lamplight.nro", "Lamplight", "2.1.0" },   // the book's, in another case
         { "switch/cut.nro", "Cut", "1.0.0" },                         // being installed
@@ -73,6 +84,13 @@ void test_homebrew()
     CHECK(all[0].build && *all[0].build == 42);
     CHECK(all[1].id.empty() && all[1].name == "Field Notes" && all[1].version == "0.4" && all[1].source == "manual" && !all[1].build);
     CHECK(all[2].name == "Odd Version" && all[2].version.empty());
+    // One of a source: a name and a version, as if put there by hand, and nothing of the source
+    homebrew::Record timer = record("sand-timer", "0.8", 0, "/switch/sand-timer.nro");
+    timer.server_uid.clear();
+    timer.source = "https://homebrew.example.org/source.json";
+    timer.name   = "Sand Timer";
+    const auto sourced = homebrew_of({ { "a source|sand-timer", timer } }, { { "switch/sand-timer.nro", "Sand Timer", "0.8" } });
+    CHECK(sourced.size() == 1 && sourced[0].id.empty() && sourced[0].name == "Sand Timer" && sourced[0].version == "0.8" && sourced[0].source == "manual");
     lantern::Telemetry document;
     document.homebrew = all;
     CHECK(sound(document));

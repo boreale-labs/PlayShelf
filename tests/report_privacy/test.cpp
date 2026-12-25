@@ -3,6 +3,7 @@
 // databases, consoles, names and credentials, keep none of them, and still say
 // which server a line is about.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -149,6 +150,16 @@ int main()
     report_privacy::read_config("{", none);
     report_privacy::read_config("{\"title_sources\": 3}", none);
     CHECK(none.sources.empty() && report_privacy::words(none).empty());
+    // The sources of homebrew added: their address and their name; Bivouac's is everybody's.
+    report_privacy::Known read;
+    report_privacy::read_homebrew_sources("{\"schema\":1,\"sources\":[{\"address\":\"https://boreale-labs.github.io/Bivouac/api/1/source.json\",\"name\":\"Bivouac\"},"
+                                          "{\"address\":\"https://camille.example.org/hb/source.json\",\"name\":\"Camille's makers\"},3,{}]}", read);
+    CHECK(read.sources == std::vector<std::string>{ "https://camille.example.org/hb/source.json" });
+    const auto hidden = report_privacy::words(read);
+    CHECK(std::ranges::any_of(hidden, [](const auto& w) { return w.value == "camille.example.org"; }));
+    CHECK(std::ranges::any_of(hidden, [](const auto& w) { return w.value == "Camille's makers"; }));
+    report_privacy::read_homebrew_sources("[]", read);
+    CHECK(read.sources.size() == 1);
 
     outgoing::add_words([]() { return report_privacy::words(known()); });
     outgoing::add_rule([](const std::string& text) { return report_privacy::hide_addresses(text, known()); });

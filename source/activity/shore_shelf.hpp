@@ -3,8 +3,8 @@
 // the games' covers in a grid (or as lines, or a shelf a genre), each with its
 // name and what stands out of it, and the one under the focus on a pane at the
 // right (activity/shore_pane): Ⓧ gets what the console has not of it, Ⓐ opens
-// its page. The homebrew (tab/homebrew_panel) takes the whole width instead,
-// when it is asked for. Letters typed on a keyboard go to a game by its name.
+// its page. The homebrew (tab/homebrew_panel) has the same place and a pane
+// of its own (activity/shore_homebrew_pane), when it is asked for. Letters typed on a keyboard go to a game by its name.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "action/insights.hpp"
+#include "activity/shore_homebrew_pane.hpp"
 #include "activity/shore_pane.hpp"
 #include "activity/shore_parts.hpp"
 #include "tab/homebrew_panel.hpp"
@@ -81,14 +82,13 @@ class ShoreShelf : public shore_parts::Place
     // The games to show, in order: covers, or lines (`lines`). `why`: said when there is none, and what to do then.
     void show(std::vector<size_t> games, bool lines, const Why& why, std::vector<Way> ways = {});
     void show(std::vector<Shelf> shelves);
-    void show_homebrew(const std::vector<lantern_kit::Server>& servers, const std::string& query, bool installed_only, HomebrewPanel::Order order);
+    void show_homebrew(HomebrewPanel::What what);
 
     // The line under a cover, and its ink.
     virtual std::string line_of(const Entry& e, const char** ink) const = 0;
     virtual void        open_page(const Entry& e) = 0;
     virtual void        search() = 0;            // Y
     virtual void        sort_and_filter() = 0;   // −
-    virtual void        reload() = 0;            // X over the homebrew
     // More games were built, whose facts may be asked.
     virtual void        built(const std::vector<uint64_t>&) {}
 
@@ -122,7 +122,7 @@ class ShoreShelf : public shore_parts::Place
     bool again_chips();              // the pills made again; whether the focus was on one and none is left
     bool begin();                    // the views of before gone; whether the focus was on them
     void end(bool focused);          // the focus back
-    void wide(bool on);              // the homebrew's width, or room for the pane
+    void lay_for(bool homebrew);     // the homebrew's views in place of the games', the pills in their room
     void add_page();                 // more of the grid, as the focus nears its end
     void add_shelf(Shelf& shelf);
     static std::string shelf_of(const Entry& e);   // the server whose shelf it is on, "" elsewhere
@@ -160,4 +160,5 @@ class ShoreShelf : public shore_parts::Place
     aurore::Label*          none_text = nullptr;
     aurore::Box*            ways = nullptr;
     GamePane*               pane = nullptr;
+    HomebrewPane*           homebrew_pane = nullptr;
 };

@@ -20,7 +20,7 @@ constexpr const char* CATALOGUE_WORDS[CATALOGUE_ORDERS] = { "name", "newest", "l
                                                             "shelves", "section" };
 constexpr const char* TOGETHER = "all";    // config catalogue_servers
 constexpr const char* APART = "each";
-constexpr const char* HOMEBREW_WORDS[HOMEBREW_ORDERS] = { "name", "updates", "largest" };
+constexpr const char* HOMEBREW_WORDS[HOMEBREW_ORDERS] = { "name", "updates", "largest", "best_level", "newest" };
 }   // namespace
 
 std::string order_text(Order order)

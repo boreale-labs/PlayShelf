@@ -48,7 +48,7 @@ void load(const lantern_kit::Server& server, const std::function<void(std::share
 // counts its updates before the tab is opened); nothing when none.
 void preload();
 
-// How many of the paired servers' homebrew read have an update.
+// How many homebrew have an update: of the paired servers' and of the sources' read.
 size_t updates_count();
 
 // `fn` called on the UI thread when that count may have changed (the
@@ -84,7 +84,23 @@ inline constexpr const char* DECLINED = "declined";
 // the files it finds); `done` on the UI thread.
 void check_data(const lantern_app::HomebrewItem& item, const std::function<void(lantern_app::PortData)>& done);
 
-// Removes an installed one's files and forgets it; "" or why not.
-std::string remove(const std::string& id);
+// Removes an installed one's files and forgets it; "" or why not. `key`: the
+// book's (a server's id, homebrew::key_of() for a source's).
+std::string remove(const std::string& key);
+
+// ---- For action/source_flow, which installs through the same book and folders.
+
+// One install at a time: false while another one runs.
+bool take_turn();
+void end_turn();
+std::string package_path();
+std::string staging_path();
+// The record written down before the first file moves, on the worker's thread.
+bool note_pending(const homebrew::Record& pending);
+// The book has `record`, whose files are no longer anyone else's.
+void placed(const homebrew::Record& record);
+void source_moved(const std::string& from, const std::string& to);
+// updates_count() may have changed.
+void tell_changed();
 
 }   // namespace homebrew_flow

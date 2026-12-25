@@ -106,17 +106,27 @@ lantern::Vector<lantern::TelemetryHomebrew> homebrew_of(const std::map<std::stri
 {
     lantern::Vector<lantern::TelemetryHomebrew> out;
     std::set<std::string>                       known;   // what the book's put on the card
-    for (const auto& [id, r] : book) {
+    std::set<std::pair<std::string, std::string>> named;
+    for (const auto& [key, r] : book) {
         for (const std::string& f : r.files) known.insert(place(f));
         if (r.pending) continue;   // neither the old version nor the new one
         lantern::TelemetryHomebrew h;
-        h.id      = id;
+        if (!r.source.empty()) {
+            // From a source: said as one put there by hand, never where it is from
+            const std::string name = taken(r.name, "") ? r.name : r.id, version = version_of(r.version);
+            if (!taken(name, "") || !named.emplace(name, version).second) continue;
+            h.name    = name;
+            h.version = version;
+            h.source  = "manual";
+            out.push_back(std::move(h));
+            continue;
+        }
+        h.id      = r.id;
         h.version = version_of(r.version);
         if (r.build) h.build = r.build;
         h.source = "server";
         out.push_back(std::move(h));
     }
-    std::set<std::pair<std::string, std::string>> named;
     for (const homebrew::OnCard& c : card) {
         const std::string version = version_of(c.version);
         if (!taken(c.name, "") || known.contains(place(c.path)) || !named.emplace(c.name, version).second) continue;

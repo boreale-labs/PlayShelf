@@ -14,8 +14,10 @@
 #include "action/nlib_flow.hpp"
 #include "action/safe_sheet.hpp"
 #include "activity/charts_activity.hpp"
+#include "activity/homebrew_sources.hpp"
 #include "library/titles.hpp"
 #include "tab/filter_sheet.hpp"
+#include "tab/homebrew_origin.hpp"
 #include "tab/shelf_choice.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -71,8 +73,8 @@ void ShoreCatalogue::refresh()
 std::string ShoreCatalogue::state_key() const
 {
     const shelf_choice::Catalogue& c = choice();
-    return std::format("{} {} {} {}|{}\n{}\n{}\n{}|", c.homebrew, c.homebrew_order, c.order, (const void*)library_flow::installed().get(), c.query,
-                       c.section, c.open_homebrew, filter_key(c.filter)) + this->servers.key();
+    return std::format("{} {} {} {} {} {}|{}\n{}\n{}\n{}|", c.homebrew, c.homebrew_order, c.homebrew_from, c.homebrew_category, c.order,
+                       (const void*)library_flow::installed().get(), c.query, c.section, c.open_homebrew, filter_key(c.filter)) + this->servers.key();
 }
 
 bool ShoreCatalogue::needs_facts() const
@@ -132,11 +134,8 @@ std::vector<size_t> ShoreCatalogue::select() const
 void ShoreCatalogue::present()
 {
     shelf_choice::Catalogue& c = choice();
-    if (c.homebrew && !this->servers.all().empty()) {
-        const lantern_kit::Server* one = this->servers.alone();
-        std::vector<lantern_kit::Server> of = one ? std::vector{ *one } : homebrew_flow::paired();
-        if (of.empty()) of.push_back(this->servers.all().front());   // it says that it wants a sign-in
-        this->show_homebrew(of, c.query, false, (HomebrewPanel::Order)c.homebrew_order);
+    if (c.homebrew) {
+        this->show_homebrew(homebrew_origin::shown());
         if (!c.open_homebrew.empty()) this->homebrew->open(std::exchange(c.open_homebrew, ""));
         return;
     }
@@ -243,7 +242,6 @@ void ShoreCatalogue::show_servers(const std::vector<size_t>& kept)
 
 void ShoreCatalogue::make_chips()
 {
-    if (this->servers.all().empty()) return;
     shelf_choice::Catalogue& c = choice();
     const bool               missing = c.filter.state == State::Missing;
     const auto pick = [this](bool others, State state) {
@@ -253,20 +251,37 @@ void ShoreCatalogue::make_chips()
             this->refresh();
         };
     };
+    const auto again = ui::guarded(this->alive, [this]() { this->refresh(); });
+    if (c.homebrew) {
+        this->chip("from", homebrew_origin::one_chosen() ? "globe" : "home", homebrew_origin::text(), false, [again]() { homebrew_origin::pick(again); });
+        if (!c.query.empty()) this->chip("query", "search", c.query, true, [this]() { this->search(); });
+        std::string category = homebrew_origin::category_text();
+        // Bivouac's "Games" beside the pill of the servers' games: say which is the category
+        if (category == "pulka/library/kind_games"_i18n) category = "pulka/sources/category_of"_i18n + " · " + category;
+        this->chip("category", "tag", category.empty() ? "pulka/sources/category_of"_i18n : category, !category.empty(), [again]() { homebrew_origin::pick_category(again); });
+        this->chip("all", "", "pulka/library/kind_games"_i18n, false, pick(false, State::Any));
+        this->chip("homebrew", "", "pulka/tabs/homebrew"_i18n, true, pick(true, c.filter.state));
+        return this->chip("more", "", "…", false, [this]() { this->open_menu(); });
+    }
+    if (this->servers.all().empty()) {
+        // No server: the games say how to add one, the homebrew needs none
+        this->chip("all", "", "pulka/library/kind_games"_i18n, true, pick(false, State::Any));
+        return this->chip("homebrew", "", "pulka/tabs/homebrew"_i18n, false, pick(true, State::Any));
+    }
     // One that did not answer is not missed in silence: the menu says which, and why
     const lantern_kit::Server* one = this->servers.alone();
     const bool                 silent = this->servers.read() && this->servers.first_unread();
     this->chip("server", silent ? "alert" : "server",
-               one ? one->name : this->servers.by_server() && !c.homebrew ? "pulka/shore/by_server"_i18n : "pulka/shore/every_server"_i18n, false,
+               one ? one->name : this->servers.by_server() ? "pulka/shore/by_server"_i18n : "pulka/shore/every_server"_i18n, false,
                [this]() { this->servers.open_menu(this->select().size()); });
     // What is chosen is said first, and changed from there
     if (!c.query.empty()) this->chip("query", "search", c.query, true, [this]() { this->search(); });
-    if (!c.homebrew && this->servers.sections() && !c.section.empty())
+    if (this->servers.sections() && !c.section.empty())
         for (const library::Section& section : this->servers.games()->fetch.catalog.sections)
             if (section.id == c.section) this->chip("section", "folder", charts_flow::section_text(section), true, [this]() { this->pick_section(); });
     library::Filter finer = c.filter;
     if (missing) finer.state = State::Any;
-    if (const std::string by = filter_sheet::summary(finer); !by.empty() && !c.homebrew)
+    if (const std::string by = filter_sheet::summary(finer); !by.empty())
         this->chip("filter", "tools", by, true, [this]() { this->sort_and_filter(); });
     std::vector<size_t> every, absent;
     for (size_t i = 0; i < this->all.size(); i++) {
@@ -275,9 +290,9 @@ void ShoreCatalogue::make_chips()
     }
     const size_t count = this->servers.different(every), missed = this->servers.different(absent);
     // Nothing read: no count to give
-    if (!this->all.empty() || c.homebrew) this->chip("all", "", aurore::getStr("pulka/shore/chip_all", count), !c.homebrew && !missing, pick(false, State::Any));
-    if (missed || missing) this->chip("missing", "", aurore::getStr("pulka/shore/chip_missing", missed), !c.homebrew && missing, pick(false, State::Missing));
-    this->chip("homebrew", "", "pulka/tabs/homebrew"_i18n, c.homebrew, pick(true, c.filter.state));
+    if (!this->all.empty()) this->chip("all", "", aurore::getStr("pulka/shore/chip_all", count), !missing, pick(false, State::Any));
+    if (missed || missing) this->chip("missing", "", aurore::getStr("pulka/shore/chip_missing", missed), missing, pick(false, State::Missing));
+    this->chip("homebrew", "", "pulka/tabs/homebrew"_i18n, false, pick(true, c.filter.state));
     this->chip("more", "", "…", false, [this]() { this->open_menu(); });
 }
 
@@ -315,7 +330,7 @@ void ShoreCatalogue::open_page(const Entry& e)
 
 void ShoreCatalogue::search()
 {
-    if (this->servers.all().empty()) return;
+    if (this->servers.all().empty() && !choice().homebrew) return;
     ui::prompt_text("pulka/library/search"_i18n, choice().query, 64, ui::guarded(this->alive, [this](const std::string& query) {
         klog::info("catalogue", "search set: {} char(s)", query.size());
         choice().query = query;
@@ -325,18 +340,9 @@ void ShoreCatalogue::search()
 
 void ShoreCatalogue::sort_and_filter()
 {
-    if (this->servers.all().empty()) return;
     shelf_choice::Catalogue& c = choice();
-    if (c.homebrew) {
-        std::vector<std::string> names;
-        for (size_t i = 0; i < shelf_choice::HOMEBREW_ORDERS; i++) names.push_back(shelf_choice::homebrew_order_text(i));
-        ui::pick("pulka/library/sort"_i18n, names, (int)c.homebrew_order, ui::guarded(this->alive, [this](int i) {
-            klog::info("catalogue", "homebrew order {}", i);
-            choice().homebrew_order = (size_t)i;
-            this->refresh();
-        }));
-        return;
-    }
+    if (c.homebrew) return homebrew_origin::pick_order(ui::guarded(this->alive, [this]() { this->refresh(); }));
+    if (this->servers.all().empty()) return;
     filter_sheet::Order order;
     const size_t        orders = this->servers.sections() && !c.section.empty() ? shelf_choice::CATALOGUE_ORDERS
                                  : this->servers.by_server()                    ? shelf_choice::SHELVES
@@ -373,13 +379,18 @@ void ShoreCatalogue::open_menu()
     std::vector<ui::Choice> choices;
     if (!choice().homebrew && this->servers.sections())
         choices.emplace_back("pulka/library/section"_i18n, ui::guarded(this->alive, [this]() { this->pick_section(); }), "folder");
-    if (!charts_flow::lists()->empty())
+    if (choice().homebrew) {
+        choices.emplace_back("pulka/library/sort"_i18n, ui::guarded(this->alive, [this]() { this->sort_and_filter(); }), "list",
+                             shelf_choice::homebrew_order_text(choice().homebrew_order));
+        choices.emplace_back("pulka/sources/title"_i18n, []() { homebrew_sources::open(); }, "globe");
+    }
+    if (!choice().homebrew && !charts_flow::lists()->empty())
         choices.emplace_back("pulka/charts/title"_i18n, []() {
             klog::info("catalogue", "A: charts");
             ChartsActivity::open();
         }, "activity");
     choices.emplace_back("pulka/library/reload"_i18n, ui::guarded(this->alive, [this]() { this->reload(); }), "refresh");
-    safe_sheet::open("pulka/tabs/catalogue"_i18n, choices);
+    safe_sheet::open(choice().homebrew ? "pulka/tabs/homebrew"_i18n : "pulka/tabs/catalogue"_i18n, choices);
 }
 
 void ShoreCatalogue::reload()

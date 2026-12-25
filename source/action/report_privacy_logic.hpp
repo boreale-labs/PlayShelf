@@ -26,7 +26,8 @@ namespace report_privacy
 struct Known
 {
     std::vector<lantern_kit::Server> servers;
-    std::vector<std::string>     sources;        // config.json's title_sources
+    std::vector<std::string>     sources;        // config.json's title_sources, sources.json's (Bivouac's left out)
+    std::vector<std::string>     source_names;   // what those of sources.json call themselves
     std::vector<std::string>     time_servers;   // config.json's custom_servers
     std::string                  peer_uid;       // this console's own as a peer
     std::vector<std::string>     pinned_uids;
@@ -34,6 +35,8 @@ struct Known
 
 // The title databases and time servers of config.json's text, into `known`.
 void read_config(const std::string& text, Known& known);
+// The sources of homebrew added in sources.json's text.
+void read_homebrew_sources(const std::string& text, Known& known);
 
 // The values the kit replaces wherever they stand as a whole word. Not in it:
 // a host of one label ("nas"), which hide_addresses() replaces where a host

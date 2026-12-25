@@ -24,6 +24,7 @@
 #include "activity/tabs.hpp"
 #include "lantern_kit/servers.hpp"
 #include "tab/filter_sheet.hpp"
+#include "tab/homebrew_origin.hpp"
 #include "tab/shelf_choice.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -136,8 +137,9 @@ CatalogueTab::CatalogueTab()
     for (ToolChip* c : { server_cell, kind_cell, search_cell, sort_cell, filter_cell, section_cell, charts_cell }) bar->addView(c);
     cadran::kit::wrap(bar);
     server_cell->registerClickAction([this](aurore::View*) {
-        klog::info("catalogue", "A: server menu");
-        this->servers.open_menu(this->selection.size());
+        klog::info("catalogue", "A: {}", s_homebrew ? "where the homebrew is from" : "server menu");
+        if (s_homebrew) homebrew_origin::pick(ui::guarded(this->alive, [this]() { this->refresh(); }));
+        else this->servers.open_menu(this->selection.size());
         return true;
     });
     kind_cell->registerClickAction([this](aurore::View*) {
@@ -164,7 +166,8 @@ CatalogueTab::CatalogueTab()
     this->nlib_listener = nlib_flow::listen(ui::guarded(this->alive, [this]() { this->facts_came(); }));
     section_cell->registerClickAction([this](aurore::View*) {
         klog::info("catalogue", "A: section picker");
-        this->pick_section();
+        if (s_homebrew) homebrew_origin::pick_category(ui::guarded(this->alive, [this]() { this->refresh(); }));
+        else this->pick_section();
         return true;
     });
     charts_cell->registerClickAction([](aurore::View*) {
@@ -189,14 +192,13 @@ CatalogueTab::CatalogueTab()
     });
     this->registerAction("pulka/library/search"_i18n, aurore::BUTTON_Y, [this](aurore::View*) {
         klog::info("catalogue", "Y: search");
-        if (!this->servers.all().empty()) this->search();
+        if (!this->servers.all().empty() || s_homebrew) this->search();
         return true;
     });
     this->registerAction("pulka/library/reload"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
         klog::info("catalogue", "X: reload, {}", s_homebrew ? "homebrew" : "games");
-        if (this->servers.all().empty()) return true;
         if (s_homebrew) this->homebrew_panel->reload();
-        else this->servers.again();
+        else if (!this->servers.all().empty()) this->servers.again();
         return true;
     });
     cadran::style_button(more);
@@ -229,6 +231,8 @@ void CatalogueTab::show_homebrew(const std::string& server_id, const std::string
 {
     klog::info("catalogue", "a homebrew's sheet asked, tab already shown {}", s_live && s_live->shown());
     s_server_id = server_id;
+    shelf_choice::catalogue().homebrew_from = server_id;
+    shelf_choice::catalogue().homebrew_category.clear();
     s_query.clear();
     s_homebrew = true;
     s_open_homebrew = id;
@@ -245,18 +249,21 @@ void CatalogueTab::refresh()
     const bool                 some = !this->servers.all().empty();
     klog::debug("catalogue", "refresh: {} server(s), one shown {}, {}, sort {}, query {} char(s)", this->servers.all().size(), one != nullptr,
                 s_homebrew ? "homebrew" : "games", s_homebrew ? s_horder : s_order, s_query.size());
-    ui::set_visible_all({ { empty_box, !some }, { server_cell, some }, { kind_cell, some }, { search_cell, some }, { sort_cell, some },
-                          { filter_cell, some && !s_homebrew }, { homebrew, some && s_homebrew } });
+    ui::set_visible_all({ { empty_box, !some && !s_homebrew }, { server_cell, some || s_homebrew }, { search_cell, some || s_homebrew },
+                          { sort_cell, some || s_homebrew }, { filter_cell, some && !s_homebrew }, { homebrew, s_homebrew } });
     this->show_charts();
-    if (!some) {
+    homebrew_kind::show(kind_cell, s_homebrew);   // the homebrew needs no server
+    if (!some && !s_homebrew) {
         klog::debug("catalogue", "no server: empty state shown");
         ui::set_visible_all({ { section_cell, false }, { status, false }, { grid, false }, { more, false } });
         this->shown_data = nullptr;
         return;
     }
-    server_cell->set_value(one ? one->name : this->servers.by_server() && !s_homebrew ? "pulka/shore/by_server"_i18n : "pulka/shore/every_server"_i18n);
-    homebrew_kind::show(kind_cell, s_homebrew);
-    search_cell->set_value(s_query.empty() ? "pulka/library/search_all"_i18n : s_query);
+    server_cell->set_value(s_homebrew                  ? homebrew_origin::text()
+                           : one                       ? one->name
+                           : this->servers.by_server() ? "pulka/shore/by_server"_i18n
+                                                       : "pulka/shore/every_server"_i18n);
+    search_cell->set_value(!s_query.empty() ? s_query : s_homebrew ? "pulka/tabs/homebrew"_i18n : "pulka/library/search_all"_i18n);
     search_cell->set_active(!s_query.empty());
     sort_cell->set_value(s_homebrew ? shelf_choice::homebrew_order_text(s_horder) : shelf_choice::catalogue_order_text(this->servers.order()));
     const std::string filtered = filter_sheet::summary(s_filter);
@@ -264,10 +271,11 @@ void CatalogueTab::refresh()
     filter_cell->set_active(!filtered.empty());
     if (s_homebrew) {
         // The homebrew in place of the games: nothing of the games' view.
-        ui::set_visible_all({ { section_cell, false }, { status, true }, { grid, false }, { more, false } });
-        std::vector<lantern_kit::Server> of = one ? std::vector{ *one } : homebrew_flow::paired();
-        if (of.empty()) of.push_back(this->servers.all().front());   // it says that it wants a sign-in
-        this->homebrew_panel->show(of, s_query, false, (HomebrewPanel::Order)s_horder);
+        ui::set_visible_all({ { section_cell, true }, { status, true }, { grid, false }, { more, false } });
+        const std::string category = homebrew_origin::category_text();
+        section_cell->set_value(category.empty() ? "pulka/sources/all_categories"_i18n : category);
+        section_cell->set_active(!category.empty());
+        this->homebrew_panel->show(homebrew_origin::shown());
         if (!s_open_homebrew.empty()) this->homebrew_panel->open(std::exchange(s_open_homebrew, ""));
         this->list.sync();
         return;
@@ -636,16 +644,7 @@ void CatalogueTab::open_title(size_t index)
 
 void CatalogueTab::pick_sort()
 {
-    if (s_homebrew) {
-        std::vector<std::string> names;
-        for (size_t i = 0; i < shelf_choice::HOMEBREW_ORDERS; i++) names.push_back(shelf_choice::homebrew_order_text(i));
-        ui::pick("pulka/library/sort"_i18n, names, (int)s_horder, ui::guarded(this->alive, [this](int i) {
-                     klog::info("catalogue", "homebrew order {} -> {}", s_horder, i);
-                     s_horder = (size_t)i;
-                     this->refresh();
-                 }));
-        return;
-    }
+    if (s_homebrew) return homebrew_origin::pick_order(ui::guarded(this->alive, [this]() { this->refresh(); }));
     std::vector<std::string> labels;
     const size_t orders = this->servers.sections() && !s_section.empty() ? shelf_choice::CATALOGUE_ORDERS
                           : this->servers.by_server()                    ? shelf_choice::SHELVES
