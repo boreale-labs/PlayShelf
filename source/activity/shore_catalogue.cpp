@@ -273,9 +273,9 @@ void ShoreCatalogue::make_chips()
         every.push_back(i);
         if (!this->all[i].state.base) absent.push_back(i);
     }
-    const size_t games = this->servers.different(every), missed = this->servers.different(absent);
+    const size_t count = this->servers.different(every), missed = this->servers.different(absent);
     // Nothing read: no count to give
-    if (!this->all.empty() || c.homebrew) this->chip("all", "", aurore::getStr("pulka/shore/chip_all", games), !c.homebrew && !missing, pick(false, State::Any));
+    if (!this->all.empty() || c.homebrew) this->chip("all", "", aurore::getStr("pulka/shore/chip_all", count), !c.homebrew && !missing, pick(false, State::Any));
     if (missed || missing) this->chip("missing", "", aurore::getStr("pulka/shore/chip_missing", missed), !c.homebrew && missing, pick(false, State::Missing));
     this->chip("homebrew", "", "pulka/tabs/homebrew"_i18n, c.homebrew, pick(true, c.filter.state));
     this->chip("more", "", "…", false, [this]() { this->open_menu(); });

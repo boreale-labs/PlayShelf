@@ -319,7 +319,7 @@ void CatalogueTab::show_status()
         if (this->needs_facts()) {
             std::vector<size_t> known;
             for (const size_t i : every)
-                if (const uint64_t id = this->shown_data->titles[i].id; id && nlib_flow::book().find(id)) known.push_back(i);
+                if (const uint64_t title = this->shown_data->titles[i].id; title && nlib_flow::book().find(title)) known.push_back(i);
             text += "\n" + aurore::getStr("pulka/filters/known", this->servers.different(known), games);
         }
         if (this->servers.alone() && !f.catalog.motd.empty()) text += "\n" + f.catalog.motd;
@@ -611,7 +611,7 @@ void CatalogueTab::add_shelf(const std::string& name, const std::string& about, 
     std::vector<uint64_t> ids;
     for (size_t i = 0; i < games.size() && i < SHELF_MAX; i++) {
         row->addView(this->make_tile(games[i]));
-        if (const uint64_t id = this->shown_data->titles[games[i]].id) ids.push_back(id);
+        if (const uint64_t title = this->shown_data->titles[games[i]].id) ids.push_back(title);
     }
     if (!this->needs_facts()) nlib_flow::enrich(ids);
     if (games.size() <= SHELF_MAX || !all) return;

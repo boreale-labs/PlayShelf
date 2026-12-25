@@ -228,9 +228,13 @@ std::vector<Source> sources_of(const std::shared_ptr<const Loaded>& data, size_t
     if (!data || index >= data->titles.size()) return out;
     const uint64_t id = data->titles[index].id;
     if (data->servers.empty()) out.push_back(source_of(*data, data->titles[index]));
-    // A file nothing names: its server, no more
-    else if (!id) out.push_back({ .server_id = server_of(*data, index).server.id, .server = server_of(*data, index).server.name });
-    else
+    else if (!id) {
+        // A file nothing names: its server, no more
+        Source src;
+        src.server_id = server_of(*data, index).server.id;
+        src.server = server_of(*data, index).server.name;
+        out.push_back(std::move(src));
+    } else
         for (const auto& l : data->servers)
             if (const long at = library::title_of(l->titles, id); at >= 0) out.push_back(source_of(*l, l->titles[(size_t)at]));
     return out;

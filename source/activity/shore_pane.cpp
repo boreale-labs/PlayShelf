@@ -42,11 +42,11 @@ GamePane::GamePane(std::function<void()> on_take, std::function<void()> on_open)
     text->setPadding(aurore::dp(18), aurore::dp(24), aurore::dp(20), aurore::dp(24));
     text->setAlignItems(aurore::AlignItems::FLEX_START);
     text->setGrow(1);
-    const auto add = [text](float size, const char* ink, bool strong, float gap, bool lines) {
+    const auto add = [text](float size, const char* ink, bool strong, float gap, bool several) {
         aurore::Label* label = scene_::words("", size, ink, strong);
         label->setMaxWidth(aurore::dp(TEXT_W));
         label->setMarginTop(aurore::dp(gap));
-        if (lines) {
+        if (several) {
             label->setShrinkToFit(false);
             label->setSingleLine(false);
         }
@@ -96,12 +96,12 @@ void GamePane::show_sources(const Game& game)
     if (!several) return;
     const std::vector<library_flow::Source> of = library_flow::sources_of(game.found.data, game.found.index);
     const size_t most = large_text() ? 2 : LINES, named = of.size() > most ? most - 1 : of.size();
-    const auto   line = [this](const std::string& name, const std::string& what, const char* ink) {
+    const auto   line = [this](const std::string& who, const std::string& what, const char* ink) {
         auto* row = new aurore::Box(aurore::Axis::ROW);
         row->setAlignItems(aurore::AlignItems::CENTER);
         row->setGap(aurore::dp(8));
         row->addView(cadran::kit::icon("server", 17, "cadran/text2"));
-        aurore::Label* server = scene_::words(name, large_text() ? 15 : 16, ink);
+        aurore::Label* server = scene_::words(who, large_text() ? 15 : 16, ink);
         server->setShrink(1);
         server->setGrow(1);
         row->addView(server);
