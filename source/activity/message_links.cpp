@@ -77,10 +77,9 @@ void with_catalogue(const Server& server, const std::string& failed, const std::
 {
     if (const Data data = library_flow::loaded(server.id)) return show(data);
     klog::debug("messages", "a button's screen: the catalogue is read first");
-    library_flow::load(server, [show, failed, id = server.id](const Data& data, const std::string& why) {
-        // The answer may be the one of another server, being read already.
-        if (data && data->server.id == id) return show(data);
-        if (data || !why.empty()) ui::error(failed, why);
+    library_flow::load(server, [show, failed](const Data& data, const std::string& why) {
+        if (data) return show(data);
+        if (!why.empty()) ui::error(failed, why);
     });
 }
 

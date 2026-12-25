@@ -17,6 +17,7 @@
 #include <utility>
 
 #include "action/download_job.hpp"
+#include "action/download_sources.hpp"
 #include "action/library_flow.hpp"
 #include "action/local_saves_flow.hpp"
 #include "action/maintenance_flow.hpp"
@@ -37,6 +38,7 @@
 #include "lantern_app/package.hpp"
 #include "lantern_app/range_source.hpp"
 #include "library/catalog.hpp"
+#include "lantern_kit/platform.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/services.hpp"
 #include "ui/ui.hpp"
@@ -76,6 +78,14 @@ bool                           s_held = false;   // the running job waits, where
 // The jobs told of a maintenance that their server's handshake does not show: held until then (now_seconds()).
 std::map<std::string, double>  s_held_until;
 constexpr double               HELD_AGAIN = 60;
+// The servers to do without for now, when another one has the file: until when, and whether their bytes were wrong.
+struct Aside
+{
+    double until = 0;
+    bool   wrong = false;
+};
+std::map<std::string, Aside> s_aside;
+constexpr double             ASIDE_DOWN = 300, ASIDE_WRONG = 3600;
 
 // A package fetched ahead (config prefetch) into ahead_path(): how much of
 // it is there, while a worker fetches more.
@@ -86,6 +96,7 @@ struct Ahead
     bool                               drop = false;   // its job removed: the file goes once the worker ends
     bool                               failed = false; // could not (no room, the server refused): not tried again this run
     uint64_t                           have = 0, total = 0;
+    std::shared_ptr<download_sources::Others> others = std::make_shared<download_sources::Others>();
 };
 std::map<std::string, Ahead> s_ahead;    // by job id
 std::string                  s_starting; // a job about to run, waiting for its fetch ahead to stop
@@ -173,11 +184,99 @@ std::optional<lantern_kit::Server> server_for(const download::Job& job)
 void start_next();
 void fetch_ahead();
 void tick();
+void drop_ahead(const std::string& id);
 
 bool in_maintenance(const download::Job& job)
 {
     const auto server = server_of(job);
     return server && maintenance_flow::closed(*server);
+}
+
+bool aside(const std::string& server_id)
+{
+    const auto it = s_aside.find(server_id);
+    return it != s_aside.end() && it->second.until > now_seconds();
+}
+
+void put_aside(const std::string& server_id, download::Cause cause, bool wrong)
+{
+    if (!wrong && cause != download::Cause::Network && cause != download::Cause::Server) return;
+    Aside& a = s_aside[server_id];
+    a.wrong = wrong || (a.wrong && a.until > now_seconds());
+    a.until = std::max(a.until, now_seconds() + (wrong ? ASIDE_WRONG : ASIDE_DOWN));
+    klog::info("download", "server {} left aside for {:.0f} s{}", server_id, a.until - now_seconds(), a.wrong ? ", its bytes were wrong" : "");
+}
+
+// The other servers that have the job's file: those that answer first, none whose bytes were wrong.
+std::vector<download::Place> others_of(const download::Job& job)
+{
+    std::vector<download::Place> places = library_flow::places(job);
+    std::erase_if(places, [](const download::Place& p) { return aside(p.server_id) && s_aside[p.server_id].wrong; });
+    std::ranges::stable_partition(places, [](const download::Place& p) { return !aside(p.server_id); });
+    return places;
+}
+
+// The job read from `to` from now on.
+void go_to(download::Job& job, const download::Place& to, const std::string& from, download::Cause why)
+{
+    klog::info("download", "job {}: goes on from {} instead of {} ({})", job.id, to.server_id, job.server_id, download::cause_name(why));
+    aurore::Logger::info("downloads: {}: the rest from {}, not {}", job.name, to.server, from);
+    job.server_id = to.server_id;
+    job.url = to.url;
+    job.left = from;
+    job.taken = to.server;
+    job.left_why = download::cause_name(why);
+}
+
+std::string name_of_server(const download::Job& job)
+{
+    const auto server = server_of(job);
+    return server ? server->name : "";
+}
+
+// Its server left for one that answers and has the very file.
+bool go_elsewhere(download::Job& job, download::Cause why)
+{
+    const auto places = others_of(job);
+    if (places.empty() || aside(places.front().server_id)) return false;
+    go_to(job, places.front(), name_of_server(job), why);
+    return true;
+}
+
+// The same version in another file, when no server gives this one.
+bool take_other_package(download::Job& job, download::Cause why)
+{
+    const auto other = library_flow::other_package(job, aside);
+    if (!other) return false;
+    const std::string from = name_of_server(job);
+    go_to(job, other->place, from, why);
+    download::take_package(job, other->place, other->sha256, other->size);
+    drop_ahead(job.id);
+    return true;
+}
+
+// The running job, and those fetched ahead, told who else has their files.
+void tell_others()
+{
+    if (const download::Job* running = s_control ? find(s_running) : nullptr) s_control->others.set(others_of(*running));
+    for (auto& [id, a] : s_ahead)
+        if (const download::Job* job = a.running ? find(id) : nullptr) a.others->set(others_of(*job));
+}
+
+// A download went on from another server.
+void moved(const std::string& id, const download_sources::Move& m)
+{
+    const download::Cause cause = m.wrong ? download::Cause::Corrupt : download::cause_of(m.why);
+    put_aside(m.from_id, cause, m.wrong);
+    if (download::Job* j = find(id)) go_to(*j, m.to, m.from, cause);
+    if (id == s_running) {
+        s_last_byte = now_seconds();
+        s_later = 0;
+        s_rate.reset();
+    }
+    tell_others();
+    save();
+    changed();
 }
 
 // Which jobs wait for the end of a maintenance, as it is now; those another server has the file of go on from it.
@@ -192,16 +291,11 @@ bool hold()
             continue;
         }
         bool held = s_held_until.contains(j.id) || in_maintenance(j);
-        if (held)
-            if (const auto other = library_flow::elsewhere(j)) {
-                klog::info("download", "job {}: its server is in maintenance, it goes on from another one that has the same file", j.id);
-                aurore::Logger::info("downloads: {} from {} meanwhile", j.name, other->server);
-                j.url = other->url;
-                j.server_id = other->server_id;
-                s_held_until.erase(j.id);
-                held = false;
-                any = true;
-            }
+        if (held && (go_elsewhere(j, download::Cause::Maintenance) || take_other_package(j, download::Cause::Maintenance))) {
+            s_held_until.erase(j.id);
+            held = false;
+            any = true;
+        }
         if (held != j.held) klog::info("download", "job {}: {}", j.id, held ? "held, its server is in maintenance" : "no longer held");
         any |= held != j.held;
         j.held = held;
@@ -216,7 +310,8 @@ void leave_held()
     if (!s_held || !s_control || s_control->leave) return;
     const download::Job* running = find(s_running);
     if (running && !in_maintenance(*running)) return;   // over: it goes on by itself within the second
-    if (!running || (download::next_job(s_jobs) < 0 && !library_flow::elsewhere(*running))) {
+    // Another server that has its file is read without stopping it (action/download_sources); another file is not.
+    if (!running || (download::next_job(s_jobs) < 0 && !library_flow::other_package(*running, aside))) {
         klog::debug("download", "nothing else can go: the running job waits where it stands");
         return;
     }
@@ -228,6 +323,7 @@ void leave_held()
 void maintenance_changed()
 {
     klog::debug("download", "a maintenance changed");
+    tell_others();
     if (hold()) save();
     changed();
     start_next();
@@ -292,8 +388,9 @@ void drop_ahead(const std::string& id)
 }
 
 // A worker's end, on the UI thread.
-void ahead_ended(const std::string& id, uint64_t have, uint64_t total, const std::string& why)
+void ahead_ended(const std::string& id, uint64_t have, uint64_t total, const std::string& why, const std::vector<download::Served>& served = {})
 {
+    if (download::Job* j = find(id)) download::add_served(j->served, served);
     Ahead& a = s_ahead[id];
     a.running = false;
     a.have = have;
@@ -353,9 +450,11 @@ void fetch_ahead()
         const std::string id = job.id, path = ahead_path(job.id);
         const lantern_app::PackageRequest request{job.url, job.size, job.sha256, {}};
         const auto        stop = a.stop;
+        const auto        others = a.others;
+        others->set(others_of(job));
         aurore::Logger::info("downloads: fetching {} ahead", job.name);
         klog::info("download", "fetching job {} ahead ({} byte(s), reserve {})", job.id, job.size, reserve);
-        ui::in_background("fetch ahead", [id, server = *server, request, path, stop, reserve]() {
+        ui::in_background("fetch ahead", [id, server = *server, request, path, stop, reserve, others]() {
             const uint64_t total = request.size;
             uint64_t       have = download_job::file_size(path);
             klog::debug("download", "fetch ahead of {}: {} of {} byte(s) already on the SD card", id, have, total);
@@ -369,28 +468,43 @@ void fetch_ahead()
                 aurore::sync([id, have, total]() { ahead_ended(id, have, total, "no room on the SD card"); });
                 return;
             }
-            std::string why;
+            std::string                   why;
+            std::vector<download::Served> served;
             if (have < total) {
-                lantern_kit::Platform platform;
-                auto                  last = std::chrono::steady_clock::now();
-                const auto            got = lantern_app::fetch_package(platform, server, request, path, stop.get(), [&](uint64_t n) {
-                    const auto t = std::chrono::steady_clock::now();
-                    if (t - last < std::chrono::milliseconds(500)) return;
-                    last = t;
-                    klog::verbose("download", "fetch ahead of {}: {} / {} byte(s)", id, n, total);
-                    aurore::sync([id, n, total]() {
-                        Ahead& now = s_ahead[id];
-                        now.have = n;
-                        now.total = total;
-                        changed();
+                auto                      last = std::chrono::steady_clock::now();
+                download_sources::Chooser chooser({ server.id, server.name, request.url }, others.get());
+                const auto got = download_sources::fetch_from_any(chooser, [&](const download::Place& place) -> download_sources::Fetched {
+                    const auto                 servers = lantern_kit::load_servers();
+                    const lantern_kit::Server* from = lantern_kit::find_server(servers, place.server_id);
+                    if (!from) return { .why = download::SERVER_GONE };
+                    const uint64_t              before = download_job::file_size(path);
+                    lantern_kit::Platform       platform;
+                    lantern_app::PackageRequest its = request;
+                    its.url = place.url;
+                    const auto part = lantern_app::fetch_package(platform, *from, its, path, stop.get(), [&](uint64_t n) {
+                        const auto t = std::chrono::steady_clock::now();
+                        if (t - last < std::chrono::milliseconds(500)) return;
+                        last = t;
+                        klog::verbose("download", "fetch ahead of {}: {} / {} byte(s)", id, n, total);
+                        aurore::sync([id, n, total]() {
+                            Ahead& now = s_ahead[id];
+                            now.have = n;
+                            now.total = total;
+                            changed();
+                        });
                     });
-                });
+                    const uint64_t after = download_job::file_size(path);
+                    download::add_served(served, { { from->id, from->name, after > before ? after - before : 0,
+                                                     !part.ok && !before && download::cause_of(part.why) == download::Cause::Corrupt } });
+                    return { .ok = part.ok, .stopped = part.stopped, .why = part.why };
+                }, [&path]() { std::remove(path.c_str()); }, have > 0,
+                   [id](const download_sources::Move& m) { aurore::sync([id, m]() { moved(id, m); }); });
                 if (!got.ok) why = got.stopped ? "cancelled" : got.why;
                 klog::debug("download", "fetch ahead of {}: transfer {}", id, got.ok ? "ok" : why);
             }
             have = download_job::file_size(path);
             if (have >= total) why.clear();
-            aurore::sync([id, have, total, why]() { ahead_ended(id, have, total, why); });
+            aurore::sync([id, have, total, why, served]() { ahead_ended(id, have, total, why, served); });
         });
     }
 }
@@ -410,8 +524,21 @@ void finished(const std::string& id, const Outcome& o)
     const download::Cause cause = o.ok || o.cancelled || o.paused ? download::Cause::Other : download::cause_of(o.why, o.unsigned_content);
     const bool maintained = j && !o.undone && (cause == download::Cause::Maintenance ||
                                                ((cause == download::Cause::Network || cause == download::Cause::Server) && in_maintenance(*j)));
+    // What no server gives: the same version in another file, what is installed kept.
+    const std::string server_id = j ? j->server_id : "";
+    if (j && !o.ok && !o.cancelled && !o.paused) put_aside(server_id, cause, false);
+    else if (j && o.ok) s_aside.erase(server_id);
+    for (const download::Served& s : o.served)
+        if (s.wrong) put_aside(s.server_id, download::Cause::Corrupt, true);
+    // The install undid what its runs did: nothing left to take up, nor to say of who gave it.
+    if (j && o.undone) {
+        j->journal.reset();
+        j->served.clear();
+    }
+    const bool other = j && !maintained && !o.ok && !o.cancelled && !o.paused && download::other_package_now(cause, j->attempts) &&
+                       take_other_package(*j, cause);
     // The controller's HOME light: the job's pulse stops; a failure (not a pause or a cancel) blinks until seen.
-    led_work_end(o.ok || o.cancelled || o.paused || maintained);
+    led_work_end(o.ok || o.cancelled || o.paused || maintained || other);
     // What was fetched ahead of it: of no use once it is installed or given
     // up (a content that failed may be the file's fault); kept while it may
     // take up again.
@@ -449,6 +576,10 @@ void finished(const std::string& id, const Outcome& o)
             s_held_until[id] = now_seconds() + HELD_AGAIN;
             aurore::delay((long)(HELD_AGAIN * 1000) + 500, []() { maintenance_changed(); });
         }
+    } else if (other) {
+        klog::info("download", "job {} goes on with another package: {}", id, o.why);
+        j->state = download::State::Waiting;
+        j->attempts = 0;
     } else if (j) {
         aurore::Logger::warning("downloads: {} failed: {}", j->name, o.why);
         klog::error("download", "job {} failed: {} (unsigned {}, attempt {})", id, o.why, o.unsigned_content,
@@ -458,8 +589,6 @@ void finished(const std::string& id, const Outcome& o)
         j->error = o.why;
         j->unsigned_content = o.unsigned_content;
         j->compressed_content = o.compressed_content;
-        // The install undid what its runs did: nothing left to take up.
-        if (o.undone) j->journal.reset();
         const auto delay = download::retry_delay(cause, j->attempts);
         if (delay) {
             j->attempts++;
@@ -481,6 +610,7 @@ void finished(const std::string& id, const Outcome& o)
 
 void run(download::Job& job)
 {
+    if (aside(job.server_id)) (void)go_elsewhere(job, s_aside[job.server_id].wrong ? download::Cause::Corrupt : download::Cause::Network);
     job.state = download::State::Running;
     job.error.clear();
     job.unsigned_content = false;
@@ -488,6 +618,7 @@ void run(download::Job& job)
     s_running = job.id;
     led_work_begin();
     s_control = std::make_shared<Control>();
+    s_control->others.set(others_of(job));
     s_live = Live{};
     s_live.id = job.id;
     s_live.done = job.done;
@@ -509,9 +640,12 @@ void run(download::Job& job)
     aurore::Logger::info("downloads: {} started", job.name);
     ui::in_background("download", [copy, server, snapshot, ctl]() {
         Outcome o;
+        download_job::Hooks hooks;
+        hooks.moved = [id = copy.id](const download_sources::Move& m) {
+            if (s_running == id) moved(id, m);
+        };
         if (server && copy.place) {
             // A `nup`: written under /Games/ for a launcher, nothing installed.
-            download_job::Hooks hooks;
             hooks.progress = [id = copy.id](uint64_t done, uint64_t total) {
                 if (s_running != id) return;
                 if (done > s_live.done) {
@@ -529,7 +663,6 @@ void run(download::Job& job)
             };
             o = download_job::run_place(copy, *server, ctl, hooks);
         } else if (server) {
-            download_job::Hooks hooks;
             // On the UI thread, from the worker: how far, and what to keep.
             hooks.progress = [id = copy.id](uint64_t done, uint64_t total) {
                 if (s_running != id) return;
@@ -555,6 +688,9 @@ void run(download::Job& job)
                 (j->spent = before) += spent;
                 (j->link = link) += seen;
                 j->said = said;
+            };
+            hooks.served = [id = copy.id, before = copy.served](const std::vector<download::Served>& served) {
+                if (download::Job* j = s_running == id ? find(id) : nullptr) download::add_served(j->served = before, served);
             };
             hooks.later = [id = copy.id](double seconds) {
                 if (s_running != id) return;
@@ -585,8 +721,10 @@ void run(download::Job& job)
             };
             o = download_job::run(copy, *server, snapshot, ctl, ahead_path(copy.id), hooks);
             // Its server may be told how fast it came, all its runs together. Not when some of it was fetched ahead:
-            // that part's time was not measured.
-            if (o.ok && !o.ahead) {
+            // that part's time was not measured. Nor when another server gave some: what it took says nothing of this one.
+            std::vector<download::Served> served = copy.served;
+            download::add_served(served, o.served);
+            if (o.ok && !o.ahead && download::served_by_one(served, server->id)) {
                 download::TimeSpent spent = copy.spent;
                 download::LinkSeen  link = copy.link;
                 server_sharing_flow::measured(*server, spent += o.spent, link += o.link, copy.internal);
@@ -596,8 +734,9 @@ void run(download::Job& job)
             klog::warn("download", "job {}: server gone, not run", copy.id);
             o.why = download::SERVER_GONE;
         }
-        aurore::sync([id = copy.id, o, before = copy.spent, link = copy.link]() {
+        aurore::sync([id = copy.id, o, before = copy.spent, link = copy.link, served = copy.served]() {
             if (download::Job* j = find(id)) {
+                download::add_served(j->served = served, o.served);
                 (j->spent = before) += o.spent;
                 (j->link = link) += o.link;
                 j->said = o.said;
@@ -918,6 +1057,7 @@ void resume(const std::string& id)
     j->state = download::State::Waiting;
     j->error.clear();
     j->attempts = 0;
+    j->packages.clear();
     j->retry_at = 0;
     save();
     changed();
@@ -1083,8 +1223,8 @@ void find_again(const std::string& id)
         return;
     }
     klog::info("download", "find again: job {} looked up in its server's catalogue", id);
-    if (library_flow::loading()) {
-        klog::debug("download", "find again: a server read is under way");
+    if (library_flow::reading(s->id)) {
+        klog::debug("download", "find again: its server is being read");
         ui::notify("pulka/downloads/find_busy"_i18n, ui::Toast::Refused);
         return;
     }
@@ -1132,6 +1272,13 @@ std::optional<std::pair<uint64_t, uint64_t>> ahead_of(const std::string& id)
 void said_again()
 {
     changed();
+}
+
+void sources_changed()
+{
+    klog::debug("download", "the servers' files changed");
+    tell_others();
+    if (std::ranges::any_of(s_jobs, [](const download::Job& j) { return j.held; })) start_next();
 }
 
 void prefetch_changed()

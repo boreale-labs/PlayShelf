@@ -282,7 +282,15 @@
         "": "Eén",
         "2": "Twee, elk met zijn deel van sommige games",
         "slow": "Twee, de tweede is traag",
-        "down": "Twee, de tweede antwoordt niet"
+        "down": "Twee, de tweede antwoordt niet",
+        "late": "Twee, de eerste is traag"
+      }
+    },
+    "cut": {
+      "label": "De eerste server valt weg",
+      "options": {
+        "": "Nooit",
+        "40000": "Na 40 KB"
       }
     },
     "messages": {
@@ -315,7 +323,8 @@
         "new": "Voor het eerst gezien",
         "changed": "Certificaat gewijzigd",
         "plain": "Niet versleuteld",
-        "anonymous": "Zegt niet wie die is", "switch2": "Een Switch 2 (de server heeft de homebrew voor beide)"
+        "anonymous": "Zegt niet wie die is",
+        "switch2": "Een Switch 2 (de server heeft de homebrew voor beide)"
       }
     },
     "comm": {

@@ -307,7 +307,10 @@ void DownloadsTab::fill(Row& row)
     // How to go faster, while it runs: more of it in its package's sheet
     std::string tip;
     for (size_t i : g.jobs)
-        if (jobs[i].id == live.id) tip = download_tips::line(jobs[i]);
+        if (jobs[i].id == live.id) {
+            tip = download_actions::elsewhere_line(jobs[i]);
+            if (tip.empty()) tip = download_tips::line(jobs[i]);
+        }
     ui::set_text(row.tip, tip);
     ui::set_visible(row.tip, !tip.empty());
 }

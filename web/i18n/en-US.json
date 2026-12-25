@@ -282,7 +282,15 @@
         "": "One",
         "2": "Two, each with its part of some games",
         "slow": "Two, the second slow",
-        "down": "Two, the second silent"
+        "down": "Two, the second silent",
+        "late": "Two, the first slow"
+      }
+    },
+    "cut": {
+      "label": "The first server goes away",
+      "options": {
+        "": "Never",
+        "40000": "After 40 KB"
       }
     },
     "messages": {
@@ -315,7 +323,8 @@
         "new": "Met for the first time",
         "changed": "Its certificate changed",
         "plain": "Not encrypted",
-        "anonymous": "Does not say who it is", "switch2": "A Switch 2 (the server has the homebrew for both)"
+        "anonymous": "Does not say who it is",
+        "switch2": "A Switch 2 (the server has the homebrew for both)"
       }
     },
     "comm": {

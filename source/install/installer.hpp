@@ -207,9 +207,13 @@ class Installer
     const InstallTimes& times() const { return spent; }
 
   private:
+    [[nodiscard]] Done read_meta(const PackageFile& f, const ContentId& id, TitlePlan& t);
+    [[nodiscard]] Done parse_meta(const PackageFile& f, std::vector<uint8_t> file, TitlePlan& t);
     [[nodiscard]] Done write_content(const ContentInfo& c);
+    [[nodiscard]] Done write_once(const ContentInfo& c, const PackageFile& file, bool may_resume, bool& wrong);
     [[nodiscard]] Done write_meta_content(const TitlePlan& t);
     [[nodiscard]] Done import_tickets();
+    void drop_strays();
     void undo();
     bool cancelled() const { return cb.cancel && cb.cancel->load(); }
     bool pausing() const { return cb.pause && cb.pause->load(); }

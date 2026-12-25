@@ -604,7 +604,15 @@
         "internal_memory": "Install to the internal memory instead",
         "internal_go": "Install there",
         "internal_body": "The internal memory of the console is small and the system uses it too. Install this package there instead of on the SD card? Only this download goes there; the rest stays on the SD card.",
-        "share_failed": "Could not start"
+        "share_failed": "Could not start",
+        "elsewhere": {
+            "line": "The rest comes from {}",
+            "silent": "{0} no longer answers: the rest comes from {1}.",
+            "maintenance": "{0} is in maintenance: the rest comes from {1}.",
+            "refused": "{0} no longer gives this file: the rest comes from {1}.",
+            "wrong": "What {0} sent did not match the game: it comes from {1} instead.",
+            "served": "Received from: {}"
+        }
     },
     "titledb": {
         "row": "Names and icons",

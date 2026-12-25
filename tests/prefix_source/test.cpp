@@ -25,7 +25,13 @@ struct Counting : Source
 {
     explicit Counting(const std::vector<uint8_t>& b) : body(b) {}
     const std::vector<uint8_t>& body;
-    uint64_t                    asked = 0;
+    uint64_t                    asked = 0, doubted = 0;
+    bool                        others = true;   // may give other bytes
+    bool again(uint64_t, uint64_t, bool) override
+    {
+        doubted++;
+        return others;
+    }
     uint64_t size() const override { return body.size(); }
     Done     read(uint64_t offset, uint8_t* out, size_t n) override
     {
@@ -84,6 +90,22 @@ int main()
         Counting     rest(body);
         PrefixSource s("missing.part", have, rest);
         CHECK(all_of(s, 0, 1000).size() == 1000 && rest.asked == 1000);
+    }
+    {
+        // A content that is not right: its bytes no longer from the file, those before it still.
+        std::ofstream("wrong.part", std::ios::binary).write((const char*)body.data(), 600'000);
+        Counting     rest(body);
+        PrefixSource s("wrong.part", 600'000, rest);
+        CHECK(!s.again(1'000, 2'000, false) && rest.doubted == 0);   // only its name, and all of it was fetched ahead
+        CHECK(s.again(500'000, 200'000));
+        CHECK(all_of(s, 500'000, 200'000).size() == 200'000 && rest.asked == 200'000);
+        CHECK(all_of(s, 0, 500'000).size() == 500'000 && rest.asked == 200'000);
+        // The source has nothing else to give: the file stays
+        Counting     alone(body);
+        alone.others = false;
+        PrefixSource t("wrong.part", 600'000, alone);
+        CHECK(!t.again(500'000, 50'000));
+        CHECK(all_of(t, 500'000, 50'000).size() == 50'000 && alone.asked == 0);
     }
     return CHECK_DONE("prefix source: from the file, across, from the source, no file, a refusal passed");
 }

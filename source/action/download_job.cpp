@@ -24,6 +24,7 @@
 #include "library/titles.hpp"
 #include "util/paths.hpp"
 #include "lantern_app/range_source.hpp"
+#include "lantern_kit/platform.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
 #include "util/crypto_backend.hpp"
@@ -69,6 +70,8 @@ class CutSource : public install::Source
     {
         return watch(inner.stream(offset, length, sink));
     }
+    bool again(uint64_t offset, uint64_t length, bool blame) override { return inner.again(offset, length, blame); }
+    void compared(bool same) override { inner.compared(same); }
 
   private:
     install::Done watch(install::Done done)
@@ -106,22 +109,6 @@ class Boost
     const bool                           on;
     std::mutex                           lock;
     std::optional<aurore::CpuBoostGuard> guard;
-};
-
-// A package that is not on the SD card: the install reads its file only.
-class LocalOnly : public install::Source
-{
-  public:
-    explicit LocalOnly(uint64_t size) : total(size) {}
-    uint64_t size() const override { return total; }
-    install::Done read(uint64_t, uint8_t*, size_t) override { return std::unexpected("the package is not on the SD card"); }
-    install::Done stream(uint64_t, uint64_t, const std::function<bool(const uint8_t*, size_t)>&) override
-    {
-        return std::unexpected("the package is not on the SD card");
-    }
-
-  private:
-    uint64_t total;
 };
 
 // The console's link while a download runs, asked of it every few seconds at
@@ -217,37 +204,34 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     }
     const uint64_t        have = std::min(file_size(path), job.size);
     std::atomic<Boost*>   boosted{nullptr};   // that of the install, once it runs
-    lantern_kit::Platform platform;
-    std::unique_ptr<lantern_app::RangeSource> remote;
     o.ahead = have > 0;
     klog::debug("download", "on the SD card: {} of {} byte(s), {} to read from the server", have, job.size,
                 job.size - have);
-    if (have < job.size) {
-        std::string why;
-        auto        link = lantern_app::open_link(platform, server, job.url, false, &why);
-        if (!link) {
-            klog::warn("download", "server client not opened for {}: {}", klog::url_label(job.url), why);
-            o.why = why;
-            return ctl->stop ? stopped() : o;
-        }
-        const int connections = connections_here();
-        remote = lantern_app::open_ranges(platform, server, lantern_app::PackageRequest{job.url, job.size, job.sha256, {}},
-                                          std::move(link), connections, piece_here(connections), &ctl->stop,
-                                          { .later = [hooks](std::chrono::seconds wait) { aurore::sync([hooks, wait]() { hooks.later((double)wait.count()); }); },
-                                            .stay  = [ctl]() { return !ctl->leave && !ui::quitting(); },
-                                            .held  = [hooks, &boosted](bool on) {
-                                                if (Boost* b = boosted.load()) b->set(!on);
-                                                aurore::sync([hooks, on]() { hooks.held(on); });
-                                            } });
-    }
+    // The servers that have the file, opened when the first byte is asked of them.
+    download_sources::Options from;
+    from.request = lantern_app::PackageRequest{job.url, job.size, job.sha256, {}};
+    from.own = { server.id, server.name, job.url };
+    from.others = &ctl->others;
+    from.stop = &ctl->stop;
+    from.connections = connections_here();
+    from.piece = piece_here(from.connections);
+    from.waits = { .later = [hooks](std::chrono::seconds wait) { aurore::sync([hooks, wait]() { hooks.later((double)wait.count()); }); },
+                   .stay  = [ctl]() { return !ctl->leave && !ui::quitting(); },
+                   .held  = [hooks, &boosted](bool on) {
+                       if (Boost* b = boosted.load()) b->set(!on);
+                       aurore::sync([hooks, on]() { hooks.held(on); });
+                   } };
+    from.moved = [hooks](const download_sources::Move& m) { aurore::sync([hooks, m]() { hooks.moved(m); }); };
+    download_sources::Supplies supplies(std::move(from));
+    install::RelaySource       remote(job.size, [&supplies](const install::RelaySource::Failure* failed) { return supplies.next(failed); });
     const auto   t_read = std::chrono::steady_clock::now();
-    LocalOnly    local(job.size);
-    PrefixSource prefixed(path, have, remote ? static_cast<install::Source&>(*remote) : local);
+    PrefixSource prefixed(path, have, remote);
     CutSource    src(prefixed, *ctl, &cut_why);
     const auto pkg = package_open(src);
     if (!pkg) {
         if (download::cause_of(pkg.error()) == download::Cause::Maintenance) klog::info("download", "package not opened: its server is in maintenance");
         else klog::warn("download", "package not opened: {}", pkg.error());
+        o.served = supplies.served(remote);
         o.why = pkg.error();
         return ctl->stop ? stopped() : o;
     }
@@ -280,7 +264,7 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     LinkWatch         link;
     const Installer*  running = nullptr;
     const auto        spent = [&]() {
-        const auto          net = remote ? remote->stats() : lantern_app::RangeStats{};
+        const auto          net = supplies.stats();
         const InstallTimes  times = running ? running->times() : InstallTimes{};
         download::TimeSpent s;
         s.bytes = net.bytes;
@@ -316,8 +300,9 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
             klog::debug("download", "so far {:.0f} s: {}; slowed by: {}", s.total(), download::shares_text(s),
                         download::slow_name(download::slowed_by(s, link.seen)));
         }
-        aurore::sync([hooks, done, total, s, seen = link.seen, said = said_of(remote ? remote->stats() : lantern_app::RangeStats{})]() {
+        aurore::sync([hooks, done, total, s, seen = link.seen, said = said_of(supplies.stats()), served = supplies.served(remote)]() {
             hooks.spent(s, seen, said);
+            hooks.served(served);
             hooks.progress(done, total);
         });
     };
@@ -359,9 +344,10 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     link.look();
     o.spent = spent();
     o.link = link.seen;
-    o.said = said_of(remote ? remote->stats() : lantern_app::RangeStats{});
+    o.said = said_of(supplies.stats());
+    o.served = supplies.served(remote);
     // Where the time went, to know what an install waits for. The size of a write tells whether larger ones would help.
-    if (const auto net = remote ? remote->stats() : lantern_app::RangeStats{}; net.bytes > 0) {
+    if (const auto net = supplies.stats(); net.bytes > 0) {
         const InstallTimes&      times = inst.times();
         const std::optional<int> bars = o.link.bars();
         aurore::Logger::info("downloads: {}: {} bytes read in {:.1f} s, {}; slowed by: {}; link {}{}, writes of {} KiB to the {}", job.name,
@@ -437,17 +423,41 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
             return o;
         }
     }
-    lantern_kit::Platform platform;
-    lantern_app::PackageRequest request{ job.url, job.size, job.sha256, {} };
     auto last = std::chrono::steady_clock::now();
-    const int  connections = connections_here();
-    const auto got = lantern_app::place_package(platform, server, request, plan, root, connections, piece_here(connections), &ctl->stop, [&](uint64_t n) {
-        const auto t = std::chrono::steady_clock::now();
-        if (t - last < std::chrono::milliseconds(500) && n < job.size) return;
-        last = t;
-        klog::verbose("place", "progress {} / {} byte(s)", n, job.size);
-        aurore::sync([hooks, n, total = job.size]() { hooks.progress(n, total); });
-    });
+    const int                 connections = connections_here();
+    const uint64_t            piece = piece_here(connections);
+    download_sources::Chooser chooser({ server.id, server.name, job.url }, &ctl->others);
+    std::string               used = server.id;   // the last one asked
+    lantern_app::PlaceResult  got;
+    const auto                on_card = [&]() {
+        uint64_t n = 0;
+        for (const auto& p : plan) n += std::min(file_size(root + p.path + ".part"), p.size);
+        return n;
+    };
+    const auto fetched = download_sources::fetch_from_any(chooser, [&](const download::Place& place) -> download_sources::Fetched {
+        used = place.server_id;
+        const auto                 servers = lantern_kit::load_servers();
+        const lantern_kit::Server* from = lantern_kit::find_server(servers, place.server_id);
+        if (!from) return { .why = download::SERVER_GONE };
+        const uint64_t        before = on_card();
+        lantern_kit::Platform platform;
+        const lantern_app::PackageRequest request{ place.url, job.size, job.sha256, {} };
+        got = lantern_app::place_package(platform, *from, request, plan, root, connections, piece, &ctl->stop, [&](uint64_t n) {
+            const auto t = std::chrono::steady_clock::now();
+            if (t - last < std::chrono::milliseconds(500) && n < job.size) return;
+            last = t;
+            klog::verbose("place", "progress {} / {} byte(s)", n, job.size);
+            aurore::sync([hooks, n, total = job.size]() { hooks.progress(n, total); });
+        });
+        const uint64_t after = got.ok ? job.size : on_card();
+        download::add_served(o.served, { { from->id, from->name, after > before ? after - before : 0,
+                                           !got.ok && !before && download::cause_of(got.why) == download::Cause::Corrupt } });
+        return { .ok = got.ok, .stopped = got.stopped, .why = got.why };
+    }, [&]() { lantern_app::drop_parts(plan, root); }, have > 0,
+       [hooks](const download_sources::Move& m) { aurore::sync([hooks, m]() { hooks.moved(m); }); });
+    got.ok = fetched.ok;
+    got.stopped = fetched.stopped;
+    got.why = fetched.why;
     o.total = job.size;
     if (got.stopped) {
         o.paused = ctl->pause.load() && !ctl->cancel.load();
@@ -468,7 +478,9 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
     rec.app_id = id;
     rec.version_code = (int64_t)job.version.value_or(0);
     rec.name = job.game.empty() ? library::clean_name(job.name) : job.game;
-    rec.server_uid = server.uid;
+    const auto servers = lantern_kit::load_servers();
+    const lantern_kit::Server* gave = lantern_kit::find_server(servers, used);
+    rec.server_uid = gave ? gave->uid : server.uid;
     rec.size = job.size;
     for (const auto& f : got.files) rec.files.push_back(f.path);
     if (const std::string why = lantern_app::commit_placed(placed_book_file(), root, rec); !why.empty()) {

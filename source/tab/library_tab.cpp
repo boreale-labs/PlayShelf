@@ -231,12 +231,13 @@ void LibraryTab::refresh()
     // What the last read had, at once; this read's when it ends.
     if (const auto known = installed_flow::games(); known && known != this->shown_games) this->show_games(known);
     else if (!this->shown_games) summary->set_value("pulka/installed/reading"_i18n);
-    // A catalogue to compare the games with: the first server's when none
-    // is read yet.
+    // Catalogues to compare the games with, when none is read yet: every
+    // server's, the first may be off.
     const std::vector<lantern_kit::Server> servers = lantern_kit::load_servers();
     klog::debug("library", "{} server(s), a catalogue read: {}, loading {}", servers.size(), library_flow::together() != nullptr, library_flow::loading());
-    if (!servers.empty() && !library_flow::together() && !library_flow::loading())
-        library_flow::load(servers.front(), ui::guarded(this->alive, [this](const std::shared_ptr<const library_flow::Loaded>& l, const std::string&) {
+    const bool none = !library_flow::together() && !library_flow::loading();
+    for (const lantern_kit::Server& s : none ? servers : std::vector<lantern_kit::Server>())
+        library_flow::load(s, ui::guarded(this->alive, [this](const std::shared_ptr<const library_flow::Loaded>& l, const std::string&) {
             if (l && this->shown_games) this->show_games(this->shown_games);
         }), library_flow::Ask::Once);
     installed_flow::read(ui::guarded(this->alive, [this](const std::shared_ptr<const std::vector<installed_flow::Game>>& games) {

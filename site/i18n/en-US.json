@@ -60,7 +60,7 @@
   "servers_folders": "Just folders of games",
   "servers_folders_text": "Lantern Bridge serves them directly, with no other server to run.",
   "servers_several": "Several of them",
-  "servers_several_text": "Up to 16, each with its own account: one catalogue for them all, each game once, or a row for each.",
+  "servers_several_text": "Up to 16, each with its own account: one catalogue for them all, each game once, or a row for each. If one stops during a download, another goes on from there.",
   "servers_guide": "Read about servers",
   "more_title": "Also on the sled",
   "more_homebrew": "Your homebrew",

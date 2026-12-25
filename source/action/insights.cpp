@@ -47,7 +47,6 @@ std::shared_ptr<const Snapshot>      s_now = std::make_shared<Snapshot>();
 Listeners                            s_listeners;
 bool                                 s_started = false;
 bool                                 s_pending = false;   // a make() asked for the next frame
-bool                                 s_waiting = false;   // told when the catalogue being read is, for the next one
 
 // One cover a game in a row (editions.json): the game itself when the row
 // has it, else the first of its editions.
@@ -155,32 +154,14 @@ void soon()
     });
 }
 
-// The next server whose catalogue was not asked yet, read.
-void read_next()
+// The servers whose catalogue was not asked yet, read (library_flow: a few at a time).
+void read_all()
 {
-    if (library_flow::loading()) {
-        // A tab reads this one: not asked again here, and the next one after it.
-        klog::verbose("insights", "read_next: a catalogue is loading, waiting");
-        s_tried.insert(library_flow::reading());
-        if (!std::exchange(s_waiting, true))
-            library_flow::after_reading([]() {
-                s_waiting = false;
-                soon();
-                read_next();
-            });
-        return;
-    }
     for (const lantern_kit::Server& s : lantern_kit::load_servers()) {
-        if (library_flow::loaded(s.id) || s_tried.contains(s.id)) continue;
-        s_tried.insert(s.id);
-        klog::debug("insights", "read_next: catalogue {} of {} asked", s_tried.size(), lantern_kit::load_servers().size());
-        library_flow::load(s, [](const std::shared_ptr<const library_flow::Loaded>&, const std::string&) {
-            soon();
-            read_next();
-        }, library_flow::Ask::Once);
-        return;
+        if (library_flow::loaded(s.id) || !s_tried.insert(s.id).second) continue;
+        klog::debug("insights", "read_all: catalogue {} asked", s_tried.size());
+        library_flow::load(s, [](const std::shared_ptr<const library_flow::Loaded>&, const std::string&) { soon(); }, library_flow::Ask::Once);
     }
-    klog::debug("insights", "read_next: every server's catalogue was asked ({})", s_tried.size());
 }
 
 // The newest update of `t`'s catalogue, -1 when it has none.
@@ -513,7 +494,7 @@ void start()
     });
     installed_flow::read([](const std::shared_ptr<const std::vector<installed_flow::Game>>&) {
         soon();
-        read_next();
+        read_all();
     });
 }
 
@@ -521,7 +502,7 @@ void refresh()
 {
     klog::debug("insights", "refresh");
     soon();
-    read_next();
+    read_all();
 }
 
 std::shared_ptr<const Snapshot> now()

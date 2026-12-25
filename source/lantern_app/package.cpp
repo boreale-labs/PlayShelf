@@ -214,6 +214,7 @@ std::unique_ptr<RangeSource> open_ranges(Platform& platform, const lantern_kit::
     options.later = std::move(waits.later);
     options.stay = std::move(waits.stay);
     options.held = std::move(waits.held);
+    options.other = std::move(waits.other);
     klog::debug("download", "range source ready for {}, up to {} connection(s), {} bytes a request", klog::url_label(request.url), connections, piece);
     return std::make_unique<RangeSource>(std::move(first), request, std::move(options));
 }

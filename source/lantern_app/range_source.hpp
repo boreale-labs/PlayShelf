@@ -117,6 +117,8 @@ struct RangeStats
     int      retries = 0;           // requests made again
     uint64_t requests = 0;          // in all
     uint64_t largest = 0;           // the most bytes asked at once
+    // `next` read after this, from another server maybe.
+    RangeStats& operator+=(const RangeStats& next);
 };
 
 class RangeSource : public install::Source
@@ -124,6 +126,7 @@ class RangeSource : public install::Source
   public:
     static constexpr uint64_t PIECE = 8u << 20;         // one request's bytes, at most
     static constexpr uint64_t LEAST_PIECE = 2u << 20;   // at the start, on a slow console or a slow network, and when the memory is short
+    static constexpr std::chrono::seconds LONG_WAIT{30};
     static constexpr double   HOLD_SECONDS = 3;         // of the install's pace, held or asked for at most, past LEAST_PIECE
 
     struct Options
@@ -145,6 +148,9 @@ class RangeSource : public install::Source
         std::function<bool()>     stay = nullptr;
         std::function<void(bool)> held = nullptr;   // told as such a wait begins (true) and as it is over; on any thread
         std::chrono::milliseconds look{2000};       // between two tries meanwhile: the client asks the server only at the time it gave
+        // Whether the file can be had from elsewhere now: a failure is then tried once more only, and a wait of more than
+        // LONG_WAIT not waited for. Unset: no. On any thread.
+        std::function<bool()>     other = nullptr;
     };
 
     RangeSource(std::unique_ptr<RangeLink> first, PackageRequest request, Options options);
