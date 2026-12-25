@@ -11,7 +11,7 @@
   // itself.
   const way = document.querySelector('.way');
   if (way) {
-    const wide = matchMedia('(min-width: 760px)');
+    const wide = matchMedia('(min-width: 47.5em)');
     const steps = [...way.children];
     const names = steps.map((step) => step.querySelector('h3').textContent);
     const buttons = [];
