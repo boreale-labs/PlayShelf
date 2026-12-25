@@ -259,6 +259,13 @@
     "rankings": {
       "label": "Classifiche proprie del server demo"
     },
+    "servers": {
+      "label": "Server di giochi",
+      "options": {
+        "": "Uno",
+        "2": "Due, ciascuno con la sua parte di alcuni giochi"
+      }
+    },
     "messages": {
       "label": "Messaggi del server demo",
       "options": {

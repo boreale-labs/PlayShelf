@@ -20,6 +20,7 @@
 #include "lantern_app/fetch.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/titles.hpp"
+#include "library/together.hpp"
 #include "ui/ui.hpp"
 
 namespace library_flow
@@ -30,10 +31,23 @@ struct Loaded
     lantern_kit::Server              server;   // as it was fetched with
     lantern_app::Fetched         fetch;
     std::vector<library::Title>  titles;
+    // together()'s, of several servers: these, and for each item which one has it, for each title the first that does.
+    // `server` and the rest of `fetch` are nobody's then: what is asked of a server goes through these.
+    std::vector<std::shared_ptr<const Loaded>> servers;
+    std::vector<library::Origin>               from;
+    std::vector<size_t>                        first;
 };
 
 // The catalogue last fetched for `server_id` in this run; nullptr when none.
 std::shared_ptr<const Loaded> loaded(const std::string& server_id);
+// The catalogues read in this run as one (library/together): each game once,
+// with every server's packages of it. The only one read as it is; nullptr when
+// none is. The same pointer until a catalogue is read or forgotten.
+std::shared_ptr<const Loaded> together();
+// The first server that has the game `index` of `data`: its name, its services.
+const Loaded& server_of(const Loaded& data, size_t index);
+// Every one that has it, the servers' order.
+std::vector<std::shared_ptr<const Loaded>> servers_of(const std::shared_ptr<const Loaded>& data, size_t index);
 // Forgets it (the server changed or went).
 void forget(const std::string& server_id);
 
@@ -81,9 +95,10 @@ void reread_installed(const std::function<void()>& after);
 
 // These items of `l`'s catalogue (indexes in fetch.catalog.items) added to
 // the downloads (action/download_flow); how many were (one already
-// waiting or running is not added twice). Each from the best server read
-// in this run that has the same package: one on this network first, then
-// the one its downloads ran fastest from (note_speed), else `l`'s.
+// waiting or running, from any server, is not added twice). Each from the
+// best server read in this run that has the same package, in the same format:
+// one on this network first, then the one its downloads ran fastest from
+// (note_speed), else the one `l` has it from.
 // `repair`: the packages are installed though the console lists them (their damaged files were deleted).
 // A package made for a newer system than this console's is not added at once:
 // the user is asked first, or told it cannot run when the package says so

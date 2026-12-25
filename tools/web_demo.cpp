@@ -594,14 +594,16 @@ int main(int argc, char** argv)
         }
         index += "], \"schema\": 1, \"sha256\": \"" + fh + "\", \"size\": " + std::to_string(nro.size()) + "}";
         write(out + "/files/" + id + ".chunks.json", index);
-        const auto entry = [&](const std::string& of, const std::string& bytes, const std::string& chunks) {
+        const auto entry = [&](const std::string& of, const std::string& bytes, const std::string& chunks, const std::string& name = "Lamplight",
+                               const std::string& version = "\"version\": \"1.3.0\", \"build\": 10300, ",
+                               const std::string& about = "\"summary\": \"A pocket journal for long nights.\", "
+                                                          "\"description\": \"Write a few lines each evening; Lamplight keeps them on the SD card.\", ") {
             const std::string at = "/switch/" + of + "/" + of + ".nro", hash = hex_of(bytes), size = std::to_string(bytes.size());
             return "\n    {\"id\": \"" + of + "\", \"platform\": \"switch\", \"kind\": \"app\", "
-                   "\"name\": \"Lamplight\", \"author\": \"Noor\", \"version\": \"1.3.0\", \"build\": 10300, "
+                   "\"name\": \"" + name + "\", \"author\": \"Noor\", " + version +
                    "\"license\": \"MIT\", \"language\": \"en\", "
-                   "\"icon\": {\"url\": \"/icons/" + id + ".jpg\", \"width\": 256}, "
-                   "\"summary\": \"A pocket journal for long nights.\", "
-                   "\"description\": \"Write a few lines each evening; Lamplight keeps them on the SD card.\", "
+                   "\"icon\": {\"url\": \"/icons/" + id + ".jpg\", \"width\": 256}, " +
+                   about +
                    "\"updated\": \"2026-11-05T08:00:00Z\", "
                    "\"package\": {\"format\": \"nro\", \"file\": \"/files/" + of + ".nro\", \"path\": \"" + at + "\", "
                    "\"size\": " + size + ", \"sha256\": \"" + hash + "\", \"manifest_sha256\": \"" +
@@ -618,6 +620,19 @@ int main(int argc, char** argv)
         write(out + "/files/" + id2 + ".nro", nro2);
         write(out + "/lantern/homebrew-switch2.json",
               "{\"schema\": 1, \"items\": [" + first + "," + entry(id2, nro2, "") + "\n  ], \"next\": null}\n");
+        // The demo's second server (PULKA_SIM_SERVERS=2) has an older Lamplight, and a homebrew the first one has not.
+        const std::string id3 = "org.example.tidebook", id_old = id + "-old";
+        std::string       nro3 = nro;
+        for (size_t k = 200u << 10; k < (220u << 10); k++) nro3[k] = (char)(nro3[k] ^ 0x33);
+        write(out + "/files/" + id3 + ".nro", nro3);
+        write(out + "/files/" + id_old + ".nro", old_nro);
+        std::string older = entry(id_old, old_nro, "", "Lamplight", "\"version\": \"1.2.0\", \"build\": 10200, ");
+        older.replace(older.find("\"id\": \"" + id_old), 7 + id_old.size(), "\"id\": \"" + id);
+        write(out + "/lantern/homebrew-second.json",
+              "{\"schema\": 1, \"items\": [" + older + "," +
+                  entry(id3, nro3, "", "Tidebook", "\"version\": \"0.9.0\", \"build\": 900, ",
+                        "\"summary\": \"The hours of the tides, port by port.\", \"description\": \"A small tide table to take along.\", ") +
+                  "\n  ], \"next\": null}\n");
         // What the console says it installed: 1.2.0, from this server.
         write(out + "/console/data/homebrew.json",
               "{\"schema\": 1, \"installed\": [{\"id\": \"" + id + "\", \"version\": \"1.2.0\", \"platform\": \"switch\", "

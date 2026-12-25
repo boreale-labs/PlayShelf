@@ -96,8 +96,10 @@ std::string new_job_id();
 long next_job(const std::vector<Job>& jobs);
 // The jobs not finished: waiting, running or paused.
 size_t pending(const std::vector<Job>& jobs);
-// A package already in the queue and not finished: the same address.
-bool queued(const std::vector<Job>& jobs, const std::string& url);
+// `asked` already in the queue and not finished: the same address, or the same
+// package from another server (the same file, or the same version of it, placed
+// for a launcher or installed alike).
+bool queued(const std::vector<Job>& jobs, const Job& asked);
 
 // Fetching ahead (config prefetch): the jobs to fetch while one installs,
 // the next `count` waiting ones in the queue's order (indexes), the one
@@ -108,7 +110,7 @@ std::vector<size_t> ahead_jobs(const std::vector<Job>& jobs, const std::string& 
 // running install still writes (`reserve`), and 1 GiB to spare.
 bool room_ahead(uint64_t free, uint64_t left, uint64_t size, uint64_t reserve);
 
-// The jobs of one game from one server, in the queue's order.
+// The jobs of one game, from whichever servers, in the queue's order.
 struct Group
 {
     std::string         game;       // the first job's game, else its name

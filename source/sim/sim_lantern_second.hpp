@@ -1,0 +1,26 @@
+// sim_lantern_second — the demo's second library server, for a console with
+// several (PULKA_SIM_SERVERS=2): "Friends' shelf", at SECOND_ORIGIN, made of
+// the first one's files. Each has a part of some games the other has not: an
+// update, add-ons, a whole game. The second wants its own access, and neither
+// takes the other's: a package asked of one with the other's is refused.
+// Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#pragma once
+
+#include <string>
+
+namespace sim_lantern::second
+{
+
+constexpr const char* UID = "d0e0d0e0-0000-4000-8000-00000000d0e2";
+constexpr const char* TOKEN = "friends-token";
+
+// Whether the demo has it.
+bool there();
+// `apps` (the first server's /apps) without what only the second has.
+std::string first_apps(const std::string& apps);
+// The same, only what the second one has.
+std::string apps(const std::string& apps);
+// Its handshake, made from the first's: its name, and packages alone.
+std::string handshake(const std::string& first);
+
+}   // namespace sim_lantern::second

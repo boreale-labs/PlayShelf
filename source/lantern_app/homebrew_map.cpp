@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <map>
 
 #include "lantern_kit/session.hpp"
 #include "library/catalog.hpp"
@@ -75,6 +76,29 @@ std::vector<size_t> same_app(const HomebrewList& list, size_t index)
             same_text(list.items[i].author, item.author))
             out.push_back(i);
     klog::debug("homebrew", "{} other entries for the same app as {}", out.size(), std::string(item.entry.id));
+    return out;
+}
+
+HomebrewTogether together(const std::vector<const HomebrewList*>& lists)
+{
+    HomebrewTogether                         out;
+    std::map<std::string, size_t, std::less<>> by_id;
+    for (size_t l = 0; l < lists.size(); l++) {
+        out.list.truncated |= lists[l]->truncated;
+        out.list.skipped += lists[l]->skipped;
+        for (size_t i = 0; i < lists[l]->items.size(); i++) {
+            const HomebrewItem& item = lists[l]->items[i];
+            const auto [known, fresh] = by_id.try_emplace(std::string(item.entry.id), out.list.items.size());
+            if (fresh) {
+                out.list.items.push_back(item);
+                out.from.push_back({ l, i });
+            } else if (item.entry.build > out.list.items[known->second].entry.build) {
+                out.list.items[known->second] = item;
+                out.from[known->second] = { l, i };
+            }
+        }
+    }
+    klog::debug("homebrew", "{} list(s) together: {} entries", lists.size(), out.list.items.size());
     return out;
 }
 

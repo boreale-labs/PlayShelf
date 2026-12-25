@@ -85,10 +85,14 @@ The "server_charts" scenario has a server that ranks its games (PULKA_SIM_RANKIN
 four charts above Atlas' ones, each with its own, a game's page with its places, a section of the Catalogue in the server's
 order; the light theme; then a server that asks to count games and has no list yet, which says why.
 
+The "two_servers" scenario has a second server beside the demo's (PULKA_SIM_SERVERS=2), in the Horizon look: add-ons the second alone
+has for a game of the console, a package both have asked once, a game's page with what each has of it, each package from its own
+server, the homebrew of both.
+
 The "server_down" scenario has a server that never answers, in the Horizon look: a game of the console still has its page and
 what can be done with it, none of its lists opening on what deletes, and the Catalogue says in the app's language what is wrong.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|server_charts|server_down|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|server_charts|server_down|two_servers|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -139,9 +143,10 @@ SHEET = SCENARIO == "sheet"
 HORIZON = SCENARIO == "horizon"
 TIPS = SCENARIO == "tips"
 SERVER_DOWN = SCENARIO == "server_down"
+TWO_SERVERS = SCENARIO == "two_servers"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_charts", "server_down", "horizon", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_charts", "server_down", "two_servers", "horizon", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -192,7 +197,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or TIPS or SERVER_DOWN:
+if HORIZON or TIPS or SERVER_DOWN or TWO_SERVERS:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -328,6 +333,9 @@ if SERVER_SHARING:
 
 if SERVER_CHARTS:
     env.setdefault("PULKA_SIM_RANKINGS", "1")
+
+if TWO_SERVERS:
+    env.setdefault("PULKA_SIM_SERVERS", "2")
 
 if CONSOLE:
     env.setdefault("PULKA_SIM_PEER", "switch2")
@@ -698,6 +706,7 @@ JOURNAL_BUDGET = {
     "server_sharing": (400, 28000, None, None),
     "server_charts": (300, 20000, None, None),
     "server_down": (200, 14000, None, None),
+    "two_servers": (420, 30000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
     "tips": (250, 17000, None, None),
     "firstlook": (300, 20000, None, None),
@@ -971,6 +980,67 @@ if HORIZON:
     for needle in ("shore: list 'like'", "shore page shown:", "line 0 left out", "line 0 taken", "thing(s) to get of", "shore: pause all", "everything:"):
         if not logged(needle):
             fail(f"the log has no line for: {needle}")
+    finish()
+
+if TWO_SERVERS:
+    ORIGINS = {"https://demo.pulka.example/files/": "first ", "https://friends.pulka.example/files/": "second "}
+    queue_file = os.path.join(run_dir, "pulka_data", "queue.json")
+
+    def expect(game, files):
+        """A game's packages asked, each by its server and its file: these, once each, and all installed."""
+        got = []
+        for _ in range(20):
+            jobs = [j for j in (read_json(queue_file) if os.path.exists(queue_file) else {}).get("jobs", []) if j["game"] == game]
+            got = sorted(ORIGINS[at] + j["url"][len(at):] for j in jobs for at in ORIGINS if j["url"].startswith(at))
+            if got == files and all(j["state"] == "done" for j in jobs):
+                return
+            time.sleep(0.5)
+        fail(f"{game}: {got} asked ({[j['state'] for j in jobs]}), not {files} installed")
+
+    time.sleep(4)
+    key("r")                     # the games of the console
+    time.sleep(1.2)
+    key("Right")                 # Moss & Mortar: the first server has the game, the second its add-ons
+    shot("01_library")
+    key("x")                     # X: what it lacks
+    expect("Moss & Mortar", ["second 0100DE0000051001.nsp", "second 0100DE0000051002.nsp"])
+    key("r")                     # the games of the servers
+    time.sleep(1.2)
+    key("Down", 2)               # Pixel Parade: the same package on both
+    key("x")
+    expect("Pixel Parade", ["first 0100DE0000060000.nsp"])
+    key("Down")                  # Starlight Garden: a part of it on each
+    key("Right")
+    shot("02_catalogue")
+    key("Return")                # its page
+    time.sleep(1)
+    shot("03_game")
+    key("Return")                # all of it
+    expect("Starlight Garden", ["first 0100DE0000010000.nsp", "first 0100DE0000011001.nsp",
+                                "second 0100DE0000010800_v131072.nsp", "second 0100DE0000011002.nsp"])
+    key("Escape")
+    key("r")                     # the downloads
+    time.sleep(1)
+    shot("04_downloads")
+    key("l")                     # the Catalogue again, on its homebrew: the second server's own, and one both have
+    time.sleep(1)
+    key("Up", 6)
+    key("Right", 3)
+    key("Return")
+    time.sleep(1.5)
+    shot("05_homebrew")
+    key("Down", 2)
+    key("Right")
+    key("Return")
+    time.sleep(1)
+    shot("06_homebrew_of_the_second")
+    key("Return")
+    if not logged("org.example.tidebook", 5):
+        fail("the second server's homebrew was not installed")
+    time.sleep(1)
+    kept = {h["id"]: h["server"] for h in read_json(os.path.join(run_dir, "pulka_data", "homebrew.json"))["installed"]}
+    if not kept.get("org.example.tidebook", "").endswith("e2"):
+        fail(f"the second server's homebrew is not kept as its own: {kept}")
     finish()
 
 if SERVER_DOWN:

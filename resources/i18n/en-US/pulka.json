@@ -960,6 +960,8 @@
         "failed": "The homebrew could not be read: {}",
         "none": "This server has no homebrew for this console.",
         "none_installed": "None of this server's homebrew is installed on the console yet.",
+        "none_many": "Your servers have no homebrew for this console.",
+        "none_installed_many": "None of your servers' homebrew is installed on the console yet.",
         "count": "{} homebrew on {}",
         "count_one": "1 homebrew on {}",
         "installed": "Installed",

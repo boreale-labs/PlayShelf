@@ -1,5 +1,6 @@
 // ShoreCatalogue — the Catalogue in the "horizon" look: the games of the
-// library servers, every one's together, each game once, or one server's. Pills:
+// library servers, every one's together, each game once with the packages of
+// all of them, or one server's. Pills:
 // the servers (tab/server_menu), every game, those the console has not, the
 // homebrew, and "…" for the sections, the charts and to read again. What is
 // searched (Ⓨ), the section and the filter chosen are pills too, while they are
@@ -54,6 +55,7 @@ class ShoreCatalogue : public ShoreShelf
 
     std::vector<lantern_kit::Server>   servers;
     std::vector<Loaded>                read_ones;   // the catalogues shown
+    Loaded                             source;      // these as one (library_flow::together)
     std::vector<library::Title>        titles;      // of `all`, in the same order
     // Why a server's could not be read, in words
     struct Unread

@@ -105,7 +105,7 @@ void SearchActivity::rebuild()
     const auto                     started = std::chrono::steady_clock::now();
     klog::debug("search", "searching: {} word(s), related names {}", words.size(), related);
 
-    // Each game once: its first server's catalogue, and the servers that have it.
+    // Each game once, and the servers that have it.
     struct Hit
     {
         insights::Pick           pick;
@@ -113,24 +113,15 @@ void SearchActivity::rebuild()
     };
     std::vector<Hit>              hits;
     std::map<uint64_t, size_t>    at;
-    for (const lantern_kit::Server& s : lantern_kit::load_servers()) {
-        const auto l = library_flow::loaded(s.id);
-        if (!l) {
-            klog::debug("search", "server {} has no catalogue loaded: skipped", s.id);
-            continue;
-        }
-        klog::verbose("search", "server {}: {} title(s) scanned", s.id, l->titles.size());
+    if (const auto l = library_flow::together()) {
+        klog::verbose("search", "{} title(s) scanned", l->titles.size());
         for (size_t i = 0; i < l->titles.size() && hits.size() < MAX_RESULTS; i++) {
             const library::Title& t = l->titles[i];
-            const auto            it = t.id ? at.find(t.id) : at.end();
-            if (it != at.end()) {
-                hits[it->second].servers.push_back(s.name);
-                continue;
-            }
             const std::string text = library::fold(t.name) + " " + library::fold(nlib_flow::facts(t.id).publisher);
             if (!has_words(text, words) && !(related && has_words(text + " " + related_of(t.id), words))) continue;
             if (t.id) at[t.id] = hits.size();
-            hits.push_back({ { l, i }, { s.name } });
+            hits.push_back({ { l, i }, {} });
+            for (const auto& server : library_flow::servers_of(l, i)) hits.back().servers.push_back(server->server.name);
         }
     }
     // The console's games no server has.

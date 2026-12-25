@@ -3,7 +3,6 @@
 
 #include <algorithm>
 #include <format>
-#include <optional>
 #include <utility>
 
 #include <aurore/cadran/ui/guarded.hpp>
@@ -56,13 +55,6 @@ bool as_lines()
     return config::get().library_view == "list";
 }
 
-// The server whose homebrew is shown: the first one paired.
-std::optional<lantern_kit::Server> homebrew_server()
-{
-    for (const lantern_kit::Server& s : lantern_kit::load_servers())
-        if (!s.uid.empty()) return s;
-    return std::nullopt;
-}
 }   // namespace
 
 ShoreLibrary::ShoreLibrary(shore_parts::Home, horizon_scene::Canvas& laid, horizon_scene::Scene&) : ShoreShelf(laid, s_game)
@@ -159,8 +151,7 @@ std::vector<size_t> ShoreLibrary::select() const
 void ShoreLibrary::present()
 {
     if (choice().homebrew) {
-        const auto server = homebrew_server();
-        return this->show_homebrew(server ? &*server : nullptr, "", true, HomebrewPanel::Order::Name);
+        return this->show_homebrew(homebrew_flow::paired(), "", true, HomebrewPanel::Order::Name);
     }
     std::vector<Way> offered;
     Why              why{ "pulka/shore/none_kept"_i18n, "" };

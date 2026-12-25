@@ -325,7 +325,7 @@ void ShoreShelf::show(std::vector<Shelf> shelves)
     this->end(focused);
 }
 
-void ShoreShelf::show_homebrew(const lantern_kit::Server* server, const std::string& query, bool installed_only, HomebrewPanel::Order order)
+void ShoreShelf::show_homebrew(const std::vector<lantern_kit::Server>& servers, const std::string& query, bool installed_only, HomebrewPanel::Order order)
 {
     const bool focused = this->scroll->isChildFocused();
     const bool there = this->homebrew_box->getVisibility() == aurore::Visibility::VISIBLE && focused;
@@ -334,7 +334,7 @@ void ShoreShelf::show_homebrew(const lantern_kit::Server* server, const std::str
     this->wide(true);
     this->bare = false;
     ui::set_visible(this->pane, false);
-    if (server) this->homebrew->show(*server, query, installed_only, order);
+    if (!servers.empty()) this->homebrew->show(servers, query, installed_only, order);
     else ui::set_text(this->homebrew_status, "pulka/homebrew/no_server"_i18n);
     if (!there) this->canvas.setLastFocusedView(this->chips_frame);
 }

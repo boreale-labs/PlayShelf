@@ -259,6 +259,13 @@
     "rankings": {
       "label": "示範伺服器自己的排行榜"
     },
+    "servers": {
+      "label": "遊戲伺服器",
+      "options": {
+        "": "一個",
+        "2": "兩個，部分遊戲的內容各有一部分"
+      }
+    },
     "messages": {
       "label": "示範伺服器的訊息",
       "options": {

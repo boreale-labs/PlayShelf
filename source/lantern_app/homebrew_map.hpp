@@ -46,6 +46,20 @@ void add_homebrew(HomebrewList& list, std::span<const lantern::Homebrew> entries
 constexpr size_t MAX_SAME_APP = 4;
 std::vector<size_t> same_app(const HomebrewList& list, size_t index);
 
+// The homebrew of several servers as one list: each id once, its highest build,
+// the earlier list's when two have it; and which list each entry is from, and
+// its place there.
+struct HomebrewOrigin
+{
+    size_t list = 0, item = 0;
+};
+struct HomebrewTogether
+{
+    HomebrewList                list;
+    std::vector<HomebrewOrigin> from;
+};
+HomebrewTogether together(const std::vector<const HomebrewList*>& lists);
+
 // Every page of the catalogue of `client` for `platform`, up to the bounds;
 // an empty string when it was read, else why not.
 std::string fetch_homebrew(lantern::Client& client, const std::string& platform, const std::string& origin,

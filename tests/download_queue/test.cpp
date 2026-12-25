@@ -188,8 +188,29 @@ void test_queue()
                              job("5", State::Failed, "https://a/5.nsp")};
     CHECK(next_job(jobs) == 2);
     CHECK(pending(jobs) == 3);
-    CHECK(queued(jobs, "https://a/2.nsp") && queued(jobs, "https://a/3.nsp"));
-    CHECK(!queued(jobs, "https://a/1.nsp") && !queued(jobs, "https://a/5.nsp") && !queued(jobs, "https://a/9.nsp"));
+    const auto at = [](const char* url) { return job("", State::Waiting, url); };
+    CHECK(queued(jobs, at("https://a/2.nsp")) && queued(jobs, at("https://a/3.nsp")));
+    CHECK(!queued(jobs, at("https://a/1.nsp")) && !queued(jobs, at("https://a/5.nsp")) && !queued(jobs, at("https://a/9.nsp")));
+    // The same package from another server: by its version, or by what the file holds.
+    jobs[2].title_id = 0x0100000000010800;
+    jobs[2].version = 65536;
+    jobs[3].sha256 = std::string(64, 'a');
+    jobs[3].size = 7;
+    Job other = at("https://b/3.nsz");
+    CHECK(!queued(jobs, other));
+    other.title_id = 0x0100000000010800;
+    CHECK(!queued(jobs, other));   // which version is not said
+    other.version = 131072;
+    CHECK(!queued(jobs, other));
+    other.version = 65536;
+    CHECK(queued(jobs, other));
+    other.place = true;            // for a launcher: not what is being installed
+    CHECK(!queued(jobs, other));
+    Job file = at("https://b/4.nsp");
+    file.sha256 = std::string(64, 'a');
+    CHECK(!queued(jobs, file));
+    file.size = 7;
+    CHECK(queued(jobs, file));
     jobs[2].state = jobs[3].state = State::Done;
     CHECK(next_job(jobs) == -1);
     CHECK(new_job_id().size() == 16 && new_job_id() != new_job_id());
@@ -227,23 +248,23 @@ void test_groups()
     jobs[0].icon_url = "";
     jobs[2].icon_url = "https://a/icon.jpg";
     const auto g = groups(jobs);
-    // Game 1 of server s (jobs 1, 3, 7), game 2, two of no game, game 1 of server t.
-    if (!CHECK(g.size() == 5)) return;
-    CHECK(g[0].jobs == std::vector<size_t>({0, 2, 6}) && g[0].game == "Game 1" && g[0].icon_url == "https://a/icon.jpg");
+    // Game 1 of servers s and t (jobs 1, 3, 6, 7), game 2, two of no game.
+    if (!CHECK(g.size() == 4)) return;
+    CHECK(g[0].jobs == std::vector<size_t>({0, 2, 5, 6}) && g[0].game == "Game 1" && g[0].icon_url == "https://a/icon.jpg");
     CHECK(g[1].jobs == std::vector<size_t>({1}));
     CHECK(g[2].jobs == std::vector<size_t>({3}) && g[2].game == "Game 4");   // no game: the job's name
     CHECK(g[3].jobs == std::vector<size_t>({4}));
-    CHECK(g[4].jobs == std::vector<size_t>({5}));
 
     CHECK(group_state(g[0], jobs) == State::Running);
-    CHECK(group_state(g[4], jobs) == State::Failed);
     CHECK(group_state(g[3], jobs) == State::Paused);
     std::vector<Job> done = jobs;
     for (Job& j : done) j.state = State::Done;
     CHECK(group_state(g[0], done) == State::Done);
 
     // By size: 300, 100 and an unknown one counted as the smallest (100).
-    const auto t = timeline(g[0], jobs, "3", 25, 100);
+    Group three = g[0];
+    three.jobs = {0, 2, 6};
+    const auto t = timeline(three, jobs, "3", 25, 100);
     if (!CHECK(t.size() == 3)) return;
     CHECK(t[0].weight == 0.6 && t[1].weight == 0.2 && t[2].weight == 0.2);
     CHECK(t[0].state == State::Done && t[0].filled == 1);
