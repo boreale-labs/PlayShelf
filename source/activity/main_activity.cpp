@@ -23,6 +23,7 @@
 #include <aurore/cadran/ui/horizon.hpp>
 #include <aurore/cadran/view/tab_badge.hpp>
 
+#include "action/sent_games_flow.hpp"
 #include "action/server_messages_flow.hpp"
 #include "action/server_sharing_flow.hpp"
 #include "action/start_path.hpp"
@@ -36,6 +37,7 @@
 #include "activity/insight_notices.hpp"
 #include "activity/look_activity.hpp"
 #include "activity/message_links.hpp"
+#include "activity/sent_games_activity.hpp"
 #include "activity/shore_home.hpp"
 #include "activity/tab_screen_activity.hpp"
 #include "activity/tabs.hpp"
@@ -285,11 +287,13 @@ void MainActivity::onContentAvailable()
     // Then what the servers have to say, once they answered and this screen is free.
     server_sharing_flow::start(this);   // first: its question is asked once, their messages stay
     message_links::start();
+    sent_games_flow::start([]() { SentGamesActivity::open(); });
     this->minute_timer.setPeriod(60000);
     this->minute_timer.setCallback([this]() {
         if (!app::in_focus() || !ui::on_top(this)) return;
         server_messages_flow::tick();
         server_sharing_flow::tick();
+        sent_games_flow::tick();
     });
     this->minute_timer.start();
 }
@@ -412,5 +416,6 @@ void MainActivity::onResume()
         if (held.expired()) return;
         server_messages_flow::tick();
         server_sharing_flow::tick();
+        sent_games_flow::tick();
     });
 }

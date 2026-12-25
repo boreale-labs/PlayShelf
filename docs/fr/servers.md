@@ -66,6 +66,18 @@ Quand les personnes qui gèrent le serveur demandent ce qu'il y a sur votre cons
 
 Ensuite, Pulka l'envoie une fois par jour au plus, et après un changement ; jamais de lui-même pendant qu'un jeu est ouvert. **Partage avec le serveur** (*Connexions*, ou la pastille **Serveur** du *Catalogue*) montre ce qui est activé, et arrête une chose ou tout : ce que vous éteignez est effacé du serveur. Se déconnecter, supprimer le serveur ou changer son adresse y efface tout aussi, et garde vos sauvegardes chiffrées. Si le serveur est alors injoignable, Pulka le dit : retirez cette console de votre compte là-bas, et ce qu'elle partageait part avec elle.
 
+## Jeux envoyés à cette console
+
+Depuis votre compte sur le serveur, ou depuis une autre application qui en a le droit, vous pouvez envoyer un jeu à cette console au lieu de le chercher ici. **Jeux envoyés ici**, qui s'ouvre depuis la cloche, la première liste de l'*Accueil* ou *Connexions*, montre ce qui est arrivé : chaque jeu avec sa jaquette, qui l'a envoyé, sa taille avec ses mises à jour et ses contenus additionnels, et la place qui reste sur la carte SD.
+
+- **Télécharger** l'ajoute aux *Téléchargements*, comme n'importe quel jeu du *Catalogue*.
+- **Non merci** le refuse : il quitte la liste.
+- Quand la place manque, le jeu dit combien : libérez-en, ou refusez-le.
+
+**Quand un jeu est envoyé ici** (sous les jeux, ou la pastille **Serveur** du *Catalogue*) se choisit serveur par serveur, pour cette console seule : **Me demander d'abord**, comme au départ ; **Le télécharger aussitôt**, sauf un jeu qui demande votre réponse, par exemple parce qu'il est fait pour un système plus récent ; ou **N'en prendre aucun**, qui refuse aussi ceux qui attendent. Avec une limite d'âge sur le compte, Pulka demande toujours d'abord.
+
+Pulka regarde au démarrage, puis toutes les cinq minutes tant qu'il est ouvert. Le serveur apprend ce que devient chaque jeu envoyé, et rien d'autre : vu, en téléchargement, installé, refusé, ou échoué et pourquoi. Une réponse donnée quand le serveur est injoignable est gardée sur la carte SD et dite plus tard ; un téléchargement interrompu reprend où il s'est arrêté. Une console connectée avant que Pulka sache recevoir des jeux se reconnecte une seule fois : la cloche le propose.
+
 ## Ce qu'un serveur offre
 
 Le catalogue, ce sont les sections du serveur et ses jeux, avec leurs tailles et leurs versions, et son message du jour. Quand le serveur tient des fiches de titres, Pulka demande celles des 300 premiers jeux : leur éditeur, leur date, leurs genres et leur icône complètent ce que Nlib API ne connaît pas (un jeu sans page chez lui, ou pas de réseau), et l'icône s'affiche dans *Téléchargements*. La page du jeu reprend aussi l'image large de la fiche comme bannière, son texte court comme introduction (celui de Nlib API le remplace quand il en a un), ses classifications d'âge et, quand le serveur le dit, le nom de la version à côté de son numéro et la place que le jeu prend une fois installé. Un serveur offre plus ou moins, et Pulka montre ce qu'il offre. Une fois son catalogue lu, sa pastille **Serveur** dans le *Catalogue* a jusqu'à trois lignes de plus, et la fiche d'un jeu jusqu'à deux (dans le *Catalogue*, et dans la *Bibliothèque* pour un jeu de ce serveur) :

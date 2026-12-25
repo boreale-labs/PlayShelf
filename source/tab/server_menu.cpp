@@ -6,6 +6,7 @@
 
 #include "action/account_flow.hpp"
 #include "action/safe_sheet.hpp"
+#include "action/sent_games_flow.hpp"
 #include "action/server_backup_flow.hpp"
 #include "action/server_messages_flow.hpp"
 #include "action/server_sharing_flow.hpp"
@@ -105,6 +106,12 @@ void open(Menu menu)
                 asks_again |= again;
                 settings.emplace_back(kit_text::str("sharing/title"), [copy]() { server_sharing_flow::open(copy); }, "eye",
                                       again ? kit_text::str("account/again") : "", group);
+            }
+            if (sent_games_flow::offered_by(copy)) {
+                const bool again = sent_games_flow::again(copy);
+                asks_again |= again;
+                settings.emplace_back("pulka/sent/title"_i18n, [copy]() { sent_games_flow::choose(copy); }, "download",
+                                      again ? kit_text::str("account/again") : sent_games_flow::accept_text(copy), group);
             }
             settings.emplace_back("pulka/library/about_server"_i18n, [copy, changed]() { account_flow::open_server(copy, changed); }, "info", "", group);
         }

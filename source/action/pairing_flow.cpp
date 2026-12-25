@@ -8,6 +8,7 @@
 #include "action/download_flow.hpp"
 #include "action/lantern_sign_in_flow.hpp"
 #include "action/notices.hpp"
+#include "action/sent_games_flow.hpp"
 #include "action/server_messages_flow.hpp"
 #include "action/server_sharing_flow.hpp"
 
@@ -23,6 +24,7 @@ void start(const lantern_kit::Server& server, std::function<void(bool)> done)
                 notices::resolved(std::string(ACCOUNT_NOTICE) + server.id);
                 server_messages_flow::forget(server);   // read again with the new access
                 server_sharing_flow::forget(server);
+                sent_games_flow::renew(server);
             }
             if (done) done(signed_in);
             if (!signed_in) return;
@@ -44,6 +46,7 @@ void forget(const lantern_kit::Server& server)
     notices::resolved(std::string(ACCOUNT_NOTICE) + server.id);
     server_messages_flow::forget(server);
     server_sharing_flow::forget(server);
+    sent_games_flow::forget(server);
 }
 
 }   // namespace pairing_flow

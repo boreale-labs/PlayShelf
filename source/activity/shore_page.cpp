@@ -70,44 +70,6 @@ class Tick : public aurore::Box
   private:
     CadranIcon* mark = nullptr;
 };
-
-// The SD card: what is on it, then what would come.
-class RoomBar : public aurore::View
-{
-  public:
-    RoomBar()
-    {
-        this->setFocusable(false);
-        this->setHeight(aurore::dp(8));
-    }
-    void set(float is_used, float would_come)
-    {
-        this->used = std::clamp(is_used, 0.0f, 1.0f);
-        this->over = this->used + would_come > 1;
-        this->comes = std::min(would_come, 1 - this->used);
-        aurore::Application::requestRedraw();
-    }
-    void draw(NVGcontext* vg, float x, float y, float width, float height, aurore::Style, aurore::FrameContext* ctx) override
-    {
-        const auto part = [&](float from, float to, const char* ink) {
-            if (to <= from) return;
-            nvgSave(vg);
-            nvgIntersectScissor(vg, x + width * from, y, width * (to - from), height);
-            nvgBeginPath(vg);
-            nvgRoundedRect(vg, x, y, width, height, height / 2);
-            nvgFillColor(vg, this->a(ctx->theme[ink]));
-            nvgFill(vg);
-            nvgRestore(vg);
-        };
-        part(0, 1, "cadran/line");
-        part(0, this->used, "cadran/text3");
-        part(this->used, this->used + this->comes, this->over ? "cadran/coral" : "cadran/teal");
-    }
-
-  private:
-    float used = 0, comes = 0;
-    bool  over = false;
-};
 }   // namespace
 
 ShorePage::ShorePage(Page shown) : page(std::move(shown))
@@ -357,7 +319,7 @@ void ShorePage::add_lines(aurore::Box* box)
     box->addView(rule);
     box->addView(pane_row("pulka/shore/in_all"_i18n, "", &this->total));
     if (installed_flow::space().known) {
-        this->room = new RoomBar();
+        this->room = new shore_parts::RoomBar();
         this->room->setMarginTop(aurore::dp(4));
         box->addView(this->room);
         this->left = pane_note("", "cadran/text2");
@@ -461,7 +423,7 @@ void ShorePage::show_choice()
     const installed_flow::Space space = installed_flow::space();
     if (!this->left || !space.total) return;
     const uint64_t short_of = space_logic::shortfall(space.free, size);
-    static_cast<RoomBar*>(this->room)->set((float)((double)(space.total - space.free) / (double)space.total), (float)((double)size / (double)space.total));
+    static_cast<shore_parts::RoomBar*>(this->room)->set((float)((double)(space.total - space.free) / (double)space.total), (float)((double)size / (double)space.total));
     ui::set_text(this->left, short_of ? aurore::getStr("pulka/shore/short_of", library_flow::size_text(short_of))
                                       : aurore::getStr("pulka/shore/left", library_flow::size_text(space.free - std::min(space.free, size))));
     this->left->setThemeColor("textColor", short_of ? "cadran/coral" : "cadran/text2");
