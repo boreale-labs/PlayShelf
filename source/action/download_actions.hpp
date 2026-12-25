@@ -27,5 +27,11 @@ std::string running_text(const download_flow::Live& live);
 std::string short_duration(double seconds);
 // Why a job failed, in a few words ("network cut"); its own error when none fits.
 std::string cause_text(const download::Job& job);
+// The server it went on without in this run, and the one the rest comes from, in a sentence; "" when it changed of none.
+std::string elsewhere_text(const download::Job& job);
+// The same in a few words, for the running download.
+std::string elsewhere_line(const download::Job& job);
+// Which servers gave what of it, "" when it is one.
+std::string served_text(const download::Job& job);
 
 }   // namespace download_actions

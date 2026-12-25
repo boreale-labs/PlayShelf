@@ -167,6 +167,7 @@ struct World
     std::atomic<bool> stay{false};
     std::mutex        told;
     std::vector<bool> held;
+    std::atomic<bool>          other{false};   // somebody else has the file
     RangeSource source;
 
     explicit World(int connections = 1, uint64_t piece = PIECE)
@@ -187,7 +188,7 @@ struct World
                        const std::lock_guard<std::mutex> g(told);
                        held.push_back(on);
                    },
-                   std::chrono::milliseconds(20) })
+                   std::chrono::milliseconds(20), [this]() { return other.load(); } })
     {
     }
 
@@ -514,6 +515,65 @@ void test_maintenance()
     CHECK(!why.empty() && !why.starts_with("maintenance"));
 }
 
+// Somebody else has the file: a failure is not tried as long, nor a long wait waited for.
+void test_somebody_else()
+{
+    std::string why;
+    World       alone;
+    alone.server.down = true;
+    alone.all(0, &why);
+    const size_t tries = alone.server.ranges.size();
+    World        w;
+    w.other = true;
+    w.server.down = true;
+    w.all(0, &why);
+    CHECK(!why.empty() && tries == 4 && w.server.ranges.size() == 2);
+    // A short cut is still made up for by the same server
+    World cut;
+    cut.other = true;
+    cut.server.cut_once = { { 300'001, false } };
+    CHECK(cut.all(0) == cut.server.body);
+    // Asked to come back in a while: not waited for; in a moment: it is
+    World busy;
+    busy.other = true;
+    busy.server.most_at_once = 0;
+    busy.server.retry_after = 31;
+    busy.all(0, &why);
+    CHECK(why.contains("HTTP 503") && busy.server.ranges.size() == 1 && busy.later == 0);
+    World moment;
+    moment.other = true;
+    moment.server.most_at_once = 0;
+    moment.server.retry_after = 1;
+    std::thread free([&moment]() {
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        const std::lock_guard<std::mutex> g(moment.server.lock);
+        moment.server.most_at_once = 1000;
+    });
+    CHECK(moment.all(0) == moment.server.body && moment.later == 1);
+    free.join();
+}
+
+// Two servers' readings as one download's.
+void test_added_up()
+{
+    RangeStats a, b;
+    a.bytes = 10;
+    a.network_seconds = 1;
+    a.connections = 4;
+    a.fewest = 2;
+    a.said_seconds[1] = 1;
+    a.said = lantern::Pace{};
+    b.bytes = 5;
+    b.network_seconds = 2;
+    b.held_seconds = 3;
+    b.connections = 2;
+    b.fewest = 2;
+    b.said_seconds[1] = 4;
+    a += b;
+    CHECK(a.bytes == 15 && a.network_seconds == 3 && a.held_seconds == 3 && a.connections == 4 && a.fewest == 2 && a.said_seconds[1] == 5);
+    CHECK(!a.said);   // what is said is the last server's
+}
+
 void test_piece_for()
 {
     constexpr uint64_t MIB = 1 << 20;
@@ -565,6 +625,8 @@ int main()
     test_taken_up();
     test_one_as_it_comes();
     test_maintenance();
+    test_somebody_else();
+    test_added_up();
     test_piece_for();
     test_paced();
     CHECK_DONE("lantern range: a package read by signed ranges, over one connection and several, passed");

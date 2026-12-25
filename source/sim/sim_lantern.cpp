@@ -560,7 +560,7 @@ class DemoTransport final : public lantern::Transport
         const std::string origin = sim_demo::DEMO_ORIGIN;
         if (!peer_mode().empty() && url.contains(std::string("://") + PEER_HOST + ":")) return peer(r, h, url);
         if (second::there() && url.starts_with(sim_demo::SECOND_ORIGIN) && !sim_demo::dir().empty()) return second_server(r, h, url);
-        if (!url.starts_with(origin) || sim_demo::dir().empty() || telemetry::down())
+        if (!url.starts_with(origin) || sim_demo::dir().empty() || telemetry::down() || second::first_gone())
             return lantern::fail(lantern::Category::transport, "simulated: no connection");
         if (!trust_.accept({ reinterpret_cast<const std::uint8_t*>(DEMO_KEY.data()), DEMO_KEY.size() }, true))
             return lantern::fail(lantern::Category::refused, "simulated: the server's key is not the one pinned");
@@ -662,6 +662,7 @@ class DemoTransport final : public lantern::Transport
         if (path == "/api/lantern/v1/apps") {
             if (!read_file(dir + "/lantern/apps.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             if (second::there()) body = second::first_apps(body);
+            if (second::first_slow()) std::this_thread::sleep_for(std::chrono::seconds(second::SLOW_S));
             maintenance::read(maintenance::Which::First);
             return answer(h, 200, body, "application/json");
         }
@@ -670,7 +671,7 @@ class DemoTransport final : public lantern::Transport
             return answer(h, 200, body, "application/json");
         }
         if (path == "/api/lantern/v1/titles") return titles(h, dir, query);
-        if (path.starts_with("/files/")) return file(r, h, dir + path);
+        if (path.starts_with("/files/")) return file(r, h, dir + path, true);
         return answer(h, 404, "{\"status\": 404}", "application/problem+json");
     }
 
@@ -800,7 +801,7 @@ class DemoTransport final : public lantern::Transport
     }
 
     // A package, whole or from the byte a Range asks for.
-    static lantern::Result<void> file(const lantern::Request& r, lantern::ResponseHandler& h, const std::string& path)
+    static lantern::Result<void> file(const lantern::Request& r, lantern::ResponseHandler& h, const std::string& path, bool from_first = false)
     {
         uint64_t size = 0;
         if (!size_of(path, &size)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
@@ -831,6 +832,10 @@ class DemoTransport final : public lantern::Transport
             const size_t n = std::fread(buf.data(), 1, (size_t)std::min<uint64_t>(SLICE, left), f);
             if (n == 0) break;
             pace(n);
+            if (from_first && !second::first_gives(n)) {
+                std::fclose(f);
+                return lantern::fail(lantern::Category::transport, "simulated: the server went away");
+            }
             if (!h.on_body(std::span<const std::byte>(buf.data(), n))) break;
             left -= n;
         }

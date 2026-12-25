@@ -81,10 +81,9 @@ void open_title(const Server& server, const std::string& id)
     };
     if (const Data data = library_flow::loaded(server.id)) return show(data);
     klog::debug("messages", "a button's game: the catalogue is read first");
-    library_flow::load(server, [show, id = server.id](const Data& data, const std::string& why) {
-        // The answer may be the one of another server, being read already.
-        if (data && data->server.id == id) return show(data);
-        if (data || !why.empty()) ui::error("pulka/notices/message_no_game"_i18n, why);
+    library_flow::load(server, [show](const Data& data, const std::string& why) {
+        if (data) return show(data);
+        if (!why.empty()) ui::error("pulka/notices/message_no_game"_i18n, why);
     });
 }
 

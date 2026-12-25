@@ -274,7 +274,15 @@
         "": "Einer",
         "2": "Zwei, jeder mit seinem Teil mancher Spiele",
         "slow": "Zwei, der zweite ist langsam",
-        "down": "Zwei, der zweite antwortet nicht"
+        "down": "Zwei, der zweite antwortet nicht",
+        "late": "Zwei, der erste ist langsam"
+      }
+    },
+    "cut": {
+      "label": "Der erste Server fällt aus",
+      "options": {
+        "": "Nie",
+        "40000": "Nach 40 KB"
       }
     },
     "messages": {
@@ -307,7 +315,8 @@
         "new": "Zum ersten Mal gesehen",
         "changed": "Ihr Zertifikat hat sich geändert",
         "plain": "Unverschlüsselt",
-        "anonymous": "Sagt nicht, wer sie ist", "switch2": "Eine Switch 2 (der Server hat das Homebrew für beide)"
+        "anonymous": "Sagt nicht, wer sie ist",
+        "switch2": "Eine Switch 2 (der Server hat das Homebrew für beide)"
       }
     },
     "comm": {

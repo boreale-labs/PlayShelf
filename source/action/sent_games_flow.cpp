@@ -283,10 +283,10 @@ bool gone(const Server& server, State& state, const SentGame& g)
     const auto data = library_flow::loaded(server.id);
     if (!data || data->fetch.catalog.truncated) return false;
     if (state.reread.contains(g.id)) return true;
-    if (library_flow::loading()) return false;
+    if (library_flow::reading(server.id)) return false;
     klog::debug("sent", "{}: {:016X} not in the catalogue, read again", g.id, g.title_id);
-    library_flow::load(server, [uid = server.uid, server_id = server.id, id = g.id](const std::shared_ptr<const library_flow::Loaded>& now, const std::string&) {
-        if (!now || now->server.id != server_id) return;   // no answer: at the next look
+    library_flow::load(server, [uid = server.uid, id = g.id](const std::shared_ptr<const library_flow::Loaded>& now, const std::string&) {
+        if (!now) return;   // no answer: at the next look
         state_of(uid).reread.insert(id);
         settle();
     }, library_flow::Ask::Once);

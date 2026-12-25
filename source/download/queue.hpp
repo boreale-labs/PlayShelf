@@ -29,6 +29,14 @@ namespace download
 
 enum class State : uint8_t { Waiting, Running, Paused, Done, Failed };
 
+// What a server gave of a package, over all the runs.
+struct Served
+{
+    std::string server_id, server;   // its name then
+    uint64_t    bytes = 0;
+    bool        wrong = false;       // a content of its own did not match its hash
+};
+
 struct Job
 {
     std::string id;          // 16 hex digits, made once
@@ -54,6 +62,7 @@ struct Job
     bool        place_split = true;         // ... in parts of 4 GiB - 1 over that size (decided when the job was made, so a resume finds its parts)
     uint64_t    done = 0, total = 0;        // the install's bytes, as last known
     std::optional<install::Journal> journal;
+    std::vector<Served> served;   // the order they came
     // The job as queue.json held it (a JSON object): the keys this build
     // does not know are written back with it, a newer build's journal too.
     std::string kept;
@@ -62,6 +71,10 @@ struct Job
     // not).
     int    attempts = 0;
     double retry_at = 0;
+    // Nor these: the files of its version it was done with before this one, by their SHA-256; and the last server it
+    // went on without, for the screens: its name, that of the one after it, why (a download::Cause's name).
+    std::vector<std::string> packages;
+    std::string              left, taken, left_why;
     // Nor this: where its time went since Pulka started, over all its runs, and
     // the console's link meanwhile. Nothing for a `nup`, not measured.
     // Nor this: its server is in maintenance. A waiting job stays so, and lets the others go.

@@ -10,6 +10,7 @@
 
 #include <functional>
 #include <map>
+#include <set>
 #include <memory>
 #include <string>
 #include <vector>
@@ -36,7 +37,7 @@ class ShelfServers
     explicit ShelfServers(std::function<void()> on_change);
     ~ShelfServers();
 
-    // servers.json again, what was read of those shown, and the next one not read yet asked.
+    // servers.json again, what was read of those shown, and those not read yet asked.
     void refresh();
 
     const std::vector<lantern_kit::Server>& all() const { return this->servers; }
@@ -53,7 +54,7 @@ class ShelfServers
     // Some server's sections can be chosen from: the one shown alone has several.
     bool                       sections() const;
     size_t                     read() const { return this->loaded; }   // how many of those shown are
-    bool                       reading() const { return this->asked; } // one is asked, its answer not come yet
+    bool                       reading() const { return !this->asked.empty(); } // some are asked, their answer not come yet
     const Unread*              unread(const std::string& id) const;
     // Of those shown, the ones in maintenance: their games are as last read, when they were.
     std::vector<lantern_kit::Server> closed() const;
@@ -81,6 +82,6 @@ class ShelfServers
     Loaded                           data;
     size_t                           loaded = 0;
     std::map<std::string, Unread>    failed;   // by id
-    bool                             asked = false;
+    std::set<std::string>            asked;    // those whose answer has not come
     ui::Alive                        alive = ui::make_alive();
 };

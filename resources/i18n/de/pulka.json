@@ -601,7 +601,15 @@
         "internal_memory": "Stattdessen im internen Speicher installieren",
         "internal_go": "Dort installieren",
         "internal_body": "Der interne Speicher der Konsole ist klein, und das System nutzt ihn mit. Dieses Paket dort statt auf der SD-Karte installieren? Nur dieser Download kommt dorthin; alles andere bleibt auf der SD-Karte.",
-        "share_failed": "Start nicht möglich"
+        "share_failed": "Start nicht möglich",
+        "elsewhere": {
+            "line": "Der Rest kommt von {}",
+            "silent": "{0} antwortet nicht mehr: Der Rest kommt von {1}.",
+            "maintenance": "{0} wird gewartet: Der Rest kommt von {1}.",
+            "refused": "{0} gibt diese Datei nicht mehr heraus: Der Rest kommt von {1}.",
+            "wrong": "Was {0} gesendet hat, passt nicht zum Spiel: Es kommt nun von {1}.",
+            "served": "Empfangen von: {}"
+        }
     },
     "titledb": {
         "row": "Namen und Symbole",

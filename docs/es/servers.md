@@ -28,6 +28,8 @@ Con dos servidores o más, la píldora **Servidor** del *Catálogo* dice tambié
 
 El nombre, la imagen, la descripción y la nota de un juego vienen del primer servidor que los tiene, y los siguientes completan lo que falta. **Orden de los servidores**, en *Conexiones*, cambia ese orden; no decide de dónde se descarga un juego. Un servidor que no responde no bloquea nada: los juegos de los demás están ahí, y la píldora, o su fila, dice por qué faltan los suyos y permite reintentarlo. **Peticiones** se dirige al servidor que elijas, y Pulka te dice antes si otro de tus servidores ya tiene el juego. Ningún servidor se entera de que tienes otro, y cada uno recibe solo su propio acceso.
 
+**Cuando un servidor falla durante una descarga**, Pulka sigue desde otro que tenga exactamente el mismo archivo, en el byte donde se detuvo: nada se descarga dos veces. Lo que da cada uno se comprueba con las huellas del propio juego, y una parte que no coincide se vuelve a pedir a un solo servidor. Si ningún otro servidor tiene ese archivo, se usa otro paquete de la misma versión y lo ya instalado se conserva. La descarga en curso, y luego su menú, dicen quién falló y qué dio cada uno. Un servidor con la descarga desde otros desactivada en **Orden de los servidores** queda fuera de esto.
+
 ## Emparejamiento
 
 Un servidor deja entrar a una consola cuando una persona lo ha aceptado en el lado del servidor:

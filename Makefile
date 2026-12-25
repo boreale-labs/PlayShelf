@@ -340,7 +340,7 @@ compress_title_SRC  := $(INSTALL_FORMATS) source/install/compressed_storage.cpp 
 compress_title_LIBS := -llz4 -pthread
 # A package (NSP, NSZ, XCI) installed as one transaction, on a console in memory.
 install_txn_SRC  := $(INSTALL_FORMATS) source/install/content_stream.cpp source/install/package.cpp \
-                    source/install/installer.cpp tests/install_txn/test.cpp
+                    source/install/installer.cpp source/install/relay_source.cpp tests/install_txn/test.cpp
 install_txn_LIBS := -lzstd
 # The library's neutral parts (source/library/: addresses, endpoints, title ids).
 LIBRARY_FORMATS := source/library/catalog.cpp
@@ -442,6 +442,16 @@ link_state_LIBS   := -lzstd
 # boreale-link's JSON writer is C: built apart, as the kit's calendar is.
 link_state_CSRC   := library/boreale-link/source/bl_json.c
 link_state_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
+# Which server a download goes on from, and what each one served.
+library_reads_SRC := tests/library_reads/test.cpp
+
+download_roster_SRC  := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp source/download/roster.cpp tests/download_roster/test.cpp
+download_roster_LIBS := -lzstd
+# A package read from the job's server, then from another one that has the file, over scripted servers.
+download_sources_SRC   := $(sort $(filter-out tests/%,$(lantern_link_SRC) $(download_roster_SRC))) $(KIT)/lantern_kit/servers.cpp source/action/download_sources.cpp tests/download_sources/test.cpp
+download_sources_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
+download_sources_LIBS  := $(LANTERN_LIB) -lzstd -pthread
+$(TESTOUT)/download_sources: $(LANTERN_LIB)
 # What a failed download's error means and what can be done about it.
 download_recovery_SRC  := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp tests/download_recovery/test.cpp
 download_recovery_LIBS := -lzstd
@@ -458,6 +468,8 @@ library_server_reason_SRC  := $(filter-out tests/%,$(download_queue_SRC)) source
 library_server_reason_LIBS := -lzstd
 # A package's first bytes from a file fetched ahead, the rest from its source.
 prefix_source_SRC := source/install/prefix_source.cpp tests/prefix_source/test.cpp
+# A package that goes on from another supply where the first one failed.
+relay_source_SRC := source/install/relay_source.cpp tests/relay_source/test.cpp
 # CyberFoil-DB's packs (names, icons) and their manifest; a title list made a pack.
 titledb_SRC := source/titledb/pack.cpp source/titledb/manifest.cpp source/titledb/list.cpp source/titledb/nlib.cpp tests/titledb/test.cpp
 # Their folders on the SD card: updates checked by their SHA-256, the sources' order.

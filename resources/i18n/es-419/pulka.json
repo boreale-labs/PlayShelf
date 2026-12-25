@@ -601,7 +601,15 @@
         "internal_memory": "Instalar en la memoria interna",
         "internal_go": "Instalar ahí",
         "internal_body": "La memoria interna de la consola es pequeña y el sistema también la usa. ¿Instalar este paquete ahí en lugar de en la tarjeta SD? Solo va ahí esta descarga; lo demás sigue en la tarjeta SD.",
-        "share_failed": "No se pudo iniciar"
+        "share_failed": "No se pudo iniciar",
+        "elsewhere": {
+            "line": "El resto viene de {}",
+            "silent": "{0} ya no responde: el resto viene de {1}.",
+            "maintenance": "{0} está en mantenimiento: el resto viene de {1}.",
+            "refused": "{0} ya no entrega este archivo: el resto viene de {1}.",
+            "wrong": "Lo que envió {0} no coincide con el juego: ahora viene de {1}.",
+            "served": "Recibido de: {}"
+        }
     },
     "titledb": {
         "row": "Nombres e íconos",

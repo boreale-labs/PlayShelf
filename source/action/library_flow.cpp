@@ -7,6 +7,7 @@
 #include <format>
 #include <aurore.hpp>
 #include <aurore/cadran/util/text.hpp>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -34,6 +35,7 @@
 #include "lantern_kit/system.hpp"
 #include "library/digits.hpp"
 #include "library/installed.hpp"
+#include "library/reads.hpp"
 #include "library/server_reason.hpp"
 #include "core/capabilities.h"
 #include "core/sysinfo.h"
@@ -52,9 +54,10 @@ namespace
 // The UI thread's only.
 std::map<std::string, std::shared_ptr<const Loaded>> s_loaded;
 std::map<std::string, double>                        s_speed;   // bytes a second, by server: what its downloads ran at
-std::optional<std::string>                           s_reading;   // the server being read, until its `done`s are called: a question to sign in included
-std::vector<std::function<void(std::shared_ptr<const Loaded>, std::string)>> s_waiting;   // the fetch's `done`s
-Ask                                                  s_ask = Ask::Once;   // the read's: Always as soon as one of those waiting for it says so
+using Done = std::function<void(std::shared_ptr<const Loaded>, std::string)>;
+library::Reads<Done>                                 s_reads;      // each until its `done`s are called: a question to sign in included
+std::set<std::string>                                s_insist;     // of those, the ones asked for with Ask::Always
+std::map<std::string, std::function<void()>>         s_questions;  // the sign-ins to ask for, once no other is on screen
 std::set<std::string>                                s_declined;   // the servers whose sign-in was declined, until one is read
 std::shared_ptr<const Installed>                     s_installed = std::make_shared<Installed>();
 
@@ -93,9 +96,8 @@ std::shared_ptr<const Installed> read_installed()
     return std::make_shared<Installed>(std::move(*got));
 }
 
-using Done = std::function<void(std::shared_ptr<const Loaded>, std::string)>;
-
 void read(const lantern_kit::Server& server, const Done& all);
+void read_more();
 
 void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l, std::shared_ptr<const Installed> now, const Done& done)
 {
@@ -116,6 +118,7 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
         s_joined = {};
         s_declined.erase(server.id);
         s_failed.erase(server.id);
+        download_flow::sources_changed();   // it may have what a download waits for
         done(l, "");
         return;
     }
@@ -124,7 +127,7 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
         // longer takes them: sign in again, then read it.
         const bool closed = f.status == lantern_kit::Status::Closed;
         const std::string left = aurore::getStr(closed ? "pulka/pairing/closed" : "pulka/pairing/not_paired");
-        if (s_ask == Ask::Once && s_declined.contains(server.id)) {
+        if (!s_insist.contains(server.id) && s_declined.contains(server.id)) {
             klog::info("library", "not signed in to the server, and declined before: not asked again");
             done(nullptr, left);
             return;
@@ -132,11 +135,12 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
         klog::info("library", "{}: asking to sign in", closed ? "session closed by the server" : "not signed in to the server");
         lantern_kit::Server copy = server;
         if (!f.uid.empty() && copy.uid.empty()) copy.uid = f.uid;
-        ui::confirm(
-            aurore::getStr(closed ? "pulka/pairing/closed_body" : "pulka/pairing/needed_body", server.name),
+        const auto question = [copy, done, left, closed]() { ui::confirm(
+            aurore::getStr(closed ? "pulka/pairing/closed_body" : "pulka/pairing/needed_body", copy.name),
             aurore::getStr(closed ? "pulka/pairing/again" : "pulka/pairing/needed"),
             [copy, done, left]() {
                 pairing_flow::start(copy, [copy, done, left](bool paired) {
+                    s_reads.answered(copy.id);
                     klog::info("library", "sign-in {}", paired ? "done, reading the server again" : "not done");
                     if (!paired) {
                         s_declined.insert(copy.id);
@@ -151,11 +155,19 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
                     done(nullptr, "");
                 });
             },
-            [done, left, id = server.id]() {
+            [done, left, id = copy.id]() {
                 klog::info("library", "sign-in declined");
                 s_declined.insert(id);
                 done(nullptr, left);
             });
+        };
+        // The player takes the time they want: the other servers are read meanwhile, none asks before this one's answer
+        if (s_reads.ask(server.id)) question();
+        else {
+            klog::debug("library", "another server's sign-in is on screen: this one's after it");
+            s_questions[server.id] = question;
+        }
+        read_more();
         return;
     }
     if (f.closed) {
@@ -324,12 +336,12 @@ std::string failed(const std::string& server_id)
 
 bool loading()
 {
-    return s_reading.has_value();
+    return s_reads.any();
 }
 
-std::string reading()
+bool reading(const std::string& server_id)
 {
-    return s_reading.value_or("");
+    return s_reads.has(server_id);
 }
 
 std::string reason_text(const std::string& why)
@@ -338,33 +350,34 @@ std::string reason_text(const std::string& why)
     return key.empty() ? why : aurore::getStr(key);
 }
 
-void after_reading(const std::function<void()>& then)
-{
-    if (!s_reading) return then();
-    s_waiting.push_back([then](const std::shared_ptr<const Loaded>&, const std::string&) { then(); });
-}
-
 void load(const lantern_kit::Server& server, const Done& done, Ask ask)
 {
-    s_waiting.push_back(done);
-    if (!s_reading || ask == Ask::Always) s_ask = ask;
-    if (s_reading) {
-        klog::debug("library", "load: a read is under way, {} waiting", s_waiting.size());
-        return;
-    }
-    s_reading = server.id;
-    // Each one asked meanwhile told too.
-    const Done all = [](const std::shared_ptr<const Loaded>& l, const std::string& why) {
-        s_reading.reset();
-        auto waiting = std::move(s_waiting);
-        s_waiting.clear();
-        for (const Done& d : waiting) d(l, why);
-    };
-    read(server, all);
+    if (ask == Ask::Always) s_insist.insert(server.id);
+    if (!s_reads.add(server.id, done)) klog::debug("library", "load: this server is being read already");
+    read_more();
 }
 
 namespace
 {
+// Those whose turn it is, started.
+void read_more()
+{
+    const std::vector<lantern_kit::Server> servers = lantern_kit::load_servers();
+    for (const std::string& id : s_reads.start()) {
+        const Done all = [id](const std::shared_ptr<const Loaded>& l, const std::string& why) {
+            const std::vector<Done> told = s_reads.end(id);
+            s_insist.erase(id);
+            if (const std::string next = s_reads.next_question(); !next.empty())
+                if (const auto question = s_questions.extract(next)) question.mapped()();
+            for (const Done& d : told) d(l, why);   // each one that asked for it
+            read_more();
+        };
+        const lantern_kit::Server* server = lantern_kit::find_server(servers, id);
+        if (server) read(*server, all);
+        else aurore::sync([all]() { all(nullptr, ""); });   // removed meanwhile
+    }
+}
+
 // `all` is told once, at the end: after the sign-in when the server asks for one.
 void read(const lantern_kit::Server& server, const Done& all)
 {
@@ -665,29 +678,55 @@ std::vector<std::shared_ptr<const Loaded>> servers_of(const std::shared_ptr<cons
     return out;
 }
 
-std::optional<Elsewhere> elsewhere(const download::Job& job)
+namespace
 {
-    if (job.sha256.empty() || !job.size) return std::nullopt;
+// The catalogues read of the servers that may take over from the job's, the best server first.
+std::vector<const Loaded*> helpers_of(const download::Job& job)
+{
     const std::vector<lantern_kit::Server> servers = lantern_kit::load_servers();
     const lantern_kit::Server*             its = lantern_kit::find_server(servers, job.server_id);
-    if (!its) return std::nullopt;
-    const Loaded*        best = nullptr;
-    const library::Item* found = nullptr;
+    std::vector<const Loaded*>             out;
+    if (!its) return out;
     for (const lantern_kit::Server& s : servers) {
         const auto l = s.id == job.server_id ? nullptr : loaded(s.id);
-        if (!l || l->kept || maintenance_flow::closed(s) || !lantern_kit::may_help(*its, s)) continue;
-        if (best && rank_of(*l) <= rank_of(*best)) continue;
+        if (l && !l->kept && !maintenance_flow::closed(s) && lantern_kit::may_help(*its, s)) out.push_back(l.get());
+    }
+    std::ranges::stable_sort(out, std::greater{}, [](const Loaded* l) { return rank_of(*l); });
+    return out;
+}
+}   // namespace
+
+std::vector<download::Place> places(const download::Job& job)
+{
+    std::vector<download::Place> out;
+    if (job.sha256.empty() || !job.size) return out;
+    for (const Loaded* l : helpers_of(job)) {
         const auto& items = l->fetch.catalog.items;
         const auto  it = std::ranges::find_if(items, [&job](const library::Item& i) {
             return i.size == job.size && i.sha256 == job.sha256 && i.placed() == job.place && !i.url.empty();
         });
-        if (it == items.end()) continue;
-        best = l.get();
-        found = &*it;
+        if (it != items.end()) out.push_back({ l->server.id, l->server.name, it->url });
     }
-    klog::debug("library", "elsewhere: job {}: {}", job.id, best ? "the same file is on another server" : "nowhere else");
-    if (!best) return std::nullopt;
-    return Elsewhere{ best->server.id, best->server.name, found->url };
+    klog::verbose("library", "places: job {}: the same file on {} other server(s)", job.id, out.size());
+    return out;
+}
+
+std::optional<OtherPackage> other_package(const download::Job& job, const std::function<bool(const std::string&)>& avoided)
+{
+    if (!job.title_id || !job.version) return std::nullopt;
+    auto from = helpers_of(job);
+    if (const auto own = loaded(job.server_id); own && !own->kept && !maintenance_flow::closed(own->server)) from.push_back(own.get());
+    for (const Loaded* l : from) {
+        if (avoided(l->server.id)) continue;
+        for (const library::Item& i : l->fetch.catalog.items) {
+            if (i.title_id != job.title_id || !i.has_version || i.version != *job.version || i.placed() != job.place) continue;
+            if (i.sha256.empty() || !i.size || i.url.empty() || i.sha256 == job.sha256 || std::ranges::contains(job.packages, i.sha256)) continue;
+            klog::info("library", "other package: job {}: the same version in another file, {} bytes", job.id, i.size);
+            return OtherPackage{ { l->server.id, l->server.name, i.url }, i.sha256, i.size };
+        }
+    }
+    klog::debug("library", "other package: job {}: none", job.id);
+    return std::nullopt;
 }
 
 Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair)

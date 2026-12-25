@@ -27,6 +27,8 @@ With two servers or more, the *Catalogue*'s **Server** pill also says what is sh
 
 A game's name, picture, description and rating come from the first server that has them, and the next ones fill in what it lacks. **Order of the servers**, in *Connections*, changes that order; it does not choose where a game is downloaded from. A server that does not answer holds nothing up: the games of the others are there, and the pill, or its row, says why its own are missing and lets you try again. **Requests** goes to the server you choose, and Pulka first tells you when another of your servers already has the game. No server is told that you have another one, and each only ever receives its own access.
 
+**When a server fails during a download**, Pulka goes on from another one that has the very same file, at the byte where it stopped: nothing is downloaded twice. What comes from each is checked against the game's own fingerprints, and a part that does not match is taken again from one server alone. When no other server has that file, another package of the same version is used, and what is already installed stays. The running download, then its menu, say who went away and what came from whom. *Also download elsewhere*, in **Order of the servers**, turned off for a server, keeps it out of this.
+
 ## Pairing
 
 A server lets a console in once a person has agreed on the server's side:

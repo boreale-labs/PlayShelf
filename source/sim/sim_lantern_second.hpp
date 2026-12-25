@@ -6,6 +6,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <cstddef>
 #include <string>
 
 namespace sim_lantern::second
@@ -19,11 +20,17 @@ bool there();
 // PULKA_SIM_SERVERS=down: it does not answer; =slow: its catalogue takes SLOW_S to come.
 bool          down();
 bool          slow();
+// =late: the first one's does, so that the second one is read before it.
+bool          first_slow();
 constexpr int SLOW_S = 10;
 // `apps` (the first server's /apps) without what only the second has.
 std::string first_apps(const std::string& apps);
 // The same, only what the second one has.
 std::string apps(const std::string& apps);
+// PULKA_SIM_CUT=<bytes>: the first server gave that many of the packages, and answers nothing any more. `count`: these
+// were given; false when they are one too many.
+bool          first_gone();
+bool          first_gives(size_t count);
 // Its handshake, made from the first's: its name, and packages alone.
 std::string handshake(const std::string& first);
 

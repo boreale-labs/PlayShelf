@@ -28,6 +28,8 @@ class PrefixSource : public Source
     uint64_t size() const override { return rest.size(); }
     Done     read(uint64_t offset, uint8_t* out, size_t n) override;
     Done     stream(uint64_t offset, uint64_t length, const std::function<bool(const uint8_t*, size_t)>& sink) override;
+    bool     again(uint64_t offset, uint64_t length, bool blame = true) override;
+    void     compared(bool same) override { rest.compared(same); }
 
   private:
     // [offset, offset + length), all of it before `have`, from the file.

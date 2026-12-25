@@ -93,6 +93,9 @@ The "two_servers" scenario has a second server beside the demo's (PULKA_SIM_SERV
 has for a game of the console, a package both have asked once, a game's page with what each has of it, each package from its own
 server, the Catalogue a row a server, then one of them alone, the homebrew of both.
 
+The "server_lost" scenario has the first of two servers slow to answer, then gone in the middle of a package (PULKA_SIM_SERVERS=late,
+PULKA_SIM_CUT), in the Horizon look: the second one's games shown meanwhile, the download going on from it where it stood.
+
 The "sources" scenario is on the homebrew of the Catalogue, in the Horizon look: a second source added by its address, asked first and
 said not to be checked; one homebrew installed from each, their files those the source announced, asked first when it writes where
 the console starts from, when nobody looked at its risks or twice when it can brick; one removed.
@@ -104,7 +107,7 @@ The "maintenance" scenario has a server that goes into maintenance once its cata
 in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
 itself once it is over, and the focus back on the pill it left from.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|server_charts|server_down|maintenance|two_servers|sources|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|server_charts|server_down|maintenance|two_servers|server_lost|sources|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -158,10 +161,11 @@ TIPS = SCENARIO == "tips"
 SERVER_DOWN = SCENARIO == "server_down"
 MAINTENANCE = SCENARIO == "maintenance"
 TWO_SERVERS = SCENARIO == "two_servers"
+SERVER_LOST = SCENARIO == "server_lost"
 SOURCES = SCENARIO == "sources"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "server_charts", "server_down", "maintenance", "two_servers", "sources", "horizon", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "server_charts", "server_down", "maintenance", "two_servers", "server_lost", "sources", "horizon", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -212,7 +216,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or TWO_SERVERS or SENT_GAMES or SOURCES:
+if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or TWO_SERVERS or SERVER_LOST or SENT_GAMES or SOURCES:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -322,6 +326,8 @@ if TIPS:
     env.setdefault("PULKA_SIM_SPEED", "2")    # still running once everything about it has been read
     env.setdefault("PULKA_SIM_SPENT", "900,9,150,14,12")
     env.setdefault("PULKA_SIM_PACE", "limited;on=account;for=7200")
+if SERVER_LOST:
+    env.setdefault("PULKA_SIM_SPEED", "8")    # the time to see where the rest comes from
 env.setdefault("PULKA_SIM_SPEED", "0")
 if LOADING:
     env["PULKA_SIM_HOLD_LOADING"] = "1"
@@ -358,6 +364,10 @@ if MAINTENANCE:
 
 if TWO_SERVERS:
     env.setdefault("PULKA_SIM_SERVERS", "2")
+
+if SERVER_LOST:
+    env.setdefault("PULKA_SIM_SERVERS", "late")
+    env.setdefault("PULKA_SIM_CUT", "40000")        # of Pixel Parade's 100104 bytes
 
 if CONSOLE:
     env.setdefault("PULKA_SIM_PEER", "switch2")
@@ -740,6 +750,7 @@ JOURNAL_BUDGET = {
     "server_down": (200, 14000, None, None),
     "maintenance": (420, 30000, None, None),
     "two_servers": (420, 30000, None, None),
+    "server_lost": (420, 30000, None, None),
     "sources": (420, 30000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
     "tips": (250, 17000, None, None),
@@ -1107,6 +1118,51 @@ if TWO_SERVERS:
     kept = {h["id"]: h["server"] for h in read_json(os.path.join(run_dir, "pulka_data", "homebrew.json"))["installed"]}
     if not kept.get("org.example.tidebook", "").endswith("e2"):
         fail(f"the second server's homebrew is not kept as its own: {kept}")
+    finish()
+
+if SERVER_LOST:
+    time.sleep(4)
+    key("r", 2)                  # the Catalogue: the first server has not answered yet, the second's games are there
+    time.sleep(1.2)
+    shot("01_first_silent")
+    if len(re.findall(r"server read: ", journal_text())) != 1:
+        fail("the second server's games wait for the first one's")
+    for _ in range(40):
+        if len(re.findall(r"server read: ", journal_text())) == 2:
+            break
+        time.sleep(0.5)
+    else:
+        fail("the first server's games never came")
+    time.sleep(1.2)
+    shot("02_both_read")         # the cursor on the game it was on
+    key("Down")                  # Pixel Parade: the same package on both, asked of the first
+    key("Left")
+    key("x")
+    key("r")                     # the downloads
+    if not logged("the rest from Friends' shelf", 30):
+        fail("the first server gone, the download does not go on from the second")
+    time.sleep(0.8)
+    shot("03_goes_on")
+    key("Left", 2)               # the line that says so, then why and who gave what
+    key("Return")
+    time.sleep(0.8)
+    shot("04_who_gave_what")
+    key("Escape")
+    queue_file = os.path.join(run_dir, "pulka_data", "queue.json")
+    job = {}
+    for _ in range(60):
+        job = next((j for j in (read_json(queue_file) if os.path.exists(queue_file) else {}).get("jobs", []) if j["game"] == "Pixel Parade"), {})
+        if job.get("state") in ("done", "failed"):
+            break
+        time.sleep(0.5)
+    served = {s["name"]: s["bytes"] for s in job.get("served", [])}
+    if job.get("state") != "done" or len(served) != 2 or not all(served.values()):
+        fail(f"Pixel Parade is {job.get('state')!r}, given by {served}")
+    # At the byte where it stood: nothing read twice but the package's headers and what lists its contents
+    if sum(served.values()) > job["size"] + 24576:
+        fail(f"the download began again: {served} for {job['size']} bytes")
+    time.sleep(1)
+    shot("05_installed")
     finish()
 
 if MAINTENANCE:
@@ -1483,7 +1539,7 @@ if CONSOLE:
         fail(f"the right version did not start to install (the focus on {focused()!r})")
     key("Return")
     time.sleep(2)
-    shot("03_installed")
+    shot("05_installed")
     if os.path.exists(lamp + "-switch2") != switch2:
         fail("the version installed is not the one for this console")
     finish()

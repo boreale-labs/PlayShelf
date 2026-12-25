@@ -15,6 +15,7 @@
 #include <string>
 #include <vector>
 
+#include "action/download_sources.hpp"
 #include "download/queue.hpp"
 #include "install/installer.hpp"
 #include "lantern_app/nup_place.hpp"
@@ -29,6 +30,7 @@ struct Control
     std::atomic<bool> stop{false};   // either: the download itself cut at once
     std::atomic<bool> cut{false};    // the pause is the transfer's, not the user's
     std::atomic<bool> leave{false};  // its server in maintenance is not waited for in place: the job stops where it stands
+    download_sources::Others others; // the other servers that have its file
 };
 
 struct Outcome
@@ -40,6 +42,7 @@ struct Outcome
     download::TimeSpent spent;   // where this run's time went (run() only)
     download::LinkSeen  link;    // the console's link meanwhile
     bool             ahead = false;   // some of it was fetched ahead: its time says nothing of the network's pace
+    std::vector<download::Served> served;   // what each server gave in this run
     download::Said      said;    // what the server said last of its speed
     std::map<uint64_t, bool> programs;   // the program NCAs written, by base game: true for a rebuilt one
 };
@@ -56,6 +59,10 @@ struct Hooks
     std::function<void(double seconds)> later;
     // The server is in maintenance: the install waits where it stands (true), until it goes on (false).
     std::function<void(bool)> held;
+    // What each server gave so far in this run, with each progress.
+    std::function<void(const std::vector<download::Served>&)> served;
+    // The job goes on from another server.
+    std::function<void(const download_sources::Move&)> moved;
 };
 
 // The size of `path`, 0 when it is not there.
@@ -71,7 +78,8 @@ int connections_here();
 uint64_t piece_here(int connections);
 
 // Runs `job` on `server` from `fetched` (the file a fetch ahead left, may be
-// missing or short); `snapshot` is the queue, for the placeholders no job
+// missing or short), going on from another of `ctl->others` where it fails
+// (action/download_sources); `snapshot` is the queue, for the placeholders no job
 // owns. On the worker thread.
 Outcome run(const download::Job& job, const lantern_kit::Server& server, const std::vector<download::Job>& snapshot,
             const std::shared_ptr<Control>& ctl, const std::string& fetched, const Hooks& hooks);
@@ -82,7 +90,8 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
 std::vector<lantern_app::PlaceFile> place_plan(const download::Job& job);
 
 // Places `job`'s `nup` under /Games/ on the SD card from `server`: its parts
-// fetched (resumed from what a cut left), the SHA-256 of the whole checked,
+// fetched (resumed from what a cut left, from another server when one fails),
+// the SHA-256 of the whole checked,
 // renamed, an older version of the game removed, placed.json written.
 // Progress goes to `hooks.progress`. On the worker thread.
 Outcome run_place(const download::Job& job, const lantern_kit::Server& server, const std::shared_ptr<Control>& ctl,

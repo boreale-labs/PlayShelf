@@ -57,6 +57,8 @@ Une connexion perdue ou un serveur qui ne peut pas répondre pour le moment : Pu
 | espace libre insuffisant | Libérez de la place sur la carte SD, puis **Réessayer**. |
 | paquet endommagé | Un contenu du paquet n'est pas ce qu'il devrait être : le fichier sur le serveur est peut-être endommagé. |
 
+Avec plusieurs serveurs, un autre qui a le même fichier prend d'abord le relais, à l'octet où le téléchargement s'est arrêté. Voir [Plusieurs serveurs](servers.md#plusieurs-serveurs).
+
 Un serveur en maintenance n'est pas un échec : ses téléchargements attendent, disent jusqu'à quand, et reprennent d'eux-mêmes. Voir [Un serveur en maintenance](servers.md#un-serveur-en-maintenance).
 
 Un contenu qui n'est pas signé par Nintendo arrête son paquet : il a peut-être été modifié ou endommagé. **Installer quand même** continue, à vos risques.

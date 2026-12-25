@@ -18,6 +18,7 @@ namespace download
 {
 namespace
 {
+constexpr size_t MAX_SERVED = 16;   // servers.json holds no more servers
 using json = nlohmann::json;
 
 const char* const STATES[] = { "waiting", "running", "paused", "done", "failed" };
@@ -157,6 +158,13 @@ std::string queue_to_json(const std::vector<Job>& jobs, const std::string& previ
         put(j, "place_split", job.place && !job.place_split, false);
         j["done"] = job.done;
         j["total"] = job.total;
+        json served = json::array();
+        for (const Served& by : job.served) {
+            json one = { { "server", by.server_id }, { "name", by.server }, { "bytes", by.bytes } };
+            if (by.wrong) one["wrong"] = true;
+            served.push_back(std::move(one));
+        }
+        put(j, "served", !served.empty(), served);
         // A newer build's journal stays until this one writes its own.
         const auto old = j.find("journal");
         const bool newer = old != j.end() && old->is_object() && schema_of(*old) > JOURNAL_SCHEMA;
@@ -223,6 +231,12 @@ std::vector<Job> queue_from_json(const std::string& text)
         job.place_split = !j.contains("place_split") || flag(j, "place_split");
         job.done = u64(j, "done");
         job.total = u64(j, "total");
+        if (const auto served = j.find("served"); served != j.end() && served->is_array())
+            for (const json& by : *served) {
+                if (!by.is_object() || job.served.size() >= MAX_SERVED) continue;
+                Served one{ str(by, "server", 64), str(by, "name", 64), u64(by, "bytes"), flag(by, "wrong") };
+                if (!one.server_id.empty()) job.served.push_back(std::move(one));
+            }
         const auto jn = j.find("journal");
         if (jn != j.end() && jn->is_object() && schema_of(*jn) > JOURNAL_SCHEMA) {
             // Another build's install, which this one cannot take up.
