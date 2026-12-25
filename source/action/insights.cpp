@@ -46,7 +46,6 @@ std::shared_ptr<const Snapshot>      s_now = std::make_shared<Snapshot>();
 Listeners                            s_listeners;
 bool                                 s_started = false;
 bool                                 s_pending = false;   // a make() asked for the next frame
-bool                                 s_waiting = false;   // told when the catalogue being read is, for the next one
 
 // One cover a game in a row (editions.json): the game itself when the row
 // has it, else the first of its editions.
