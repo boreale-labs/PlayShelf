@@ -28,6 +28,8 @@ Con due o più server, la pillola **Server** del *Catalogo* dice anche che cosa 
 
 Il nome, l'immagine, la descrizione e il voto di un gioco vengono dal primo server che li ha, e i successivi completano ciò che manca. **Ordine dei server**, in *Connessioni*, cambia quest'ordine; non sceglie da dove si scarica un gioco. Un server che non risponde non blocca nulla: i giochi degli altri ci sono, e la pillola, o la sua fila, dice perché mancano i suoi e permette di riprovare. **Richieste** si rivolge al server che scegli, e Pulka ti dice prima se un altro dei tuoi server ha già il gioco. Nessun server viene a sapere che ne hai un altro, e ciascuno riceve solo il proprio accesso.
 
+**Quando un server si ferma durante un download**, Pulka continua da un altro che ha esattamente lo stesso file, dal byte in cui si era fermato: nulla viene scaricato due volte. Ciò che dà ciascuno viene controllato con le impronte del gioco stesso, e una parte che non corrisponde viene richiesta di nuovo a un solo server. Se nessun altro server ha quel file, si usa un altro pacchetto della stessa versione, e ciò che è già installato resta. Il download in corso, poi il suo menu, dicono chi si è fermato e che cosa ha dato ciascuno. Un server per cui il download da altri è disattivato in **Ordine dei server** ne resta fuori.
+
 ## Abbinamento
 
 Un server fa entrare una console una volta che una persona ha dato il suo consenso dal lato del server:

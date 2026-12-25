@@ -231,7 +231,11 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
         this->tip->addView(this->tip_text);
         this->tip->registerClickAction([this](aurore::View*) {
             klog::info("downloads", "shore: how to go faster");
-            download_actions::open_time_spent(this->tip_job);
+            // Who gave what, when it went on from another server; else where the time goes
+            const auto& all = download_flow::jobs();
+            const auto  job = std::ranges::find(all, this->tip_job, &download::Job::id);
+            if (job != all.end() && !job->left.empty()) download_actions::open_job(this->tip_job);
+            else download_actions::open_time_spent(this->tip_job);
             return true;
         });
         this->tip->addGestureRecognizer(new aurore::TapGestureRecognizer(this->tip));
@@ -422,7 +426,11 @@ void ShoreDownloads::show_subject(const download::Group& group)
     // The note, just before the tip
     this->head->getChildren().rbegin()[1]->setThemeColor("textColor", state != State::Failed ? "cadran/text2" : this->stuck && rank_of(group) != AGAIN_RANK ? "cadran/coral" : "cadran/amber");
     const auto running = std::ranges::find(jobs, live.id, &download::Job::id);
-    if (running != jobs.end() && !live.pausing && !live.held) this->show_tip(running->id, download_tips::line(*running));
+    if (running != jobs.end() && !live.pausing && !live.held) {
+        // Where the rest comes from, sooner than how to go faster
+        const std::string elsewhere = download_actions::elsewhere_line(*running);
+        this->show_tip(running->id, elsewhere.empty() ? download_tips::line(*running) : elsewhere);
+    }
     else this->show_tip("", "");
     this->line->set_parts({ { 0, far, stopped ? cadran::horizon::Tone::WARN : cadran::horizon::Tone::ACCENT } });
     this->sled->set(state == State::Running && !live.pausing && !live.held ? Sled::How::PULLED : Sled::How::RESTING, far);

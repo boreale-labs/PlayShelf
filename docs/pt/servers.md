@@ -28,6 +28,8 @@ Com dois servidores ou mais, o seletor **Servidor** do *Catálogo* diz também o
 
 O nome, a imagem, a descrição e a nota de um jogo vêm do primeiro servidor que os tem, e os seguintes completam o que falta. **Ordem dos servidores**, em *Ligações*, muda essa ordem; não escolhe de onde um jogo é transferido. Um servidor que não responde não bloqueia nada: os jogos dos outros estão lá, e o seletor, ou a sua fila, diz porque faltam os dele e permite tentar de novo. **Pedidos** dirige-se ao servidor que escolher, e o Pulka diz-lhe primeiro se outro dos seus servidores já tem o jogo. Nenhum servidor fica a saber que tem outro, e cada um recebe apenas o seu próprio acesso.
 
+**Quando um servidor falha durante uma transferência**, o Pulka continua a partir de outro que tenha exatamente o mesmo ficheiro, no byte onde parou: nada é transferido duas vezes. O que cada um dá é verificado com as impressões digitais do próprio jogo, e uma parte que não corresponda é pedida de novo a um só servidor. Se nenhum outro servidor tiver esse ficheiro, é usado outro pacote da mesma versão, e o que já está instalado fica. A transferência em curso, e depois o seu menu, dizem quem falhou e o que veio de cada um. Um servidor com a transferência a partir de outros desligada em **Ordem dos servidores** fica de fora.
+
 ## Emparelhamento
 
 Um servidor deixa entrar uma consola quando uma pessoa deu o seu acordo do lado do servidor:

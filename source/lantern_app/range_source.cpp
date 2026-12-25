@@ -14,6 +14,7 @@ using namespace lantern_kit;
 namespace
 {
 constexpr int                       TRIES = 4;            // of a request that brings nothing
+constexpr int                       TRIES_ELSEWHERE = 2;  // ... when somebody else has the file
 constexpr int                       GROW_AFTER_MOST = 128;
 // Left to the install itself: the window of a compressed content (128 MiB at
 // most, zstd's own limit), and 64 MiB for the screens and a fetch ahead.
@@ -94,6 +95,24 @@ uint64_t paced_piece(double pace, int connections, uint64_t most)
     const double each = pace * RangeSource::HOLD_SECONDS / std::clamp(connections, 1, install::MAX_CONNECTIONS);
     if (each >= (double)most) return most;
     return std::min(most, std::max(RangeSource::LEAST_PIECE, (uint64_t)each >> 20 << 20));
+}
+
+RangeStats& RangeStats::operator+=(const RangeStats& next)
+{
+    bytes += next.bytes;
+    network_seconds += next.network_seconds;
+    answer_seconds += next.answer_seconds;
+    for (size_t i = 0; i < said_seconds.size(); i++) said_seconds[i] += next.said_seconds[i];
+    said = next.said;
+    said_at = next.said_at;
+    held_seconds += next.held_seconds;
+    write_seconds += next.write_seconds;
+    connections = std::max(connections, next.connections);
+    fewest = std::min(fewest, next.fewest);
+    retries += next.retries;
+    requests += next.requests;
+    largest = std::max(largest, next.largest);
+    return *this;
 }
 
 bool Pace::went(uint64_t bytes, double seconds)
@@ -370,7 +389,8 @@ install::Done RangeSource::fill(uint64_t offset, std::span<uint8_t> out, const s
         // Asked to come back later: not one of the tries, as long as it is not too long in all.
         const std::chrono::seconds asked_for(got.error().retry_after());
         const bool                 waits = asked_for.count() > 0 && passing(got.error());
-        if (!passing(got.error()) || (waits ? (later += asked_for) > options.longest_wait : ++tries >= TRIES)) {
+        const bool                 other = options.other && options.other();
+        if (!passing(got.error()) || (waits ? (later += asked_for) > (other ? LONG_WAIT : options.longest_wait) : ++tries >= (other ? TRIES_ELSEWHERE : TRIES))) {
             if (lantern_kit::maintenance::in_maintenance(got.error())) klog::info("install", "range read stops at {}: the server is in maintenance", offset + at);
             else klog::warn("install", "range read failed at {}: {}", offset + at, why);
             return install::fail(why);

@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "sim/sim_lantern_second.hpp"
 
+#include <atomic>
 #include <algorithm>
 #include <array>
 #include <string_view>
@@ -49,12 +50,31 @@ std::string kept(const std::string& apps, Who other)
 
 bool there()
 {
-    return mode() == "2" || down() || slow();
+    return mode() == "2" || down() || slow() || first_slow();
 }
 
 bool down() { return mode() == "down"; }
 
 bool slow() { return mode() == "slow"; }
+
+bool first_slow() { return mode() == "late"; }
+
+namespace
+{
+std::atomic<long long> s_given{ 0 };
+
+long long cut_at() { return sim_env_int("PULKA_SIM_CUT", 0, 0, 1000000000); }
+}   // namespace
+
+bool first_gone() { return cut_at() > 0 && s_given >= cut_at(); }
+
+bool first_gives(size_t count)
+{
+    if (!cut_at()) return true;
+    if (first_gone()) return false;
+    s_given += (long long)count;
+    return true;
+}
 
 std::string first_apps(const std::string& apps) { return kept(apps, Who::Second); }
 

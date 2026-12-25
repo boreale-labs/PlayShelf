@@ -28,6 +28,8 @@ Met twee servers of meer zegt de pil **Server** van de *Catalogus* ook wat er wo
 
 De naam, afbeelding, beschrijving en waardering van een game komen van de eerste server die ze heeft, en de volgende vullen aan wat ontbreekt. **Volgorde van de servers**, in *Verbindingen*, verandert die volgorde; ze bepaalt niet waar een game vandaan wordt gedownload. Een server die niet antwoordt, houdt niets op: de games van de andere zijn er, en de pil, of zijn rij, zegt waarom de zijne ontbreken en laat je het opnieuw proberen. **Aanvragen** gaat naar de server die je kiest, en Pulka zegt je eerst of een andere server van je de game al heeft. Geen enkele server krijgt te horen dat je een andere hebt, en elk ontvangt alleen zijn eigen toegang.
 
+**Als een server uitvalt tijdens een download**, gaat Pulka verder bij een andere die precies hetzelfde bestand heeft, vanaf de byte waar hij stopte: niets wordt twee keer gedownload. Wat elke server geeft, wordt gecontroleerd met de vingerafdrukken van de game zelf, en een deel dat niet klopt, wordt opnieuw bij één server gehaald. Heeft geen andere server dat bestand, dan wordt een ander pakket van dezelfde versie gebruikt en blijft wat al geïnstalleerd is staan. De lopende download, en daarna het menu ervan, zegt wie er uitviel en wat van wie kwam. Een server waarvoor downloaden van elders uitstaat in **Volgorde van de servers**, doet hier niet aan mee.
+
 ## Koppeling
 
 Een server laat een console binnen zodra iemand dat aan de kant van de server heeft goedgekeurd:

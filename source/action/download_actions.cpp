@@ -218,6 +218,11 @@ void open_game(const std::vector<std::string>& ids)
     safe_sheet::open(game, choices, size ? library_flow::size_text(size) : "");
 }
 
+static void add_paragraph(std::string& text, const std::string& more)
+{
+    if (!more.empty()) text += (text.empty() ? "" : "\n\n") + more;
+}
+
 void open_job(const std::string& job_id)
 {
     const download::Job* j = job_of(job_id);
@@ -331,7 +336,36 @@ void open_job(const std::string& job_id)
                                                   : aurore::getStr(std::string("pulka/downloads/help/") + download::cause_name(c));
         if (c == download::Cause::NoSpace) subtitle += space_hint(*j);
     }
+    else if (j->state != download::State::Done) add_paragraph(subtitle, elsewhere_text(*j));
+    add_paragraph(subtitle, served_text(*j));
     safe_sheet::open(name, choices, subtitle);
+}
+
+std::string elsewhere_text(const download::Job& job)
+{
+    using download::Cause;
+    if (job.left.empty()) return "";
+    const auto is = [&job](Cause c) { return job.left_why == download::cause_name(c); };
+    const char* key = is(Cause::Maintenance)                       ? "pulka/downloads/elsewhere/maintenance"
+                      : is(Cause::Corrupt)                         ? "pulka/downloads/elsewhere/wrong"
+                      : is(Cause::Network) || is(Cause::Server) ? "pulka/downloads/elsewhere/silent"
+                                                                   : "pulka/downloads/elsewhere/refused";
+    return aurore::getStr(key, job.left, job.taken);
+}
+
+std::string elsewhere_line(const download::Job& job)
+{
+    return job.left.empty() ? "" : aurore::getStr("pulka/downloads/elsewhere/line", job.taken);
+}
+
+std::string served_text(const download::Job& job)
+{
+    if (job.served.size() < 2) return "";
+    std::string list;
+    for (const download::Served& s : job.served)
+        if (s.bytes) list += (list.empty() ? "" : ", ") + std::format("{} ({})", s.server, library_flow::size_text(s.bytes));
+    klog::debug("downloads", "job {}: given by {} server(s)", job.id, job.served.size());
+    return list.empty() ? "" : aurore::getStr("pulka/downloads/elsewhere/served", list);
 }
 
 }   // namespace download_actions
