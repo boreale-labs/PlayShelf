@@ -20,7 +20,7 @@ struct Place
 {
     bool              waits = false;   // or has its turn
     bool              priority = false;
-    Clock::time_point turn;
+    Clock::time_point turn{};
     int               passes = 1;
 };
 std::mutex           s_lock;

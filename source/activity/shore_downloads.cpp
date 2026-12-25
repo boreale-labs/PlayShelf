@@ -160,10 +160,10 @@ void ShoreDownloads::refresh()
     const bool held = subject >= 0 && rank_of(groups.front()) == HELD_RANK;
     // Its turn waited for: there may be a pass to use
     const auto  place = held ? place_of(groups.front()) : std::nullopt;
-    const int   line = !place ? 0 : waiting_line::can_pass(*place) ? 2 : 1;
+    const int   wait = !place ? 0 : waiting_line::can_pass(*place) ? 2 : 1;
     // What goes on by itself after it
     const bool follows = subject >= 0 && groups.size() > 1 && rank_of(groups[1]) <= NEXT_RANK;
-    std::string now = std::format("{}.{}.{}.{}.{}.{}.{}.{}|", subject, held, line, any(State::Done), this->stuck, this->stuck && only_retry(groups.front()),
+    std::string now = std::format("{}.{}.{}.{}.{}.{}.{}.{}|", subject, held, wait, any(State::Done), this->stuck, this->stuck && only_retry(groups.front()),
                                   this->serverless, follows);   // one to clear: a key more
     for (const download::Group& g : groups) {
         for (size_t i : g.jobs) now += jobs[i].id + ",";
