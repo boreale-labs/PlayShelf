@@ -15,6 +15,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -131,6 +132,7 @@ class HomebrewPanel
 
     What                               what;
     std::map<std::string, std::string> unread;   // the servers that could not be read, by id: in words
+    std::set<std::string>              closed;   // of these, the ones in maintenance: read again when it is over
     std::string            built_key;
     std::string            wanted;   // open()'s, until the homebrew is read
     bool                   waiting = false;

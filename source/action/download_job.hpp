@@ -28,6 +28,7 @@ struct Control
     std::atomic<bool> pause{false}, cancel{false};
     std::atomic<bool> stop{false};   // either: the download itself cut at once
     std::atomic<bool> cut{false};    // the pause is the transfer's, not the user's
+    std::atomic<bool> leave{false};  // its server in maintenance is not waited for in place: the job stops where it stands
 };
 
 struct Outcome
@@ -53,6 +54,8 @@ struct Hooks
     std::function<void(const download::TimeSpent&, const download::LinkSeen&, const download::Said&)> spent;
     // The server asked to come back in so many seconds: nothing comes until then.
     std::function<void(double seconds)> later;
+    // The server is in maintenance: the install waits where it stands (true), until it goes on (false).
+    std::function<void(bool)> held;
 };
 
 // The size of `path`, 0 when it is not there.

@@ -105,6 +105,7 @@ class CatalogueTab : public TabBase, public TypeToFind
     AURORE_BIND(aurore::Box,        empty_box, "lb_empty");
     int downloads_listener = 0;
     int nlib_listener = 0;
+    int maintenance_listener = 0;
     int insights_listener = 0;
     AURORE_BIND(aurore::Box,        bar,         "lb_bar");
     ToolChip* server_cell = nullptr;

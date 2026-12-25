@@ -26,6 +26,7 @@
 #include "sim/sim_lantern_pickups.hpp"
 #include "sim/sim_lantern_second.hpp"
 #include "sim/sim_lantern_telemetry.hpp"
+#include "sim/sim_maintenance.hpp"
 #include "sim/sim_rich_messages.hpp"
 #include "sim/sim_server_saves.hpp"
 #include "util/paths.hpp"
@@ -574,6 +575,7 @@ class DemoTransport final : public lantern::Transport
         std::string body;
         if (header_of(r, "Authorization").ends_with(CLOSED_TOKEN) || header_of(r, "Authorization").ends_with(second::TOKEN))
             return answer(h, 401, "{\"status\": 401, \"code\": \"unauthorized\"}", "application/problem+json");
+        if (path != "/.well-known/lantern" && maintenance::closed(maintenance::Which::First)) return in_maintenance(h, maintenance::Which::First);
         const bool early = header_of(r, "Authorization").ends_with(EARLY_TOKEN);
         const bool old = header_of(r, "Authorization").ends_with(OLD_TOKEN);
         const bool unsent = header_of(r, "Authorization").ends_with(UNSENT_TOKEN);
@@ -644,6 +646,7 @@ class DemoTransport final : public lantern::Transport
             body = pickups::handshake(body, !early && !unsent);
             if (telemetry::offered()) body = telemetry::handshake(body);
             if (telemetry::ranks()) body = telemetry::ranking_handshake(body);
+            body = maintenance::handshake(maintenance::Which::First, body, !header_of(r, "Authorization").empty());
             return answer(h, 200, sign_in_mode().empty() && backups_mode() != "old" && !pickups::old() ? body : handshake_with_pairing(body), "application/json");
         }
         if (constexpr std::string_view pairing = "/api/lantern/v1/pairing"; path.starts_with(pairing))
@@ -659,6 +662,7 @@ class DemoTransport final : public lantern::Transport
         if (path == "/api/lantern/v1/apps") {
             if (!read_file(dir + "/lantern/apps.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             if (second::there()) body = second::first_apps(body);
+            maintenance::read(maintenance::Which::First);
             return answer(h, 200, body, "application/json");
         }
         if (path == "/api/lantern/v1/homebrew") {
@@ -687,10 +691,14 @@ class DemoTransport final : public lantern::Transport
         const std::string dir = sim_demo::dir();
         const auto        none = [&h]() { return answer(h, 404, "{\"status\": 404}", "application/problem+json"); };
         if (path == "/.well-known/lantern")
-            return read_file(dir + "/lantern/handshake.json", &body) ? answer(h, 200, second::handshake(body), "application/json") : none();
+            return read_file(dir + "/lantern/handshake.json", &body)
+                       ? answer(h, 200, maintenance::handshake(maintenance::Which::Second, second::handshake(body), !header_of(r, "Authorization").empty()), "application/json")
+                       : none();
+        if (maintenance::closed(maintenance::Which::Second)) return in_maintenance(h, maintenance::Which::Second);
         if (!header_of(r, "Authorization").ends_with(second::TOKEN))
             return answer(h, 401, "{\"status\": 401, \"code\": \"unauthorized\"}", "application/problem+json");
         if (path.contains("..")) return none();
+        if (path == "/api/lantern/v1/apps") maintenance::read(maintenance::Which::Second);
         if (path == "/api/lantern/v1/apps" && second::slow()) std::this_thread::sleep_for(std::chrono::seconds(second::SLOW_S));
         if (path == "/api/lantern/v1/apps")
             return read_file(dir + "/lantern/apps.json", &body) ? answer(h, 200, second::apps(body), "application/json") : none();
@@ -699,6 +707,15 @@ class DemoTransport final : public lantern::Transport
         if (path == "/api/lantern/v1/titles") return titles(h, dir, query);
         if (path.starts_with("/files/")) return file(r, h, dir + path);
         return none();
+    }
+
+    // § 4.4: what it answers to all but its handshake.
+    static lantern::Result<void> in_maintenance(lantern::ResponseHandler& h, maintenance::Which server)
+    {
+        const std::string body = maintenance::problem(server);
+        if (h.on_status(503) && h.on_header("Retry-After", std::to_string(maintenance::retry())) && h.on_header("Content-Type", "application/problem+json"))
+            (void)h.on_body(std::as_bytes(std::span(body)));
+        return {};
     }
 
     // § 5.2: a code, or an invitation taken (§ 5.5).

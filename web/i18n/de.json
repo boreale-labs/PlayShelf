@@ -289,6 +289,17 @@
         "refused": "Nicht für diesen Zugang"
       }
     },
+    "maintenance": {
+      "label": "Wartung des Servers",
+      "options": {
+        "": "Keine",
+        "planned": "Geplant, in zehn Minuten",
+        "now": "Läuft, sobald der Katalog gelesen ist",
+        "short": "45 Sekunden lang",
+        "start": "Von Anfang an",
+        "second": "Nur der zweite Server"
+      }
+    },
     "peer": {
       "label": "Eine andere Konsole mit dem Homebrew (Peer)",
       "options": {

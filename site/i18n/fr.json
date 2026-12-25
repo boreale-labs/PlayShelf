@@ -104,6 +104,8 @@
   "faq_switch2_a": "Pas aujourd'hui : Atmosphère n'existe pas pour la Switch 2.",
   "faq_https_q": "Mon serveur a son propre certificat. Ça marchera ?",
   "faq_https_a": "Oui, sur votre réseau. La première fois, Pulka vous montre la clé du serveur, vous la comparez, et il lui fait ensuite confiance. Si cette clé change un jour, Pulka refuse le serveur jusqu'à ce que vous ayez comparé la nouvelle.",
+  "faq_maintenance_q": "Mon serveur est en maintenance. Mes téléchargements sont-ils perdus ?",
+  "faq_maintenance_a": "Non. Pulka dit jusqu'à quand, avec le mot de la personne qui tient le serveur, et le catalogue reste lisible. Les téléchargements attendent, puis reprennent d'eux-mêmes là où ils s'étaient arrêtés.",
   "faq_name_q": "Pourquoi ce nom, Pulka ?",
   "faq_name_a": "Une pulka est le traîneau bas qu'on tire derrière soi, à skis dans la neige, avec tout ce qu'il faut dessus. Jusqu'en décembre 2026, l'app s'appelait PlayShelf.",
   "close_title": "Essayez-le maintenant, sans console",

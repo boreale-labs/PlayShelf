@@ -67,6 +67,7 @@
         "why_unreadable": "无法读取它的响应",
         "why_newer": "它对此版本的 Pulka 来说太新",
         "why_not_offered": "此服务器不提供此功能",
+        "why_maintenance": "正在维护",
         "count_lan": "已显示游戏：{} / {} · 此网络",
         "count_wan": "已显示游戏：{} / {} · 通过互联网",
         "count_every": "已显示游戏：{} / {}",
@@ -563,6 +564,7 @@
         "remove_game": "移除此游戏",
         "remove_game_body": "要从下载中移除{}及其所有包吗？已安装的部分将被删除。",
         "failed_short": "失败",
+        "held_help": "来自此服务器的下载会等待，并从中断处自动继续。",
         "group_packages": "包",
         "cause": {
             "network": "连接中断",
@@ -572,7 +574,8 @@
             "certificate": "服务器密钥不受信任",
             "no_space": "可用空间不足",
             "corrupt": "数据包已损坏",
-            "server_gone": "服务器已删除"
+            "server_gone": "服务器已删除",
+            "maintenance": "服务器维护中"
         },
         "help": {
             "network": "与服务器的连接中断了。Pulka 会从中断处自动重试三次。",
@@ -582,7 +585,8 @@
             "certificate": "服务器的密钥不是已信任的那个。如果服务器重新安装过，请在其资料中忘记该密钥，然后重新信任。",
             "no_space": "SD 卡的可用空间不足以安装此数据包：请释放一些空间后重试。",
             "corrupt": "数据包中的某个内容与应有的不符：服务器上的文件可能已损坏。",
-            "server_gone": "此下载的游戏库服务器已从 Pulka 中删除：请移除该下载，或重新添加服务器。"
+            "server_gone": "此下载的游戏库服务器已从 Pulka 中删除：请移除该下载，或重新添加服务器。",
+            "maintenance": "服务器正在维护。维护结束后，下载会从中断处自动继续。"
         },
         "saves_before_update": "更新前复制存档",
         "sd_launcher": "我有 NUP 包的启动器",

@@ -2,7 +2,8 @@
 // (tab/catalogue_tab, activity/shore_catalogue): which ones the player chose
 // (tab/shelf_choice), their games as one list, and those not read yet, read one
 // after the other. A server that does not answer holds nothing up: what the
-// others have is shown, and why it is not there is said. Their menu too
+// others have is shown, and why it is not there is said. One in maintenance is
+// read again by itself once it is over (action/maintenance_flow). Their menu too
 // (tab/server_menu). UI thread only.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
@@ -27,6 +28,8 @@ class ShelfServers
     {
         std::string text;
         bool        silent = false;   // it did not answer: something the player can look at
+        bool        maintenance = false;   // nor failed: it comes back by itself, `text` says until when
+        std::string line() const;     // `text`, as what failed when it did
     };
 
     // `changed`: a catalogue came or could not, or another choice was made: refresh() and show it.
@@ -52,9 +55,11 @@ class ShelfServers
     size_t                     read() const { return this->loaded; }   // how many of those shown are
     bool                       reading() const { return this->asked; } // one is asked, its answer not come yet
     const Unread*              unread(const std::string& id) const;
-    // Of those shown, the first that could not be read: nullptr when none.
+    // Of those shown, the ones in maintenance: their games are as last read, when they were.
+    std::vector<lantern_kit::Server> closed() const;
+    // Of those shown, the first that could not be read, one that failed before one in maintenance: nullptr when none.
     const Unread*              first_unread() const;
-    // Those that could not be read, a line each; `named`: which one it is.
+    // Those that could not be read, a line each, with its name when every one is shown.
     std::string                why() const;
     // What is shown depends on.
     std::string                key() const;

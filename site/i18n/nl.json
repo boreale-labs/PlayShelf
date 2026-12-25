@@ -104,6 +104,8 @@
   "faq_switch2_a": "Nu niet: er is geen Atmosphère voor de Switch 2.",
   "faq_https_q": "Mijn server heeft een eigen certificaat. Werkt dat?",
   "faq_https_a": "Ja, op je netwerk. De eerste keer toont Pulka de sleutel van de server, jij vergelijkt hem en daarna wordt hij vertrouwd. Verandert die sleutel ooit, dan weigert Pulka de server tot je de nieuwe hebt vergeleken.",
+  "faq_maintenance_q": "Mijn server is in onderhoud. Ben ik mijn downloads kwijt?",
+  "faq_maintenance_a": "Nee. Pulka zegt tot wanneer, met de woorden van de beheerder, en de catalogus blijft leesbaar. De downloads wachten en gaan daarna vanzelf verder waar ze stopten.",
   "faq_name_q": "Waarom heet het Pulka?",
   "faq_name_a": "Een pulka is de lage slee die je op ski's achter je aan door de sneeuw trekt, met alles erop wat je nodig hebt. Tot december 2026 heette de app PlayShelf.",
   "close_title": "Probeer het nu, zonder console",

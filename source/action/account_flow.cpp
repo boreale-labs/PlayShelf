@@ -22,6 +22,8 @@
 #include "activity/server_info_activity.hpp"
 #include "kit_text.hpp"
 #include "lantern_app/account.hpp"
+#include "lantern_app/kept_catalogue.hpp"
+#include "lantern_kit/leaving.hpp"
 #include "lantern_kit/platform.hpp"
 #include "lantern_kit/sharing.hpp"
 #include "ui/ui.hpp"
@@ -50,6 +52,7 @@ lantern_kit::Server current(const lantern_kit::Server& server)
 void changed_to(const lantern_kit::Server& server, const Changed& changed, bool signed_in)
 {
     library_flow::forget(server.id);
+    if (!signed_in) lantern_app::drop_catalogue(server.id);
     if (changed) return changed(signed_in);
     if (!signed_in) return;
     // Nobody is there to read it again.
@@ -106,12 +109,13 @@ void open(const lantern_kit::Server& server, Changed changed)
         ServerAccountActivity::SignOutReply reply;
         const lantern_kit::Server           now = current(server);
         reply.shared = lantern_kit::Sharing::forget(now.uid);   // nothing more is sent from now on
-        switch (lantern_kit::sign_out(now, platform.env(), platform.store(), &reply.detail)) {
+        switch (lantern_kit::leave(now, platform.env(), platform.store(), &reply.detail)) {
             case lantern_kit::SignedOut::Everywhere:
                 // The access withdrawn, the server erased what it shared.
                 lantern_kit::Sharing::erased(now.uid);
                 reply.how = ServerAccountActivity::SignedOut::EVERYWHERE;
                 break;
+            case lantern_kit::SignedOut::Later: reply.how = ServerAccountActivity::SignedOut::LATER; break;
             case lantern_kit::SignedOut::HereOnly: reply.how = ServerAccountActivity::SignedOut::HERE_ONLY; break;
             case lantern_kit::SignedOut::Failed: reply.how = ServerAccountActivity::SignedOut::FAILED; break;
         }
@@ -196,6 +200,7 @@ void leave(const lantern_kit::Server& server, After after)
         if (left) {
             pairing_flow::forget(now);
             library_flow::forget(now.id);
+            lantern_app::drop_catalogue(now.id);
         }
         after(left);
     });

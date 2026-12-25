@@ -30,6 +30,7 @@ std::string reason_key(const std::string& why)
     if (why.starts_with("the server closed this console's session")) return "pulka/pairing/closed";
     if (why.ends_with("in a newer version than this one reads")) return "pulka/library/why_newer";
     if (why == "this server does not offer it") return "pulka/library/why_not_offered";
+    if (in_maintenance(why)) return "pulka/library/why_maintenance";
     const std::string_view category = category_of(why);
     if (category.empty()) return "";
     if (category == "unsupported") return "pulka/library/why_not_offered";

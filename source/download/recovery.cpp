@@ -59,6 +59,7 @@ static Cause classify(const std::string& why, bool unsigned_content)
 {
     if (unsigned_content) return Cause::Unsigned;
     if (why == SERVER_GONE) return Cause::ServerGone;
+    if (why.starts_with("maintenance:")) return Cause::Maintenance;   // lantern_kit::plain(); then its operator's words, whatever they are
     const std::string w = lower(why);
     if (w.contains("not enough free space")) return Cause::NoSpace;
     const int status = http_status(why);
@@ -80,6 +81,7 @@ static Cause classify(const std::string& why, bool unsigned_content)
 const char* cause_name(Cause c)
 {
     switch (c) {
+    case Cause::Maintenance: return "maintenance";
     case Cause::Network: return "network";
     case Cause::Server: return "server";
     case Cause::Auth: return "auth";
@@ -114,6 +116,7 @@ std::vector<Remedy> remedies(Cause c, const Situation& s)
 {
     std::vector<Remedy> out;
     switch (c) {
+    case Cause::Maintenance:
     case Cause::Network:
     case Cause::Server:
         out.push_back(Remedy::Retry);

@@ -24,6 +24,7 @@ struct Fetched
 {
     lantern_kit::Status status = lantern_kit::Status::Failed;
     std::string     why;
+    bool            closed = false;   // Failed: the server is in maintenance (action/maintenance_flow says until when)
     library::Catalog catalog;
     std::string     endpoint;   // the address used
     bool            on_lan = false;

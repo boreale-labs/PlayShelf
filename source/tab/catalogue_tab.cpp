@@ -18,6 +18,7 @@
 #include "action/download_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/library_icons.hpp"
+#include "action/maintenance_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "activity/charts_activity.hpp"
@@ -164,6 +165,7 @@ CatalogueTab::CatalogueTab()
     });
     // Facts came while a filter or an order needs them: the games again.
     this->nlib_listener = nlib_flow::listen(ui::guarded(this->alive, [this]() { this->facts_came(); }));
+    this->maintenance_listener = maintenance_flow::listen(ui::guarded(this->alive, [this]() { this->refresh(); }));
     section_cell->registerClickAction([this](aurore::View*) {
         klog::info("catalogue", "A: section picker");
         if (s_homebrew) homebrew_origin::pick_category(ui::guarded(this->alive, [this]() { this->refresh(); }));
@@ -211,6 +213,7 @@ CatalogueTab::~CatalogueTab()
     download_flow::unlisten(this->downloads_listener);
     nlib_flow::unlisten(this->nlib_listener);
     insights::unlisten(this->insights_listener);
+    maintenance_flow::unlisten(this->maintenance_listener);
 }
 
 void CatalogueTab::browse(const library::Filter& filter)
@@ -313,9 +316,12 @@ void CatalogueTab::show_status()
     const char*       color = "cadran/text3";
     const std::string why = this->servers.why();
     const bool        reading = this->servers.reading() || library_flow::loading();
+    const lantern_kit::Server*  one = this->servers.alone();
+    const ShelfServers::Unread* unread = this->servers.first_unread();
+    const bool                  failed = unread && !unread->maintenance;
     if (!this->shown_data) {
-        text = reading ? "pulka/library/loading"_i18n : why;
-        if (!reading) color = "cadran/coral";
+        text = reading ? "pulka/library/loading"_i18n : one && unread && !failed ? maintenance_flow::sentence_and_words(*one) : why;
+        if (!reading && failed) color = "cadran/coral";
     } else {
         std::vector<size_t> every(this->shown_data->titles.size());
         std::iota(every.begin(), every.end(), 0);
@@ -335,8 +341,10 @@ void CatalogueTab::show_status()
         if (!this->servers.by_server()) {
             if (reading) text += "\n" + "pulka/library/loading"_i18n;
             if (!why.empty()) text += "\n" + why;
-            if (!why.empty()) color = "cadran/amber";
+            if (failed) color = "cadran/amber";
         }
+        // Under way, or planned
+        if (const std::string now = one ? maintenance_flow::sentence_and_words(*one) : ""; !now.empty()) text = now + "\n" + text;
     }
     status->setThemeColor("textColor", color);
     ui::set_text(status, text.empty() ? " " : text);
@@ -543,7 +551,7 @@ void CatalogueTab::add_servers()
             this->add_shelf(s.name, library_flow::games_text(*library_flow::loaded(s.id), of->second.size()), false, of->second,
                             [this, id = s.id]() { this->servers.look_at(id); });
         else if (const ShelfServers::Unread* unread = this->servers.unread(s.id))
-            this->add_note(s.name, aurore::getStr("pulka/library/failed", unread->text), [this, id = s.id]() { this->servers.again(id); });
+            this->add_note(s.name, unread->line(), [this, id = s.id]() { this->servers.again(id); });
         else if (!library_flow::loaded(s.id)) this->add_note(s.name, "pulka/library/loading"_i18n, nullptr);
 }
 

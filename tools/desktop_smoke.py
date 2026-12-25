@@ -100,7 +100,11 @@ the console starts from, when nobody looked at its risks or twice when it can br
 The "server_down" scenario has a server that never answers, in the Horizon look: a game of the console still has its page and
 what can be done with it, none of its lists opening on what deletes, and the Catalogue says in the app's language what is wrong.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|server_charts|server_down|two_servers|sources|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+The "maintenance" scenario has a server that goes into maintenance once its catalogue was read (PULKA_SIM_MAINTENANCE=short),
+in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
+itself once it is over, and the focus back on the pill it left from.
+
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|server_charts|server_down|maintenance|two_servers|sources|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -152,11 +156,12 @@ SHEET = SCENARIO == "sheet"
 HORIZON = SCENARIO == "horizon"
 TIPS = SCENARIO == "tips"
 SERVER_DOWN = SCENARIO == "server_down"
+MAINTENANCE = SCENARIO == "maintenance"
 TWO_SERVERS = SCENARIO == "two_servers"
 SOURCES = SCENARIO == "sources"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "server_charts", "server_down", "two_servers", "sources", "horizon", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "server_charts", "server_down", "maintenance", "two_servers", "sources", "horizon", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -207,7 +212,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or TIPS or SERVER_DOWN or TWO_SERVERS or SENT_GAMES or SOURCES:
+if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or TWO_SERVERS or SENT_GAMES or SOURCES:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -346,6 +351,10 @@ if SENT_GAMES:
 
 if SERVER_CHARTS:
     env.setdefault("PULKA_SIM_RANKINGS", "1")
+
+if MAINTENANCE:
+    env.setdefault("PULKA_SIM_MAINTENANCE", "short")
+    del env["PULKA_SIM_NOW"]                        # its hours are the host's, and the screens' clock with them
 
 if TWO_SERVERS:
     env.setdefault("PULKA_SIM_SERVERS", "2")
@@ -729,6 +738,7 @@ JOURNAL_BUDGET = {
     "sent_games": (400, 28000, None, None),
     "server_charts": (300, 20000, None, None),
     "server_down": (200, 14000, None, None),
+    "maintenance": (420, 30000, None, None),
     "two_servers": (420, 30000, None, None),
     "sources": (420, 30000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
@@ -1097,6 +1107,60 @@ if TWO_SERVERS:
     kept = {h["id"]: h["server"] for h in read_json(os.path.join(run_dir, "pulka_data", "homebrew.json"))["installed"]}
     if not kept.get("org.example.tidebook", "").endswith("e2"):
         fail(f"the second server's homebrew is not kept as its own: {kept}")
+    finish()
+
+if MAINTENANCE:
+    time.sleep(5)
+    key("r", 2)                  # the games of the servers
+    time.sleep(1.2)
+    shot("01_catalogue")
+    key("x")                     # the first game's package: asked, its server closing meanwhile
+    if not logged("held, its server is in maintenance", 10):
+        fail("a package of the server in maintenance is not held")
+    shot("02_asked")
+    key("Up")
+    key("Right")
+    key("Return")
+    time.sleep(1)
+    if focused() != "Try again":
+        fail(f"the sheet of a server in maintenance opens on {focused()!r}")
+    shot("03_sheet")
+    key("Return")                # asked at once: it still is
+    if not logged("asked again by the person", 5):
+        fail("the server in maintenance is not asked again")
+    time.sleep(0.6)
+    key("Left")                  # the server's button and its menu
+    key("Return")
+    time.sleep(1)
+    if focused() != "Messages":
+        fail(f"the server's menu opens on {focused()!r}")
+    shot("04_server_menu")
+    go_to("Save backups")
+    key("Return")
+    time.sleep(1.5)
+    shot("05_saves")
+    # The maintenance ends under this screen: the package leaves by itself,
+    # the pills are made again, and the cursor finds the server's button.
+    if not logged("the maintenance is over", 60):
+        fail("the end of the maintenance is not seen")
+    if not logged("installed", 30):
+        fail("the package held does not install itself after the maintenance")
+    time.sleep(2)
+    key("Escape")
+    time.sleep(1)
+    shot("06_back")
+    key("Return")
+    time.sleep(1)
+    if focused() != "Messages":
+        fail(f"back from the save backups, the cursor is not on the server's button (A: {focused()!r})")
+    key("Escape")
+    time.sleep(0.6)
+    key("r")
+    time.sleep(1.2)
+    shot("07_downloads")
+    # Never told as a failure.
+    if re.search(r" [EW] (?:download|install|pfs|lantern)", journal_text()):
+        fail("the maintenance is written as a failure in the journal")
     finish()
 
 if SERVER_DOWN:

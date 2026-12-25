@@ -289,6 +289,17 @@
         "refused": "이 접근 권한으로는 불가"
       }
     },
+    "maintenance": {
+      "label": "서버 점검",
+      "options": {
+        "": "없음",
+        "planned": "10분 뒤 예정",
+        "now": "카탈로그를 읽은 뒤 시작",
+        "short": "45초 동안",
+        "start": "시작부터",
+        "second": "두 번째 서버만"
+      }
+    },
     "peer": {
       "label": "홈브루가 있는 다른 본체(피어)",
       "options": {

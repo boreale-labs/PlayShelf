@@ -17,6 +17,7 @@
 #include "activity/tabs.hpp"
 #include "core/led.h"
 #include "download/recovery.hpp"
+#include "kit_text.hpp"
 #include "lantern_kit/servers.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -73,19 +74,31 @@ const download::Job* failed_of(const download::Group& group)
     return found;
 }
 
+// The package a game waits for because its server is in maintenance, running or not; null when something of it can go.
+const download::Job* held_of(const download::Group& group)
+{
+    const auto& jobs = download_flow::jobs();
+    if (const download::Job* held = download::held_job(group, jobs)) return held;
+    const download_flow::Live live = download_flow::live();
+    const auto                its = std::ranges::find_if(group.jobs, [&](size_t i) { return live.held && jobs[i].id == live.id; });
+    return its == group.jobs.end() ? nullptr : &jobs[*its];
+}
+
 // In what order the games come: the one running, what follows it by itself, what waits for the user, the installed ones.
+enum Rank : int { RUNNING_RANK, WAITING_RANK, AGAIN_RANK, HELD_RANK, PAUSED_RANK, FAILED_RANK, DONE_RANK };
+constexpr int NEXT_RANK = HELD_RANK;   // up to there it goes on by itself
 int rank_of(const download::Group& group)
 {
+    if (held_of(group)) return HELD_RANK;
     switch (download::group_state(group, download_flow::jobs())) {
-        case State::Running: return 0;
-        case State::Waiting: return 1;
-        case State::Failed: return download_flow::retry_in(*failed_of(group)) >= 0 ? 2 : 4;
-        case State::Paused: return 3;
-        case State::Done: return 5;
+        case State::Running: return RUNNING_RANK;
+        case State::Waiting: return WAITING_RANK;
+        case State::Failed: return download_flow::retry_in(*failed_of(group)) >= 0 ? AGAIN_RANK : FAILED_RANK;
+        case State::Paused: return PAUSED_RANK;
+        case State::Done: return DONE_RANK;
     }
-    return 5;
+    return DONE_RANK;
 }
-constexpr int NEXT_RANK = 2, DONE_RANK = 5;   // up to NEXT_RANK it goes on by itself
 
 // Trying again is all there is to do: done at once, without the list of a package's actions.
 bool only_retry(const download::Group& group)
@@ -134,9 +147,11 @@ void ShoreDownloads::refresh()
     const long  subject = groups.empty() || rank_of(groups.front()) == DONE_RANK ? -1 : 0;
     this->stuck = subject >= 0 && failed_of(groups.front()) && download::group_state(groups.front(), jobs) == State::Failed;
     this->serverless = groups.empty() && lantern_kit::load_servers().empty();
+    // Nothing goes until its server is back: asked again rather than paused
+    const bool held = subject >= 0 && rank_of(groups.front()) == HELD_RANK;
     // What goes on by itself after it
     const bool follows = subject >= 0 && groups.size() > 1 && rank_of(groups[1]) <= NEXT_RANK;
-    std::string now = std::format("{}.{}.{}.{}.{}.{}|", subject, any(State::Done), this->stuck, this->stuck && only_retry(groups.front()),
+    std::string now = std::format("{}.{}.{}.{}.{}.{}.{}|", subject, held, any(State::Done), this->stuck, this->stuck && only_retry(groups.front()),
                                   this->serverless, follows);   // one to clear: a key more
     for (const download::Group& g : groups) {
         for (size_t i : g.jobs) now += jobs[i].id + ",";
@@ -153,10 +168,12 @@ void ShoreDownloads::refresh()
         for (const download::Group& g : groups) {
             if (jobs[g.jobs.front()].id != card.ids.front()) continue;
             const State state = download::group_state(g, jobs);
-            const bool  again = rank_of(g) == NEXT_RANK;   // failed, tried again by itself
+            const bool  waits = rank_of(g) == HELD_RANK;    // for a maintenance to end
+            const bool  again = rank_of(g) == AGAIN_RANK;   // failed, tried again by itself
             const char* ink = state == State::Done ? "cadran/teal" : state == State::Failed && !again ? "cadran/coral" : state == State::Paused ? "cadran/amber" : "cadran/text2";
             std::string text = state == State::Done     ? "pulka/downloads/state_done"_i18n
                                : state == State::Paused ? "pulka/downloads/state_paused"_i18n
+                               : waits                  ? kit_text::str("maintenance/now")
                                : again                  ? "pulka/downloads/state_waiting"_i18n
                                : state == State::Failed ? "pulka/shore/failed"_i18n
                                                         : packages(g.jobs.size());
@@ -241,12 +258,18 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
             // What it needs first; pausing the others stays on X
             const bool at_once = only_retry(groups[(size_t)subject]);
             const std::string said = !at_once                                           ? "hints/options"_i18n
-                                     : rank_of(groups[(size_t)subject]) == NEXT_RANK ? "pulka/downloads/retry_now"_i18n
+                                     : rank_of(groups[(size_t)subject]) == AGAIN_RANK ? "pulka/downloads/retry_now"_i18n
                                                                                      : "pulka/downloads/retry"_i18n;
             all = shore_parts::filled("retry", at_once ? "refresh" : "", said, [ids, at_once, failed = failed_of(groups[(size_t)subject])->id]() {
                 klog::info("downloads", "shore: {} for {} package(s)", at_once ? "retry" : "what to do", ids.size());
                 if (!at_once) return download_actions::open_job(failed);
                 for (const std::string& id : ids) download_flow::resume(id);   // the ones that failed
+            });
+        } else if (const download::Job* held = held_of(groups[(size_t)subject])) {
+            // Pausing stays on X
+            all = shore_parts::filled("retry", "refresh", "pulka/downloads/retry"_i18n, [held_id = held->id]() {
+                klog::info("downloads", "shore: the server in maintenance asked again");
+                download_flow::try_held(held_id);
             });
         } else {
             all = shore_parts::filled("pause", "", "pulka/downloads/pause_all"_i18n, toggle_all);
@@ -365,7 +388,12 @@ void ShoreDownloads::show_subject(const download::Group& group)
 
     std::string note;
     const auto  add = [&note](const std::string& text) { note += (note.empty() ? "" : " · ") + text; };
-    switch (state) {
+    const download::Job* held = held_of(group);
+    if (held && !live.pausing) {
+        add(download_flow::held_text(*held));
+        if (live.held && live.total) add(aurore::getStr("pulka/shore/amount", library_flow::size_text(live.done), library_flow::size_text(live.total)));
+        else if (const uint64_t size = size_of(group)) add(library_flow::size_text(size));
+    } else switch (state) {
         case State::Running:
             if (live.pausing) add("pulka/downloads/state_pausing"_i18n);
             else if (!live.total) {
@@ -392,12 +420,12 @@ void ShoreDownloads::show_subject(const download::Group& group)
     this->head->set(std::format("{} %", (int)std::floor(far * 100)), group.game, note);
     const bool stopped = state == State::Paused || state == State::Failed || live.pausing;
     // The note, just before the tip
-    this->head->getChildren().rbegin()[1]->setThemeColor("textColor", state != State::Failed ? "cadran/text2" : this->stuck && rank_of(group) != NEXT_RANK ? "cadran/coral" : "cadran/amber");
+    this->head->getChildren().rbegin()[1]->setThemeColor("textColor", state != State::Failed ? "cadran/text2" : this->stuck && rank_of(group) != AGAIN_RANK ? "cadran/coral" : "cadran/amber");
     const auto running = std::ranges::find(jobs, live.id, &download::Job::id);
-    if (running != jobs.end() && !live.pausing) this->show_tip(running->id, download_tips::line(*running));
+    if (running != jobs.end() && !live.pausing && !live.held) this->show_tip(running->id, download_tips::line(*running));
     else this->show_tip("", "");
     this->line->set_parts({ { 0, far, stopped ? cadran::horizon::Tone::WARN : cadran::horizon::Tone::ACCENT } });
-    this->sled->set(state == State::Running && !live.pausing ? Sled::How::PULLED : Sled::How::RESTING, far);
+    this->sled->set(state == State::Running && !live.pausing && !live.held ? Sled::How::PULLED : Sled::How::RESTING, far);
 }
 
 void ShoreDownloads::show_tip(const std::string& job_id, const std::string& text)

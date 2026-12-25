@@ -294,6 +294,29 @@ void test_rate()
 }
 }   // namespace
 
+// A server in maintenance: what is asked of it waits, what is asked of the others goes.
+void test_held()
+{
+    std::vector<Job> q = { job("01", State::Waiting), job("02", State::Waiting), job("03", State::Waiting) };
+    CHECK(next_job(q) == 0);
+    q[0].held = true;
+    CHECK(next_job(q) == 1 && ahead_jobs(q, "02", 2) == std::vector<size_t>{ 2 });
+    // An update does not go before the game it is for, held.
+    q[0].title_id = 0x0100000000010000ull;
+    q[1].title_id = 0x0100000000010800ull;
+    CHECK(next_job(q) == 2);
+    q[1].held = q[2].held = true;
+    CHECK(next_job(q) == -1 && pending(q) == 3);
+    const auto all = groups(q);
+    REQUIRE(!all.empty());
+    const Job* held = held_job(all[0], q);
+    CHECK(held && held->id == "01");
+    q[2].held = false;
+    CHECK(held_job(all[0], q) == held && next_job(q) == 2);
+    // Not said in the file: found out again at the next start.
+    CHECK(queue_to_json(q).find("held") == std::string::npos);
+}
+
 void test_ahead()
 {
     std::vector<Job> q = { job("01", State::Done), job("02", State::Running), job("03", State::Waiting),
@@ -316,6 +339,7 @@ void test_ahead()
 int main()
 {
     test_ahead();
+    test_held();
     test_file();
     test_schema();
     test_queue();

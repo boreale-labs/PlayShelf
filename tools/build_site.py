@@ -98,7 +98,7 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' 
 WAY = ["catalogue", "game_sheet", "downloads", "library"]
 # What else it does, a line each, with the page of the documentation about it.
 MORE = {"homebrew": "homebrew-sources", "sent": "servers", "messages": "servers", "ha": "home-assistant", "look": "themes"}
-FAQ = ["what", "own", "cfw", "switch2", "https", "name"]
+FAQ = ["what", "own", "cfw", "switch2", "https", "maintenance", "name"]
 # Until the first release, where it stands: what works, what is under way
 # and what comes next, as the README's warning says it.
 ROADMAP = ["done", "now", "next"]

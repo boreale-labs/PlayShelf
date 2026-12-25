@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 a15c95b7ad74 -->
+<!-- translated from docs/servers.md, sha256 b4e7e70903d9 -->
 # Serveurs de bibliothèque
 
 Pulka installe depuis un serveur de bibliothèque que vous faites tourner vous-même, sur un ordinateur ou un NAS, et qui parle [Lantern](https://lantern.boreale.dev) : il lit le catalogue du serveur, puis télécharge les paquets, chacun vérifié d'après la taille et le SHA-256 annoncés par le serveur. Jusqu'à 16 serveurs peuvent être gardés, chacun avec ses adresses.
@@ -105,6 +105,10 @@ Le *Catalogue* liste les homebrews qu'un serveur offre pour la console (SPEC § 
 ## Téléchargements
 
 Un paquet est installé à mesure qu'il arrive : l'installeur demande au serveur les plages dont il a besoin, chacune une requête signée du client du SDK, de sorte que l'installation avance pendant le téléchargement et ne prend pas de place en plus d'elle-même. L'installeur vérifie le contenu à mesure qu'il le lit ; le SHA-256 du fichier entier n'est vérifié que pour un paquet récupéré à l'avance, que le client écrit sur la carte SD (un téléchargement interrompu reprend où il s'était arrêté, le fichier d'abord haché de nouveau) et qu'on installe depuis ce fichier une fois entier.
+
+## Un serveur en maintenance
+
+La personne qui tient un serveur peut le mettre en maintenance pour un moment (SPEC § 4.4). Rien n'est alors en panne : Pulka dit *En maintenance*, jusqu'à quand si le serveur donne une heure, et le mot laissé par son opérateur. Le *Catalogue* reste tel qu'il a été lu la dernière fois. Ce que vous demandez entre-temps attend dans les *Téléchargements* avec ceux en cours, et tout reprend de lui-même, là où il s'était arrêté, au retour du serveur. Quand un autre de vos serveurs a le même fichier, Pulka le prend chez lui, et ce qui vient des autres serveurs n'attend pas. Une maintenance prévue est annoncée dans le menu du serveur et dans les notifications, avec un rappel un quart d'heure avant. **Réessayer** interroge le serveur tout de suite.
 
 ## Certificats
 

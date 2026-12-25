@@ -254,6 +254,11 @@ void DownloadsTab::fill(Row& row)
             }
         color = "cadran/teal";
         // Nothing comes: said, before the transfer gives up and tries again.
+        if (live.held) {
+            for (size_t i : g.jobs)
+                if (jobs[i].id == live.id) text = download_flow::held_text(jobs[i]) + " · " + packages;
+            color = "cadran/text2";
+        }
         if (live.pausing) text += " · " + "pulka/downloads/state_pausing"_i18n;
         else if (live.later > 0) text += " · " + aurore::getStr("pulka/downloads/state_later", download_actions::short_duration(live.later));
         else if (live.quiet >= download::QUIET_SHOWN) {
@@ -262,7 +267,10 @@ void DownloadsTab::fill(Row& row)
         }
         break;
     case download::State::Waiting:
-        text = "pulka/downloads/state_waiting"_i18n + " · " + packages;
+        if (const download::Job* held = download::held_job(g, jobs)) {
+            text = download_flow::held_text(*held) + " · " + packages;
+            color = "cadran/text2";
+        } else text = "pulka/downloads/state_waiting"_i18n + " · " + packages;
         // What is fetched ahead of it.
         for (size_t i : g.jobs)
             if (const auto a = download_flow::ahead_of(jobs[i].id)) {

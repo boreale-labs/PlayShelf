@@ -67,6 +67,7 @@
         "why_unreadable": "its answer could not be read",
         "why_newer": "it is newer than this version of Pulka can read",
         "why_not_offered": "this server does not offer it",
+        "why_maintenance": "it is in maintenance",
         "count_lan": "Games shown: {} of {} · on this network",
         "count_wan": "Games shown: {} of {} · over the Internet",
         "count_every": "Games shown: {} of {}",
@@ -563,6 +564,7 @@
         "remove_game": "Remove this game",
         "remove_game_body": "Remove {} and all its packages from the downloads? What they installed so far is deleted.",
         "failed_short": "Failed",
+        "held_help": "Its downloads wait, and go on by themselves from where they stopped.",
         "group_packages": "Packages",
         "cause": {
             "network": "connection lost",
@@ -572,7 +574,8 @@
             "certificate": "server key not trusted",
             "no_space": "not enough free space",
             "corrupt": "damaged package",
-            "server_gone": "server removed"
+            "server_gone": "server removed",
+            "maintenance": "server in maintenance"
         },
         "help": {
             "network": "The connection to the server was lost. Pulka tries again by itself three times, from where it stopped.",
@@ -582,7 +585,8 @@
             "certificate": "The server's key is not the one trusted. If the server was reinstalled, forget its key in its profile, then trust it again.",
             "no_space": "The SD card has not enough free space for this package: free some, then try again.",
             "corrupt": "A content of the package is not what it should be: the file on the server may be damaged.",
-            "server_gone": "The library server of this download was removed from Pulka: remove the download, or add the server again."
+            "server_gone": "The library server of this download was removed from Pulka: remove the download, or add the server again.",
+            "maintenance": "The server is in maintenance. The download goes on by itself afterwards, from where it stopped."
         },
         "saves_before_update": "Copy the saves before an update",
         "sd_launcher": "I have a launcher for NUP packages",

@@ -23,6 +23,7 @@ struct Net final : lantern::Transport
     std::string scopes = R"("library","account","pickups")", account_scopes = scopes, offered = "1", cap;
     bool        down = false, refuses_auto = false;
     std::map<std::string, uint16_t> fails;   // the status of a route, by its end
+    std::string                     closes;  // the route, by its end, where its maintenance begins
     std::vector<std::string>        asked;   // "PUT /pickups/pk_1/state {...}"
 
     static lantern::Result<void> say(lantern::ResponseHandler& h, uint16_t status, const std::string& body)
@@ -56,6 +57,7 @@ struct Net final : lantern::Transport
         const std::string body(reinterpret_cast<const char*>(r.body.data()), r.body.size());
         const std::string how = r.method == lantern::Method::put ? "PUT " : r.method == lantern::Method::get ? "GET " : "? ";
         asked.push_back(how + path + query + (body.empty() ? "" : " " + body));
+        if (!closes.empty() && path.ends_with(closes)) return say(h, 503, R"({"schema":1,"status":503,"code":"maintenance","title":"In maintenance"})");
         for (const auto& [end, status] : fails)
             if (path.ends_with(end)) return say(h, status, "{\"status\":" + std::to_string(status) + "}");
         if (path == "/account")
@@ -173,6 +175,11 @@ void test_words()
     w.net.fails["/pickups/pk_7/state"] = 503;
     const SentLook cut = w.look();
     CHECK(cut.said.size() == 1 && cut.said[0].id == "pk_1" && !cut.read);
+    // In maintenance: no refusal, it waits just as well.
+    w.net.fails.clear();
+    w.net.closes = "/pickups/pk_7/state";
+    const SentLook closed = w.look();
+    CHECK(closed.said.size() == 1 && closed.said[0].id == "pk_1" && !closed.read);
 }
 
 void test_not_there()
