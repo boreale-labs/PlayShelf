@@ -37,6 +37,8 @@ struct Config : kit_settings::Settings
     std::string home_chart;                    // the chart Home shows, the last one looked at (action/charts_flow): its source ("atlas", a server's id), "/" and its word; "": the first
     std::string library_view = "grid";         // the Library's games: "grid" (covers) or "list" (Ⓨ switches)
 
+    std::string catalogue_servers = "all";    // what the Catalogue shows with several servers (tab/shelf_choice): "all" together, "each" on a row of its own, or a server's id
+
     bool        link_publish     = true;   // Pulka's state goes out through the Boréale agent, the registry file says so (action/link_flow, action/registry)
     bool        look_shared      = true;   // the look shared with the other Boréale homebrews (action/shared_look)
     bool        share_files = false;   // this console serves its homebrew files to the other consoles of the network (action/peer_flow)
@@ -75,6 +77,7 @@ constexpr int    SCHEMA             = 1;
 constexpr size_t MAX_HOST           = 253;
 constexpr size_t MAX_CUSTOM_SERVERS = 10;
 constexpr size_t MAX_HOME_CHART     = 128;   // home_chart: a source and the chart's word
+constexpr size_t MAX_SERVER_ID      = 64;    // catalogue_servers: a server's id
 // The languages Pulka is translated into, after "system" (the console's
 // own): Aurore's Cadran's (ui::LANGUAGES), each with
 // resources/i18n/<code>/pulka.json here. tools/check_resources.py

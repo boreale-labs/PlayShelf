@@ -149,8 +149,8 @@ std::string name_of(uint64_t id, const std::string& console = "");
 // A game in the catalogues read in this run, with every server's packages of it.
 Pick found_of(uint64_t id);
 
-// The day (YYYYMMDD) a game was first seen on its (first) server, 0 when it was
-// there from the first reading.
+// The day (YYYYMMDD) a game was first seen on the servers that have it, 0 when
+// it was there from the first reading of one of them.
 uint32_t first_seen(const Pick& pick);
 
 // How much room is short: the SD card under a tenth free, or under 4 GB.

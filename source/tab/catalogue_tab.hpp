@@ -21,7 +21,9 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <functional>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include <aurore/cadran/ui/cadran_list.hpp>
@@ -30,6 +32,7 @@
 #include "library/facts.hpp"
 #include "lantern_kit/servers.hpp"
 #include "tab/homebrew_panel.hpp"
+#include "tab/shelf_servers.hpp"
 #include "tab/tab_base.hpp"
 #include "view/type_to_find.hpp"
 
@@ -54,21 +57,26 @@ class CatalogueTab : public TabBase, public TypeToFind
     Rows find_rows() override;   // letters typed go to a game, or to a homebrew
 
   private:
-    // The server shown: the one chosen in this run, else the first.
-    const lantern_kit::Server* server() const;
-    void load(bool again);
     void show_status();
     // The charts' pill, while there are any.
     void show_charts();
     // The grid built again when what it shows changed (`force`: anyway).
     void build_grid(bool force);
     void add_page();
-    // The games by genre: a shelf each, its covers scrolled sideways.
-    void add_shelves();
+    // The games by genre, or by server: a shelf each, its covers scrolled sideways.
+    void add_genres();
+    void add_servers();
+    // One, its first games and what opens them all (none: they are there); `quiet`: the games without a genre known.
+    void add_shelf(const std::string& name, const std::string& about, bool quiet, const std::vector<size_t>& games, std::function<void()> all);
+    // One of none: why, and to try again when it can be.
+    void add_note(const std::string& name, const std::string& note, std::function<void()> again);
+    aurore::Box* add_header(const std::string& name, const std::string& about, bool quiet);
+    bool rows() const;   // shelves, not pages
+    bool needs_facts() const;
+    void open_all(std::function<void()> change);
     // A game's cover, kept in tiles (its icon on its way).
     GameTile* make_tile(size_t title);
     void open_title(size_t title);
-    void server_sheet();
     void pick_sort();
     void pick_filter();
     // The games the search, section, filter and order keep, as indexes in
@@ -79,14 +87,10 @@ class CatalogueTab : public TabBase, public TypeToFind
     void pick_section();
     void pick_kind();
     void search();
-    void after_saved(const std::string& saved_id);
-    void access_changed(const std::string& server_id, bool signed_in);
 
     cadran::List list;
-    std::vector<lantern_kit::Server> servers;
+    ShelfServers servers;
     std::shared_ptr<const library_flow::Loaded> shown_data;
-    bool                                        waiting = false;   // a fetch asked, its answer not come yet
-    std::string why_failed;
     std::vector<size_t> selection;   // the games shown, as indexes in shown_data->titles
     size_t      built = 0;            // how many of them have a cover
     aurore::Box*  grid_row = nullptr;

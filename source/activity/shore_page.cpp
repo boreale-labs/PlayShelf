@@ -374,6 +374,7 @@ void ShorePage::add_console(aurore::Box* box)
     auto* list = new aurore::Box(aurore::Axis::COLUMN);
     list->setAlignItems(aurore::AlignItems::STRETCH);
     list->setMarginTop(aurore::dp(10));
+    bool       same = false;
     const auto games = installed_flow::games();
     if (this->page.lines.installed && games) {
         for (const installed_flow::Game& g : *games) {
@@ -388,9 +389,12 @@ void ShorePage::add_console(aurore::Box* box)
             if (g.size) list->addView(pane_row("pulka/shore/takes"_i18n, library_flow::size_text(g.size)));
         }
     } else {
-        for (const library_flow::Source& source : library_flow::sources(this->page.title_id)) list->addView(pane_row(source.server, source.what));
+        const std::vector<library_flow::Source> sources = library_flow::sources(this->page.title_id);
+        for (const library_flow::Source& source : sources) list->addView(pane_row(source.server, source.what));
+        same = library_flow::same_file(sources);
     }
     box->addView(list);
+    if (same) box->addView(pane_note("pulka/shore/same_file"_i18n, "cadran/teal"));
     if (!this->page.note.empty()) box->addView(pane_note(this->page.note, "cadran/text3"));
     else if (this->page.lines.installed) box->addView(pane_note("pulka/shore/up_to_date"_i18n, "cadran/teal"));
 }

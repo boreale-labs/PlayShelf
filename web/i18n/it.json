@@ -263,7 +263,9 @@
       "label": "Server di giochi",
       "options": {
         "": "Uno",
-        "2": "Due, ciascuno con la sua parte di alcuni giochi"
+        "2": "Due, ciascuno con la sua parte di alcuni giochi",
+        "slow": "Due, il secondo è lento",
+        "down": "Due, il secondo non risponde"
       }
     },
     "messages": {

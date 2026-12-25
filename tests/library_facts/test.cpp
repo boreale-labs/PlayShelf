@@ -99,8 +99,26 @@ void test_dates()
 }
 }   // namespace
 
+void test_fill()
+{
+    // What a server says first stays; the next one says what is missing
+    FactsBook book;
+    Facts     first, second;
+    first.publisher = "Fennec Games";
+    second.publisher = "Another";
+    second.developer = "Fennec Studio";
+    second.release_date = 20250301;
+    second.categories = { "rpg" };
+    CHECK(book.fill(0x0100000000010000, first) && book.fill(0x0100000000010000, second));
+    const Facts* f = book.find(0x0100000000010000);
+    CHECK(f && f->publisher == "Fennec Games" && f->developer == "Fennec Studio" && f->release_date == 20250301);
+    CHECK(f && f->categories == std::vector<std::string>{ "Role-Playing" });
+    CHECK(!book.fill(0x0100000000010000, second) && !book.fill(0, second));
+}
+
 int main()
 {
+    test_fill();
     test_genres();
     test_book();
     test_read();

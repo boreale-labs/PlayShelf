@@ -60,7 +60,7 @@
   "servers_folders": "De simples dossiers de jeux",
   "servers_folders_text": "Lantern Bridge les sert directement, sans autre serveur à faire tourner.",
   "servers_several": "Plusieurs à la fois",
-  "servers_several_text": "Jusqu'à 16, chacun avec son compte, et une seule recherche pour tous.",
+  "servers_several_text": "Jusqu'à 16, chacun avec son compte : un seul catalogue où chaque jeu n'apparaît qu'une fois, ou une rangée par serveur.",
   "servers_guide": "Tout sur les serveurs",
   "more_title": "Aussi sur le traîneau",
   "more_homebrew": "Vos homebrews",

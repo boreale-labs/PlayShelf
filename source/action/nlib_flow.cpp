@@ -273,12 +273,12 @@ library::Facts facts(uint64_t title_id)
 
 void offer(uint64_t base, library::Facts facts)
 {
-    if (s_book.find(base)) return;
     if (facts.publisher.empty() && !facts.release_date && facts.categories.empty()) {
         klog::verbose("nlib", "offer {:016X}: empty facts", base);
         return;
     }
-    if (!s_book.put(base, std::move(facts))) return;
+    // Known already, by Nlib API or from an earlier server: only what is missing of it
+    if (!s_book.fill(base, std::move(facts))) return;
     klog::verbose("nlib", "offer {:016X}: facts taken", base);
     s_dirty = true;
     s_untold++;

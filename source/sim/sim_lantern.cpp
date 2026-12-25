@@ -664,6 +664,7 @@ class DemoTransport final : public lantern::Transport
     // The demo's second server: packages, to its own access only.
     lantern::Result<void> second_server(const lantern::Request& r, lantern::ResponseHandler& h, const std::string& url)
     {
+        if (second::down()) return lantern::fail(lantern::Category::transport, "simulated: no connection");
         if (!trust_.accept({ reinterpret_cast<const std::uint8_t*>(SECOND_KEY.data()), SECOND_KEY.size() }, true))
             return lantern::fail(lantern::Category::refused, "simulated: the server's key is not the one pinned");
         std::string path = url.substr(std::string_view(sim_demo::SECOND_ORIGIN).size()), query, body;
@@ -678,6 +679,7 @@ class DemoTransport final : public lantern::Transport
         if (!header_of(r, "Authorization").ends_with(second::TOKEN))
             return answer(h, 401, "{\"status\": 401, \"code\": \"unauthorized\"}", "application/problem+json");
         if (path.contains("..")) return none();
+        if (path == "/api/lantern/v1/apps" && second::slow()) std::this_thread::sleep_for(std::chrono::seconds(second::SLOW_S));
         if (path == "/api/lantern/v1/apps")
             return read_file(dir + "/lantern/apps.json", &body) ? answer(h, 200, second::apps(body), "application/json") : none();
         if (path == "/api/lantern/v1/homebrew")

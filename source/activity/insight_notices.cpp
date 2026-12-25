@@ -158,7 +158,10 @@ void publish(const insights::Snapshot& s)
         const auto   data = w.found.data;
         const size_t index = w.found.index;
         klog::verbose("notices", "wished {:016X} is on a server, not installed", w.id);
-        notices::set(id, notices::Level::Action, aurore::getStr("pulka/notices/wished", w.name, library_flow::server_of(*data, index).server.name),
+        // One notice, whoever has it
+        std::string servers;
+        for (const auto& l : library_flow::servers_of(data, index)) servers += (servers.empty() ? "" : ", ") + l->server.name;
+        notices::set(id, notices::Level::Action, aurore::getStr("pulka/notices/wished", w.name, servers),
                      "pulka/notices/wished_detail"_i18n, see, [data, index]() { game_page::open(data, index); });
     }
     for (const std::string& id : s_wished)

@@ -263,7 +263,9 @@
       "label": "Gameservers",
       "options": {
         "": "Eén",
-        "2": "Twee, elk met zijn deel van sommige games"
+        "2": "Twee, elk met zijn deel van sommige games",
+        "slow": "Twee, de tweede is traag",
+        "down": "Twee, de tweede antwoordt niet"
       }
     },
     "messages": {

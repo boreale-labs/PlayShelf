@@ -29,6 +29,8 @@ class Merge
     Merge(const std::vector<Shelf>& of, const std::function<int(const Item&)>& how) : shelves(of), use(how) {}
 
     OneShelf out;
+    // Packages several servers have: the same file, or the same version in another file.
+    size_t same_files = 0, other_files = 0;
 
     void run()
     {
@@ -92,7 +94,7 @@ class Merge
 
     // The best of `all`, each `key` once: what the console can use, its newest, the earliest server's.
     template <typename Key>
-    std::vector<Origin> once(const std::vector<Origin>& all, bool usable, Key key) const
+    std::vector<Origin> once(const std::vector<Origin>& all, bool usable, Key key)
     {
         std::vector<Origin>                     kept;
         std::map<decltype(key(Item())), size_t> by_key;
@@ -101,8 +103,14 @@ class Merge
             const Item& it = this->at(o);
             if (usable && !this->use(it)) continue;
             const auto [known, fresh] = by_key.try_emplace(key(it), kept.size());
-            if (fresh) kept.push_back(o);
-            else if (worth(it) > worth(this->at(kept[known->second]))) kept[known->second] = o;
+            if (fresh) {
+                kept.push_back(o);
+                continue;
+            }
+            const Item& had = this->at(kept[known->second]);
+            if (!it.sha256.empty() && it.sha256 == had.sha256 && it.size == had.size) this->same_files++;
+            else if (it.has_version == had.has_version && it.version == had.version) this->other_files++;
+            if (worth(it) > worth(this->at(kept[known->second]))) kept[known->second] = o;
         }
         return kept;
     }
@@ -175,7 +183,45 @@ OneShelf together(const std::vector<Shelf>& shelves, const std::function<int(con
     klog::debug("library", "{} catalogue(s) together: {} item(s), {} title(s) in {} ms", shelves.size(), merge.out.catalog.items.size(),
                 merge.out.titles.size(),
                 (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
+    klog::debug("library", "packages on several servers: {} the same file, {} the same version in another file", merge.same_files, merge.other_files);
     return std::move(merge.out);
+}
+
+OneShelf apart(const std::vector<Shelf>& shelves)
+{
+    OneShelf out;
+    size_t   items = 0, titles = 0;
+    for (const Shelf& shelf : shelves) {
+        items += shelf.catalog->items.size();
+        titles += shelf.titles->size();
+    }
+    out.catalog.items.reserve(items);
+    out.from.reserve(items);
+    out.titles.reserve(titles);
+    out.first.reserve(titles);
+    for (size_t s = 0; s < shelves.size(); s++) {
+        const Catalog& catalog = *shelves[s].catalog;
+        const size_t   start = out.catalog.items.size();
+        out.catalog.items.insert(out.catalog.items.end(), catalog.items.begin(), catalog.items.end());
+        for (size_t i = 0; i < catalog.items.size(); i++) out.from.push_back({ s, i });
+        for (Title t : *shelves[s].titles) {
+            if (t.base >= 0) t.base += (long)start;
+            for (size_t& i : t.updates) i += start;
+            for (size_t& i : t.dlcs) i += start;
+            t.sections.clear();   // its server's own
+            out.titles.push_back(std::move(t));
+            out.first.push_back(s);
+        }
+        out.catalog.truncated |= catalog.truncated;
+        out.catalog.skipped += catalog.skipped;
+        klog::verbose("library", "apart: catalogue {}, {} item(s), {} title(s)", s, catalog.items.size(), shelves[s].titles->size());
+    }
+    return out;
+}
+
+size_t place_apart(const std::vector<size_t>& first, size_t title)
+{
+    return title - (size_t)(std::ranges::lower_bound(first, first[title]) - first.begin());
 }
 
 }   // namespace library

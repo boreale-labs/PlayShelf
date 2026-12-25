@@ -2,7 +2,7 @@
 // the filter, the search, the homebrew in place of the games), whichever look
 // shows them: the tabs (tab/library_tab, tab/catalogue_tab) or the places of
 // the "horizon" one (activity/shore_library, activity/shore_catalogue). It
-// stays for this run.
+// stays for this run; which servers the Catalogue shows, from one run to the next.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -41,7 +41,8 @@ std::string homebrew_order_text(size_t order);
 
 struct Catalogue
 {
-    std::string     server_id;   // "": the first one; every one in the places
+    std::string     server_id;           // "": every one
+    bool            by_server = false;   // every one, each server's games on a row of their own
     std::string     query;
     size_t          order = 0;
     std::string     section;
@@ -52,7 +53,11 @@ struct Catalogue
 
     // A section is shown in the server's order until another one is chosen.
     void choose_section(const std::string& id);
+    // What the player chose to see: a server (`id`), or every one, `apart` or together. Kept (config catalogue_servers).
+    void choose_servers(const std::string& id, bool apart);
 };
 Catalogue& catalogue();
+// The servers chosen in an earlier run. Once, after config::load().
+void restore();
 
 }   // namespace shelf_choice
