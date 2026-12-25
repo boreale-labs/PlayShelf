@@ -198,7 +198,7 @@ void explain(std::vector<Job> jobs, const Asked& asked, const Done& done)
     klog::info("sources", "{} to install: {} line(s) said first, brick {}", jobs.size(), lines.size(), brick);
     const std::string yes = plain ? (asked.update ? "pulka/homebrew/update"_i18n : "pulka/homebrew/install"_i18n) : "pulka/homebrew/consent_yes"_i18n;
     std::vector<Job>  alone = jobs;
-    std::erase_if(alone, &Job::needed);
+    std::erase_if(alone, [](const Job& job) { return job.needed; });
     ask(ui::checklist_body(asked.title, lines), more ? "pulka/sources/with_them"_i18n : yes, more ? "pulka/sources/without_them"_i18n : "", [go, jobs]() { go(jobs); },
         [go, alone]() { go(alone); });
 }
