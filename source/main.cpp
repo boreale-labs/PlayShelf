@@ -48,6 +48,7 @@
 #include "lantern_kit/servers.hpp"
 #include "homebrew/bivouac_moved.hpp"
 #include "library/old_servers.hpp"
+#include "action/companion_flow.hpp"
 #include "action/maintenance_flow.hpp"
 #include "action/notice_rules.hpp"
 #include "action/notices.hpp"
@@ -638,6 +639,7 @@ int main(int argc, char* argv[])
                          newer_files::notify();
                          insight_notices::publish(*insights::now());
                          maintenance_flow::say_again();
+                         companion_flow::say_again();
                      } });
 
     // The loading screen first, with nothing slow before it, and drawn at once

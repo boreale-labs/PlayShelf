@@ -23,6 +23,7 @@
 #include <aurore/cadran/ui/horizon.hpp>
 #include <aurore/cadran/view/tab_badge.hpp>
 
+#include "action/companion_flow.hpp"
 #include "action/maintenance_flow.hpp"
 #include "action/sent_games_flow.hpp"
 #include "action/server_messages_flow.hpp"
@@ -295,12 +296,20 @@ void MainActivity::onContentAvailable()
     maintenance_flow::start({ .servers = lantern_kit::load_servers,
                               .see_label = "pulka/shore/see"_i18n,
                               .see = [](const lantern_kit::Server& server) { maintenance_sheet::open(server); } });
+    // The other servers that one of the player's names: added, its games join the others at once
+    companion_flow::start({ .changed = ui::guarded(this->alive, [this]() {
+        download_flow::sources_changed();
+        insights::refresh();
+        if (this->shore) this->shore->refresh();
+        ui::refresh_shown_tab();
+    }) });
     sent_games_flow::start([]() { SentGamesActivity::open(); });
     wish_sync_flow::start([]() { WishesActivity::open(); });
     this->minute_timer.setPeriod(60000);
     this->minute_timer.setCallback([this]() {
         if (!app::in_focus() || !ui::on_top(this)) return;
         maintenance_flow::tick();
+        companion_flow::tick();
         server_messages_flow::tick();
         server_sharing_flow::tick();
         sent_games_flow::tick();
@@ -426,6 +435,7 @@ void MainActivity::onResume()
     aurore::sync([held = std::weak_ptr<bool>(this->alive)]() {
         if (held.expired()) return;
         maintenance_flow::tick();
+        companion_flow::tick();
         server_messages_flow::tick();
         server_sharing_flow::tick();
         sent_games_flow::tick();

@@ -18,6 +18,8 @@ notice_logic::Rules table()
         // For information.
         { .id = "messages.", .tab = "catalogue" },
         { .id = "maintenance.", .tab = "catalogue" },   // the kit's (action/maintenance_flow)
+        { .id = "companion.", .tab = "connections" },         // the kit's (action/companion_flow): another server to add
+        { .id = "companion_moved.", .tab = "connections" },
         { .id = "new_games", .tab = "catalogue" },
         { .id = "out.", .tab = "catalogue" },
         { .id = "atlas_new.", .tab = "catalogue" },

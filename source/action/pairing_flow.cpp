@@ -5,6 +5,7 @@
 #include <string>
 #include <utility>
 
+#include "action/companion_flow.hpp"
 #include "action/download_flow.hpp"
 #include "action/lantern_sign_in_flow.hpp"
 #include "action/notices.hpp"
@@ -32,7 +33,9 @@ void start(const lantern_kit::Server& server, std::function<void(bool)> done)
             if (!signed_in) return;
             // What to share with it, as it is now in servers.json, over what is there.
             const auto all = lantern_kit::load_servers();
-            if (const lantern_kit::Server* s = lantern_kit::find_server(all, server.id)) server_sharing_flow::ask(*s);
+            if (const lantern_kit::Server* s = lantern_kit::find_server(all, server.id)) 
+                // What to share first, then the other servers that this one names.
+                server_sharing_flow::ask(*s, [server = *s]() { companion_flow::ask(server); });
         },
         // A download still reads with the access the new one took the place of.
         [id = server.id]() {
