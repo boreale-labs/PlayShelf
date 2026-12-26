@@ -226,9 +226,12 @@ void tick()
     });
 }
 
-void ask(const Server& server)
+void ask(const Server& server, std::function<void()> done)
 {
-    sharing_flow::ask(server, app_of(), []() { tick(); });
+    sharing_flow::ask(server, app_of(), [done = std::move(done)]() {
+        tick();
+        if (done) done();
+    });
 }
 
 void measured(const Server& server, const download::TimeSpent& spent, const download::LinkSeen& link, bool internal)

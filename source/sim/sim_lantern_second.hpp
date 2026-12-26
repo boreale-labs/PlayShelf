@@ -23,6 +23,19 @@ bool          slow();
 // =late: the first one's does, so that the second one is read before it.
 bool          first_slow();
 constexpr int SLOW_S = 10;
+// =companion: it is "Holiday house", at HOLIDAY_ORIGIN, another server of the same person, which the first one names and
+// invites this console to (SPEC.md § 26); the console does not know it at first. =other: the same, but another server
+// answers there.
+bool        companion();
+const char* origin();
+// GET /companions, and the invitation; "" for another path. The first server's handshake that says it has them.
+std::string companions(const std::string& path);
+std::string naming(const std::string& handshake);
+// Its answer to a pairing with that invitation: `path` after /pairing, `body` what was sent. "" when it is refused.
+std::string pairing(const std::string& path, const std::string& body);
+// The access it gave, kept or taken back.
+void set_joined(bool joined);
+bool joined();
 // `apps` (the first server's /apps) without what only the second has.
 std::string first_apps(const std::string& apps);
 // The same, only what the second one has.

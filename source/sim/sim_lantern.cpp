@@ -569,7 +569,7 @@ class DemoTransport final : public lantern::Transport
         const std::string origin = sim_demo::DEMO_ORIGIN;
         if (!peer_mode().empty() && url.contains(std::string("://") + PEER_HOST + ":")) return peer(r, h, url);
         if (mirrors::asked(url)) return mirror(r, h, url);
-        if (second::there() && url.starts_with(sim_demo::SECOND_ORIGIN) && !sim_demo::dir().empty()) return second_server(r, h, url);
+        if (second::there() && url.starts_with(second::origin()) && !sim_demo::dir().empty()) return second_server(r, h, url);
         if (!url.starts_with(origin) || sim_demo::dir().empty() || telemetry::down() || second::first_gone() || mirrors::away())
             return lantern::fail(lantern::Category::transport, "simulated: no connection");
         if (!trust_.accept({ reinterpret_cast<const std::uint8_t*>(DEMO_KEY.data()), DEMO_KEY.size() }, true))
@@ -667,6 +667,7 @@ class DemoTransport final : public lantern::Transport
             body = wishes::handshake(body, !early && !unwished);
             if (telemetry::offered()) body = telemetry::handshake(body);
             if (telemetry::ranks()) body = telemetry::ranking_handshake(body);
+            body = second::naming(body);
             body = line::handshake(line::Which::First, body);
             body = maintenance::handshake(maintenance::Which::First, body, !header_of(r, "Authorization").empty());
             return answer(h, 200, sign_in_mode().empty() && backups_mode() != "old" && !pickups::old() && !wishes::old() ? body : handshake_with_pairing(body), "application/json");
@@ -685,6 +686,7 @@ class DemoTransport final : public lantern::Transport
         // To an access of an account only (L-5.10-55).
         if (path == "/api/lantern/v1/sections" && telemetry::ranks() && header_of(r, "Authorization").contains(' '))
             return answer(h, 200, telemetry::sections(), "application/json");
+        if (body = second::companions(path); !body.empty()) return answer(h, r.method == lantern::Method::post ? 201 : 200, body, "application/json");
         if (path == "/api/lantern/v1/apps") {
             if (!read_file(dir + "/lantern/apps.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             if (second::there()) body = second::first_apps(body);
@@ -713,7 +715,7 @@ class DemoTransport final : public lantern::Transport
         if (second::down()) return lantern::fail(lantern::Category::transport, "simulated: no connection");
         if (!trust_.accept({ reinterpret_cast<const std::uint8_t*>(SECOND_KEY.data()), SECOND_KEY.size() }, true))
             return lantern::fail(lantern::Category::refused, "simulated: the server's key is not the one pinned");
-        std::string path = url.substr(std::string_view(sim_demo::SECOND_ORIGIN).size()), query, body;
+        std::string path = url.substr(std::string_view(second::origin()).size()), query, body;
         if (const size_t q = path.find_first_of("?#"); q != std::string::npos) {
             query = path.substr(q + 1);
             path.resize(q);
@@ -724,6 +726,10 @@ class DemoTransport final : public lantern::Transport
             return read_file(dir + "/lantern/handshake.json", &body)
                        ? answer(h, 200, maintenance::handshake(maintenance::Which::Second, line::handshake(line::Which::Second, second::handshake(body)), !header_of(r, "Authorization").empty()), "application/json")
                        : none();
+        if (constexpr std::string_view pairing = "/api/lantern/v1/pairing"; path.starts_with(pairing)) {
+            body = second::pairing(path.substr(pairing.size()), std::string(reinterpret_cast<const char*>(r.body.data()), r.body.size()));
+            return body.empty() ? answer(h, 410, "{\"status\": 410, \"code\": \"gone\"}", "application/problem+json") : answer(h, 200, body, "application/json");
+        }
         if (maintenance::closed(maintenance::Which::Second)) return in_maintenance(h, maintenance::Which::Second);
         if (!header_of(r, "Authorization").ends_with(second::TOKEN))
             return answer(h, 401, "{\"status\": 401, \"code\": \"unauthorized\"}", "application/problem+json");
@@ -910,7 +916,7 @@ class DemoStore final : public lantern::CredentialStore
   public:
     lantern::Result<std::optional<lantern::Credentials>> load(std::string_view uid, lantern::Allocator) override
     {
-        if (uid == second::UID && second::there()) {
+        if (uid == second::UID && second::there() && (!second::companion() || second::joined())) {
             lantern::Credentials c;
             c.token = second::TOKEN;
             return std::optional<lantern::Credentials>(std::move(c));
@@ -925,6 +931,7 @@ class DemoStore final : public lantern::CredentialStore
         SignIn&               s = signing();
         const std::lock_guard hold(s.lock);
         if (uid == DEMO_UID) s.kept = c;
+        if (uid == second::UID) second::set_joined(true);
         return {};
     }
     lantern::Result<void> erase(std::string_view uid) override
@@ -932,6 +939,7 @@ class DemoStore final : public lantern::CredentialStore
         SignIn&               s = signing();
         const std::lock_guard hold(s.lock);
         if (uid == DEMO_UID) s.kept.reset();
+        if (uid == second::UID) second::set_joined(false);
         return {};
     }
 };

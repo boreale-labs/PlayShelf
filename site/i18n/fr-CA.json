@@ -111,7 +111,7 @@
   "faq_line_q": "Mon serveur est complet. Dois-je rester devant?",
   "faq_line_a": "Non. Quand le serveur fait attendre les consoles à leur tour, Pulka montre votre rang et l'attente approximative, puis démarre tout seul. Un fast pass, si le serveur en donne, vous fait passer devant. Un autre de vos serveurs qui a de la place prend le relais aussitôt.",
   "faq_away_q": "Mon serveur est éteint. Puis-je encore prendre mes jeux ?",
-  "faq_away_a": "Oui, s'il a des miroirs et qu'il le permet. Tant qu'il est allumé, il donne à votre console un laissez-passer pour quelques jours. S'il ne répond plus, Pulka montre ses jeux tels qu'ils étaient, les prend chez ses miroirs, les vérifie, et revient au serveur dès qu'il répond.",
+  "faq_away_a": "Oui, s'il a des miroirs et qu'il le permet. Tant qu'il est allumé, il donne à votre console un laissez-passer pour quelques jours. S'il ne répond plus, Pulka montre ses jeux tels qu'ils étaient, les prend chez ses miroirs, les vérifie, et revient au serveur dès qu'il répond. Et s'il indique un autre serveur à vous, Pulka propose de l'ajouter : vos jeux continuent de là-bas.",
   "faq_name_q": "Pourquoi ce nom, Pulka?",
   "faq_name_a": "Une pulka est le traîneau bas qu'on tire derrière soi, à skis dans la neige, avec tout ce qu'il faut dessus. Jusqu'en décembre 2026, l'app s'appelait PlayShelf.",
   "close_title": "Essayez-le maintenant, sans console",

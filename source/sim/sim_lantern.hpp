@@ -45,7 +45,8 @@ bool available();
 // PULKA_SIM_WISHES: the account has a wish list (sim_lantern_wishes).
 // PULKA_SIM_SHARING=on: it asks what the console may share
 // (sim_lantern_telemetry). PULKA_SIM_RANKINGS=1: it has its own rankings.
-// PULKA_SIM_SERVERS=2: a second server beside it (sim_lantern_second).
+// PULKA_SIM_SERVERS=2: a second server beside it (sim_lantern_second);
+// =companion: one it names, to be added.
 std::unique_ptr<lantern::Transport> transport(lantern::ServerTrust& trust);
 
 // Whether the console starts with an access to the demo.

@@ -30,7 +30,7 @@ void start(aurore::Activity* main);
 void tick();
 
 // Just signed in to `server`: the same question, over what is there.
-void ask(const lantern_kit::Server& server);
+void ask(const lantern_kit::Server& server, std::function<void()> done = nullptr);
 // A package installed from `server`, over all its runs: how fast it came, for
 // that server alone. Kept when the user agreed to share it and it was long
 // enough to count, else nothing is written. Any thread.

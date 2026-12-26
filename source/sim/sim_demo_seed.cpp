@@ -35,7 +35,7 @@ std::vector<lantern_kit::Server> servers()
     s.lan_url = DEMO_ORIGIN;
     if (sim_lantern::signed_in_at_start()) s.uid = sim_lantern::DEMO_UID;   // see sim_lantern
     std::vector<lantern_kit::Server> out{ s };
-    if (sim_lantern::second::there()) {
+    if (sim_lantern::second::there() && !sim_lantern::second::companion()) {
         s.id = "de0de0de0de0de02";
         s.name = "Friends' shelf";
         s.lan_url = SECOND_ORIGIN;

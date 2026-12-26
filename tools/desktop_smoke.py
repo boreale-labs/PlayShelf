@@ -100,6 +100,10 @@ server, the Catalogue a row a server, then one of them alone, the homebrew of bo
 The "server_lost" scenario has the first of two servers slow to answer, then gone in the middle of a package (PULKA_SIM_SERVERS=late,
 PULKA_SIM_CUT), in the Horizon look: the second one's games shown meanwhile, the download going on from it where it stood.
 
+The "companion" scenario has a server that names another one of the same person (PULKA_SIM_SERVERS=companion), in the Horizon look:
+the bell's line, the question, a no kept in Connections, then a yes from there, the server added without anything typed, and a
+package that goes on from it when the first server goes away (PULKA_SIM_CUT).
+
 The "mirrors" scenario has a server whose first mirror sends other bytes than the file's (PULKA_SIM_MIRRORS=wrong), in the Horizon
 look: a package installed all the same, from the second mirror, each chunk checked, and its menu that says who gave it.
 
@@ -126,7 +130,7 @@ The "maintenance" scenario has a server that goes into maintenance once its cata
 in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
 itself once it is over, and the focus back on the pill it left from.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|two_servers|server_lost|mirrors|sources|camp|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|two_servers|server_lost|companion|mirrors|sources|camp|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -185,13 +189,14 @@ MAINTENANCE = SCENARIO == "maintenance"
 WAITING_LINE = SCENARIO == "waiting_line"
 TWO_SERVERS = SCENARIO == "two_servers"
 SERVER_LOST = SCENARIO == "server_lost"
+COMPANION = SCENARIO == "companion"
 MIRRORS = SCENARIO == "mirrors"
 WITHOUT_SERVER = SCENARIO == "without_server"
 SOURCES = SCENARIO == "sources"
 CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "mirrors", "without_server", "sources", "camp", "horizon", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "companion", "mirrors", "without_server", "sources", "camp", "horizon", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -242,7 +247,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or MIRRORS or WITHOUT_SERVER or SENT_GAMES or WISHES or SOURCES or CAMP:
+if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or COMPANION or MIRRORS or WITHOUT_SERVER or SENT_GAMES or WISHES or SOURCES or CAMP:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -352,7 +357,7 @@ if TIPS:
     env.setdefault("PULKA_SIM_SPEED", "2")    # still running once everything about it has been read
     env.setdefault("PULKA_SIM_SPENT", "900,9,150,14,12")
     env.setdefault("PULKA_SIM_PACE", "limited;on=account;for=7200")
-if SERVER_LOST:
+if SERVER_LOST or COMPANION:
     env.setdefault("PULKA_SIM_SPEED", "8")    # the time to see where the rest comes from
 env.setdefault("PULKA_SIM_SPEED", "0")
 if LOADING:
@@ -405,6 +410,10 @@ if CAMP:
 if SERVER_LOST:
     env.setdefault("PULKA_SIM_SERVERS", "late")
     env.setdefault("PULKA_SIM_CUT", "40000")        # of Pixel Parade's 100104 bytes
+
+if COMPANION:
+    env.setdefault("PULKA_SIM_SERVERS", "companion")
+    env.setdefault("PULKA_SIM_CUT", "40000")
 
 if MIRRORS:
     env.setdefault("PULKA_SIM_MIRRORS", "wrong")
@@ -807,6 +816,7 @@ JOURNAL_BUDGET = {
     "waiting_line": (300, 22000, None, None),
     "two_servers": (420, 30000, None, None),
     "server_lost": (420, 30000, None, None),
+    "companion": (420, 30000, None, None),
     "mirrors": (300, 22000, None, None),
     "without_server": (420, 30000, None, None),
     "sources": (420, 30000, None, None),
@@ -1306,6 +1316,85 @@ if SERVER_LOST:
         fail(f"the download began again: {served} for {job['size']} bytes")
     time.sleep(1)
     shot("05_installed")
+    finish()
+
+if COMPANION:
+    data_dir = os.path.join(run_dir, "pulka_data")
+
+    def servers():
+        return read_json(os.path.join(data_dir, "servers.json"))["servers"]
+
+    def refused():
+        path = os.path.join(data_dir, "companions.json")
+        return [r["name"] for r in read_json(path).get("refused", [])] if os.path.exists(path) else []
+
+    def connections():
+        """From Home: Connections, on its own screen."""
+        key("p")                 # the rest, in a sheet
+        key("Down", 2)
+        key("Return")
+        time.sleep(1)
+
+    time.sleep(4)
+    key("p")                     # the rest, in a sheet: the notifications first
+    key("Return")
+    time.sleep(1)
+    go_to("Also add Holiday house?")
+    shot("01_bell")
+    key("Return")
+    time.sleep(1)
+    shot("02_question")
+    if focused() != "Later":
+        fail(f"the question opens on {focused()!r}")
+    go_to("Do not add", "Right", 2)
+    key("Return")
+    time.sleep(1)
+    if refused() != ["Holiday house"] or len(servers()) != 1:
+        fail(f"a no: {refused()} refused, {len(servers())} server(s)")
+    key("Escape")
+    connections()
+    go_to("Servers not added")
+    shot("03_not_added")
+    key("Return")                # the one there is
+    time.sleep(0.6)
+    key("Return")
+    time.sleep(1)
+    go_to("Add", "Up", 2)
+    key("Return")
+    for _ in range(40):
+        if len(servers()) == 2:
+            break
+        time.sleep(0.25)
+    else:
+        fail("the server was not added")
+    time.sleep(1)
+    shot("04_added")
+    first, second = servers()
+    if second.get("name") != "Holiday house" or second.get("named_by") != first["uid"] or refused():
+        fail(f"the server added: {second}, {refused()} refused")
+    key("Return")
+    time.sleep(0.6)
+    shot("05_connections")
+    key("Escape", 2)             # Connections, then the sheet, which stayed under them
+    key("r", 2)                  # the Catalogue
+    time.sleep(2)
+    key("Down", 2)               # Pixel Parade: the same package on both, asked of the first
+    key("Left")
+    key("x")
+    key("r")                     # the downloads
+    if not logged("the rest from Holiday house", 30):
+        fail("the first server gone, the download does not go on from the one it named")
+    time.sleep(0.8)
+    shot("06_goes_on")
+    queue_file = os.path.join(data_dir, "queue.json")
+    job = {}
+    for _ in range(60):
+        job = next((j for j in read_json(queue_file).get("jobs", []) if j["game"] == "Pixel Parade"), {})
+        if job.get("state") in ("done", "failed"):
+            break
+        time.sleep(0.5)
+    if job.get("state") != "done" or len(job.get("served", [])) != 2:
+        fail(f"Pixel Parade is {job.get('state')!r}, given by {job.get('served')}")
     finish()
 
 if MAINTENANCE:
