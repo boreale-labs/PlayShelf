@@ -41,8 +41,9 @@ struct Space
 Space space();
 
 // Reads them on a worker thread; `done` on the UI thread, in title id order.
-// A read already under way: `done` comes with its end.
-void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done);
+// A read already under way: `done` comes with its end, or, `anew`, with the end of another one
+// made after it, for who knows the console changed since.
+void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bool anew = false);
 
 // Deletes the game `id` from the console (core_game_delete: its base game,
 // update and add-ons; its saves stay) on a worker thread, says so, then

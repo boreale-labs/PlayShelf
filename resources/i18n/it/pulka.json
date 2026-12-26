@@ -1226,7 +1226,6 @@
         "in_all": "In totale",
         "some_of": "{} di {}",
         "takes": "Sulla scheda SD",
-        "up_to_date": "Niente da scaricare: ha tutto.",
         "in_downloads": "Nei download",
         "nothing": "Scegli cosa installare",
         "install_all": "Installa tutto · {}",
@@ -1563,5 +1562,19 @@
         "not_offered_info": "{0} non lo offre, oppure questa console non ha letto di recente il suo catalogo.\n\nIl suo amministratore lo attiva e gli aggiunge dei mirror.",
         "short": "Non risponde, dai suoi mirror",
         "shown": "Questo server non risponde. Ecco i suoi giochi com'erano: i suoi mirror li danno fino al {}."
+    },
+    "stand": {
+        "to_update": "Aggiornamento {} da installare",
+        "to_update_plain": "Un aggiornamento da installare",
+        "up_to_date": "Aggiornato",
+        "on_server": "Non installato · su {}",
+        "on_servers": "Non installato · su {} server",
+        "no_base": "Non installato: nessun server ha il gioco base"
+    },
+    "play": {
+        "play": "Gioca",
+        "starting": "Avvio di {}…",
+        "failed": "La console non ha avviato {}",
+        "while_downloading": "Pulka si chiude quando il gioco si avvia. Il download in corso va in pausa: riprendilo quando torni."
     }
 }

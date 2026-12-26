@@ -26,6 +26,7 @@ using Done = std::function<void(std::shared_ptr<const std::vector<Game>>)>;
 std::shared_ptr<const std::vector<Game>> s_games;
 Space                                    s_space;
 std::vector<Done>                        s_waiting;   // a read under way: told at its end
+std::vector<Done>                        s_next;      // told at the end of the one after it
 
 // The names and icons read this run, by title id (the worker's, guarded),
 // with the version the game ran then: an update installed since, read again
@@ -102,9 +103,14 @@ void share(const std::vector<std::pair<uint64_t, Control>>& read)
 }
 }   // namespace
 
-void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done)
+void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bool anew)
 {
     const bool busy = !s_waiting.empty();
+    if (busy && anew) {
+        klog::debug("library", "installed games asked again once the read under way ends");
+        s_next.push_back(std::move(done));
+        return;
+    }
     s_waiting.push_back(std::move(done));
     klog::debug("library", "installed games asked: {} waiting, read under way {}", s_waiting.size(), busy);
     if (busy) return;
@@ -154,6 +160,10 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done)
                 klog::debug("library", "installed games delivered to {} waiting caller(s)", waiting.size());
                 for (const Done& d : waiting)
                     if (d) d(out);
+                // The console changed since that read began
+                const std::vector<Done> next = std::move(s_next);
+                s_next.clear();
+                for (const Done& d : next) installed_flow::read(d);
             });
         });
     });
@@ -174,7 +184,7 @@ void remove(uint64_t id, const std::string& name, const std::function<void(std::
                 aurore::Logger::info("library: {:016X} deleted", id);
                 ui::notify(aurore::getStr("pulka/installed/deleted", name), ui::Toast::Done);
             }
-            read(done);
+            read(done, true);
         });
     });
 }

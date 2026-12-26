@@ -1226,7 +1226,6 @@
         "in_all": "No total",
         "some_of": "{} de {}",
         "takes": "No cartão SD",
-        "up_to_date": "Nada a obter: tem tudo.",
         "in_downloads": "Nas transferências",
         "nothing": "Escolha o que instalar",
         "install_all": "Instalar tudo · {}",
@@ -1563,5 +1562,19 @@
         "not_offered_info": "{0} não o disponibiliza, ou esta consola não leu o seu catálogo recentemente.\n\nO administrador ativa-o e acrescenta-lhe espelhos.",
         "short": "Não responde, pelos seus espelhos",
         "shown": "Este servidor não responde. Aqui estão os seus jogos tal como estavam: os seus espelhos dão-nos até {}."
+    },
+    "stand": {
+        "to_update": "Atualização {} por instalar",
+        "to_update_plain": "Uma atualização por instalar",
+        "up_to_date": "Atualizado",
+        "on_server": "Não instalado · em {}",
+        "on_servers": "Não instalado · em {} servidores",
+        "no_base": "Não instalado: nenhum servidor tem o jogo base"
+    },
+    "play": {
+        "play": "Jogar",
+        "starting": "A iniciar {}…",
+        "failed": "A consola não iniciou {}",
+        "while_downloading": "O Pulka fecha quando o jogo começa. A transferência em curso fica em pausa: retome-a quando voltar."
     }
 }

@@ -2,7 +2,6 @@
 #include "activity/shore_downloads.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <format>
 #include <optional>
 #include <utility>
@@ -13,12 +12,11 @@
 #include "action/download_actions.hpp"
 #include "action/download_flow.hpp"
 #include "action/download_tips.hpp"
+#include "action/group_progress.hpp"
 #include "action/insights.hpp"
 #include "action/library_flow.hpp"
 #include "activity/tabs.hpp"
 #include "core/led.h"
-#include "download/recovery.hpp"
-#include "kit_text.hpp"
 #include "lantern_kit/servers.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -31,6 +29,11 @@
 using namespace aurore::literals;
 namespace scene_ = horizon_scene;
 using download::State;
+using group_progress::failed_of;
+using group_progress::held_of;
+using group_progress::only_retry;
+using group_progress::place_of;
+using group_progress::size_of;
 
 namespace
 {
@@ -65,27 +68,6 @@ void toggle_all()
     else download_flow::resume_all();
 }
 
-// A game's failed package, the one given up before the one Pulka tries again by itself. Null: none.
-const download::Job* failed_of(const download::Group& group)
-{
-    const download::Job* found = nullptr;
-    for (size_t i : group.jobs) {
-        const download::Job& job = download_flow::jobs()[i];
-        if (job.state == State::Failed && (!found || download_flow::retry_in(job) < 0)) found = &job;
-    }
-    return found;
-}
-
-// The package a game waits for because its server is in maintenance or has this console wait for its turn, running or not; null when something of it can go.
-const download::Job* held_of(const download::Group& group)
-{
-    const auto& jobs = download_flow::jobs();
-    if (const download::Job* held = download::held_job(group, jobs)) return held;
-    const download_flow::Live live = download_flow::live();
-    const auto                its = std::ranges::find_if(group.jobs, [&](size_t i) { return live.held && jobs[i].id == live.id; });
-    return its == group.jobs.end() ? nullptr : &jobs[*its];
-}
-
 // In what order the games come: the one running, what follows it by itself, what waits for the user, the installed ones.
 enum Rank : int { RUNNING_RANK, WAITING_RANK, AGAIN_RANK, HELD_RANK, PAUSED_RANK, FAILED_RANK, DONE_RANK };
 constexpr int NEXT_RANK = HELD_RANK;   // up to there it goes on by itself
@@ -100,31 +82,6 @@ int rank_of(const download::Group& group)
         case State::Done: return DONE_RANK;
     }
     return DONE_RANK;
-}
-
-// Trying again is all there is to do: done at once, without the list of a package's actions.
-bool only_retry(const download::Group& group)
-{
-    return std::ranges::all_of(group.jobs, [](size_t i) {
-        const download::Job& job = download_flow::jobs()[i];
-        if (job.state != State::Failed) return true;
-        const auto remedies = download_flow::remedies(job);
-        return !remedies.empty() && remedies.front() == download::Remedy::Retry;
-    });
-}
-
-// The place in its server's line of a game that waits for its turn there, nothing for any other.
-std::optional<waiting_line::Place> place_of(const download::Group& group)
-{
-    const download::Job* held = held_of(group);
-    return held ? download_flow::place_of(*held) : std::nullopt;
-}
-
-uint64_t size_of(const download::Group& group)
-{
-    uint64_t size = 0;
-    for (size_t i : group.jobs) size += download_flow::jobs()[i].size;
-    return size;
 }
 
 std::string packages(size_t count)
@@ -270,29 +227,8 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
         buttons->addView(this->beside_tip);
         this->tip->setCustomNavigationRoute(aurore::FocusDirection::RIGHT, this->beside_tip);
         aurore::Box* all = nullptr;
-        if (this->stuck) {
-            // What it needs first; pausing the others stays on X
-            const bool at_once = only_retry(groups[(size_t)subject]);
-            const std::string said = !at_once                                           ? "hints/options"_i18n
-                                     : rank_of(groups[(size_t)subject]) == AGAIN_RANK ? "pulka/downloads/retry_now"_i18n
-                                                                                     : "pulka/downloads/retry"_i18n;
-            all = shore_parts::filled("retry", at_once ? "refresh" : "", said, [ids, at_once, failed = failed_of(groups[(size_t)subject])->id]() {
-                klog::info("downloads", "shore: {} for {} package(s)", at_once ? "retry" : "what to do", ids.size());
-                if (!at_once) return download_actions::open_job(failed);
-                for (const std::string& id : ids) download_flow::resume(id);   // the ones that failed
-            });
-        } else if (const auto place = place_of(groups[(size_t)subject]); place && waiting_line::can_pass(*place)) {
-            // Pausing stays on X
-            all = shore_parts::filled("pass", "bolt", kit_text::str("line/pass"), [held_id = held_of(groups[(size_t)subject])->id]() {
-                klog::info("downloads", "shore: go first");
-                download_flow::go_first(held_id);
-            });
-        } else if (const download::Job* held = held_of(groups[(size_t)subject]); held && !place) {
-            // Pausing stays on X
-            all = shore_parts::filled("retry", "refresh", "pulka/downloads/retry"_i18n, [held_id = held->id]() {
-                klog::info("downloads", "shore: the server in maintenance asked again");
-                download_flow::try_held(held_id);
-            });
+        if (const auto way = group_progress::way_on(groups[(size_t)subject])) {
+            all = shore_parts::filled(way->id, way->icon, way->text, way->run);   // what it needs first; pausing stays on X
         } else {
             all = shore_parts::filled("pause", "", "pulka/downloads/pause_all"_i18n, toggle_all);
             for (aurore::View* part : all->getChildren())
@@ -401,53 +337,19 @@ void ShoreDownloads::add_card(aurore::Box* row, const download::Group& group)
 
 void ShoreDownloads::show_subject(const download::Group& group)
 {
-    const auto&               jobs = download_flow::jobs();
-    const download_flow::Live live = download_flow::live();
-    const State               state = download::group_state(group, jobs);
-    double                    done = 0;
-    for (const download::Segment& s : download::timeline(group, jobs, live.id, live.done, live.total)) done += s.weight * s.filled;
-    const float far = (float)std::clamp(done, 0.0, 1.0);
-
-    std::string note;
-    const auto  add = [&note](const std::string& text) { note += (note.empty() ? "" : " · ") + text; };
-    const download::Job* held = held_of(group);
-    const auto           place = place_of(group);
-    if (place) {
-        add(line_text::beside_rank(*place));
-    } else if (held && !live.pausing) {
-        add(download_flow::held_text(*held));
-        if (live.held && live.total) add(aurore::getStr("pulka/shore/amount", library_flow::size_text(live.done), library_flow::size_text(live.total)));
-        else if (const uint64_t size = size_of(group)) add(library_flow::size_text(size));
-    } else switch (state) {
-        case State::Running:
-            if (live.pausing) add("pulka/downloads/state_pausing"_i18n);
-            else if (!live.total) {
-                add("pulka/downloads/state_starting"_i18n);
-                if (const uint64_t size = size_of(group)) add(library_flow::size_text(size));
-            }
-            else {
-                if (live.later > 0) add(aurore::getStr("pulka/downloads/state_later", download_actions::short_duration(live.later)));
-                else if (live.quiet >= download::QUIET_SHOWN) add(aurore::getStr("pulka/downloads/state_quiet", download_actions::short_duration(live.quiet)));
-                else if (live.eta) add(aurore::getStr("pulka/downloads/eta", ui::fmt_duration((uint64_t)*live.eta)));
-                add(aurore::getStr("pulka/shore/amount", library_flow::size_text(live.done), library_flow::size_text(live.total)));
-                if (live.speed > 0) add(aurore::getStr("pulka/downloads/speed", library_flow::size_text((uint64_t)live.speed)));
-            }
-            break;
-        case State::Failed:
-            add(download_actions::cause_text(*failed_of(group)));
-            break;
-        default:
-            add(state == State::Paused ? "pulka/downloads/state_paused"_i18n : "pulka/downloads/state_waiting"_i18n);
-            add(packages(group.jobs.size()));
-            if (const uint64_t size = size_of(group)) add(library_flow::size_text(size));
-            break;
-    }
+    const auto&                    jobs = download_flow::jobs();
+    const download_flow::Live      live = download_flow::live();
+    const group_progress::Progress progress = group_progress::of(group);
+    const State                    state = progress.state;
+    const float                    far = (float)progress.done;
+    const download::Job*           held = held_of(group);
+    const auto                     place = place_of(group);
     // In a line, the place there: what is done of it stays on the bar
     const std::string rank = place ? line_text::rank(*place) : "";
-    this->head->set(!rank.empty() ? rank : std::format("{} %", (int)std::floor(far * 100)), group.game, note);
+    this->head->set(!rank.empty() ? rank : std::format("{} %", group_progress::percent(progress)), group.game, group_progress::line(progress));
     const bool stopped = state == State::Paused || state == State::Failed || live.pausing;
     // The note, just before the tip
-    this->head->getChildren().rbegin()[1]->setThemeColor("textColor", state != State::Failed ? "cadran/text2" : this->stuck && rank_of(group) != AGAIN_RANK ? "cadran/coral" : "cadran/amber");
+    this->head->getChildren().rbegin()[1]->setThemeColor("textColor", state == State::Failed ? group_progress::ink(progress) : "cadran/text2");
     const auto running = std::ranges::find(jobs, live.id, &download::Job::id);
     if (place) {
         std::string       where = download_actions::server_name(*held);

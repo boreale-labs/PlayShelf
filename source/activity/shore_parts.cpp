@@ -165,7 +165,8 @@ aurore::Box* filled(const std::string& id, const std::string& icon, const std::s
     box->setFocusable(true);
     box->registerClickAction([id, run = std::move(run)](aurore::View*) {
         klog::info("home", "button '{}' pressed", id);
-        if (run) run();
+        const auto kept = run;   // what it does may lay the screen out again, this button gone with it
+        if (kept) kept();
         return true;
     });
     box->addGestureRecognizer(new aurore::TapGestureRecognizer(box));

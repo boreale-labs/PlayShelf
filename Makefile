@@ -385,6 +385,8 @@ export_logic_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 export_logic_LIBS  := $(LANTERN_LIB) -lz
 $(TESTOUT)/export_logic: $(LANTERN_LIB)
 space_logic_SRC := source/action/space_logic.cpp tests/space_logic/test.cpp
+# What a game's page answers first, and what its first button does.
+game_stand_SRC := source/action/game_stand.cpp tests/game_stand/test.cpp
 # An installed title read back: its contents there, of their size, hashing to their ids.
 verify_title_SRC := $(INSTALL_FORMATS) source/install/recompress_meta.cpp source/install/verify_title.cpp tests/verify_title/test.cpp
 # Which packages of a catalogue repair a game.

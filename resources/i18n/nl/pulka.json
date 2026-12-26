@@ -1226,7 +1226,6 @@
         "in_all": "Totaal",
         "some_of": "{} van {}",
         "takes": "Op de SD-kaart",
-        "up_to_date": "Niets op te halen: alles is er.",
         "in_downloads": "In de downloads",
         "nothing": "Kies wat je installeert",
         "install_all": "Alles installeren · {}",
@@ -1563,5 +1562,19 @@
         "not_offered_info": "{0} biedt het niet aan, of deze console heeft zijn catalogus de laatste tijd niet gelezen.\n\nZijn beheerder zet het aan en geeft hem mirrors.",
         "short": "Antwoordt niet, via zijn mirrors",
         "shown": "Deze server antwoordt niet. Dit zijn zijn games zoals laatst gezien: zijn mirrors geven ze tot {}."
+    },
+    "stand": {
+        "to_update": "Update {} te installeren",
+        "to_update_plain": "Een update te installeren",
+        "up_to_date": "Bijgewerkt",
+        "on_server": "Niet geïnstalleerd · op {}",
+        "on_servers": "Niet geïnstalleerd · op {} servers",
+        "no_base": "Niet geïnstalleerd: geen server heeft de basisgame"
+    },
+    "play": {
+        "play": "Spelen",
+        "starting": "{} wordt gestart…",
+        "failed": "De console heeft {} niet gestart",
+        "while_downloading": "Pulka sluit wanneer het spel start. De lopende download pauzeert dan: hervat hem als je terugkomt."
     }
 }

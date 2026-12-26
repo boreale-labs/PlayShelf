@@ -20,6 +20,7 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PULKA_SIM_FOCUS_LOG=1` | Not the console: each line or button that takes the focus logs its words (`focus: Preferences`), so `tools/desktop_smoke.py` reaches a line by its words (`go_to()`), not by counting presses |
 | `PULKA_SIM_FW=20.5.0` | Another firmware (default 23.0.1). Two games of the demo ask for a newer one than 20.5.0: *Sky Kingdom: Winds of Dawn* (a warning) and *Nightbloom Tactics* (refused) |
 | `PULKA_SIM_FREE_MB=0` | The simulated console's free space for an install, in MiB (default 32768), and the SD card's as the screens show it (9.6 GB when unset). Its installs go to `pulka_data/sim_console/` (`source/sim/sim_install.cpp`), with the host tests' keys: it installs the packages `tests/install/packages.hpp` builds, not a console's |
+| `PULKA_SIM_LAUNCH_FAILS=1` | The console refuses to start a game (**Play** on its page); without it the journal says the game started, and nothing else happens |
 | `PULKA_SIM_GITHUB_LOGIN=ok` | The GitHub device flow of *GitHub account*: `ok` approves at once, `pending` never does, `denied` refuses, `expired` lets the code run out, `offline` fails |
 | `PULKA_SIM_HBLOADER=1` | A homebrew loader that can hand an update over to a store |
 | `PULKA_SIM_HOLD_LOADING=1` | Not the console: the start-up stops on the loading screen, at its last step (the `loading` smoke scenario's screenshot) |
