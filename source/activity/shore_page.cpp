@@ -390,8 +390,8 @@ void ShorePage::show_download(const download::Group& group)
     if (!progress.said.empty() && progress.said.front() == word) progress.said.erase(progress.said.begin());   // said already
     ui::set_text(this->far, place ? line_text::rank(*place) : std::to_string(group_progress::percent(progress)) + " %");
     static_cast<shore_parts::RoomBar*>(this->room)->set(0, (float)progress.done);
-    const std::string pace = group_progress::line(progress);
-    if (!pace.empty()) ui::set_text(this->pace, pace);
+    const std::string how = group_progress::line(progress);
+    if (!how.empty()) ui::set_text(this->pace, how);
     this->pace->setThemeColor("textColor", progress.state == download::State::Running ? "cadran/text2" : group_progress::ink(progress));
     const download_flow::Live live = download_flow::live();
     for (size_t n = 0; n < this->parts.size() && n < group.jobs.size(); n++) {
