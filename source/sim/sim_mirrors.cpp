@@ -15,6 +15,7 @@
 #include <lantern/lantern.hpp>
 
 #include "core/sim_env.h"
+#include "sim/sim_lantern_second.hpp"
 
 namespace sim_lantern::mirrors
 {
@@ -76,10 +77,12 @@ std::string list_of(const std::string& file, const std::string& sha256)
 
 bool there() { return !mode().empty(); }
 
+bool lists() { return there() || second::together(); }
+
 std::string apps(const std::string& apps, const std::string& dir)
 {
     auto doc = nlohmann::json::parse(apps, nullptr, false);
-    if (!there() || !doc.is_object() || !doc.contains("items")) return apps;
+    if (!lists() || !doc.is_object() || !doc.contains("items")) return apps;
     const std::lock_guard hold(s_lock);
     for (auto& item : doc["items"]) {
         const std::string sha256 = item.value("sha256", std::string());

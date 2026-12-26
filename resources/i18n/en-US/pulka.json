@@ -619,7 +619,9 @@
             "served": "Received from: {}",
             "mirrors": "{0} ({1}, {2} of it through its mirrors)",
             "without": "{} no longer answers: the rest comes from its mirrors.",
-            "without_line": "The rest comes from the mirrors of {}"
+            "without_line": "The rest comes from the mirrors of {}",
+            "both": "{0} and {1} send it at the same time, so it comes sooner.",
+            "both_line": "From {0} and {1} at once"
         }
     },
     "titledb": {

@@ -112,7 +112,7 @@ WEB_DEMO_SOURCES := tools/web_demo.cpp $(KIT)/util/aes.cpp source/install/rsa.cp
 ART_PYTHON ?= python3
 %/demo/lantern/apps.json: %/web_demo tools/web_demo_games.json tools/web_demo_art.py tools/web_demo_scenes.py tools/web_demo_sources.py
 	@rm -rf $*/demo
-	@$(if $(filter $*,$(DESKTOP)),PULKA_DEMO_DAY=2026-10-08 )$*/web_demo $*/demo tools/web_demo_games.json
+	@$(if $(filter $*,$(DESKTOP)),PULKA_DEMO_DAY=2026-10-08 PULKA_DEMO_TOGETHER=1 )$*/web_demo $*/demo tools/web_demo_games.json
 	@$(ART_PYTHON) tools/web_demo_art.py tools/web_demo_games.json $*/demo || { rm -rf $*/demo; exit 1; }
 .PRECIOUS: %/web_demo %/demo/lantern/apps.json
 
@@ -461,7 +461,7 @@ library_reads_SRC := tests/library_reads/test.cpp
 download_roster_SRC  := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp source/download/roster.cpp tests/download_roster/test.cpp
 download_roster_LIBS := -lzstd
 # A package read from the job's server, then from another one that has the file, over scripted servers.
-download_sources_SRC   := $(sort $(filter-out tests/%,$(lantern_link_SRC) $(download_roster_SRC))) $(KIT)/lantern_kit/servers.cpp source/action/download_sources.cpp tests/download_sources/test.cpp
+download_sources_SRC   := $(sort $(filter-out tests/%,$(lantern_link_SRC) $(download_roster_SRC))) $(KIT)/lantern_kit/servers.cpp source/action/download_sources.cpp source/install/two_sources.cpp tests/download_sources/test.cpp
 download_sources_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 download_sources_LIBS  := $(LANTERN_LIB) -lzstd -pthread
 $(TESTOUT)/download_sources: $(LANTERN_LIB)
@@ -498,6 +498,10 @@ titledb_store_SRC := $(filter-out tests/%,$(titledb_SRC)) source/titledb/store.c
 # A range over several connections at once, handed on in order.
 split_stream_SRC  := source/install/split_stream.cpp tests/split_stream/test.cpp
 split_stream_LIBS := -pthread
+
+# A package from two servers at once, over simulated ones; TWO_SOURCES_TABLE=1 measures what is gained.
+two_sources_SRC  := source/install/split_stream.cpp source/install/two_sources.cpp tests/two_sources/test.cpp
+two_sources_LIBS := -pthread
 
 # install/http_source.cpp over http::range() and http::resource_size() of the test's own.
 http_source_SRC  := source/install/http_source.cpp source/install/split_stream.cpp tests/http_source/test.cpp

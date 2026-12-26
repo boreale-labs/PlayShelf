@@ -4,6 +4,7 @@
 #include <atomic>
 #include <algorithm>
 #include <array>
+#include <fstream>
 #include <string_view>
 
 #include <aurore/extern/nlohmann/json.hpp>
@@ -41,6 +42,11 @@ std::string kept(const std::string& apps, Who other)
 {
     auto doc = nlohmann::json::parse(apps, nullptr, false);
     if (!doc.is_object() || !doc.contains("items")) return apps;
+    if (together()) {   // tools/web_demo.cpp: Pixel Parade, a bigger one
+        const auto big = nlohmann::json::parse(std::ifstream(sim_demo::dir() + "/lantern/together.json"), nullptr, false);
+        for (auto& item : doc["items"])
+            if (big.is_object() && item.value("id", std::string()) == big.value("id", std::string("-"))) item.update(big);
+    }
     nlohmann::json items = nlohmann::json::array();
     for (const auto& item : doc["items"])
         if (who_has(item.value("id", std::string())) != other) items.push_back(item);
@@ -51,8 +57,10 @@ std::string kept(const std::string& apps, Who other)
 
 bool there()
 {
-    return mode() == "2" || down() || slow() || first_slow() || companion();
+    return mode() == "2" || together() || down() || slow() || first_slow() || companion();
 }
+
+bool together() { return mode() == "together"; }
 
 bool down() { return mode() == "down"; }
 

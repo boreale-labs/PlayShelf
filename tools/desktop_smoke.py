@@ -100,6 +100,9 @@ server, the Catalogue a row a server, then one of them alone, the homebrew of bo
 The "server_lost" scenario has the first of two servers slow to answer, then gone in the middle of a package (PULKA_SIM_SERVERS=late,
 PULKA_SIM_CUT), in the Horizon look: the second one's games shown meanwhile, the download going on from it where it stood.
 
+The "two_at_once" scenario has two servers that list the pieces of the same big package (PULKA_SIM_SERVERS=together), in the
+Horizon look: each gives a part of it at the same time, the line and the menu that say so while it runs, then who gave what.
+
 The "companion" scenario has a server that names another one of the same person (PULKA_SIM_SERVERS=companion), in the Horizon look:
 the bell's line, the question, a no kept in Connections, then a yes from there, the server added without anything typed, and a
 package that goes on from it when the first server goes away (PULKA_SIM_CUT).
@@ -191,12 +194,13 @@ TWO_SERVERS = SCENARIO == "two_servers"
 SERVER_LOST = SCENARIO == "server_lost"
 COMPANION = SCENARIO == "companion"
 MIRRORS = SCENARIO == "mirrors"
+TWO_AT_ONCE = SCENARIO == "two_at_once"
 WITHOUT_SERVER = SCENARIO == "without_server"
 SOURCES = SCENARIO == "sources"
 CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "companion", "mirrors", "without_server", "sources", "camp", "horizon", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "sources", "camp", "horizon", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -247,7 +251,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or COMPANION or MIRRORS or WITHOUT_SERVER or SENT_GAMES or WISHES or SOURCES or CAMP:
+if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or SENT_GAMES or WISHES or SOURCES or CAMP:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -359,6 +363,8 @@ if TIPS:
     env.setdefault("PULKA_SIM_PACE", "limited;on=account;for=7200")
 if SERVER_LOST or COMPANION:
     env.setdefault("PULKA_SIM_SPEED", "8")    # the time to see where the rest comes from
+elif TWO_AT_ONCE:
+    env.setdefault("PULKA_SIM_SPEED", "96")   # each server's: the time to try the second and to see both
 env.setdefault("PULKA_SIM_SPEED", "0")
 if LOADING:
     env["PULKA_SIM_HOLD_LOADING"] = "1"
@@ -410,6 +416,9 @@ if CAMP:
 if SERVER_LOST:
     env.setdefault("PULKA_SIM_SERVERS", "late")
     env.setdefault("PULKA_SIM_CUT", "40000")        # of Pixel Parade's 100104 bytes
+
+if TWO_AT_ONCE:
+    env.setdefault("PULKA_SIM_SERVERS", "together")
 
 if COMPANION:
     env.setdefault("PULKA_SIM_SERVERS", "companion")
@@ -816,6 +825,7 @@ JOURNAL_BUDGET = {
     "waiting_line": (300, 22000, None, None),
     "two_servers": (420, 30000, None, None),
     "server_lost": (420, 30000, None, None),
+    "two_at_once": (420, 30000, None, None),
     "companion": (420, 30000, None, None),
     "mirrors": (300, 22000, None, None),
     "without_server": (420, 30000, None, None),
@@ -1316,6 +1326,49 @@ if SERVER_LOST:
         fail(f"the download began again: {served} for {job['size']} bytes")
     time.sleep(1)
     shot("05_installed")
+    finish()
+
+if TWO_AT_ONCE:
+    time.sleep(2)
+    key("r", 2)                  # the Catalogue
+    for _ in range(40):
+        if len(re.findall(r"server read: ", journal_text())) == 2:
+            break
+        time.sleep(0.5)
+    else:
+        fail("the games of the two servers never came")
+    time.sleep(1.2)
+    key("Down", 2)               # Pixel Parade: the same package on both
+    key("x")
+    key("r")                     # the downloads
+    if not logged(" at once", 30):
+        fail("the second server gives no part of the package")
+    time.sleep(0.8)
+    shot("01_both_at_once")
+    key("Left", 2)               # the line that says so, then what is behind it
+    key("Return")
+    time.sleep(0.8)
+    shot("02_said_in_full")
+    key("Escape")
+    queue_file = os.path.join(run_dir, "pulka_data", "queue.json")
+    job = {}
+    for _ in range(80):
+        job = next((j for j in (read_json(queue_file) if os.path.exists(queue_file) else {}).get("jobs", []) if j["game"] == "Pixel Parade"), {})
+        if job.get("state") in ("done", "failed"):
+            break
+        time.sleep(0.5)
+    served = {s["name"]: s["bytes"] for s in job.get("served", [])}
+    if job.get("state") != "done" or len(served) != 2 or min(served.values()) < job["size"] / 5:
+        fail(f"Pixel Parade is {job.get('state')!r}, given by {served}")
+    if sum(served.values()) > job["size"] + 24576:
+        fail(f"parts of the package came twice: {served} for {job['size']} bytes")
+    time.sleep(1)
+    shot("03_installed")
+    key("Down")                  # the game, under what is done: its only package's menu
+    key("Return")
+    time.sleep(0.8)
+    shot("04_who_gave_what")
+    key("Escape")
     finish()
 
 if COMPANION:

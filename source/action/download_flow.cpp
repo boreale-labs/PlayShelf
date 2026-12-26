@@ -339,6 +339,7 @@ void moved(const std::string& id, const download_sources::Move& m)
     put_aside(m.from_id, cause, m.wrong);
     if (download::Job* j = find(id)) {
         j->without = false;
+        j->beside.clear();
         go_to(*j, m.to, m.from, cause);
     }
     if (cause == download::Cause::Queued) wait_in_line(m.from_id);   // given back below when no other job needs it
@@ -361,6 +362,19 @@ void without(const std::string& id, const std::string& server_id, bool on)
     aurore::Logger::info("downloads: {}: {} {}", j->name, name_of_server(*j), on ? "does not answer, the rest from its mirrors" : "answers again");
     s_last_byte = now_seconds();
     s_later = 0;
+    changed();
+}
+
+// Another server gives a part of the running download too, or no more.
+void beside(const std::string& id, const download_sources::Beside& b)
+{
+    if (!b.why.empty()) put_aside(b.id, b.wrong ? download::Cause::Corrupt : download::cause_of(b.why), b.wrong);
+    if (b.wrong) tell_others();
+    download::Job* j = find(id);
+    const std::string name = b.on ? b.name : "";
+    if (!j || j->beside == name) return;
+    j->beside = name;
+    aurore::Logger::info("downloads: {}: {} and {}", j->name, name_of_server(*j), b.on ? b.name + " at once" : b.name + " no more");
     changed();
 }
 
@@ -729,7 +743,10 @@ void finished(const std::string& id, const Outcome& o)
     s_live = Live{};
     s_rate.reset();
     download::Job* j = find(id);
-    if (j) j->without = false;
+    if (j) {
+        j->without = false;
+        j->beside.clear();
+    }
     // Its server in maintenance, or no longer answering during one it had announced: it waits, nothing failed.
     const download::Cause cause = o.ok || o.cancelled || o.paused ? download::Cause::Other : download::cause_of(o.why, o.unsigned_content);
     const bool maintained = j && !o.undone && (cause == download::Cause::Maintenance ||
@@ -865,6 +882,9 @@ void run(download::Job& job)
         };
         hooks.away = [id = copy.id](const std::string& server_id, bool on) {
             if (s_running == id) without(id, server_id, on);
+        };
+        hooks.beside = [id = copy.id](const download_sources::Beside& b) {
+            if (s_running == id) beside(id, b);
         };
         if (server && copy.place) {
             // A `nup`: written under /Games/ for a launcher, nothing installed.

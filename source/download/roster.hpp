@@ -32,6 +32,8 @@ class Roster
 
     // `wrong`: what it gave did not match.
     void         failed(const std::string& server_id, const std::string& why, double now, bool wrong = false);
+    // As if it never had: what it failed by was not its fault.
+    void         forgive(const std::string& server_id);
     bool         allows(const std::string& server_id, double now) const;
     // The first of `places` that may be asked now; null for none.
     const Place* next(const std::vector<Place>& places, double now) const;

@@ -619,7 +619,9 @@
             "served": "Recibido de: {}",
             "mirrors": "{0} ({1}, de ellos {2} por sus servidores espejo)",
             "without": "{} ya no responde: el resto viene de sus servidores espejo.",
-            "without_line": "El resto viene de los espejos de {}"
+            "without_line": "El resto viene de los espejos de {}",
+            "both": "{0} y {1} lo envían al mismo tiempo: llega antes.",
+            "both_line": "De {0} y {1} al mismo tiempo"
         }
     },
     "titledb": {

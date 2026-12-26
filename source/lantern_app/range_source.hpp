@@ -44,10 +44,12 @@
 #include <mutex>
 #include <optional>
 #include <set>
+#include <span>
 #include <string>
 #include <vector>
 
 #include "install/package.hpp"
+#include "install/two_sources.hpp"
 #include "lantern_app/line_watch.hpp"
 #include "lantern_app/package.hpp"
 #include <lantern/sources.hpp>
@@ -69,6 +71,8 @@ class RangeTap final : public lantern::Transport
     // must know that it is given up, and by nobody's fault.
     void watch(std::function<bool(size_t)> arrived, const std::atomic<bool>* stop, LineWatch* line = nullptr);
     void unwatch() { watch(nullptr, nullptr); }
+    // A server that sends nothing for this long is given up; 0: the transport's own time.
+    void patient(std::chrono::milliseconds time) { patience = time; }
     // What the last answer said of its bytes' pace; nothing when it did not.
     const std::optional<lantern::Pace>& pace() const { return said; }
 
@@ -78,6 +82,7 @@ class RangeTap final : public lantern::Transport
     const std::atomic<bool>*    stopped = nullptr;
     LineWatch*                  over = nullptr;
     std::optional<lantern::Pace> said;
+    std::chrono::milliseconds   patience{0};
 };
 
 // One connection's client, and what it alone uses. Must not outlive its platform.
@@ -124,6 +129,7 @@ struct RangeStats
     std::array<double, 3> said_seconds{};
     std::optional<lantern::Pace>          said;      // what it said last, and when
     std::chrono::system_clock::time_point said_at;
+    bool     beside = false;        // read beside another one, whose word on its pace is the one kept
     double   held_seconds = 0;      // the pauses before a request made again, in none of the others
     double   write_seconds = 0;     // the streams' time spent in the installer (decrypted, hashed, written)
     int      connections = 1;       // the most opened
@@ -138,7 +144,7 @@ struct RangeStats
     RangeStats& operator+=(const RangeStats& next);
 };
 
-class RangeSource : public install::Source
+class RangeSource : public install::LaneSource
 {
   public:
     static constexpr uint64_t PIECE = 8u << 20;         // one request's bytes, at most
@@ -159,7 +165,7 @@ class RangeSource : public install::Source
         std::chrono::milliseconds pause{500};       // before the first try again, three times more before each next one
         // Told that the server asks to come back later, as each such wait begins; on any thread.
         std::function<void(std::chrono::seconds)> later = nullptr;
-        std::chrono::seconds      longest_wait{600};   // of those, for a request that brings nothing
+        std::chrono::seconds      longest_wait{600};   // of those, for a request that brings nothing; 0: none is waited for
         // The server is in maintenance: whether to wait for its end here, for as long as it takes, asked again all
         // along on the threads that wait. Unset, or false: the read fails, saying so.
         std::function<bool()>     stay = nullptr;
@@ -185,6 +191,14 @@ class RangeSource : public install::Source
     install::Done stream(uint64_t offset, uint64_t length,
                          const std::function<bool(const uint8_t*, size_t)>& sink) override;
     RangeStats    stats() const;
+    // For another server beside this one: not while mirrors give the file, which are several already, nor without a list of its chunks.
+    uint64_t      border() const override { return options.away || this->by_mirrors() ? 0 : chunk_size; }
+    install::Done piece(uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& told, const std::atomic<bool>* stop) override;
+    install::Done stream_by(uint64_t offset, uint64_t length, const std::function<bool(const uint8_t*, size_t)>& sink, const install::RangeFill& fill,
+                            const install::SplitMore& more) override;
+    int           connections() const override;
+    uint64_t      room() const override { return options.piece * (uint64_t)this->connections(); }
+    Spent         spent() const override;
 
   private:
     // A link in use, and which failure had been seen when it was taken.
@@ -201,6 +215,8 @@ class RangeSource : public install::Source
         Moment from, to;
         bool   held = false;
     };
+    install::Done run(uint64_t offset, uint64_t length, int connections, uint64_t most, const std::function<uint64_t(uint64_t)>& next_size,
+                      const std::function<bool(const uint8_t*, size_t)>& sink, const install::RangeFill& fill, const install::SplitMore& more);
     void          note(uint64_t piece, Moment from, bool held);
     void          waited(uint64_t at, Moment from, Moment to);
     void          heard(const std::optional<lantern::Pace>& now);
@@ -242,6 +258,7 @@ class RangeSource : public install::Source
     RangeStats                              counts;
     Pace                                    pace;      // of the streams, kept from one content to the next
     double                                  streamed = 0;   // seconds, in all
+    bool                                    running = false;   // a stream does
     std::map<uint64_t, std::vector<Span>>   spans;     // by the byte each piece begins at: those not handed on yet
     std::mutex                              opening;   // one link opened at a time
     std::mutex                              edging;    // for the two below; taken before `lock`, and before a link is

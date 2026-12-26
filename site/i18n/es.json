@@ -60,7 +60,7 @@
   "servers_folders": "Solo carpetas de juegos",
   "servers_folders_text": "Lantern Bridge las sirve directamente, sin ningún otro servidor.",
   "servers_several": "Varios a la vez",
-  "servers_several_text": "Hasta 16, cada uno con su cuenta: un solo catálogo con cada juego una vez, o una fila por servidor. Si uno se detiene durante una descarga, otro sigue desde ahí.",
+  "servers_several_text": "Hasta 16, cada uno con su cuenta: un solo catálogo con cada juego una vez, o una fila por servidor. Si uno se detiene durante una descarga, otro sigue desde ahí. Si dos tienen el mismo juego grande, pueden enviarlo juntos.",
   "servers_guide": "Todo sobre los servidores",
   "more_title": "También en el trineo",
   "more_homebrew": "Tu homebrew",

@@ -358,6 +358,7 @@ jobs:
           smoke smoke-waiting-line waiting_line
           smoke smoke-two-servers two_servers
           smoke smoke-server-lost server_lost
+          smoke smoke-two-at-once two_at_once
           smoke smoke-companion companion
           smoke smoke-mirrors mirrors
           smoke smoke-without-server without_server

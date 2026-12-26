@@ -619,7 +619,9 @@
             "served": "Reçu de : {}",
             "mirrors": "{0} ({1}, dont {2} par ses miroirs)",
             "without": "{} ne répond plus : la suite vient de ses miroirs.",
-            "without_line": "La suite vient des miroirs de {}"
+            "without_line": "La suite vient des miroirs de {}",
+            "both": "{0} et {1} l’envoient en même temps : il arrive plus vite.",
+            "both_line": "De {0} et {1} à la fois"
         }
     },
     "titledb": {

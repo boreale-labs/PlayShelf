@@ -243,10 +243,10 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
         this->tip->addView(this->tip_text);
         this->tip->registerClickAction([this](aurore::View*) {
             klog::info("downloads", "shore: how to go faster");
-            // Who gave what, when it went on from another server; else where the time goes
+            // Who gave what, when it comes from more than its server; else where the time goes
             const auto& all = download_flow::jobs();
             const auto  job = std::ranges::find(all, this->tip_job, &download::Job::id);
-            if (job != all.end() && (!job->left.empty() || job->held)) download_actions::open_job(this->tip_job);
+            if (job != all.end() && (!download_actions::elsewhere_line(*job).empty() || job->held)) download_actions::open_job(this->tip_job);
             else download_actions::open_time_spent(this->tip_job);
             return true;
         });

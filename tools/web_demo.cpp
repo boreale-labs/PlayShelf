@@ -662,5 +662,20 @@ int main(int argc, char** argv)
     write(out + "/console/data/wishlist.txt", text_schema::with(library::IDS_SCHEMA, wished));
     std::printf("web_demo: %d games on the server, %zu in all, %u contents, in %s\n", served, games.size(),
                 (unsigned)(s_next_id - 0x10), out.c_str());
+    // A game big enough for two servers to give it at once (PULKA_SIM_SERVERS=together): for the desktop simulator only,
+    // the web page would be that much longer to come.
+    if (const char* on = std::getenv("PULKA_DEMO_TOGETHER"); on && *on) {
+        const size_t k = (size_t)(std::ranges::find(games, "Pixel Parade", &Game::name) - games.begin());
+        if (k == games.size()) return 1;
+        const Bytes       b = package(MetaType::Application, id_of_game(k), 0, 2u << 20, games[k].name, false);
+        const std::string bytes(b.begin(), b.end());
+        write(out + "/files/together.nsp", bytes);
+        Sha256 sha;
+        sha.update(std::string_view(bytes));
+        char id[32];
+        std::snprintf(id, sizeof id, "%016llX-0", (unsigned long long)id_of_game(k));
+        write(out + "/lantern/together.json", std::string("{\"id\": \"") + id + "\", \"file\": \"/files/together.nsp\", \"size\": " +
+                                                  std::to_string(bytes.size()) + ", \"sha256\": \"" + sha.hex() + "\"}\n");
+    }
     return 0;
 }

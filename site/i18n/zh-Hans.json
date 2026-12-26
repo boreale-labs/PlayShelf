@@ -60,7 +60,7 @@
   "servers_folders": "只有游戏文件夹",
   "servers_folders_text": "Lantern Bridge 直接提供这些文件，无需其他服务器。",
   "servers_several": "不止一台",
-  "servers_several_text": "最多 16 台，各有自己的账户：合为一个目录，每款游戏只显示一次，或每台服务器一排。若其中一台在下载时中断，另一台会从该处继续。",
+  "servers_several_text": "最多 16 台，各有自己的账户：合为一个目录，每款游戏只显示一次，或每台服务器一排。若其中一台在下载时中断，另一台会从该处继续。两台都有同一款大型游戏时，可以一起发送。",
   "servers_guide": "详细了解服务器",
   "more_title": "雪橇上还有这些",
   "more_homebrew": "你的自制软件",

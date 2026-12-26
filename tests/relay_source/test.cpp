@@ -367,6 +367,40 @@ void test_again_ends()
     while (times < 100 && src.again(1'000, 3'000)) times++;   // never all from one: nothing read
     CHECK(times < 20);
 }
+
+// A supply that reads from two: each one's bytes are its own, and a content that does not match is read again without them.
+void test_two_in_one()
+{
+    struct Both : Shelf
+    {
+        std::string giving = "club";
+        bool        by_one = false;
+        void        alone(bool on) override { by_one = on; }
+        Done        stream(uint64_t offset, uint64_t length, const std::function<bool(const uint8_t*, size_t)>& sink) override
+        {
+            return Shelf::stream(offset, length, [&](const uint8_t* d, size_t n) {
+                giving = !by_one && offset < 5'000 ? "home" : "club";
+                offset += n;
+                return sink(d, n);
+            });
+        }
+    };
+    Both*       both = nullptr;
+    RelaySource src(SIZE, [&](const RelaySource::Failure*) -> std::expected<Supply, std::string> {
+        auto made = std::make_unique<Both>();
+        both = made.get();
+        return Supply{ "club", std::move(made), true, [both]() -> const std::string& { return both->giving; } };
+    });
+    CHECK(src.stream(0, SIZE, [](const uint8_t*, size_t) { return true; }));
+    const auto bytes_of = [&](const std::string& id) {
+        const auto it = std::ranges::find(src.given(), id, &RelaySource::Given::id);
+        return it == src.given().end() ? 0 : it->bytes;
+    };
+    CHECK(bytes_of("home") >= 5'000 && bytes_of("home") < 5'400 && bytes_of("home") + bytes_of("club") == SIZE);
+    CHECK(src.again(0, SIZE));   // from several: nobody is blamed
+    CHECK(src.stream(0, SIZE, [](const uint8_t*, size_t) { return true; }) && both->by_one);
+    CHECK(std::ranges::none_of(src.given(), &RelaySource::Given::wrong));
+}
 }   // namespace
 
 int main()
@@ -387,5 +421,6 @@ int main()
     test_partly_read_before();
     test_lost_while_alone();
     test_again_ends();
+    test_two_in_one();
     return CHECK_DONE("relay source: on from the byte reached, from one alone when it is not right, the wrong one left");
 }

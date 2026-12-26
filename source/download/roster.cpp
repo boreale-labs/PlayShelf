@@ -21,6 +21,11 @@ void Roster::failed(const std::string& server_id, const std::string& why, double
     else failures.push_back(f);
 }
 
+void Roster::forgive(const std::string& server_id)
+{
+    std::erase_if(failures, [&](const Failure& f) { return f.server_id == server_id; });
+}
+
 bool Roster::allows(const std::string& server_id, double now) const
 {
     const auto it = std::ranges::find(failures, server_id, &Failure::server_id);

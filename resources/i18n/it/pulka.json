@@ -619,7 +619,9 @@
             "served": "Ricevuto da: {}",
             "mirrors": "{0} ({1}, di cui {2} dai suoi mirror)",
             "without": "{} non risponde più: il resto arriva dai suoi mirror.",
-            "without_line": "Il resto arriva dai mirror di {}"
+            "without_line": "Il resto arriva dai mirror di {}",
+            "both": "{0} e {1} lo inviano insieme: arriva prima.",
+            "both_line": "Da {0} e {1} insieme"
         }
     },
     "titledb": {

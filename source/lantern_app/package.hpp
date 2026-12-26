@@ -46,6 +46,9 @@ struct PackageRequest
     // The server is away: the file is read from its mirrors by this permit, and nothing of it from the server, whose answer
     // ends the reading (SERVER_BACK). Null: from the server.
     Permit without = nullptr;
+    // A server that sends nothing for this long is given up; 0: the transport's own time.
+    std::chrono::milliseconds patience{0};
+    bool beside = false;   // read beside another server (install/two_sources), whose word on its pace is the one kept
 };
 
 struct PackageResult
@@ -71,10 +74,15 @@ bool sends_now(lantern_kit::Platform& platform, const lantern_kit::Server& serve
 // The same for a package read by ranges (range_source.hpp). The first link
 // goes over the platform's transport and sets its trust; `another`: one more
 // beside it, from any thread, one at a time. `in_turn`: PackageRequest's; `stop` ends its waits. A server that asks to come
-// back later is not waited for by the client: who reads sees to it.
+// back later is not waited for by the client: who reads sees to it. `patience`: PackageRequest's.
 struct RangeLink;
 std::unique_ptr<RangeLink> open_link(lantern_kit::Platform& platform, const lantern_kit::Server& server, const std::string& url,
-                                     bool another, std::string* why, bool in_turn = false, const std::atomic<bool>* stop = nullptr);
+                                     bool another, std::string* why, bool in_turn = false, const std::atomic<bool>* stop = nullptr,
+                                     std::chrono::milliseconds patience = {});
+// The first link of a server read beside another one, null with why not: only when it sends files now, nobody waiting in its
+// line, where this console takes no place.
+std::unique_ptr<RangeLink> open_link_beside(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
+                                            std::string* why, const std::atomic<bool>* stop);
 
 // The same for a file read by `request.without` while the server is away: no handshake, nor a place in its line.
 std::unique_ptr<RangeLink> open_away_link(lantern_kit::Platform& platform, const lantern_kit::Server& server, const std::string& url,
@@ -89,6 +97,7 @@ struct Waits
     std::function<bool()>                     stay = nullptr;
     std::function<void(bool)>                 held = nullptr;
     std::function<bool()>                     other = nullptr;
+    std::chrono::seconds                      longest{600};
 };
 
 // `request` read over `first` and, when it takes more, other links of the same
