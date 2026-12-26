@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <ctime>
 #include <format>
 #include <aurore.hpp>
 #include <aurore/cadran/util/text.hpp>
@@ -26,10 +27,12 @@
 #include "action/titledb_flow.hpp"
 #include "activity/server_activity.hpp"
 #include "install/console_core.hpp"
+#include "download/recovery.hpp"
 #include "lantern_app/catalog_map.hpp"
 #include "lantern_app/fetch.hpp"
 #include "lantern_app/kept_catalogue.hpp"
 #include "lantern_app/sd_fs.hpp"
+#include "lantern_app/without_server.hpp"
 #include "lantern_kit/platform.hpp"
 #include "lantern_kit/servers.hpp"
 #include "lantern_kit/system.hpp"
@@ -110,7 +113,7 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
                 l->titles.size(), f.on_lan);
     if (f.status == lantern_kit::Status::Ok) {
         klog::info("library", "server read: {} item(s), {} game(s), {}", f.catalog.items.size(), l->titles.size(),
-                   l->kept ? "as kept, it is in maintenance" : f.on_lan ? "on this network" : "remote");
+                   l->away ? "as kept, it does not answer" : l->kept ? "as kept, it is in maintenance" : f.on_lan ? "on this network" : "remote");
         // The server's own sheets, for the games Nlib API has no facts for.
         for (const lantern_app::ServerTitle& t : f.titles) nlib_flow::offer(t.base, t.facts);
         nlib_flow::offered();
@@ -118,8 +121,9 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
         s_joined = {};
         s_declined.erase(server.id);
         s_failed.erase(server.id);
+        if (l->away) s_failed[server.id] = { l->away_why, std::chrono::steady_clock::now() };
         download_flow::sources_changed();   // it may have what a download waits for
-        done(l, "");
+        done(l, l->away_why);
         return;
     }
     if (f.status == lantern_kit::Status::NotPaired || f.status == lantern_kit::Status::Closed) {
@@ -313,6 +317,20 @@ std::shared_ptr<const Loaded> loaded(const std::string& server_id)
     return it == s_loaded.end() ? nullptr : it->second;
 }
 
+std::shared_ptr<const lantern::KeptPermit> without_server(const lantern_kit::Server& server)
+{
+    if (!config::get().without_server) return nullptr;
+    auto permit = lantern_app::known_permit(server.id);
+    return permit && std::string_view(permit->uid) == server.uid && lantern_app::opens_some(permit, std::time(nullptr)) ? permit : nullptr;
+}
+
+bool without_server(const download::Job& job)
+{
+    const auto                 servers = lantern_kit::load_servers();
+    const lantern_kit::Server* server = lantern_kit::find_server(servers, job.server_id);
+    return server && lantern_app::opens(without_server(*server), job.sha256, std::time(nullptr));
+}
+
 bool stale(const lantern_kit::Server& server)
 {
     const auto l = loaded(server.id);
@@ -388,7 +406,8 @@ void read(const lantern_kit::Server& server, const Done& all)
         lantern_kit::Platform platform;
         auto                  l = std::make_shared<Loaded>();
         l->server = server;
-        l->fetch = lantern_app::fetch(server, platform.env(), platform.store());
+        l->fetch = lantern_app::fetch(server, platform.env(), platform.store(), lantern_app::kept_permit(server.id, server.uid));
+        if (l->fetch.took_back) lantern_app::drop_permit(server.id);
         if (l->fetch.status == lantern_kit::Status::Ok) {
             (void)lantern_app::keep_catalogue(server.id, l->fetch);
             // Those of the servers gone since.
@@ -403,6 +422,15 @@ void read(const lantern_kit::Server& server, const Done& all)
             }
         } else if (l->fetch.status == lantern_kit::Status::NotPaired || l->fetch.status == lantern_kit::Status::Closed)
             lantern_app::drop_catalogue(server.id);   // signed out of it: what it showed is not kept
+        else if (download::no_answer(download::cause_of(l->fetch.why)) && without_server(server)) {
+            // Away: as last read too, and its mirrors may give it.
+            if (auto kept = lantern_app::kept_catalogue(server.id, server.uid)) {
+                l->away_why = l->fetch.why;
+                l->fetch = std::move(*kept);
+                l->kept = l->away = true;
+                lantern_app::note_away(server.uid, true);
+            }
+        }
         if (l->fetch.status == lantern_kit::Status::Ok) {
             l->titles = library::group_titles(l->fetch.catalog);
             klog::debug("library", "{} item(s) grouped in {} title(s)", l->fetch.catalog.items.size(),
@@ -519,7 +547,8 @@ std::pair<const Loaded*, size_t> origin_of(const Loaded& l, size_t i)
 // then the fastest its downloads ran (an unknown one as a slow one).
 double rank_of(const Loaded& l)
 {
-    if (maintenance_flow::closed(l.server)) return -1;   // any other: it could not start now
+    if (maintenance_flow::closed(l.server)) return -2;   // any other: it could not start now
+    if (l.away) return -1;                               // one that answers, before the mirrors of one that does not
     const auto it = s_speed.find(l.server.id);
     return (l.fetch.on_lan ? 1e12 : 0) + (it == s_speed.end() ? 0 : it->second);
 }
@@ -689,7 +718,7 @@ std::vector<const Loaded*> helpers_of(const download::Job& job)
     if (!its) return out;
     for (const lantern_kit::Server& s : servers) {
         const auto l = s.id == job.server_id ? nullptr : loaded(s.id);
-        if (l && !l->kept && !maintenance_flow::closed(s) && lantern_kit::may_help(*its, s)) out.push_back(l.get());
+        if (l && (!l->kept || (l->away && without_server(s))) && !maintenance_flow::closed(s) && lantern_kit::may_help(*its, s)) out.push_back(l.get());
     }
     std::ranges::stable_sort(out, std::greater{}, [](const Loaded* l) { return rank_of(*l); });
     return out;
@@ -705,6 +734,7 @@ std::vector<download::Place> places(const download::Job& job)
         const auto  it = std::ranges::find_if(items, [&job](const library::Item& i) {
             return i.size == job.size && i.sha256 == job.sha256 && i.placed() == job.place && !i.url.empty();
         });
+        if (it != items.end() && l->away && !lantern_app::opens(without_server(l->server), job.sha256, std::time(nullptr))) continue;
         if (it != items.end()) out.push_back({ l->server.id, l->server.name, it->url, it->chunks });
     }
     klog::verbose("library", "places: job {}: the same file on {} other server(s)", job.id, out.size());
@@ -717,7 +747,7 @@ std::optional<OtherPackage> other_package(const download::Job& job, const std::f
     auto from = helpers_of(job);
     if (const auto own = loaded(job.server_id); own && !own->kept && !maintenance_flow::closed(own->server)) from.push_back(own.get());
     for (const Loaded* l : from) {
-        if (avoided(l->server.id)) continue;
+        if (avoided(l->server.id) || l->away) continue;
         for (const library::Item& i : l->fetch.catalog.items) {
             if (i.title_id != job.title_id || !i.has_version || i.version != *job.version || i.placed() != job.place) continue;
             if (i.sha256.empty() || !i.size || i.url.empty() || i.sha256 == job.sha256 || std::ranges::contains(job.packages, i.sha256)) continue;

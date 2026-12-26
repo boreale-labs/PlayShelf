@@ -28,6 +28,7 @@ enum class Cause : uint8_t
 {
     Maintenance,   // the server in one: not a failure, the job waits for its end
     Queued,        // too many downloads at once there: not a failure, the console waits for its turn (lantern_app::IN_LINE)
+    Away,          // its server does not answer and none of its mirrors gives the file (lantern_app::NOBODY)
     Network,       // the connection cut, timed out, the host not found
     Server,        // HTTP 5xx, 429: the server busy or broken for now
     Auth,          // HTTP 401, 403: the credentials refused
@@ -43,6 +44,8 @@ enum class Cause : uint8_t
 // The cause of a failed job: its error, and whether it stopped on an
 // unsigned content.
 Cause cause_of(const std::string& why, bool unsigned_content = false);
+// The server could not be had: the network, itself, or both it and its mirrors. It may answer again by itself.
+constexpr bool no_answer(Cause c) { return c == Cause::Away || c == Cause::Network || c == Cause::Server; }
 const char* cause_name(Cause c);   // "network", "server", …: the strings' keys
 
 // The error of a job whose server is no longer in servers.json.

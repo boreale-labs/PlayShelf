@@ -36,6 +36,9 @@ void test_causes()
     CHECK(std::string(cause_name(Cause::Maintenance)) == "maintenance");
     // A full server that has this console wait.
     CHECK(cause_of("queued: this console waits for its turn") == Cause::Queued && std::string(cause_name(Cause::Queued)) == "queued");
+    // Its server does not answer and no mirror gives it: tried again as when the network is cut.
+    CHECK(cause_of("away: nobody has it; HTTP 404") == Cause::Away && std::string(cause_name(Cause::Away)) == "away");
+    CHECK(no_answer(Cause::Away) && no_answer(Cause::Network) && no_answer(Cause::Server) && !no_answer(Cause::Maintenance) && !no_answer(Cause::Queued) && !no_answer(Cause::Auth));
     // What the install says.
     CHECK(cause_of("not enough free space") == Cause::NoSpace);
     CHECK(cause_of("0123.nca: the content's SHA-256 differs from the content meta's") == Cause::Corrupt);
@@ -52,7 +55,7 @@ void test_retries()
     // A cut, a busy server: 10 s, 30 s, 2 min, then the user's call.
     CHECK(retry_delay(Cause::Network, 0) == 10 && retry_delay(Cause::Network, 1) == 30 && retry_delay(Cause::Network, 2) == 120);
     CHECK(!retry_delay(Cause::Network, RETRIES));
-    CHECK(retry_delay(Cause::Server, 0) == 10);
+    CHECK(retry_delay(Cause::Server, 0) == 10 && retry_delay(Cause::Away, 0) == 10 && !retry_delay(Cause::Away, RETRIES));
     // What needs the user.
     for (Cause c : { Cause::Corrupt, Cause::Auth, Cause::Gone, Cause::Certificate, Cause::NoSpace, Cause::Unsigned, Cause::ServerGone, Cause::Other, Cause::Maintenance, Cause::Queued })
         CHECK(!retry_delay(c, 0));

@@ -167,6 +167,7 @@ std::string_view reason_of(const download::Job& job)
     case Cause::NoSpace:     return "space";
     case Cause::Gone:
     case Cause::ServerGone:  return "gone";
+    case Cause::Away:
     case Cause::Network:
     case Cause::Server:
     case Cause::Auth:

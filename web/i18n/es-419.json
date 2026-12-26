@@ -301,6 +301,15 @@
         "wrong": "Dos, el primero envía bytes erróneos"
       }
     },
+    "away": {
+      "label": "El servidor deja de responder",
+      "options": {
+        "": "Nunca",
+        "now": "Una vez leído el catálogo",
+        "brief": "Durante cuarenta y cinco segundos",
+        "start": "Desde el inicio"
+      }
+    },
     "messages": {
       "label": "Mensajes del servidor de demostración",
       "options": {

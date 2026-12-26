@@ -579,7 +579,8 @@
             "corrupt": "beschadigd pakket",
             "server_gone": "server verwijderd",
             "queued": "te veel downloads tegelijk",
-            "maintenance": "server in onderhoud"
+            "maintenance": "server in onderhoud",
+            "away": "niet beschikbaar zonder zijn server"
         },
         "help": {
             "network": "De verbinding met de server is verbroken. Pulka probeert het zelf drie keer opnieuw, vanaf waar het stopte.",
@@ -591,7 +592,8 @@
             "corrupt": "Een inhoud van het pakket is niet wat hij moet zijn: het bestand op de server is misschien beschadigd.",
             "server_gone": "De bibliotheekserver van deze download is uit Pulka verwijderd: verwijder de download of voeg de server opnieuw toe.",
             "queued": "De server heeft te veel downloads tegelijk. Deze begint vanzelf als hij aan de beurt is, waar hij gebleven was.",
-            "maintenance": "De server is in onderhoud. De download gaat daarna vanzelf verder waar hij stopte."
+            "maintenance": "De server is in onderhoud. De download gaat daarna vanzelf verder waar hij stopte.",
+            "away": "De server antwoordt niet en geen van zijn mirrors geeft dit bestand. Pulka probeert het zelf drie keer opnieuw, vanaf waar het stopte."
         },
         "saves_before_update": "Savegames kopiëren vóór een update",
         "sd_launcher": "Ik heb een launcher voor NUP-pakketten",
@@ -615,7 +617,9 @@
             "refused": "{0} geeft dit bestand niet meer: de rest komt van {1}.",
             "wrong": "Wat {0} stuurde, klopt niet met de game: het komt nu van {1}.",
             "served": "Ontvangen van: {}",
-            "mirrors": "{0} ({1}, waarvan {2} via zijn mirrors)"
+            "mirrors": "{0} ({1}, waarvan {2} via zijn mirrors)",
+            "without": "{} antwoordt niet meer: de rest komt van zijn mirrors.",
+            "without_line": "De rest komt van de mirrors van {}"
         }
     },
     "titledb": {
@@ -1334,6 +1338,10 @@
         "bivouac": {
             "what": "De homebrewindex van het project Boréale. Hij opent elk bestand, zegt wat erin staat en wat je vóór het installeren moet weten, en geeft een cijfer van één tot vijf.",
             "limits": "Bestanden worden gelezen, niet op een console geprobeerd, en komen van hun makers. Bivouac kan uit, maar niet weg."
+        },
+        "without_server": {
+            "what": "Een mirror is een kopie van de bestanden van je server die ergens anders staat. Als de server niet meer antwoordt, toont Pulka zijn games zoals laatst gezien, haalt ze bij zijn mirrors en gaat terug naar de server zodra die antwoordt.",
+            "limits": "Alleen met een server die het toestaat, en tot de datum die hij gaf. Een server in onderhoud wordt niet omzeild. Alles wat binnenkomt, wordt gecontroleerd."
         }
     },
     "camp": {
@@ -1542,5 +1550,16 @@
         "page_release": "Open de pagina van de versie",
         "page_docs": "De handleiding lezen",
         "code": "Broncode"
+    },
+    "without": {
+        "title": "Als een server niet antwoordt",
+        "toggle": "Doorgaan met zijn mirrors",
+        "until": "Tot {0} · mirrors: {1}",
+        "not_offered": "Niet aangeboden",
+        "over": "Verlopen",
+        "offered": "{0} laat deze console tot {1} zonder hem doorgaan.\n\nElke keer dat hij antwoordt, schuift die datum vanzelf op.",
+        "not_offered_info": "{0} biedt het niet aan, of deze console heeft zijn catalogus de laatste tijd niet gelezen.\n\nZijn beheerder zet het aan en geeft hem mirrors.",
+        "short": "Antwoordt niet, via zijn mirrors",
+        "shown": "Deze server antwoordt niet. Dit zijn zijn games zoals laatst gezien: zijn mirrors geven ze tot {}."
     }
 }

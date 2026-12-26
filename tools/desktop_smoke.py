@@ -103,6 +103,10 @@ PULKA_SIM_CUT), in the Horizon look: the second one's games shown meanwhile, the
 The "mirrors" scenario has a server whose first mirror sends other bytes than the file's (PULKA_SIM_MIRRORS=wrong), in the Horizon
 look: a package installed all the same, from the second mirror, each chunk checked, and its menu that says who gave it.
 
+The "without_server" scenario has a server that no longer answers once its catalogue was read, and whose mirrors take this
+console's permit (PULKA_SIM_MIRRORS=on, PULKA_SIM_AWAY=now), in the Horizon look: a package installed from them all the same, its
+games shown as last read once the Catalogue is read again, what is said of it, and the setting in Connections.
+
 The "sources" scenario is on the homebrew of the Catalogue, in the Horizon look: a second source added by its address, asked first and
 said not to be checked; one homebrew installed from each, their files those the source announced, asked first when it writes where
 the console starts from, and once, by holding, when it may block the console; one removed.
@@ -182,11 +186,12 @@ WAITING_LINE = SCENARIO == "waiting_line"
 TWO_SERVERS = SCENARIO == "two_servers"
 SERVER_LOST = SCENARIO == "server_lost"
 MIRRORS = SCENARIO == "mirrors"
+WITHOUT_SERVER = SCENARIO == "without_server"
 SOURCES = SCENARIO == "sources"
 CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "mirrors", "sources", "camp", "horizon", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "mirrors", "without_server", "sources", "camp", "horizon", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -237,7 +242,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or MIRRORS or SENT_GAMES or WISHES or SOURCES or CAMP:
+if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or MIRRORS or WITHOUT_SERVER or SENT_GAMES or WISHES or SOURCES or CAMP:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -403,6 +408,10 @@ if SERVER_LOST:
 
 if MIRRORS:
     env.setdefault("PULKA_SIM_MIRRORS", "wrong")
+
+if WITHOUT_SERVER:
+    env.setdefault("PULKA_SIM_MIRRORS", "on")
+    env.setdefault("PULKA_SIM_AWAY", "now")
 
 if CONSOLE:
     env.setdefault("PULKA_SIM_PEER", "switch2")
@@ -799,6 +808,7 @@ JOURNAL_BUDGET = {
     "two_servers": (420, 30000, None, None),
     "server_lost": (420, 30000, None, None),
     "mirrors": (300, 22000, None, None),
+    "without_server": (420, 30000, None, None),
     "sources": (420, 30000, None, None),
     "camp": (420, 30000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
@@ -1201,6 +1211,56 @@ if MIRRORS:
     time.sleep(0.8)
     shot("03_by_the_mirrors")    # its menu says how much
     key("Escape", 2)
+    finish()
+
+if WITHOUT_SERVER:
+    time.sleep(2)
+    key("r", 2)                  # the Catalogue
+    if not logged("permit: ", 20):
+        fail("no permit came with the catalogue")
+    time.sleep(6)                # the server answers nothing any more
+    key("x")                     # the first game: what it lacks
+    key("r")                     # the downloads
+    queue_file = os.path.join(run_dir, "pulka_data", "queue.json")
+    job = {}
+    for _ in range(80):
+        jobs = (read_json(queue_file) if os.path.exists(queue_file) else {}).get("jobs", [])
+        job = max(jobs, key=lambda j: j["size"], default={})
+        if jobs and all(j["state"] in ("done", "failed") for j in jobs):
+            break
+        time.sleep(0.5)
+    served = job.get("served", [])
+    if job.get("state") != "done" or len(served) != 1 or served[0].get("mirrors", 0) < job["size"]:   # the headers read twice count in its bytes alone
+        fail(f"{job.get('name')} is {job.get('state')!r}, given by {served}")
+    time.sleep(1)
+    shot("01_installed_without")
+    key("l")                     # the Catalogue, read again
+    time.sleep(1)
+    key("Up", 6)
+    key("Right", 9)              # past its pills: the last one, what else there is
+    key("Return")
+    time.sleep(0.6)
+    go_to("Read again")
+    key("Return")
+    if not logged("a server does not answer: its games as last read", 20):
+        fail("the games of the server that is away are not shown")
+    time.sleep(1.5)
+    shot("02_catalogue_as_last_read")
+    key("Right")                 # into the pills: "All"
+    key("Left")                  # beside the server's pill: what is said of it
+    key("Return")
+    time.sleep(1)
+    if focused() != "Try again":
+        fail(f"the sheet of a server that is away opens on {focused()!r}")
+    shot("03_sheet")
+    key("Escape")
+    key("Escape")                # B: Home
+    key("p")                     # the rest, in a sheet
+    key("Down", 2)               # Connections, on its own screen
+    key("Return")
+    time.sleep(1)
+    open_screen("When a server doesn't answer")
+    shot("04_setting")
     finish()
 
 if SERVER_LOST:

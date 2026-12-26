@@ -301,6 +301,15 @@
         "wrong": "Twee, de eerste stuurt verkeerde bytes"
       }
     },
+    "away": {
+      "label": "De server antwoordt niet meer",
+      "options": {
+        "": "Nooit",
+        "now": "Zodra de catalogus gelezen is",
+        "brief": "Vijfenveertig seconden lang",
+        "start": "Vanaf het begin"
+      }
+    },
     "messages": {
       "label": "Berichten van de demoserver",
       "options": {

@@ -579,7 +579,8 @@
             "corrupt": "paquete dañado",
             "server_gone": "servidor eliminado",
             "queued": "demasiadas descargas a la vez",
-            "maintenance": "servidor en mantenimiento"
+            "maintenance": "servidor en mantenimiento",
+            "away": "no disponible sin su servidor"
         },
         "help": {
             "network": "Se perdió la conexión con el servidor. Pulka lo vuelve a intentar por sí solo tres veces, desde donde se detuvo.",
@@ -591,7 +592,8 @@
             "corrupt": "Un contenido del paquete no es lo que debería: puede que el archivo del servidor esté dañado.",
             "server_gone": "El servidor de biblioteca de esta descarga se eliminó de Pulka: quita la descarga o vuelve a añadir el servidor.",
             "queued": "El servidor tiene demasiadas descargas a la vez. Esta empieza sola cuando llega su turno, desde donde se paró.",
-            "maintenance": "El servidor está en mantenimiento. La descarga continuará sola después, desde donde se detuvo."
+            "maintenance": "El servidor está en mantenimiento. La descarga continuará sola después, desde donde se detuvo.",
+            "away": "El servidor no responde y ninguno de sus espejos da este archivo. Pulka lo vuelve a intentar por sí solo tres veces, desde donde se detuvo."
         },
         "saves_before_update": "Copiar las partidas antes de una actualización",
         "sd_launcher": "Tengo un launcher para los paquetes NUP",
@@ -615,7 +617,9 @@
             "refused": "{0} ya no entrega este archivo: el resto viene de {1}.",
             "wrong": "Lo que envió {0} no coincide con el juego: ahora viene de {1}.",
             "served": "Recibido de: {}",
-            "mirrors": "{0} ({1}, de ellos {2} por sus servidores espejo)"
+            "mirrors": "{0} ({1}, de ellos {2} por sus servidores espejo)",
+            "without": "{} ya no responde: el resto viene de sus servidores espejo.",
+            "without_line": "El resto viene de los espejos de {}"
         }
     },
     "titledb": {
@@ -1334,6 +1338,10 @@
         "bivouac": {
             "what": "El índice de homebrew del proyecto Boréale. Abre cada archivo, dice qué ha encontrado y qué conviene saber antes de instalarlo, y le pone una nota sobre cinco.",
             "limits": "Los archivos se leen, no se prueban en una consola, y vienen de sus autores. Bivouac se puede desactivar, no eliminar."
+        },
+        "without_server": {
+            "what": "Un servidor espejo es una copia de los archivos de tu servidor guardada en otro sitio. Cuando el servidor deja de responder, Pulka muestra sus juegos tal como estaban, los toma de los espejos y vuelve al servidor en cuanto responde.",
+            "limits": "Solo con un servidor que lo permita y hasta la fecha que haya dado. Un servidor en mantenimiento no se elude. Todo lo que llega se comprueba."
         }
     },
     "camp": {
@@ -1542,5 +1550,16 @@
         "page_release": "Abrir la página de la versión",
         "page_docs": "Leer su manual",
         "code": "Código fuente"
+    },
+    "without": {
+        "title": "Cuando un servidor no responde",
+        "toggle": "Seguir con sus servidores espejo",
+        "until": "Hasta el {0} · espejos: {1}",
+        "not_offered": "No lo ofrece",
+        "over": "Fecha superada",
+        "offered": "{0} permite que esta consola siga sin él hasta el {1}.\n\nCada vez que responde, esa fecha se aplaza por sí sola.",
+        "not_offered_info": "{0} no lo ofrece, o esta consola no ha leído su catálogo últimamente.\n\nSu administrador lo activa y le añade servidores espejo.",
+        "short": "No responde, desde sus espejos",
+        "shown": "Este servidor no responde. Estos son sus juegos tal como estaban: sus servidores espejo los dan hasta el {}."
     }
 }

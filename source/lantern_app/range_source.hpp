@@ -131,7 +131,7 @@ struct RangeStats
     int      retries = 0;           // requests made again
     uint64_t requests = 0;          // in all
     uint64_t largest = 0;           // the most bytes asked at once
-    uint64_t from_mirrors = 0;      // of the checked bytes, those the server's mirrors gave
+    uint64_t from_mirrors = 0;      // of the checked bytes, those the server's mirrors gave, whether it answered or not
     uint64_t checked = 0;           // the server's, hashed here chunk by chunk ...
     double   check_seconds = 0;     // ... and the time it took, all connections together
     // `next` read after this, from another server maybe.
@@ -171,6 +171,11 @@ class RangeSource : public install::Source
         // The file's chunks and its server's mirrors, found (Client::find_sources); without an index of chunks all of
         // the same size, or null: read as it comes, from the server alone.
         std::unique_ptr<lantern::FileSources> file = nullptr;
+        // Instead of `file`, while the server is away: the file by its mirrors, whose chunks are known. The first read after
+        // the server answered fails with SERVER_BACK.
+        std::unique_ptr<AwayFile> away = nullptr;
+        // Told of each request the server turned down, for what its answer ends; on any thread.
+        std::function<void(const lantern::Error&)> refused = nullptr;
     };
 
     RangeSource(std::unique_ptr<RangeLink> first, PackageRequest request, Options options);
@@ -212,6 +217,8 @@ class RangeSource : public install::Source
     install::Done ask(uint64_t piece, uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& told,
                       const std::atomic<bool>* stop);
     install::Done bring(uint64_t piece, uint64_t chunk, const std::atomic<bool>* stop);
+    bool          by_mirrors() const;
+    const lantern::ChunkIndex* index() const;
     bool          right(uint64_t offset, std::span<const uint8_t> chunk);
 
     const PackageRequest request;
@@ -223,6 +230,7 @@ class RangeSource : public install::Source
     std::vector<std::unique_ptr<RangeLink>> links;   // those opened
     std::vector<RangeLink*>                 idle;
     std::set<uint64_t>                      waiting;   // the offsets that want a link: the lowest first
+    std::atomic<bool>                       back{false};   // the server answers again (Options::away)
     int                                     busy = 0;      // links in use or being opened
     int                                     holds = 0;     // the pieces waiting for the end of a maintenance
     std::mutex                              telling;       // Options::held in the order it happened; taken before `lock`

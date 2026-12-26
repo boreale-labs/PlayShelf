@@ -301,6 +301,15 @@
         "wrong": "Dois, o primeiro envia bytes errados"
       }
     },
+    "away": {
+      "label": "O servidor para de responder",
+      "options": {
+        "": "Nunca",
+        "now": "Depois de ler o catálogo",
+        "brief": "Por quarenta e cinco segundos",
+        "start": "Desde o início"
+      }
+    },
     "messages": {
       "label": "Mensagens do servidor de demonstração",
       "options": {

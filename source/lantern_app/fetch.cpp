@@ -64,7 +64,34 @@ std::optional<uint64_t> ranks_from(const lantern::Client& client)
 }
 }   // namespace
 
-Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialStore& store)
+namespace
+{
+// The permit for when the server is away, the one `kept` while it is of the day. Asked with the catalogue, so that both
+// are written together. An answer that takes it back erases it; no answer, or one that is not understood, does not.
+void read_permit(Fetched& f, lantern::Client& client, const std::shared_ptr<const lantern::KeptPermit>& kept)
+{
+    if (client.offers(lantern::Family::offline) == 0 || !client.device_key()) {
+        klog::debug("lantern", "permit: {}", client.device_key() ? "the server gives none" : "none for a token that has no key of this console");
+        return;
+    }
+    auto got = client.permit(kept.get());
+    if (!got) {
+        f.took_back = lantern::offline_erases(got.error());
+        if (!f.took_back) f.permit = kept;
+        klog::warn("lantern", "permit: not had: {}{}", describe(got.error()), f.took_back ? ", the one kept is erased" : kept ? ", the one kept stays" : "");
+        return;
+    }
+    if (!*got) {
+        klog::info("lantern", "permit: the server gives none any more");
+        return;
+    }
+    f.permit = std::make_shared<const lantern::KeptPermit>(std::move(**got));
+    klog::info("lantern", "permit: {} file(s), {} mirror(s), {} h left", f.permit->files.size(), f.permit->mirrors.size(),
+               (f.permit->claims.exp - client.server_time()) / 3600);
+}
+}   // namespace
+
+Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialStore& store, const std::shared_ptr<const lantern::KeptPermit>& kept)
 {
     Fetched f;
     const auto t0 = std::chrono::steady_clock::now();
@@ -78,6 +105,8 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
     f.name     = c.name;
     f.uid      = c.uid;
     if (c.status != Status::Ok) {
+        // Suspended: the kit says it in words alone (lantern_kit/session, sign_in)
+        f.took_back = c.why.starts_with("the server suspended");
         klog::debug("lantern", "fetch: stopped, not connected");
         return f;
     }
@@ -104,6 +133,7 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
         if (!apps) {
             f.why = describe(apps.error());
             if (session_closed(apps.error())) f.status = Status::Closed;
+            f.took_back = lantern::offline_erases(apps.error());
             f.closed = lantern_kit::maintenance::in_maintenance(apps.error());
             if (f.closed) {
                 klog::info("lantern", "fetch: the server is in maintenance, its apps are read once it is over");
@@ -162,6 +192,7 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
         }
         klog::debug("lantern", "fetch: sheets asked for {} games", ids.size());
     }
+    read_permit(f, client, kept);
     f.messages_again = may_gain_messages(server, client);
     klog::debug("lantern", "fetch: messages, to sign in again for: {}", f.messages_again);
     f.status = Status::Ok;

@@ -43,6 +43,9 @@ struct PackageRequest
     std::optional<library::ChunkList> chunks = std::nullopt;
     // What is known of them, kept from one server to the next that has the file. Null: this server's alone.
     SharedIndex* index = nullptr;
+    // The server is away: the file is read from its mirrors by this permit, and nothing of it from the server, whose answer
+    // ends the reading (SERVER_BACK). Null: from the server.
+    Permit without = nullptr;
 };
 
 struct PackageResult
@@ -73,6 +76,12 @@ struct RangeLink;
 std::unique_ptr<RangeLink> open_link(lantern_kit::Platform& platform, const lantern_kit::Server& server, const std::string& url,
                                      bool another, std::string* why, bool in_turn = false, const std::atomic<bool>* stop = nullptr);
 
+// The same for a file read by `request.without` while the server is away: no handshake, nor a place in its line.
+std::unique_ptr<RangeLink> open_away_link(lantern_kit::Platform& platform, const lantern_kit::Server& server, const std::string& url,
+                                          bool another, std::string* why, const std::atomic<bool>* stop = nullptr);
+// The server took this console's permit back, or said so of its access: what is kept of it goes (SPEC.md L-27.6-2).
+void permit_ends(const lantern_kit::Server& server, const lantern::Error& error);
+
 // What is told of the waits, and asked, on any thread (RangeSource::Options).
 struct Waits
 {
@@ -89,6 +98,11 @@ class RangeSource;
 std::unique_ptr<RangeSource> open_ranges(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                                          std::unique_ptr<RangeLink> first, int connections, uint64_t piece, const std::atomic<bool>* stop,
                                          Waits waits = {}, std::unique_ptr<lantern::FileSources> file = nullptr);
+// The same read by `request.without`, from `file` (find_away), which has a list of its chunks.
+std::unique_ptr<RangeSource> open_away_ranges(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
+                                              std::unique_ptr<RangeLink> first, int connections, uint64_t piece, const std::atomic<bool>* stop,
+                                              std::unique_ptr<AwayFile> file);
+SharedIndex::FoundAway find_away(lantern::Client& client, const lantern_kit::Server& server, const PackageRequest& request);
 // The chunks of `request` on `server`, asked over `client` (PackageRequest::index, else for this server alone).
 SharedIndex::Found find_chunks(lantern::Client& client, const lantern_kit::Server& server, const PackageRequest& request);
 

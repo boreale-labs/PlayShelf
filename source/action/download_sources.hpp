@@ -8,6 +8,10 @@
 // (lantern_app/file_chunks). A server's mirrors are not places: they give its files, by its grant, and the Lantern client
 // sees to them inside the reading of that server (lantern_app/range_source).
 //
+// A server that does not answer, and is not in maintenance, is not left at once: its own mirrors give the file by the
+// permit it signed in advance (lantern_app/without_server), the setting allowing it; then the others have their turn. It
+// is still that server's reading, taken up as ever at the same byte once it answers.
+//
 // What comes later plugs in here: a console nearby is one more Place, tried in its turn; several at once is a source of
 // its own over the same supplies.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -61,7 +65,18 @@ struct Options
     uint64_t                    piece = lantern_app::RangeSource::PIECE;
     lantern_app::Waits          waits;     // `stay` asked only when nobody else has the file
     std::function<void(const Move&)> moved;
+    bool                        without = false;   // a server away: from its mirrors (config, without_server)
+    // Told as the reading goes on without the server of that id (true), and as it is from the server again; on the thread that reads.
+    std::function<void(const std::string& server_id, bool)> away = nullptr;
 };
+
+// The permit to read `sha256` by while `server` is away; null when it cannot be, or `wanted` is false. May read the SD card.
+lantern_app::Permit permit_for(const lantern_kit::Server& server, const std::string& sha256, bool wanted);
+// Whether a failure for `why` may be a server that is away: the Lantern client then asks it once more before it asks a mirror.
+bool may_be_away(const std::string& why);
+// Whether `server`, in whose line this console waits, does not answer any more: a refusal and a maintenance are answers. What
+// is read next then need not wait for its silence. `url`: a file of its own, for its address. Off the UI thread.
+bool gone(const lantern_kit::Server& server, const std::string& url);
 
 // Which server comes next, for one run of a job; every place that fetches for it asks the same one.
 class Chooser
@@ -102,10 +117,18 @@ class Supplies
     // Whether to leave a server's line for `place`: only when it sends the file now.
     bool                             sends_now(const download::Place& place) const;
     std::expected<install::Supply, std::string> open(const download::Place& place);
+    // From the server itself; and from its mirrors, `answers` said when it turns out to answer.
+    std::expected<install::Supply, std::string> open_there(const lantern_kit::Server& server, const download::Place& place);
+    std::expected<install::Supply, std::string> open_away(const lantern_kit::Server& server, const download::Place& place, const lantern_app::Permit& permit);
+    lantern_app::PackageRequest      request_for(const download::Place& place);
+    // After a failure of the source read: the same server's other way, when there is one. Else `failed` says why not.
+    std::optional<install::Supply>   same_server(install::RelaySource::Failure& failed);
+    void                             now_away(const std::string& server_id, bool away);
 
     const Options                   options;
     Chooser                         chooser;
     lantern_app::SharedIndex        index;     // the file's, whoever it is read from
+    std::string                     without;   // the server read without it now, "" for none; the thread that reads
     mutable std::mutex              lock;
     std::vector<std::pair<std::string, lantern_app::RangeStats>> before;   // of the servers left, by their id
     std::vector<std::pair<std::string, const lantern_app::RangeSource*>> reading;   // two while their bytes are compared
@@ -119,6 +142,9 @@ struct Fetched
     bool        ok = false, stopped = false;
     std::string why = {};
 };
+// One server's part of it: from the server, and by `permit` (null: none) from its mirrors for as long as it does not answer.
+Fetched fetch_or_without(const lantern_kit::Server& server, const lantern_app::Permit& permit, const std::function<Fetched(const lantern_app::Permit&)>& fetch,
+                         const std::function<void(const std::string& server_id, bool)>& away = nullptr);
 Fetched fetch_from_any(Chooser& chooser, const std::function<Fetched(const download::Place&)>& fetch, const std::function<void()>& drop,
                        bool begun, const std::function<void(const Move&)>& moved);
 

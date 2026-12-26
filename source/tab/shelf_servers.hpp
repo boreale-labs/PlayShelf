@@ -30,7 +30,8 @@ class ShelfServers
         std::string text;
         bool        silent = false;   // it did not answer: something the player can look at
         bool        maintenance = false;   // nor failed: it comes back by itself, `text` says until when
-        std::string line() const;     // `text`, as what failed when it did
+        std::string kept = "";        // nor missed: its games are shown as last read, and this says how they are had
+        std::string line() const;     // `kept`, or `text` as what failed when it did
     };
 
     // `changed`: a catalogue came or could not, or another choice was made: refresh() and show it.
@@ -58,6 +59,8 @@ class ShelfServers
     const Unread*              unread(const std::string& id) const;
     // Of those shown, the ones in maintenance: their games are as last read, when they were.
     std::vector<lantern_kit::Server> closed() const;
+    // Those of what is shown that do not answer, their games as last read and had without them (lantern_app/without_server).
+    std::vector<lantern_kit::Server> away() const;
     // Of those shown, the first that could not be read, one that failed before one in maintenance: nullptr when none.
     const Unread*              first_unread() const;
     // Those that could not be read, a line each, with its name when every one is shown.

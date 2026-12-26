@@ -63,6 +63,8 @@ struct Hooks
     std::function<void(const std::vector<download::Served>&)> served;
     // The job goes on from another server.
     std::function<void(const download_sources::Move&)> moved;
+    // The server of that id does not answer and its mirrors give the rest (true), or it answers again (false).
+    std::function<void(const std::string& server_id, bool)> away;
 };
 
 // Whether a fetch into a file that held `before` bytes failed for what this server gave.

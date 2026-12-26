@@ -301,6 +301,15 @@
         "wrong": "Zwei, der erste sendet falsche Bytes"
       }
     },
+    "away": {
+      "label": "Der Server antwortet nicht mehr",
+      "options": {
+        "": "Nie",
+        "now": "Sobald der Katalog gelesen ist",
+        "brief": "45 Sekunden lang",
+        "start": "Von Anfang an"
+      }
+    },
     "messages": {
       "label": "Nachrichten des Demo-Servers",
       "options": {

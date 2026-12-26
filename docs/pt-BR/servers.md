@@ -32,6 +32,8 @@ O nome, a imagem, a descrição e a nota de um jogo vêm do primeiro servidor qu
 
 **Quando um servidor tem espelhos**, cópias dos seus arquivos em outras máquinas que ele indica com cada arquivo (SPEC § 19.7), o Pulka lê primeiro deles, o que o servidor recomenda antes dos outros, passa para outro quando um fica lento e volta ao servidor para o que nenhum fornece. Um espelho nunca vê o seu acesso ao servidor. Quando o servidor dá a impressão digital de cada pedaço de um arquivo (SPEC § 22.1), o Pulka verifica cada pedaço antes de instalar ou gravar, não importa quem o enviou: o que não confere é pedido em outro lugar, só ele. O menu do pacote, nos *Downloads*, diz quanto veio pelos espelhos.
 
+**Quando o servidor não responde** (desligado ou com a conexão cortada), o Pulka pode continuar com os espelhos dele se o servidor permitir (SPEC § 27). Enquanto responde, ele dá a este console um passe, válido até uma data que ele escolhe e renovado com o tempo, que abre os arquivos a que a sua conta tem direito. O Pulka o guarda com o catálogo. Quando o servidor se cala, um download em andamento continua pelos espelhos no ponto em que estava, o *Catálogo* mostra os jogos do servidor como estavam e avisa, e o Pulka volta ao servidor assim que ele responde. Seu acesso nunca é enviado a um espelho e tudo o que chega é verificado. Um servidor em manutenção, ou que recusa este console, não é contornado. *Conexões › Quando um servidor não responde* desativa isso e diz, para cada servidor, até quando é possível. Um arquivo com mais de 16 MB cujos pedaços o servidor não lista espera pelo servidor.
+
 ## Pareamento
 
 Um servidor deixa um console entrar depois que uma pessoa concorda do lado do servidor:

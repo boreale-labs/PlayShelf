@@ -22,6 +22,7 @@
   {"name": "servers", "group": "library", "type": "select", "options": ["", "2", "slow", "late", "down"]},
   {"name": "cut", "group": "library", "type": "select", "options": ["", "40000"]},
   {"name": "mirrors", "group": "library", "type": "select", "options": ["", "on", "wrong"]},
+  {"name": "away", "group": "library", "type": "select", "options": ["", "now", "brief", "start"]},
   {"name": "messages", "group": "library", "type": "select", "options": ["", "new", "rich", "empty", "busy", "off", "refused"]},
   {"name": "maintenance", "group": "library", "type": "select", "options": ["", "planned", "now", "short", "start", "second"]},
   {"name": "line", "group": "library", "type": "select", "options": ["", "on", "short", "both"]},

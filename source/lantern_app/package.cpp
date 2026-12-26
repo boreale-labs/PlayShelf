@@ -3,6 +3,7 @@
 
 #include "lantern_app/delta.hpp"
 #include "lantern_app/file_sink.hpp"
+#include "lantern_app/kept_catalogue.hpp"
 #include "lantern_app/line_watch.hpp"
 #include "lantern_app/nup_place.hpp"
 #include "lantern_app/range_source.hpp"
@@ -89,6 +90,46 @@ void trust_server(lantern::ServerTrust& trust, lantern::CredentialStore& store, 
     if (const auto kept = store.load(server.uid, {}); kept && *kept && (*kept)->spki) trust.pin(*(*kept)->spki);
 }
 
+std::unique_ptr<lantern::Client> made(lantern::Transport& transport, const lantern::ClientConfig& config, std::string* why)
+{
+    auto client = lantern::Client::create(transport, config);
+    if (client) return std::make_unique<lantern::Client>(std::move(*client));
+    *why = describe(client.error());
+    klog::warn("download", "package link: client not created: {}", *why);
+    return nullptr;
+}
+
+// A client over `transport` for a server that is away: with this console's access and key, no handshake asked.
+std::unique_ptr<lantern::Client> away_client(Platform& platform, lantern::Transport& transport, lantern::ServerTrust* trust,
+                                             const lantern_kit::Server& server, const std::string& url, std::string* why, lantern::PaceWatch* pace)
+{
+    Env&                  env = platform.env();
+    const std::string     origin = origin_of(url);
+    lantern::ClientConfig config;
+    config.origin       = origin;
+    config.user_agent   = env.user_agent;
+    config.platform     = env.platform;
+    config.random       = &env.random;
+    config.clock        = &env.clock;
+    config.trust        = trust;
+    config.pace         = pace;
+    config.longest_wait = std::chrono::seconds(0);
+    const auto access = platform.store().load(server.uid, {});
+    if (!access || !*access || !(*access)->key) {
+        *why = "this console has no key of its own for the server";
+        klog::warn("download", "without the server: {}", *why);
+        return nullptr;
+    }
+    auto client = made(transport, config, why);
+    if (!client) return nullptr;
+    if (const auto set = client->set_credentials((*access)->token, lantern::DeviceKey::from_seed(*(*access)->key)); !set) {
+        *why = describe(set.error());
+        klog::warn("download", "without the server: this console's access is not usable: {}", *why);
+        return nullptr;
+    }
+    return client;
+}
+
 // A client over `transport`, its server recognised. `trust`: the transport's,
 // for signing in to pin the key again; null when others use it meanwhile.
 std::unique_ptr<lantern::Client> greet(Env& env, lantern::Transport& transport, lantern::ServerTrust* trust,
@@ -107,13 +148,8 @@ std::unique_ptr<lantern::Client> greet(Env& env, lantern::Transport& transport, 
     if (!waits) config.longest_wait = std::chrono::seconds(0);
     config.maintenance = lantern_kit::maintenance::shared(server.uid);   // one for all that talks to this server
     config.line       = in_turn ? lantern_kit::line::shared(server.uid) : nullptr;
-    auto client       = lantern::Client::create(transport, config);
-    if (!client) {
-        *why = describe(client.error());
-        klog::warn("download", "package link: client not created: {}", *why);
-        return nullptr;
-    }
-    auto link  = std::make_unique<lantern::Client>(std::move(*client));
+    auto link         = made(transport, config, why);
+    if (!link) return nullptr;
     const auto shake = link->handshake();
     if (!shake || !*shake) {
         *why = shake ? "the server speaks a newer version of Lantern than this one reads" : describe(shake.error());
@@ -199,6 +235,63 @@ std::unique_ptr<RangeLink> open_link(Platform& platform, const lantern_kit::Serv
     return link;
 }
 
+namespace
+{
+std::unique_ptr<lantern::Client> open_away_client(Platform& platform, const lantern_kit::Server& server, const std::string& url, std::string* why,
+                                                  lantern::PaceWatch* pace)
+{
+    if (!on_server(server, url, why)) return nullptr;
+    trust_server(platform.env().trust, platform.store(), server);
+    return away_client(platform, platform.env().transport, &platform.env().trust, server, url, why, pace);
+}
+}   // namespace
+
+std::unique_ptr<RangeLink> open_away_link(Platform& platform, const lantern_kit::Server& server, const std::string& url, bool another,
+                                          std::string* why, const std::atomic<bool>* stop)
+{
+    if (!on_server(server, url, why)) return nullptr;
+    klog::debug("download", "without the server: opening a client{}", another ? " more" : "");
+    auto link = std::make_unique<RangeLink>();
+    link->watch = std::make_unique<LineWatch>(stop);
+    if (another) {
+        auto lane = platform.lane();
+        if (!lane.ok) {
+            *why = "no transport for another connection";
+            return nullptr;
+        }
+        link->trust     = std::move(lane.trust);
+        link->transport = std::move(lane.transport);
+        if (link->trust) trust_server(*link->trust, platform.store(), server);
+    }
+    else trust_server(platform.env().trust, platform.store(), server);
+    link->tap    = std::make_unique<RangeTap>(link->transport ? *link->transport : platform.env().transport);
+    link->client = away_client(platform, *link->tap, another ? nullptr : &platform.env().trust, server, url, why, nullptr);
+    return link->client ? std::move(link) : nullptr;
+}
+
+void permit_ends(const lantern_kit::Server& server, const lantern::Error& error)
+{
+    if (!lantern::offline_erases(error) || !known_permit(server.id)) return;
+    klog::warn("download", "the server took this console's access back (HTTP {}): its permit is erased", error.status());
+    drop_permit(server.id);
+}
+
+std::unique_ptr<RangeSource> open_away_ranges(Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
+                                              std::unique_ptr<RangeLink> first, int connections, uint64_t piece, const std::atomic<bool>* stop,
+                                              std::unique_ptr<AwayFile> file)
+{
+    RangeSource::Options options;
+    options.connections = connections;
+    options.open = [&platform, server, url = request.url, stop](std::string* why) { return open_away_link(platform, server, url, true, why, stop); };
+    options.cut = [&platform]() { platform.close_idle(); };
+    options.stop = stop;
+    options.piece = piece;
+    options.away = std::move(file);
+    options.refused = [server](const lantern::Error& e) { permit_ends(server, e); };
+    klog::debug("download", "range source ready without the server, for {}", klog::url_label(request.url));
+    return std::make_unique<RangeSource>(std::move(first), request, std::move(options));
+}
+
 std::unique_ptr<RangeSource> open_ranges(Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                                          std::unique_ptr<RangeLink> first, int connections, uint64_t piece, const std::atomic<bool>* stop,
                                          Waits waits, std::unique_ptr<lantern::FileSources> file)
@@ -216,6 +309,7 @@ std::unique_ptr<RangeSource> open_ranges(Platform& platform, const lantern_kit::
     options.held = std::move(waits.held);
     options.other = std::move(waits.other);
     options.file = std::move(file);
+    options.refused = [server](const lantern::Error& e) { permit_ends(server, e); };
     klog::debug("download", "range source ready for {}, up to {} connection(s), {} bytes a request", klog::url_label(request.url), connections, piece);
     return std::make_unique<RangeSource>(std::move(first), request, std::move(options));
 }
@@ -229,12 +323,20 @@ SharedIndex::Found find_chunks(lantern::Client& client, const lantern_kit::Serve
     return index.find(client, server.uid, { request.url, request.size, *digest }, request.chunks);
 }
 
+SharedIndex::FoundAway find_away(lantern::Client& client, const lantern_kit::Server& server, const PackageRequest& request)
+{
+    const auto digest = lantern::digest_from_hex(request.sha256);
+    if (!digest) return {};
+    SharedIndex  alone;
+    SharedIndex& index = request.index ? *request.index : alone;
+    return index.find_away(client, server.uid, { request.url, request.size, *digest }, request.chunks, request.without);
+}
+
 namespace
 {
 // How much of `have` bytes ends on a border of the file's chunks.
-uint64_t whole_chunks(const lantern::FileSources& file, uint64_t have)
+uint64_t whole_chunks(const lantern::ChunkIndex& index, uint64_t have)
 {
-    const lantern::ChunkIndex& index = *file.index();
     return have >= index.size ? index.size : have / index.chunker_size * index.chunker_size;
 }
 
@@ -273,17 +375,29 @@ PackageResult fetch_once(Platform& platform, const lantern_kit::Server& server, 
         return out;
     }
     LineWatch  watch(stop);
-    const auto client = open_client(platform, server, request.url, &out.why, stop ? &watch : nullptr, request.in_turn);
+    const auto client = request.without ? open_away_client(platform, server, request.url, &out.why, stop ? &watch : nullptr)
+                                        : open_client(platform, server, request.url, &out.why, stop ? &watch : nullptr, request.in_turn);
     if (!client) {
         klog::warn("download", "package fetch: no link: {}", out.why);
         return out;
     }
 
     // Where the file stands: taken up when it is a prefix of this package, to the last whole chunk when they are known.
-    const auto             chunks = find_chunks(*client, server, request);
+    SharedIndex::FoundAway away;
+    SharedIndex::Found     chunks;
+    if (request.without) {
+        away = find_away(*client, server, request);
+        if (!away.file) {
+            out.why = away.answers ? SERVER_BACK : NOBODY;
+            return out;
+        }
+        chunks.mixes = away.mixes;
+    }
+    else chunks = find_chunks(*client, server, request);
+    const lantern::ChunkIndex* index = away.file ? away.file->file.index() : chunks.file ? chunks.file->index() : nullptr;
     lantern::DownloadState state;
     uint64_t               have = size_of(path);
-    const uint64_t         kept = !chunks.mixes ? 0 : chunks.file ? whole_chunks(*chunks.file, have) : have;
+    const uint64_t         kept = !chunks.mixes ? 0 : index ? whole_chunks(*index, have) : have;
     if (kept < have && have <= request.size) {
         klog::debug("download", "package fetch: {} of the {} bytes on disk are kept{}", kept, have, chunks.mixes ? "" : ", another server's");
         if (::truncate(path.c_str(), (off_t)kept) != 0) std::remove(path.c_str());
@@ -303,9 +417,12 @@ PackageResult fetch_once(Platform& platform, const lantern_kit::Server& server, 
         klog::warn("download", "package fetch: {}", out.why);
         return out;
     }
-    FileSink sink(f, stop, progress, have);
+    FileSink sink(f, stop, [&](uint64_t n) {
+        if (progress) progress(n);
+        if (away.file && !away.file->file.away()) watch.give_up();   // the server gave this: it is asked as ever
+    }, have);
     const lantern::DownloadTarget target{request.url, request.size, *digest};
-    if (have == 0 && !request.peers.empty() && fetch_from_peers(*client, request, target, sink, state, stop, &out.from_peer)) {
+    if (have == 0 && !away.file && !request.peers.empty() && fetch_from_peers(*client, request, target, sink, state, stop, &out.from_peer)) {
         std::fclose(f);
         out.ok = size_of(path) == request.size;
         if (!out.ok) out.why = "the file is not the size the server announced";
@@ -321,16 +438,18 @@ PackageResult fetch_once(Platform& platform, const lantern_kit::Server& server, 
     }
     klog::debug("download", "package fetch: from the server (peers {})",
                 have == 0 && !request.peers.empty() ? "failed or none usable" : "not tried");
-    const auto done = chunks.file ? client->download_with_sources(*chunks.file, state, sink, watch.ended())
+    const auto done = away.file ? client->download_without_server(away.file->file, state, sink, watch.ended())
+                      : chunks.file ? client->download_with_sources(*chunks.file, state, sink, watch.ended())
                                   : client->download(target, state, sink, watch.ended());
     std::fclose(f);
     if (chunks.file) out.from_mirrors = chunks.file->read().from_sources;
+    if (away.file) out.from_mirrors = away.file->file.read().from_mirrors;
     const long long took =
         (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
     if (done) {
         out.ok = size_of(path) == request.size;
         if (!out.ok) out.why = "the file is not the size the server announced";
-        klog::info("download", "package fetch: from the server, ok={} in {} ms, {} bytes by its mirrors", out.ok, took, out.from_mirrors);
+        klog::info("download", "package fetch: {} the server, ok={} in {} ms, {} bytes by its mirrors", away.file ? "without" : "from", out.ok, took, out.from_mirrors);
         if (!out.ok) klog::warn("download", "package fetch: {}", out.why);
         return out;
     }
@@ -344,13 +463,21 @@ PackageResult fetch_once(Platform& platform, const lantern_kit::Server& server, 
         out.why = IN_LINE;
         return out;
     }
-    if (chunks.file && done.error().category() == lantern::Category::integrity && size_of(path) < request.size) {
+    if (away.file && !away.file->file.away()) {
+        klog::info("download", "package fetch: the server answers again, {} bytes on disk", size_of(path));
+        permit_ends(server, done.error());
+        out.why = SERVER_BACK;
+        return out;
+    }
+    if (!away.file) permit_ends(server, done.error());   // a mirror's refusal says nothing of this console's access
+    if (index && done.error().category() == lantern::Category::integrity && size_of(path) < request.size) {
         out.why = install::Source::WRONG_BYTES;
         klog::warn("download", "package fetch: a chunk is not what the server listed, {} bytes on disk are kept", size_of(path));
         return out;
     }
     out.why = describe(done.error());
     klog::warn("download", "package fetch: failed after {} ms: {}", took, out.why);
+    if (away.file) out.why = NOBODY;
     if (done.error().category() == lantern::Category::integrity) {
         klog::warn("download", "package fetch: checksum mismatch, partial file removed");
         std::remove(path.c_str());
@@ -415,6 +542,23 @@ PlaceResult place_package(Platform& platform, const lantern_kit::Server& server,
 {
     const auto once = [&]() {
         PlaceResult out;
+        if (request.without) {
+            auto link = open_away_link(platform, server, request.url, false, &out.why, stop);
+            if (!link) return out;
+            lantern::Client& client = *link->client;
+            const LineWatch* watch  = link->watch.get();
+            auto             found  = find_away(client, server, request);
+            if (!found.file || !found.file->file.index()) {
+                out.why = found.answers ? SERVER_BACK : NOBODY;
+                klog::info("place", "not without the server: {}", out.why);
+                return out;
+            }
+            if (!found.mixes) drop_parts(plan, sd_root);
+            const auto ranges = open_away_ranges(platform, server, request, std::move(link), connections, piece, stop, std::move(found.file));
+            out = place_nup(client, request, plan, sd_root, stop, progress, ranges.get(), watch);
+            out.from_mirrors = ranges->stats().from_mirrors;
+            return out;
+        }
         auto        link = open_link(platform, server, request.url, false, &out.why, request.in_turn, stop);
         if (!link) {
             klog::warn("place", "no link: {}", out.why);

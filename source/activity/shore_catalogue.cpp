@@ -18,6 +18,7 @@
 #include "activity/charts_activity.hpp"
 #include "activity/homebrew_sources.hpp"
 #include "activity/maintenance_sheet.hpp"
+#include "activity/without_server_screen.hpp"
 #include "kit_text.hpp"
 #include "library/titles.hpp"
 #include "tab/filter_sheet.hpp"
@@ -235,6 +236,8 @@ void ShoreCatalogue::show_servers(const std::vector<size_t>& kept)
             shelf.games = std::move(of->second);
             shelf.about = library_flow::games_text(*library_flow::loaded(s.id), shelf.games.size());
             if (maintenance_flow::closed(s)) shelf.about = library_flow::games_count(shelf.games.size()) + " · " + maintenance_flow::sentence(s);
+            else if (const ShelfServers::Unread* unread = this->servers.unread(s.id); unread && !unread->kept.empty())
+                shelf.about = library_flow::games_count(shelf.games.size()) + " · " + unread->text;
             if (shelf.games.size() > SHELF_MAX) {
                 shelf.games.resize(SHELF_MAX);
                 shelf.see_all = ui::guarded(this->alive, [this, id = s.id]() { this->servers.look_at(id); });
@@ -292,6 +295,12 @@ void ShoreCatalogue::make_chips()
         this->chip("maintenance", "tools", one && !said.empty() ? said : closed.size() > 1 ? now + " · " + std::to_string(closed.size()) : closed.front().name + " · " + now, false,
                    [closed]() { maintenance_sheet::open(closed); });
     }
+    // Silent, its games as last read, had from its mirrors: until when, and "Try again" from there
+    if (const auto away = this->servers.away(); !away.empty())
+        this->chip("away", "alert", away.size() > 1 ? "pulka/without/short"_i18n + " · " + std::to_string(away.size()) : (one ? "" : away.front().name + " · ") + "pulka/without/short"_i18n, false,
+                   ui::guarded(this->alive, [this, server = away.front()]() {
+                       without_server_screen::open(server, ui::guarded(this->alive, [this, id = server.id]() { this->servers.again(id); }));
+                   }));
     // What is chosen is said first, and changed from there
     if (!c.query.empty()) this->chip("query", "search", c.query, true, [this]() { this->search(); });
     if (this->servers.sections() && !c.section.empty())

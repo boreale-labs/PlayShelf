@@ -61,6 +61,7 @@ static Cause classify(const std::string& why, bool unsigned_content)
     if (why == SERVER_GONE) return Cause::ServerGone;
     if (why.starts_with("maintenance:")) return Cause::Maintenance;   // lantern_kit::plain(); then its operator's words, whatever they are
     if (why.starts_with("queued:")) return Cause::Queued;
+    if (why.starts_with("away:")) return Cause::Away;
     const std::string w = lower(why);
     if (w.contains("not enough free space")) return Cause::NoSpace;
     const int status = http_status(why);
@@ -84,6 +85,7 @@ const char* cause_name(Cause c)
     switch (c) {
     case Cause::Maintenance: return "maintenance";
     case Cause::Queued: return "queued";
+    case Cause::Away: return "away";
     case Cause::Network: return "network";
     case Cause::Server: return "server";
     case Cause::Auth: return "auth";
@@ -102,7 +104,7 @@ std::optional<int> retry_delay(Cause c, int attempts)
 {
     static const int DELAYS[RETRIES] = { 10, 30, 120 };
     if (attempts < 0) attempts = 0;
-    if (c != Cause::Network && c != Cause::Server) {
+    if (!no_answer(c)) {
         klog::verbose("download", "retry: none for a {} failure", cause_name(c));
         return std::nullopt;
     }
@@ -120,6 +122,7 @@ std::vector<Remedy> remedies(Cause c, const Situation& s)
     switch (c) {
     case Cause::Maintenance:
     case Cause::Queued:
+    case Cause::Away:
     case Cause::Network:
     case Cause::Server:
         out.push_back(Remedy::Retry);

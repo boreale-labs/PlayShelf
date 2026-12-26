@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <dirent.h>
 #include <limits>
+#include <map>
+#include <mutex>
 #include <utility>
 
 #include <aurore/extern/nlohmann/json.hpp>
@@ -19,6 +21,17 @@ namespace
 using json = nlohmann::json;
 
 constexpr const char* SUFFIX = ".json";
+constexpr int64_t     PERMIT_SCHEMA = 1;   // lantern::KeptPermit's
+
+using Permit = std::shared_ptr<const lantern::KeptPermit>;
+std::mutex                    s_permits_lock;
+std::map<std::string, Permit> s_permits;   // by server, as last read or written: null for one that has none
+
+void know(const std::string& server_id, Permit permit)
+{
+    const std::lock_guard g(s_permits_lock);
+    s_permits[server_id] = std::move(permit);
+}
 
 std::string folder() { return paths::cache_dir() + "/catalogues"; }
 
@@ -185,6 +198,14 @@ std::string kept_to_json(const Fetched& f, const std::string& previous)
     j["app_backups"] = (int)f.app_backups;
     if (f.rankings) j["rankings"] = *f.rankings;
     else j.erase("rankings");
+    // One of a newer form than this build reads is left as it is.
+    if (const auto old = j.find("permit"); old == j.end() || !old->is_object() || schema_of(*old) <= PERMIT_SCHEMA) {
+        lantern::String permit;
+        if (f.permit) f.permit->write(permit);
+        json its = json::parse(permit.begin(), permit.end(), nullptr, false);
+        if (its.is_object()) j["permit"] = std::move(its);
+        else j.erase("permit");
+    }
     json items = json::array(), sections = json::array(), sheets = json::array(), titles = json::array();
     for (const library::Item& it : f.catalog.items) items.push_back(item_json(it));
     for (const library::Section& s : f.catalog.sections) {
@@ -251,6 +272,11 @@ std::optional<Fetched> kept_from_json(const std::string& all)
     }
     for (const json& t : list(j, "titles"))
         if (t.is_object() && number<uint64_t>(t, "id")) f.titles.push_back(facts_from(t));
+    if (const auto permit = j.find("permit"); permit != j.end() && permit->is_object()) {
+        auto read = lantern::KeptPermit::read(permit->dump());
+        if (read && std::string_view(read->uid) == f.uid) f.permit = std::make_shared<const lantern::KeptPermit>(std::move(*read));
+        else klog::warn("library", "kept catalogue: its permit is {}, not used", read ? "another server's" : "not readable by this version");
+    }
     f.status = lantern_kit::Status::Ok;
     return f;
 }
@@ -258,6 +284,7 @@ std::optional<Fetched> kept_from_json(const std::string& all)
 std::string keep_catalogue(const std::string& server_id, const Fetched& f)
 {
     if (!plain_id(server_id) || f.uid.empty()) return "no server to keep it for";
+    know(server_id, f.permit);
     std::string before;
     (void)paths::read_file(kept_file(server_id), before);
     if (const json old = object_of(before); schema_of(old) > KEPT_SCHEMA) {
@@ -291,12 +318,45 @@ std::optional<Fetched> kept_catalogue(const std::string& server_id, const std::s
         klog::warn("library", "kept catalogue: {}", f ? "another server's, not used" : "not readable by this version");
         return std::nullopt;
     }
-    klog::info("library", "kept catalogue: {} item(s) read from the SD card", f->catalog.items.size());
+    klog::info("library", "kept catalogue: {} item(s) read from the SD card{}", f->catalog.items.size(), f->permit ? ", with its permit" : "");
     return f;
+}
+
+Permit known_permit(const std::string& server_id)
+{
+    const std::lock_guard g(s_permits_lock);
+    const auto            it = s_permits.find(server_id);
+    return it == s_permits.end() ? nullptr : it->second;
+}
+
+Permit kept_permit(const std::string& server_id, const std::string& uid)
+{
+    {
+        const std::lock_guard g(s_permits_lock);
+        if (const auto it = s_permits.find(server_id); it != s_permits.end())
+            return it->second && std::string_view(it->second->uid) == uid ? it->second : nullptr;
+    }
+    const auto   f = kept_catalogue(server_id, uid);
+    const Permit read = f ? f->permit : nullptr;
+    const std::lock_guard g(s_permits_lock);
+    return s_permits.try_emplace(server_id, read).first->second;   // the one written meanwhile, if one was
+}
+
+void drop_permit(const std::string& server_id)
+{
+    know(server_id, nullptr);
+    std::string before;
+    if (!plain_id(server_id) || !paths::read_file(kept_file(server_id), before)) return;
+    json j = object_of(before);
+    if (schema_of(j) != KEPT_SCHEMA || !j.erase("permit")) return;
+    std::string why;
+    if (paths::atomic_write(kept_file(server_id), j.dump(-1, ' ', false, json::error_handler_t::replace), &why)) klog::info("library", "kept catalogue: its permit erased, the server took it back");
+    else klog::warn("library", "kept catalogue: its permit not erased: {}", why);
 }
 
 void drop_catalogue(const std::string& server_id)
 {
+    know(server_id, nullptr);
     if (plain_id(server_id) && std::remove(kept_file(server_id).c_str()) == 0) klog::info("library", "kept catalogue: deleted");
 }
 

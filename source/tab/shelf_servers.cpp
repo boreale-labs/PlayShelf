@@ -8,6 +8,7 @@
 
 #include "action/insights.hpp"
 #include "action/maintenance_flow.hpp"
+#include "activity/without_server_screen.hpp"
 #include "kit_text.hpp"
 #include "library/server_reason.hpp"
 #include "tab/server_menu.hpp"
@@ -29,6 +30,17 @@ ShelfServers::Unread unread_for(const std::string& reason)
     return { library_flow::reason_text(reason), library::reason_key(reason) == library::NO_ANSWER, library::in_maintenance(reason) };
 }
 
+// It does not answer, and its mirrors may give what it was last seen with.
+ShelfServers::Unread away_for(const lantern_kit::Server& server, const std::string& reason)
+{
+    ShelfServers::Unread out = unread_for(reason);
+    if (const std::string said = without_server_screen::short_text(server); !said.empty()) {
+        out.text = said;
+        out.kept = without_server_screen::full_text(server);
+    }
+    return out;
+}
+
 std::string maintenance_of(const lantern_kit::Server& server)
 {
     const std::string said = maintenance_flow::sentence(server);
@@ -45,6 +57,7 @@ ShelfServers::~ShelfServers()
 
 std::string ShelfServers::Unread::line() const
 {
+    if (!this->kept.empty()) return this->kept;
     return this->maintenance ? this->text : aurore::getStr("pulka/library/failed", this->text);
 }
 
@@ -95,7 +108,9 @@ void ShelfServers::refresh()
         if (library_flow::loaded(s.id)) {
             this->loaded++;
             // As kept, and its maintenance is over: read again, once, these games shown until it is
+            const std::string lately = library_flow::loaded(s.id)->away ? library_flow::failed(s.id) : "";
             if (!library_flow::stale(s)) this->failed.erase(s.id);
+            else if (!lately.empty()) this->failed[s.id] = away_for(s, lately);   // silent a moment ago
             else if (!this->failed.contains(s.id)) next.push_back(&s);
             continue;
         }
@@ -121,6 +136,10 @@ void ShelfServers::ask(const lantern_kit::Server& server)
     klog::debug("catalogue", "a catalogue asked, {} in all", this->asked.size());
     library_flow::load(server, ui::guarded(this->alive, [this, id = server.id](const Loaded& l, const std::string& reason) {
         this->asked.erase(id);
+        if (l && l->away) {
+            klog::info("catalogue", "a server does not answer: its games as last read");
+            this->failed[id] = away_for(l->server, reason);
+        }
         if (!l) {
             if (library::in_maintenance(reason)) klog::info("catalogue", "catalogue not loaded: its server is in maintenance");
             else klog::warn("catalogue", "catalogue not loaded: {}", reason.empty() ? "not trusted" : reason);
@@ -156,6 +175,15 @@ std::vector<lantern_kit::Server> ShelfServers::closed() const
     std::vector<lantern_kit::Server> out;
     for (const lantern_kit::Server& s : this->servers)
         if ((!one || one->id == s.id) && maintenance_flow::closed(s)) out.push_back(s);
+    return out;
+}
+
+std::vector<lantern_kit::Server> ShelfServers::away() const
+{
+    const lantern_kit::Server*       one = this->alone();
+    std::vector<lantern_kit::Server> out;
+    for (const lantern_kit::Server& s : this->servers)
+        if (const Unread* u = this->unread(s.id); u && !u->kept.empty() && (!one || one->id == s.id)) out.push_back(s);
     return out;
 }
 
@@ -257,7 +285,11 @@ void ShelfServers::open_menu(size_t shown)
     }
     // Each one's line says how many games it has, or why none
     for (const lantern_kit::Server& s : this->servers) {
-        if (const Unread* u = this->unread(s.id)) menu.said[s.id] = { u->text, !u->maintenance };
+        if (const Unread* u = this->unread(s.id)) {
+            const Loaded l = u->kept.empty() ? nullptr : library_flow::loaded(s.id);
+            menu.said[s.id] = { l ? library_flow::games_count(l->titles.size()) + " · " + u->text : u->text, !u->maintenance };
+            if (l && !one) menu.read.push_back(l);
+        }
         else if (const Loaded l = library_flow::loaded(s.id)) {
             const std::string said = maintenance_flow::sentence(s);
             menu.said[s.id] = { said.empty() ? library_flow::games_text(*l, l->titles.size()) : library_flow::games_count(l->titles.size()) + " · " + said, false };
@@ -265,7 +297,7 @@ void ShelfServers::open_menu(size_t shown)
         }
     }
     if (const Loaded all = library_flow::together()) menu.said[""] = { library_flow::games_count(all->titles.size()), false };
-    if (one && !this->data && this->closed().empty())   // else said above
+    if (one && (!this->data || !this->away().empty()) && this->closed().empty())   // else said above
         if (const std::string because = this->why(); !because.empty()) menu.about += "\n" + because;
     menu.choose = ui::guarded(this->alive, [this](const std::string& id, bool apart) { this->choose(id, apart); });
     menu.saved = ui::guarded(this->alive, [this](const std::string& id) { this->saved(id); });
