@@ -1,7 +1,6 @@
 // HomebrewActivity — all a source says of a homebrew, on one screen that
-// scrolls (action/source_flow): what replaces it when nobody keeps it up, its
-// risks from the gravest and how to be safe from them, then what can be done
-// with it; what it needs, its pictures, what it does, its keys; the ones like
+// scrolls (action/source_flow): what replaces it when nobody keeps it up, what
+// to know before it is installed, then what can be done with it; what it needs, its pictures, what it does, its keys; the ones like
 // it, best rated first, the ones it goes with and the ones it does not, its
 // author's others; its file and where it is from.
 //
@@ -37,7 +36,7 @@ class HomebrewActivity : public aurore::Activity
     void fill();
     void add_head();
     void add_ended();
-    void add_risks();
+    void add_care();
     void add_actions();
     void add_needs();
     void add_shots();

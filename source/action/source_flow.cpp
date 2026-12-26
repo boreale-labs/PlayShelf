@@ -606,6 +606,11 @@ void install(const Data& from, const Sheet& sheet, const std::string& replaces, 
             else {
                 plan->record.name = sheet.name;
                 const auto consent = [&](const std::vector<std::string>& paths_asked) {
+                    // A button was held for it already, which said that it may block the console: not asked twice
+                    if (sheet.holds()) {
+                        klog::info("sources", "{} writes in {} place(s) the console starts from: agreed to by holding", sheet.id, paths_asked.size());
+                        return true;
+                    }
                     return asked([&](const std::shared_ptr<std::atomic<int>>& answer) {
                         // A module's folder says as much as each of its files
                         std::string body = aurore::getStr("pulka/homebrew/consent_body", sheet.name);

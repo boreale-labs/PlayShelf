@@ -1,4 +1,4 @@
-<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
+<!-- translated from docs/homebrew-sources.md, sha256 4d01820edb50 -->
 # Fuentes de homebrew
 
 Una fuente es una lista de homebrew que alguien publica en un sitio web. Pulka lee [Bivouac](https://bivouac.boreale.dev/) desde el primer inicio: el índice del proyecto Boréale, que abre cada archivo de la lista y dice qué ha encontrado. Puedes añadir otras fuentes con el mismo formato. No necesitan ningún servidor de biblioteca.
@@ -7,19 +7,21 @@ Una fuente es una lista de homebrew que alguien publica en un sitio web. Pulka l
 
 En el **Catálogo** y la **Biblioteca**, elige **Homebrew**. El de tus servidores y el de tus fuentes están juntos; el primer botón deja solo uno de ellos, el siguiente una categoría. El nombre de la fuente está escrito en cada homebrew que no viene de Bivouac. El mismo homebrew en dos fuentes tiene dos líneas: son dos archivos.
 
-El orden es el nivel de calidad, el mejor primero: Cumbre, Cresta, Sendero, Valle. **Ordenar y filtrar** tiene los demás.
+El orden es la nota, la mejor primero. **Ordenar y filtrar** tiene los demás.
 
 ## Antes de instalar
 
-Un homebrew puede hacer cualquier cosa en la consola. Su ficha dice primero los riesgos conocidos, el más grave arriba, cada uno con la manera de protegerse. Se repiten antes de instalar.
+Un homebrew puede hacer cualquier cosa en la consola. Su ficha le pone una **nota sobre cinco**, según hechos que su fuente ha comprobado, y dice en una línea qué conviene saber antes de instalarlo: abre la línea para ver el resto.
 
 | Qué se dice | Qué significa |
 |---|---|
-| Riesgo de brick | Puede impedir que la consola arranque. Pulka lo pregunta una segunda vez, manteniendo un botón. |
-| Riesgo de seguridad | Abre la consola o sus datos a otros. |
-| Riesgo de bloqueo | Puede congelarse o cerrarse, o se hizo para otra versión del sistema. |
+| Actúa sobre el sistema | Actúa sobre el arranque de la consola, su software de sistema, su hardware o sus archivos de sistema. La señal es la misma para todos: viene de lo que hace el homebrew, nunca de lo que admite su autor. |
+| Lo que documenta su autor | Una información, con la manera de protegerse. No le quita nada al homebrew: ni su nota ni su sitio. |
+| Aún sin nota | Falta una respuesta para poner una nota. No es nada en contra del homebrew. |
 | Riesgos sin revisar | Nadie ha mirado. No es mala señal ni una promesa. |
 | Ningún riesgo conocido | Alguien ha buscado y no ha encontrado ninguno. No es una promesa. |
+
+Cuando un error puede bloquear la consola o dañarla, Pulka lo pregunta una sola vez, manteniendo el botón.
 
 ## Instalar y actualizar
 
@@ -36,7 +38,7 @@ El archivo viene de la página de su autor. Pulka compara su tamaño y su SHA-25
 «Mi campamento» es la lista de homebrew que guardas en el sitio de Bivouac. En el menú de los homebrew, **Mi campamento de Bivouac** lo pasa en ambos sentidos con un código QR.
 
 - **Enviar al teléfono**: el código contiene los homebrew instalados aquí que Bivouac conoce. Escanéalo y Bivouac los abre en el teléfono. A partir de unos noventa homebrew, el código contiene los primeros y la pantalla lo dice.
-- **Recibir del teléfono**: escanea el código y confirma en el teléfono, que debe estar en la misma red local. La consola muestra entonces lo que ha llegado, con los riesgos de cada uno. Nada está marcado: tú eliges, y luego vienen las mismas preguntas que en cualquier instalación; un riesgo de brick se confirma dos veces.
+- **Recibir del teléfono**: escanea el código y confirma en el teléfono, que debe estar en la misma red local. La consola muestra entonces lo que ha llegado, con la nota de cada uno. Nada está marcado: tú eliges, y luego vienen las mismas preguntas que en cualquier instalación.
 
 Para recibir, Pulka solo escucha en la red local mientras esa pantalla está abierta, cinco minutos como máximo, para un solo campamento y con un código aleatorio cada vez. Solo toma una lista de nombres. Esa conexión no está cifrada: alguien de la misma red podría leer esos nombres.
 

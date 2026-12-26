@@ -53,7 +53,7 @@
             "best_rated": "Von Spielern am besten bewertet",
             "shelves": "Nach Genre, als Regale",
             "section": "In der Reihenfolge des Bereichs",
-            "best_level": "Höchste Stufe"
+            "best_level": "Am besten bewertet"
         },
         "section": "Bereich",
         "section_all": "Alle Bereiche",
@@ -1336,7 +1336,7 @@
             "limits": "Bivouac prüft nichts von den anderen Quellen. Jede Datei wird trotzdem mit dem Fingerabdruck ihrer Quelle verglichen."
         },
         "bivouac": {
-            "what": "Der Homebrew-Index des Projekts Boréale. Er öffnet jede Datei und sagt, was darin steht, welche Risiken bekannt sind und welche Qualitätsstufe sie hat.",
+            "what": "Der Homebrew-Index des Projekts Boréale. Er öffnet jede Datei, sagt, was darin steht und was man vor der Installation wissen sollte, und gibt eine Note von eins bis fünf.",
             "limits": "Die Dateien werden gelesen, nicht auf einer Konsole getestet, und kommen von ihren Autoren. Bivouac lässt sich ausschalten, nicht entfernen."
         },
         "without_server": {
@@ -1372,12 +1372,12 @@
         "expired_text": "Es ist kein Camp angekommen. Fordern Sie einen neuen Code an, um es erneut zu versuchen.",
         "new_code": "Neuer Code",
         "page_title": "Camp empfangen",
-        "page_text": "Weiter geht es auf der Konsole: Sie zeigt jede Homebrew mit ihren Risiken, und Sie wählen dort, was installiert wird.",
+        "page_text": "Weiter geht es auf der Konsole: Sie zeigt jede Homebrew, und Sie wählen dort, was installiert wird.",
         "page_none": "Dieses Camp hat nichts für diese Konsole.",
         "nothing": "Nichts für diese Konsole",
         "received_one": "Eine Homebrew empfangen",
         "received": "{} Homebrew empfangen",
-        "received_text": "Haken Sie an, was installiert werden soll: Die Risiken stehen jeweils darunter.",
+        "received_text": "Haken Sie an, was installiert werden soll. Was man wissen sollte, steht da, bevor etwas geschrieben wird.",
         "nothing_left": "Es gibt nichts mehr zu installieren.",
         "unknown_one": "Ein Name, den Bivouac für diese Konsole nicht führt, wurde ausgelassen.",
         "unknown": "{} Namen, die Bivouac für diese Konsole nicht führt, wurden ausgelassen.",
@@ -1434,10 +1434,8 @@
         "reading_sheets": "Seiten werden gelesen …",
         "sheets_unread": "Die Seiten konnten nicht gelesen werden",
         "before": "Vor dem Installieren",
-        "safe": "So schützen Sie sich",
         "protect": "So schützen Sie sich: {}",
         "more_risks": "{} weitere auf der Seite",
-        "brick_sure": "{} kann dazu führen, dass die Konsole nicht mehr startet. Trotzdem installieren?",
         "ask_install": "{} installieren?",
         "ask_update": "{} aktualisieren?",
         "ask_updates": "{} Updates installieren?",
@@ -1467,24 +1465,34 @@
         "gone": "Nicht mehr in der Quelle",
         "gone_text": "Die Quelle hat es nicht mehr oder ist aus. Es bleibt auf der SD-Karte, ohne Updates.",
         "remove_ask": "{} von der SD-Karte entfernen?",
-        "level_of": "Qualitätsstufe",
-        "level": {
-            "unrated": "Nicht bewertet",
-            "summit": "Gipfel",
-            "ridge": "Grat",
-            "trail": "Pfad",
-            "valley": "Tal"
+        "grade": {
+            "none": "Noch nicht bewertet",
+            "basic": "Einfach",
+            "fair": "Ordentlich",
+            "good": "Gut",
+            "very_good": "Sehr gut",
+            "excellent": "Ausgezeichnet"
+        },
+        "grade_of": "{} von 5",
+        "care": {
+            "mark": "Greift ins System ein",
+            "start": "Es wirkt auf den Start des Geräts: Ein Fehler kann es blockieren",
+            "start_text": "Dieses Programm greift in den Start oder den Schutz des Geräts ein. Ein Fehler kann verhindern, dass es startet, und sein Hersteller kann es von seinen Onlinediensten ausschließen. Sichern Sie zuerst den Speicher des Geräts und folgen Sie dann Schritt für Schritt der Anleitung des Projekts.",
+            "firmware": "Es arbeitet mit Systemsoftware: Die falsche kann die Konsole blockieren",
+            "firmware_text": "Es kann sie herunterladen oder öffnen. Sie gehört dem Hersteller der Konsole, und eine falsche Version kann den Start der Konsole verhindern.",
+            "hardware": "Es regelt das Tempo der Hardware: Zu viel kann ihr schaden",
+            "hardware_text": "Es ändert das Tempo von Prozessor, Speicher oder Lüfter. Gehen Sie schrittweise vor, und gehen Sie zurück, wenn das Gerät heiß wird oder einfriert.",
+            "system": "Es kann Systemdateien öffnen: mit Bedacht benutzen",
+            "system_text": "Ein Fehler dort kann verhindern, dass das Gerät startet. Ändern Sie nur, was Sie kennen, und sichern Sie vorher, was Sie können.",
+            "open": "Es antwortet in Ihrem Netzwerk ohne Passwort",
+            "open_text": "Solange es läuft, kann jeder in Ihrem Netzwerk es benutzen. Bleiben Sie in einem Netzwerk, dem Sie vertrauen, und öffnen Sie seinen Port nie zum Internet."
         },
         "on_console": "auf dieser Konsole",
         "read_not_tried": "in der Datei gelesen, nicht getestet",
         "risk": {
-            "other": "Risiko",
             "none": "Kein Risiko bekannt",
             "none_text": "Jemand hat gesucht und keines gefunden. Das ist kein Versprechen.",
-            "unread": "Risiken nicht geprüft",
-            "brick": "Brick-Risiko",
-            "security": "Sicherheitsrisiko",
-            "crash": "Absturzrisiko"
+            "unread": "Risiken nicht geprüft"
         },
         "unread_long": "Noch niemand hat sich die Risiken angesehen. Das ist weder ein schlechtes Zeichen noch ein Versprechen.",
         "upkeep": {
@@ -1541,8 +1549,7 @@
         "page_code": "Quellcode",
         "page_release": "Seite der Version öffnen",
         "page_docs": "Anleitung lesen",
-        "code": "Quellcode",
-        "risks_first": "Risiken zuerst"
+        "code": "Quellcode"
     },
     "without": {
         "title": "Wenn ein Server nicht antwortet",

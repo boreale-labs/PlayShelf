@@ -1,7 +1,7 @@
 // ShoreHomebrew — a homebrew's page under the "horizon" look: over the lake
 // its icon, its name and what it does; a pane that says what to know before
-// it is installed, the gravest risk first and how to be safe from it, then
-// what comes with it; under the shore its level, how its file stands, its
+// it is installed, in one calm line that opens on the whole, then what comes
+// with it; under the shore its grade out of five, how its file stands, its
 // author, its date. One button installs it, and when nobody keeps it up any
 // more the first one leads to what replaces it. Ⓧ shows its pictures, Ⓡ its
 // whole page (activity/homebrew_activity).
@@ -35,6 +35,7 @@ class ShoreHomebrew : public aurore::Activity
     void add_pane();
     void add_buttons();
     void show_facts();
+    aurore::Box* grade_fact();
     void point(const source_words::Word& word, const std::string& text, int lines);
     void open_more();
 
@@ -46,6 +47,7 @@ class ShoreHomebrew : public aurore::Activity
     horizon_scene::Screen*            screen = nullptr;
     aurore::Label*                    about = nullptr;
     aurore::Box*                      pane = nullptr;
+    aurore::Box*                      care_row = nullptr;   // the line of the pane that opens, nullptr: nothing to know
     horizon_parts::Actions*           buttons = nullptr;
     aurore::Box*                      facts = nullptr;
     int                               listener = 0;

@@ -2,7 +2,7 @@
 // action/homebrew_flow), and that of the open sources (action/source_flow:
 // Bivouac, and those added), side by side as tiles in a box a tab gives it
 // (the Catalogue's "Homebrew" view): icon, name, then what stands out of it:
-// an update, that the console has it, a grave risk, else its level or its
+// an update, that the console has it, whether it acts on the system, its grade or its
 // version, and where it is from when it is not Bivouac. The same project in
 // two places is two tiles. The ones a search or a category keeps; a line says
 // where the reading stands. A on a server's: its sheet, to install it, update

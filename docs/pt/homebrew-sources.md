@@ -1,4 +1,4 @@
-<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
+<!-- translated from docs/homebrew-sources.md, sha256 4d01820edb50 -->
 # Fontes de homebrew
 
 Uma fonte é uma lista de homebrew que alguém publica num site. O Pulka lê o [Bivouac](https://bivouac.boreale.dev/) desde o primeiro arranque: o índice do projeto Boréale, que abre cada ficheiro da lista e diz o que encontrou. Pode adicionar outras fontes no mesmo formato. Não precisam de nenhum servidor de biblioteca.
@@ -7,19 +7,21 @@ Uma fonte é uma lista de homebrew que alguém publica num site. O Pulka lê o [
 
 No **Catálogo** e na **Biblioteca**, escolha **Homebrew**. O dos seus servidores e o das suas fontes ficam lado a lado; o primeiro botão mantém só um deles, o seguinte uma categoria. O nome da fonte está escrito em cada homebrew que não vem do Bivouac. O mesmo homebrew em duas fontes tem duas linhas: são dois ficheiros.
 
-A ordem é o nível de qualidade, o melhor primeiro: Cume, Crista, Trilho, Vale. **Ordenar e filtrar** tem as outras.
+A ordem é a nota, a melhor primeiro. **Ordenar e filtrar** tem as outras.
 
 ## Antes de instalar
 
-Um homebrew pode fazer tudo na consola. A sua página diz primeiro os riscos conhecidos, o mais grave no topo, cada um com a forma de se proteger. São repetidos antes da instalação.
+Um homebrew pode fazer tudo na consola. A sua página dá-lhe uma **nota de um a cinco**, segundo factos verificados pela sua fonte, e diz numa linha o que saber antes de o instalar: abra a linha para ver o resto.
 
 | O que é dito | O que significa |
 |---|---|
-| Risco de brick | Pode impedir a consola de arrancar. O Pulka pergunta uma segunda vez, mantendo um botão premido. |
-| Risco de segurança | Abre a consola ou os seus dados a outros. |
-| Risco de bloqueio | Pode bloquear ou parar, ou foi feito para outra versão do sistema. |
+| Atua no sistema | Atua no arranque da consola, no seu software de sistema, no seu hardware ou nos seus ficheiros de sistema. O sinal é igual para todos: vem do que o homebrew faz, nunca do que o seu autor admite. |
+| O que o seu autor documenta | Uma informação, com a forma de se proteger. Não tira nada ao homebrew: nem a nota nem o lugar. |
+| Ainda sem nota | Falta uma resposta para dar uma nota. Não é nada contra o homebrew. |
 | Riscos não verificados | Ninguém verificou. Não é mau sinal nem uma promessa. |
 | Nenhum risco conhecido | Alguém procurou e não encontrou nenhum. Não é uma promessa. |
+
+Quando um erro pode bloquear a consola ou danificá-la, o Pulka pergunta uma só vez, mantendo o botão premido.
 
 ## Instalar e atualizar
 
@@ -36,7 +38,7 @@ O ficheiro vem da página do seu autor. O Pulka compara o tamanho e o SHA-256 co
 «O meu acampamento» é a lista de homebrew que guarda no site do Bivouac. No menu dos homebrew, **O meu acampamento Bivouac** passa-o nos dois sentidos por código QR.
 
 - **Enviar para o telemóvel**: o código contém os homebrew instalados aqui que o Bivouac conhece. Leia-o e o Bivouac abre-os no telemóvel. A partir de cerca de noventa homebrew, o código contém os primeiros e o ecrã di-lo.
-- **Receber do telemóvel**: leia o código e confirme no telemóvel, que tem de estar na mesma rede local. A consola mostra então o que chegou, com os riscos de cada um. Nada está assinalado: é você que escolhe, e depois vêm as mesmas perguntas de qualquer instalação; um risco de brick é confirmado duas vezes.
+- **Receber do telemóvel**: leia o código e confirme no telemóvel, que tem de estar na mesma rede local. A consola mostra então o que chegou, com a nota de cada um. Nada está assinalado: é você que escolhe, e depois vêm as mesmas perguntas de qualquer instalação.
 
 Para receber, o Pulka só escuta na rede local enquanto esse ecrã está aberto, cinco minutos no máximo, para um único acampamento e com um código aleatório de cada vez. Só retira dele uma lista de nomes. Essa ligação não é cifrada: alguém na mesma rede poderia ler esses nomes.
 

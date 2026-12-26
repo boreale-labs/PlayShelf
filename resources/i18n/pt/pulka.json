@@ -53,7 +53,7 @@
             "best_rated": "Melhor avaliados pelos jogadores",
             "shelves": "Por género, em prateleiras",
             "section": "Pela ordem da secção",
-            "best_level": "Nível mais alto"
+            "best_level": "Os mais bem classificados"
         },
         "section": "Secção",
         "section_all": "Todas as secções",
@@ -1336,7 +1336,7 @@
             "limits": "O Bivouac não verifica nada das outras fontes. Ainda assim, cada ficheiro é comparado com a impressão digital que a fonte indica."
         },
         "bivouac": {
-            "what": "O índice de homebrew do projeto Boréale. Abre cada ficheiro e diz o que encontrou, os riscos conhecidos e um nível de qualidade.",
+            "what": "O índice de homebrew do projeto Boréale. Abre cada ficheiro, diz o que encontrou e o que saber antes de instalar, e dá uma nota de um a cinco.",
             "limits": "Os ficheiros são lidos, não testados numa consola, e vêm dos autores. O Bivouac pode ser desativado, não removido."
         },
         "without_server": {
@@ -1372,12 +1372,12 @@
         "expired_text": "Não chegou nenhum acampamento. Peça um novo código para tentar de novo.",
         "new_code": "Novo código",
         "page_title": "Acampamento recebido",
-        "page_text": "Continue na consola: ela mostra cada homebrew com os seus riscos, e é lá que escolhe o que instalar.",
+        "page_text": "Continue na consola: ela mostra cada homebrew, e é lá que escolhe o que instalar.",
         "page_none": "Este acampamento não tem nada para esta consola.",
         "nothing": "Nada para esta consola",
         "received_one": "Um homebrew recebido",
         "received": "{} homebrew recebidos",
-        "received_text": "Assinale os que quer instalar: os riscos estão escritos por baixo de cada um.",
+        "received_text": "Assinale os que quer instalar. O que é preciso saber é dito antes de gravar seja o que for.",
         "nothing_left": "Já não há nada para instalar.",
         "unknown_one": "Um nome que o Bivouac não tem para esta consola ficou de fora.",
         "unknown": "{} nomes que o Bivouac não tem para esta consola ficaram de fora.",
@@ -1434,10 +1434,8 @@
         "reading_sheets": "A ler as fichas…",
         "sheets_unread": "Não foi possível ler as fichas",
         "before": "Antes de instalar",
-        "safe": "Para se proteger",
         "protect": "Para se proteger: {}",
         "more_risks": "Mais {} na ficha",
-        "brick_sure": "{} pode impedir a consola de arrancar. Instalar mesmo assim?",
         "ask_install": "Instalar {}?",
         "ask_update": "Atualizar {}?",
         "ask_updates": "Instalar {} atualizações?",
@@ -1467,24 +1465,34 @@
         "gone": "Já não está na fonte",
         "gone_text": "A fonte já não o tem ou está desativada. Fica no cartão SD, sem atualizações.",
         "remove_ask": "Remover {} do cartão SD?",
-        "level_of": "nível de qualidade",
-        "level": {
-            "unrated": "Não avaliado",
-            "summit": "Cume",
-            "ridge": "Crista",
-            "trail": "Trilho",
-            "valley": "Vale"
+        "grade": {
+            "none": "Ainda sem nota",
+            "basic": "Básico",
+            "fair": "Razoável",
+            "good": "Bom",
+            "very_good": "Muito bom",
+            "excellent": "Excelente"
+        },
+        "grade_of": "{} em 5",
+        "care": {
+            "mark": "Atua no sistema",
+            "start": "Atua no arranque do dispositivo: um erro pode bloqueá-lo",
+            "start_text": "Atua sobre a forma como o dispositivo arranca ou se protege. Um erro pode impedi-lo de arrancar, e o fabricante pode bani-lo dos seus serviços online. Faça primeiro uma cópia do armazenamento do dispositivo e siga passo a passo o guia do projeto.",
+            "firmware": "Lida com software de sistema: o errado pode bloquear a consola",
+            "firmware_text": "Pode transferi-lo ou abri-lo. Esse software pertence ao fabricante da consola, e instalar um errado pode impedi-la de arrancar.",
+            "hardware": "Regula a velocidade do hardware: em excesso pode danificá-lo",
+            "hardware_text": "Muda a velocidade do processador, da memória ou da ventoinha. Avance por etapas e volte atrás se o dispositivo aquecer ou bloquear.",
+            "system": "Pode abrir os ficheiros de sistema: usar com cuidado",
+            "system_text": "Um erro aí pode impedir o dispositivo de arrancar. Altere só o que conhece e, antes, faça cópia do que puder.",
+            "open": "Responde na sua rede sem palavra-passe",
+            "open_text": "Enquanto funciona, qualquer pessoa na sua rede pode usá-lo. Fique numa rede de confiança e nunca abra a porta dele à internet."
         },
         "on_console": "nesta consola",
         "read_not_tried": "lido no ficheiro, não testado",
         "risk": {
-            "other": "Risco",
             "none": "Nenhum risco conhecido",
             "none_text": "Alguém procurou e não encontrou nenhum. Não é uma promessa.",
-            "unread": "Riscos não verificados",
-            "brick": "Risco de brick",
-            "security": "Risco de segurança",
-            "crash": "Risco de bloqueio"
+            "unread": "Riscos não verificados"
         },
         "unread_long": "Ainda ninguém verificou os seus riscos. Não é mau sinal, nem uma promessa.",
         "upkeep": {
@@ -1541,8 +1549,7 @@
         "page_code": "Código-fonte",
         "page_release": "Abrir a página da versão",
         "page_docs": "Ler o manual",
-        "code": "Código-fonte",
-        "risks_first": "Primeiro, os riscos"
+        "code": "Código-fonte"
     },
     "without": {
         "title": "Quando um servidor não responde",

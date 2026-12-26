@@ -70,7 +70,8 @@ const char* name_of(T value, const std::array<std::pair<const char*, T>, N>& nam
     return it == names.end() ? other : it->first;
 }
 
-constexpr std::array<std::pair<const char*, Level>, 4> LEVELS = { { { "valley", Level::Valley }, { "trail", Level::Trail }, { "ridge", Level::Ridge }, { "summit", Level::Summit } } };
+constexpr std::array<std::pair<const char*, int>, 4> LEVELS = { { { "valley", 0 }, { "trail", 3 }, { "ridge", 4 }, { "summit", 5 } } };
+constexpr std::array<std::pair<const char*, Deep>, 4> DEEPS = { { { "start", Deep::Start }, { "firmware", Deep::Firmware }, { "hardware", Deep::Hardware }, { "system", Deep::System } } };
 constexpr std::array<std::pair<const char*, Risk>, 3> RISKS = { { { "brick", Risk::Brick }, { "security", Risk::Security }, { "crash", Risk::Crash } } };
 constexpr std::array<std::pair<const char*, Upkeep>, 4> UPKEEPS = { { { "active", Upkeep::Active }, { "finished", Upkeep::Finished }, { "unmaintained", Upkeep::Unmaintained }, { "archived", Upkeep::Archived } } };
 constexpr std::array<std::pair<const char*, Status>, 3> STATUSES = { { { "up-to-date", Status::UpToDate }, { "may-crash", Status::MayCrash }, { "not-verifiable", Status::NotVerifiable } } };
@@ -157,16 +158,24 @@ Install install_at(const json& file)
     return out;
 }
 
-// From the one that never matters to the worst, for better().
-int weight(Risk risk)
+// The grade a source gives, else what its level is worth: under the first one, a level alone does not say.
+int grade_at(const json& j)
 {
-    switch (risk) {
-    case Risk::Brick: return 4;
-    case Risk::Security: return 3;
-    case Risk::Crash: return 2;
-    case Risk::Other: return 1;
-    default: return 0;
-    }
+    int64_t grade = 0;
+    if (json_util::integer_at(j, "grade", &grade)) return grade >= 1 && grade <= BEST ? (int)grade : 0;
+    return named(string_at(j, "level"), LEVELS, 0);
+}
+
+// The gravest first; none when the source works nothing out. An unlock is said apart, in the sources of before too.
+std::optional<std::vector<Deep>> deep_at(const json& j)
+{
+    const json* list = array_at(j, "deep");
+    if (!list) return json_util::flag_at(j, "unlocks") ? std::optional(std::vector{ Deep::Start }) : std::nullopt;
+    std::vector<Deep> out;
+    for (const json& one : *list)
+        if (const Deep deep = one.is_string() ? named(one.get<std::string>(), DEEPS, Deep::Other) : Deep::Other; !std::ranges::contains(out, deep)) out.push_back(deep);
+    std::ranges::sort(out);
+    return out;
 }
 }   // namespace
 
@@ -188,10 +197,10 @@ const File* Sheet::file_of(const std::string& console) const
     return it == this->files.end() ? nullptr : &*it;
 }
 
-Risk Sheet::gravest() const
+bool Sheet::holds() const
 {
-    if (!this->risks) return Risk::Unread;
-    return this->risks->empty() ? Risk::None : this->risks->front().kind;
+    if (this->deep) return std::ranges::any_of(*this->deep, [](Deep one) { return one == Deep::Start || one == Deep::Firmware || one == Deep::Hardware; });
+    return this->risks && std::ranges::contains(*this->risks, Risk::Brick, &RiskNote::kind);
 }
 
 // ---- Read
@@ -259,8 +268,9 @@ std::optional<std::vector<Row>> read_list(const std::string& text, const std::st
         r.sha256 = digest_at(one, "sha256");
         r.replaced_by = string_at(one, "replaced_by");
         firmware_of(one, &r.firmware_min, &r.firmware_max);
-        r.level = named(string_at(one, "level"), LEVELS, Level::Unrated);
-        if (const std::string risk = string_at(one, "risk"); !risk.empty()) r.risk = named(risk, RISKS, Risk::Other);
+        r.grade = grade_at(one);
+        const auto deep = deep_at(one);
+        r.deep = deep && !deep->empty();
         r.upkeep = named(string_at(one, "upkeep"), UPKEEPS, Upkeep::Unknown);
         r.status = named(string_at(one, "status"), STATUSES, Status::Unsaid);
         r.size = size_at(one, "size");
@@ -316,7 +326,8 @@ std::optional<Sheet> read_sheet(const std::string& text, const std::string& id, 
         s.risks.emplace();
         for (const json& one : *risks) {
             if (!one.is_object() || s.risks->size() >= MAX_LINKS) continue;
-            RiskNote note{ named(string_at(one, "kind"), RISKS, Risk::Other), text_at(one, "what", LONG), text_at(one, "protect", LONG), https_at(one, "source") };
+            RiskNote note{ named(string_at(one, "kind"), RISKS, Risk::Other), text_at(one, "what", LONG), text_at(one, "protect", LONG), https_at(one, "source"),
+                           json_util::flag_at(one, "read") };
             if (!note.what.empty()) s.risks->push_back(std::move(note));
         }
         std::ranges::stable_sort(*s.risks, {}, &RiskNote::kind);
@@ -337,7 +348,10 @@ std::optional<Sheet> read_sheet(const std::string& text, const std::string& id, 
                 if (!shot.file.empty()) s.shots.push_back(std::move(shot));
             }
     }
-    if (const json* quality = object_at(*doc, "quality")) s.level = named(string_at(*quality, "level"), LEVELS, Level::Unrated);
+    s.deep = deep_at(*doc);
+    if (const json* touches = object_at(*doc, "touches"))
+        if (const json* listens = object_at(*touches, "listens")) s.open_door = string_at(*listens, "how") == "open";
+    if (const json* quality = object_at(*doc, "quality")) s.grade = grade_at(*quality);
     if (const json* upkeep = object_at(*doc, "upkeep")) s.upkeep = named(string_at(*upkeep, "state"), UPKEEPS, Upkeep::Unknown);
     if (const json* links = object_at(*doc, "links")) {
         if (const json* needs = array_at(*links, "needs"))
@@ -489,7 +503,7 @@ bool better(const Row& a, const Row& b)
 {
     const auto key = [](const Row& r) {
         const bool poor = r.ended() || r.status == Status::MayCrash;
-        return std::tuple(poor, -(int)r.level, weight(r.risk), lower(r.name));
+        return std::tuple(poor, -r.grade, lower(r.name));
     };
     return key(a) < key(b);
 }
@@ -588,8 +602,7 @@ std::map<std::string, std::string> places(const Install& install, const std::vec
     return out;
 }
 
-const char* word(Level level) { return name_of(level, LEVELS, "unrated"); }
-const char* word(Risk risk) { return name_of(risk, RISKS, risk == Risk::Other ? "other" : risk == Risk::None ? "none" : "unread"); }
+const char* word(Deep deep) { return name_of(deep, DEEPS, "other"); }
 const char* word(Upkeep upkeep) { return name_of(upkeep, UPKEEPS, "unknown"); }
 const char* word(Status status) { return name_of(status, STATUSES, "unsaid"); }
 
