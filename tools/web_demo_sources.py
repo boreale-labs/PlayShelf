@@ -93,7 +93,8 @@ MODULE = "atmosphere/contents/0100DE00000000F1/"
 KIB = 1024
 
 # One: id, name, shape and its hue, summary, category, author, level, upkeep, version, date;
-# `risks` None: nobody looked. Texts are (English, French).
+# `risks` None: nobody looked. `deep`: what it does that asks for care, [] when absent. `grade`: when the level
+# alone does not say it. Texts are (English, French).
 APPS = [
     {"id": "paper-lamp", "name": "Paper Lamp", "shape": "lamp", "hue": 38, "category": "system", "author": "Noor", "level": "summit",
      "upkeep": "active", "version": "1.2.0", "date": "2026-09-28", "file": ("paper-lamp.nro", 412 * KIB),
@@ -124,7 +125,7 @@ APPS = [
      "summary": ("Copies saves to the SD card", "Copie les sauvegardes sur la carte SD"), "replaced_by": "card-keeper",
      "risks": [{"kind": "crash", "what": ("Closes on systems newer than 17.0.0", "Se ferme sur les systèmes plus récents que la 17.0.0"), "protect": ("Take Card Keeper instead", "Prendre plutôt Card Keeper")}],
      "similar": ["card-keeper"]},
-    {"id": "night-shift", "name": "Night Shift", "shape": "moon", "hue": 232, "category": "mods", "author": "Vesper", "level": "ridge",
+    {"id": "night-shift", "name": "Night Shift", "shape": "moon", "hue": 232, "category": "mods", "author": "Vesper", "level": "ridge", "deep": ["start"],
      "upkeep": "active", "version": "0.9.1", "date": "2026-08-20", "status": "up-to-date",
      "zip": [("atmosphere/contents/0100DE00000000F2/exefs.nsp", 130 * KIB), ("atmosphere/contents/0100DE00000000F2/flags/boot2.flag", b""), ("switch/night-shift.nro", 210 * KIB)],
      "summary": ("Rewrites the screen's colours for the night", "Réécrit les couleurs de l'écran pour la nuit"),
@@ -150,16 +151,16 @@ APPS = [
     {"id": "paddle-club", "name": "Paddle Club", "shape": "pad", "hue": 96, "category": "games", "author": "Juno Ferro", "level": "trail",
      "upkeep": "active", "version": "0.3.0", "date": "2026-10-04", "file": ("paddle-club.nro", 480 * KIB),
      "summary": ("Table tennis for two on one screen", "Du tennis de table à deux sur un écran"), "risks": [], "shots": ["arena"], "similar": ["marble-lane"]},
-    {"id": "pocket-orchestra", "name": "Pocket Orchestra", "shape": "notes", "hue": 288, "category": "media", "author": "Vesper", "level": "trail",
+    {"id": "pocket-orchestra", "name": "Pocket Orchestra", "shape": "notes", "hue": 288, "category": "media", "author": "Vesper", "level": "valley", "grade": 0,
      "upkeep": "active", "version": "2.0-rc1", "date": "2026-08-30", "file": ("pocket-orchestra.nro", 820 * KIB),
      "summary": ("Plays the music kept on the SD card", "Joue la musique gardée sur la carte SD"), "risks": None, "shots": ["party"], "similar": ["page-turner"]},
     {"id": "page-turner", "name": "Page Turner", "shape": "book", "hue": 52, "category": "media", "author": "Noor", "level": "ridge",
      "upkeep": "active", "version": "1.4.0", "date": "2026-06-11", "file": ("page-turner.nro", 610 * KIB),
      "summary": ("Reads the books and comics of the SD card", "Lit les livres et les bandes dessinées de la carte SD"), "risks": [], "shots": ["village"], "similar": ["pocket-orchestra"]},
-    {"id": "star-chart", "name": "Star Chart", "shape": "star", "hue": 248, "category": "system", "author": "Old Quay", "level": "valley",
+    {"id": "star-chart", "name": "Star Chart", "shape": "star", "hue": 248, "category": "system", "author": "Old Quay", "level": "valley", "grade": 1,
      "upkeep": "archived", "version": "0.2", "date": "2022-01-17", "status": "may-crash", "file": ("star-chart.nro", 350 * KIB),
      "summary": ("The sky above the console, tonight", "Le ciel au-dessus de la console, ce soir"), "risks": [], "similar": ["tide-clock"]},
-    {"id": "paint-box", "name": "Paint Box", "shape": "drop", "hue": 174, "category": "themes", "author": "Atelier Fanion", "level": "trail",
+    {"id": "paint-box", "name": "Paint Box", "shape": "drop", "hue": 174, "category": "themes", "author": "Atelier Fanion", "level": "trail", "deep": ["system"],
      "upkeep": "active", "version": "1.0", "date": "2026-05-08", "7z": ("paint-box.7z", 260 * KIB),
      "summary": ("Draws the home menu's colours", "Dessine les couleurs du menu HOME"),
      "risks": [{"kind": "crash", "what": ("A theme made for another system stops the home menu", "Un thème fait pour un autre système bloque le menu HOME"),
@@ -207,6 +208,10 @@ def package(app, version=None):
     return app["id"] + ".zip", zipped(app["zip"], seed), {"how": "archive", "from": "", **({"take": app["take"]} if "take" in app else {})}
 
 
+def grade_of(app):
+    return app.get("grade", {"trail": 3, "ridge": 4, "summit": 5}.get(app["level"], 0))
+
+
 def write_source(folder, head, apps, draw):
     """A source's files in `folder`; draw(app, what, version, format) gives a picture. Bivouac's are WebP, beside
     its documents' folder; another source's as its author made them."""
@@ -249,7 +254,8 @@ def write_source(folder, head, apps, draw):
         if app.get("risks") is not None:
             sheet["risks"] = [{"kind": r["kind"], "what": say(r["what"]), "protect": say(r["protect"])} for r in app["risks"]]
         if "level" in app:
-            sheet["quality"] = {"level": app["level"]}
+            sheet["quality"] = {"level": app["level"], "grade": grade_of(app)}
+            sheet["deep"] = app.get("deep", [])
             sheet["upkeep"] = {"state": app["upkeep"]}
         links = sheet["links"]
         if "needs" in app:
@@ -268,6 +274,8 @@ def write_source(folder, head, apps, draw):
         for key in ("level", "upkeep", "status", "firmware", "replaced_by"):
             if key in app:
                 row[key] = app[key]
+        if "level" in app:
+            row.update(grade=grade_of(app), deep=app.get("deep", []))
         if app.get("risks"):
             row["risk"] = app["risks"][0]["kind"]
         rows.append(row)

@@ -43,10 +43,12 @@ struct Source
     const List* list_of(const std::string& console) const;
 };
 
-// The scale's levels, from the lowest; Unrated: not said.
-enum class Level { Unrated, Valley, Trail, Ridge, Summit };
-// From the gravest. None: somebody looked and found none.
-enum class Risk { Brick, Security, Crash, Other, None, Unread };
+constexpr int BEST = 5;   // a grade goes from 1 to this; 0: not rated yet
+// Why it asks for care, from what it does and never from what its author admits: it works before the
+// system does, it handles the system's software, it drives the hardware, it opens the system's files.
+enum class Deep { Start, Firmware, Hardware, System, Other };
+// What a documented risk touches, from the gravest.
+enum class Risk { Brick, Security, Crash, Other };
 enum class Upkeep { Unknown, Active, Finished, Unmaintained, Archived };
 enum class Status { Unsaid, UpToDate, MayCrash, NotVerifiable };
 
@@ -54,9 +56,8 @@ struct Row
 {
     std::string id, rev, name, summary, category, author, icon, version, date, sha256, replaced_by;
     std::string firmware_min, firmware_max;
-    Level       level = Level::Unrated;
-    // A line says the gravest one, or nothing: Unread then, whether somebody looked is on the sheet.
-    Risk        risk = Risk::Unread;
+    int         grade = 0;
+    bool        deep = false;   // what it does asks for care: its sheet says why
     Upkeep      upkeep = Upkeep::Unknown;
     Status      status = Status::Unsaid;
     uint64_t    size = 0;
@@ -69,6 +70,7 @@ struct RiskNote
 {
     Risk        kind = Risk::Other;
     std::string what, protect, source;
+    bool        read = false;   // in its file, not documented: the file's status says it
 };
 
 // Another homebrew: of the same source by its id, or by its name and maybe an address.
@@ -117,13 +119,17 @@ struct Sheet
     std::vector<std::pair<std::string, std::string>> controls;   // press, does
     std::vector<Shot>                                shots;
     std::string                                      icon;
-    Level                                            level = Level::Unrated;
+    std::optional<std::vector<Deep>>                 deep;    // none: its source does not work it out
+    bool                                             open_door = false;   // it answers the network without a password
+    int                                              grade = 0;
     Upkeep                                           upkeep = Upkeep::Unknown;
     std::vector<Need>                                needed;
     std::vector<Link>                                works_with, conflicts, replacements, similar, versions;
 
     const File* file_of(const std::string& console) const;
-    Risk        gravest() const;   // Unread when nobody looked
+    // It may block the console or damage it: asked by holding. From `deep`, the same for all; from a
+    // documented brick when the source does not work `deep` out.
+    bool        holds() const;
 };
 
 // "tide-clock": small letters, digits and dashes.
@@ -159,7 +165,7 @@ std::string host_of(const std::string& url);
 bool older(const std::string& a, const std::string& b);
 
 // The first of two worth more: maintained and not crashing, then the higher
-// level, then the lighter documented risk, then the name.
+// grade, then the name. A documented risk counts for nothing: its author helps.
 bool better(const Row& a, const Row& b);
 // The rows `links` name, in their order, those not in the list left out; sorted by better() when `rated`.
 std::vector<size_t> rows_of(const std::vector<Row>& rows, const std::vector<Link>& links, bool rated);
@@ -181,9 +187,8 @@ bool wants_restart(const std::string& path);
 // or nothing is left.
 std::map<std::string, std::string> places(const Install& install, const std::vector<std::string>& names, std::string* why);
 
-// "level", "risk"… as the words the texts are under: "summit", "brick".
-const char* word(Level level);
-const char* word(Risk risk);
+// "deep", "upkeep"… as the words the texts are under: "start", "active".
+const char* word(Deep deep);
 const char* word(Upkeep upkeep);
 const char* word(Status status);
 

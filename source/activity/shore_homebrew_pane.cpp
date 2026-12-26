@@ -13,6 +13,7 @@
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "view/game_parts.hpp"
+#include "view/grade_mark.hpp"
 
 using namespace aurore::literals;
 using source_words::Word;
@@ -117,28 +118,22 @@ void HomebrewPane::point(const Word& word, const std::string& text, int lines)
     this->points->addView(more);
 }
 
-void HomebrewPane::say(const HomebrewPanel::Item& item, const open_source::Sheet* sheet)
+void HomebrewPane::say(const HomebrewPanel::Item& item)
 {
     const bool large = aurore::Label::getFontScale() > LARGE_TEXT;
     this->points->clearViews();
     if (!item.place.empty()) this->point({ item.place, "globe" }, "", 0);
     if (item.from == HomebrewPanel::Item::From::Gone) return this->point({ "pulka/sources/gone"_i18n, "alert", "cadran/amber", "cadran/amber_surf" }, large ? "" : "pulka/sources/gone_text"_i18n, 4);
-    // What stands on the console, then what could go wrong, then how it is rated
+    // What stands on the console, then the one sign of what goes deep, then its grade: what to know is on its page
     if (item.state == 1) this->point({ "pulka/homebrew/installed"_i18n, "check", "cadran/teal", "cadran/teal_soft" }, "", 0);
     if (item.state == 2) this->point({ "pulka/homebrew/update_available"_i18n, "download", "cadran/amber", "cadran/amber_surf" }, "", 0);
     if (item.state == 3) this->point({ "pulka/sources/by_hand"_i18n, "info" }, "", 0);
     if (!item.row) return;
-    const bool said_state = item.state != 0;
-    const bool risky = item.row->risk <= open_source::Risk::Other;
-    if (risky) {
-        const open_source::RiskNote* worst = sheet && sheet->risks && !sheet->risks->empty() ? &sheet->risks->front() : nullptr;
-        this->point(source_words::risk(item.row->risk), worst && !large ? worst->what : "", said_state ? 1 : 2);
-    } else if (item.row->ended()) {
-        this->point(source_words::upkeep(item.row->upkeep), "", 0);
-    } else if (sheet && !said_state) {
-        this->point(source_words::risk(sheet->gravest()), "", 0);   // a list does not tell none known from nobody looked
-    }
-    if (!(large && risky)) this->point(source_words::level(item.row->level), "", 0);
+    if (item.row->deep) this->point(source_words::deep(), "", 0);
+    if (item.row->ended()) this->point(source_words::upkeep(item.row->upkeep), "", 0);
+    aurore::Box* grade = GradeMark::with_words(item.row->grade, 18, true);
+    grade->setMarginTop(aurore::dp(12));
+    this->points->addView(grade);
 }
 
 void HomebrewPane::show_item(const HomebrewPanel::Item& item)
@@ -154,7 +149,7 @@ void HomebrewPane::show_item(const HomebrewPanel::Item& item)
     const std::string& text = item.row ? item.row->summary : item.summary;
     ui::set_visible(this->intro, !text.empty());
     game_parts::set_lines(this->intro, text, aurore::dp(TEXT_W), 2);
-    this->say(item, nullptr);
+    this->say(item);
 
     std::string words;
     if (item.offers()) words = item.state == 2 ? "pulka/homebrew/update"_i18n : "pulka/homebrew/install"_i18n;
@@ -171,12 +166,11 @@ void HomebrewPane::show_item(const HomebrewPanel::Item& item)
     }
     if (!item.row) return this->rest.cancel();
     const int now = this->asked;
-    // Its sheet once the focus rests on it: what the risk is, and a picture
+    // Its sheet once the focus rests on it: a picture of it
     this->rest.run([this, now, item]() {
         source_flow::sheet(item.source, item.row->id, ui::guarded(this->alive, [this, now, item](std::optional<open_source::Sheet> sheet, const std::string& why) {
             if (now != this->asked) return;
             if (!sheet) return klog::debug("sources", "pane: no sheet of {} ({})", item.row->id, why);
-            this->say(item, &*sheet);
             if (this->shot->getVisibility() != aurore::Visibility::VISIBLE && !sheet->shots.empty()) this->show_picture(source_flow::picture(item.source, sheet->shots.front().small), true);
         }));
     });

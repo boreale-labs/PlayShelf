@@ -52,15 +52,15 @@ void test_list()
 {
     std::string why;
     auto        rows = read_list(R"({"schema":1,"console":"switch","apps":[
-        {"id":"tide-clock","rev":"d1","name":"Tide Clock","summary":"Tides","category":"overlays","risk":"crash","level":"trail","version":"0.4","size":98304,"sha256":")" + SHA + R"(","installs":true,"firmware":{"min":"18.0.0"}},
-        {"id":"paper-lamp","name":"Paper Lamp","category":"overlays","risk":"flood","level":"everest","upkeep":"asleep","status":"later","new-field":[1]},
+        {"id":"tide-clock","rev":"d1","name":"Tide Clock","summary":"Tides","category":"overlays","risk":"brick","level":"trail","grade":2,"deep":["system","start"],"version":"0.4","size":98304,"sha256":")" + SHA + R"(","installs":true,"firmware":{"min":"18.0.0"}},
+        {"id":"paper-lamp","name":"Paper Lamp","category":"overlays","risk":"flood","level":"everest","grade":9,"deep":[],"upkeep":"asleep","status":"later","new-field":[1]},
         {"id":"paper-lamp","name":"Twice"},{"id":"../up","name":"Up"},{"id":"no-name"},{"id":"pulka","name":"Pulka"},12]})", "switch", &why);
     CHECK(rows && rows->size() == 2);
     if (!rows || rows->size() != 2) return;
     const Row &tide = (*rows)[0], &lamp = (*rows)[1];
-    CHECK(tide.risk == Risk::Crash && tide.level == Level::Trail && tide.size == 98304 && tide.sha256 == SHA && tide.installs && tide.firmware_min == "18.0.0");
+    CHECK(tide.deep && tide.grade == 2 && tide.size == 98304 && tide.sha256 == SHA && tide.installs && tide.firmware_min == "18.0.0");
     // A word not known is said as other, or not said, never as one of ours
-    CHECK(lamp.risk == Risk::Other && lamp.level == Level::Unrated && lamp.upkeep == Upkeep::Unknown && lamp.status == Status::Unsaid && !lamp.installs);
+    CHECK(!lamp.deep && lamp.grade == 0 && lamp.upkeep == Upkeep::Unknown && lamp.status == Status::Unsaid && !lamp.installs);
     translate(*rows, read_texts(R"({"schema":1,"summaries":{"tide-clock":"Marées","gone":"x"}})"));
     CHECK((*rows)[0].summary == "Marées");
     CHECK(read_texts(R"({"schema":2,"summaries":{"tide-clock":"Marées"}})").empty());
@@ -72,17 +72,17 @@ void test_sheet()
 {
     std::string why;
     auto        s = read_sheet(R"({"schema":1,"id":"tide-clock","name":"Tide Clock","summary":"Tides","know":"Opens over a game","features":["Tides"],
-        "controls":[{"press":"L + R","does":"Open"}],"quality":{"level":"ridge","new":1},"upkeep":{"state":"archived"},
+        "controls":[{"press":"L + R","does":"Open"}],"quality":{"level":"ridge","new":1},"touches":{"listens":{"how":"open","where":"a.c#L1"}},"upkeep":{"state":"archived"},
         "owner":{"login":"harbour"},"repository":{"name":"harbour/tide-clock","url":"https://example.org/harbour/tide-clock"},
         "pictures":{"icon":{"file":"t/icon.webp"},"shots":[{"file":"t/1.webp","small":"t/1s.webp"},{"file":"t/2.webp"}]},
-        "risks":[{"kind":"crash","what":"May freeze"},{"kind":"new-kind","what":"Something"},{"kind":"brick","what":"Writes the console's memory","protect":"Make a NAND backup"}],
+        "risks":[{"kind":"crash","what":"May freeze","read":true},{"kind":"new-kind","what":"Something"},{"kind":"brick","what":"Writes the console's memory","protect":"Make a NAND backup"}],
         "links":{"needs":[{"id":"menu"},{"any":[{"id":"loader"},{"name":"Other loader","url":"https://example.org/l"}]},{"any":[]}],
                  "similar":[{"id":"lamp","how":"category"}],"replacements":[{"id":"moon-clock"}],"later":[{"id":"x"}]},
         "files":[)" + file_with("tide.nro", R"({"how":"file","to":"switch/tide.nro"})") + R"(,{"console":"switch2","version":"1","url":"https://example.org/x","size":4}]})", "tide-clock", &why);
     CHECK(s);
     if (!s) return;
-    CHECK(s->risks && s->risks->size() == 3 && s->gravest() == Risk::Brick && s->risks->front().protect == "Make a NAND backup" && s->risks->back().kind == Risk::Other);
-    CHECK(s->level == Level::Ridge && s->upkeep == Upkeep::Archived && s->author == "harbour");
+    CHECK(s->risks && s->risks->size() == 3 && s->risks->front().kind == Risk::Brick && (*s->risks)[1].read && !s->risks->front().read && s->risks->front().protect == "Make a NAND backup" && s->risks->back().kind == Risk::Other);
+    CHECK(s->grade == 4 && s->open_door && s->upkeep == Upkeep::Archived && s->author == "harbour");
     CHECK(s->needed.size() == 2 && s->needed[0].any.size() == 1 && s->needed[1].any.size() == 2 && s->needed[1].any[1].id.empty());
     CHECK(s->similar.size() == 1 && s->replacements.size() == 1 && s->shots.size() == 2 && s->shots[1].small == "t/2.webp");
     CHECK(s->file_of("switch") && s->file_of("switch")->installs());
@@ -95,7 +95,26 @@ void test_sheet()
     CHECK(!read_sheet(R"({"schema":9,"id":"tide-clock","name":"A"})", "tide-clock", &why));
     // Nobody looked, and somebody who found nothing
     const auto unread = read_sheet(R"({"schema":1,"id":"a","name":"A"})", "a", &why), clean = read_sheet(R"({"schema":1,"id":"a","name":"A","risks":[]})", "a", &why);
-    CHECK(unread && unread->gravest() == Risk::Unread && clean && clean->gravest() == Risk::None);
+    CHECK(unread && !unread->risks && !unread->deep && !unread->holds() && !unread->open_door && clean && clean->risks && clean->risks->empty() && !clean->holds());
+}
+
+// What asks for care and the grade, from a source that works them out and from one that does not.
+void test_care()
+{
+    std::string why;
+    const auto  sheet = [&why](const std::string& more) { return read_sheet(R"({"schema":1,"id":"a","name":"A",)" + more + "}", "a", &why).value_or(Sheet{}); };
+    const std::string brick = R"("risks":[{"kind":"brick","what":"Writes the console's memory"}])";
+    // Its author's word asks nothing more of a homebrew whose doings are known...
+    CHECK(!sheet(brick + R"(,"deep":[])").holds() && !sheet(brick + R"(,"deep":["system"])").holds());
+    // ...and saying nothing spares no other one
+    for (const char* deep : { "start", "firmware", "hardware" }) CHECK(sheet(std::string(R"("risks":[],"deep":[")") + deep + "\"]").holds());
+    // A source of before: the documented brick, or the unlock, is all there is
+    CHECK(sheet(brick).holds() && !sheet(R"("risks":[{"kind":"crash","what":"May freeze"}])").holds() && sheet(R"("unlocks":true)").holds());
+    // The gravest first, a sign of a later source kept as one, once
+    const Sheet many = sheet(R"("deep":["later","system",4,"start","system"])");
+    CHECK((many.deep == std::vector<Deep>{ Deep::Start, Deep::System, Deep::Other }));
+    CHECK(sheet(R"("quality":{"level":"summit"})").grade == 5 && sheet(R"("quality":{"level":"trail"})").grade == 3 && sheet(R"("quality":{"level":"valley"})").grade == 0);
+    CHECK(sheet(R"("quality":{"level":"valley","grade":1})").grade == 1 && sheet(R"("quality":{"level":"valley","grade":0})").grade == 0 && sheet(R"("quality":{"grade":"5"})").grade == 0);
 }
 
 void test_install()
@@ -130,22 +149,22 @@ void test_install()
 
 void test_beside()
 {
-    const auto row = [](const char* id, Level level, Risk risk, Upkeep upkeep = Upkeep::Active) {
+    const auto row = [](const char* id, int grade, bool deep, Upkeep upkeep = Upkeep::Active) {
         Row r;
         r.id = r.name = id;
-        r.level = level;
-        r.risk = risk;
+        r.grade = grade;
+        r.deep = deep;
         r.upkeep = upkeep;
         r.category = "tools";
         r.author = "harbour";
         return r;
     };
-    const std::vector<Row> rows = { row("trail", Level::Trail, Risk::Unread), row("ended", Level::Summit, Risk::Unread, Upkeep::Archived), row("summit-brick", Level::Summit, Risk::Brick),
-                                    row("summit", Level::Summit, Risk::Crash), row("unrated", Level::Unrated, Risk::Unread) };
-    CHECK((alike(rows, "unrated", 9) == std::vector<size_t>{ 3, 2, 0, 1 }));
+    // What goes deep keeps its place: only the grade and the name count
+    const std::vector<Row> rows = { row("trail", 3, false), row("ended", 5, false, Upkeep::Archived), row("summit", 5, true), row("summit-two", 5, false), row("unrated", 0, false) };
+    CHECK((alike(rows, "unrated", 9) == std::vector<size_t>{ 2, 3, 0, 1 }));
     CHECK(alike(rows, "unrated", 2).size() == 2 && alike(rows, "nobody", 2).empty());
-    CHECK((rows_of(rows, { { "trail", "", "", "" }, { "gone", "", "", "" }, { "summit", "", "", "" }, { "trail", "", "", "" } }, false) == std::vector<size_t>{ 0, 3 }));
-    CHECK((rows_of(rows, { { "trail", "", "", "" }, { "summit", "", "", "" } }, true) == std::vector<size_t>{ 3, 0 }));
+    CHECK((rows_of(rows, { { "trail", "", "", "" }, { "gone", "", "", "" }, { "summit", "", "", "" }, { "trail", "", "", "" } }, false) == std::vector<size_t>{ 0, 2 }));
+    CHECK((rows_of(rows, { { "trail", "", "", "" }, { "summit", "", "", "" } }, true) == std::vector<size_t>{ 2, 0 }));
     CHECK(of_author(rows, "trail").size() == 4);
     CHECK(older("18.0.0", "21.0.0") && older("9.2.0", "10.0") && !older("21.0.0", "21.0.0") && !older("21.1.0", "21") && !older("", "21.0.0"));
 }
@@ -165,6 +184,7 @@ int main()
     test_source();
     test_list();
     test_sheet();
+    test_care();
     test_install();
     test_beside();
     test_typed();

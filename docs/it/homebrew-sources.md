@@ -1,4 +1,4 @@
-<!-- translated from docs/homebrew-sources.md, sha256 c622696f242a -->
+<!-- translated from docs/homebrew-sources.md, sha256 4d01820edb50 -->
 # Fonti di homebrew
 
 Una fonte è un elenco di homebrew che qualcuno pubblica su un sito. Pulka legge [Bivouac](https://bivouac.boreale.dev/) dal primo avvio: l'indice del progetto Boréale, che apre ogni file elencato e dice che cosa ha trovato. Puoi aggiungere altre fonti nello stesso formato. Non serve alcun server di libreria.
@@ -7,19 +7,21 @@ Una fonte è un elenco di homebrew che qualcuno pubblica su un sito. Pulka legge
 
 Nel **Catalogo** e nella **Libreria** scegli **Homebrew**. Quelli dei tuoi server e delle tue fonti sono fianco a fianco; il primo pulsante ne tiene solo uno, il successivo una categoria. Il nome della fonte è scritto su ogni homebrew che non viene da Bivouac. Lo stesso homebrew in due fonti ha due voci: sono due file.
 
-L'ordine è il livello di qualità, il migliore per primo: Vetta, Cresta, Sentiero, Valle. **Ordina e filtra** ha gli altri.
+L'ordine è il voto, il migliore per primo. **Ordina e filtra** ha gli altri.
 
 ## Prima di installare
 
-Un homebrew può fare qualsiasi cosa sulla console. La sua scheda dice prima i rischi noti, il più grave in alto, ognuno con il modo di proteggersi. Vengono ripetuti prima dell'installazione.
+Un homebrew può fare qualsiasi cosa sulla console. La sua scheda gli dà un **voto su cinque**, in base a fatti verificati dalla sua fonte, e dice in una riga che cosa sapere prima di installarlo: apri la riga per il resto.
 
 | Che cosa si legge | Che cosa significa |
 |---|---|
-| Rischio di brick | Può impedire l'avvio della console. Pulka lo chiede una seconda volta, tenendo premuto un pulsante. |
-| Rischio di sicurezza | Apre la console o i suoi dati ad altri. |
-| Rischio di blocco | Può bloccarsi o chiudersi, o è stato fatto per un'altra versione del sistema. |
+| Agisce sul sistema | Agisce sull'avvio della console, sul suo software di sistema, sul suo hardware o sui suoi file di sistema. Il segno è lo stesso per tutti: viene da ciò che l'homebrew fa, mai da ciò che il suo autore ammette. |
+| Ciò che il suo autore documenta | Un'informazione, con il modo di proteggersi. Non toglie nulla all'homebrew: né il voto né il posto. |
+| Non ancora valutato | Manca una risposta per dare un voto. Non è nulla contro l'homebrew. |
 | Rischi non esaminati | Nessuno ha guardato. Non è né un brutto segno né una promessa. |
 | Nessun rischio noto | Qualcuno ha cercato e non ne ha trovati. Non è una promessa. |
+
+Quando un errore può bloccare la console o danneggiarla, Pulka lo chiede una sola volta, tenendo premuto il pulsante.
 
 ## Installare e aggiornare
 
@@ -36,7 +38,7 @@ Il file viene dalla pagina del suo autore. Pulka confronta dimensione e SHA-256 
 «Il mio accampamento» è l'elenco degli homebrew che tieni sul sito di Bivouac. Nel menu degli homebrew, **Il mio accampamento Bivouac** lo passa nei due sensi con un codice QR.
 
 - **Invia al telefono**: il codice contiene gli homebrew installati qui che Bivouac conosce. Scansionalo e Bivouac li apre sul telefono. Oltre una novantina di homebrew, il codice contiene i primi e lo schermo lo dice.
-- **Ricevi dal telefono**: scansiona il codice, poi conferma sul telefono, che deve essere sulla stessa rete locale. La console mostra allora ciò che è arrivato, con i rischi di ciascuno. Niente è spuntato: scegli tu, poi arrivano le stesse domande di ogni installazione; un rischio di brick si conferma due volte.
+- **Ricevi dal telefono**: scansiona il codice, poi conferma sul telefono, che deve essere sulla stessa rete locale. La console mostra allora ciò che è arrivato, con il voto di ciascuno. Niente è spuntato: scegli tu, poi arrivano le stesse domande di ogni installazione.
 
 Per ricevere, Pulka ascolta sulla rete locale solo finché quella schermata è aperta, cinque minuti al massimo, per un solo accampamento e con un codice casuale ogni volta. Ne prende solo un elenco di nomi. Quella connessione non è cifrata: qualcuno sulla stessa rete potrebbe leggere quei nomi.
 

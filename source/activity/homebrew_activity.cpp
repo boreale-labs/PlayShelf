@@ -15,7 +15,9 @@
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
+#include "view/care_line.hpp"
 #include "view/game_parts.hpp"
+#include "view/grade_mark.hpp"
 #include "view/game_tile.hpp"
 #include "view/sight.hpp"
 #include "view/source_words.hpp"
@@ -115,7 +117,7 @@ void HomebrewActivity::fill()
         this->add_head();
         if (this->sheet) {
             this->add_ended();
-            this->add_risks();
+            this->add_care();
             this->add_actions();
             this->add_needs();
             this->add_shots();
@@ -187,11 +189,13 @@ void HomebrewActivity::add_head()
     };
     chips->setMarginTop(10);
     chip(source_words::standing(source_flow::standing(this->from, this->row)));
-    chip(source_words::level(this->row.level));
     if (!this->row.category.empty()) chip({ source_words::category(this->row.category), "tag" });
     chip(source_words::upkeep(this->sheet ? this->sheet->upkeep : this->row.upkeep));
     if (this->from->address != open_source::BIVOUAC) chip({ this->from->source.name, "globe" });
     kit::wrap(chips);
+    aurore::Box* grade = GradeMark::with_words(this->row.grade, 18);
+    grade->setMarginTop(10);
+    words->addView(grade);
     words->addView(chips);
     head->addView(words);
     this->column->addView(head);
@@ -209,20 +213,32 @@ void HomebrewActivity::add_ended()
     this->covers("", instead);
 }
 
-// From the gravest, how to be safe from each; that none is known, or that nobody looked.
-void HomebrewActivity::add_risks()
+// What to know, a line each that opens on the rest; that somebody looked and found nothing, or that nobody has.
+void HomebrewActivity::add_care()
 {
-    const auto card = [this](const Word& word, const std::string& line) { this->column->addView(game_parts::status_card(word.text, line, word.icon, word.ink, word.tint)); };
+    const std::vector<source_words::Care> care = source_words::care(*this->sheet);
+    this->header("pulka/sources/before"_i18n);
+    if (care.empty()) {
+        const source_words::Care none = source_words::no_care(*this->sheet);
+        this->text(none.text + " · " + none.more);
+    } else {
+        aurore::Box* card = this->list();
+        for (const source_words::Care& one : care) {
+            auto* cell = new aurore::DetailCell();
+            cell->setText(one.text);
+            card->addView(cell);
+            cadran::List::row(cell, "info");
+            cell->setOpens(true);
+            cell->registerClickAction([name = this->row.name, one](aurore::View*) {
+                care_line::open(name, { one });
+                return true;
+            });
+        }
+    }
     const open_source::File* file = this->sheet->file_of(source_flow::console());
-    if (!this->sheet->risks || this->sheet->risks->empty())
-        card(source_words::risk(this->sheet->gravest()), this->sheet->risks ? "pulka/sources/risk/none_text"_i18n : "pulka/sources/unread_long"_i18n);
-    else
-        for (const open_source::RiskNote& risk : *this->sheet->risks)
-            card(source_words::risk(risk.kind), risk.what + (risk.protect.empty() ? "" : "\n" + aurore::getStr("pulka/sources/protect", risk.protect)));
     if (!file) return;
-    if (file->status == open_source::Status::MayCrash) card(source_words::status(file->status), "pulka/sources/status/crash_long"_i18n);
     if (const std::string system = source_words::firmware(file->firmware_min, file->firmware_max); !system.empty())
-        card({ "pulka/sources/firmware"_i18n, "alert", "cadran/amber", "cadran/amber_surf" }, system);
+        this->column->addView(game_parts::status_card("pulka/sources/firmware"_i18n, system, "alert", "cadran/amber", "cadran/amber_surf"));
 }
 
 void HomebrewActivity::add_actions()
@@ -360,13 +376,10 @@ void HomebrewActivity::covers(const std::string& title, const std::vector<size_t
         auto*      tile = new GameTile();
         if (!this->first) this->first = tile;   // what replaces it, above the rest: the page opens at its top
         tile->set_name(other.name);
-        const Word standing = source_words::standing(source_flow::standing(this->from, other)), level = source_words::level(other.level);
-        tile->set_detail(standing.text.empty() ? level.text : standing.text);
-        tile->set_detail_color(standing.text.empty() ? level.ink : standing.ink);
-        if (other.risk <= open_source::Risk::Other) {
-            const Word risk = source_words::risk(other.risk);
-            tile->set_badge(risk.icon, risk.ink);
-        }
+        const Word standing = source_words::standing(source_flow::standing(this->from, other));
+        tile->set_detail(standing.text.empty() ? source_words::grade_short(other.grade) : standing.text);
+        tile->set_detail_color(standing.text.empty() ? "cadran/text2" : standing.ink);
+        if (other.deep) tile->set_badge(source_words::deep().icon, "cadran/text3");
         tile->registerClickAction([from = this->from, id = other.id](aurore::View*) {
             HomebrewActivity::open(from, id);
             return true;

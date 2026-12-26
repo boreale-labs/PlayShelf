@@ -44,7 +44,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
     }
     if (auto sheet = read_sheet(text, "card-keeper", &why)) {
         translate(*sheet, read_texts(text));
-        (void)sheet->gravest();
+        (void)sheet->holds();
         for (const File& file : sheet->files) {
             FUZZ_ASSERT(secure(file.url) && secure(file.page));
             if (!file.installs()) continue;

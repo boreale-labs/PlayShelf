@@ -53,7 +53,7 @@
             "best_rated": "Best rated by players",
             "shelves": "By genre, as shelves",
             "section": "In the section's order",
-            "best_level": "Highest level"
+            "best_level": "Best rated"
         },
         "section": "Section",
         "section_all": "Every section",
@@ -1332,7 +1332,7 @@
             "limits": "Bivouac checks nothing of the other sources. Each file is still compared with the fingerprint its source gives."
         },
         "bivouac": {
-            "what": "The homebrew index of the Boréale project. It opens each file, says what it found in it, the known risks and a quality level.",
+            "what": "The homebrew index of the Boréale project. It opens each file, says what it found in it, what to know before installing it, and gives it a grade out of five.",
             "limits": "Files are read, not tried on a console, and they come from their authors. Bivouac can be turned off, not removed."
         }
     },
@@ -1364,12 +1364,12 @@
         "expired_text": "No camp came. Ask for a new code to try again.",
         "new_code": "New code",
         "page_title": "Camp received",
-        "page_text": "Go on with it on the console: it shows each homebrew with its risks, and you choose there what to install.",
+        "page_text": "Go on with it on the console: it shows each homebrew, and you choose there what to install.",
         "page_none": "This camp has nothing for this console.",
         "nothing": "Nothing for this console",
         "received_one": "One homebrew received",
         "received": "{} homebrew received",
-        "received_text": "Tick the ones to install: their risks are written under each one.",
+        "received_text": "Tick the ones to install. What to know is said before anything is written.",
         "nothing_left": "There is nothing left to install.",
         "unknown_one": "One name that Bivouac does not list for this console was left out.",
         "unknown": "{} names that Bivouac does not list for this console were left out.",
@@ -1426,10 +1426,8 @@
         "reading_sheets": "Reading their pages…",
         "sheets_unread": "Their pages could not be read",
         "before": "Before installing",
-        "safe": "To protect yourself",
         "protect": "To protect yourself: {}",
         "more_risks": "{} more on its page",
-        "brick_sure": "{} can leave the console unable to start. Install it all the same?",
         "ask_install": "Install {}?",
         "ask_update": "Update {}?",
         "ask_updates": "Install {} updates?",
@@ -1459,24 +1457,34 @@
         "gone": "No longer in its source",
         "gone_text": "Its source no longer has it, or is off. It stays on the SD card, without updates.",
         "remove_ask": "Remove {} from the SD card?",
-        "level_of": "quality level",
-        "level": {
-            "unrated": "Not rated",
-            "summit": "Summit",
-            "ridge": "Ridge",
-            "trail": "Trail",
-            "valley": "Valley"
+        "grade": {
+            "none": "Not rated yet",
+            "basic": "Basic",
+            "fair": "Fair",
+            "good": "Good",
+            "very_good": "Very good",
+            "excellent": "Excellent"
+        },
+        "grade_of": "{} out of 5",
+        "care": {
+            "mark": "Acts on the system",
+            "start": "It acts on how the device starts: a mistake can block it",
+            "start_text": "It works on how the device starts or protects itself. A mistake can stop it from starting, and its maker can ban it from its online services. Back up the device's storage first, then follow the project's own guide step by step.",
+            "firmware": "It handles system software: the wrong one can block the console",
+            "firmware_text": "It can fetch it or open it. That software belongs to the console's maker, and installing the wrong one can stop a console from starting.",
+            "hardware": "It sets how fast the hardware runs: too far can damage it",
+            "hardware_text": "It changes the speed of the processor, the memory or the fan. Go step by step, and go back if the device heats up or freezes.",
+            "system": "It can open the system's files: handle with care",
+            "system_text": "A mistake there can stop the device from starting. Change only what you know, and back up what you can first.",
+            "open": "It answers on your network without a password",
+            "open_text": "While it runs, anyone on your network can use it. Keep to a network you trust, and never open its port to the internet."
         },
         "on_console": "on this console",
         "read_not_tried": "read in the file, not tried",
         "risk": {
-            "other": "Risk",
             "none": "No known risk",
             "none_text": "Somebody looked and found none. That is not a promise.",
-            "unread": "Risks not checked",
-            "brick": "Brick risk",
-            "security": "Security risk",
-            "crash": "Crash risk"
+            "unread": "Risks not checked"
         },
         "unread_long": "Nobody has looked at its risks yet. It is neither a bad sign nor a promise.",
         "upkeep": {
@@ -1533,7 +1541,6 @@
         "page_code": "Source code",
         "page_release": "Open the release page",
         "page_docs": "Read its manual",
-        "code": "Source code",
-        "risks_first": "Risks come first"
+        "code": "Source code"
     }
 }

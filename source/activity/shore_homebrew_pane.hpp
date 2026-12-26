@@ -1,6 +1,6 @@
 // HomebrewPane — the homebrew under the focus, at the right of the grid in the
 // "horizon" look (activity/shore_shelf), as GamePane says a game: a picture of
-// it, who makes it, what it is, what could go wrong first and how it is rated,
+// it, who makes it, what it is, whether it acts on the system and its grade,
 // then what Ⓧ installs of it and its page (Ⓐ).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
@@ -27,7 +27,7 @@ class HomebrewPane : public horizon_parts::Glass
     void show_picture(const std::string& url, bool shot);
     // A mark and its words, then what they mean.
     void point(const source_words::Word& word, const std::string& text, int lines);
-    void say(const HomebrewPanel::Item& item, const open_source::Sheet* sheet);
+    void say(const HomebrewPanel::Item& item);
 
     shore_parts::Later    rest{ 180 };
     int                   asked = 0;           // which one's pictures and sheet are awaited
