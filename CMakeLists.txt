@@ -371,7 +371,9 @@ if (PULKA_WEB)
         -lidbfs.js
         # SHELL: keeps each pair together (CMake drops a repeated option).
         "SHELL:--preload-file ${CMAKE_BINARY_DIR}/resources@/app/resources"
-        "SHELL:--preload-file ${PULKA_WEB_DEMO}@/app/samples/demo")
+        "SHELL:--preload-file ${PULKA_WEB_DEMO}@/app/samples/demo"
+        # 2 MB that one setting alone needs (servers=together): next to the page, fetched when it is asked for (web/simulator.js).
+        "SHELL:--exclude-file *together.nsp")
 endif ()
 # On the Switch: Aurore's userAppInit, which libnx calls before main, timed
 # for the diagnostic report's start-up section (source/core/startup_hook.c).
@@ -502,7 +504,7 @@ if (PULKA_WEB)
                 ${CMAKE_CURRENT_SOURCE_DIR}/web/params.json
                 ${CMAKE_CURRENT_SOURCE_DIR}/web/sw.js ${CMAKE_CURRENT_SOURCE_DIR}/web/manifest.webmanifest ${PROJECT_ICON}
                 ${CMAKE_BINARY_DIR}/${PROJECT_NAME}.js ${CMAKE_BINARY_DIR}/${PROJECT_NAME}.wasm
-                ${CMAKE_BINARY_DIR}/${PROJECT_NAME}.data
+                ${CMAKE_BINARY_DIR}/${PROJECT_NAME}.data ${PULKA_WEB_DEMO}/files/together.nsp
                 ${CMAKE_CURRENT_SOURCE_DIR}/images/apple-touch-icon.png
                 ${CMAKE_CURRENT_SOURCE_DIR}/images/icon-192.png ${CMAKE_CURRENT_SOURCE_DIR}/images/icon-512.png
                 ${PULKA_SITE}

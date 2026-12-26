@@ -492,6 +492,17 @@ async function laterCjk() {
   }
 }
 
+// The big package two servers give at once (servers=together): fetched for that setting alone.
+const TOGETHER_FILE = '/app/samples/demo/files/together.nsp';
+function preloadTogether(m) {
+  m.addRunDependency('together');
+  fetch(`together.nsp${version ? `?v=${version}` : ''}`)
+    .then((res) => { if (!res.ok) throw new Error(`together.nsp: ${res.status}`); return res.arrayBuffer(); })
+    .then((bytes) => m.FS.writeFile(TOGETHER_FILE, new Uint8Array(bytes)))
+    .catch((e) => log(String(e), true))
+    .finally(() => m.removeRunDependency('together'));
+}
+
 function start() {
   if (!self.crossOriginIsolated) {
     // sw.js reloads the page once its service worker is installed, which a
@@ -547,6 +558,7 @@ function start() {
         m.FS.writeFile(`${DATA}/config.json`, JSON.stringify(config));
       }
       if (CJK.has(language)) preloadCjk(m);
+      if (current.get('servers') === 'together') preloadTogether(m);
     }],
     onRuntimeInitialized: () => {
       running = true;

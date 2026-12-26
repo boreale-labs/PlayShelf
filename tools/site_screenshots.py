@@ -22,7 +22,9 @@ moves in it, in the picture: a press missed or one too many is a start taken
 again, never a screen under its neighbour's name. The sign-in has a start of its
 own (a console not signed in yet), and the real clock: the time left to approve
 it is counted from the browser's, which a frozen one would falsify; the
-picture leaves the footer and its clock out.
+picture leaves the footer and its clock out. Two more starts have servers of
+their own: two that give the same big package at once, and one that stops
+answering, its games still there from its mirrors.
 
 --clips films two of them instead, a few silent seconds of the screen in use
 (site_shots.CLIPS), into <out-dir>/<language>/<screen>-<theme>.mp4 and
@@ -74,6 +76,8 @@ TRIES = 3
 ANSWER_S = 180
 # The game whose page is taken, the catalogue's second (tools/web_demo_games.json).
 FENNEC = "0100DE0000090000"
+# In the Catalogue's menu, from its first line to "Read again".
+AWAY_READ = "down.a"
 # Where the wrong screens are kept (web.yml gives them back when it fails).
 WRONG = "shots-wrong"
 
@@ -171,6 +175,17 @@ def journalled(page, text, seconds=60):
         try { files = Module.FS.readdir(dir).filter((f) => f.startsWith('session_')); } catch { return false; }
         return files.some((f) => Module.FS.readFile(dir + f, { encoding: 'utf8' }).includes(t));
     }""", text), seconds)
+
+
+def journal_count(page, text):
+    """How many lines of this start's session journal say `text`."""
+    return page.evaluate("""(t) => {
+        const dir = '/pulka_data/logs/sessions/';
+        try {
+            return Module.FS.readdir(dir).filter((f) => f.startsWith('session_'))
+                .reduce((n, f) => n + Module.FS.readFile(dir + f, { encoding: 'utf8' }).split(t).length - 1, 0);
+        } catch { return 0; }
+    }""", text)
 
 
 def reach(page, steps, text, name):
@@ -412,6 +427,44 @@ def take(browser, base, lang, theme, out):
         shot(page, "sign_in")
         if not signing_in(page):
             raise Wrong("sign_in: something came over it")
+    except Wrong:
+        keep_wrong(page, lang, theme)
+        raise
+    finally:
+        page.context.close()
+
+    # Two servers that both have a big package, in a start of their own: every other picture shows one server.
+    page = start(browser, base, lang, theme, f"servers=together&speed={site_shots.TOGETHER_SPEED}", frozen=True)
+    try:
+        if not waited(page, lambda p: journal_count(p, "server read: ") >= 2):
+            raise Wrong("together: the two servers never answered")
+        settle(page)
+        reach(page, "r.r", "place 'catalogue'", "together")
+        settle(page)
+        press(page, site_shots.PIXEL_PARADE)
+        settle(page)
+        # The second server is tried a few seconds into the download, which goes on meanwhile.
+        reach(page, "x.w5.r", " at once", "together")
+        shot(page, "together")
+        if not come(page, 0.05):
+            raise Wrong("together: the package came whole before its picture")
+    except Wrong:
+        keep_wrong(page, lang, theme)
+        raise
+    finally:
+        page.context.close()
+
+    # A server that stops answering once its games were read, and has mirrors.
+    page = start(browser, base, lang, theme, "tab=catalogue&mirrors=on&away=now", frozen=True)
+    try:
+        if not journalled(page, "permit: ", ANSWER_S):
+            raise Wrong("away: no permit came with the games")
+        settle(page, 6)   # it answers nothing any more
+        # Read again: the last line of what else there is, past the pills.
+        press(page, "up*6.right*9.a")
+        settle(page)
+        reach(page, AWAY_READ, "a server does not answer: its games as last read", "away")
+        shot(page, "away", 4)
     except Wrong:
         keep_wrong(page, lang, theme)
         raise

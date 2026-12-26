@@ -48,7 +48,8 @@ none of a real game's names, characters or pictures. 24 are on the server,
 - **The packages**, made by `tools/web_demo.cpp` with the install suites'
   builders (`tests/install/packages.hpp`): encrypted with the host tests'
   keys, which the simulated console takes (`source/sim/sim_install.cpp`).
-  Small (what they install is a stand-in), served at `speed=` KB/s (96 by
+  One is 2 MB, for two servers to give at once (`servers=together`): `together.nsp`, next to the page,
+  fetched for that setting alone. The others are small (what they install is a stand-in), served at `speed=` KB/s (96 by
   default, `PULKA_SIM_SPEED`; `0`: at once) so a download is seen going,
   byte ranges and resumes included: the downloads' queue, its split
   connections and its fetching ahead work on them as on a real server.

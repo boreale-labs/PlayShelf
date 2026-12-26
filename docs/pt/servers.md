@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 b4e7e70903d9 -->
+<!-- translated from docs/servers.md, sha256 8a97b49f3720 -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você próprio gere, num computador ou num NAS, e que fale [Lantern](https://lantern.boreale.dev): lê o catálogo do servidor e depois descarrega dele os pacotes, cada um verificado em função do tamanho e do SHA-256 que o servidor anunciou. Podem ser guardados até 16 servidores, cada um com o seu endereço.
@@ -37,6 +37,10 @@ O nome, a imagem, a descrição e a nota de um jogo vêm do primeiro servidor qu
 **Quando um servidor tem espelhos**, cópias dos seus ficheiros noutras máquinas que indica com cada ficheiro (SPEC § 19.7), o Pulka lê primeiro deles, o que o servidor recomenda antes dos outros, passa a outro quando um abranda e volta ao servidor para o que nenhum dá. Um espelho nunca vê o seu acesso ao servidor. Quando o servidor dá a impressão digital de cada pedaço de um ficheiro (SPEC § 22.1), o Pulka verifica cada pedaço antes de o instalar ou escrever, seja quem for que o enviou: o que não corresponde é pedido noutro lado, só esse. O menu do pacote, nas *Transferências*, diz quanto veio pelos espelhos.
 
 **Quando o servidor não responde** (desligado ou com a ligação cortada), o Pulka pode continuar com os seus espelhos se o servidor o permitir (SPEC § 27). Enquanto responde, dá a esta consola um passe, válido até uma data que ele escolhe e renovado com o tempo, que abre os ficheiros a que a sua conta tem direito. O Pulka guarda-o com o catálogo. Quando o servidor se cala, uma transferência em curso continua pelos espelhos no ponto onde estava, o *Catálogo* mostra os jogos do servidor tal como estavam e di-lo, e o Pulka volta ao servidor assim que este responde. O seu acesso nunca é enviado a um espelho e tudo o que chega é verificado. Um servidor em manutenção, ou que recusa esta consola, não é contornado. *Ligações › Quando um servidor não responde* desativa isto e diz, para cada servidor, até quando é possível. Um ficheiro com mais de 16 MB cujos pedaços o servidor não enumera espera pelo servidor.
+
+| Dois servidores ao mesmo tempo | Servidor desligado, a partir dos espelhos |
+|---|---|
+| ![Dois servidores ao mesmo tempo](../../images/screenshots/together.png) | ![Servidor desligado, a partir dos espelhos](../../images/screenshots/away.png) |
 
 ## Emparelhamento
 

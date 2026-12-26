@@ -281,6 +281,8 @@
       "options": {
         "": "One",
         "2": "Two, each with its part of some games",
+        "together": "Two that give the same game at once",
+        "companion": "One, which names a second to add",
         "slow": "Two, the second slow",
         "down": "Two, the second silent",
         "late": "Two, the first slow"

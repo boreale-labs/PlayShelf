@@ -37,6 +37,10 @@ A game's name, picture, description and rating come from the first server that h
 
 **When the server doesn't answer** (switched off, or its connection cut), Pulka can carry on with its mirrors if the server allows it (SPEC § 27). While it answers, it gives this console a permit, valid until a date it chooses and renewed as time goes by, which opens the files your account may have. Pulka keeps it with the catalogue. When the server falls silent, a download in progress goes on from its mirrors at the point it had reached, the *Catalogue* shows the server's games as last seen and says so, and Pulka goes back to the server as soon as it answers. Your access is never sent to a mirror, and everything received is checked. A server in maintenance, or one that refuses this console, isn't bypassed. *Connections › When a server doesn't answer* turns this off, and says for each server until when it is possible. A file of more than 16 MB whose pieces the server doesn't list waits for the server.
 
+| Two servers at once | Server off, from its mirrors |
+|---|---|
+| ![Two servers at once](../images/screenshots/together.png) | ![Server off, from its mirrors](../images/screenshots/away.png) |
+
 ## Pairing
 
 A server lets a console in once a person has agreed on the server's side:

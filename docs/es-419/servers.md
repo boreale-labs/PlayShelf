@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 b4e7e70903d9 -->
+<!-- translated from docs/servers.md, sha256 8a97b49f3720 -->
 # Servidores de biblioteca
 
 Pulka instala desde un servidor de biblioteca que administras tú, en una computadora o un NAS, y que hable [Lantern](https://lantern.boreale.dev): lee el catálogo del servidor y luego descarga de él los paquetes, cada uno verificado con el tamaño y el SHA-256 que el servidor anunció. Se pueden conservar hasta 16 servidores, cada uno con su propia dirección.
@@ -37,6 +37,10 @@ El nombre, la imagen, la descripción y la nota de un juego vienen del primer se
 **Cuando un servidor tiene espejos**, copias de sus archivos en otras máquinas que indica con cada archivo (SPEC § 19.7), Pulka lee primero de ellos, el que el servidor recomienda antes que los demás, pasa a otro cuando uno va más lento y vuelve al servidor para lo que ninguno da. Un espejo nunca ve tu acceso al servidor. Cuando el servidor da la huella de cada trozo de un archivo (SPEC § 22.1), Pulka comprueba cada trozo antes de instalarlo o escribirlo, lo envíe quien lo envíe: el que no coincide se pide en otro sitio, solo ese. El menú del paquete, en las *Descargas*, dice cuánto llegó por los espejos.
 
 **Cuando el servidor no responde** (apagado o sin conexión), Pulka puede seguir con sus espejos si el servidor lo permite (SPEC § 27). Mientras responde, da a esta consola un pase, válido hasta una fecha que él elige y renovado con el tiempo, que abre los archivos a los que tu cuenta tiene derecho. Pulka lo guarda con el catálogo. Cuando el servidor calla, una descarga en curso sigue desde sus espejos en el punto donde estaba, el *Catálogo* muestra los juegos del servidor tal como estaban y lo dice, y Pulka vuelve al servidor en cuanto responde. Tu acceso nunca se envía a un espejo y todo lo que llega se comprueba. Un servidor en mantenimiento, o que rechaza esta consola, no se elude. *Conexiones › Cuando un servidor no responde* lo desactiva y dice para cada servidor hasta cuándo es posible. Un archivo de más de 16 MB cuyos trozos el servidor no detalla espera al servidor.
+
+| Dos servidores al mismo tiempo | Servidor apagado, desde sus espejos |
+|---|---|
+| ![Dos servidores al mismo tiempo](../../images/screenshots/together.png) | ![Servidor apagado, desde sus espejos](../../images/screenshots/away.png) |
 
 ## Emparejamiento
 

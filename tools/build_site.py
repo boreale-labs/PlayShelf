@@ -632,7 +632,7 @@ def home_install(t, home):
 def home_body(t, lang, to_root, assets):
     """The home page under its opening: what to know first, the way of a game
     from the server to the console, what it does for you (a download that goes
-    on, one's saves, an idea for tonight, the sign-in), what it works with,
+    on, several servers, one's saves, an idea for tonight, the sign-in), what it works with,
     where it stands, the questions, and the way in again."""
     home = f"{to_root}{lang_dir(lang)}"
     picture = lambda name, **options: shot(t, lang, to_root, name, assets, **options)
@@ -663,21 +663,29 @@ def home_body(t, lang, to_root, assets):
       {picture('paused')}
     </section>
 
-    <section id="saves" class="section">
+    <section id="several" class="section">
       <div class="split middle">
+        <div class="section-head"><h2>{t('several_title')}</h2><p>{t('several_text')}</p></div>
+        {picture('together')}
+      </div>
+      {landscape.facts(((t(f"several_{key}"), t(f"several_{key}_text")) for key in ("stops", "off", "names")), phone="swipe")}
+    </section>
+
+    <section id="saves" class="section">
+      <div class="split flip middle">
         <div class="section-head"><h2>{t('saves_title')}</h2><p>{t('saves_text')}</p></div>
         {picture('saves')}
       </div>
       {landscape.facts(((t(f"saves_{key}"), t(f"saves_{key}_text")) for key in ("keep", "back", "old")), phone="swipe")}
     </section>
 
-    <section class="section split flip middle">
+    <section class="section split middle">
       <div class="section-head"><h2>{t('stands_title')}</h2><p>{t('stands_text')}</p></div>
       {picture('home')}
     </section>
 
     <section class="section">
-      <div class="split middle">
+      <div class="split flip middle">
         <div class="section-head"><h2>{t('safe_title')}</h2><p>{t('safe_text')}</p></div>
         {picture('sign_in')}
       </div>
