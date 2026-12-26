@@ -19,7 +19,7 @@
   {"name": "rankings", "group": "library", "type": "bool"},
   {"name": "sent", "group": "library", "type": "select", "options": ["", "on", "child", "old"]},
   {"name": "wishes", "group": "library", "type": "select", "options": ["", "on", "old"]},
-  {"name": "servers", "group": "library", "type": "select", "options": ["", "2", "slow", "late", "down"]},
+  {"name": "servers", "group": "library", "type": "select", "options": ["", "2", "together", "companion", "slow", "late", "down"]},
   {"name": "cut", "group": "library", "type": "select", "options": ["", "40000"]},
   {"name": "mirrors", "group": "library", "type": "select", "options": ["", "on", "wrong"]},
   {"name": "away", "group": "library", "type": "select", "options": ["", "now", "brief", "start"]},

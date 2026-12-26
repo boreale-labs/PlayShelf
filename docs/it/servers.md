@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 b4e7e70903d9 -->
+<!-- translated from docs/servers.md, sha256 8a97b49f3720 -->
 # Server della libreria
 
 Pulka installa da un server della libreria che gestisci tu, su un computer o un NAS, e che parla [Lantern](https://lantern.boreale.dev): legge il catalogo del server, poi ne scarica i pacchetti, ciascuno verificato rispetto alla dimensione e allo SHA-256 che il server ha annunciato. Si possono conservare fino a 16 server, ciascuno con il proprio indirizzo.
@@ -37,6 +37,10 @@ Il nome, l'immagine, la descrizione e il voto di un gioco vengono dal primo serv
 **Quando un server ha dei mirror**, copie dei suoi file su altre macchine che indica con ogni file (SPEC § 19.7), Pulka legge prima da quelli, quello consigliato dal server prima degli altri, passa a un altro quando uno rallenta e torna al server per ciò che nessuno dà. Un mirror non vede mai il tuo accesso al server. Quando il server dà l'impronta di ogni pezzo di un file (SPEC § 22.1), Pulka controlla ogni pezzo prima di installarlo o scriverlo, chiunque l'abbia inviato: quello che non corrisponde viene richiesto altrove, da solo. Il menu del pacchetto, nei *Download*, dice quanto è arrivato dai mirror.
 
 **Quando il server non risponde** (spento o connessione interrotta), Pulka può continuare con i suoi mirror se il server lo permette (SPEC § 27). Finché risponde, dà a questa console un lasciapassare, valido fino a una data che sceglie lui e rinnovato col tempo, che apre i file a cui il tuo account ha diritto. Pulka lo conserva con il catalogo. Quando il server tace, un download in corso continua dai mirror da dove era arrivato, il *Catalogo* mostra i giochi del server com'erano e lo dice, e Pulka torna al server appena risponde. Il tuo accesso non viene mai inviato a un mirror e tutto ciò che arriva viene controllato. Un server in manutenzione, o che rifiuta questa console, non viene aggirato. *Connessioni › Quando un server non risponde* disattiva tutto questo e dice per ogni server fino a quando è possibile. Un file di più di 16 MB di cui il server non elenca i pezzi aspetta il server.
+
+| Due server insieme | Server spento, dai suoi mirror |
+|---|---|
+| ![Due server insieme](../../images/screenshots/together.png) | ![Server spento, dai suoi mirror](../../images/screenshots/away.png) |
 
 ## Abbinamento
 

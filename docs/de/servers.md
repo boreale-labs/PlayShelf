@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 b4e7e70903d9 -->
+<!-- translated from docs/servers.md, sha256 8a97b49f3720 -->
 # Bibliotheksserver
 
 Pulka installiert von einem Bibliotheksserver, den Sie selbst betreiben, auf einem Computer oder einem NAS, und der [Lantern](https://lantern.boreale.dev) spricht: Es liest den Katalog des Servers und lädt dann die Pakete von dort herunter, jedes geprüft gegen die Größe und die SHA-256, die der Server angekündigt hat. Bis zu 16 Server können gespeichert werden, jeder mit seiner eigenen Adresse.
@@ -37,6 +37,10 @@ Name, Bild, Beschreibung und Bewertung eines Spiels kommen vom ersten Server, de
 **Wenn ein Server Spiegelserver hat**, also Kopien seiner Dateien auf anderen Rechnern, die er bei jeder Datei nennt (SPEC § 19.7), liest Pulka zuerst von ihnen, den vom Server empfohlenen vor den anderen, wechselt zu einem anderen, wenn einer langsamer wird, und kehrt für das, was keiner liefert, zum Server zurück. Ein Spiegelserver sieht nie Ihren Zugang zum Server. Nennt der Server die Prüfsumme jedes Stücks einer Datei (SPEC § 22.1), prüft Pulka jedes Stück, bevor es installiert oder geschrieben wird, egal wer es geschickt hat: Eines, das nicht passt, wird allein anderswo neu angefragt. Das Menü des Pakets in den *Downloads* sagt, wie viel über die Spiegelserver kam.
 
 **Wenn der Server nicht antwortet** (ausgeschaltet oder Verbindung unterbrochen), kann Pulka mit seinen Spiegelservern weitermachen, sofern der Server es erlaubt (SPEC § 27). Solange er antwortet, gibt er dieser Konsole einen Passierschein, gültig bis zu einem von ihm gewählten Datum und laufend erneuert, der die Dateien öffnet, die Ihrem Konto zustehen. Pulka bewahrt ihn mit dem Katalog auf. Verstummt der Server, läuft ein begonnener Download an derselben Stelle über die Spiegelserver weiter, der *Katalog* zeigt die Spiele nach dem letzten Stand und sagt das auch, und Pulka kehrt zum Server zurück, sobald er antwortet. Ihr Zugang wird nie an einen Spiegelserver gesendet, und alles, was ankommt, wird geprüft. Ein Server in Wartung oder einer, der diese Konsole ablehnt, wird nicht umgangen. *Verbindungen › Wenn ein Server nicht antwortet* schaltet dies ab und zeigt für jeden Server, bis wann es möglich ist. Eine Datei über 16 MB, deren Teile der Server nicht auflistet, wartet auf den Server.
+
+| Zwei Server gleichzeitig | Server aus, über seine Spiegelserver |
+|---|---|
+| ![Zwei Server gleichzeitig](../../images/screenshots/together.png) | ![Server aus, über seine Spiegelserver](../../images/screenshots/away.png) |
 
 ## Kopplung
 

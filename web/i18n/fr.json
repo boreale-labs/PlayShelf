@@ -281,6 +281,8 @@
       "options": {
         "": "Un",
         "2": "Deux, chacun avec sa part de certains jeux",
+        "together": "Deux qui donnent le même jeu à la fois",
+        "companion": "Un, qui en propose un second à ajouter",
         "slow": "Deux, le second est lent",
         "down": "Deux, le second ne répond pas",
         "late": "Deux, le premier est lent"

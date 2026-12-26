@@ -38,6 +38,8 @@ There is nothing to install yet. The first release will come as `pulka.zip`, to 
 ## Features
 
 - **Catalogue**: the games of your servers, all together with each game once or server by server, with search, covers and a page per game. A server is found on the network or added by hand, then signed in to with a phone or an invitation code.
+- **Several servers**, up to 16: a download goes on from another server that has the very same file (same SHA-256), at the byte where it stopped; two that both list the pieces of a file of 100 MB or more send it at once, kept only when that is at least a fifth faster. A server can name a second one of yours, added after one question.
+- **Mirrors**: files read first from the machines the server names. When the server does not answer, its games stay listed and come from its mirrors until the permit it gave ends. [How each of these works](docs/servers.md#several-servers).
 - **Downloads**: a queue that pauses and resumes, and waits for its turn by itself when a server is full. NSP, NSZ, XCI and XCZ, installed as they arrive and checked on the way; an install that fails is undone.
 - **Library**: the installed games, the updates and add-ons they lack. Lists exported as CSV, JSON, XLSX or PDF.
 - **Homebrew**: installed to the SD card from the server, from [Bivouac](https://github.com/boreale-labs/Bivouac) or from any source in its [open format](docs/homebrew-sources.md), each file checked against the SHA-256 announced and shown with a grade out of five and what to know before installing it; with the build made for the console, Switch 1 or Switch 2.
@@ -86,6 +88,12 @@ There is nothing to install yet. The first release will come as `pulka.zip`, to 
 </table>
 
 <sub>From left to right: a game's page, the Catalogue, the downloads. The Horizon look, with the demo's made-up games.</sub>
+
+## Known limits
+
+- Two servers at once, mirrors, a server that is off and the second server have run in the simulator and the host tests only, not yet on a console. No speed is published: the only figures are simulated.
+- Two servers at once gain nothing when the console's Wi-Fi or the SD card is what limits the download, nor for a file of which no server lists the pieces.
+- While a server is off, a file of more than 16 MB whose pieces it does not list waits for it.
 
 ## Build
 

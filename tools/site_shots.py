@@ -22,12 +22,20 @@ SCREENS = {
     "library": (WHOLE, (52, 96, 632, 310)),
     "preferences": (WHOLE, (36, 76, 632, 552)),
     "sign_in": ((52, 86, 1176, 432), (64, 172, 740, 336)),
+    "together": (WHOLE, (44, 88, 632, 408)),
+    "away": (WHOLE, (52, 92, 632, 552)),
 }
 # The simulator's query that opens it on each screen, for whoever tries it
 # (web/README.md, `rec=`). The waits are for the demo server's answer, then for
 # each screen to come; a slow network, so that a download is still there.
 # QUEUE: four games of the Catalogue asked for, then the Downloads (the third one is a package for another launcher).
 QUEUE = "x.w3.right.x.w3.right*2.x.w3.right.x.w5.r"
+# In KB/s for each server, for the picture: slow enough for the second one to be seen helping on a busy machine, which
+# is otherwise what holds the download back. Whoever tries the screen waits less.
+TOGETHER_SPEED = 40
+# To the first game of the Catalogue's third row, wherever the focus is: it starts on a game or on a pill, by
+# what the servers have answered.
+PIXEL_PARADE = "up*6.down*3.left*5"
 _QUEUED = f"speed=5&rec=w40.r.w5.r.w15.{QUEUE}"
 LIVE = {
     "home": "rec=w20.down",
@@ -38,6 +46,8 @@ LIVE = {
     "saves": "tab=catalogue&rec=w40.up.a.w15.down*12.up*4.a.w20.down*2.a",
     "library": "tab=library",
     "sign_in": "tab=catalogue&sign_in=pending&rec=w50.right.a",
+    # A big package two servers have, each giving its part of it.
+    "together": f"servers=together&speed=64&rec=w40.r.w5.r.w15.{PIXEL_PARADE}.w5.x.w5.r",
 }
 # The screens filmed too (site/assets/clips/), from the moment of their
 # picture: how many seconds are recorded, what is pressed when, from when and
