@@ -40,6 +40,7 @@ struct Server
     std::atomic<int>      status{ 0 };             // what it answers instead of the bytes
     std::atomic<bool>     silent{ false };         // no answer to anything
     std::atomic<bool>     dies{ false };           // silent from then on, once its connection broke
+    std::atomic<bool>     begun{ false };          // the start of the file was given
     std::atomic<bool>     full{ false };           // has this console wait in its line
     std::atomic<uint64_t> flips{ UINT64_MAX };     // sends another byte there
     std::string           index;                   // its list of the file's chunks ("": none)
@@ -208,7 +209,12 @@ struct Wire final : lantern::Transport
             }
             std::this_thread::sleep_until(due);
         }
+        // One connection may run ahead of the one that reads the start: the server dies in the middle, never before it
+        const uint64_t first = std::strtoull(range.c_str() + 6, nullptr, 10);
+        if (s.dies && first)
+            for (int n = 0; n < 2000 && !s.begun; n++) std::this_thread::sleep_for(std::chrono::milliseconds(5));
         const auto done = part(h, range, s.lost_at, s.flips);
+        if (!first) s.begun = true;
         if (!done && s.dies) s.silent = true;
         return done;
     }
