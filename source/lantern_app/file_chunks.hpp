@@ -43,6 +43,10 @@ class SharedIndex
     };
     FoundAway find_away(lantern::Client& client, const std::string& uid, const lantern::DownloadTarget& target,
                         const std::optional<library::ChunkList>& chunks, const Permit& permit);
+    // For a server read beside another one, whose bytes go in the same contents: the file with the list had already, and no
+    // mirror. Null when there is none, or when this server lists something else or did not match it: it is not to be mixed.
+    std::unique_ptr<lantern::FileSources> beside(const std::string& uid, const lantern::DownloadTarget& target,
+                                                 const std::optional<library::ChunkList>& chunks);
     // The server `uid` gave a chunk that does not match. True when it is the index that is in doubt now, another server
     // having failed by it too: the file is then to be found again, whole from one of them (Found::mixes).
     bool wrong(const std::string& uid);

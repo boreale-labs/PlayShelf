@@ -43,6 +43,8 @@ class Source
     // After an again() without blame, what was read then: the same (nothing was wrong, all goes on as before it), or not
     // (what came first was wrong).
     virtual void compared(bool /*same*/) {}
+    // Whether what is streamed from then on is to come from one giver alone.
+    virtual void alone(bool /*on*/) {}
 };
 
 // The source of bytes in memory (the tests, a small download).

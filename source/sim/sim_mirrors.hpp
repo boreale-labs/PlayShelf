@@ -16,6 +16,8 @@ namespace sim_lantern::mirrors
 {
 
 bool there();
+// Whether the packages' chunks are listed: by it, and by both servers when they give one at once (sim_lantern_second).
+bool lists();
 // `apps` (the server's /apps), each package with where its list of chunks is; its files are under `dir`.
 std::string apps(const std::string& apps, const std::string& dir);
 // What it answers to `path`: a list of chunks. "" when there is none there.

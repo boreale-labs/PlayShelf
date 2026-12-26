@@ -619,7 +619,9 @@
             "served": "Empfangen von: {}",
             "mirrors": "{0} ({1}, davon {2} über seine Spiegelserver)",
             "without": "{} antwortet nicht mehr: Der Rest kommt von seinen Spiegelservern.",
-            "without_line": "Der Rest kommt von den Spiegelservern von {}"
+            "without_line": "Der Rest kommt von den Spiegelservern von {}",
+            "both": "{0} und {1} senden es gleichzeitig, so ist es schneller da.",
+            "both_line": "Von {0} und {1} zugleich"
         }
     },
     "titledb": {

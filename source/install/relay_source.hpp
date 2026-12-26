@@ -12,6 +12,7 @@
 #pragma once
 
 #include <expected>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -28,6 +29,8 @@ struct Supply
     std::string             id;   // whose
     std::unique_ptr<Source> source;
     bool                    mixes = true;   // its bytes may follow another's in one content; else the content begins again
+    // Who gave what is being handed on, when the source reads from more than one (install/two_sources); null: `id`.
+    std::function<const std::string&()> giver = nullptr;
 };
 
 class RelaySource final : public Source

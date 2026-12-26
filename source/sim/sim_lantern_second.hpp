@@ -17,6 +17,9 @@ constexpr const char* TOKEN = "friends-token";
 
 // Whether the demo has it.
 bool there();
+// PULKA_SIM_SERVERS=together: both list the chunks of their packages, each shares its speed between its connections, and
+// a game both have is big enough to come from the two at once.
+bool          together();
 // PULKA_SIM_SERVERS=down: it does not answer; =slow: its catalogue takes SLOW_S to come.
 bool          down();
 bool          slow();

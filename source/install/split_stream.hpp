@@ -44,6 +44,14 @@ Done split_stream(uint64_t offset, uint64_t length, int connections, const Range
 using RangeFill = std::function<Done(uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t bytes)>& filled,
                                      const std::atomic<bool>* stop)>;
 
+// What a caller that chooses who brings each piece also wants (install/two_sources).
+struct SplitMore
+{
+    int                              held = 0;           // the pieces held at most, when more than the connections: as many buffers
+    std::function<void(uint64_t at)> waits = nullptr;    // now and then while the sink waits for the piece at that offset; under a lock
+    std::function<void()>            ending = nullptr;   // the requests still under way are of no use, and are about to be waited for
+};
+
 // The same, each request writing straight into its piece: `connections`
 // buffers of `chunk` bytes in all, had before the first request (when the
 // memory is short, smaller pieces down to SPLIT_LEAST, then fewer
@@ -53,6 +61,7 @@ using RangeFill = std::function<Done(uint64_t offset, std::span<uint8_t> out, co
 // `chunk`; called under a lock, on any of the threads).
 Done split_fill(uint64_t offset, uint64_t length, int connections, const RangeFill& fill,
                 const std::function<bool(const uint8_t*, size_t)>& sink, const std::atomic<bool>* cancel = nullptr,
-                uint64_t chunk = SPLIT_CHUNK, const std::function<uint64_t(uint64_t at)>& next_size = nullptr);
+                uint64_t chunk = SPLIT_CHUNK, const std::function<uint64_t(uint64_t at)>& next_size = nullptr,
+                const SplitMore& more = {});
 
 }   // namespace install

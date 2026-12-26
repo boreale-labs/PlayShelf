@@ -201,13 +201,14 @@ bool sends_now(Platform& platform, const lantern_kit::Server& server, const std:
 }
 
 std::unique_ptr<RangeLink> open_link(Platform& platform, const lantern_kit::Server& server, const std::string& url, bool another,
-                                     std::string* why, bool in_turn, const std::atomic<bool>* stop)
+                                     std::string* why, bool in_turn, const std::atomic<bool>* stop, std::chrono::milliseconds patience)
 {
     auto link = std::make_unique<RangeLink>();
     link->watch = std::make_unique<LineWatch>(stop);
     LineWatch* told = in_turn ? link->watch.get() : nullptr;   // without one the client waits for nothing
     if (!another) {
         link->tap    = std::make_unique<RangeTap>(platform.env().transport);
+        link->tap->patient(patience);
         link->client = open_over(platform, *link->tap, server, url, why, told, in_turn, false);
         return link->client ? std::move(link) : nullptr;
     }
@@ -223,6 +224,7 @@ std::unique_ptr<RangeLink> open_link(Platform& platform, const lantern_kit::Serv
     link->transport = std::move(lane.transport);
     if (link->trust) trust_server(*link->trust, platform.store(), server);
     link->tap    = std::make_unique<RangeTap>(link->transport ? *link->transport : platform.env().transport);
+    link->tap->patient(patience);
     link->client = greet(platform.env(), *link->tap, nullptr, server, url, why, told, in_turn, false);
     if (!link->client) return nullptr;
     // The first link signed in and was let in: the same access, not asked about again.
@@ -292,14 +294,25 @@ std::unique_ptr<RangeSource> open_away_ranges(Platform& platform, const lantern_
     return std::make_unique<RangeSource>(std::move(first), request, std::move(options));
 }
 
+std::unique_ptr<RangeLink> open_link_beside(Platform& platform, const lantern_kit::Server& server, const PackageRequest& request, std::string* why,
+                                            const std::atomic<bool>* stop)
+{
+    auto link = open_link(platform, server, request.url, false, why, false, stop, request.patience);
+    if (!link || link->client->offers(lantern::Family::queue) == 0) return link;
+    lantern_kit::line::Place at;
+    if (lantern_kit::line::look(*link->client, &at) == lantern_kit::line::Asked::OK && at.stand == waiting_line::Stand::FREE) return link;
+    *why = IN_LINE;
+    return nullptr;
+}
+
 std::unique_ptr<RangeSource> open_ranges(Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                                          std::unique_ptr<RangeLink> first, int connections, uint64_t piece, const std::atomic<bool>* stop,
                                          Waits waits, std::unique_ptr<lantern::FileSources> file)
 {
     RangeSource::Options options;
     options.connections = connections;
-    options.open = [&platform, server, url = request.url, in_turn = request.in_turn, stop](std::string* why) {
-        return open_link(platform, server, url, true, why, in_turn, stop);
+    options.open = [&platform, server, url = request.url, in_turn = request.in_turn, patience = request.patience, stop](std::string* why) {
+        return open_link(platform, server, url, true, why, in_turn, stop, patience);
     };
     options.cut = [&platform]() { platform.close_idle(); };
     options.stop = stop;
@@ -308,6 +321,7 @@ std::unique_ptr<RangeSource> open_ranges(Platform& platform, const lantern_kit::
     options.stay = std::move(waits.stay);
     options.held = std::move(waits.held);
     options.other = std::move(waits.other);
+    options.longest_wait = waits.longest;
     options.file = std::move(file);
     options.refused = [server](const lantern::Error& e) { permit_ends(server, e); };
     klog::debug("download", "range source ready for {}, up to {} connection(s), {} bytes a request", klog::url_label(request.url), connections, piece);

@@ -230,6 +230,12 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     from.moved = [hooks](const download_sources::Move& m) { aurore::sync([hooks, m]() { hooks.moved(m); }); };
     from.without = config::get().without_server;
     from.away = [hooks](const std::string& id, bool on) { aurore::sync([hooks, id, on]() { hooks.away(id, on); }); };
+    from.beside = [hooks](const download_sources::Beside& b) { aurore::sync([hooks, b]() { hooks.beside(b); }); };
+    if (const char* servers = sim_env("PULKA_SIM_SERVERS"); servers && std::string_view(servers) == "together") {   // the simulators' packages are small; never set on the console
+        from.two.least_file = from.two.least_left = 0;
+        from.two.settle = 1;
+        from.two.pieces = 3;
+    }
     download_sources::Supplies supplies(std::move(from));
     install::RelaySource       remote(job.size, [&supplies](const install::RelaySource::Failure* failed) { return supplies.next(failed); });
     const auto   t_read = std::chrono::steady_clock::now();

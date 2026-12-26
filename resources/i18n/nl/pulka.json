@@ -619,7 +619,9 @@
             "served": "Ontvangen van: {}",
             "mirrors": "{0} ({1}, waarvan {2} via zijn mirrors)",
             "without": "{} antwoordt niet meer: de rest komt van zijn mirrors.",
-            "without_line": "De rest komt van de mirrors van {}"
+            "without_line": "De rest komt van de mirrors van {}",
+            "both": "{0} en {1} sturen het tegelijk, zo is het er sneller.",
+            "both_line": "Van {0} en {1} tegelijk"
         }
     },
     "titledb": {

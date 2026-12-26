@@ -49,9 +49,10 @@ RelaySource::Given& RelaySource::note_of(const std::string& id)
 
 void RelaySource::note(uint64_t offset, uint64_t n)
 {
-    note_of(now->id).bytes += n;
-    if (!spans.empty() && spans.back().to == offset && spans.back().id == now->id) spans.back().to += n;
-    else spans.push_back({ offset, offset + n, now->id });
+    const std::string& id = now->giver ? now->giver() : now->id;
+    note_of(id).bytes += n;
+    if (!spans.empty() && spans.back().to == offset && spans.back().id == id) spans.back().to += n;
+    else spans.push_back({ offset, offset + n, id });
 }
 
 void RelaySource::forget(uint64_t from, uint64_t to)
@@ -86,6 +87,7 @@ Done RelaySource::stream(uint64_t offset, uint64_t length, const std::function<b
         if (!now)
             if (const Done opened = open(nullptr); !opened) return opened;
         bool       refused = false;
+        now->source->alone(alone.has_value());
         const Done done = now->source->stream(offset, end - offset, [&](const uint8_t* data, size_t n) {
             note(offset, n);
             offset += n;
@@ -120,7 +122,8 @@ Done RelaySource::read(uint64_t offset, uint8_t* out, size_t n)
         const Done done = now->source->read(offset, out, n);
         if (done) {
             forget(offset, offset + n);
-            note(offset, n);
+            note_of(now->id).bytes += n;
+            spans.push_back({ offset, offset + n, now->id });
             return done;
         }
         if (done.error() == "stopped" || done.error() == "cancelled") return done;

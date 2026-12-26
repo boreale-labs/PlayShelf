@@ -60,7 +60,7 @@
   "servers_folders": "Solo cartelle di giochi",
   "servers_folders_text": "Lantern Bridge le serve direttamente, senza altri server da avviare.",
   "servers_several": "Più di uno",
-  "servers_several_text": "Fino a 16, ciascuno con il proprio account: un solo catalogo con ogni gioco una volta, o una fila per server. Se uno si ferma durante un download, un altro continua da lì.",
+  "servers_several_text": "Fino a 16, ciascuno con il proprio account: un solo catalogo con ogni gioco una volta, o una fila per server. Se uno si ferma durante un download, un altro continua da lì. Due che hanno lo stesso gioco grande possono inviarlo insieme.",
   "servers_guide": "Tutto sui server",
   "more_title": "Anche questo, sulla slitta",
   "more_homebrew": "I tuoi homebrew",

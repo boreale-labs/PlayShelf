@@ -619,7 +619,9 @@
             "served": "Recebido de: {}",
             "mirrors": "{0} ({1}, sendo {2} pelos seus espelhos)",
             "without": "{} parou de responder: o restante vem dos espelhos dele.",
-            "without_line": "O restante vem dos espelhos de {}"
+            "without_line": "O restante vem dos espelhos de {}",
+            "both": "{0} e {1} enviam ao mesmo tempo: chega mais rápido.",
+            "both_line": "De {0} e {1} ao mesmo tempo"
         }
     },
     "titledb": {

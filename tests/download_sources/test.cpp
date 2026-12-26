@@ -4,7 +4,8 @@
 // what they gave does not match; one list of the file's chunks for all of them, two that say otherwise, one that nobody
 // matches; the mirrors a server names, counted apart; a server away, from the start or cut in the middle, whose mirrors
 // give the file by its permit: first, last, lying, without the file, turned down; back again; the setting off, a
-// maintenance, a refusal, a permit that is over or of another file.
+// maintenance, a refusal, a permit that is over or of another file; two servers at once, and those that are not to be
+// read beside another: set apart, with a line, with another list, asking to come back later, lying, slow.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <algorithm>
 #include <atomic>
@@ -13,6 +14,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 
 #include "action/download_sources.hpp"
 #include "check.h"
@@ -42,6 +44,10 @@ struct Server
     std::atomic<uint64_t> flips{ UINT64_MAX };     // sends another byte there
     std::string           index;                   // its list of the file's chunks ("": none)
     std::string           mirror;                  // the host of a mirror it names
+    std::atomic<double>   rate{ 0 };               // bytes a second, all its connections together; 0: at once
+    std::chrono::steady_clock::time_point free{};
+    int                   files = 0;               // the requests for the file
+    std::atomic<int>      busy_after{ INT32_MAX }; // asks to come back later after so many of them
     int                   asked = 0, wrong_token = 0, tells = 0;
     std::mutex            lock;
 };
@@ -185,6 +191,23 @@ struct Wire final : lantern::Transport
             if (h.on_status(503) && h.on_header("Content-Type", "application/problem+json")) (void)h.on_body(std::as_bytes(std::span(text)));
             return {};
         }
+        {
+            std::chrono::steady_clock::time_point due;
+            {
+                const std::lock_guard g(s.lock);
+                if (++s.files > s.busy_after) {
+                    if (h.on_status(429) && h.on_header("Retry-After", "20") && h.on_header("Content-Type", "application/problem+json"))
+                        (void)h.on_body(std::as_bytes(std::span(std::string_view("{\"status\":429}"))));
+                    return {};
+                }
+                char*          dash = nullptr;
+                const uint64_t first = std::strtoull(range.c_str() + 6, &dash, 10), last = std::strtoull(dash + 1, nullptr, 10);
+                if (s.rate > 0)
+                    due = s.free = std::max(s.free, std::chrono::steady_clock::now()) +
+                                   std::chrono::microseconds((long long)((double)(last - first + 1) / s.rate * 1e6));
+            }
+            std::this_thread::sleep_until(due);
+        }
         const auto done = part(h, range, s.lost_at, s.flips);
         if (!done && s.dies) s.silent = true;
         return done;
@@ -269,6 +292,9 @@ struct World
     std::vector<lantern_kit::Server> servers;
     Others                           others;
     std::vector<Move>                moves;
+    std::vector<Beside>              besides;
+    bool                             together = false;   // two at once
+    std::mutex                       besides_lock;
     std::atomic<bool>                stop{ false };
     std::atomic<int>                 stayed{ 0 };
     bool                             without = true, in_turn = false;
@@ -371,6 +397,14 @@ struct World
         };
         o.moved = [this](const Move& m) { moves.push_back(m); };
         o.without = without;
+        o.beside = [this](const Beside& b) {
+            const std::lock_guard g(besides_lock);
+            besides.push_back(b);
+        };
+        o.two.least_file = together ? 0 : UINT64_MAX;
+        o.two.least_left = 0;
+        o.two.settle = 0.1;
+        o.two.pieces = 2;
         o.away = [this](const std::string& id, bool on) { told += (on ? "-" : "+") + id; };
         return Supplies(std::move(o));
     }
@@ -516,7 +550,8 @@ void test_list_in_doubt()
     RelaySource relay(SIZE, [&](const RelaySource::Failure* f) { return supplies.next(f); });
     std::string why;
     std::string got = all_of(relay, &why);
-    CHECK(got == s_body.substr(0, 3 * CHUNK) && why == install::Source::FROM_ITS_START);
+    // The chunks before the wrong one, but those another connection still had on their way
+    CHECK(got.size() <= 3 * CHUNK && s_body.starts_with(got) && why == install::Source::FROM_ITS_START);
     CHECK(relay.again(0, SIZE) && all_of(relay) == s_body);
     const auto served = supplies.served(relay);
     CHECK(std::ranges::find(served, "home", &download::Served::server_id)->wrong == false);
@@ -753,6 +788,125 @@ void test_away_package()
     CHECK(lantern_app::fetch_package(platform, w.servers[0], request, "a.part", &w.stop, nullptr).why == lantern_app::SERVER_BACK);
 }
 
+// Both give the file, each by its own access: nearly half of it each, all of it checked, and the job's server is the same.
+void test_together()
+{
+    World w;
+    w.together = true;
+    w.lists("club", list_of(SIZE_MAX, 128 << 10));
+    at("club").rate = at("home").rate = 4e6;
+    const auto served = read_all(w);
+    CHECK(served.size() == 2 && served[0].server_id == "club" && served[1].server_id == "home");
+    CHECK(served[0].bytes + served[1].bytes == SIZE && served[1].bytes > SIZE / 5 && !served[0].wrong && !served[1].wrong);
+    CHECK(w.moves.empty() && w.besides.size() == 1 && w.besides[0].on && w.besides[0].name == "The home");
+    CHECK(at("den").asked == 0);
+}
+
+// Not beside another one: set apart, in maintenance, with others in its line, with another list of the chunks.
+void test_not_together()
+{
+    for (const int which : { 0, 1, 2, 3, 4 }) {
+        World w;
+        w.together = true;
+        w.lists("club", list_of(SIZE_MAX, 128 << 10));
+        w.others.set({ place("home") });
+        at("club").rate = at("home").rate = 8e6;
+        if (which == 0) w.servers[1].elsewhere = false;
+        if (which == 1) w.servers[0].elsewhere = false;
+        if (which == 2) at("home").full = true;
+        if (which == 3) at("home").index = list_of(1, 128 << 10), w.others.set({ World::listed("home") });
+        if (which == 4) at("home").silent = true;
+        w.save();
+        const auto served = read_all(w);
+        CHECK(served.size() == 1 && served[0].bytes == SIZE && w.besides.empty() && at("home").files == 0);
+        if (which == 0 || which == 1 || which == 3) CHECK(at("home").asked == 0);
+    }
+    // No list of its chunks: one server at a time
+    World w;
+    w.together = true;
+    at("club").rate = 8e6;
+    CHECK(read_all(w).size() == 1 && at("home").asked == 0);
+}
+
+// The one beside asks to come back later, or lies: it is asked nothing more, and the read goes on as if it was never there.
+void test_beside_fails()
+{
+    for (const bool lies : { false, true }) {
+        World w;
+        w.together = true;
+        w.lists("club", list_of(SIZE_MAX, 128 << 10));
+        w.others.set({ place("home") });
+        at("club").rate = at("home").rate = 4e6;
+        if (lies) at("home").flips = SIZE - 1'000'000;
+        else at("home").busy_after = 5;
+        const auto served = read_all(w);
+        CHECK(w.moves.empty() && served[0].server_id == "club" && !served[0].wrong);
+        const auto it = std::ranges::find_if(w.besides, [](const Beside& b) { return !b.why.empty(); });
+        if (!lies) CHECK(it != w.besides.end() && !it->wrong && at("home").files <= 5 + 3);
+        else if (it != w.besides.end()) CHECK(it->wrong && served.size() == 2 && served[1].wrong);
+    }
+}
+
+// One that brings nothing more is given back, and left alone for the next files too.
+void test_no_faster()
+{
+    World w;
+    w.together = true;
+    w.lists("club", list_of(SIZE_MAX, 128 << 10));
+    w.others.set({ place("home") });
+    at("club").rate = 6e6;
+    at("home").rate = 3e5;
+    (void)read_all(w);
+    CHECK(w.besides.size() == 1 && !w.besides[0].on && w.besides[0].why.empty());
+    const int asked = at("home").asked;
+    (void)read_all(w);
+    CHECK(at("home").asked == asked && w.besides.size() == 1);
+}
+
+// A content that the first two servers give alike goes on from the first: the one beside it is still another.
+void test_together_after_doubt()
+{
+    World w;
+    w.together = true;
+    w.lists("club", list_of(SIZE_MAX, 128 << 10));
+    w.others.set({ place("home") });
+    at("club").rate = at("home").rate = 4e6;
+    auto        supplies = w.supplies();
+    RelaySource relay(SIZE, [&](const RelaySource::Failure* f) { return supplies.next(f); });
+    const auto  some = [&]() { return relay.stream(0, 1000, [](const uint8_t*, size_t) { return true; }).has_value(); };
+    CHECK(some() && relay.again(0, 1000, false) && some());
+    relay.compared(true);
+    CHECK(all_of(relay) == s_body);
+    CHECK(w.besides.size() == 1 && w.besides[0].id == "home");
+    no_leak();
+}
+
+// A list that nobody matches: the ones that gave a chunk beside its server are not at fault, and the file is read whole.
+bool doubt_together()
+{
+    World w;
+    w.together = true;
+    w.lists("club", list_of(15, 128 << 10));
+    at("club").rate = at("home").rate = at("den").rate = 3e6;
+    auto        supplies = w.supplies();
+    RelaySource relay(SIZE, [&](const RelaySource::Failure* f) { return supplies.next(f); });
+    std::string why;
+    std::string got = all_of(relay, &why);
+    for (int k = 0; k < 2 && why == install::Source::FROM_ITS_START && relay.again(0, SIZE); k++) got = all_of(relay, &why);
+    CHECK(why.empty() && got == s_body);
+    const auto served = supplies.served(relay);
+    CHECK(std::ranges::none_of(served, [](const download::Served& s) { return s.wrong && s.server_id != "club"; }));
+    return std::ranges::any_of(w.besides, &Beside::wrong);
+}
+
+// Which of the two is asked for the wrong chunk depends on the moment.
+void test_doubt_together()
+{
+    bool beside = false;
+    for (int k = 0; k < 8 && !beside; k++) beside = doubt_together();
+    CHECK(beside);
+}
+
 void test_stopped()
 {
     World w;
@@ -841,6 +995,12 @@ int main()
     test_refused_then_the_third();
     test_nobody();
     test_not_asked();
+    test_together();
+    test_not_together();
+    test_beside_fails();
+    test_no_faster();
+    test_doubt_together();
+    test_together_after_doubt();
     test_stopped();
     test_whole_file();
     return CHECK_DONE("download sources: on from another server at the same byte, each with its own token, those set apart not asked passed");

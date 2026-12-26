@@ -68,6 +68,19 @@ SharedIndex::Found SharedIndex::find(lantern::Client& client, const std::string&
     return out;
 }
 
+std::unique_ptr<lantern::FileSources> SharedIndex::beside(const std::string& uid, const lantern::DownloadTarget& target,
+                                                          const std::optional<library::ChunkList>& chunks)
+{
+    const std::lock_guard hold(lock);
+    if (!usable(index ? &*index : nullptr)) return nullptr;
+    if (chunks && chunks->usable() && chunks->sha256 != listed) {
+        klog::warn("download", "chunks: this server lists the file another way, it is not read beside the other");
+        return nullptr;
+    }
+    auto file = std::make_unique<lantern::FileSources>(mirror_memory(uid), target);
+    return file->use_index(*index) ? std::move(file) : nullptr;
+}
+
 bool SharedIndex::agrees(const lantern::ChunkIndex& its, const std::string& sha256)
 {
     if (index && its.chunker_size == index->chunker_size && !same_chunks(its, *index)) {

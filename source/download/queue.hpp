@@ -78,6 +78,7 @@ struct Job
     // went on without, for the screens: its name, that of the one after it, why (a download::Cause's name).
     std::vector<std::string> packages;
     std::string              left, taken, left_why;
+    std::string              beside;            // the server that gives a part of it too now, beside its own: its name
     bool                     without = false;   // nor this: its server does not answer, and its mirrors give the rest now
     // Nor this: where its time went since Pulka started, over all its runs, and
     // the console's link meanwhile. Nothing for a `nup`, not measured.

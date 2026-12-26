@@ -12,8 +12,11 @@
 // permit it signed in advance (lantern_app/without_server), the setting allowing it; then the others have their turn. It
 // is still that server's reading, taken up as ever at the same byte once it answers.
 //
-// What comes later plugs in here: a console nearby is one more Place, tried in its turn; several at once is a source of
-// its own over the same supplies.
+// While one is read by a list of its chunks, another one that has the file may be read beside it, two at the most, when the
+// whole comes faster so (install/two_sources). It is one of the same places, by its own access too: no mirror of its own, no
+// place taken in its line, and what it asks to wait for ends its part. One that brought nothing more is left alone for an hour.
+//
+// What comes later plugs in here: a console nearby is one more Place, tried in its turn.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -23,11 +26,14 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
 #include "download/roster.hpp"
 #include "install/relay_source.hpp"
+#include "install/two_sources.hpp"
 #include "lantern_app/file_chunks.hpp"
 #include "lantern_app/package.hpp"
 #include "lantern_app/range_source.hpp"
@@ -55,6 +61,14 @@ struct Move
     bool            wrong = false;        // what it gave did not match
 };
 
+// Another server gives a part of the file too, beside the one read (`on`), or no more: `why` for a failure, "" when it was
+// no faster by it.
+struct Beside
+{
+    std::string id, name, why;
+    bool        on = false, wrong = false;   // `wrong`: what it gave did not match
+};
+
 struct Options
 {
     lantern_app::PackageRequest request;   // its address and its chunks are each server's own (Place)
@@ -68,6 +82,9 @@ struct Options
     bool                        without = false;   // a server away: from its mirrors (config, without_server)
     // Told as the reading goes on without the server of that id (true), and as it is from the server again; on the thread that reads.
     std::function<void(const std::string& server_id, bool)> away = nullptr;
+    std::function<void(const Beside&)> beside = nullptr;   // on any thread
+    // When another server is worth trying, for the tests and the simulator; what it calls is set here.
+    install::TwoSources::Options two = {};
 };
 
 // The permit to read `sha256` by while `server` is away; null when it cannot be, or `wanted` is false. May read the SD card.
@@ -90,6 +107,10 @@ class Chooser
     std::string name_of(const std::string& server_id) const;
     // Where `server_id` has the file, asked or not.
     std::optional<download::Place> place_of(const std::string& server_id) const;
+    // Those that may be read beside `first`, in their order; and one of them that failed. Any thread.
+    std::vector<download::Place>   beside(const std::string& first) const;
+    void                           failed_beside(const std::string& server_id, const std::string& why, bool wrong);
+    void                           forgive(const std::string& server_id);   // the list was wrong, not that one
 
   private:
     std::vector<download::Place> open_to(const std::string& from) const;   // those that may be asked after it
@@ -120,6 +141,12 @@ class Supplies
     // From the server itself; and from its mirrors, `answers` said when it turns out to answer.
     std::expected<install::Supply, std::string> open_there(const lantern_kit::Server& server, const download::Place& place);
     std::expected<install::Supply, std::string> open_away(const lantern_kit::Server& server, const download::Place& place, const lantern_app::Permit& permit);
+    // `first` with another server beside it when that is faster.
+    install::Supply                  with_another(const download::Place& place, std::unique_ptr<install::LaneSource> first, bool mixes);
+    std::vector<download::Place>     to_try(const std::string& first) const;
+    std::optional<install::TwoSources::Second> open_beside(const std::string& first);
+    bool                             in_doubt(const std::string& id);
+    void                             told_beside(const std::string& first, const std::string& id, install::TwoSources::Said how, const std::string& why);
     lantern_app::PackageRequest      request_for(const download::Place& place);
     // After a failure of the source read: the same server's other way, when there is one. Else `failed` says why not.
     std::optional<install::Supply>   same_server(install::RelaySource::Failure& failed);
@@ -130,6 +157,8 @@ class Supplies
     lantern_app::SharedIndex        index;     // the file's, whoever it is read from
     std::string                     without;   // the server read without it now, "" for none; the thread that reads
     mutable std::mutex              lock;
+    std::set<std::string>           tried;     // beside another one, for this file
+    std::set<std::string>           lied;      // of those, the ones that sent other bytes
     std::vector<std::pair<std::string, lantern_app::RangeStats>> before;   // of the servers left, by their id
     std::vector<std::pair<std::string, const lantern_app::RangeSource*>> reading;   // two while their bytes are compared
 };

@@ -365,6 +365,7 @@ std::string elsewhere_text(const download::Job& job)
 {
     using download::Cause;
     if (job.without) return aurore::getStr("pulka/downloads/elsewhere/without", server_name(job));
+    if (!job.beside.empty()) return aurore::getStr("pulka/downloads/elsewhere/both", server_name(job), job.beside);
     if (job.left.empty()) return "";
     const auto is = [&job](Cause c) { return job.left_why == download::cause_name(c); };
     const char* key = is(Cause::Maintenance)                       ? "pulka/downloads/elsewhere/maintenance"
@@ -378,6 +379,7 @@ std::string elsewhere_text(const download::Job& job)
 std::string elsewhere_line(const download::Job& job)
 {
     if (job.without) return aurore::getStr("pulka/downloads/elsewhere/without_line", server_name(job));
+    if (!job.beside.empty()) return aurore::getStr("pulka/downloads/elsewhere/both_line", server_name(job), job.beside);
     return job.left.empty() ? "" : aurore::getStr("pulka/downloads/elsewhere/line", job.taken);
 }
 

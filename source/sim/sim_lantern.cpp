@@ -2,6 +2,7 @@
 #include "sim/sim_lantern.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <chrono>
 #include <cstdio>
@@ -61,11 +62,24 @@ bool size_of(const std::string& path, uint64_t* size)
     return true;
 }
 
-// As long as `n` bytes take at the simulated speed.
-void pace(size_t n)
+// As long as `n` bytes take at the simulated speed: each connection's, or shared by all of a server's when two give a
+// package at once.
+void pace(size_t n, bool of_first)
 {
+    using Clock = std::chrono::steady_clock;
     const long long kbs = sim_env_int("PULKA_SIM_SPEED", 96, 0, 1000000);
-    if (kbs > 0) std::this_thread::sleep_for(std::chrono::microseconds((long long)n * 1000000 / (kbs * 1024)));
+    if (kbs <= 0) return;
+    const auto takes = std::chrono::microseconds((long long)n * 1000000 / (kbs * 1024));
+    if (!second::together()) return std::this_thread::sleep_for(takes);
+    static std::mutex                       lock;
+    static std::array<Clock::time_point, 2> free;   // when each one's line is
+    Clock::time_point                       until;
+    {
+        const std::lock_guard g(lock);
+        Clock::time_point&    of = free[of_first ? 0 : 1];
+        until = of = std::max(of, Clock::now()) + takes;
+    }
+    std::this_thread::sleep_until(until);
 }
 
 std::string header_of(const lantern::Request& r, std::string_view name)
@@ -737,10 +751,11 @@ class DemoTransport final : public lantern::Transport
         if (path == "/api/lantern/v1/apps") maintenance::read(maintenance::Which::Second);
         if (path == "/api/lantern/v1/apps" && second::slow()) std::this_thread::sleep_for(std::chrono::seconds(second::SLOW_S));
         if (path == "/api/lantern/v1/apps")
-            return read_file(dir + "/lantern/apps.json", &body) ? answer(h, 200, second::apps(body), "application/json") : none();
+            return read_file(dir + "/lantern/apps.json", &body) ? answer(h, 200, mirrors::apps(second::apps(body), dir), "application/json") : none();
         if (path == "/api/lantern/v1/homebrew")
             return read_file(dir + "/lantern/homebrew-second.json", &body) ? answer(h, 200, body, "application/json") : none();
         if (path == "/api/lantern/v1/titles") return titles(h, dir, query);
+        if (body = mirrors::list(path); second::together() && !body.empty()) return answer(h, 200, body, "application/json");
         if (path.starts_with(QUEUE) && line::there(line::Which::Second)) return in_line(r, h, line::Which::Second, path);
         if (path.starts_with("/files/")) return waits(r, line::Which::Second) ? queued(h, line::Which::Second) : file(r, h, dir + path);
         return none();
@@ -898,7 +913,7 @@ class DemoTransport final : public lantern::Transport
             const size_t n = std::fread(buf.data(), 1, (size_t)std::min<uint64_t>(SLICE, left), f);
             if (n == 0) break;
             if (wrong) buf[0] ^= std::byte{ 1 };
-            pace(n);
+            pace(n, from_first);
             if (from_first && !second::first_gives(n)) {
                 std::fclose(f);
                 return lantern::fail(lantern::Category::transport, "simulated: the server went away");

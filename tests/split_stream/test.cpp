@@ -269,6 +269,31 @@ void test_short_of_memory()
         CHECK(done && got == body && most == pieces && (int)buffers.size() <= connections);
     }
 }
+
+// More pieces held than connections: a slow first one lets the other connection take those after it, and the caller is
+// told which one is waited for, then that it is over.
+void test_held()
+{
+    const auto           body = bytes(8 << 16);
+    std::vector<uint8_t> got;
+    std::atomic<int>     had = 0, ahead = 0, ended = 0;
+    std::atomic<bool>    waited = false;
+    const Done           done = split_fill(0, body.size(), 2, [&](uint64_t offset, std::span<uint8_t> out, const std::function<bool(size_t)>& filled, const std::atomic<bool>*) -> Done {
+        if (offset == 0) {
+            for (int k = 0; k < 500 && (had < 5 || !waited); k++) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            ahead = had.load();
+        }
+        std::copy_n(body.begin() + (long)offset, out.size(), out.begin());
+        had++;
+        (void)filled(out.size());
+        return {};
+    }, [&](const uint8_t* d, size_t n) {
+        got.insert(got.end(), d, d + n);
+        return true;
+    }, nullptr, 1 << 16, {}, { .held = 6, .waits = [&](uint64_t at) { if (at == 0) waited = true; }, .ending = [&]() { ended++; } });
+    CHECK(done && got == body);
+    CHECK(ahead == 5 && waited && ended == 1);   // six held, the first one included
+}
 }   // namespace
 
 // The memory running short: a block of a MiB or more is refused past
@@ -290,5 +315,6 @@ int main()
     test_fill();
     test_sizes();
     test_short_of_memory();
+    test_held();
     return CHECK_DONE("split stream: in order over 1 to 8 connections, a small range, a failure, a refusal and a cancel passed");
 }
