@@ -26,7 +26,7 @@
   "way_1": "Choisissez une jaquette",
   "way_1_text": "Le « {{app:tabs/catalogue}} » montre tous les jeux de votre serveur, avec leur taille et leurs DLC. Cherchez, triez, filtrez.",
   "way_2": "Regardez avant d'installer",
-  "way_2_text": "La fiche d'un jeu dit à combien y jouer, dans quelles langues et la place qu'il prend. Ses mises à jour et ses DLC suivent, si vous le voulez.",
+  "way_2_text": "La fiche d'un jeu dit à combien y jouer, dans quelles langues et la place qu'il prend. Ses mises à jour et ses DLC suivent, si vous le voulez. Une fois installé, il se lance de là.",
   "way_3": "Laissez faire",
   "way_3_text": "Dans « {{app:tabs/downloads}} », les jeux s'enchaînent et s'installent à mesure qu'ils arrivent : pas besoin de deux fois la place.",
   "way_4": "Retrouvez-le sur la console",

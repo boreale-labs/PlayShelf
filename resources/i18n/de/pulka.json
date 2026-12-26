@@ -1226,7 +1226,6 @@
         "in_all": "Insgesamt",
         "some_of": "{} von {}",
         "takes": "Auf der SD-Karte",
-        "up_to_date": "Nichts zu holen: Alles ist da.",
         "in_downloads": "In den Downloads",
         "nothing": "Auswählen, was installiert wird",
         "install_all": "Alles installieren · {}",
@@ -1563,5 +1562,19 @@
         "not_offered_info": "{0} bietet es nicht an, oder diese Konsole hat seinen Katalog in letzter Zeit nicht gelesen.\n\nSein Administrator schaltet es ein und gibt ihm Spiegelserver.",
         "short": "Antwortet nicht, über Spiegelserver",
         "shown": "Dieser Server antwortet nicht. Hier sind seine Spiele nach dem letzten Stand: Seine Spiegelserver liefern sie bis {}."
+    },
+    "stand": {
+        "to_update": "Update {} zu installieren",
+        "to_update_plain": "Ein Update zu installieren",
+        "up_to_date": "Auf dem neuesten Stand",
+        "on_server": "Nicht installiert · auf {}",
+        "on_servers": "Nicht installiert · auf {} Servern",
+        "no_base": "Nicht installiert: Kein Server hat das Hauptspiel"
+    },
+    "play": {
+        "play": "Spielen",
+        "starting": "{} wird gestartet…",
+        "failed": "Die Konsole hat {} nicht gestartet",
+        "while_downloading": "Pulka schließt sich, wenn das Spiel startet. Der laufende Download pausiert dann: Setze ihn fort, wenn du zurückkommst."
     }
 }

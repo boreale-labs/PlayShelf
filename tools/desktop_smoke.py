@@ -44,6 +44,9 @@ The "horizon" scenario starts in the Horizon look (Preferences › Appearance): 
 what is taken of it, the Library, the Catalogue, the downloads paused and where the time of one went, the sheet ＋ opens,
 Preferences on its own screen, then Boréale, which brings the sidebar back.
 
+The "game_page" scenario stays on a game's page, in the Horizon look: an update and an add-on to get, the game started from there,
+what comes followed there, paused and resumed, then the page of a game that has everything; its whole page.
+
 The "tips" scenario has a server that says it limits the account (PULKA_SIM_PACE): the line that says so under the download, what is
 behind it, then the line put away, which config.json keeps.
 
@@ -133,7 +136,7 @@ The "maintenance" scenario has a server that goes into maintenance once its cata
 in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
 itself once it is over, and the focus back on the pill it left from.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|two_servers|server_lost|companion|mirrors|sources|camp|horizon|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -186,6 +189,7 @@ WISHES = SCENARIO == "wishes"
 SERVER_CHARTS = SCENARIO == "server_charts"
 SHEET = SCENARIO == "sheet"
 HORIZON = SCENARIO == "horizon"
+GAME_PAGE = SCENARIO == "game_page"
 TIPS = SCENARIO == "tips"
 SERVER_DOWN = SCENARIO == "server_down"
 MAINTENANCE = SCENARIO == "maintenance"
@@ -200,7 +204,7 @@ SOURCES = SCENARIO == "sources"
 CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "sources", "camp", "horizon", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -251,7 +255,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or SENT_GAMES or WISHES or SOURCES or CAMP:
+if HORIZON or GAME_PAGE or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or SENT_GAMES or WISHES or SOURCES or CAMP:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -357,6 +361,8 @@ else:
 if HORIZON:
     env.setdefault("PULKA_SIM_SPEED", "40")   # slow enough for a download to be seen, and paused
     env.setdefault("PULKA_SIM_SPENT", "1800,9,150,14,12")   # what a slow one measured: the demo's are too short
+if GAME_PAGE:
+    env.setdefault("PULKA_SIM_SPEED", "8")    # the time to pause it, and to see it go
 if TIPS:
     env.setdefault("PULKA_SIM_SPEED", "2")    # still running once everything about it has been read
     env.setdefault("PULKA_SIM_SPENT", "900,9,150,14,12")
@@ -832,6 +838,7 @@ JOURNAL_BUDGET = {
     "sources": (420, 30000, None, None),
     "camp": (420, 30000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
+    "game_page": (300, 22000, None, None),
     "tips": (250, 17000, None, None),
     "firstlook": (300, 20000, None, None),
     "earlierlook": (200, 12000, None, None),
@@ -1107,6 +1114,50 @@ if HORIZON:
     for needle in ("shore: list 'like'", "shore page shown:", "line 0 left out", "line 0 taken", "thing(s) to get of", "shore: pause all", "everything:"):
         if not logged(needle):
             fail(f"the log has no line for: {needle}")
+    finish()
+
+if GAME_PAGE:
+    time.sleep(2.5)              # the demo's pictures come
+    key("r")                     # the games of the console
+    time.sleep(1.2)
+    key("Right", 4)              # one with an update and an add-on to get
+    key("Return")
+    time.sleep(1.5)
+    shot("01_to_update")
+    if not logged("shore page says: Update 1.1.0 to install", 3):
+        fail("the page does not say what the console lacks")
+    key("Right")
+    key("Return")
+    if not logged("button 'play' pressed", 3) or not logged("started", 3):
+        fail("the game is not started from its page")
+    time.sleep(1)
+    key("Left")
+    key("Return")
+    time.sleep(1)
+    shot("02_coming")
+    key("Return")                # what pauses it is where the button that asked for it was
+    if not logged("its download paused", 3):
+        fail("the download is not paused from the page")
+    if not logged("run stopped: paused", 15):
+        fail("the page does not follow the pause")
+    time.sleep(0.6)
+    shot("03_paused")
+    key("Return")                # and what resumes it
+    if not logged("its download resumed", 3):
+        fail("the download is not resumed from the page")
+    if not logged("shore page says: Up to date", 60):
+        fail("the page does not say that everything came")
+    time.sleep(1.5)
+    shot("04_up_to_date")
+    key("Return")                # Play, first now
+    time.sleep(1)
+    if journal_text().count("button 'play' pressed") != 2:
+        fail("the first button of a game that has everything does not start it")
+    key("r")                     # its whole page, as in Boréale
+    time.sleep(1.5)
+    shot("05_whole")
+    if focused() != "Play":
+        fail(f"the whole page opens on {focused()!r}, not on Play")
     finish()
 
 if TWO_SERVERS:
@@ -1563,7 +1614,7 @@ if SERVER_DOWN:
     key("r")                     # R: the whole page
     time.sleep(1.5)
     shot("05_whole_page")
-    if focused() != "Back up the saves":
+    if focused() != "Play":
         fail(f"a game's whole page opens on {focused()!r}")
     key("Escape")
     key("Escape")

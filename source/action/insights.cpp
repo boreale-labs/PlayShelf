@@ -489,7 +489,7 @@ void start()
         const bool installed_one = done(key) > done(s_jobs_key);
         s_jobs_key = key;
         klog::debug("insights", "downloads: jobs or states changed{}", installed_one ? ", one more done: games read again" : "");
-        if (installed_one) installed_flow::read([](const std::shared_ptr<const std::vector<installed_flow::Game>>&) { soon(); });
+        if (installed_one) installed_flow::read([](const std::shared_ptr<const std::vector<installed_flow::Game>>&) { soon(); }, true);
         else soon();
     });
     installed_flow::read([](const std::shared_ptr<const std::vector<installed_flow::Game>>&) {

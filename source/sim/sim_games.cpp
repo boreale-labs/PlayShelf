@@ -18,6 +18,7 @@
 #include "core/games.h"
 #include "core/sim_env.h"
 #include "library/catalog.hpp"
+#include "util/klog.hpp"
 #include "util/paths.hpp"
 
 u8 core_game_language(void)
@@ -49,6 +50,13 @@ bool core_game_control(u64 app_id, char* name, size_t name_size, char* version, 
         *icon_size = jpg.size();
     }
     return true;
+}
+
+// Nothing to start on a computer: said in the journal, as the console would take it. PULKA_SIM_LAUNCH_FAILS: refused.
+Result core_game_launch(u64 app_id)
+{
+    klog::info("sim", "game {:016X} started", app_id);
+    return std::getenv("PULKA_SIM_LAUNCH_FAILS") ? 0x1F40A : 0;
 }
 
 Result core_game_delete(u64 app_id)

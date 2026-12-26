@@ -43,3 +43,12 @@ bool core_sd_space(u64 *total, u64 *free_bytes)
              (unsigned long long)*total);
     return true;
 }
+
+Result core_game_launch(u64 app_id)
+{
+    BL_TRACE(BL_LOG_INFO, "core", "starting game %016llX", (unsigned long long)app_id);
+    const Result rc = appletRequestLaunchApplication(app_id, NULL);
+    if (R_FAILED(rc))
+        BL_TRACE(BL_LOG_WARN, "core", "game %016llX not started: 0x%08X", (unsigned long long)app_id, (unsigned)rc);
+    return rc;
+}

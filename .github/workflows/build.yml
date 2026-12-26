@@ -365,6 +365,7 @@ jobs:
           smoke smoke-sources sources
           smoke smoke-camp camp
           smoke smoke-horizon horizon
+          smoke smoke-game-page game_page
           smoke smoke-tips tips
           smoke smoke-firstlook firstlook
           smoke smoke-earlierlook earlierlook

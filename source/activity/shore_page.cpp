@@ -11,8 +11,11 @@
 #include <aurore/cadran/view/cadran_icon.hpp>
 
 #include "action/download_flow.hpp"
+#include "action/insights.hpp"
 #include "action/installed_flow.hpp"
+#include "action/maintenance_flow.hpp"
 #include "action/nlib_flow.hpp"
+#include "action/play_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/safe_sheet.hpp"
 #include "action/space_logic.hpp"
@@ -25,6 +28,7 @@
 #include "util/patches.hpp"
 #include "util/perf.hpp"
 #include "view/game_parts.hpp"
+#include "view/line_text.hpp"
 
 using namespace aurore::literals;
 namespace scene_ = horizon_scene;
@@ -80,6 +84,8 @@ ShorePage::~ShorePage()
 {
     klog::debug("game", "shore page closed: {:016X}", this->page.title_id);
     download_flow::unlisten(this->listener);
+    insights::unlisten(this->insights_listener);
+    maintenance_flow::unlisten(this->maintenance_listener);
     *this->alive = false;
 }
 
@@ -116,6 +122,17 @@ void ShorePage::onContentAvailable()
         name->setLineHeight(1.05f);
     }
     this->words->addView(name);
+    auto* stands = new aurore::Box(aurore::Axis::ROW);
+    stands->setAlignItems(aurore::AlignItems::CENTER);
+    stands->setMarginTop(aurore::dp(14));
+    this->answer_icon = kit::icon("info", 24, "cadran/text2");
+    this->answer_icon->setShrink(0);
+    this->answer_icon->setMarginRight(aurore::dp(10));
+    stands->addView(this->answer_icon);
+    this->answer = scene_::words(" ", 24, "cadran/text2", true);
+    this->answer->setMaxWidth(aurore::dp(WORDS_W - 34));
+    stands->addView(this->answer);
+    this->words->addView(stands);
     this->about = scene_::words("", 22, "cadran/text");
     this->about->setShrinkToFit(false);
     this->about->setSingleLine(false);
@@ -132,7 +149,7 @@ void ShorePage::onContentAvailable()
     this->facts->setAlignItems(aurore::AlignItems::FLEX_START);
 
     const library::Facts f = nlib_flow::facts(this->page.title_id);
-    ui::set_text(this->about, !this->page.lines.summary.empty() ? this->page.lines.summary : f.publisher);
+    this->tell(!this->page.lines.summary.empty() ? this->page.lines.summary : f.publisher);
     this->lay();
     this->show_facts();
     this->sky = std::make_unique<shore_parts::Sky>(this->screen->scene(), SHORE, [this]() { this->wear(); });
@@ -148,13 +165,14 @@ void ShorePage::onContentAvailable()
         return true;
     });
     // In the downloads, or installed: said as it happens
-    this->listener = download_flow::listen(ui::guarded(this->alive, [this]() {
-        if (this->queued() != this->waiting) this->lay();
-    }));
+    const auto changed = ui::guarded(this->alive, [this]() { this->refresh(); });
+    this->listener = download_flow::listen(changed);
+    this->insights_listener = insights::listen(changed);
+    this->maintenance_listener = maintenance_flow::listen(changed);
     if (!this->page.title_id) return;
     nlib_flow::details(this->page.title_id, ui::guarded(this->alive, [this, content](const std::shared_ptr<const titledb::Details>& d) {
         if (!d) return;
-        if (!d->intro.empty()) ui::set_text(this->about, d->intro);
+        if (!d->intro.empty()) this->tell(d->intro);
         this->show_facts();
         this->shots = d->screens;
         if (this->shots <= 0) return;
@@ -168,23 +186,92 @@ void ShorePage::onContentAvailable()
     }));
 }
 
-bool ShorePage::queued() const
+// What it is about, on two lines at most: the name and where the console stands are over it.
+void ShorePage::tell(const std::string& text)
 {
-    return download_flow::holds(this->page.title_id);
+    game_parts::set_lines(this->about, text, aurore::dp(WORDS_W), 2);
+}
+
+game_answer::Game ShorePage::game() const
+{
+    return { this->page.title_id, this->page.lines, this->page.data, this->page.index };
+}
+
+std::string ShorePage::look() const
+{
+    std::string out = installed_flow::version_of(this->page.title_id) + "|" + game_answer::closed(this->game()) + "|" + (this->page.lines.installed ? "1" : "0");
+    if (this->page.data)
+        for (const size_t i : library_flow::missing_of(*this->page.data, this->page.index)) out += "," + std::to_string(i);
+    if (!this->coming) return out;
+    const auto way = group_progress::way_on(*this->coming);
+    const auto progress = group_progress::of(*this->coming);
+    out += "|" + (way ? way->id + way->text : "") + (progress.pausing ? "p" : "") + std::to_string((int)progress.state);
+    for (const size_t i : this->coming->jobs) out += "," + download_flow::jobs()[i].id;
+    return out;
+}
+
+void ShorePage::refresh()
+{
+    const bool was = this->coming.has_value();
+    this->coming = group_progress::of_game(this->page.title_id);
+    const auto now = library_flow::installed();
+    if (this->page.again && now != this->had) {
+        this->page.lines = this->page.again();
+        this->had = now;
+    } else if (was && !this->coming && std::ranges::any_of(download_flow::jobs(), [this](const download::Job& job) {
+                   return job.state == download::State::Done && job.game_id && library::base_of(job.game_id) == library::base_of(this->page.title_id);
+               })) {
+        return;   // just installed: the console's games are being read again, and this is told then
+    }
+    if (this->look() != this->laid) return this->lay();
+    this->show_answer();
+    if (this->coming) this->show_download(*this->coming);
 }
 
 void ShorePage::lay()
 {
-    const bool focused = this->screen->isChildFocused();
-    this->waiting = this->queued();
+    // The focus stays on the button it was on, when it is there still
+    aurore::View*     focus = this->screen->isChildFocused() ? aurore::Application::getCurrentFocus() : nullptr;
+    const std::string button = focus && focus->getParent() == this->buttons ? focus->getId() : "";
+    this->coming = group_progress::of_game(this->page.title_id);
+    if (!this->had) this->had = library_flow::installed();
+    this->laid = this->look();
     this->read_lines();
-    klog::debug("game", "shore page: {} line(s) to install, in the downloads {}", this->lines.size(), this->waiting);
+    klog::debug("game", "shore page: {} line(s) to install, in the downloads {}", this->lines.size(), this->coming.has_value());
+    this->show_answer();
     this->add_pane();
     this->add_buttons();
     this->show_choice();
+    if (this->coming) this->show_download(*this->coming);
     this->wear();
     this->screen->canvas().setLastFocusedView(this->buttons);
-    if (focused) aurore::Application::giveFocus(this->buttons);
+    if (!focus) return;
+    aurore::View* again = button.empty() ? nullptr : this->buttons->getView(button);
+    aurore::Application::giveFocus(again ? again : this->buttons);
+}
+
+void ShorePage::show_answer()
+{
+    const game_answer::Answer said = game_answer::of(this->game());
+    if (this->answer->getFullText() != said.text && !this->coming) klog::info("game", "shore page says: {}", said.text);
+    ui::set_text(this->answer, said.text);
+    if (this->answer_look == std::string(said.icon) + said.ink) return;
+    this->answer_look = std::string(said.icon) + said.ink;
+    this->answer->setThemeColor("textColor", said.ink);
+    this->answer_icon->setIcon(said.icon);
+    this->answer_icon->setThemeColor("color", said.ink);
+    if (this->sky) this->wear();
+}
+
+// The game's name is on the screen already: its packages without it.
+std::string ShorePage::short_name(const std::string& name) const
+{
+    if (!name.starts_with(this->page.name)) return name;
+    const size_t at = name.find_first_not_of(" -:", this->page.name.size());
+    if (at == std::string::npos) return name;
+    for (const std::string_view dash : { "\u2013 ", "\u2014 " })
+        if (name.compare(at, dash.size(), dash) == 0 && at + dash.size() < name.size()) return name.substr(at + dash.size());
+    return at == this->page.name.size() ? name : name.substr(at);
 }
 
 void ShorePage::read_lines()
@@ -201,17 +288,8 @@ void ShorePage::read_lines()
             this->lines.push_back({ library_flow::update_text(item), { i }, item.size });
         else dlcs.push_back(i);
     }
-    // The game's name is on the screen already: its add-ons without it
-    const auto short_name = [this](std::string name) {
-        if (!name.starts_with(this->page.name)) return name;
-        const size_t at = name.find_first_not_of(" -:", this->page.name.size());
-        if (at == std::string::npos) return name;
-        for (const std::string_view dash : { "\u2013 ", "\u2014 " })
-            if (name.compare(at, dash.size(), dash) == 0 && at + dash.size() < name.size()) return name.substr(at + dash.size());
-        return at == this->page.name.size() ? name : name.substr(at);
-    };
     if (this->lines.size() + dlcs.size() <= LINES) {
-        for (const size_t i : dlcs) this->lines.push_back({ short_name(library::clean_name(items[i].name)), { i }, items[i].size });
+        for (const size_t i : dlcs) this->lines.push_back({ this->short_name(library::clean_name(items[i].name)), { i }, items[i].size });
     } else {
         const uint64_t size = library_flow::size_of(*this->page.data, dlcs);
         this->lines.push_back({ aurore::getStr("pulka/library/dlc_count", dlcs.size()), std::move(dlcs), size });
@@ -222,7 +300,8 @@ void ShorePage::add_pane()
 {
     scene_::Canvas& canvas = this->screen->canvas();
     if (this->pane) canvas.removeView(this->pane);
-    this->total = this->left = nullptr;
+    this->total = this->left = this->stage = this->far = this->pace = nullptr;
+    this->parts.clear();
     this->room = nullptr;
     this->pane = new horizon_parts::Glass(aurore::Axis::COLUMN);
     this->pane->setAlignItems(aurore::AlignItems::STRETCH);
@@ -231,7 +310,8 @@ void ShorePage::add_pane()
     canvas.put(this->pane, PANE_TOP);
     this->pane->setPositionLeft(aurore::View::AUTO);
     this->pane->setWidth(aurore::dp(PANE_W));
-    if (this->lines.empty()) this->add_console(this->pane);
+    if (this->coming) this->add_download(this->pane, *this->coming);
+    else if (this->lines.empty()) this->add_console(this->pane);
     else this->add_lines(this->pane);
     for (aurore::View* view : this->pane->getChildren())
         if (auto* label = dynamic_cast<aurore::Label*>(view)) label->setMaxHeight(aurore::View::AUTO);
@@ -266,6 +346,67 @@ aurore::Label* pane_note(const std::string& text, const char* ink)
 }
 }   // namespace
 
+// Its download, followed here: its state and how far, the bar, what is left, each of its packages.
+void ShorePage::add_download(aurore::Box* box, const download::Group& group)
+{
+    auto* head = new aurore::Box(aurore::Axis::ROW);
+    head->setAlignItems(aurore::AlignItems::CENTER);
+    this->stage = scene_::words(" ", 25, "cadran/text", true);
+    this->stage->setGrow(1);
+    this->stage->setWidth(0);
+    head->addView(this->stage);
+    this->far = scene_::words(" ", 25, "cadran/text", true);
+    this->far->setShrink(0);
+    this->far->setMarginLeft(aurore::dp(12));
+    head->addView(this->far);
+    box->addView(head);
+    this->room = new shore_parts::RoomBar();
+    this->room->setMarginTop(aurore::dp(12));
+    box->addView(this->room);
+    this->pace = pane_note(" ", "cadran/text2");
+    box->addView(this->pace);
+    auto* list = new aurore::Box(aurore::Axis::COLUMN);
+    list->setAlignItems(aurore::AlignItems::STRETCH);
+    list->setMarginTop(aurore::dp(10));
+    for (size_t n = 0; n < group.jobs.size() && n < LINES; n++) {
+        const download::Job& job = download_flow::jobs()[group.jobs[n]];
+        aurore::Label*       state = nullptr;
+        list->addView(pane_row(this->short_name(job.label.empty() ? job.name : job.label), " ", &state));
+        this->parts.push_back(state);
+    }
+    if (group.jobs.size() > LINES) {
+        list->addView(pane_row(aurore::getStr("pulka/downloads/packages", group.jobs.size()), library_flow::size_text(group_progress::size_of(group))));
+    }
+    box->addView(list);
+}
+
+void ShorePage::show_download(const download::Group& group)
+{
+    if (!this->stage) return;
+    group_progress::Progress progress = group_progress::of(group);
+    const auto               place = group_progress::place_of(group);
+    const std::string        word = group_progress::word(progress, group);
+    ui::set_text(this->stage, word);
+    if (!progress.said.empty() && progress.said.front() == word) progress.said.erase(progress.said.begin());   // said already
+    ui::set_text(this->far, place ? line_text::rank(*place) : std::to_string(group_progress::percent(progress)) + " %");
+    static_cast<shore_parts::RoomBar*>(this->room)->set(0, (float)progress.done);
+    const std::string how = group_progress::line(progress);
+    if (!how.empty()) ui::set_text(this->pace, how);
+    this->pace->setThemeColor("textColor", progress.state == download::State::Running ? "cadran/text2" : group_progress::ink(progress));
+    const download_flow::Live live = download_flow::live();
+    for (size_t n = 0; n < this->parts.size() && n < group.jobs.size(); n++) {
+        const download::Job& job = download_flow::jobs()[group.jobs[n]];
+        const bool           runs = job.id == live.id && live.total;
+        ui::set_text(this->parts[n], job.state == download::State::Done     ? "pulka/downloads/state_done"_i18n
+                                     : runs                                 ? std::to_string(live.done * 100 / live.total) + " %"
+                                     : job.state == download::State::Failed ? "pulka/shore/failed"_i18n
+                                                                            : library_flow::size_text(job.size));
+        this->parts[n]->setThemeColor("textColor", job.state == download::State::Done     ? "cadran/teal"
+                                                   : job.state == download::State::Failed ? "cadran/coral"
+                                                                                          : "cadran/text");
+    }
+}
+
 void ShorePage::add_lines(aurore::Box* box)
 {
     box->addView(scene_::words("pulka/shore/to_install"_i18n, 25, "cadran/text", true));
@@ -292,8 +433,7 @@ void ShorePage::add_lines(aurore::Box* box)
         size->setShrink(0);
         size->setMarginLeft(aurore::dp(12));
         row->addView(size);
-        // In the downloads already: said, not chosen again. One line alone has nothing to choose.
-        const bool chooses = !this->waiting && this->lines.size() > 1;
+        const bool chooses = this->lines.size() > 1;   // one line alone has nothing to choose
         ui::set_visible(tick, chooses);
         row->setFocusable(chooses);
         if (chooses) {
@@ -325,8 +465,10 @@ void ShorePage::add_lines(aurore::Box* box)
         this->left = pane_note("", "cadran/text2");
         box->addView(this->left);
     }
+    // Why it cannot come now, else what may keep it from starting
+    if (const std::string closed = game_answer::closed(this->game()); !closed.empty()) box->addView(pane_note(closed, "cadran/amber"));
     // A game to install where nothing patches the signature checks: said before
-    if (!this->page.lines.installed && patches::status(ui::patch_report()) == patches::Status::None)
+    else if (!this->page.lines.installed && patches::status(ui::patch_report()) == patches::Status::None)
         box->addView(pane_note("pulka/game/no_sigpatches"_i18n, "cadran/amber"));
 }
 
@@ -341,7 +483,10 @@ void ShorePage::add_console(aurore::Box* box)
     if (this->page.lines.installed && games) {
         for (const installed_flow::Game& g : *games) {
             if (g.game.id != this->page.title_id) continue;
-            if (const std::string version = installed_flow::version_text(g); !version.empty())
+            // As the game names it, when that is the newest the server has
+            const library_flow::GameLines& l = this->page.lines;
+            const bool                     named = l.latest_version && l.installed_version == l.latest_version && !l.latest_version_name.empty();
+            if (const std::string version = named ? l.latest_version_name : installed_flow::version_text(g); !version.empty())
                 list->addView(pane_row("pulka/game/installed"_i18n, version));
             if (this->page.lines.dlc_count)
                 list->addView(pane_row("pulka/game/size_dlcs"_i18n, aurore::getStr("pulka/shore/some_of", this->page.lines.dlcs_installed, this->page.lines.dlc_count)));
@@ -358,28 +503,63 @@ void ShorePage::add_console(aurore::Box* box)
     box->addView(list);
     if (same) box->addView(pane_note("pulka/shore/same_file"_i18n, "cadran/teal"));
     if (!this->page.note.empty()) box->addView(pane_note(this->page.note, "cadran/text3"));
-    else if (this->page.lines.installed) box->addView(pane_note("pulka/shore/up_to_date"_i18n, "cadran/teal"));
 }
 
 void ShorePage::add_buttons()
 {
     this->buttons->reset();
     this->go = nullptr;
-    aurore::Box* first = nullptr;
-    if (this->waiting) {
-        first = shore_parts::filled("downloads", "download", "pulka/shore/in_downloads"_i18n, []() {
-            aurore::Application::popActivity(aurore::TransitionAnimation::FADE, []() { ui::open_tab(tabs::downloads); });
-        });
-    } else if (!this->lines.empty()) {
-        first = shore_parts::filled("install", "download", " ", [this]() { this->install(); });
-        for (aurore::View* part : first->getChildren())
-            if (auto* label = dynamic_cast<aurore::Label*>(part)) this->go = label;
-    } else {
-        first = shore_parts::filled("whole", "info", "pulka/shore/whole"_i18n, [this]() { this->open_whole(); });
+    aurore::Box*            first = nullptr;
+    const game_stand::Known known = game_answer::known(this->game());
+    const auto              play = [this]() { play_flow::play(this->page.title_id, this->page.name); };
+    switch (game_stand::first(known)) {
+        case game_stand::First::Follow: {
+            const auto way = this->coming ? group_progress::way_on(*this->coming) : std::nullopt;
+            const auto progress = this->coming ? group_progress::of(*this->coming) : group_progress::Progress{};
+            const bool stopped = progress.state == download::State::Paused;
+            klog::debug("game", "shore page: {}", stopped ? "paused" : progress.pausing ? "pausing" : "on its way");
+            if (way) first = shore_parts::filled(way->id, way->icon, way->text, way->run);
+            else
+                first = shore_parts::filled("pause", stopped ? "refresh" : "pause",
+                                            progress.pausing ? "pulka/downloads/state_pausing"_i18n
+                                            : stopped        ? "pulka/downloads/resume"_i18n
+                                                             : "pulka/downloads/pause"_i18n,
+                                            [this, stopped, pausing = progress.pausing]() {
+                    if (!this->coming || pausing) return;
+                    klog::info("game", "its download {}", stopped ? "resumed" : "paused");
+                    std::vector<std::string> ids;
+                    for (const size_t i : this->coming->jobs)
+                        if (download_flow::jobs()[i].state != download::State::Done) ids.push_back(download_flow::jobs()[i].id);
+                    for (const std::string& id : ids) stopped ? download_flow::resume(id) : download_flow::pause(id);
+                });
+            if (progress.pausing) first->setAlpha(0.45f);
+            break;
+        }
+        case game_stand::First::Get:
+            first = shore_parts::filled("install", "download", " ", [this]() { this->install(); });
+            for (aurore::View* part : first->getChildren())
+                if (auto* label = dynamic_cast<aurore::Label*>(part)) this->go = label;
+            break;
+        case game_stand::First::Play: first = shore_parts::filled("play", "gamepad", "pulka/play/play"_i18n, play); break;
+        case game_stand::First::Read:
+            first = shore_parts::filled("whole", "info", "pulka/shore/whole"_i18n, [this]() { this->open_whole(); });
+            break;
     }
     this->buttons->add(first);
-    std::vector<aurore::View*> icons{ first->getChildren().front() };
-    if (!this->page.lines.installed && this->page.title_id) {
+    std::vector<aurore::View*> icons;
+    if (first->getChildren().size() > 1) icons.push_back(first->getChildren().front());
+    const auto second = [this, &icons](const char* id, const char* icon, const std::string& text, std::function<void()> run) {
+        aurore::Box* box = scene_::button(id, icon, text, std::move(run));
+        this->buttons->add(box);
+        icons.push_back(box->getChildren().front());
+    };
+    if (this->coming)
+        second("downloads", "download", "pulka/shore/in_downloads"_i18n, []() {
+            aurore::Application::popActivity(aurore::TransitionAnimation::FADE, []() { ui::open_tab(tabs::downloads); });
+        });
+    if (game_stand::can_play(known) && game_stand::first(known) != game_stand::First::Play) second("play", "gamepad", "pulka/play/play"_i18n, play);
+    if (game_stand::first(known) == game_stand::First::Play) second("whole", "info", "pulka/shore/page"_i18n, [this]() { this->open_whole(); });
+    if (!this->page.lines.installed && this->page.title_id && !this->coming) {   // what comes is not wished for any more
         const auto   text = [id = this->page.title_id]() { return wishlist::has(id) ? "pulka/wishlist/remove"_i18n : "pulka/wishlist/add"_i18n; };
         const auto   said = std::make_shared<aurore::Label*>(nullptr);
         aurore::Box* wish = scene_::button("wish", "heart", text(), [this, text, said]() {

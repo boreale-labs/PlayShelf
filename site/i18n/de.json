@@ -26,7 +26,7 @@
   "way_1": "Cover auswählen",
   "way_1_text": "„{{app:tabs/catalogue}}“ zeigt jedes Spiel auf Ihrem Server mit Größe und DLCs. Suchen, sortieren, filtern Sie.",
   "way_2": "Erst ansehen, dann installieren",
-  "way_2_text": "Die Seite eines Spiels nennt Spielerzahl, Sprachen und Platzbedarf. Updates und DLCs kommen mit, wenn Sie möchten.",
+  "way_2_text": "Die Seite eines Spiels nennt Spielerzahl, Sprachen und Platzbedarf. Updates und DLCs kommen mit, wenn Sie möchten. Ist es installiert, startet es von dort.",
   "way_3": "Laufen lassen",
   "way_3_text": "Unter „{{app:tabs/downloads}}“ folgt ein Spiel auf das andere, und jedes wird schon beim Laden installiert: Doppelter Platz ist nicht nötig.",
   "way_4": "Auf der Konsole wiederfinden",

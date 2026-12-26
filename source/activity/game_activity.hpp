@@ -1,6 +1,6 @@
 // GameActivity — a game's page, from the Catalogue (a server's game) or the
 // Library (one on the console). On top, its banner, its icon, name and
-// facts, a line of its publisher and year, and chips: its genres, how many
+// facts, where the console stands on it (action/game_answer), a line of its publisher and year, and chips: its genres, how many
 // play it, the language Pulka speaks when the game has it, a demo. Then
 // tabs (A on one, or L and R): Overview (what it is about, what to install
 // of it and the caller's lines, its screenshots: A shows one on the whole
@@ -26,6 +26,7 @@
 
 #include <aurore/cadran/ui/guarded.hpp>
 #include <aurore/cadran/ui/ui.hpp>
+#include <aurore/cadran/view/cadran_icon.hpp>
 
 #include "action/library_flow.hpp"
 #include "action/library_icons.hpp"
@@ -58,6 +59,8 @@ class GameActivity : public aurore::Activity
         // Its catalogue, and where it is in it; nullptr for a game no server read has.
         std::shared_ptr<const library_flow::Loaded> data;
         size_t                                      index = 0;
+        // `lines` again, for what the console has now: a page left open while something of it installs.
+        std::function<library_flow::GameLines()> again;
         // More games of a publisher, of a genre (Nlib API's English word):
         // the caller's, nullptr for none.
         std::function<std::vector<Other>(const std::string& publisher)> by_publisher;
@@ -87,6 +90,9 @@ class GameActivity : public aurore::Activity
     aurore::Image*             icon = nullptr;
     aurore::Label*             title = nullptr;
     aurore::Label*             meta = nullptr;
+    aurore::Label*             answer = nullptr;
+    CadranIcon*              answer_icon = nullptr;
+    int                      downloads_listener = 0, insights_listener = 0;
     aurore::Box*               chips = nullptr;
     std::vector<aurore::Box*>  tabs;      // the tab bar's tabs
     std::vector<aurore::Box*>  panes;     // each tab's content
@@ -95,6 +101,8 @@ class GameActivity : public aurore::Activity
     std::shared_ptr<const titledb::Details> details;
 
     void add_head();
+    // Where the console stands on it, under its name, and how its download goes: as they are now.
+    void show_answer();
     void add_tabs();
     void select(size_t tab, bool focus);
     void add_lines(aurore::Box* pane, const std::vector<ui::Choice>& lines);

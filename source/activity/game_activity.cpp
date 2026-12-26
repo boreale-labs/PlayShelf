@@ -12,14 +12,20 @@
 #include <aurore/cadran/ui/live_prefs.hpp>
 #include <aurore/cadran/view/cadran_icon.hpp>
 
+#include "action/download_flow.hpp"
+#include "action/game_answer.hpp"
+#include "action/group_progress.hpp"
+#include "action/insights.hpp"
 #include "action/installed_flow.hpp"
 #include "action/library_icons.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/charts_flow.hpp"
+#include "action/play_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/safe_sheet.hpp"
 #include "action/wishlist.hpp"
 #include "activity/shore_page.hpp"
+#include "activity/tabs.hpp"
 #include "library/catalog.hpp"
 #include "lantern_kit/servers.hpp"
 #include "tab/catalogue_tab.hpp"
@@ -64,6 +70,8 @@ void GameActivity::show_whole(Page page)
 GameActivity::~GameActivity()
 {
     klog::debug("game", "game screen closed: {:016X}", this->page.title_id);
+    download_flow::unlisten(this->downloads_listener);
+    insights::unlisten(this->insights_listener);
     *this->alive = false;
 }
 
@@ -156,6 +164,20 @@ void GameActivity::add_head()
     this->meta->setMarginTop(6);
     this->meta->setVisibility(aurore::Visibility::GONE);
     text->addView(this->meta);
+    auto* stands = new aurore::Box(aurore::Axis::ROW);
+    stands->setAlignItems(aurore::AlignItems::CENTER);
+    stands->setMarginTop(6);
+    this->answer_icon = kit::icon("info", 20, "cadran/text2");
+    this->answer_icon->setShrink(0);
+    this->answer_icon->setMarginRight(8);
+    stands->addView(this->answer_icon);
+    this->answer = kit::label("", 19, "cadran/text2");
+    stands->addView(this->answer);
+    text->addView(stands);
+    this->show_answer();
+    const auto changed = ui::guarded(this->alive, [this]() { this->show_answer(); });
+    this->downloads_listener = download_flow::listen(changed);
+    this->insights_listener = insights::listen(changed);
     std::string    state = this->page.lines.facts;
     if (const std::string played = played_text(this->page.title_id); !played.empty())
         state += (state.empty() ? "" : " · ") + played;
@@ -183,6 +205,15 @@ void GameActivity::add_head()
         });
     }
     this->show_chips();
+}
+
+void GameActivity::show_answer()
+{
+    const game_answer::Answer said = game_answer::of({ this->page.title_id, this->page.lines, this->page.data, this->page.index });
+    ui::set_text(this->answer, said.text);
+    this->answer->setThemeColor("textColor", said.ink);
+    this->answer_icon->setIcon(said.icon);
+    this->answer_icon->setThemeColor("color", said.ink);
 }
 
 // The tabs, each a soft chip that A (or L and R) shows; Updates and
@@ -248,6 +279,13 @@ void GameActivity::add_tabs()
 
     // Overview: everything missing and the base game, then the caller's.
     std::vector<ui::Choice> main = l.main;
+    const game_stand::Known known = game_answer::known({ this->page.title_id, l, this->page.data, this->page.index });
+    if (game_stand::can_play(known)) {
+        // First when there is nothing to get, else after what gets it
+        const auto at = game_stand::first(known) == game_stand::First::Get && !main.empty() ? main.begin() + 1 : main.begin();
+        main.insert(at, ui::Choice("pulka/play/play"_i18n, [id = this->page.title_id, name = this->page.name]() { play_flow::play(id, name); }, "gamepad"));
+    }
+    if (known.queued) main.insert(main.begin(), ui::Choice("pulka/shore/in_downloads"_i18n, []() { ui::open_tab(tabs::downloads); }, "download"));
     main.insert(main.end(), l.more.begin(), l.more.end());
     this->add_lines(lines_box, main);
     // Where it is to be had: a chip a server (Details says what each has).
@@ -741,6 +779,7 @@ void GameActivity::add_others(const std::string& title_text, std::vector<Other> 
     cadran::List::section(header);
     auto* frame = new aurore::HScrollingFrame();
     frame->setHeight(GameTile::HEIGHT);
+    frame->setScrollingBehavior(aurore::ScrollingBehavior::CENTERED);   // a cover a press
     auto* row = new aurore::Box(aurore::Axis::ROW);
     frame->addView(row);
     others_box->addView(frame);

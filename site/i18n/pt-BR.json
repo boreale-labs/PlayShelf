@@ -26,7 +26,7 @@
   "way_1": "Escolha uma capa",
   "way_1_text": "O “{{app:tabs/catalogue}}” mostra todos os jogos do seu servidor, com o tamanho e as DLCs. Busque, ordene e filtre.",
   "way_2": "Veja antes de instalar",
-  "way_2_text": "A página de um jogo diz quantos podem jogar, em quais idiomas e quanto espaço ele ocupa. As atualizações e as DLCs vêm junto, se você quiser.",
+  "way_2_text": "A página de um jogo diz quantos podem jogar, em quais idiomas e quanto espaço ele ocupa. As atualizações e as DLCs vêm junto, se você quiser. Depois de instalado, ele começa dali mesmo.",
   "way_3": "Deixe rodar",
   "way_3_text": "Em “{{app:tabs/downloads}}”, os jogos vêm um depois do outro e são instalados conforme chegam: não é preciso ter o dobro do espaço.",
   "way_4": "Encontre no console",

@@ -424,6 +424,7 @@ aurore::Box* HomeTab::add_row(const std::string& title, const std::string& line,
     }
     in->addView(head);
     auto* frame = new aurore::HScrollingFrame();
+    frame->setScrollingBehavior(aurore::ScrollingBehavior::CENTERED);   // a cover a press
     // Its first cover or card starts under the title, its own margin left of it.
     frame->setMarginLeft(-inset);
     frame->setWidth(GameTile::room() + inset);

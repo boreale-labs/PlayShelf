@@ -38,8 +38,12 @@ void open(const std::shared_ptr<const library_flow::Loaded>& data, size_t index)
     page.data = data;
     page.index = index;
     // An AeroFoil server's own for this game: its cheats, its save backups.
-    page.lines = library_flow::game_lines(data, index, services_flow::game_choices(data, t.id));
-    page.lines.first_seen = insights::first_seen(insights::Pick{ data, index });
+    page.again = [data, index]() {
+        library_flow::GameLines lines = library_flow::game_lines(data, index, services_flow::game_choices(data, data->titles[index].id));
+        lines.first_seen = insights::first_seen(insights::Pick{ data, index });
+        return lines;
+    };
+    page.lines = page.again();
     auto icon_of = [data](size_t i) -> GameActivity::IconAsk {
         const uint64_t game_id = data->titles[i].id;
         return [game_id](library_icons::Done shown) { library_icons::local(game_id, std::move(shown)); };
@@ -196,7 +200,8 @@ void open_console(uint64_t game_id, const std::function<void(const Games&)>& del
         // Its server's cheats and save backups, when it is an AeroFoil one.
         const auto services = services_flow::game_choices(found.data, game_id);
         lines.insert(lines.begin(), services.begin(), services.end());
-        page.lines = library_flow::game_lines(found.data, found.index, lines);
+        page.again = [found, lines]() { return library_flow::game_lines(found.data, found.index, lines); };
+        page.lines = page.again();
         page.data = found.data;
         page.index = found.index;
     } else {

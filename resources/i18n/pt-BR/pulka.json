@@ -1226,7 +1226,6 @@
         "in_all": "No total",
         "some_of": "{} de {}",
         "takes": "No cartão SD",
-        "up_to_date": "Nada para baixar: ele tem tudo.",
         "in_downloads": "Nos downloads",
         "nothing": "Escolha o que instalar",
         "install_all": "Instalar tudo · {}",
@@ -1563,5 +1562,19 @@
         "not_offered_info": "{0} não oferece isso, ou este console não leu o catálogo dele recentemente.\n\nO administrador ativa o recurso e adiciona espelhos.",
         "short": "Não responde, pelos espelhos",
         "shown": "Este servidor não responde. Estes são os jogos dele como estavam: os espelhos os fornecem até {}."
+    },
+    "stand": {
+        "to_update": "Atualização {} para instalar",
+        "to_update_plain": "Uma atualização para instalar",
+        "up_to_date": "Atualizado",
+        "on_server": "Não instalado · em {}",
+        "on_servers": "Não instalado · em {} servidores",
+        "no_base": "Não instalado: nenhum servidor tem o jogo base"
+    },
+    "play": {
+        "play": "Jogar",
+        "starting": "Iniciando {}…",
+        "failed": "O console não iniciou {}",
+        "while_downloading": "O Pulka fecha quando o jogo começa. O download em andamento fica pausado: retome quando voltar."
     }
 }

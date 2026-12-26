@@ -1226,7 +1226,6 @@
         "in_all": "En total",
         "some_of": "{} de {}",
         "takes": "En la tarjeta SD",
-        "up_to_date": "Nada que obtener: lo tiene todo.",
         "in_downloads": "En las descargas",
         "nothing": "Elige qué instalar",
         "install_all": "Instalar todo · {}",
@@ -1563,5 +1562,19 @@
         "not_offered_info": "{0} no lo ofrece, o esta consola no ha leído su catálogo últimamente.\n\nSu administrador lo activa y le añade servidores espejo.",
         "short": "No responde, desde sus espejos",
         "shown": "Este servidor no responde. Estos son sus juegos tal como estaban: sus servidores espejo los dan hasta el {}."
+    },
+    "stand": {
+        "to_update": "Actualización {} por instalar",
+        "to_update_plain": "Una actualización por instalar",
+        "up_to_date": "Al día",
+        "on_server": "No instalado · en {}",
+        "on_servers": "No instalado · en {} servidores",
+        "no_base": "No instalado: ningún servidor tiene el juego base"
+    },
+    "play": {
+        "play": "Jugar",
+        "starting": "Iniciando {}…",
+        "failed": "La consola no ha iniciado {}",
+        "while_downloading": "Pulka se cierra cuando empieza el juego. La descarga en curso queda en pausa: reanúdala cuando vuelvas."
     }
 }
