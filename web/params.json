@@ -75,7 +75,8 @@
   {"name": "battery_low", "group": "capture", "type": "bool", "panel": false},
   {"name": "keep_awake_fail", "group": "capture", "type": "bool", "panel": false},
   {"name": "home_block_fail", "group": "capture", "type": "bool", "panel": false},
-  {"name": "restart_fail", "group": "capture", "type": "bool", "panel": false}
+  {"name": "restart_fail", "group": "capture", "type": "bool", "panel": false},
+  {"name": "launch_fails", "group": "capture", "type": "bool", "panel": false}
  ],
  "try": [
   {"id": "paused", "params": {"speed": "5", "rec": "w40.r.w15.x.w3.right.x.w3.right*2.x.w3.right.x.w5.r.w60.x.w25.x"}},
