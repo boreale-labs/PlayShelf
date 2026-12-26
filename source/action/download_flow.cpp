@@ -698,9 +698,9 @@ void fetch_ahead()
                     const auto permit = download_sources::permit_for(*from, its.sha256, config::get().without_server);
                     const auto part = download_sources::fetch_or_without(*from, permit, [&](const lantern_app::Permit& without) -> download_sources::Fetched {
                         its.without = without;
-                        const auto got = lantern_app::fetch_package(platform, *from, its, path, stop.get(), told);
-                        mirrors += got.from_mirrors;
-                        return { .ok = got.ok, .stopped = got.stopped, .why = got.why };
+                        const auto one = lantern_app::fetch_package(platform, *from, its, path, stop.get(), told);
+                        mirrors += one.from_mirrors;
+                        return { .ok = one.ok, .stopped = one.stopped, .why = one.why };
                     });
                     const uint64_t after = download_job::file_size(path);
                     download::add_served(served, { { from->id, from->name, after > before ? after - before : 0,
